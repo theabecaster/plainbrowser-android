@@ -23,6 +23,8 @@ enum class PageWord {
     Files,
     /** "Camera is off for Plain": what [SitePermissions] tells. */
     IsOff,
+    /** "Pop-up blocked": a [PopupNotice]. */
+    HeldBack,
 }
 
 /** What the shell does for the page of a tab that is on the screen. Main thread. */
@@ -38,7 +40,7 @@ interface TabShell {
     fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit
 
     /**
-     * A tap in the page of [from] opened a window. [tab] stands beside [from] from here on, and in front if that is in front.
+     * The page of [from] opened a window, by a tap or as an allowed site, or the person opened one that was held back. [tab] stands beside [from] from here on, and in front if that is in front.
      *
      * @return false: it has no place there, and is closed
      */
@@ -58,6 +60,16 @@ interface TabShell {
 
     /** A long press on a link or a picture: `LinkMenuRules` has the lines of the menu, [LinkMenu] does them. */
     fun pressed(tab: EngineTab, element: PressedElement)
+
+    /** The sites that may open pop-ups by themselves. */
+    val popupSites: SiteLists
+
+    /**
+     * The page of [tab] wanted to open a window without a tap: says so, with Open and Allow.
+     *
+     * @return takes it off the screen. Null: it has no place there
+     */
+    fun heldBack(tab: EngineTab, notice: PopupNotice): (() -> Unit)?
 
     /** What pages may use of the phone. */
     val permissions: SitePermissions

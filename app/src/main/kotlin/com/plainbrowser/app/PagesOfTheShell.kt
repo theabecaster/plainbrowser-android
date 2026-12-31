@@ -16,6 +16,8 @@ import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageWord
 import com.plainbrowser.engine.web.PhoneAccess
+import com.plainbrowser.engine.web.PopupNotice
+import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.TabShell
 import com.plainbrowser.platform.android.SystemAccess
@@ -28,11 +30,11 @@ import java.net.URISyntaxException
  * row names each of them: this set is empty when that step is done.
  */
 internal val WITHOUT_A_PLACE = setOf(
-    PageWord.AsksForAnotherApp, PageWord.NothingOpened, PageWord.Says, PageWord.Confirms, PageWord.WantsText, PageWord.SignIn, PageWord.Allows, PageWord.IsOff, PageWord.Files,
+    PageWord.AsksForAnotherApp, PageWord.NothingOpened, PageWord.Says, PageWord.Confirms, PageWord.WantsText, PageWord.SignIn, PageWord.Allows, PageWord.IsOff, PageWord.Files, PageWord.HeldBack,
 )
 
 /** The shell for the pages of all tabs. Main thread. */
-internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit, override val permissions: SitePermissions, private val links: AppLinks) : TabShell {
+internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit, override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks) : TabShell {
     override val searchEngine get() = FixedChoices.defaultSearchEngine
     override fun openInApp(tab: EngineTab, address: String) = (window(tab.id) as? OpenWindow)?.let { links.opens(address, it) } == true
 
@@ -47,6 +49,7 @@ internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private
     override fun wantsToClose(tab: EngineTab) = pages().end(tab)
 
     override fun tell(tab: EngineTab, word: PageWord) = Unit
+    override fun heldBack(tab: EngineTab, notice: PopupNotice) = null
 
     /** The menu comes with docs/plan/03, SH-151. */
     override fun pressed(tab: EngineTab, element: PressedElement) = Unit

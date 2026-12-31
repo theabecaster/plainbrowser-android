@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.View
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.engine.web.scripts.FrameDocument
+import com.plainbrowser.engine.web.scripts.HeldPopup
 import com.plainbrowser.engine.web.scripts.ScriptView
 import kotlin.time.Duration
 
@@ -42,6 +44,11 @@ interface EngineView {
 
     /** @param isReturn the page of a tab that had it before: no new visit */
     fun load(address: String, isReturn: Boolean = false)
+
+    /**
+     * For a view that has had no page: its empty page goes to [address] itself. So the server hears that another site leads there, not which, and not that the person asked for it.
+     */
+    fun loadFromNobody(address: String)
     fun stop()
     fun reload()
     fun goBack()
@@ -159,6 +166,13 @@ interface EngineViewEvents {
 
     /** A tap in the page opens a window. A view that has had no page, for it alone; null: there is no window. */
     fun opensWindow(): EngineView? = null
+
+    /** The engine refused a window that the page, or a frame in it, wanted to open without a tap. */
+    fun heldBack(document: FrameDocument, popup: HeldPopup) {}
+
+    /** A document is there, as [com.plainbrowser.engine.web.scripts.ScriptMessages] has it. */
+    fun began(document: FrameDocument) {}
+    fun ended(document: FrameDocument) {}
 
     /** `window.close()`, not within a call of the engine. */
     fun closesWindow() {}

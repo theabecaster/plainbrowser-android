@@ -142,11 +142,19 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
 
     override fun load(address: String, isReturn: Boolean) {
         wasReturn = isReturn
+        isNobodys = false
         say("loads $address")
         whenItLoads()
         this.address = address
         isAsked = true
         events.changed(PageState(address, isLoading = true, isOnItsWay = true))
+    }
+
+    /** Its last load came from the empty page. */
+    var isNobodys = false
+    override fun loadFromNobody(address: String) {
+        load(address, isReturn = false)
+        isNobodys = true
     }
 
     override fun stop() {

@@ -133,6 +133,12 @@ class WebViewPage internal constructor(
 
     /** The view of a window that a page opened, until its first page is there. Its empty page has no script of ours. */
     private var isEmptyWindow = false
+
+    /** Where the empty page of a window without an opener leads ([loadFromNobody]), until a page is there or it came to nothing. */
+    private var leadsTo: String? = null
+
+    /** It was told to go on over https, and has not begun. */
+    private var isSentOver = false
     private val progress = PageProgress { if (!isOver) events.progressed(it) }
     private var isOver = false
 
@@ -163,6 +169,7 @@ class WebViewPage internal constructor(
             override val isLeaving get() = loads.isAwaited || underWay.isNotEmpty()
             override fun refused(address: String, isThere: Boolean) {
                 loads.stopped()
+                leadsTo = null
                 tell()
                 events.refused(address, isThere)
             }
@@ -190,6 +197,7 @@ class WebViewPage internal constructor(
 
         override fun nothingCame() {
             loads.stopped()
+            leadsTo = null
             if (!decisions.isRefused) web.foreground = null
             if (underWay.isEmpty()) forms.drop()
             decisions.ended()
@@ -330,6 +338,7 @@ class WebViewPage internal constructor(
     /** Each command comes here first: what an older one still had to do is not done any more. */
     private fun isNewest() {
         pick.drop()
+        leadsTo = null
         // What an earlier load left. One that the page begins itself is no command.
         forms.drop()
         decisions.command()
@@ -357,6 +366,20 @@ class WebViewPage internal constructor(
         progress.asked()
         val first = tries.load(address)
         decisions.load(first) { goes(first) }
+        tell()
+    }
+
+    /** As the window that a page opened, which nobody has written into: from there on each link of it is one like others. */
+    override fun loadFromNobody(address: String) {
+        if (LocalAddress.isNoPage(address)) return
+        isNewest()
+        visits.asked(isReturn = false)
+        loads.asked(address)
+        progress.asked()
+        isEmptyWindow = true
+        isSentOver = false
+        leadsTo = address
+        replaceEmptyPage(web, address)
         tell()
     }
 
@@ -510,18 +533,20 @@ class WebViewPage internal constructor(
     private fun tell() {
         if (isOver) return
         val failure = if (tries.isReplacing) null else failures.shown
+        val ahead = leadsTo ?: loads.address.takeIf { loads.isOnItsWay }
+        val isLoading = leadsTo != null || loads.isLoading
         // Until the page is there the view still has the title of the one before. A page that failed has the engine's, or that of the page under it.
-        val isThere = !loads.isOnItsWay && failure == null
+        val isThere = ahead == null && failure == null
         // The view has the next page's title a moment before the engine says that this page is there, and it must not stand beside the address of the last one.
         if (underWay.isEmpty()) title = PageTitle.of(web.title.orEmpty(), web.url.orEmpty())
         // Before the state, which says that the load has ended. Nothing of a page behind the cover of the rules.
-        if (!decisions.isRefused && !decisions.isAsking) visits.look(title, loads.isLoading, isLeaving = loads.isAwaited || underWay.isNotEmpty())
+        if (!decisions.isRefused && !decisions.isAsking) visits.look(title, isLoading, isLeaving = loads.isAwaited || underWay.isNotEmpty())
         events.changed(PageState(
-            if (loads.isOnItsWay) loads.address else failure?.address ?: loads.address, if (isThere) title else "", loads.isLoading, loads.isOnItsWay,
+            ahead ?: failure?.address ?: loads.address, if (isThere) title else "", isLoading, isOnItsWay = ahead != null,
             canGoBack = web.canGoBack() || failure?.isOverPage == true && loads.address != null, web.canGoForward(), media.use,
             if (isThere) PageSecurity.of(loads.address, hasCertificate) else PageSecurity.None, if (isThere) ground.of(scripts.mainFrame) else null, arrival, failure,
         ))
-        if (loads.isLoading) return
+        if (isLoading) return
         failures.read()
         progress.ended()
         refresh.allThere()
@@ -532,7 +557,8 @@ class WebViewPage internal constructor(
             pick.drop()
             val isCommand = !navigation.wasInitiatedByPage() && !navigation.isHistory
             // The end of a try goes on by itself in the page of the engine, and is what the app asked for all the same.
-            val isByApp = if (navigation.isSameDocument) isCommand else tries.started(navigation, navigation.url, isCommand) || isCommand
+            val isByApp = if (navigation.isSameDocument) isCommand else tries.started(navigation, navigation.url, isCommand) || isCommand || leadsTo != null
+            if (tries.isOn(navigation.url)) isSentOver = false
             val isNew = loads.started(navigation, isByApp, isInside = navigation.isSameDocument)
             if (navigation.isSameDocument) return
             leading.started(navigation, navigation.url, isByApp)
@@ -552,6 +578,7 @@ class WebViewPage internal constructor(
             if (!navigation.isSameDocument) onTheirWay.ended(navigation.url)
             if (navigation.didCommit() && !navigation.isSameDocument) {
                 isEmptyWindow = false
+                leadsTo = null
                 events.pageHasGone()
             }
             val isTriedAgain = tries.ended(navigation, navigation.didCommit())
@@ -576,6 +603,7 @@ class WebViewPage internal constructor(
                 !navigation.didCommit() -> {
                     // Another one may be on its way still, and the form went with that.
                     if (underWay.isEmpty()) forms.drop()
+                    if (underWay.isEmpty() && !isSentOver) leadsTo = null
                     decisions.ended()
                     loads.ended(navigation)
                     refresh.ended(navigation)
@@ -625,7 +653,8 @@ class WebViewPage internal constructor(
                 tries.answered(address, isSameLoad)
                 return false
             }
-            if (scripts.mainFrame != null || isEmptyWindow) tries.link(address, from = loads.address)?.let {
+            if (scripts.mainFrame != null || isEmptyWindow) tries.link(address, from = if (leadsTo == null) loads.address else null)?.let {
+                isSentOver = true
                 goOn(it)
                 return true
             }
@@ -703,11 +732,19 @@ class WebViewPage internal constructor(
         }
 
         override suspend fun reply(document: FrameDocument, handler: String, json: String) = others.reply(document, handler, json)
-        override fun heldBack(document: FrameDocument, popup: HeldPopup) = others.heldBack(document, popup)
-        override fun began(document: FrameDocument) = others.began(document)
+        override fun heldBack(document: FrameDocument, popup: HeldPopup) {
+            events.heldBack(document, popup)
+            others.heldBack(document, popup)
+        }
+
+        override fun began(document: FrameDocument) {
+            events.began(document)
+            others.began(document)
+        }
 
         override fun ended(document: FrameDocument) {
             features.ended(document)
+            events.ended(document)
             tell()
             others.ended(document)
         }

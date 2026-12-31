@@ -27,10 +27,15 @@ import com.plainbrowser.core.storage.ShareAnswer
 import com.plainbrowser.core.storage.ShareListAnswer
 import com.plainbrowser.core.storage.SharePlace
 import com.plainbrowser.core.storage.ShareSaves
+import com.plainbrowser.core.storage.SiteChoiceStore
+import com.plainbrowser.core.storage.SiteChoices
+import com.plainbrowser.core.storage.setIn
 import com.plainbrowser.engine.browserimport.ImportReader
 import com.plainbrowser.engine.systemsync.SystemSync
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.MainLater
+import com.plainbrowser.engine.web.SiteList
+import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.webwebview.WebViewFactory
@@ -70,6 +75,12 @@ class BrowserServices internal constructor(val pool: EnginePool, val pages: TabP
 
 private object Worker : BackgroundWork {
     override suspend fun <T> run(work: () -> T): T = withContext(Dispatchers.Default) { work() }
+}
+
+/** A stored list for the engine's tabs. */
+private fun SiteChoiceStore<Map<String, Unit>, Unit>.asList() = object : SiteList {
+    override fun contains(site: String) = site in this@asList
+    override fun set(site: String, isIn: Boolean) = this@asList.setIn(site, isIn)
 }
 
 /** The one place where Plain's services are made and handed to each other (docs/plan/01, 2.3). Making it opens nothing. */
@@ -213,12 +224,21 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         override val isDone get() = !lazyVisits.isInitialized() || lazyVisits.value.isAllWritten
     }
 
+    /** Each goes out as it is chosen: here only the last one's end is waited for. */
+    private val owedChoices = object : Owed {
+        override suspend fun write(): Boolean {
+            if (lazySiteChoices.isInitialized()) siteChoices.flush()
+            return true
+        }
+        override val isDone get() = true
+    }
+
     /** The engine cannot say later whether another one came. */
     private val cookies = object : Owed {
         override suspend fun write() = browserServices.pool.write()
         override val isDone get() = true
     }
-    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, windows.ofTabs, cookies), ::endProcess) }
+    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, owedChoices, windows.ofTabs, cookies), ::endProcess) }
 
     /** A window is made in [task]. */
     internal fun windowMade(task: Int) = tasks.isBack(task)
@@ -238,8 +258,12 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val window = { tab: TabID -> windows.store.windowID(tab)?.let(windows::live) as? Activity }
         // A notice has no place on the screen before docs/plan/03, P3-15 (`WITHOUT_A_PLACE`).
         val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window) { access }, tell = { _, _ -> false })
-        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, appLinks)
+        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks)
     }
+
+    /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */
+    private val lazySiteChoices = lazy(LazyThreadSafetyMode.NONE) { SiteChoices({ core().main }, scope) }
+    internal val siteChoices by lazySiteChoices
 
     private val began = Clock.System.now()
 
@@ -248,7 +272,10 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal val visits by lazyVisits
 
     /** A window leaves the screen, and Plain may end at any moment. */
-    internal fun writeVisits() { if (lazyVisits.isInitialized()) lazyVisits.value.run { main.launch { flush() } } }
+    internal fun writeOwed() {
+        if (lazyVisits.isInitialized()) lazyVisits.value.run { main.launch { flush() } }
+        if (lazySiteChoices.isInitialized()) scope.launchBeside { siteChoices.flush() }
+    }
 
     /** Asked only once a load has failed. */
     internal val network by lazy(LazyThreadSafetyMode.NONE) { networkOfBuild(phoneNetwork(context)) }
@@ -258,6 +285,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val pool = EnginePool(engineOfBuild(engine), MainLater(), shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) })
         val pages = TabPages(pool, main, lazyVisits.value, began, appLinks)
         windows.follow(pages::follow)
+        scope.launchBeside { val _ = siteChoices.load() }
         pool.prepare {
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }

@@ -8,6 +8,9 @@ import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageParent
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageWord
+import com.plainbrowser.engine.web.PopupNotice
+import com.plainbrowser.engine.web.SiteList
+import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.TabShell
 import com.plainbrowser.engine.web.Tier
 import com.plainbrowser.engine.web.WindowEngines
@@ -39,6 +42,16 @@ class WebViewPoolTests {
         var owned: String? = null
         override fun openInApp(tab: EngineTab, address: String) = (address == owned).also { if (it) said += "app $address" }
         override val permissions get() = error("no page asks here")
+        val allowed = hashSetOf<String>()
+        override val popupSites = SiteLists(object : SiteList {
+            override fun contains(site: String) = site in allowed
+            override fun set(site: String, isIn: Boolean) { if (isIn) allowed += site else allowed -= site }
+        })
+        var notice: PopupNotice? = null
+        override fun heldBack(tab: EngineTab, notice: PopupNotice): () -> Unit {
+            this.notice = notice
+            return {}
+        }
         override fun followOwn(tab: EngineTab, address: String) { said += "follows $address" }
     }
 
@@ -74,6 +87,51 @@ class WebViewPoolTests {
             until("the window closes: ${shell.said}") { "closes the window" in shell.said }
             assertEquals(listOf("opens mailto:heron@example.com", "closes the window"), shell.said)
             pool.close(shell.child!!)
+            shell.window.leave()
+        }
+    }
+
+    /** The person opens one that was held back and allows its site, whose next one then opens by itself. */
+    @Test fun aWindowThatWasHeldBack() = TestSite { path ->
+        "<title>${path.substringBefore('?').drop(1)}</title>" +
+            if (path.startsWith("/untouched")) "<script>onload = () => window.open(location.href.replace('localhost', '127.0.0.1').replace('untouched', 'child'))</script>" else "<p>A page."
+    }.use { site ->
+        onStage {
+            val pool = pool()
+            shell.window = window {}
+            shell.notice = null
+            for ((way, isOwn) in listOf("none" to true, "cross-site" to false)) {
+                shell.child = null
+                // An address of its own: a page that is kept asks no server.
+                val path = "/child?$way"
+                val far = "http://127.0.0.1:${site.port}$path"
+                val tab = pool.makeTab()
+                shell.window.show(listOf(tab))
+                tab.load("http://localhost:${site.port}/untouched?$way")
+                if (isOwn) {
+                    until("it is told") { shell.notice != null }
+                    assertEquals("localhost", shell.notice!!.site)
+                    assertEquals(null, shell.child)
+                    assertTrue(shell.notice!!.allow())
+                }
+                until("the window opens") { shell.child != null }
+                val child = shell.child!!
+                fun isThere() = child.state.value.run { title == "child" && !isLoading && child.tier.value == Tier.Live }
+                assertEquals("it shows at once where it goes", far, child.state.value.address)
+                until("its page is there") { isThere() }
+                assertEquals("$way: asked for once", 1, site.count(path))
+                assertEquals(way, site.header(path, "Sec-Fetch-Site"))
+                assertEquals("", site.header(path, "Referer"))
+                // Its view goes, and Plain's own list brings the page back.
+                shell.window.show(listOf(tab))
+                until("there is room for one") { child.tier.value == Tier.Discarded }
+                shell.window.show(listOf(child))
+                until("its page is there again") { isThere() }
+                child.state.value.run { assertEquals(listOf(far, false, false), listOf(address, canGoBack, canGoForward)) }
+                assertEquals(0, child.historySteps(forward = false).size)
+                pool.close(child)
+                pool.close(tab)
+            }
             shell.window.leave()
         }
     }

@@ -27,7 +27,10 @@ import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.PageWord
 import com.plainbrowser.engine.web.PhoneAccess
+import com.plainbrowser.engine.web.PopupNotice
 import com.plainbrowser.engine.web.ProfileGate
+import com.plainbrowser.engine.web.SiteList
+import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.web.TabShell
@@ -80,6 +83,7 @@ class TabPagesTests {
             this.isReturn = isReturn
         }
         override fun stop() = Unit
+        override fun loadFromNobody(address: String) = Unit
         override fun reload() = Unit
         override fun goBack() = Unit
         override fun goForward() = Unit
@@ -125,6 +129,11 @@ class TabPagesTests {
         }) { _, _ -> false }
         override fun openOutside(tab: EngineTab, address: String) = false
         override fun followOwn(tab: EngineTab, address: String) = Unit
+        override val popupSites = SiteLists(object : SiteList {
+            override fun contains(site: String) = true
+            override fun set(site: String, isIn: Boolean) = Unit
+        })
+        override fun heldBack(tab: EngineTab, notice: PopupNotice) = null
     }
 
     private object Ground : PageParent {

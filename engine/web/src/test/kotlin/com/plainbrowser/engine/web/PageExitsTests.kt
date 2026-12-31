@@ -363,6 +363,19 @@ internal class FakeShell : TabShell {
     override val permissions = SitePermissions(CoroutineScope(Dispatchers.Unconfined), answers, phone) { _, notice -> showsNotices.also { said += "notice ${notice.message?.english}" } }
 
     override fun tell(tab: EngineTab, word: PageWord) { said += "tells $word" }
+
+    /** The sites whose pop-ups the person allowed, in the regular tabs. */
+    val allowed = HashSet<String>()
+    override val popupSites = SiteLists(object : SiteList {
+        override fun contains(site: String) = site in allowed
+        override fun set(site: String, isIn: Boolean) { if (isIn) allowed += site else allowed -= site }
+    })
+    val notices = mutableListOf<PopupNotice>()
+    override fun heldBack(tab: EngineTab, notice: PopupNotice): (() -> Unit)? {
+        if (!showsNotices) return null
+        notices += notice
+        return { notices -= notice }
+    }
     override fun openOutside(tab: EngineTab, address: String): Boolean { said += "opens $address"; return hasApps }
     override fun followOwn(tab: EngineTab, address: String) { said += "follows $address" }
 }

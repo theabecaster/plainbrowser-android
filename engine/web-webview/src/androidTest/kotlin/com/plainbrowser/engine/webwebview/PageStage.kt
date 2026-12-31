@@ -13,6 +13,8 @@ import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.ProfileGate
+import com.plainbrowser.engine.web.scripts.FrameDocument
+import com.plainbrowser.engine.web.scripts.HeldPopup
 import com.plainbrowser.testing.webcontract.FramesServer
 import com.plainbrowser.testing.webcontract.Ground
 import com.plainbrowser.testing.webcontract.inWindow
@@ -87,6 +89,10 @@ internal class Told : EngineViewEvents {
         return window()
     }
     override fun closesWindow() { moves += "closes" }
+
+    /** What the engine refused: its frame, and where it was to lead. */
+    val popups = mutableListOf<Pair<FrameDocument, HeldPopup>>()
+    override fun heldBack(document: FrameDocument, popup: HeldPopup) { popups += document to popup }
 
     /** What happened with links and fingers, in one line each. */
     val moves = mutableListOf<String>()

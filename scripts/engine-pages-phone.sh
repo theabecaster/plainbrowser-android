@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Runs what only a real WebView can show of the engine module (`WebViewPageTests`, `WebViewTabStateTests`, `WebViewGroundTests`, `WebViewDecisionsTests`), and on request the contract cases of the page scripts,
+# Runs what only a real WebView can show of the engine module (`WebViewPageTests`, `WebViewTabStateTests`, `WebViewGroundTests`, `WebViewDecisionsTests`, `WebViewHeldPopupsTests`), and on request the contract cases of the page scripts,
 # what `ground.js` costs on a page that changes its root at every frame, what a new tab takes,
 # or what the cache for Back gives and loses (no pass or fail).
 #
@@ -33,7 +33,7 @@ phone_install $apk $id || { print "FAILED: the test app was not installed"; exit
 
 print "Android $(on getprop ro.build.version.release | tr -d '\r'), $(on dumpsys webviewupdate | tr -d '\r' | sed -n 's/^ *Current WebView package (name, version): /WebView /p')"
 failures=0
-classes=(WebViewPageTests WebViewTabStateTests WebViewGroundTests WebViewDecisionsTests)
+classes=(WebViewPageTests WebViewTabStateTests WebViewGroundTests WebViewDecisionsTests WebViewHeldPopupsTests)
 [[ ${2:-} == decisions ]] && classes=(WebViewDecisionsTests)
 [[ ${2:-} == contract ]] && classes+=(EngineContractTests WebViewContractTests)
 [[ ${2:-} == newtab ]] && classes=(WebViewCosts#ofANewTab)

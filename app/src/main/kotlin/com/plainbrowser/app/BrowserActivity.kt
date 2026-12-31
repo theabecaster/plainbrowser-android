@@ -230,7 +230,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onStop() {
         privateCover.rule.stopped()
         windows.left()
-        services.writeVisits()
+        services.writeOwed()
         engines?.isSeen = false
         ahead?.seen(false)
         super.onStop()

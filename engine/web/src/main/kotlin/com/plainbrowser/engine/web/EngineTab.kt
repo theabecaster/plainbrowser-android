@@ -30,7 +30,7 @@ interface TabVisits {
  * One tab, as the engine has it: the state of its page and the person's commands. [EnginePool] makes it. It stays when its view goes; its address and title bring
  * the page back. Main thread.
  */
-class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null) {
+class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null, isByItself: Boolean = false) {
     /** Its pages, whether a view has them or not. */
     internal val history = TabHistory()
     private val page = MutableStateFlow(PageState(address, title))
@@ -38,6 +38,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     // What its pages may do in a while. The tab's, as on the iPhone: a view that goes and comes back begins no new count.
     internal val dialogs = RateLimiter(FixedChoices.dialogLimit, FixedChoices.dialogWindow, pool.clock)
+    internal val ownPopups = TabPopups(isByItself)
     internal val popups = RateLimiter(FixedChoices.popupLimit, FixedChoices.popupWindow, pool.clock)
     internal val outsideQuestions = RateLimiter(FixedChoices.externalAppLimit, FixedChoices.externalAppWindow, pool.clock)
 
@@ -86,6 +87,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** For good: nothing brings it back, and a tab that is opened again with its [id] is another one. */
     internal var isClosed = false
 
+    /** No person asked for its page, until that is there or they do. */
+    internal var isNobodys = isByItself
+
     /** The redirects of the load that is under way, while they are offered to apps. */
     internal var redirects: AppLinkRedirects? = null
 
@@ -97,6 +101,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     fun load(address: String) {
         goesOn()
+        isNobodys = false
         pool.load(this, address)
     }
     internal fun source() = pool.viewOf(this)?.source()

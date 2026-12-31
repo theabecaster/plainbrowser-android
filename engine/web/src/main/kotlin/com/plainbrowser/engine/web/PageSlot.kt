@@ -4,6 +4,8 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.mediaStateGrace
+import com.plainbrowser.engine.web.scripts.FrameDocument
+import com.plainbrowser.engine.web.scripts.HeldPopup
 
 /** One page view and what hangs on it. It is there only as long as the view. */
 internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Boolean, private val later: Later, private val pool: EnginePool) : EngineViewEvents {
@@ -11,6 +13,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     var tab: EngineTab? = null
     private val exits = PageExits(pool.clock, pool.shell, ::shown)
     private val asks = PageAsks(pool.shell, ::shown)
+    private val popups = HeldPopups(
+        pool.clock, { tab?.ownPopups }, { pool.shell.popupSites.of(tab?.isPrivate == true) }, { shown() != null },
+        { notice -> shown()?.let { pool.shell.heldBack(it, notice) } }, { address, isByItself -> pool.openHeld(this, address, isByItself) },
+    )
     val page = factory.view(this, profile, isPrivate)
 
     /** The window in whose tree it stands. */
@@ -19,7 +25,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         set(value) {
             val wasShown = field == Stand.Shown
             field = value
-            if (wasShown != (value == Stand.Shown)) if (wasShown) asks.disappeared() else asks.appeared()
+            if (wasShown != (value == Stand.Shown)) if (wasShown) {
+                asks.disappeared()
+                popups.disappeared()
+            } else asks.appeared()
         }
     var pane = -1
     var isResting = false
@@ -71,6 +80,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun tapped() {
         if (hasPage) tab?.redirects = null
         exits.tapped()
+        popups.tapped()
     }
     override fun visited(address: String, title: String) { if (!isOver) tab?.visited(address, title) }
     override fun named(address: String, title: String) { if (!isOver) tab?.named(address, title) }
@@ -103,6 +113,9 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     fun asksNoMore() = asks.takeBack()
     override fun pressed(element: PressedElement) { shown()?.let { pool.shell.pressed(it, element) } }
     override fun opensWindow(): EngineView? = if (isOver || tab?.popups?.allows() != true) null else pool.openChild(this)
+    override fun heldBack(document: FrameDocument, popup: HeldPopup) { if (!isOver) popups.heldBack(document, popup) }
+    override fun began(document: FrameDocument) { if (!isOver) popups.began(document) }
+    override fun ended(document: FrameDocument) = popups.ended(document)
     override fun closesWindow() { tab?.takeIf { !isOver && it.opener != null }?.let(pool.shell::wantsToClose) }
 
     /** The view is for a window that the page of [opener] opens. */
@@ -125,7 +138,11 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean) {
         wasAsked = true
         commanded()
-        if (isFromOrigin) page.loadFromOrigin(address, isReturn) else page.load(address, isReturn)
+        when {
+            tab?.isNobodys == true -> page.loadFromNobody(address)
+            isFromOrigin -> page.loadFromOrigin(address, isReturn)
+            else -> page.load(address, isReturn)
+        }
     }
 
     /** The first word of its view. */
@@ -162,7 +179,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         }
         use = state.use
         isLoading = state.isLoading
-        if (state.address != null && !state.isOnItsWay) hasPage = true
+        if (state.address != null && !state.isOnItsWay) {
+            hasPage = true
+            tab.isNobodys = false
+        }
         tab.follow(state, wasAsked)
         if (hasPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()

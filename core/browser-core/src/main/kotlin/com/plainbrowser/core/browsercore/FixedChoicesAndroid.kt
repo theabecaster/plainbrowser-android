@@ -340,3 +340,9 @@ val FixedChoices.profileMarkRenewal get() = 7.days
  * iPhone: "Guardar paquete" and its four neighbours need 0.93 there.
  */
 val FixedChoices.pageSheetChipScale get() = 0.85f
+
+/**
+ * Whether an allowed site's pop-up opens by itself also when it leads to another site. It goes there from an empty page, so that server takes it for what it is, another site's wish, and keeps back what it
+ * keeps for the person's own. That rests on the engine: `WebViewHeldPopupsTests` looks at it in each new WebView. If one fails, false: such a pop-up is then held back and told.
+ */
+val FixedChoices.popupsLeadAnywhere get() = true

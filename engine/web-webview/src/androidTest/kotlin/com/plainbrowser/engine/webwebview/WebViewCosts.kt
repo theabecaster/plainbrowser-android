@@ -11,7 +11,10 @@ import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageWord
 import com.plainbrowser.engine.web.PhoneAccess
+import com.plainbrowser.engine.web.PopupNotice
 import com.plainbrowser.engine.web.SiteAnswers
+import com.plainbrowser.engine.web.SiteList
+import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.TabShell
 import com.plainbrowser.engine.web.scripts.PageScript
@@ -218,4 +221,9 @@ internal object NoShell : TabShell {
     override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}.also { answer(question.unasked) }
     override fun opened(tab: EngineTab, from: EngineTab) = false
     override fun wantsToClose(tab: EngineTab) = Unit
+    override val popupSites = SiteLists(object : SiteList {
+        override fun contains(site: String) = false
+        override fun set(site: String, isIn: Boolean) = Unit
+    })
+    override fun heldBack(tab: EngineTab, notice: PopupNotice) = null
 }

@@ -210,6 +210,7 @@ class EnginePool(
         privates.end(fading.toList())
         fading.clear()
         shell.permissions.privateSessionEnded()
+        shell.popupSites.privateSessionEnded()
     }
 
     /** A page has the file picker or the camera open: another app's window, which gives back to this process alone. */
@@ -226,6 +227,19 @@ class EnginePool(
         if (!shell.opened(child, opener)) close(child)
         settle()
         return slot.page.takeUnless { child.isClosed }
+    }
+
+    /**
+     * A pop-up of the page of [from] that the engine refused: a new tab beside it, whose page has nothing of that one.
+     *
+     * @param isByItself its site is allowed, and nobody was asked
+     */
+    internal fun openHeld(from: PageSlot, address: String, isByItself: Boolean) {
+        val opener = from.tab ?: return
+        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, opener.profile, opener.isPrivate, opener = opener.id, isByItself)
+        if (!shell.opened(child, opener)) return close(child)
+        // Now that somebody hears where it goes.
+        load(child, address)
     }
 
     fun window(parent: PageParent): WindowEngines = WindowEngines(this, parent, later).also { windows += it }

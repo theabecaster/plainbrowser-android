@@ -34,6 +34,7 @@ class PageAreaTest {
         override fun drawAgain() = Unit
         override fun load(address: String, isReturn: Boolean) = Unit
         override fun stop() = Unit
+        override fun loadFromNobody(address: String) = Unit
         override fun reload() = Unit
         override fun goBack() = Unit
         override fun goForward() = Unit

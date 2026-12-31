@@ -17,9 +17,9 @@ import org.junit.jupiter.api.Test
 class HeldPopupsTests {
     private val clock = TestTimeSource()
     private val allowed = mutableSetOf<String>()
-    private val sites = object : PopupSites {
+    private val sites = object : SiteList {
         override fun contains(site: String) = site in allowed
-        override fun set(site: String, isAllowed: Boolean) { if (isAllowed) allowed += site else allowed -= site }
+        override fun set(site: String, isIn: Boolean) { if (isIn) allowed += site else allowed -= site }
     }
     private var tab: TabPopups? = TabPopups()
     private var isShown = true
@@ -208,6 +208,7 @@ class HeldPopupsTests {
         assertEquals(3, popups.held)
         assertEquals(0, told.size)
         assertEquals(emptyList<String>(), opened)
+        allowed.clear()
         wants("https://b.com/")
         assertEquals(4, told.single().count, "the page's own is still told")
     }
@@ -268,15 +269,14 @@ class HeldPopupsTests {
         assertEquals(2, popups.held)
     }
 
-    @Test fun toAnotherSiteItTakesThePerson() {
+    @Test fun anAllowedSitesLeadsAnywhereOnTheWeb() {
         allowed += "a.com"
-        for (address in listOf("https://b.com/pay", "https://pay.a.com/", "https://a.com.b.com/")) {
-            goes()
-            wants(address)
-            assertEquals(emptyList<String>(), opened)
-            assertFalse(told.last().offersAllow)
-        }
-        assertTrue(told.last().open())
-        assertEquals(listOf("https://a.com.b.com/"), opened)
+        val addresses = listOf("https://b.com/pay", "http://pay.a.com/", "HTTPS://a.com.b.com/")
+        for (address in addresses) wants(address)
+        assertEquals(addresses.map { "$it by itself" }, opened)
+        goes()
+        for (address in listOf("blob:https://a.com/1", "BLOB:https://a.com/2", "about:blank", "intent:https:")) wants(address)
+        assertEquals(3, opened.size)
+        assertEquals(4, popups.held)
     }
 }
