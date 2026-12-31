@@ -10,7 +10,7 @@ package com.plainbrowser.engine.messages
  *
  * - done: the row does what it is for.
  * - waits: the row stays in the queue, with all behind it, and nothing of it is stored or told.
- * - held: the commit is kept, the queue goes on, and nothing that is stored of the chat changes. When there is no chat yet, nothing of it shows.
+ * - held: the commit is kept, the queue goes on, and nothing that is stored of the chat changes. Commits that end too early lead here too: what came of them is true, and the next try may bring the rest. When there is no chat yet, nothing of it shows.
  * - without: the row is decided without it, for good.
  * - dropped: there is no chat, and it is told that something was missing.
  * - request: the chat is there, and nobody has accepted it.
@@ -31,11 +31,11 @@ internal val ANSWERS = """
     the earlier lists of who made a chat  | done    | waits   | waits  | waits   | held       | held    | waits   | waits
     the list of who accepted              | done    | -       | -      | without | without    | without | waits   | waits
     the lists of a new chat's members     | done    | -       | -      | done    | done       | done    | done    | done
-    the commits of a new chat             | done    | waits   | waits  | waits   | held       | dropped | waits   | waits
-    the commits in a gap                  | done    | held    | held   | held    | held       | held    | waits   | waits
-    the commits after the row             | done    | waits   | waits  | waits   | held       | waits   | waits   | waits
-    the same, and somebody else is named  | done    | waits   | waits  | waits   | held       | waits   | waits   | waits
-    all commits, for ones that are broken | done    | waits   | waits  | waits   | held       | held    | waits   | waits
+    the commits of a new chat             | done    | held    | waits  | held    | held       | dropped | waits   | waits
+    the commits in a gap                  | done    | held    | waits  | held    | held       | held    | waits   | waits
+    the commits after the row             | done    | held    | waits  | held    | held       | dropped  | waits   | waits
+    the same, and somebody else is named  | done    | held    | waits  | held    | held       | dropped  | waits   | waits
+    all commits, for ones that are broken | done    | held    | waits  | held    | held       | held    | waits   | waits
     a new chat                            | done    | request | -      | request | waits      | without | waits   | waits
     a chat that this account is back in   | done    | request | -      | request | waits      | request | waits   | waits
 """

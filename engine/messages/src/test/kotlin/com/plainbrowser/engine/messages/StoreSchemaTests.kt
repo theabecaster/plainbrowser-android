@@ -29,10 +29,12 @@ internal fun Database.long(sql: String) = fetchOne(sql) { it.long(0) }
 /** The store against the recorded end of the iPhone's migrations, `contract/vectors/messages/store/`. */
 class StoreSchemaTests {
     private val recorded = Recorded.file("vectors/messages/store/schema.json")
-    private val androidMigrations = listOf("android.baseline.m28", "android.1.notifications", "android.2.failures", "android.3.queue")
+    private val androidMigrations = listOf("android.baseline.m28", "android.1.notifications", "android.2.failures", "android.3.queue", "android.4.waiting")
     /** What only Android has, by name and nothing else. */
-    private val androidTables = setOf("android_row", "android_row_gone", "android_countdown", "android_deadline", "android_held_commit", "android_held_envelope", "android_queue")
-    private val androidIndexes = setOf("android_receive_failure_on_sender")
+    private val androidTables = setOf("android_row", "android_row_gone", "android_countdown", "android_deadline", "android_held_commit", "android_held_envelope", "android_queue", "android_held_commit_for", "android_held_envelope_for", "android_held_envelope_version", "android_held_by", "android_unopened")
+    /** Its indexes and triggers of the iPhone's tables. */
+    private val androidIndexes = setOf("android_receive_failure_on_sender", "android_receive_failure_on_unseen", "android_held_envelope_on_chat", "android_held_envelope_on_name", "android_held_envelope_in", "android_held_envelope_out", "android_receive_failure_unseen")
+    private val ownIndexes = setOf("android_held_commit_for_on_account", "android_held_envelope_for_on_account", "android_held_envelope_version_in_chat", "android_unopened_on_message")
 
     private fun Database.schema() =
         fetchAll("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name") { row -> List(4) { row.text(it) } }
@@ -42,7 +44,7 @@ class StoreSchemaTests {
         assertEquals(148 to 33, expected.size to recorded.texts("migrations").size)
         store.read { db ->
             val (own, found) = db.schema().partition { it[2] in androidTables || it[1] in androidIndexes }
-            assertEquals((androidIndexes.sorted() + androidTables.sorted()), own.map { it[1] }, "a table without an index of its own")
+            assertEquals((androidIndexes + ownIndexes + androidTables).sorted(), own.map { it[1]!! }.sorted(), "nothing else")
             assertEquals(emptyList<Any>(), expected - found.toSet(), "missing or different")
             assertEquals(emptyList<Any>(), found - expected.toSet(), "not the iPhone's")
             assertEquals(recorded.texts("migrations") + androidMigrations, db.texts("SELECT identifier FROM grdb_migrations ORDER BY rowid"))

@@ -379,8 +379,6 @@ ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Cyrl	the code of
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Grek	the code of a script, compared and never shown
 core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	does not read	a line of the log
 core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	queue row  () : 	a line of the log
-engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/ServerRows.kt	sender_account = ?	part of an SQL statement: no screen shows it
-engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/ServerRows.kt	conversation_server_id = ?	part of an SQL statement: no screen shows it
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	reason = 	part of an SQL statement: no screen shows it
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	id = ?	part of an SQL statement: no screen shows it
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	conversation_server_id = ?	part of an SQL statement: no screen shows it
@@ -395,5 +393,6 @@ platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.k
 app/src/measure/kotlin/com/plainbrowser/app/SearchStandIn.kt	A page about herons, number 	a made-up row of the measured search, in no release
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Handed	a folder
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/Pictures.kt	Pictures	a folder of an isolated run
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/MessagesStore.kt	conversation_server_id, sender_account, sender_device, client_id	part of an SQL statement: no screen shows it
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/PaperShaders.kt	*	shader code
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabHistory.kt	Load	the name of a step that hides its address, for a log

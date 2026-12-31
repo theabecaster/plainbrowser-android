@@ -173,14 +173,7 @@ internal class StorePins(private val db: Database, private val own: ID16, privat
             pin.state == KeyState.Changed -> noteChange(contact, pin.candidate?.prompt == ChangePrompt.DevicesChanged)
             before?.state == KeyState.Changed -> {
                 // All that waited for this answer waits from now on like any other: its age counts from here, also that of what stands behind a commit of theirs.
-                db.execute(
-                    """
-                    UPDATE held_commit SET received_at = ? WHERE conversation_server_id IN (
-                      SELECT conversation_server_id FROM held_commit WHERE actor_account = ?
-                      UNION SELECT c.server_id FROM conversation c JOIN member m ON m.conversation_id = c.id WHERE m.contact_id = ?)
-                    """,
-                    arguments(nowMs, pin.accountID.uuidString, contact),
-                )
+                StoreWaiting.renew(db, pin.accountID, nowMs)
                 db.execute(
                     "UPDATE key_notice SET accepted_at = ?, quiet = ? WHERE contact_id = ? AND accepted_at IS NULL",
                     arguments(nowMs, if (notice?.isQuiet == true) 1L else 0L, contact),

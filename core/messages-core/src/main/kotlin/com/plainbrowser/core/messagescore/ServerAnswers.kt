@@ -29,16 +29,32 @@ class DeviceListPage private constructor(o: JSONObjectReader) {
     }
 }
 
-/** `GET /v1/conversations/{id}/commits`: one page. */
-class CommitPage private constructor(o: JSONObjectReader) {
+/**
+ * `GET /v1/conversations/{id}/commits?after=`: one page. It is taken only as the server makes it: the first commit has the version behind [after], each next one the version behind that, and a later
+ * place. The server reads them in the order of the versions, from a table with one line for each version of a chat, and whoever is a member reads all of them, also one who was let in again
+ * (`HandleCommits` and `commitsAbove`; api 5). So a commit that cannot be read counts by where it stands in the page.
+ */
+class CommitPage private constructor(o: JSONObjectReader, after: ULong) {
     val membershipVersion = o.int("membership_version")
-    private val all = o.array("commits").map(::JSONObjectReader).map { Triple(it.int("seq"), it.data("commit"), it.data("sig")) }
+    private val all = o.array("commits").map(::JSONObjectReader).map { Triple(it.int("seq"), it.data("commit"), it.data("sig")) }.map { (seq, c, sig) -> seq to orNull { SignedCommit(c, sig) } }
     val count = all.size
-    val commits: List<MembershipChain.Fetched> = java.util.List.copyOf(all.mapNotNull { (seq, c, sig) -> orNull { MembershipChain.Fetched(seq, SignedCommit(c, sig)) } })
+    val commits: List<MembershipChain.Fetched> = java.util.List.copyOf(all.mapNotNull { (seq, commit) -> commit?.let { MembershipChain.Fetched(seq, it) } })
+
+    /** The place of the first one that this version of Plain cannot read. */
+    val unread: ULong? = all.firstOrNull { (_, commit) -> commit == null }?.first
+
+    init {
+        var last = 0uL
+        for ((n, one) in all.withIndex()) {
+            val (seq, commit) = one
+            if (seq <= last || commit != null && commit.commit.newVersion != after + n.toULong() + 1uL) throw MemberException("commits")
+            last = seq
+        }
+    }
     override fun toString() = "CommitPage"
 
     companion object {
-        fun read(o: JSONObjectReader) = CommitPage(o)
+        fun read(o: JSONObjectReader, after: ULong) = CommitPage(o, after)
     }
 }
 

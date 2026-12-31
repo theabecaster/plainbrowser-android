@@ -335,6 +335,29 @@ val FixedChoices.privateProfilesPerProcess get() = 50
  */
 val FixedChoices.profileMarkRenewal get() = 7.days
 
+// What waits in Messages for a key or a commit. It holds what nobody has checked yet, so each number is what an honest account does not reach, and what the phone can carry
+// when somebody means harm.
+
+/** So long a chat that waits is not tried again by itself. Each try asks the server two or more questions, and what lets it go on mostly comes with a list, which tries it at once. */
+val FixedChoices.messagesWaitingPause get() = 1.hours
+/** Chats that one end of the queue tries. The rest has its turn at the next one, so that many of them never fill the line to the server. */
+val FixedChoices.messagesWaitingTries get() = 20
+/** Groups that wait without being here, for each account that put this one in, and together. Nobody is put into twenty by one person whose key is not known yet. */
+val FixedChoices.messagesWaitingGroupsPerAccount get() = 20
+/** Friends and strangers have rooms of their own, so that no stranger, however many accounts they make, costs a friend anything. That of the friends is the larger one. */
+val FixedChoices.messagesWaitingGroupsOfFriends get() = 70
+val FixedChoices.messagesWaitingGroupsOfStrangers get() = 30
+/** Bytes of the envelopes that wait, for each account that sent them, and together, again in two rooms. Text is short: 4 MiB are some thousand messages. */
+val FixedChoices.messagesWaitingBytesPerAccount get() = 4L shl 20
+val FixedChoices.messagesWaitingBytesOfFriends get() = 24L shl 20
+val FixedChoices.messagesWaitingBytesOfStrangers get() = 8L shl 20
+/** What a row costs beside its envelope, so that many small ones count too. */
+val FixedChoices.messagesWaitingRowBytes get() = 256L
+/** Reasons that are kept, for each account, of envelopes that show nowhere. They tell a repeat apart; after so many the rest is only counted. */
+val FixedChoices.messagesFailuresPerAccount get() = 1000
+/** Deletions that are kept of groups that never began here. Only the account's own phones write one, and nobody deletes that many groups before they arrive. */
+val FixedChoices.messagesDeletionsNotHere get() = 1000
+
 /**
  * How far the words under five chips of the page sheet shrink, all alike, before one is cut. Many Android phones are 360 dp wide, 15 less than the narrowest
  * iPhone: "Guardar paquete" and its four neighbours need 0.93 there.

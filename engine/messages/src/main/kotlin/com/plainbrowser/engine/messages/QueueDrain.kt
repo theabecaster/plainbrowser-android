@@ -27,6 +27,8 @@ import kotlinx.coroutines.withContext
 internal class QueueBatch(val db: Database, val nowMs: Long) {
     /** A row took a text away: nothing of it may stay in the files ([Write.WIPING]). */
     var wipes = false
+    /** Who holds how much of what waits was counted anew in this transaction. */
+    var isCounted = false
     private val later = ArrayList<suspend () -> Unit>()
 
     /** [work] runs when the batch is on the disk. The process may end before it does, so it only tells of what is stored. */
@@ -59,6 +61,9 @@ internal fun interface RowWork {
 
     /** The store refuses that too. What waited has to go all the same. */
     fun dropped(batch: QueueBatch) {}
+
+    /** It went on by itself ([QueueBatch.then]) and is not run again. Said once, after [QueueBatch.afterwards] of all that it stored. Never said when whoever drains leaves. */
+    fun ended(how: WorkEnd) {}
 }
 
 internal fun interface RowWorks {
@@ -305,23 +310,30 @@ internal class QueueDrain(store: AccountStore, private val works: RowWorks, priv
         val open = ArrayDeque(works)
         while (open.isNotEmpty()) {
             val work = open.removeFirst()
+            var how = WorkEnd.Cut
             try {
                 var errands = 0
                 while (true) {
                     currentCoroutineContext().ensureActive()
                     val end = batch(listOf(null to work))
-                    if (end is Stored) { open.addAll(0, end.next); break }
-                    // Without the network a thousand of them would wait for a thousand answers.
-                    if (!isAnswering || ++errands > MOST_ERRANDS) break
-                    (end as Stop).errand.run(calls)
+                    if (end is Stored) { open.addAll(0, end.next); how = WorkEnd.Stored; break }
+                    end as Stop
+                    // Without the network a thousand of them would wait for a thousand answers. What failed here is no question.
+                    if (!isAnswering && !end.isFailure) break
+                    if (++errands > MOST_ERRANDS) { how = WorkEnd.Answered; break }
+                    end.errand.run(calls)
                 }
             } catch (error: Exception) {
                 if (error.isTheEnd) throw error
-                if (error.isAboutTheRow) try { open.addAll(0, file(calls, null to work).next) } catch (again: Exception) {
+                if (error.isAboutTheRow) try {
+                    open.addAll(0, file(calls, null to work).next)
+                    how = if (error is ServerError) WorkEnd.Answered else WorkEnd.Refused
+                } catch (again: Exception) {
                     if (again.isTheEnd) throw again
                     isWhole = false
-                } else if (error !is ServerError) isWhole = false else if (error.isOfAll) isAnswering = false
+                } else if (error !is ServerError) isWhole = false else if (error.isOfAll) isAnswering = false else how = WorkEnd.Answered
             }
+            work.ended(how)
         }
         return isWhole
     }
@@ -332,8 +344,8 @@ internal class QueueDrain(store: AccountStore, private val works: RowWorks, priv
     private sealed interface End
     /** The first [count] rows are stored. [open]: the mark of [next] in [unfinished]. */
     private class Stored(val count: Int, val next: List<RowWork>, val open: Any?) : End
-    /** At the row [index] the server must be asked. */
-    private class Stop(val index: Int, val errand: Errand) : End
+    /** At the row [index] the server must be asked. [isFailure]: or something failed there, and [errand] throws it. */
+    private class Stop(val index: Int, val errand: Errand, val isFailure: Boolean = false) : End
     private class NotYet : Exception()
 
     /** One transaction, for all of [rows] or up to the first one that lets others go on. One without a place moves none. What is stored is also told, whoever has left meanwhile. When no place moves, nothing is written for it, and nobody has anything to acknowledge. */
@@ -371,7 +383,7 @@ internal class QueueDrain(store: AccountStore, private val works: RowWorks, priv
         } catch (error: Exception) {
             errand?.let { return@withContext Stop(at, it) }
             // It is about that row, and those before it are good. Without one it is the commit, for all of them.
-            if (at != NOWHERE) return@withContext Stop(at) { throw error }
+            if (at != NOWHERE) return@withContext Stop(at, { throw error }, isFailure = true)
             throw error
         }
         // What a work that goes on by itself leaves is part of it.

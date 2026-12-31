@@ -1,5 +1,8 @@
 package com.plainbrowser.engine.messages
 
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.messagesDeletionsNotHere
+import com.plainbrowser.core.browsercore.messagesFailuresPerAccount
 import com.plainbrowser.core.browsercore.sameText
 import com.plainbrowser.core.messagescore.Body
 import com.plainbrowser.core.messagescore.BodyEncoder
@@ -209,6 +212,7 @@ internal class StoreLedger(
             val row = db.fetchOne("SELECT id FROM conversation WHERE server_id = ?", arguments(op.conversation.uuidString)) { it.long(0) }
             if (row == null) {
                 val _ = noteDelete(db, op.conversation, op.deleteID, op.throughSeq.toLong())
+                forgetOldDeletes(db)
                 dropWaiting(db, op.conversation, op.throughSeq.toLong()) { hasRemoved = true }
                 return IngestOutcome.Dropped
             }
@@ -400,6 +404,7 @@ internal class StoreLedger(
             "DELETE FROM receive_failure WHERE sender_account = ? AND sender_device = ? AND client_id = ?",
             arguments(e.sender.uuidString, e.header.senderDevice.uuidString, e.clientID.bytes),
         )
+        StoreWaiting.opened(db, row.id)
     }
 
     /** The whole card in the form of the wire. What the lists show of it has columns of its own. */
@@ -503,6 +508,7 @@ internal class StoreLedger(
             """,
             arguments(message),
         )
+        StoreWaiting.opened(db, message)
         // What came before a message that did not open waits still, with its words.
         db.execute(
             "DELETE FROM pending_effect WHERE (conversation_id, target_author_id, target_client_id) = (SELECT conversation_id, author_id, client_id FROM message WHERE id = ?)",
@@ -533,11 +539,13 @@ internal class StoreLedger(
     fun takeUndecryptable(sender: ID16, senderDevice: ID16, clientID: ID16, seq: ULong, at: ULong, result: Long, isMessage: Boolean): Boolean {
         noteSeq(seq)
         val place = seq.toLong()
-        fun isIn(table: String) = db.fetchOne(
-            "SELECT 1 FROM $table WHERE sender_account = ? AND sender_device = ? AND client_id = ?", arguments(sender.uuidString, senderDevice.uuidString, clientID.bytes),
+        fun isTaken() = db.fetchOne(
+            "SELECT 1 FROM replay WHERE sender_account = ? AND sender_device = ? AND client_id = ?", arguments(sender.uuidString, senderDevice.uuidString, clientID.bytes),
         ) { true } == true
-        val isShown = isMessage && sender != account && place > clearedSeq && state != ChatState.DELETED && message(sender, clientID) == null && !isIn("replay") &&
-            !isIn("receive_failure") && !isDeleted(sender, clientID)
+        // One that was taken in counts for all chats. What did not open says nothing of another chat, where the server may have put the same one.
+        val hasFailed = db.fetchOne(REASON, arguments(server.uuidString, sender.uuidString, senderDevice.uuidString, clientID.bytes)) { true } == true
+        val isShown = isMessage && sender != account && place > clearedSeq && state != ChatState.DELETED && message(sender, clientID) == null && !isTaken() &&
+            !hasFailed && !isDeleted(sender, clientID)
         var placeholder: Long? = null
         if (isShown) {
             db.execute(
@@ -646,6 +654,7 @@ internal class StoreLedger(
     private fun clear(through: Long) {
         db.execute("UPDATE conversation SET cleared_seq = max(cleared_seq, ?) WHERE id = ?", arguments(through, conversation))
         dropWaiting(db, server, through) { hasRemoved = true }
+        StoreWaiting.clear(db, server, through)
         db.execute("DELETE FROM message_deleted WHERE substr(target, 1, 16) = ? AND seq > 0 AND seq <= ?", arguments(server.bytes, through))
         // The line of a changed key goes with them. One that waits for an answer stays, at the place where the chat now begins.
         db.execute("DELETE FROM key_notice WHERE conversation_id = ? AND accepted_at IS NOT NULL AND sort_key <= ?", arguments(conversation, through))
@@ -665,11 +674,31 @@ internal class StoreLedger(
     companion object {
         private const val COLUMNS = "m.id, m.seq, m.sent_at, m.kind, m.state, m.edit_count, m.last_effect_seq, m.snapshot_seq"
 
-        /** That a row was not taken in, and why ([result], protocol 11). */
-        fun noteFailure(db: Database, chat: ID16, sender: ID16, senderDevice: ID16, clientID: ID16, result: Long, message: Long?, nowMs: Long) = db.execute(
-            "INSERT OR IGNORE INTO receive_failure (conversation_server_id, sender_account, sender_device, client_id, result, message_id, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            arguments(chat.uuidString, sender.uuidString, senderDevice.uuidString, clientID.bytes, result, message, nowMs),
-        )
+        private const val REASON = "SELECT 1 FROM receive_failure WHERE conversation_server_id = ?1 AND sender_account = ?2 AND sender_device = ?3 AND client_id = ?4"
+
+        /** An envelope that is no new one, as far as anything is left of it: it waits in [chat], did not open there before, was taken in anywhere, is a message here, or was deleted. */
+        fun isKnown(db: Database, chat: ID16, sender: ID16, senderDevice: ID16, clientID: ID16, seq: ULong) = seq.toLong() <= deletedThrough(db, chat) || db.fetchOne(
+            """
+            $REASON UNION ALL SELECT 1 FROM held_envelope WHERE conversation_server_id = ?1 AND sender_account = ?2 AND sender_device = ?3 AND client_id = ?4
+            UNION ALL SELECT 1 FROM replay WHERE sender_account = ?2 AND sender_device = ?3 AND client_id = ?4
+            UNION ALL SELECT 1 FROM message_deleted WHERE target = ?5
+            UNION ALL SELECT 1 FROM message m JOIN conversation c ON c.id = m.conversation_id JOIN contact p ON p.id = m.author_id WHERE c.server_id = ?1 AND p.account_id = ?2 AND m.client_id = ?4
+            """,
+            arguments(chat.uuidString, sender.uuidString, senderDevice.uuidString, clientID.bytes, chat.bytes + sender.bytes + clientID.bytes),
+        ) { true } == true
+
+        /** That a row was not taken in, and why ([result], protocol 11). Without a [message] nobody sees it, and after many of one account the rest is only counted. */
+        fun noteFailure(db: Database, chat: ID16, sender: ID16, senderDevice: ID16, clientID: ID16, result: Long, message: Long?, nowMs: Long) {
+            if (db.fetchOne(REASON, arguments(chat.uuidString, sender.uuidString, senderDevice.uuidString, clientID.bytes)) { true } == true) return
+            val most = FixedChoices.messagesFailuresPerAccount
+            if (message == null && db.fetchOne("SELECT count(*) FROM (SELECT 1 FROM receive_failure WHERE sender_account = ? AND message_id IS NULL LIMIT $most)", arguments(sender.uuidString)) { it.long(0) }!! >= most) {
+                return StoreWaiting.countUnseen(db, nowMs)
+            }
+            db.execute(
+                "INSERT INTO receive_failure (conversation_server_id, sender_account, sender_device, client_id, result, message_id, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                arguments(chat.uuidString, sender.uuidString, senderDevice.uuidString, clientID.bytes, result, message, nowMs),
+            )
+        }
 
         // A deletion is about the server's chat, whether that is here or not.
 
@@ -683,6 +712,15 @@ internal class StoreLedger(
             db.execute("UPDATE chat_delete SET through = max(through, ?) WHERE conversation = ? AND delete_id = ?", arguments(through, name, id))
             return isNew
         }
+
+        /** The name of a deletion begins with its time, so the oldest ones go. An older app gives none, and that says nothing of its time. A group of which something waits may still begin. */
+        private fun forgetOldDeletes(db: Database) = db.execute(
+            """
+            DELETE FROM chat_delete WHERE (conversation, delete_id) IN (SELECT conversation, delete_id FROM chat_delete d
+              WHERE NOT EXISTS (SELECT 1 FROM conversation c WHERE c.server_id = d.conversation)
+                AND d.conversation NOT IN (SELECT conversation_server_id FROM held_commit UNION ALL SELECT conversation_server_id FROM held_envelope) ORDER BY delete_id = '' DESC, delete_id DESC LIMIT -1 OFFSET ${FixedChoices.messagesDeletionsNotHere})
+            """,
+        )
 
         /** What waits up to there would never show. No replay key stays of it: nobody has checked who sent it. */
         private fun dropWaiting(db: Database, chat: ID16, through: Long, wipes: () -> Unit) =

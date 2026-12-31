@@ -598,7 +598,7 @@ class StoreLedgerTests {
         assertEquals("Applied", pair.ben(4, 4, BodyEncoder.unsend(client(2), 2u)))
         val _ = pair.deleteConversation()
         assertFalse(pair.takeUndecryptable(ben, account(21), client(5), 9u))
-        assertFalse(pair.takeUndecryptable(ben, account(21), client(5), 1u, chat = two), "the same row in another chat")
+        assertTrue(pair.takeUndecryptable(ben, account(21), client(5), 1u, chat = two), "the same row in another chat is another loss")
         assertEquals(4L, db.long("SELECT count(*) FROM receive_failure"))
         val plan = db.fetchAll("EXPLAIN QUERY PLAN SELECT 1 FROM receive_failure WHERE sender_account = 'a' AND sender_device = 'b' AND client_id = x'01'") { it.text(3)!! }.single()
         assertTrue("android_receive_failure_on_sender" in plan, plan)

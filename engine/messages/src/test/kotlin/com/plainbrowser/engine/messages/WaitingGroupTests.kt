@@ -79,7 +79,7 @@ internal class WaitingGroupTests : RowsCase() {
             val new = list.list.devices.last().deviceID
             val chat = group(51)
             val _ = chat.create(1, ana, ben)
-            cuts["${chat.id.uuidString}/commits"] = { listOf(noCommit) + it.drop(1) }
+            cuts["${chat.id.uuidString}/commits"] = { it.unread(0) }
             // The server made it before anything was said to this account, also when its row comes later.
             val invitation = chat.invite(2, ana, me, device = known)
             fun row(commit: SignedCommit) { if (!areLost) put(chat, commit) }
@@ -150,8 +150,10 @@ internal class WaitingGroupTests : RowsCase() {
             same("the later word", Step.SaidLater in order && isKnown && deleted < 7, "laterword" in words)
             val waits = Step.SaidLater in order && !isKnown && deleted < 7
             same("the name", if (deleted == 0 && !wasOut) "secretname" else null, title)
-            for ((word, isThere) in listOf("firstword" to ("firstword" in words), "laterword" to ("laterword" in words || waits), "secretname" to (title != null))) same("$word in a file", isThere, isInAFile(word))
-            same("what waits", (if (waits) 1L else 0L) to 0L, count("held_envelope") to count("held_commit"))
+            // What was said in a group that did not begin has its own time.
+            val restWaits = Step.Said in order && deleted < 4 && state() == null
+            for ((word, isThere) in listOf("firstword" to ("firstword" in words || restWaits), "laterword" to ("laterword" in words || waits), "secretname" to (title != null || restWaits))) same("$word in a file", isThere, isInAFile(word))
+            same("what waits", (if (waits) 1L else 0L) + (if (restWaits) 2L else 0L) to 0L, count("held_envelope") to count("held_commit"))
             val isShown = isIn && isKnown && ((if (wasOut) 6 else 2) > deleted || "firstword" in words || "laterword" in words)
             same("the group in the list", isShown, state().let { it == ChatState.ACTIVE || it == ChatState.REQUEST })
         }

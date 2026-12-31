@@ -1,7 +1,6 @@
 package com.plainbrowser.engine.messages
 
 import com.plainbrowser.core.browsercore.FixedChoices
-import com.plainbrowser.core.browsercore.messagesHeldCommitMaxAge
 import com.plainbrowser.core.browsercore.messagesHeldCommitsPerConversation
 import com.plainbrowser.core.messagescore.BootstrapKeys
 import com.plainbrowser.core.messagescore.Commit
@@ -9,15 +8,16 @@ import com.plainbrowser.core.messagescore.CommitOp
 import com.plainbrowser.core.messagescore.ContactTrust
 import com.plainbrowser.core.messagescore.ConversationKind
 import com.plainbrowser.core.messagescore.Envelope
+import com.plainbrowser.core.messagescore.EnvelopeHeader
 import com.plainbrowser.core.messagescore.EnvelopePlaintext
 import com.plainbrowser.core.messagescore.ID16
-import com.plainbrowser.core.messagescore.KeyState
 import com.plainbrowser.core.messagescore.MemberRole
 import com.plainbrowser.core.messagescore.MembershipChain
 import com.plainbrowser.core.messagescore.Place
 import com.plainbrowser.core.messagescore.QueueRowFields
 import com.plainbrowser.core.messagescore.SignedCommit
 import com.plainbrowser.core.sqlite.Database
+import com.plainbrowser.core.sqlite.DatabaseException
 import com.plainbrowser.core.sqlite.Row
 import com.plainbrowser.core.sqlite.arguments
 import com.plainbrowser.core.sqlite.longOrNull
@@ -42,9 +42,11 @@ internal object HeldWords {
 /**
  * Who is in which chat, in one transaction of the store: the commits that count, the members that they name, and the commits that wait
  * (`saveChain`, `insertConversation` and `chain(of:)` in `MessagesEngine+Trust.swift`; the held ones in `+Receive.swift`). Nothing is kept in memory.
- * [wipes]: words or keys went, so the write has to be a [Write.WIPING] one.
+ * [wipes]: words or keys went, so the write has to be a [Write.WIPING] one. [frees]: something waits no longer.
  */
-internal class StoreChains(private val db: Database, private val pins: StorePins, private val own: ID16, private val nowMs: Long, private val wipes: () -> Unit) {
+internal class StoreChains(
+    private val db: Database, private val pins: StorePins, private val own: ID16, private val nowMs: Long, private val frees: () -> Unit = {}, private val wipes: () -> Unit,
+) {
     class Conversation(val id: Long, val state: Long, val ingestSeq: ULong, val version: ULong) {
         /** "Can't verify this group.", for good. */
         val isUnverifiable get() = state == ChatState.UNVERIFIABLE
@@ -63,8 +65,8 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
         class Here(val chain: MembershipChain) : Stored
     }
 
-    /** The commits that are stored, for whoever looks for the devices that signed them. */
-    fun signed(chat: Conversation): List<Commit> = commits(chat).mapNotNull { it?.second?.commit }
+    /** The commits that are stored, for whoever looks for the devices that signed them. Null in place of one that does not read. */
+    fun signed(chat: Conversation): List<Commit?> = commits(chat).map { it?.second?.commit }
 
     /** Whether each commit that is stored, read or not, is one of [commits]. */
     fun isIn(chat: Conversation, commits: List<MembershipChain.Fetched>): Boolean {
@@ -186,7 +188,7 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
     /** Nothing is taken or sent there any more, and what waited there goes. */
     fun giveUp(chat: ID16) {
         db.execute("UPDATE conversation SET state = ${ChatState.UNVERIFIABLE} WHERE server_id = ?", arguments(chat.uuidString))
-        dropHeld(chat.uuidString)
+        dropHeld(chat)
     }
 
     fun admit(chat: Conversation, seq: ULong) = db.execute("UPDATE conversation SET ingest_seq = max(ingest_seq, ?) WHERE id = ?", arguments(seq.toLong(), chat.id))
@@ -201,10 +203,7 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
         val change = SignedBlob.encode(commit.c, commit.sig)
         if (seq <= last || db.fetchOne("SELECT 1 FROM held_commit WHERE conversation_server_id = ? AND (change = ? OR seq = ?)", arguments(name, change, seq.toLong())) { true } == true) return Hold.Old
         // A server that goes on sending what cannot be applied fills nothing here.
-        if (db.fetchOne("SELECT count(*) FROM held_commit WHERE conversation_server_id = ?", arguments(name)) { it.long(0) }!! >= FixedChoices.messagesHeldCommitsPerConversation) {
-            giveUp(commit.commit.conversationID)
-            return Hold.Full
-        }
+        if (db.fetchOne("SELECT count(*) FROM held_commit WHERE conversation_server_id = ?", arguments(name)) { it.long(0) }!! >= FixedChoices.messagesHeldCommitsPerConversation) return Hold.Full
         db.execute(
             "INSERT INTO held_commit (queue_number, seq, conversation_server_id, actor_account, change, received_at) VALUES (?, ?, ?, ?, ?, ?)",
             arguments(q.toLong(), seq.toLong(), name, commit.commit.actorAccount.uuidString, change, nowMs),
@@ -218,11 +217,29 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
         Kept,
         /** Its place is not a new one, or it waits already. */
         Old,
-        /** Too many wait, and the chat is given up. */
+        /** Too many wait, and the chat has to be given up. */
         Full,
     }
 
-    fun chatsWithHeld(): List<ID16> = db.fetchAll("SELECT DISTINCT conversation_server_id FROM held_commit ORDER BY conversation_server_id") { ID16.parse(it.text(0)!!)!! }
+    /** Something waits, whatever it is. */
+    fun isAnythingHeld() = db.fetchOne("SELECT EXISTS (SELECT 1 FROM held_commit) OR EXISTS (SELECT 1 FROM held_envelope)") { it.long(0) } == 1L
+
+    /** There is something to try in [chat]: it is here, or a commit waits for it to begin. An envelope alone waits for that one. */
+    fun canGoOn(chat: ID16) = hasHeld(chat) || conversation(chat) != null
+
+    /** An envelope waits in [chat], whatever it waits for. */
+    fun isWaiting(chat: ID16) = db.fetchOne("SELECT 1 FROM held_envelope WHERE conversation_server_id = ? LIMIT 1", arguments(chat.uuidString)) { true } == true
+
+    /** Chats that go on with an answer of the server: a commit waits there, or an envelope behind one. */
+    fun chatsWaiting(): List<ID16> = db.fetchAll(
+        """
+        SELECT conversation_server_id FROM held_commit UNION SELECT conversation_server_id FROM held_envelope e WHERE $BEHIND
+          AND EXISTS (SELECT 1 FROM conversation c WHERE c.server_id = e.conversation_server_id AND c.state != ${ChatState.UNVERIFIABLE}) ORDER BY 1
+        """,
+    ) { ID16.parse(it.text(0)!!)!! }
+
+    /** Envelopes that wait for a list or a person's word are looked at as those behind a commit are, once: what let them go on may have come and not run. */
+    fun askAgain() = db.execute("UPDATE held_envelope SET reason = $BEHIND_COMMITS WHERE reason != $BEHIND_COMMITS")
 
     /** In the order of their places in the chat. The queue has the same one, unless the server mixed it while there was no chat. */
     fun held(chat: ID16): List<HeldCommit> =
@@ -240,78 +257,101 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
 
     // Envelopes that wait
 
-    fun countBehind(chat: ID16): Long =
-        db.fetchOne("SELECT count(*) FROM held_envelope WHERE conversation_server_id = ? AND $BEHIND", arguments(chat.uuidString)) { it.long(0) }!!
+    /** What waits is not checked, so it says nothing of another chat. */
+    fun isHeld(row: QueueRowFields) = db.fetchOne(
+        "SELECT 1 FROM held_envelope WHERE conversation_server_id = ? AND sender_account = ? AND sender_device = ? AND client_id = ?",
+        arguments(row.conversationID.uuidString, row.senderAccount.uuidString, row.senderDevice.uuidString, row.clientID.bytes),
+    ) { true } == true
 
-    /** [at]: the server's time of it. The same one at another place waits once. */
-    fun hold(row: QueueRowFields, at: ULong, p: EnvelopePlaintext, reason: Int, chat: Conversation?) {
-        val key = arguments(row.senderAccount.uuidString, row.senderDevice.uuidString, row.clientID.bytes)
-        if (db.fetchOne("SELECT 1 FROM held_envelope WHERE sender_account = ? AND sender_device = ? AND client_id = ?", key) { true } != true) {
-            db.execute(
-                """
-                INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at, server_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                arguments(
-                    row.q.toLong(), row.seq.toLong(), row.conversationID.uuidString, row.senderAccount.uuidString, row.senderDevice.uuidString, row.clientID.bytes, reason.toLong(),
-                    StoreLedger.signed(p), nowMs, at.toLong(),
-                ),
-            )
-            noteQueue("held_envelope")
-        }
+    /** One that does not wait yet ([isHeld]). [at]: the server's time of it. Returns its id. */
+    fun hold(row: QueueRowFields, at: ULong, p: EnvelopePlaintext, reason: Int, chat: Conversation?): Long {
+        db.execute(
+            """
+            INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at, server_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            arguments(
+                row.q.toLong(), row.seq.toLong(), row.conversationID.uuidString, row.senderAccount.uuidString, row.senderDevice.uuidString, row.clientID.bytes, reason.toLong(),
+                StoreLedger.signed(p), nowMs, at.toLong(),
+            ),
+        )
+        noteQueue("held_envelope")
         if (chat != null) admit(chat, row.seq)
+        return db.fetchOne("SELECT max(id) FROM held_envelope") { it.long(0) }!!.also { noteVersion(db, it, p.header.membershipVersion) }
     }
 
-    /** Those of [which] that something can be said of now, in the order in which they came. */
-    fun waiting(which: String, of: ID16?): List<Long> = db.fetchAll(
-        """
-        SELECT id FROM held_envelope e WHERE $which AND NOT EXISTS (SELECT 1 FROM held_commit h WHERE h.conversation_server_id = e.conversation_server_id)
-          AND EXISTS (SELECT 1 FROM conversation c WHERE c.server_id = e.conversation_server_id AND c.state != ${ChatState.UNVERIFIABLE}) ORDER BY id
-        """,
-        if (of == null) arguments() else arguments(of.uuidString),
-    ) { it.long(0) }
+    /** One that waits, by what its [header] says. Null: what is stored of it is damaged. */
+    class Waiting(val id: Long, val isBehind: Boolean, val header: EnvelopeHeader?)
 
-    /** Null: it is gone meanwhile, or waits behind a commit again. */
-    fun envelope(id: Long): HeldEnvelope? = db.fetchOne("SELECT queue_number, ${queueOf("held_envelope")}, seq, plaintext, server_at, reason FROM held_envelope h WHERE id = ?", arguments(id)) { row ->
-        val signed = row.blob(3)!!
-        val p = Envelope.parse(signed.copyOf(Envelope.bucket(signed.size, resend = true)!!))
-        HeldEnvelope(row.placeOfRow(0), row.long(2).toULong(), p, row.longOrNull(4)?.toULong() ?: p.header.senderTs, isBehind = row.long(5) == BEHIND_COMMITS.toLong())
-    }?.takeUnless { hasHeld(it.chat) }
+    /** All that wait in [chat], in the order in which they came, if something can be said of them now. */
+    fun waiting(chat: ID16): List<Waiting> {
+        if (hasHeld(chat) || conversation(chat)?.isUnverifiable != false) return emptyList()
+        return all(chat)
+    }
 
-    /** What it waits for now: [BEHIND_COMMITS] is asked for with each reading, [UNKNOWN_DEVICE] at a start and when a list comes. */
+    private fun all(chat: ID16) = db.fetchAll("SELECT $ENVELOPE, id, $BEHIND FROM held_envelope h WHERE conversation_server_id = ? ORDER BY id", arguments(chat.uuidString)) { row ->
+        Waiting(row.long(6), row.long(7) == 1L, row.envelope()?.plaintext?.header)
+    }
+
+    /** Whether one that waits behind commits in [chat] names a version above [version]. What waits for a list or a person was judged by all commits that the server has. */
+    fun isNamedAbove(version: ULong, chat: ID16) = db.fetchOne(
+        "SELECT 1 FROM android_held_envelope_version v JOIN held_envelope h ON h.id = v.held_id WHERE v.chat = ? AND v.version > ? AND h.$BEHIND LIMIT 1", arguments(chat.uuidString, version.toLong()),
+    ) { true } == true
+
+    /** All that wait in [chat], whatever they wait for. */
+    fun heldIn(chat: ID16): List<Long> = db.fetchAll("SELECT id FROM held_envelope WHERE conversation_server_id = ? ORDER BY id", arguments(chat.uuidString)) { it.long(0) }
+
+    /** Null: it is gone meanwhile, is damaged, or waits behind a commit again. */
+    fun envelope(id: Long): HeldEnvelope? = anyEnvelope(id)?.takeUnless { hasHeld(it.chat) }
+
+    /** The same, whatever its chat waits for. */
+    fun anyEnvelope(id: Long): HeldEnvelope? = db.fetchAll("SELECT $ENVELOPE FROM held_envelope h WHERE id = ?", arguments(id)) { it.envelope() }.singleOrNull()
+
+    /** The one reader of what waits. Null: its bytes are damaged, and stay so. An error of the store is none of the bytes, and is thrown. */
+    private fun Row.envelope(): HeldEnvelope? = try {
+        val p = parse(blob(3)!!)
+        HeldEnvelope(placeOfRow(0), long(2).toULong(), p, longOrNull(4)?.toULong() ?: p.header.senderTs, isBehind = long(5) == BEHIND_COMMITS.toLong())
+    } catch (error: Exception) {
+        if (error is DatabaseException) throw error
+        null
+    }
+
+    /** What it waits for now: [BEHIND_COMMITS] is asked for when its chat has its turn, [UNKNOWN_DEVICE] at a start and when a list comes. */
     fun setReason(id: Long, reason: Int) = db.execute("UPDATE held_envelope SET reason = ? WHERE id = ?", arguments(reason.toLong(), id))
 
     /** [isHere]: its words are a message now. They may stay in the files as long as that does, and whatever deletes it wipes the files. */
-    fun releaseEnvelope(id: Long, isHere: Boolean = false) = HeldWords.drop(db, if (isHere) ({}) else wipes, "id = ?", id)
+    fun releaseEnvelope(id: Long, isHere: Boolean = false) {
+        HeldWords.drop(db, if (isHere) ({}) else wipes, "id = ?", id)
+        frees()
+    }
 
-    fun release(held: HeldCommit) = db.execute("DELETE FROM held_commit WHERE id = ?", arguments(held.id))
-
-    /** A chat that is closed, or never began, keeps nothing that waits, whatever it waits for. */
-    fun dropHeld(chat: String) {
-        db.execute("DELETE FROM held_commit WHERE conversation_server_id = ?", arguments(chat))
-        HeldWords.drop(db, wipes, "conversation_server_id = ?", chat)
+    fun release(held: HeldCommit) {
+        db.execute("DELETE FROM held_commit WHERE id = ?", arguments(held.id))
+        frees()
     }
 
     /**
-     * One that has waited too long is never applied, and its chat says that it cannot be verified. Not while the change of a person's key waits there: that may take as long as they like, if some chat
-     * asks them. Says which chats were given up.
+     * No commit waits in [chat] any more. One that is here is closed, and keeps nothing that waits. In one that never began the envelopes are those of whoever sent them: they have their own limits
+     * and their own age, and open if it begins after all.
      */
-    fun dropStale(): List<ID16> {
-        val oldest = nowMs - FixedChoices.messagesHeldCommitMaxAge.inWholeMilliseconds
-        val stale = db.fetchAll(
-            """
-            SELECT DISTINCT h.conversation_server_id FROM held_commit h WHERE h.received_at < ? AND NOT EXISTS (
-              SELECT 1 FROM key_notice k JOIN contact p ON p.id = k.contact_id JOIN conversation a ON a.id = k.conversation_id
-              WHERE k.accepted_at IS NULL AND p.key_state = ${KeyState.Changed.ordinal} AND a.state != ${ChatState.DELETED} AND (
-                p.account_id IN (SELECT w.actor_account FROM held_commit w WHERE w.conversation_server_id = h.conversation_server_id)
-                OR EXISTS (SELECT 1 FROM conversation c JOIN member m ON m.conversation_id = c.id WHERE c.server_id = h.conversation_server_id AND m.contact_id = p.id AND m.left_version IS NULL)))
-            """,
-            arguments(oldest),
-        ) { it.text(0)!! }
-        return stale.map { ID16.parse(it)!! }.onEach(::giveUp)
+    fun dropHeld(chat: ID16) {
+        val name = chat.uuidString
+        db.execute("DELETE FROM held_commit WHERE conversation_server_id = ?", arguments(name))
+        if (conversation(chat) != null) HeldWords.drop(db, wipes, "conversation_server_id = ?", name)
+        frees()
     }
 
     companion object {
+        private fun parse(signed: ByteArray) = Envelope.parse(signed.copyOf(Envelope.bucket(signed.size, resend = true)!!))
+
+        /** The version that the envelope [signed] of a row names. Null: its bytes are damaged. */
+        fun version(signed: ByteArray): ULong? = try { parse(signed).header.membershipVersion } catch (_: Exception) { null }
+
+        /** The envelope [id] waits and names [version]. One above all that the store can count names more than any chat has. */
+        fun noteVersion(db: Database, id: Long, version: ULong) = db.execute(
+            "INSERT INTO android_held_envelope_version SELECT id, conversation_server_id, ? FROM held_envelope WHERE id = ?", arguments(minOf(version, Long.MAX_VALUE.toULong()).toLong(), id),
+        )
+
         /** `held_envelope.reason`: no list here names the device that signed it. */
         const val UNKNOWN_DEVICE = 0
         /** Its sender's key has changed, and a person has to say whether they accept it. */
@@ -319,5 +359,7 @@ internal class StoreChains(private val db: Database, private val pins: StorePins
         /** Something that the server has is missing: a commit of its chat, whoever signed one, or the list of whoever sent it. */
         const val BEHIND_COMMITS = 2
         const val BEHIND = "reason = $BEHIND_COMMITS"
+        /** The columns that [envelope] reads, of `held_envelope h`. */
+        private const val ENVELOPE = "queue_number, (SELECT beginning FROM android_held_envelope WHERE held_id = h.id), seq, plaintext, server_at, reason"
     }
 }

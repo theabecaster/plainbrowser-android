@@ -124,7 +124,7 @@ internal class ServerRowsTests : RowsCase() {
                 put(chat, chat.create(1, ana, me, ben))
                 for (n in 0..1) { val _ = chat.invite(2 + n, ana, new[n]) }
                 val _ = chat.remove(4, ana, me)
-                return Asked("commits?after=1") { if (number("state", chat) == ChatState.LEFT) "done" else "without" }
+                return Asked("commits?after=0") { if (number("state", chat) == ChatState.LEFT) "done" else "without" }
             }
             "all commits, for ones that are broken" -> {
                 put(chat, chat.create(1, ana, me)); reads()
@@ -161,7 +161,7 @@ internal class ServerRowsTests : RowsCase() {
             "empty" -> if (isChat) turn { it.replace(Regex("\"members\":\\[.*]"), "\"members\":[]") } else if (asked.isArray) cut { emptyList() } else turn { it.replace(Regex("\"list\":\\{[^}]*}"), "\"list\":null") }
             "unreadable" -> when {
                 isChat || "ack" in asked.key || asked.key == "queue" -> turn { "{}" }
-                "commits" in asked.key -> cut { listOf(it[0], noCommit) + it.drop(2) }
+                "commits" in asked.key -> cut { it.unread(1) }
                 asked.isArray -> cut { listOf(it[0], """{"dl":"AAAA","sig":"AAAA"}""") + it.drop(2) }
                 else -> turn { it.replace(Regex("\"list\":\\{[^}]*}"), """"list":{"dl":"AAAA","sig":"AAAA"}""") }
             }
@@ -211,7 +211,7 @@ internal class ServerRowsTests : RowsCase() {
                     if (does != cell) wrong += "$place: $does and not $cell"
                     if (does != "waits" && does != "held" && asked.key != "queue/ack") return@world
                     fails.clear(); cuts.clear(); turns.clear()
-                    reads()
+                    readsLater()
                     drain.connected(true)
                     val _ = drains(true)
                     if (asked.done(this) != "done") wrong += "$place: it is ${asked.done(this)} when the server answers"
@@ -582,7 +582,7 @@ internal class ServerRowsTests : RowsCase() {
             val _ = chat.add(1, ana, CommitOp.Create, emptyList(), listOf(Member(ana.id, MemberRole.Admin), Member(ben.id, MemberRole.Member)), old)
             put(chat, chat.invite(2, ana, me, old))
             when (what) {
-                "a commit that nobody can read" -> cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+                "a commit that nobody can read" -> cuts["commits"] = { it.unread(0) }
                 "the lists" -> fails["${ana.id.uuidString}/devices"] = refusal(404, "not_found")
                 "the newer list" -> fails["=accounts/${ana.id.uuidString}/devices"] = refusal(404, "not_found")
                 "the lists before" -> fails["history"] = refusal(404, "not_found")
@@ -594,7 +594,7 @@ internal class ServerRowsTests : RowsCase() {
             assertEquals(if (isOver) listOf(RowNews.Dropped(chat.id, isComplete = false)) else emptyList(), news.toList(), what)
             assertEquals(if (isOver) 0L else 1L, count("held_commit"), what)
             cuts.clear(); fails.clear()
-            reads()
+            readsLater()
             assertEquals(if (isOver) 0L to 0L else 1L to 0L, count("conversation") to count("held_commit"), what)
         }
     }
@@ -666,7 +666,7 @@ internal class ServerRowsTests : RowsCase() {
         assertEquals(4L, number("membership_version", chat))
     }
 
-    /** The commits after the row are the only ones that know whether this account is still in the group. As long as some of them are missing, or are not of this chat, nothing is decided. */
+    /** The commits after the row are the only ones that know whether this account is still in the group. As long as some of them are missing, or are not of this chat, nothing is decided, and only an answer that is none keeps the row in the queue. */
     @Test fun aHalfContinuationDecidesNothing() {
         val halves = linkedMapOf<String, (List<String>) -> List<String>>(
             "the first" to { it.drop(1) }, "the last" to { it.dropLast(1) }, "one between" to { it.filterIndexed { n, _ -> n != 1 } }, "all" to { emptyList() },
@@ -682,15 +682,18 @@ internal class ServerRowsTests : RowsCase() {
             val other = group(51)
             for (n in 1..5) { val _ = if (n == 1) other.create(1, ana, ben) else if (n % 2 == 0) other.invite(n, ana, me) else other.remove(n, ana, me) }
             val from = made.commit.newVersion
+            val upTo = from.toInt()
             val theirs = other.commits.filter { it.second.commit.newVersion > from }.map { (seq, c) -> """{"seq":$seq,"commit":${data(c.c)},"sig":${data(c.sig)}}""" }
-            cuts["commits?after=$from"] = cut ?: { theirs.take(3) }
+            // One question is for all commits, so the answer has the one of the row too.
+            cuts["commits?after=0"] = { it.take(upTo) + (cut?.invoke(it.drop(upTo)) ?: theirs.take(3)) }
             put(chat, made)
             val case = "$what, out: $isOut"
-            assertEquals(Drained.Failed(null), read(), case)
-            assertEquals(listOf(0L, 0L, 0L), listOf(drain.cursor().toLong(), count("conversation"), news.size.toLong()), case)
-            // In another order it is the same answer.
-            cuts["commits?after=$from"] = { it.reversed() }
-            reads()
+            // One that ends too early came as it is, and the row had its turn with it. Any other is no answer.
+            val isShort = what == "the last" || what == "all"
+            assertEquals(if (isShort) Drained.Whole else Drained.Failed(null), read(), case)
+            assertEquals(listOf(if (isShort) 1L else 0L, if (isShort) 1L else 0L, 0L, 0L), listOf(drain.cursor().toLong(), count("held_commit"), count("conversation"), news.size.toLong()), case)
+            cuts.clear()
+            if (isShort) readsLater() else reads()
             assertEquals(if (isOut) ChatState.LEFT else ChatState.REQUEST, number("state", chat), case)
             assertEquals(if (isOut) emptyList() else listOf(RowNews.NewChat(chat.id)), news.toList(), case)
             beginsAgain()
@@ -766,16 +769,18 @@ internal class ServerRowsTests : RowsCase() {
                 reads()
                 assertEquals(ChatState.LEFT to 1L, number("state", chat) to count("held_commit"))
                 ana.lists += list
+                clock += pause.inWholeMilliseconds
             }
             fails["=conversations/${chat.id.uuidString}"] = noNetwork
             if (list == null) assertEquals(Drained.Failed(null), read(), way) else reads()
             assertEquals(listOf(ChatState.LEFT, 2L), listOf(number("state", chat), number("membership_version", chat)), way)
             fails.clear()
-            cuts["commits?after=${if (way == "a gap") 4 else 3}"] = { it.dropLast(1) }
-            if (list == null) assertEquals(Drained.Failed(null), read(), way) else reads()
-            assertEquals(listOf(ChatState.LEFT, 2L), listOf(number("state", chat), number("membership_version", chat)), way)
-            cuts.clear()
+            cuts["commits"] = { it.dropLast(1) }
             reads()
+            assertEquals(listOf(ChatState.LEFT, 2L, 1L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")), way)
+            cuts.clear()
+            // A short answer was an answer, and the next turn is after the pause.
+            readsLater()
             assertEquals(listOf(ChatState.LEFT, if (way == "a gap") 4L else 3L), listOf(number("state", chat), number("membership_version", chat)), way)
             beginsAgain()
             put(chat, out); reads()
@@ -800,7 +805,7 @@ internal class ServerRowsTests : RowsCase() {
             if (list != null) reads()
             val _ = chat.remove(5, ana, me)
             if (list != null) ana.lists += list
-            reads()
+            readsLater()
             assertEquals(ChatState.LEFT to 0L, number("state", chat) to count("held_commit"), way)
         }
     }
@@ -835,7 +840,7 @@ internal class ServerRowsTests : RowsCase() {
         reads(); reads()
         assertEquals(listOf(ChatState.ACTIVE, 2L, 2L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")))
         fails.clear()
-        reads()
+        readsLater()
         assertEquals(listOf(ChatState.REQUEST, 4L, 0L, 4L), listOf(number("state", chat), number("membership_version", chat), count("held_commit"), count("membership_change")))
     }
 
@@ -848,7 +853,7 @@ internal class ServerRowsTests : RowsCase() {
             val _ = chat.invite(2, ana, Friend(account(4)).also { people += it })
             val add = chat.invite(3, ana, me)
             val _ = chat.invite(4, ana, Friend(account(5)).also { people += it })
-            cuts["commits?after=${if (isBefore) 0 else 3}"] = { listOf(noCommit) + it.drop(1) }
+            cuts["commits"] = { all -> all.withIndex().map { (n, one) -> if (n == if (isBefore) 0 else 3) noCommitAt(n + 1) else one } }
             put(chat, add)
             put(""""kind":"block","account_id":"${ben.id.uuidString}","blocked":true"""); reads(); reads()
             assertEquals(listOf(0L, 1L, 1L), listOf(count("conversation"), count("held_commit"), count("block")), case)
@@ -866,7 +871,7 @@ internal class ServerRowsTests : RowsCase() {
                 "the account is out" -> { cuts.clear(); val _ = chat.remove(5, ana, me) }
                 else -> { cuts.clear(); cuts["commits"] = { it.dropLast(1) + it.last().replace(Regex("\"sig\":\"...."), "\"sig\":\"AAAA") } }
             }
-            reads()
+            readsLater()
             val isHere = end == "it is read" || end == "another row brings it"
             assertEquals(listOf(if (isHere) 1L else 0L, 0L), listOf(count("conversation"), count("held_commit")), case)
             val expected = when (end) {
@@ -901,7 +906,7 @@ internal class ServerRowsTests : RowsCase() {
             assertEquals(listOf(0L, 1L), listOf(here(), count("held_commit")), case)
             assertEquals(emptyList<RowNews>(), news.toList(), case)
             if (says) {
-                accepts(ana); reads()
+                acceptsAll(ana)
                 assertEquals(listOf(1L, 0L), listOf(here(), count("held_commit")), case)
                 assertEquals(listOf(RowNews.NewChat(chat.id)), news.toList(), case)
                 return@world
@@ -912,7 +917,8 @@ internal class ServerRowsTests : RowsCase() {
             assertEquals(listOf(0L, if (isAsked) 1L else 0L), listOf(here(), count("held_commit")), case)
             assertEquals(if (isAsked) emptyList() else listOf(RowNews.Dropped(chat.id, isComplete = false)), news.toList(), case)
             // The chat that asked them is gone, so nothing does any more.
-            write("UPDATE conversation SET state = ${ChatState.DELETED}"); reads()
+            // It goes with its next turn.
+            write("UPDATE conversation SET state = ${ChatState.DELETED}"); readsLater()
             assertEquals(0L, count("held_commit"), case)
         }
     }
@@ -955,7 +961,7 @@ internal class ServerRowsTests : RowsCase() {
             val _ = chat.create(1, ana, ben)
             put(chat, chat.invite(2, ana, me))
             fun goesOn(who: Friend) = (3..30).map { seq -> if (seq % 2 == 1) chat.invite(seq, ana, who) else chat.remove(seq, ana, who) }
-            cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+            cuts["commits"] = { it.unread(0) }
             for (commit in goesOn(other[0])) put(chat, commit)
             reads()
             assertEquals(listOf(0L, 29L), listOf(count("conversation"), count("held_commit")))
@@ -963,7 +969,7 @@ internal class ServerRowsTests : RowsCase() {
             while (chat.commits.size > 2) { val _ = chat.commits.removeLast() }
             val _ = goesOn(other[1])
             if (isGone) fails["commits"] = isNone
-            put(ben.head); reads()
+            put(ben.head); readsLater()
             if (isGone) {
                 assertEquals(listOf(0L, 0L), listOf(count("conversation"), count("held_commit")))
                 assertEquals(listOf<RowNews>(RowNews.Dropped(chat.id, isComplete = false)), news.toList())
@@ -980,7 +986,7 @@ internal class ServerRowsTests : RowsCase() {
             put(chat, chat.remove(2, ana, me)); reads()
             write("UPDATE membership_change SET change = x'00' WHERE version = 1")
             if (!isStored) write("UPDATE membership_change SET commit_hash = x'07' WHERE version = 1")
-            cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+            cuts["commits"] = { it.unread(0) }
             put(chat, chat.invite(3, ana, me)); reads()
             // Nor does a later commit that does not hold.
             if (isStored) {
@@ -1019,14 +1025,14 @@ internal class ServerRowsTests : RowsCase() {
     @Test fun aWrongCommitTakesNoOtherWithIt() = world {
         val chat = group()
         val _ = chat.create(1, ana, ben)
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         put(chat, chat.invite(2, ana, me))
         put(chat, chat.invite(3, ana, Friend(account(4)).also { people += it }, keep = false), seq = 3)
         reads()
         val _ = chat.invite(3, ana, Friend(account(5)).also { people += it })
         assertEquals(listOf(0L, 2L), listOf(count("conversation"), count("held_commit")))
         cuts.clear()
-        reads()
+        readsLater()
         assertEquals(listOf(ChatState.ACTIVE, 2L, 0L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")))
         assertEquals(listOf<RowNews>(RowNews.NewChat(chat.id)), news.toList())
         // The server's own third one is no fork.
@@ -1038,10 +1044,12 @@ internal class ServerRowsTests : RowsCase() {
     @Test fun twoAtOnePlaceAreOne() = world {
         val chat = two(ana)
         fails["${ana.id.uuidString}/devices"] = isNone
-        put(chat, chat.create(1, ana, me)); put(chat, chat.create(1, me, ana)); reads()
+        put(chat, chat.create(1, ana, me)); put(chat, chat.create(1, me, ana))
+        val _ = chat.commits.removeLast()
+        reads()
         assertEquals(1L, count("held_commit"))
         fails.clear()
-        reads()
+        readsLater()
         assertEquals(listOf(ChatState.ACTIVE, 0L), listOf(number("state", chat), count("held_commit")))
     }
 
@@ -1050,7 +1058,7 @@ internal class ServerRowsTests : RowsCase() {
         for (isOut in listOf(false, true)) world {
             val chat = group()
             val _ = chat.create(1, ana, ben)
-            cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+            cuts["commits"] = { it.unread(0) }
             put(chat, chat.invite(2, ana, me)); reads()
             assertEquals(1L, count("held_commit"))
             cuts.clear()
@@ -1108,18 +1116,24 @@ internal class ServerRowsTests : RowsCase() {
                 news.clear()
                 // Nobody here knows Ana, unless there was a chat with her.
                 fun breaks() {
-                    if (missing == "devices" && !isBroken) fails["${ana.id.uuidString}/devices"] = isNone else cuts["commits"] = { all -> all.map { noCommit } }
+                    if (missing == "devices" && !isBroken) fails["${ana.id.uuidString}/devices"] = isNone else cuts["commits"] = { all -> List(all.size) { it }.fold(all) { some, n -> some.unread(n) } }
                 }
                 breaks()
+                var isEnough = false
                 for ((n, row) in order.withIndex()) {
                     if (n == from) { fails.clear(); cuts.clear() }
+                    // A chat that is here takes no row from before its last one.
+                    if (n >= from && rows[row].first > (number("ingest_seq", chat) ?: 0)) isEnough = true
                     put(chat, rows[row].second, seq = rows[row].first); reads()
                 }
                 fails.clear(); cuts.clear()
+                // A row that came after all could be had is enough. Without one only the pause is left.
+                if (!isEnough) clock += pause.inWholeMilliseconds
                 reads(); reads()
                 val state = if (count("conversation") == 0L) null else number("state", chat)
                 val end = if (state == null || state == ChatState.LEFT) "out" else "$state ${number("membership_version", chat)} ${members(chat).map { it.id }.sortedBy { it.uuidString }}"
-                val lost = news.filter { it is RowNews.Dropped || it is RowNews.Members && it.commit == null }
+                // The server has only the last commit of a chat of two, so an earlier one begins none. The chat is there with the last.
+                val lost = if (kind == "a chat of two" && state != null) emptyList() else news.filter { it is RowNews.Dropped || it is RowNews.Members && it.commit == null }
                 val all = "$end, ${count("held_commit")} wait, $lost, ${news.count { it is RowNews.NewChat } <= 1}"
                 // The first walk is the one in order, with everything at hand.
                 val good = expected ?: all.also { expected = it }
@@ -1239,13 +1253,13 @@ internal class ServerRowsTests : RowsCase() {
             assertEquals(listOf(ChatState.ACTIVE, 1L, 1L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")), way)
         }
         turns.clear()
-        reads()
+        readsLater()
         assertEquals(ChatState.ACTIVE to 5L, number("state", chat) to number("membership_version", chat))
     }
 
     /** An answer that lacks what it owes is none. It blames nobody who signed, and it holds nothing up either: the commit waits like one whose signer is unknown, and not for ever. */
     @Test fun aShortAnswerInAGapIsNone() {
-        for (what in listOf("the first", "the last", "both", "one, and the other is there twice", "one that nobody can read", "a refusal")) world {
+        for (what in listOf("the first", "the last", "both", "one that nobody can read", "a refusal")) world {
             val chat = group()
             put(chat, chat.create(1, ana, me)); reads()
             val _ = chat.invite(2, ana, ben)
@@ -1255,8 +1269,7 @@ internal class ServerRowsTests : RowsCase() {
                 "the first" -> hidden += 2uL
                 "the last" -> hidden += 3uL
                 "both" -> hidden += listOf(2uL, 3uL)
-                "one, and the other is there twice" -> cuts["commits"] = { listOf(it[0], it[0]) }
-                "one that nobody can read" -> cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+                "one that nobody can read" -> cuts["commits"] = { it.unread(0) }
                 else -> fails["commits"] = isNone
             }
             reads(); reads()
@@ -1270,7 +1283,7 @@ internal class ServerRowsTests : RowsCase() {
                 return@world
             }
             hidden.clear(); fails.clear(); cuts.clear()
-            reads()
+            readsLater()
             assertEquals(listOf(ChatState.ACTIVE, 4L, 0L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")), what)
         }
     }
@@ -1294,7 +1307,7 @@ internal class ServerRowsTests : RowsCase() {
         val _ = chat.invite(2, ana, Friend(account(4)).also { people += it })
         put(chat, chat.invite(3, ben, Friend(account(5)).also { people += it })); reads()
         assertEquals(listOf(ChatState.ACTIVE, 1L, 1L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")))
-        accepts(ana); reads()
+        acceptsAll(ana)
         assertEquals(listOf(ChatState.ACTIVE, 3L, 0L), listOf(number("state", chat), number("membership_version", chat), count("held_commit")))
     }
 
@@ -1322,7 +1335,7 @@ internal class ServerRowsTests : RowsCase() {
     @Test fun aChatOfTwoKeepsAllItsCommits() = world {
         val chat = two(ana)
         val old = ana.newest
-        put(chat, chat.create(1, me, ana))
+        put(chat, chat.create(1, me, ana)); reads()
         put(chat, chat.create(2, ana, me)); reads()
         val _ = ana.publish(adding = 1)
         val _ = ana.publish(removing = setOf(old))
@@ -1336,7 +1349,7 @@ internal class ServerRowsTests : RowsCase() {
         assertEquals(before, signed())
         assertEquals(listOf(ChatState.ACTIVE, 1L, 5L), listOf(number("state", chat), count("held_commit"), number("ingest_seq", chat)))
         fails.clear()
-        reads()
+        readsLater()
         assertEquals(listOf(3L, 0L, 5L), listOf(count("membership_change"), count("held_commit"), number("ingest_seq", chat)))
         assertEquals(before, signed().take(2))
     }
@@ -1410,11 +1423,16 @@ internal class ServerRowsTests : RowsCase() {
         assertEquals(1, asked.count { "commits" in it })
         fails.clear()
         fails["${chats[0].id.uuidString}/commits"] = refusal(403)
+        // Twenty have a turn at each end of the queue. The one that was asked about when nobody answered comes behind those that nobody was asked about.
+        reads()
+        assertEquals(20L, count("held_commit"))
         reads()
         assertEquals(1L, count("held_commit"))
         assertEquals(listOf(1L, 3L, 3L), listOf(0, 1, 39).map { number("membership_version", chats[it]) })
         fails.clear()
         reads()
+        assertEquals(1L, count("held_commit"))
+        readsLater()
         assertEquals(0L to 3L, count("held_commit") to number("membership_version", chats[0]))
     }
 
@@ -1429,7 +1447,7 @@ internal class ServerRowsTests : RowsCase() {
         ana.lists += list
         // No row says that the list is there. The next time that the queue is read to its end is enough.
         fails["devices"] = noNetwork
-        reads()
+        readsLater()
         assertEquals(ChatState.ACTIVE to 1L, number("state", chat) to count("held_commit"))
         fails.clear()
         reads()
@@ -1589,7 +1607,7 @@ internal class ServerRowsTests : RowsCase() {
             assertEquals(if (whose == "nobody") ChatState.UNVERIFIABLE to 0L else ChatState.ACTIVE to 1L, number("state", chat) to count("held_commit"), whose)
             if (whose != "the signer") return@world
             db.write { val _ = StorePins(it, me.id, clock).decide(ana.id, TrustEvent.Accept(ana.head.listHash)) }
-            reads()
+            drain.goOn(this, works.afterAccept(ana.id))
             assertEquals(listOf(0L, 0L, 2L), listOf(number("state", chat), count("held_commit"), number("membership_version", chat)))
         }
     }

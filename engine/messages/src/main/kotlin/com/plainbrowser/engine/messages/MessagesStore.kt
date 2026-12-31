@@ -2,10 +2,13 @@ package com.plainbrowser.engine.messages
 
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.durableCheckpointWait
+import com.plainbrowser.core.browsercore.messagesFailuresPerAccount
+import com.plainbrowser.core.browsercore.messagesWaitingRowBytes
 import com.plainbrowser.core.sqlite.Database
 import com.plainbrowser.core.sqlite.DatabaseFile
 import com.plainbrowser.core.sqlite.DatabaseWriter
 import com.plainbrowser.core.sqlite.Migrator
+import com.plainbrowser.core.sqlite.arguments
 import com.plainbrowser.core.sqlite.readAtRest
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
@@ -137,9 +140,10 @@ class MessagesStore private constructor(private val writer: DatabaseWriter, priv
 internal fun registerStoreMigrations(migrator: Migrator) = migrator.run {
     register("android.baseline.m28", ::createStoreBaseline)
     register("android.1.notifications", ::createNotificationTables)
-    // A row that does not open is looked for by its sender, in whatever chat (StoreLedger.takeUndecryptable).
+    // A row that does not open is looked for by its sender and its name (StoreLedger.isKnown).
     register("android.2.failures") { it.execute("CREATE INDEX android_receive_failure_on_sender ON receive_failure(sender_account, sender_device, client_id)") }
     register("android.3.queue", ::createQueueTables)
+    register("android.4.waiting", ::createWaitingTables)
 }
 
 /**
@@ -152,6 +156,66 @@ private fun createQueueTables(db: Database) {
     for (table in listOf("held_commit", "held_envelope")) {
         db.execute("CREATE TABLE android_$table (held_id INTEGER PRIMARY KEY REFERENCES $table(id) ON DELETE CASCADE, beginning INTEGER NOT NULL)")
     }
+}
+
+/**
+ * What waits for a key or a commit, and its limits ([StoreWaiting]). Who holds how much, and for whose keys a row waits, follow the rows themselves: whatever takes a row out, these go with it.
+ */
+private fun createWaitingTables(db: Database) {
+    // For whose keys a row waits, beside whoever sent or signed it ([StoreWaiting.waitsFor]).
+    for (table in listOf("held_commit", "held_envelope")) {
+        db.execute("CREATE TABLE android_${table}_for (held_id INTEGER NOT NULL REFERENCES $table(id) ON DELETE CASCADE, account TEXT NOT NULL, PRIMARY KEY (held_id, account)) WITHOUT ROWID")
+        db.execute("CREATE INDEX android_${table}_for_on_account ON android_${table}_for(account)")
+    }
+    db.execute("CREATE TABLE android_held_by (account TEXT PRIMARY KEY, bytes INTEGER NOT NULL) WITHOUT ROWID")
+    // One line for each chat, and one without a name for all that show nowhere: how many did not open, the message that says so, and the last place of them. Whoever deletes that has seen it.
+    db.execute("CREATE TABLE android_unopened (chat TEXT PRIMARY KEY, count INTEGER NOT NULL, message_id INTEGER REFERENCES message(id) ON DELETE CASCADE, last INTEGER NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID")
+    db.execute("CREATE INDEX android_unopened_on_message ON android_unopened(message_id)")
+    // The version that it names, which says what a chat may lack ([StoreChains.isNamedAbove]).
+    db.execute("CREATE TABLE android_held_envelope_version (held_id INTEGER PRIMARY KEY REFERENCES held_envelope(id) ON DELETE CASCADE, chat TEXT NOT NULL, version INTEGER NOT NULL)")
+    db.execute("CREATE INDEX android_held_envelope_version_in_chat ON android_held_envelope_version(chat, version)")
+    for (id in db.fetchAll("SELECT id FROM held_envelope") { it.long(0) }) {
+        StoreChains.version(db.fetchOne("SELECT plaintext FROM held_envelope WHERE id = ?", arguments(id)) { it.blob(0) }!!)?.let { StoreChains.noteVersion(db, id, it) }
+    }
+    db.execute("CREATE INDEX android_held_envelope_on_chat ON held_envelope(conversation_server_id)")
+    // Each envelope is looked for by its name when it comes and when it goes, and the reasons that nobody sees are counted for each one that is added.
+    db.execute("CREATE INDEX android_held_envelope_on_name ON held_envelope(conversation_server_id, sender_account, sender_device, client_id)")
+    db.execute("CREATE INDEX android_receive_failure_on_unseen ON receive_failure(sender_account) WHERE message_id IS NULL")
+    // For whom these wait was never noted, so nobody's answer has given them a new age. Theirs begins with the first look at the queue ([StoreWaiting.forgetLaterTimes]).
+    for (table in listOf("held_commit", "held_envelope")) db.execute("UPDATE $table SET received_at = ${Long.MAX_VALUE}")
+    val row = FixedChoices.messagesWaitingRowBytes
+    StoreWaiting.countAnew(db)
+    db.execute(
+        """
+        CREATE TRIGGER android_held_envelope_in AFTER INSERT ON held_envelope BEGIN
+          INSERT INTO android_held_by VALUES (new.sender_account, length(new.plaintext) + $row) ON CONFLICT (account) DO UPDATE SET bytes = bytes + excluded.bytes;
+        END
+        """.trimIndent(),
+    )
+    db.execute(
+        """
+        CREATE TRIGGER android_held_envelope_out AFTER DELETE ON held_envelope BEGIN
+          UPDATE android_held_by SET bytes = bytes - (length(old.plaintext) + $row) WHERE account = old.sender_account;
+          DELETE FROM android_held_by WHERE account = old.sender_account AND bytes <= 0;
+        END
+        """.trimIndent(),
+    )
+    val most = FixedChoices.messagesFailuresPerAccount
+    // Of what is here already only the newest stay, and the others are counted, as from now on.
+    val name = "conversation_server_id, sender_account, sender_device, client_id"
+    val tooMany = "SELECT $name, at FROM (SELECT $name, at, row_number() OVER (PARTITION BY sender_account ORDER BY at DESC, $name) AS n FROM receive_failure WHERE message_id IS NULL) WHERE n > $most"
+    val (count, last) = db.fetchOne("SELECT count(*), coalesce(max(at), 0) FROM ($tooMany)") { it.long(0) to it.long(1) }!!
+    StoreWaiting.countUnseen(db, last, count)
+    db.execute("DELETE FROM receive_failure WHERE ($name) IN (SELECT $name FROM ($tooMany))")
+    // The reason of a message that is deleted belongs to nothing any more, and of those only so many are kept ([StoreLedger.noteFailure]).
+    db.execute(
+        """
+        CREATE TRIGGER android_receive_failure_unseen AFTER UPDATE OF message_id ON receive_failure WHEN new.message_id IS NULL AND old.message_id IS NOT NULL
+          AND (SELECT count(*) FROM (SELECT 1 FROM receive_failure WHERE sender_account = new.sender_account AND message_id IS NULL LIMIT $most + 1)) > $most BEGIN
+          DELETE FROM receive_failure WHERE conversation_server_id = new.conversation_server_id AND sender_account = new.sender_account AND sender_device = new.sender_device AND client_id = new.client_id;
+        END
+        """.trimIndent(),
+    )
 }
 
 /** What Android must know of its notification rows, countdown cards and alarms, because the system does not tell (docs/plan/05, 2.6 and 2.19). */

@@ -223,7 +223,7 @@ internal class EnvelopeRowsTests : RowsCase() {
         val group = group(51)
         put(group, group.create(1, ben, me, cid)); reads()
         val _ = chat.invite(4, ana, cid)
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         val _ = says(chat, ana, text("before"), 5, device = old)
         val list = ben.publish(adding = 1)
         ben.lists.removeLast()
@@ -276,7 +276,7 @@ internal class EnvelopeRowsTests : RowsCase() {
         val old = ana.newest
         put(ana.publish(adding = 1))
         val _ = chat.invite(4, ana, Friend(account(4)).also { people += it })
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         val _ = says(chat, ana, text("before"), 5, device = old)
         put(ana.publish(removing = setOf(old)))
         val _ = says(chat, ana, text("after"), 6, device = old); reads()
@@ -371,9 +371,13 @@ internal class EnvelopeRowsTests : RowsCase() {
             if (list == null) { checks(ana); put(ana.replaceKey()) }
             val _ = says(chat, ana, text("waits"), 6, device = (list ?: ana.head).list.devices.last().deviceID)
             cuts["commits"] = { listOf(noCommit) }
-            val group = group(51)
-            val _ = group.create(1, ben, ana)
-            put(group, group.invite(2, ben, me)); reads(); reads()
+            // It is tried before the other one, and with a word about Ana.
+            val group = group(49)
+            val by = if (way == "a start") ben else ana
+            val _ = group.create(1, by, if (by === ben) ana else ben)
+            if (way == "a list") fails["=accounts/${ana.id.uuidString}/devices"] = isNone
+            put(group, group.invite(2, by, me, if (way == "a list") list!!.list.devices.last().deviceID else by.newest)); reads(); reads()
+            fails.clear()
             assertEquals(listOf(1L, 1L, 1L), listOf(count("held_envelope"), count("held_commit"), count("pending_effect")), way)
             cuts["commits"] = { throw CancellationException("gone") }
             if (list == null) accepts(ana) else { ana.lists += list; put(list) }
@@ -446,11 +450,11 @@ internal class EnvelopeRowsTests : RowsCase() {
         val _ = says(chat, ana, text("x"), 7, device = ana.newest, says = { it.replace("\"notify\":\"normal\"", "\"notify\":\"ping\"") })
         reads()
         assertEquals(listOf(listOf("2", "5"), listOf("2", "6")) to listOf(1), rows("SELECT reason, seq FROM held_envelope ORDER BY seq", 2) to failures())
-        db.write { db -> repeat(998) { n -> db.execute("INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at) VALUES (0, 0, ?, 'a', 'd', ?, 2, x'', 0)", arguments(chat.id.uuidString, byteArrayOf((n / 256).toByte(), n.toByte()))) } }
+        db.write { db -> repeat(998) { n -> db.execute("INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at) VALUES (0, 0, ?, ?, 'd', ?, 2, x'', $clock)", arguments(chat.id.uuidString, ana.id.uuidString, byteArrayOf((n / 256).toByte(), n.toByte()))) } }
         val _ = says(chat, ana, text("one too many"), 8, device = ana.newest); reads()
         assertEquals(1000L, count("held_envelope"))
         assertEquals(listOf(listOf("4", "8")), rows("SELECT kind, seq FROM message", 2))
-        write("DELETE FROM held_envelope WHERE sender_account = 'a'")
+        write("DELETE FROM held_envelope WHERE length(plaintext) = 0")
         ana.lists += list
         put(list); reads()
         assertEquals(listOf(null, "behind").sortedBy { it == null }, words())
@@ -492,12 +496,12 @@ internal class EnvelopeRowsTests : RowsCase() {
             assertEquals(when (way) { "not here" -> listOf("2", "2", "2"); "left" -> listOf("0"); else -> emptyList() }, rows("SELECT reason FROM held_envelope").map { it.single() }, way)
             if (way != "not here") return@world
             assertEquals(emptyList<Int>(), failures())
-            // The first 1,000 stay. The next one is filed, and the queue goes on.
-            db.write { db -> repeat(997) { n -> db.execute("INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at) VALUES (0, 0, ?, 'a', 'd', ?, 2, x'', 0)", arguments(chat.id.uuidString, byteArrayOf((n / 256).toByte(), n.toByte()))) } }
+            // The first 1,000 stay. The next one is counted, and the queue goes on.
+            db.write { db -> repeat(997) { n -> db.execute("INSERT INTO held_envelope (queue_number, seq, conversation_server_id, sender_account, sender_device, client_id, reason, plaintext, received_at) VALUES (0, 0, ?, ?, 'd', ?, 2, x'', $clock)", arguments(chat.id.uuidString, ana.id.uuidString, byteArrayOf((n / 256).toByte(), n.toByte()))) } }
             val _ = says(chat, ana, text("one too many"), 8, device = known)
             val _ = says(other, ben, text("elsewhere"), 5); reads()
-            assertEquals(listOf(1000L to listOf(0), listOf("elsewhere") to false), listOf(count("held_envelope") to failures(), words() to isInAFile("one too many")))
-            write("DELETE FROM held_envelope WHERE sender_account = 'a'")
+            assertEquals(listOf(1000L to listOf("1"), listOf("elsewhere") to false), listOf(count("held_envelope") to rows("SELECT count FROM android_unopened").map { it.single() }, words() to isInAFile("one too many")))
+            write("DELETE FROM held_envelope WHERE length(plaintext) = 0")
             ana.lists += list
             put(list); put(chat, invitation); reads()
             assertEquals(listOf("word 0", "word 1", "word 2"), rows("SELECT body FROM message WHERE body LIKE 'word%' ORDER BY id").map { it.single() })
@@ -527,7 +531,7 @@ internal class EnvelopeRowsTests : RowsCase() {
         val other = start()
         val chat = group(51)
         val _ = chat.create(1, ana, ben)
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         put(chat, chat.invite(2, ana, me))
         val one = says(chat, ana, text("one"), 3)
         val two = says(chat, ben, text("two"), 4)
@@ -540,7 +544,7 @@ internal class EnvelopeRowsTests : RowsCase() {
         }
         assertEquals(listOf(other.id), news.map { (it as? RowNews.Landed)?.chat ?: (it as RowNews.Changed).chat }.distinct())
         news.clear(); cuts.clear()
-        val three = says(chat, ana, text("three"), 5); reads()
+        val three = says(chat, ana, text("three"), 5); readsLater()
         assertEquals(listOf("one", "two", "three"), rows("SELECT body FROM message WHERE body != 'elsewhere' ORDER BY id").map { it.single() })
         assertEquals(listOf(3L, 5L, 5L), listOf("unread_count", "last_seq", "ingest_seq").map { number(it, chat) })
         assertEquals(0L to 0L, count("held_commit") to count("held_envelope"))
@@ -554,12 +558,12 @@ internal class EnvelopeRowsTests : RowsCase() {
         val cid = Friend(account(4)).also { people += it }
         val chat = group(51)
         val _ = chat.create(1, ana, cid)
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         put(chat, chat.invite(2, ana, me))
         for (n in 3..5) { val _ = says(chat, cid, text("$n"), n) }
         reads()
         cuts.clear()
-        fails["${cid.id.uuidString}/devices"] = noNetwork; reads()
+        fails["${cid.id.uuidString}/devices"] = noNetwork; readsLater()
         assertEquals(listOf(2L, 0L, 3L), listOf(count("conversation"), count("message"), count("held_envelope")))
         fails.clear(); reads()
         assertEquals(listOf("3", "4", "5") to 0L, words() to count("held_envelope"))
@@ -590,21 +594,26 @@ internal class EnvelopeRowsTests : RowsCase() {
         assertEquals(listOf("4", "5", "6") to 0L, words() to count("held_envelope"))
     }
 
-    /** A group whose commits do not hold never was one, and what was said there goes with the last of them. */
-    @Test fun aGroupThatNeverBeginsKeepsNothing() = world {
+    /** A group whose commits do not hold never was one. What people said there is not the group's, and has its own time. */
+    @Test fun aGroupThatNeverBeginsKeepsOnlyWhatWasSaid() = world {
         val other = start()
         val chat = group(51)
         val _ = chat.create(1, ana, ben)
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+        cuts["commits"] = { it.unread(0) }
         // Whoever is no admin puts nobody in.
         put(chat, chat.invite(2, ben, me))
         val _ = says(chat, ben, text("in it"), 3); reads()
         assertEquals(1L to 1L, count("held_commit") to count("held_envelope"))
         cuts.clear()
-        val _ = says(other, ana, text("elsewhere"), 4); reads()
+        val _ = says(other, ana, text("elsewhere"), 4); readsLater()
         assertEquals(listOf("elsewhere"), words())
-        assertEquals(listOf(1L, 0L, 0L), listOf(count("conversation"), count("held_commit"), count("held_envelope")))
+        assertEquals(listOf(1L, 0L, 1L), listOf(count("conversation"), count("held_commit"), count("held_envelope")))
         assertEquals(RowNews.Dropped(chat.id, isComplete = true), news.last())
+        // Without its group it asks nothing.
+        readsLater()
+        assertEquals(emptyList<String>(), asked.filter { !it.startsWith("queue") })
+        clock += 31.days.inWholeMilliseconds; reads()
+        assertEquals(listOf(0L, 1L), listOf(count("held_envelope"), count("android_unopened")))
     }
 
     /** Whatever ends the wait, the words that waited are in no file when it is over. */
@@ -632,7 +641,7 @@ internal class EnvelopeRowsTests : RowsCase() {
             } else {
                 val chat = group(51)
                 val _ = chat.create(1, ana, ben)
-                cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+                cuts["commits"] = { it.unread(0) }
                 put(chat, chat.invite(2, if (way == "wrong") ben else ana, me))
                 val _ = says(chat, ana, text(word), 3); reads()
                 assertTrue(isInAFile(word), way)
@@ -645,7 +654,12 @@ internal class EnvelopeRowsTests : RowsCase() {
                     else -> { cuts.clear(); fails["=conversations/${chat.id.uuidString}"] = isNone }
                 }
             }
-            reads()
+            readsLater()
+            if (way in listOf("wrong", "no such chat", "too many", "left here", "another add")) {
+                // The invitation has gone, and the words wait for as long as any others.
+                assertEquals(0L to 1L, count("held_commit") to count("held_envelope"), way)
+                clock += 31.days.inWholeMilliseconds; reads()
+            }
             assertEquals(0L, count("held_envelope"), way)
             assertTrue(!isInAFile(word), way)
         }
@@ -680,9 +694,23 @@ internal class EnvelopeRowsTests : RowsCase() {
         }
     }
 
+    /** Something was said before the group began here, and waits on for a list. Its place is behind all that the group has, and it goes with it. */
+    @Test fun whatWaitedBeforeTheGroupBeganGoesWithIt() = world {
+        val _ = start()
+        val list = ana.publish(adding = 1).also { ana.lists.removeLast() }
+        val chat = group(51)
+        val _ = chat.create(1, ana, ben)
+        val add = chat.invite(2, ana, me)
+        val _ = says(chat, ana, text("secretword"), 5, device = list.list.devices.last().deviceID)
+        put(chat, add); reads()
+        assertEquals(1L, count("held_envelope"))
+        db.write(Write.WIPING) { val _ = StoreLedger(it, checkNotNull(it.long("SELECT id FROM conversation WHERE server_id = '${chat.id.uuidString}'")), own, bodies, clock).deleteConversation(account(77)) }
+        assertEquals(0L to false, count("held_envelope") to isInAFile("secretword"))
+    }
+
     /** A chat that is closed for good keeps nothing that waits, whatever it waits for, and nothing begins to wait there. The other chats keep theirs. */
     @Test fun nothingWaitsInAClosedChat() {
-        for (way in listOf("a commit that does not hold", "too many", "it never begins")) world {
+        for (way in listOf("a commit that does not hold", "too many")) world {
             val other = start()
             val old = ben.newest
             val _ = ben.publish(adding = 1)
@@ -696,29 +724,21 @@ internal class EnvelopeRowsTests : RowsCase() {
             val new = list.list.devices.last().deviceID
             val _ = says(other, ana, text("elsewhere"), 4)
             val chat = group(51)
-            val isNew = way == "it never begins"
-            if (isNew) {
-                val _ = chat.create(1, cid, ben, ana)
-                // Whoever is no admin puts nobody in.
-                val _ = chat.invite(2, ben, me)
-            } else { put(chat, chat.create(1, cid, me, ben, ana)); reads() }
+            put(chat, chat.create(1, cid, me, ben, ana)); reads()
             val _ = says(chat, cid, text("unknownword"), 3, device = new)
             val _ = says(chat, ana, text("changedword"), 4); reads()
-            // Of a chat of which nothing is here yet both wait for the chat.
-            assertEquals(if (isNew) listOf("1", "2", "2") else listOf("1", "0", "1"), rows("SELECT reason FROM held_envelope ORDER BY queue_number").map { it.single() }, way)
-            if (isNew) put(chat, chat.commits.last().second, seq = 5) else {
-                val _ = chat.add(5, cid, CommitOp.Promote, listOf(ben.id), chat.now.map { if (it.account == ben.id) Member(ben.id, MemberRole.Admin) else it })
-                cuts["commits"] = { listOf(noCommit) }
-                val _ = says(chat, cid, text("behindword"), 6); reads()
-                assertEquals(listOf("1", "0", "1", "2"), rows("SELECT reason FROM held_envelope ORDER BY queue_number").map { it.single() }, way)
-                if (way == "too many") for (n in 7..71) put(chat, chat.add(n, cid, if (n % 2 == 0) CommitOp.Promote else CommitOp.Demote, listOf(ben.id), chat.now.map { if (it.account == ben.id) Member(ben.id, if (n % 2 == 0) MemberRole.Admin else MemberRole.Member) else it }))
-                else { val _ = chat.commits.removeLast(); put(chat, chat.add(7, ben, CommitOp.Promote, listOf(ana.id), chat.now.map { if (it.account == ana.id) Member(ana.id, MemberRole.Admin) else it }, device = old)) }
-            }
+            assertEquals(listOf("1", "0", "1"), rows("SELECT reason FROM held_envelope ORDER BY queue_number").map { it.single() }, way)
+            val _ = chat.add(5, cid, CommitOp.Promote, listOf(ben.id), chat.now.map { if (it.account == ben.id) Member(ben.id, MemberRole.Admin) else it })
+            cuts["commits"] = { listOf(noCommit) }
+            val _ = says(chat, cid, text("behindword"), 6); reads()
+            // What waited for a list or a person stands behind that commit too.
+            assertEquals(listOf("1", "2", "2", "2"), rows("SELECT reason FROM held_envelope ORDER BY queue_number").map { it.single() }, way)
+            if (way == "too many") for (n in 7..71) put(chat, chat.add(n, cid, if (n % 2 == 0) CommitOp.Promote else CommitOp.Demote, listOf(ben.id), chat.now.map { if (it.account == ben.id) Member(ben.id, if (n % 2 == 0) MemberRole.Admin else MemberRole.Member) else it }))
+            else { val _ = chat.commits.removeLast(); put(chat, chat.add(7, ben, CommitOp.Promote, listOf(ana.id), chat.now.map { if (it.account == ana.id) Member(ana.id, MemberRole.Admin) else it }, device = old)) }
             reads()
-            if (!isNew) assertEquals(ChatState.UNVERIFIABLE, number("state", chat), way)
+            assertEquals(ChatState.UNVERIFIABLE, number("state", chat), way)
             suspend fun left() = listOf("elsewhere", "unknownword", "changedword", "behindword").filter(::isInAFile) to rows("SELECT conversation_server_id FROM held_envelope").map { it.single() }
             assertEquals(listOf("elsewhere") to listOf<Any?>(other.id.uuidString), left(), way)
-            if (isNew) return@world
             val _ = says(chat, cid, text("unknownword"), 80, device = new)
             val _ = says(chat, ana, text("changedword"), 81); reads()
             assertEquals(listOf("elsewhere") to listOf<Any?>(other.id.uuidString), left(), way)
@@ -763,25 +783,27 @@ internal class EnvelopeRowsTests : RowsCase() {
         val _ = says(other, ana, text("elsewhere"), 2); reads(); reads()
         assertEquals(listOf("elsewhere") to emptyList<Int>(), words() to failures())
         assertEquals(listOf(listOf("2", "4"), listOf("2", "5")), rows("SELECT reason, seq FROM held_envelope ORDER BY seq", 2))
-        write("UPDATE membership_change SET change = ? WHERE conversation_id = 1", change); reads()
+        write("UPDATE membership_change SET change = ? WHERE conversation_id = 1", change); readsLater()
         assertEquals(listOf("one", "two"), rows("SELECT body FROM message WHERE conversation_id = 1 ORDER BY id").map { it.single() })
         assertEquals(0L, count("held_envelope"))
     }
 
-    /** The server has the version that an envelope names. When it leaves a commit out, that is no answer and the row waits. One that is there and cannot be read lets the queue go on. */
+    /** The server has the version that an envelope names. When its answer ends before that, or a commit there cannot be read, the envelope waits and the queue goes on. */
     @Test fun anAnswerThatLacksSomethingRefusesNobody() = world {
         val chat = start()
         val new = Friend(account(4)).also { people += it }
         val _ = chat.invite(4, ana, new); val _ = chat.invite(5, ana, Friend(account(5)).also { people += it })
         val _ = says(chat, new, text("I am here"), 6)
         hidden += 2u
-        assertEquals(Drained.Failed(null), read())
-        hidden.clear()
-        cuts["commits"] = { listOf(noCommit) + it.drop(1) }
         reads(); reads()
         assertEquals(emptyList<Any?>() to emptyList<Int>(), words() to failures())
         assertEquals(listOf(listOf("2")), rows("SELECT reason FROM held_envelope"))
-        cuts.clear(); reads()
+        hidden.clear()
+        cuts["commits"] = { it.unread(0) }
+        reads(); reads()
+        assertEquals(emptyList<Any?>() to emptyList<Int>(), words() to failures())
+        assertEquals(listOf(listOf("2")), rows("SELECT reason FROM held_envelope"))
+        cuts.clear(); readsLater()
         assertEquals(listOf("I am here") to 0L, words() to count("held_envelope"))
     }
 
@@ -804,7 +826,8 @@ internal class EnvelopeRowsTests : RowsCase() {
             fails.clear()
             accepts(ana)
             if (anew == "before") db.beginning.hear()
-            if (anew == "meanwhile") cuts["commits"] = { all -> cuts.clear(); db.beginning.hear(); all }
+            var steps = 0
+            if (anew == "meanwhile") point = { if (++steps == 2) db.beginning.hear() }
             drain.goOn(this, works.afterAccept(ana.id))
             assertEquals(listOf("with the new key") to 0L, words() to count("held_envelope"), anew)
             assertEquals(if (isAnew) 0uL else last.toULong(), drain.cursor(), anew)
@@ -845,12 +868,12 @@ internal class EnvelopeRowsTests : RowsCase() {
             val add = chat.invite(3, ben, me)
             chat.states[me.id] = says
             news.clear()
-            if (waits) cuts["commits"] = { listOf(noCommit) + it.drop(1) }
+            if (waits) cuts["commits"] = { it.unread(0) }
             val _ = says(chat, ana, text("welcome back"), 4); reads()
             if (waits) {
                 assertEquals(if (was == "taken out") ChatState.LEFT else ChatState.ACTIVE, number("state", chat), case)
                 assertEquals(listOf(emptyList<Any?>(), 1L), listOf(words(), count("held_envelope")), case)
-                cuts.clear(); reads()
+                cuts.clear(); readsLater()
             }
             assertEquals(listOf(state, 3L), listOf(number("state", chat), number("membership_version", chat)), case)
             assertEquals(ben.id.uuidString, one("SELECT p.account_id FROM conversation c JOIN contact p ON p.id = c.added_by_contact_id"), case)
@@ -1033,7 +1056,7 @@ internal class EnvelopeRowsTests : RowsCase() {
         val _ = says(chat, ben, text("two"), 7); reads()
         assertEquals(listOf("one") to emptyList<Int>(), words() to failures())
         assertEquals(listOf(listOf("2")), rows("SELECT reason FROM held_envelope"))
-        accepts(ana); reads()
+        acceptsAll(ana)
         assertEquals(listOf("one", "two") to 3L, words() to number("membership_version", chat))
     }
 
@@ -1043,8 +1066,10 @@ internal class EnvelopeRowsTests : RowsCase() {
         val list = ana.publish(adding = 1)
         ana.lists.removeLast()
         val _ = chat.invite(4, ana, Friend(account(4)).also { people += it })
+        hidden += 2u
         val _ = says(chat, ana, text("late"), 5, device = list.list.devices.last().deviceID); reads()
-        assertEquals(listOf(listOf("0")), rows("SELECT reason FROM held_envelope"))
+        assertEquals(1L, count("held_envelope"))
+        hidden.clear()
         ana.lists += list
         put(list)
         fails["commits"] = noNetwork
@@ -1104,9 +1129,13 @@ internal class EnvelopeRowsTests : RowsCase() {
             put(list)
             val _ = says(chat, ben, text("good"), 5)
             fails["commits"] = status?.let { (number, code) -> refusal(number, code) } ?: noNetwork
-            reads()
-            assertEquals(listOf("good") to if (isFinal) listOf(5) else emptyList(), words() to failures(), "$status")
+            // What it names counts for all of its chat, so without an answer the next row there waits too.
+            assertEquals(isFinal, read() == Drained.Whole, "$status")
+            assertEquals(if (isFinal) listOf("good") to listOf(5) else emptyList<String>() to emptyList(), words() to failures(), "$status")
             assertEquals(if (isFinal) 0L else 1L, count("held_envelope"), "$status")
+            fails.clear()
+            readsLater()
+            assertEquals(Triple(listOf("good"), listOf(5), 0L), Triple(words(), failures(), count("held_envelope")), "$status")
         }
     }
 
@@ -1254,7 +1283,7 @@ internal class EnvelopeRowsTests : RowsCase() {
             assertEquals(if (isNew) 1L else 2L, count("conversation"))
             // The commit that is behind others waits for them, whatever the server says of the chat.
             assertEquals(if (!isNew && code == "not_found") 1L else 0L, count("held_commit"), "$asked $isNew $code")
-            fails.clear(); reads()
+            fails.clear(); readsLater()
             assertEquals(listOf("behind it") to 0L, words() to count("held_commit"))
             if (isNew && code == "not_found") assertEquals(1L, count("conversation")) else assertEquals(3L, number("membership_version", group), "$asked $isNew")
         }

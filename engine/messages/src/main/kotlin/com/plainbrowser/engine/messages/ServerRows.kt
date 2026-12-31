@@ -1,7 +1,8 @@
 package com.plainbrowser.engine.messages
 
 import com.plainbrowser.core.browsercore.FixedChoices
-import com.plainbrowser.core.browsercore.messagesHeldEnvelopesPerConversation
+import com.plainbrowser.core.browsercore.messagesWaitingPause
+import com.plainbrowser.core.browsercore.messagesWaitingTries
 import com.plainbrowser.core.messagescore.AcceptMark
 import com.plainbrowser.core.messagescore.AcceptProof
 import com.plainbrowser.core.messagescore.AcceptRules
@@ -45,6 +46,7 @@ import com.plainbrowser.core.messagescore.TrustEvent
 import com.plainbrowser.core.sqlite.Database
 import com.plainbrowser.core.sqlite.arguments
 import com.plainbrowser.core.storage.SecretRead
+import kotlin.time.Duration
 
 /** What a row changed that others act on, told once it is on the disk. */
 internal sealed class RowNews {
@@ -104,9 +106,12 @@ internal class OwnPrekeys(private val own: OwnIdentity, private val custody: Key
  * server's own word is never enough to take a chat's history away or to let somebody in: that needs what the people signed.
  */
 internal class ServerRows(
-    private val own: OwnIdentity, private val bodies: BodyReader, private val mark: AcceptMark, private val opener: EnvelopeOpener, private val news: suspend (RowNews) -> Unit,
+    private val own: OwnIdentity, private val bodies: BodyReader, private val mark: AcceptMark, private val opener: EnvelopeOpener,
+    pause: Duration = FixedChoices.messagesWaitingPause, private val news: suspend (RowNews) -> Unit,
 ) : RowWorks {
     private val account get() = own.account
+
+    val attempts = Attempts(pause)
 
     override suspend fun of(row: QueueRow): RowWork = when (row) {
         is QueueRow.Envelope -> opener.open(row).let { p -> work({ lost(row.fields, row.at) }) { envelope(row, p) } }
@@ -119,8 +124,7 @@ internal class ServerRows(
                 val _ = facts.decide(pins, row.accountID, list.listHash) { TrustEvent.NewList(list, Place.Row(row.q, beginning), it) }
                 val after = pins.pin(row.accountID)?.head?.list?.deviceIDs.orEmpty()
                 if (before.isNotEmpty() && !before.containsAll(after)) tell(RowNews.NewDevices(row.accountID))
-                // Envelopes that wait for a device of theirs, and those behind commits.
-                resume("sender_account = ?", row.accountID)
+                goOn(row.accountID)
             }
         }
         is QueueRow.AccountDeleted -> work {
@@ -138,30 +142,49 @@ internal class ServerRows(
     }
 
     private var isSwept = false
+    /** Who holds how much of what waits was counted by what is there, and that is on the disk. */
+    private var isCounted = false
 
     /** What has been kept too long. A commit that waits is none of it: what lets it go on may be in the queue. */
-    override fun atStart(): RowWork? = if (isSwept) null else work {
-        if (StoreEvidence.dropOld(db, now)) batch.wipes = true
-        batch.afterwards { isSwept = true }
+    override fun atStart(): RowWork? {
+        attempts.drainBegins()
+        return if (isSwept) null else work {
+            if (StoreEvidence.dropOld(db, now)) batch.wipes = true
+            count()
+            batch.afterwards { isSwept = true }
+        }
     }
 
     override fun atHead(isAll: Boolean): RowWork = work {
-        resume(if (isAll) "1" else null, isAll = isAll)
+        if (chains.isAnythingHeld()) {
+            waiting.forgetLaterTimes()
+            tryAll(isAll)
+            // What lets it go on may have come meanwhile, so its age counts only after it was tried.
+            if (waiting.oldChats().isNotEmpty() || waiting.old().isNotEmpty()) batch.then(work { dropOld() })
+        }
         if (isAll) {
             for (chat in db.fetchAll("SELECT DISTINCT conversation_id FROM pending_effect") { it.long(0) }) batch.then(work { ledger(chat) { applyBesidePlaceholders() } })
         }
     }
 
-    /** A person has accepted the new key of [account] (M9.7): what waited for that goes on ([QueueDrain.goOn]). */
-    fun afterAccept(account: ID16): RowWork = work { resume("sender_account = ?", account) }
+    /** A person has accepted the new key of [account]: what waited for that goes on. Whoever stores the answer runs this right after it ([QueueDrain.goOn]): else it waits for its next turn. */
+    fun afterAccept(account: ID16): RowWork = work { goOn(account) }
 
-    /** [refused]: what stays of the row when it is refused for good, and [dropped] when the store takes not even that. They ask nothing. */
-    private fun work(refused: Turn.() -> Unit = {}, dropped: Turn.() -> Unit = {}, does: Turn.() -> Unit): RowWork {
-        val facts = RowFacts()
-        return object : RowWork {
-            override fun store(batch: QueueBatch): Errand? = try { Turn(batch, facts).does(); null } catch (missing: Missing) { missing.errand }
-            override fun refused(batch: QueueBatch) = Turn(batch, RowFacts()).refused()
-            override fun dropped(batch: QueueBatch) = Turn(batch, RowFacts()).dropped()
+    /**
+     * [refused]: what stays of the row when it is refused for good, and [dropped] when the store takes not even that. They ask nothing. [attempt]: the one that this is a step of.
+     */
+    private fun work(
+        refused: (Turn.() -> Unit)? = null, dropped: Turn.() -> Unit = {}, attempt: Attempts.Attempt? = null, facts: RowFacts = RowFacts(), does: Turn.() -> Unit,
+    ): RowWork = object : RowWork {
+        override fun store(batch: QueueBatch): Errand? {
+            attempt?.runs(batch.nowMs)
+            return try { Turn(batch, facts, attempt).runs(does); null } catch (missing: Missing) { missing.errand }
+        }
+        override fun refused(batch: QueueBatch) { refused?.let { Turn(batch, RowFacts(), attempt).runs(it) } }
+        override fun dropped(batch: QueueBatch) = Turn(batch, RowFacts(), attempt).runs(dropped)
+        override fun ended(how: WorkEnd) {
+            // Refused, and nothing was to become of it: then nothing is known.
+            attempt?.ends(isDecided = how == WorkEnd.Stored || how == WorkEnd.Answered || how == WorkEnd.Refused && refused != null)
         }
     }
 
@@ -201,12 +224,47 @@ internal class ServerRows(
         Wrong,
     }
 
-    /** One attempt to store one row. */
-    private inner class Turn(val batch: QueueBatch, val facts: RowFacts) {
+    /** One try to store one row, or one step of an [attempt]. */
+    private inner class Turn(val batch: QueueBatch, val facts: RowFacts, val attempt: Attempts.Attempt?) {
         val db: Database get() = batch.db
         val now get() = batch.nowMs
         val pins = StorePins(db, account, now)
-        val chains = StoreChains(db, pins, account, now) { batch.wipes = true }
+        /** Something waits no longer. */
+        private var isLess = false
+        private val woken = HashSet<ID16>()
+        val chains = StoreChains(db, pins, account, now, { isLess = true }) { batch.wipes = true }
+        val waiting = StoreWaiting(db, now)
+
+        fun runs(what: Turn.() -> Unit) {
+            what()
+            // The one place where a chat is forgotten: nobody asks for the turn of one where nothing waits.
+            if (isLess) (attempts.chats + woken).filter { !chains.hasHeld(it) && !chains.isWaiting(it) }.let { over -> batch.afterwards { attempts.forget(over) } }
+        }
+
+        /** Who holds how much is counted once in each process, in the first transaction that needs it or before. */
+        fun count() {
+            if (isCounted || batch.isCounted) return
+            StoreWaiting.countAnew(db)
+            batch.isCounted = true
+            batch.afterwards { isCounted = true }
+        }
+
+        /** Whose key the row waits for that this turn looks at. */
+        private val missed = HashSet<ID16>()
+        /** Whether the row was judged on all commits that it needs. Null, and so no: not one of them was looked at. */
+        private var sawAll: Boolean? = null
+
+        /** Commits that the row needs were looked at, and [missed] has those of their signers that it waits for. [isAll]: none of these commits is missing. */
+        private fun looked(isAll: Boolean) { sawAll = sawAll != false && isAll }
+
+        /** The one place that says for whom a row waits. Only when it was judged on all that it needs does that take the place of what was found before. Else it is added to it. */
+        private fun note(table: String, id: Long) = waiting.note(table, id, missed, isAll = sawAll == true)
+
+        /** Something is missing because a page did not come, by [error]. A row stays in the queue for it. What waits already has had its turn with this answer, unless nobody answers anything now. */
+        private fun stop(error: ServerError) { if (attempt == null || error.isOfAll) throw error }
+
+        /** Whether [all] has every commit above [after] up to [through]. */
+        private fun hasAll(all: Commits, after: ULong, through: ULong): Boolean = all.hasAll(after, through).also { if (!it) all.error?.let(::stop) }
 
         /** Which queue the rows of now are in. */
         val beginning by lazy { QueuePlaces.beginning(db) }
@@ -301,31 +359,34 @@ internal class ServerRows(
             if (chat != null && chat.isUnverifiable) return
             val stored = chat?.let(::chain) ?: StoreChains.Stored.None
             if (chat == null || stored !is StoreChains.Stored.Here) {
-                if (hold(row, commit, chat, chat?.ingestSeq ?: 0uL)) decide(row.conversationID, chat.takeIf { stored == StoreChains.Stored.Unread })
+                val isFirst = chat == null && !chains.hasHeld(row.conversationID)
+                if (hold(row, commit, chat, chat?.ingestSeq ?: 0uL)) decide(row.conversationID, chat.takeIf { stored == StoreChains.Stored.Unread }, isFirst)
                 return
             }
             val chain = stored.chain
             // What stands behind one that waits, waits with it.
-            val moved = if (chains.hasHeld(row.conversationID)) null else apply(chain, commit, row.seq, Place.Row(row.q, beginning), isHeld = false)
+            val isBehind = chains.hasHeld(row.conversationID)
+            val moved = if (isBehind) null else apply(chain, commit, row.seq, Place.Row(row.q, beginning), isHeld = false)
             if (moved == null) {
-                val _ = hold(row, commit, chat, chain.lastRowSeq)
+                if (hold(row, commit, chat, chain.lastRowSeq)) {
+                    // It may be the one that was missing, and what waited before it may go on. What the server has said just now is not asked for again.
+                    wake(row.conversationID, facts.answers)
+                }
                 return
             }
             store(chat, moved, commit)
             if (moved.chain.unverifiable) return
             chains.admit(chat, row.seq)
             pins.noteWaiting(chat.id)
+            if (chains.isWaiting(row.conversationID)) wake(row.conversationID, facts.answers)
         }
 
         /** False: it does not wait, and there is nothing more to do for it. */
         private fun hold(row: QueueRow.Commit, commit: SignedCommit, chat: StoreChains.Conversation?, last: ULong): Boolean {
             val held = chains.hold(commit, row.q, row.seq, chat, last)
-            if (held == StoreChains.Hold.Full) lost(row.conversationID, chat != null)
+            if (held == StoreChains.Hold.Full) giveUp(row.conversationID)
             return held == StoreChains.Hold.Kept
         }
-
-        /** What waited is over. [isHere]: there is a chat, which can't be verified now. */
-        private fun lost(name: ID16, isHere: Boolean) = tell(if (isHere) RowNews.Members(name, null) else RowNews.Dropped(name, isComplete = false))
 
         /** What is stored of [chat] cannot be read. A commit that puts this account in or out begins it anew. One that is as old as what is stored does not: a person may have left since. */
         private fun isWayOut(chat: StoreChains.Conversation, commit: Commit) =
@@ -334,10 +395,7 @@ internal class ServerRows(
         private fun store(chat: StoreChains.Conversation, moved: Moved, commit: SignedCommit) {
             val name = commit.commit.conversationID
             val chain = moved.chain
-            if (chain.unverifiable) {
-                chains.giveUp(name)
-                return tell(RowNews.Members(name, null))
-            }
+            if (chain.unverifiable) return giveUp(name)
             chains.save(chat, chain)
             moved.back?.let { chains.readmit(chat, it.state, it.adder, it.seq) }
             if (moved.outcome == CommitRowOutcome.Applied) tellMembers(chat, chain, commit, isIn = moved.back?.state != null)
@@ -359,8 +417,9 @@ internal class ServerRows(
         private fun chain(chat: StoreChains.Conversation): StoreChains.Stored {
             val stored = chains.chain(chat)
             if (stored != StoreChains.Stored.Unread) return stored
-            val _ = learn(chains.signed(chat))
-            return chains.chain(chat)
+            val _ = learn(chains.signed(chat).filterNotNull())
+            // It reads, so nothing waits for whoever was looked for.
+            return chains.chain(chat).also { if (it is StoreChains.Stored.Here) missed.clear() }
         }
 
         /** Looks for the devices that signed [commits], in the present lists and then in those before the first ones here. False: the server lacks some of these lists, or one of them waits for a person. */
@@ -370,7 +429,10 @@ internal class ServerRows(
             val still = unknown()
             facts.needHistories(still.mapNotNull { who -> pins.pin(who)?.let { who to first(it) - 1uL } }.toMap())
             val isAsked = commits.any { pins.pin(it.actorAccount)?.state == KeyState.Changed }
-            return still.map { earlier(it) && !facts.isRefused(it) }.all { it } && !isAsked
+            val isWhole = still.map { earlier(it) && !facts.isRefused(it) }.all { it }
+            missed += unknown()
+            missed += commits.map { it.actorAccount }.filter { pins.pin(it)?.state == KeyState.Changed }
+            return isWhole && !isAsked
         }
 
         /**
@@ -398,13 +460,17 @@ internal class ServerRows(
             var moved = chain.applyCommitRow(commit, seq, key(), isHeld)
             if (moved.outcome is CommitRowOutcome.NeedActorList) facts.needDevices(listOf(actor))
             val gap = moved.outcome
-            if (gap is CommitRowOutcome.Gap) {
-                val missing = facts.commits(commit.commit.conversationID, gap.after, gap.through)
-                // An answer that lacks one that it owes says nothing about the others, nor about whoever signed them: the commit waits, and in the end its age decides.
-                if (missing?.extent != Commits.Extent.Whole) return null
-                // These have no place in the queue, so only a device of now may have signed them.
-                if (!isKnown(missing.all.map { it.commit.commit }, actor.takeIf { key() == null })) return null
-                val filled = chain.fillGap(missing.all, seq, CurrentKeys.of(pins::pin))
+            if (gap !is CommitRowOutcome.Gap) looked(isAll = true) else {
+                val all = facts.commits(commit.commit.conversationID, gap.after)
+                val missing = all?.between(gap.after, gap.through).orEmpty()
+                val isAll = all?.hasAll(gap.after, gap.through) == true
+                if (!isAll) all?.error?.let(::stop)
+                // These have no place in the queue, so only a device of now may have signed them. Whoever signed those that are here is asked for also when one is missing: the commit waits then, and
+                // in the end its age decides.
+                val isKnown = isKnown(all?.toSign(gap.after, gap.through).orEmpty(), actor.takeIf { key() == null })
+                looked(isAll)
+                if (!isAll || !isKnown) return null
+                val filled = chain.fillGap(missing, seq, CurrentKeys.of(pins::pin))
                 if (!filled.outcome) return MembershipChain.Moved(filled.chain, CommitRowOutcome.Invalid)
                 moved = filled.chain.applyCommitRow(commit, seq, key(), isHeld)
             }
@@ -415,15 +481,20 @@ internal class ServerRows(
             // No key of that device made the signature, or one did that was removed before this place. Neither gets better with time.
             if (keys.isNotEmpty() && keys.none(commit::isSignedBy)) return moved.chain.refuseActor()
             if (pin != null && pin.state != KeyState.Changed && old != null && commit.isSignedBy(old)) return moved.chain.refuseActor()
+            missed += actor
             return null
         }
 
         /** The devices that signed [commits] are known here, those of now and those that are gone, each account looked for once, and [other] with them. False: one is not, or a change of one of them waits for a person, and these wait with it. */
         private fun isKnown(commits: List<Commit>, other: ID16?): Boolean {
-            fun isUnknown(c: Commit) = pins.pin(c.actorAccount)?.knowsDevice(c.actorDevice) != true
             facts.needDevices(commits.filter(::isUnknown).map { it.actorAccount }.toSet() + listOfNotNull(other))
-            return commits.none { isUnknown(it) || pins.pin(it.actorAccount)?.state == KeyState.Changed }
+            val waited = commits.filter(::isUnsure)
+            missed += waited.map { it.actorAccount }
+            return waited.isEmpty()
         }
+
+        private fun isUnknown(commit: Commit) = pins.pin(commit.actorAccount)?.knowsDevice(commit.actorDevice) != true
+        private fun isUnsure(commit: Commit) = isUnknown(commit) || pins.pin(commit.actorAccount)?.state == KeyState.Changed
 
         /**
          * The first commit of a chat that this phone does not have. All that it needs is asked for before anything is believed of it. There is no chat with whoever is no member any more: the
@@ -432,18 +503,27 @@ internal class ServerRows(
         private fun begin(commit: SignedCommit, seq: ULong, unread: StoreChains.Conversation?): Beginning {
             val name = commit.commit.conversationID
             val isOfTwo = commit.commit.kind == ConversationKind.Dm
-            val fetched = facts.commits(name, 0u, commit.commit.newVersion)
+            val last = commit.commit.newVersion
+            val fetched = facts.commits(name, 0u)
             // A chat of two has only first commits, and the one of this row counts.
-            val from = fetched?.all.orEmpty().filter { !isOfTwo || it.commit.commitHash == commit.commitHash }
-            if (fetched?.extent == Commits.Extent.Short && (!isOfTwo || fetched.all.isEmpty())) throw ServerError.Unreadable()
-            val isLearned = learn(from.map { it.commit.commit } + commit.commit)
+            val from = if (isOfTwo) fetched?.creates.orEmpty().filter { it.commit.commitHash == commit.commitHash } else fetched?.between(0u, last).orEmpty()
+            val isWhole = when {
+                fetched == null -> false
+                !isOfTwo -> hasAll(fetched, 0u, last)
+                from.isNotEmpty() -> true
+                // Another one that is there says that this one is none.
+                fetched.isReadable && fetched.creates.isNotEmpty() -> true
+                else -> { fetched.error?.let(::stop); false }
+            }
+            val isLearned = learn((if (isOfTwo) from.map { it.commit.commit } else fetched?.toSign(0u, last).orEmpty()) + commit.commit)
             val hasStored = unread == null || chains.isIn(unread, from)
+            looked(isWhole && hasStored)
             val chain = if (!hasStored) null else MembershipChain.bootstrap(from, commit, seq, BootstrapKeys.fetched(pins::pin))
             if (chain == null) return when {
                 // The server knows no such chat of this account.
                 fetched == null -> Beginning.Unknown
                 // What is stored is not in this answer, which says nothing of the commit then.
-                !hasStored || !isLearned || fetched.extent == Commits.Extent.Unreadable && (!isOfTwo || from.isEmpty()) -> Beginning.Waits
+                !hasStored || !isLearned || !isWhole -> Beginning.Waits
                 else -> Beginning.Wrong
             }
             val known = chains.conversation(name)
@@ -522,11 +602,15 @@ internal class ServerRows(
             // It has the commit of this row, and now it knows only of earlier ones.
             if (says.membershipVersion < version) throw ServerError.Unreadable()
             if (says.membershipVersion == version) return Standing.In
-            val later = facts.commits(chain.conversationID, version, says.membershipVersion)
-            if (later == null || later.extent == Commits.Extent.Short) throw ServerError.Unreadable()
-            if (later.extent == Commits.Extent.Unreadable) return Standing.Unread
-            val isLearned = learn(later.all.map { it.commit.commit })
-            val whole = chain.withAhead(later.all.map { it.commit }, BootstrapKeys.fetched(pins::pin)) ?: return if (isLearned) Standing.Wrong else Standing.Unread
+            val all = facts.commits(chain.conversationID, version) ?: throw ServerError.Unreadable()
+            val isAll = hasAll(all, version, says.membershipVersion)
+            val later = all.between(version, says.membershipVersion)
+            val before = missed.toSet()
+            val isLearned = learn(all.toSign(version, says.membershipVersion))
+            looked(isAll)
+            if (!isAll) return Standing.Unread
+            val whole = chain.withAhead(later.map { it.commit }, BootstrapKeys.fetched(pins::pin)) ?: return if (isLearned) Standing.Wrong else Standing.Unread
+            val _ = missed.retainAll(before)
             return if (whole.sendState.role(account) == null) Standing.Out else Standing.In
         }
 
@@ -547,7 +631,15 @@ internal class ServerRows(
             fun hold(reason: Int) = when {
                 chat?.isUnverifiable == true -> fail(OpenFailure.NotMember.number)
                 f.seq.toLong() <= StoreLedger.deletedThrough(db, f.conversationID) -> if (chat != null) chains.admit(chat, f.seq) else Unit
-                else -> chains.hold(f, row.at, checkNotNull(p), reason, chat)
+                chains.isHeld(f) -> if (chat != null) chains.admit(chat, f.seq) else Unit
+                else -> {
+                    count()
+                    val gone = waiting.roomFor(f.senderAccount, StoreLedger.signed(checkNotNull(p)).size, f.conversationID.takeIf { reason == StoreChains.BEHIND_COMMITS })
+                    if (gone == null) miss(Sent(f, row.at), chat) else {
+                        gone.forEach(::push)
+                        note(StoreWaiting.ENVELOPES, chains.hold(f, row.at, p, reason, chat))
+                    }
+                }
             }
             if (p == null) return fail(UNREADABLE, isMessage)
             // A version no server can have is refused, and nobody is asked for it.
@@ -555,7 +647,6 @@ internal class ServerRows(
             if (chat == null || stored == StoreChains.Stored.Unread || chains.hasHeld(f.conversationID)) {
                 // Without its chat nothing is known of it: who may speak there comes with the invitation. It is checked when the commits before it can be. What the row says of it can only be compared now.
                 if (!Opening.bindingsHold(p, f, own, row.prekey())) return fail(OpenFailure.Malformed.number)
-                if (chains.countBehind(f.conversationID) >= FixedChoices.messagesHeldEnvelopesPerConversation) return fail(UNREADABLE, isMessage)
                 return hold(StoreChains.BEHIND_COMMITS)
             }
             fun check() = Opening.check(p, f, own, row.prekey(), now.toULong(), bodies, State(chain, beginning))
@@ -564,11 +655,7 @@ internal class ServerRows(
                 facts.needDevices(listOf(f.senderAccount))
                 outcome = check()
             }
-            if (outcome is OpenOutcome.NeedCommits && chain != null) {
-                val missing = facts.commitsIfAny(f.conversationID, chain.receiveState.version, p.header.membershipVersion) ?: return fail(OpenFailure.MembershipFork.number)
-                chain = filled(chat, chain, missing, f.seq) ?: return hold(StoreChains.BEHIND_COMMITS)
-                outcome = check()
-            }
+            chain?.let { stored -> outcome = judged(chat, stored, p.header.membershipVersion, f.seq, outcome) { chain = it; check() } ?: return hold(StoreChains.BEHIND_COMMITS) }
             if (end(Sent(f, row.at), chat, chain, outcome) == End.Waits) hold(if (outcome is OpenOutcome.Held) StoreChains.CHANGED_KEY else StoreChains.UNKNOWN_DEVICE)
         }
 
@@ -599,6 +686,30 @@ internal class ServerRows(
 
         private fun lost(sent: Sent, chat: StoreChains.Conversation?) = fail(sent, chat, UNREADABLE, sent.isMessage)
 
+        /** [sent] may not wait, or has waited too long. One message of the chat says it for all of them, with their number beside it: nobody fills the store by being refused. */
+        private fun miss(sent: Sent, chat: StoreChains.Conversation?) {
+            val isNew = !StoreLedger.isKnown(db, sent.chat, sent.sender, sent.device, sent.clientID, sent.seq)
+            if (chat != null) chains.admit(chat, sent.seq)
+            if (!isNew) return
+            if (chat == null || !sent.isMessage || sent.sender == account) return StoreWaiting.countUnseen(db, now)
+            if (waiting.countUnopened(sent.chat, sent.seq)) return
+            lost(sent, chat)
+            // Without a reason it was one too many of its account, and is counted already.
+            val reason = db.fetchOne(
+                "SELECT message_id FROM receive_failure WHERE conversation_server_id = ? AND sender_account = ? AND sender_device = ? AND client_id = ?",
+                arguments(sent.chat.uuidString, sent.sender.uuidString, sent.device.uuidString, sent.clientID.bytes),
+            ) { it.long(0) } ?: return
+            // A chat that was deleted shows none.
+            if (reason == NOWHERE) StoreWaiting.countUnseen(db, now) else waiting.beginUnopened(sent.chat, sent.seq, reason)
+        }
+
+        /** The envelope [id] waits no longer: another needs its room, its time is over, or its chat is given up. */
+        private fun push(id: Long) {
+            val held = chains.anyEnvelope(id)
+            chains.releaseEnvelope(id)
+            if (held == null) StoreWaiting.countUnseen(db, now) else miss(Sent(held), chains.conversation(held.chat))
+        }
+
         /** The numbers of `receive_failure.result`. */
         private val OpenFailure.number get() = when (this) {
             OpenFailure.Malformed, OpenFailure.Duplicate -> 1L
@@ -618,14 +729,49 @@ internal class ServerRows(
             override fun isGroup(conversation: ID16) = chain?.kind == ConversationKind.Group
         }
 
-        /** [chain] with those that are [missing], which the queue did not bring or not yet: they do what their rows would have done. Unchanged when they do not fit. Null: one of them, or what they mean for this account, cannot be read or checked now. */
-        private fun filled(chat: StoreChains.Conversation, chain: MembershipChain, missing: Commits, seq: ULong): MembershipChain? {
-            if (missing.extent != Commits.Extent.Whole || !isKnown(missing.all.map { it.commit.commit }, null)) return null
-            val filled = chain.fillGap(missing.all, seq, CurrentKeys.of(pins::pin))
-            if (!filled.outcome) return chain
-            store(chat, moved(chain, filled.chain, CommitRowOutcome.Applied) ?: return null, missing.all.last().commit)
-            pins.noteWaiting(chat.id)
-            return filled.chain
+        /** [chain] has all commits that count for an envelope, or the server has no more. [isWrong]: the next one does not hold. */
+        private inner class Filled(val chain: MembershipChain, val isWrong: Boolean = false)
+
+        /** What an envelope at the place [seq] comes to by all commits that count there, when [stored] is what it comes to by those of [chain]. Null: it waits for one of them. [check]: once more, by more commits. */
+        private fun judged(chat: StoreChains.Conversation, chain: MembershipChain, version: ULong, seq: ULong, stored: OpenOutcome, check: (MembershipChain) -> OpenOutcome): OpenOutcome? {
+            // What fails by the commits that are stored fails by more of them too.
+            if (stored is OpenOutcome.Failed) return stored
+            val filled = filled(chat, chain, version, seq) ?: return null
+            return if (filled.isWrong) OpenOutcome.Failed(OpenFailure.MembershipFork) else if (filled.chain === chain) stored else check(filled.chain)
+        }
+
+        /**
+         * [chain] as an envelope at the place [seq] is judged by it: with every commit that stands before it, whatever [version] it names itself. So one that names an earlier membership than that of its
+         * place is refused, whichever of them is looked at first. Null: one of these cannot be had or checked now, and the envelope waits. The server is asked when this one, or any that
+         * waits behind commits, names one that is not here. These commits are not in the queue, or not yet. They count as far as they can be read, their signers are known, and they hold, and do what their rows would have done.
+         */
+        private fun filled(chat: StoreChains.Conversation, chain: MembershipChain, version: ULong, seq: ULong): Filled? {
+            val from = chain.receiveState.version
+            // Where the newest commit here stands behind the envelope, none is missing before it.
+            val mayLack = chain.kind == ConversationKind.Group && chain.receive.last().seq < seq
+            val all = if (mayLack && (version > from || chains.isNamedAbove(from, chain.conversationID) || facts.said(chain.conversationID) != null)) facts.commits(chain.conversationID, from, ofEnvelope = true) else null
+            if (all == null || version > from && all.version != null && version > all.version) { looked(isAll = true); return Filled(chain) }
+            val hasAll = all.hasAllBefore(from, seq)
+            if (!hasAll) all.error?.let(::stop)
+            val some = all.before(from, seq)
+            val _ = isKnown(all.toSign(from, seq = seq), null)
+            looked(hasAll)
+            var to = chain
+            var isWrong = false
+            for (one in some) {
+                if (isUnsure(one.commit.commit)) break
+                val next = to.fillGap(listOf(one), seq, CurrentKeys.of(pins::pin))
+                isWrong = !next.outcome
+                if (isWrong) break
+                to = next.chain
+            }
+            if (to !== chain) {
+                store(chat, moved(chain, to, CommitRowOutcome.Applied) ?: return null, to.receive.last().commit)
+                pins.noteWaiting(chat.id)
+                // Others of the chat may need these too.
+                if (attempt == null && chains.isWaiting(chain.conversationID)) wake(chain.conversationID, facts.answers)
+            }
+            return if (isWrong || hasAll && to.receiveState.version == from + some.size.toULong()) Filled(to, isWrong) else null
         }
 
         /** What somebody of the chat has said, checked. True: it is a message that is here now, words and all. */
@@ -645,18 +791,40 @@ internal class ServerRows(
         fun <T> ledger(chat: Long, does: StoreLedger.() -> T): T {
             val ledger = StoreLedger(db, chat, own, bodies, now)
             val done = ledger.does()
-            if (ledger.hasRemoved) batch.wipes = true
+            if (ledger.hasRemoved) { batch.wipes = true; isLess = true }
             ledger.news.forEach(::tell)
             return done
         }
 
-        /** Envelopes that waited, each in its place in the queue and by itself. Those whose chat still has a commit that waits are not looked at. */
-        private fun look(which: String, of: ID16?, isAll: Boolean = false) {
-            val asked = HashMap<ID16, Boolean>()
-            for (id in chains.waiting(which, of)) batch.then(again(id, asked, isAll))
+        /**
+         * One look at all envelopes that wait in a chat, in the order of the queue, each judged by the commits that are here at its own place. What the server said ([Answers]) is all that one step
+         * leaves to the next beside the store.
+         */
+        private fun look(chat: ID16) {
+            val (all, damaged) = chains.waiting(chat).partition { it.header != null }
+            for (one in damaged) step({ chains.releaseEnvelope(one.id) }) { push(one.id) }
+            val version = (chains.conversation(chat)?.let(chains::chain) as? StoreChains.Stored.Here)?.chain?.receiveState?.version
+            val asked = all.filter { it.isBehind }.map { it.header!!.senderAccount }.toSet()
+            for (one in all) {
+                val header = one.header!!
+                val isKnown = header.senderAccount in asked || pins.pin(header.senderAccount)?.knowsDevice(header.senderDevice) == true
+                // Said in the store before the server is asked: without an answer nothing else would look at it before the next start.
+                if (!one.isBehind && (version == null || isKnown && header.membershipVersion > version)) chains.setReason(one.id, StoreChains.BEHIND_COMMITS)
+                opens(one)
+            }
+            // Another one, or a commit, has brought the list of a device for which one before it waits.
+            step { for (one in chains.waiting(chat)) if (!one.isBehind && one.header?.let { pins.pin(it.senderAccount)?.knowsDevice(it.senderDevice) } == true) opens(one) }
         }
 
-        private fun again(id: Long, asked: MutableMap<ID16, Boolean>, isAll: Boolean): RowWork = work({ refused(id) }, { chains.releaseEnvelope(id) }) { look(id, asked, isAll) }
+        private fun opens(one: StoreChains.Waiting) = step({ refused(one.id) }, { chains.releaseEnvelope(one.id) }) { open(one.id) }
+
+        /** One more step of the [attempt] that this one belongs to. */
+        private fun step(refused: (Turn.() -> Unit)? = null, dropped: Turn.() -> Unit = {}, does: Turn.() -> Unit) = step(checkNotNull(attempt), facts.answers, refused, dropped, does)
+
+        private fun step(attempt: Attempts.Attempt, answers: Answers, refused: (Turn.() -> Unit)? = null, dropped: Turn.() -> Unit = {}, does: Turn.() -> Unit) {
+            batch.afterwards { attempt.adds() }
+            batch.then(work(refused, dropped, attempt, RowFacts(answers, isTry = true), does))
+        }
 
         /** The store refused the values of one that waited. It leaves what its row would have left. */
         private fun refused(id: Long) {
@@ -665,66 +833,89 @@ internal class ServerRows(
             chains.releaseEnvelope(id)
         }
 
+        /** As of the place where it stood, never as of now (protocol 10, rule 3). */
+        private fun check(held: HeldEnvelope, chain: MembershipChain) =
+            Opening.check(held.plaintext, null, own, held.plaintext.header.prekeyID, now.toULong(), bodies, State(chain, held.place.beginning), QueuePlace(held.place.q, held.seq))
+
         /**
-         * Checked again as of the place where it stood, never as of now (protocol 10, rule 3). It stays while it cannot be decided, and goes with its effect or its failure. [asked]: whose
-         * list was asked for in this round, and whether there was an answer. With all that waits ([isAll]) it is asked for again also for those that wait for its row.
+         * The envelope [id] stays while it cannot be decided, and goes with its effect or its failure. For a device that no list here names the server is asked once, and then the row with that list
+         * lets it go on, or the next start ([StoreChains.askAgain]).
          */
-        private fun look(id: Long, asked: MutableMap<ID16, Boolean>, isAll: Boolean) {
+        private fun open(id: Long) {
             facts.takeIn(pins, now, goesOn = false)
             val held = chains.envelope(id) ?: return
             val chat = chains.conversation(held.chat) ?: return
-            // Kept as one that is asked for before the server is asked: without an answer nothing else would look at it before the next start.
-            fun isKept(): Boolean {
-                if (held.isBehind) return true
-                chains.setReason(id, StoreChains.BEHIND_COMMITS)
-                batch.then(again(id, asked, isAll))
-                return false
-            }
-            if (chains.chain(chat) == StoreChains.Stored.Unread && !isKept()) return
-            var chain = (chain(chat) as? StoreChains.Stored.Here)?.chain ?: return
-            fun check() = Opening.check(held.plaintext, null, own, held.plaintext.header.prekeyID, now.toULong(), bodies, State(chain, held.place.beginning), QueuePlace(held.place.q, held.seq))
-            var outcome = check()
-            if (outcome is OpenOutcome.Unverified && (held.isBehind || isAll)) {
-                if (!isKept()) return
-                val who = held.plaintext.header.senderAccount
-                if (asked.put(who, asked[who] == true) == null) facts.needDevices(listOf(who))
-                if (facts.isAsked(who)) asked[who] = true
-                // The server has no list with that device: its row lets this go on, or the next start.
-                if (asked[who] == true) chains.setReason(id, StoreChains.UNKNOWN_DEVICE)
-                return
-            }
-            if (outcome is OpenOutcome.NeedCommits) {
-                if (!isKept()) return
-                val h = held.plaintext.header
-                val missing = facts.commitsIfAny(held.chat, chain.receiveState.version, h.membershipVersion)
-                if (missing != null) {
-                    chain = filled(chat, chain, missing, held.seq) ?: return
-                    outcome = check()
-                }
-            }
+            val reason = decided(id, held, chat) ?: return
+            note(StoreWaiting.ENVELOPES, id)
+            chains.setReason(id, reason)
+        }
+
+        /** [held], the envelope [id], goes, and the answer is null, or it says for what it waits from now on. */
+        private fun decided(id: Long, held: HeldEnvelope, chat: StoreChains.Conversation): Int? {
+            var chain = (chain(chat) as? StoreChains.Stored.Here)?.chain ?: return StoreChains.BEHIND_COMMITS
+            var outcome = check(held, chain)
+            if (outcome is OpenOutcome.Unverified && held.isBehind) facts.needDevices(listOf(held.plaintext.header.senderAccount))
+            outcome = judged(chat, chain, held.plaintext.header.membershipVersion, held.seq, outcome) { chain = it; check(held, it) } ?: return StoreChains.BEHIND_COMMITS
             val end = end(Sent(held), chat, chain, outcome)
-            if (end != End.Waits) chains.releaseEnvelope(id, isHere = end == End.Here) else if (outcome is OpenOutcome.Held && held.isBehind) chains.setReason(id, StoreChains.CHANGED_KEY)
+            if (end == End.Waits) return if (outcome is OpenOutcome.Held) StoreChains.CHANGED_KEY else StoreChains.UNKNOWN_DEVICE
+            chains.releaseEnvelope(id, isHere = end == End.Here)
+            return null
         }
 
         // What waits
 
-        /**
-         * What waited goes on. Each chat by itself, so that one that cannot go on keeps no other back, and none holds up the row that brought it. Then the envelopes: those behind commits,
-         * and with them [which] of the others.
-         */
-        fun resume(which: String?, of: ID16? = null, isAll: Boolean = false) {
-            val some = if (which == null) StoreChains.BEHIND else "(${StoreChains.BEHIND} OR $which)"
-            val hasCommits = chains.chatsWithHeld().isNotEmpty()
-            // Nearly every time there is none.
-            if (!hasCommits && chains.waiting(some, of).isEmpty()) return
-            if (hasCommits) batch.then(work {
-                for (chat in chains.dropStale()) lost(chat, chains.conversation(chat) != null)
-                for (chat in chains.chatsWithHeld()) batch.then(resumed(chat))
-            })
-            batch.then(work { look(some, of, isAll) })
+        /** What has waited too long goes, when its chat was tried in this drain and could not go on, or when there is nothing to try. */
+        fun dropOld() {
+            for (chat in waiting.oldChats()) if (attempts.hasEnded(chat)) giveUp(chat)
+            for ((id, chat) in waiting.old()) if (attempts.hasEnded(chat) || !chains.canGoOn(chat)) push(id)
         }
 
-        private fun resumed(name: ID16): RowWork = work({ refused(name) }) { resume(name) }
+        /** No commit waits in [name] any more. One that is here can't be verified from now on, and nothing waits there. */
+        private fun giveUp(name: ID16) {
+            if (chains.conversation(name) == null) {
+                chains.dropHeld(name)
+                return tell(RowNews.Dropped(name, isComplete = false))
+            }
+            chains.heldIn(name).forEach(::push)
+            chains.giveUp(name)
+            tell(RowNews.Members(name, null))
+        }
+
+        /** Nothing begins or goes on with the commits that wait in [name]. Where the chat is here, nothing that was said there opens any more. */
+        private fun drop(name: ID16) {
+            if (chains.conversation(name) != null) chains.heldIn(name).forEach(::push)
+            chains.dropHeld(name)
+        }
+
+        /** What waited goes on, each chat by itself, so that one that cannot go on keeps no other back. Those whose turn it is, the longest untried first, and no more than the server should be asked about at once.
+         * [isAll]: all of them have a turn, some of them later. */
+        fun tryAll(isAll: Boolean) {
+            if (isAll) chains.askAgain()
+            // What waits for a row or a person asks nothing, and is looked at once more before it goes for its age.
+            val all = (chains.chatsWaiting() + waiting.old().map { it.second }.filter(chains::canGoOn)).distinct()
+            batch.afterwards { attempts.keep(all, isAll) }
+            for (chat in attempts.due(all, now, isAll).take(FixedChoices.messagesWaitingTries)) wake(chat)
+        }
+
+        /** A list of [who] is here, or a person has said something of their key: every chat that waits for it goes on. */
+        fun goOn(who: ID16) = waiting.chatsWaitingFor(who).forEach { wake(it) }
+
+        /**
+         * The one way in which what waits in [chat] is tried: its turn has come, or something came for which it may have waited. It has a turn beside the others then, and with the next reading
+         * again if this one does not come to its end. [answers]: what the server has said of it just now.
+         */
+        private fun wake(chat: ID16, answers: Answers = Answers()) {
+            if (!chains.canGoOn(chat)) return
+            val attempt = attempts.Attempt(chat)
+            woken += chat
+            batch.afterwards { attempt.begins() }
+            if (chains.hasHeld(chat)) resumed(attempt, chat, answers) else step(attempt, answers) { look(chat) }
+        }
+
+        private fun resumed(attempt: Attempts.Attempt, name: ID16, answers: Answers) = step(attempt, answers, { refused(name) }) { resume(name) }
+
+        /** The next commit of [name], in this attempt or, when a row has let it go on, in one of its own. */
+        private fun goesOn(name: ID16) = if (attempt != null) resumed(attempt, name, facts.answers) else wake(name, facts.answers)
 
         /** The store refused the commit of [name] that was tried. It goes, as its row would have. */
         private fun refused(name: ID16) {
@@ -736,9 +927,8 @@ internal class ServerRows(
 
         private fun release(name: ID16, held: HeldCommit) {
             chains.release(held)
-            batch.then(resumed(name))
             // Those of the chat that waited for a device may need these commits too.
-            if (!chains.hasHeld(name)) batch.then(work { look("conversation_server_id = ?", name) })
+            if (chains.hasHeld(name)) goesOn(name) else step { look(name) }
         }
 
         /** The first commit that waits in [chat]. The next one follows when it is done, so they go on up to the first one whose signer is still not known. */
@@ -750,12 +940,12 @@ internal class ServerRows(
             if (chat == null || stored == StoreChains.Stored.Unread) return decide(name, chat)
             if (stored !is StoreChains.Stored.Here) {
                 // Nothing is applied to a chat that is gone.
-                if (chat.isUnverifiable || chat.state == ChatState.DELETED) chains.dropHeld(name.uuidString)
+                if (chat.isUnverifiable || chat.state == ChatState.DELETED) drop(name)
                 return
             }
             val commit = SignedBlob.decode(held.change, ::SignedCommit)
             if (commit != null) {
-                val moved = apply(stored.chain, commit, held.seq, held.place, isHeld = true) ?: return
+                val moved = apply(stored.chain, commit, held.seq, held.place, isHeld = true) ?: return note(StoreWaiting.COMMITS, held.id)
                 store(chat, moved, commit)
                 pins.noteWaiting(chat.id)
             }
@@ -765,21 +955,26 @@ internal class ServerRows(
         /**
          * The one way in which a chat begins from its commits: there is none yet, or [unread], whose stored ones cannot be read. All that came of it waits, and one of these is tried, whatever came first.
          * In a group it is the newest one, since it brings all before it, so an add never counts without the removal behind it. In a chat of two each stands for itself, and the first place comes first.
-         * What still waits is looked at after it.
+         * What still waits is looked at after it. [isFirst]: the group came just now. Only then others may have to go for it: a further try takes no more room.
          */
-        private fun decide(name: ID16, unread: StoreChains.Conversation?) {
-            val (one, commit) = next(name, unread) ?: return
-            when (val beginning = begin(commit, one.seq, unread)) {
-                Beginning.Here -> batch.then(resumed(name))
-                Beginning.None -> chains.dropHeld(name.uuidString)
-                Beginning.Waits -> {}
-                Beginning.Unknown -> {
-                    // What is stored stays until there is something better, and so does what waits there for a server that knows no such chat.
-                    if (unread != null) return
-                    chains.dropHeld(name.uuidString)
+        private fun decide(name: ID16, unread: StoreChains.Conversation?, isFirst: Boolean = false) {
+            val (one, commit) = next(name, unread) ?: return note(StoreWaiting.COMMITS, chains.held(name).first().id)
+            val beginning = begin(commit, one.seq, unread)
+            when {
+                beginning == Beginning.Here -> goesOn(name)
+                beginning == Beginning.None -> drop(name)
+                beginning == Beginning.Wrong -> over(name, one, unread, isComplete = true)
+                // What is stored stays until there is something better, and so does what waits there for a server that knows no such chat.
+                beginning == Beginning.Waits || unread != null -> {
+                    note(StoreWaiting.COMMITS, one.id)
+                    if (isFirst) for (chat in waiting.groupsTooMany(name)) giveUp(chat)
+                    // A row has just tried it, and what the server has said is not asked for again.
+                    if (attempt == null) wake(name, facts.answers)
+                }
+                else -> {
+                    chains.dropHeld(name)
                     tell(RowNews.Dropped(name, isComplete = false))
                 }
-                Beginning.Wrong -> over(name, one, unread, isComplete = true)
             }
         }
 
@@ -794,10 +989,9 @@ internal class ServerRows(
         /** No chat begins with [one]. The next one is tried by itself, so what is decided here stays so however many there are. */
         private fun over(name: ID16, one: HeldCommit, unread: StoreChains.Conversation?, isComplete: Boolean) {
             chains.release(one)
-            if (chains.hasHeld(name)) return batch.then(resumed(name))
+            if (chains.hasHeld(name)) return goesOn(name)
             if (unread != null) return
-            // What was said in a chat that never began goes with it.
-            chains.dropHeld(name.uuidString)
+            chains.dropHeld(name)
             tell(RowNews.Dropped(name, isComplete))
         }
     }
@@ -805,6 +999,8 @@ internal class ServerRows(
     private companion object {
         /** It has its place, and that is all. */
         val PASS = RowWork { null }
+        /** No row of `message` has this id, and it is what a missing one reads as. */
+        const val NOWHERE = 0L
         /** `receive_failure.result` of one that did not open. */
         const val UNREADABLE = 0L
         /** `conversation.profile_sent`: this account's photo could not go there yet. */

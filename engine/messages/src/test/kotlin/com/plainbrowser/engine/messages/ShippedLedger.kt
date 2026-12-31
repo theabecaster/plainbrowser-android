@@ -16,7 +16,8 @@ import com.plainbrowser.core.messagescore.ReplayKey
  * What the shipped iPhone keeps of its conversations, as `MessagesEngine+Apply.swift`, `+History` and `+Friends` say it at the pin, written down a second
  * time and in memory: the judge of [StoreLedger]. Of it the store differs where nobody sees it, and the judge has the store's: a message that was
  * taken back before it opened gets no words when it opens; what waits at or below a deleted place goes at once, and so does what waits for a message that is taken back; what
- * waited for a placeholder is applied when that opens, and not at the next start; a message that is taken back keeps neither names nor the place of its last edit.
+ * waited for a placeholder is applied when that opens, and not at the next start; a message that is taken back keeps neither names nor the place of its last edit; what did not open
+ * in one chat says nothing of the same row in another.
  *
  * What the shipped engine does beside this is not judged here: see "What the judge does not see" in docs/decisions.md.
  *
@@ -194,7 +195,7 @@ internal class ShippedLedger(private val me: ID16, private val phone: ID16, priv
         chat.worked = maxOf(chat.worked, seq)
         val failure = Failure(sender, device, client)
         val isShown = isMessage && sender != me && seq > chat.cleared && !chat.isDeleted && key !in chat.messages && key !in chat.gone &&
-            ReplayKey(sender, device, client) !in replay && failures.keys.none { it.second == failure }
+            ReplayKey(sender, device, client) !in replay && id to failure !in failures
         if (id to failure !in failures) failures[id to failure] = if (isShown) key else null
         if (!isShown) return false
         chat.messages[key] = Message(seq, at, Mark.Sent, null, isClosed = true)

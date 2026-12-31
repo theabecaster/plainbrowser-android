@@ -1,5 +1,7 @@
 package com.plainbrowser.engine.messages
 
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.messagesWaitingPause
 import com.plainbrowser.core.http.AnswerHead
 import com.plainbrowser.core.http.ApiAnswer
 import com.plainbrowser.core.http.ApiCall
@@ -37,9 +39,12 @@ import com.plainbrowser.core.messagescore.SignedDeviceList
 import com.plainbrowser.core.messagescore.StreamEvent
 import com.plainbrowser.core.messagescore.StrictJSON
 import com.plainbrowser.core.messagescore.TrustEvent
+import com.plainbrowser.core.sqlite.Database
 import com.plainbrowser.core.sqlite.arguments
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
@@ -103,7 +108,7 @@ internal abstract class RowsCase {
         val gone = HashSet<ID16>()
         val asked = CopyOnWriteArrayList<String>()
         val news = CopyOnWriteArrayList<RowNews>()
-        /** Versions of commits that the server leaves out of its answers. */
+        /** Versions of commits before which the server's answers end. */
         val hidden = HashSet<ULong>()
         /** The server also shows a group to whoever was a member, as of the commit that took them out. */
         var showsToFormer = false
@@ -128,6 +133,30 @@ internal abstract class RowsCase {
         val prekey = PrekeyPrivate()
         /** Whoever opens the envelopes instead of [prekey] alone. */
         var opens: EnvelopeOpener? = null
+        /** As in the app. [Duration.ZERO], where a case says why: what waits is tried with each reading. */
+        var pause = FixedChoices.messagesWaitingPause
+        /** Before each question and with its answer, and in each transaction of the drain: a case may let something else happen there. */
+        var point: () -> Unit = {}
+        /** In each transaction of the drain, before anything of it is done: what it throws ends that transaction. */
+        var breaks: () -> Unit = {}
+        /** In each transaction of the drain, when all of it is done: what it throws undoes it, as a commit that fails does. */
+        var undoes: (Database) -> Unit = {}
+        /** The same work, and what it lets go on, with [undoes]. */
+        fun RowWork.watched(): RowWork = let { work ->
+            object : RowWork {
+                private fun <T> watch(batch: QueueBatch, does: () -> T): T {
+                    val before = batch.next.size
+                    val said = does()
+                    for (i in before until batch.next.size) batch.next[i] = batch.next[i].watched()
+                    if (said !is Errand) undoes(batch.db)
+                    return said
+                }
+                override fun store(batch: QueueBatch) = watch(batch) { work.store(batch) }
+                override fun refused(batch: QueueBatch) = watch(batch) { work.refused(batch) }
+                override fun dropped(batch: QueueBatch) = watch(batch) { work.dropped(batch) }
+                override fun ended(how: WorkEnd) = work.ended(how)
+            }
+        }
         /** Keys that cannot be read now. */
         var isLocked = false
         lateinit var works: ServerRows
@@ -136,8 +165,15 @@ internal abstract class RowsCase {
                 if (isLocked) throw KeyNotReadable()
                 try { Envelope.open(row.sealed(), prekey, me.id, phone) } catch (_: MessagesRefusal) { null }
             }
-            works = ServerRows(own, bodies, mark, opens ?: opener) { news += it }
-            return QueueDrain(db, works, this) { clock }
+            works = ServerRows(own, bodies, mark, opens ?: opener, pause) { news += it }
+            val watched = works.let { rows ->
+                object : RowWorks {
+                    override suspend fun of(row: QueueRow) = rows.of(row).watched()
+                    override fun atStart() = rows.atStart()?.watched()
+                    override fun atHead(isAll: Boolean) = rows.atHead(isAll).watched()
+                }
+            }
+            return QueueDrain(db, watched, this) { point(); breaks(); clock }
         }
         private var current: QueueDrain? = null
         val drain get() = current ?: receiver().also { current = it }
@@ -174,9 +210,10 @@ internal abstract class RowsCase {
             val question = call("token")
             val path = question.path
             asked += path.substringAfter("/v1/")
+            point(); yield()
             fails.of(path)?.takeIf { cutAt?.invoke() ?: true }?.let { throw it() }
             fun List<String>.sent() = (cuts.of(path)?.invoke(this) ?: this).joinToString(",")
-            fun number(name: String) = path.substringAfter("$name=", "0").substringBefore('&').toULong()
+            fun number(name: String, without: String = "0") = path.substringAfter("$name=", without).substringBefore('&').toULong()
             val parts = path.substringBefore('?').split('/')
             val body = when {
                 question.method == "POST" -> { acked = question.body!!.decodeToString().filter(Char::isDigit).toInt(); """{"acked_through":$acked}""" }
@@ -184,7 +221,9 @@ internal abstract class RowsCase {
                 parts.last() == "devices" -> people.first { it.id.uuidString == parts[3] }.let { """{"account_id":"${it.id.uuidString}","handle":"h","deleted":${it.id in gone},"list":${wire(it.head)},"devices":[]}""" }
                 parts.last() == "history" -> people.first { it.id.uuidString == parts[3] }.let { who -> """{"lists":[${who.lists.filter { it.list.version > number("after") }.map(::wire).sent()}]}""" }
                 parts.last() == "commits" -> chats.first { it.id.uuidString == parts[3] }.let { chat ->
-                    val some = chat.commits.filter { (_, c) -> c.commit.newVersion > number("after") && c.commit.newVersion <= number("through") && c.commit.newVersion !in hidden }
+                    // The server has one commit for each version, so of a chat of two the last first one.
+                    val all = if (chat.kind == ConversationKind.Dm) chat.commits.takeLast(1) else chat.commits
+                    val some = all.filter { (_, c) -> c.commit.newVersion > number("after") && c.commit.newVersion <= number("through", "${ULong.MAX_VALUE}") }.takeWhile { (_, c) -> c.commit.newVersion !in hidden }.take(number("limit").toInt())
                     """{"membership_version":${chat.commits.last().second.commit.newVersion},"commits":[${some.map { (seq, c) -> """{"seq":$seq,"commit":${data(c.c)},"sig":${data(c.sig)}}""" }.sent()}]}"""
                 }
                 else -> chats.first { it.id.uuidString == parts[3] }.let { chat ->
@@ -199,6 +238,7 @@ internal abstract class RowsCase {
                     """{"id":"${chat.id.uuidString}","kind":"${if (chat.kind == ConversationKind.Dm) "dm" else "group"}","membership_version":${chat.commits.last().second.commit.newVersion},"last_seq":0,"members":[$members],"muted_until":${chat.muted}}"""
                 }
             }
+            point(); yield()
             return ApiAnswer(AnswerHead(200) { null }, (turns.of(path)?.invoke(body) ?: body).toByteArray())
         }
 
@@ -242,6 +282,9 @@ internal abstract class RowsCase {
         /** All rows are taken. */
         suspend fun reads() { assertEquals(Drained.Whole, read()); assertEquals(last.toULong(), drain.cursor()) }
 
+        /** The same after the pause, when all that waits has its turn again. Nothing came for it: only the server may answer otherwise. */
+        suspend fun readsLater() { clock += pause.inWholeMilliseconds; reads() }
+
         fun group(n: Int = 50) = Chat(account(n)).also { chats += it }
         fun two(peer: Friend) = Chat(Identifiers.dmConversationID(me.id, peer.id), ConversationKind.Dm).also { chats += it }
         suspend fun pins(who: Friend) = db.read { StorePins(it, me.id, clock).pin(who.id) }
@@ -254,6 +297,8 @@ internal abstract class RowsCase {
         suspend fun says(who: Friend, event: TrustEvent) = db.write { StorePins(it, me.id, clock).decide(who.id, event) }
         suspend fun checks(who: Friend) { val _ = says(who, TrustEvent.Code(who.key.publicKey, null, null)) }
         suspend fun accepts(who: Friend) { val _ = says(who, TrustEvent.Accept(who.head.listHash)) }
+        /** The same, and what waited for it goes on, as in the app. */
+        suspend fun acceptsAll(who: Friend) { accepts(who); drain.goOn(this, works.afterAccept(who.id).watched()) }
         /** As if no list of theirs had ever come. */
         suspend fun forgets(who: Friend) {
             for (table in listOf("contact_list", "contact_device")) write("DELETE FROM $table WHERE contact_id = (SELECT id FROM contact WHERE account_id = ?)", who.id.uuidString)
@@ -279,7 +324,11 @@ internal abstract class RowsCase {
 
     protected val bodies = Bodies(IPhoneEmoji, JvmCharacters)
     /** A commit that nobody can read. */
-    protected val noCommit = """{"seq":2,"commit":"AAAA","sig":"AAAA"}"""
+    protected val noCommit = noCommitAt(2)
+    /** The same, at the place [seq]. */
+    protected fun noCommitAt(seq: Int) = """{"seq":$seq,"commit":"AAAA","sig":"AAAA"}"""
+    /** The commits of an answer, and nobody can read the one at [n]. */
+    protected fun List<String>.unread(n: Int) = mapIndexed { i, one -> if (i == n) noCommitAt(one.substringAfter("\"seq\":").substringBefore(',').toInt()) else one }
     protected val noNetwork = { ServerError.NoAnswer() }
     /** The server's own word that there is no such thing. */
     protected val isNone = refusal(404, "not_found")

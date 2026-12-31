@@ -44,6 +44,8 @@ tasks.test {
     inputs.files(contract).withPathSensitivity(PathSensitivity.RELATIVE)
     // More walks than those of every run, and from which seed on: -Pplain.walkSeeds=20000 on a test Mac.
     for (name in listOf("plain.walkSeeds", "plain.walkFrom")) providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    // A break is tried on every seventh case of the walks through all orders. The run of every change has all of them.
+    if (providers.gradleProperty("plain.withoutTiming").orNull == "true") systemProperty("plain.walkShare", "7")
     systemProperty("junit.jupiter.execution.timeout.default", "60 s")
     systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "separate_thread")
     doFirst { systemProperty("java.library.path", folder.singleFile.path) }
