@@ -1,0 +1,368 @@
+{
+  "_note": "Translate Page on iOS's own test pages, by the pinned scripts in WebKit, with a translator that puts \"EN \" before each run. Path /fr-frames holds the page /fr-frame, which is in frame. asked: the units that the translator got, sorted, each once; the order on the page depends on the screen. original and translated: every text, and every placeholder, title, alt, aria-label and value, in page order, shadow roots and frames included. runs: whether a run is words. alone: units whose runs go to a translator one by one. languages: the recognized language comes from Apple's recognizer for 40 characters and more, so only the outcome for a clear text is to be matched.",
+  "frame": "<!doctype html><html><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Cadre</title></head><body><p id=inner>Un texte dans un cadre</p></body></html>",
+  "pages": [
+    {
+      "path": "/fr",
+      "html": "<!doctype html><html lang=fr><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Accueil</title></head><body><h1 id=title>Bienvenue sur notre site</h1>\u000a<p id=intro>Nous sommes heureux de vous voir. <a id=link href=\"/b\" class=lien>Lisez la suite</a> pour en savoir plus.</p>\u000a<p id=skip translate=\"no\">Ne pas traduire</p><code id=code>let x = 1</code>\u000a<p class=notranslate id=skip2>Marque d\u00e9pos\u00e9e</p>\u000a<input id=field placeholder=\"Votre nom\" value=\"Jean\">\u000a<p>La ville est belle au printemps, et les rues sont pleines de monde.</p></body></html>",
+      "language": "fr",
+      "offered": true,
+      "asked": [
+        [
+          "Bienvenue sur notre site"
+        ],
+        [
+          "La ville est belle au printemps, et les rues sont pleines de monde."
+        ],
+        [
+          "Nous sommes heureux de vous voir. ",
+          "Lisez la suite",
+          " pour en savoir plus."
+        ],
+        [
+          "Votre nom"
+        ]
+      ],
+      "original": [
+        "Bienvenue sur notre site",
+        "Nous sommes heureux de vous voir. ",
+        "Lisez la suite",
+        " pour en savoir plus.",
+        "Ne pas traduire",
+        "let x = 1",
+        "Marque d\u00e9pos\u00e9e",
+        "input placeholder=Votre nom",
+        "input value=Jean",
+        "La ville est belle au printemps, et les rues sont pleines de monde."
+      ],
+      "translated": [
+        "EN Bienvenue sur notre site",
+        "EN Nous sommes heureux de vous voir. ",
+        "EN Lisez la suite",
+        " EN pour en savoir plus.",
+        "Ne pas traduire",
+        "let x = 1",
+        "Marque d\u00e9pos\u00e9e",
+        "input placeholder=EN Votre nom",
+        "input value=Jean",
+        "EN La ville est belle au printemps, et les rues sont pleines de monde."
+      ]
+    },
+    {
+      "path": "/fr-attrs",
+      "html": "<!doctype html><html lang=fr><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Formulaire</title></head><body><p>Remplissez le formulaire ci-dessous pour recevoir notre lettre chaque semaine.</p>\u000a<input id=name placeholder=\"Votre nom\" value=\"Jean\">\u000a<textarea id=note placeholder=\"Un petit mot\"></textarea>\u000a<img id=pic alt=\"Une photo du march\u00e9\" width=20 height=20 src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\">\u000a<button id=send title=\"Envoyer le formulaire\" aria-label=\"Envoyer la lettre\">Envoyer</button>\u000a<input id=go type=submit value=\"Valider\">\u000a<input id=named type=submit name=action value=\"Supprimer\">\u000a<input id=reset type=reset value=\"Effacer\">\u000a<input id=keep type=text value=\"Valeur saisie\">\u000a<span id=marked translate=no title=\"Ne pas toucher\">x</span></body></html>",
+      "language": "fr",
+      "offered": true,
+      "asked": [
+        [
+          "Effacer"
+        ],
+        [
+          "Envoyer"
+        ],
+        [
+          "Envoyer la lettre"
+        ],
+        [
+          "Envoyer le formulaire"
+        ],
+        [
+          "Remplissez le formulaire ci-dessous pour recevoir notre lettre chaque semaine."
+        ],
+        [
+          "Un petit mot"
+        ],
+        [
+          "Une photo du march\u00e9"
+        ],
+        [
+          "Valider"
+        ],
+        [
+          "Votre nom"
+        ]
+      ],
+      "original": [
+        "Remplissez le formulaire ci-dessous pour recevoir notre lettre chaque semaine.",
+        "input placeholder=Votre nom",
+        "input value=Jean",
+        "textarea placeholder=Un petit mot",
+        "img alt=Une photo du march\u00e9",
+        "button title=Envoyer le formulaire",
+        "button aria-label=Envoyer la lettre",
+        "Envoyer",
+        "input value=Valider",
+        "input value=Supprimer",
+        "input value=Effacer",
+        "input value=Valeur saisie",
+        "span title=Ne pas toucher",
+        "x"
+      ],
+      "translated": [
+        "EN Remplissez le formulaire ci-dessous pour recevoir notre lettre chaque semaine.",
+        "input placeholder=EN Votre nom",
+        "input value=Jean",
+        "textarea placeholder=EN Un petit mot",
+        "img alt=EN Une photo du march\u00e9",
+        "button title=EN Envoyer le formulaire",
+        "button aria-label=EN Envoyer la lettre",
+        "EN Envoyer",
+        "input value=EN Valider",
+        "input value=Supprimer",
+        "input value=EN Effacer",
+        "input value=Valeur saisie",
+        "span title=Ne pas toucher",
+        "x"
+      ]
+    },
+    {
+      "path": "/fr-frames",
+      "html": "<!doctype html><html lang=fr><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Cadres</title></head><body><p id=main>Le texte principal de la page, en fran\u00e7ais, avec assez de mots.</p>\u000a<div id=host></div>\u000a<script>document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML =\u000a  '<p id=shadow>Un texte dans une ombre ouverte</p><span id=inner-host></span>';\u000a  document.getElementById('host').shadowRoot.getElementById('inner-host').attachShadow({ mode: 'open' })\u000a    .innerHTML = '<b id=deep>Plus profond encore</b>';</script>\u000a<div id=bare></div>\u000a<script>document.getElementById('bare').attachShadow({ mode: 'open' }).textContent = 'Du texte nu dans une ombre';</script>\u000a<iframe id=frame src=\"/fr-frame\" style=\"width:300px;height:120px\"></iframe></body></html>",
+      "language": "fr",
+      "offered": true,
+      "asked": [
+        [
+          "Du texte nu dans une ombre"
+        ],
+        [
+          "Le texte principal de la page, en fran\u00e7ais, avec assez de mots."
+        ],
+        [
+          "Plus profond encore"
+        ],
+        [
+          "Un texte dans un cadre"
+        ],
+        [
+          "Un texte dans une ombre ouverte"
+        ]
+      ],
+      "original": [
+        "Le texte principal de la page, en fran\u00e7ais, avec assez de mots.",
+        "Un texte dans une ombre ouverte",
+        "Plus profond encore",
+        "Du texte nu dans une ombre",
+        "Un texte dans un cadre"
+      ],
+      "translated": [
+        "EN Le texte principal de la page, en fran\u00e7ais, avec assez de mots.",
+        "EN Un texte dans une ombre ouverte",
+        "EN Plus profond encore",
+        "EN Du texte nu dans une ombre",
+        "EN Un texte dans un cadre"
+      ]
+    },
+    {
+      "path": "/fr-hidden",
+      "html": "<!doctype html><html lang=fr><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Cach\u00e9</title></head><body><div style='display:none'><p id=hidden>Un long texte en fran\u00e7ais, cach\u00e9 dans un panneau ferm\u00e9, avec beaucoup de mots.</p></div></body></html>",
+      "language": "fr",
+      "offered": true,
+      "asked": [],
+      "original": [
+        "Un long texte en fran\u00e7ais, cach\u00e9 dans un panneau ferm\u00e9, avec beaucoup de mots."
+      ],
+      "translated": [
+        "Un long texte en fran\u00e7ais, cach\u00e9 dans un panneau ferm\u00e9, avec beaucoup de mots."
+      ]
+    },
+    {
+      "path": "/en",
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\">\u000a<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\u000a<title>Home</title></head><body><p>Welcome to our site. We are happy to see you here today, read on.</p></body></html>",
+      "language": "en",
+      "offered": false,
+      "asked": [],
+      "original": [
+        "Welcome to our site. We are happy to see you here today, read on."
+      ],
+      "translated": null
+    }
+  ],
+  "runs": [
+    {
+      "run": "",
+      "words": false
+    },
+    {
+      "run": " ",
+      "words": false
+    },
+    {
+      "run": "a",
+      "words": true
+    },
+    {
+      "run": " Lisez la suite ",
+      "words": true
+    },
+    {
+      "run": "...",
+      "words": false
+    },
+    {
+      "run": "1984",
+      "words": false
+    },
+    {
+      "run": "\u2014",
+      "words": false
+    },
+    {
+      "run": "\u65e5\u672c",
+      "words": true
+    },
+    {
+      "run": "\u0645\u0631\u062d\u0628\u0627",
+      "words": true
+    },
+    {
+      "run": "\ud83d\ude00",
+      "words": false
+    },
+    {
+      "run": "3 km",
+      "words": true
+    },
+    {
+      "run": "\u00a0\u00e9t\u00e9\u000a",
+      "words": true
+    }
+  ],
+  "alone": {
+    "units": [
+      [
+        "Nous sommes heureux. ",
+        "Lisez la suite",
+        " pour en savoir plus."
+      ],
+      [
+        " ",
+        "\u2014",
+        " fin "
+      ],
+      [
+        "\u000a\u0009Deux  mots\u000a"
+      ],
+      [
+        "12",
+        "/",
+        "24"
+      ],
+      [],
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "asked": [
+      "Nous sommes heureux.",
+      "Lisez la suite",
+      "pour en savoir plus.",
+      "fin",
+      "Deux  mots",
+      "a",
+      "b"
+    ],
+    "answered": [
+      "EN Nous sommes heureux. ",
+      "EN Lisez la suite ",
+      "EN pour en savoir plus. ",
+      "EN fin ",
+      "EN Deux  mots ",
+      "EN a ",
+      "EN b "
+    ],
+    "units_after": [
+      [
+        "EN Nous sommes heureux. ",
+        "EN Lisez la suite",
+        " EN pour en savoir plus."
+      ],
+      [
+        " ",
+        "\u2014",
+        " EN fin "
+      ],
+      [
+        "\u000a\u0009EN Deux  mots\u000a"
+      ],
+      [
+        "12",
+        "/",
+        "24"
+      ],
+      [],
+      [
+        "EN a",
+        "EN b"
+      ]
+    ]
+  },
+  "least_sample": 40,
+  "languages": [
+    {
+      "sample": "Nous sommes heureux de vous voir. Lisez la suite pour en savoir plus sur notre ville.",
+      "declared": "en",
+      "language": "fr"
+    },
+    {
+      "sample": "Nous sommes heureux de vous voir. Lisez la suite pour en savoir plus sur notre ville.",
+      "declared": "",
+      "language": "fr"
+    },
+    {
+      "sample": "Welcome to our site. We are happy to see you here today, read on.",
+      "declared": "fr",
+      "language": "en"
+    },
+    {
+      "sample": "Hi",
+      "declared": "de",
+      "language": "de"
+    },
+    {
+      "sample": "Hi",
+      "declared": "",
+      "language": null
+    },
+    {
+      "sample": "",
+      "declared": "",
+      "language": null
+    },
+    {
+      "sample": "",
+      "declared": "pt-BR",
+      "language": "pt"
+    },
+    {
+      "sample": "Hi",
+      "declared": "zh-Hant-TW",
+      "language": "zh-TW"
+    },
+    {
+      "sample": "Hi",
+      "declared": "x",
+      "language": null
+    },
+    {
+      "sample": "Hi",
+      "declared": "und",
+      "language": null
+    },
+    {
+      "sample": "Hi",
+      "declared": " FR ",
+      "language": "fr"
+    },
+    {
+      "sample": "Hi",
+      "declared": "en_US",
+      "language": "en"
+    },
+    {
+      "sample": "1234567890 1234567890 1234567890 1234567890 1234567890",
+      "declared": "es",
+      "language": "es"
+    }
+  ]
+}

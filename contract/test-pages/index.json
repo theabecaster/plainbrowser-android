@@ -1,0 +1,5815 @@
+{
+  "_note": "What the iPhone app's UI test server answers to each route, written by the pinned TestServer.swift. 'variants' are the exact header lines of each kind of request, after GET. In 'routes' each request goes to a new server; 'second' is the same request once more. 'answers' begins with the one to 'first'; another variant is there when its answer differs, else its name is in 'as_first'. 'in_turn' has requests that go to one server one after the other, because pages share counters; 'places' is what the server has noted by then (TestServer.places). 'by_hand' is what no saved answer can show. {{port}} is the server's own port, in bodies and headers. Content-Length is left out: it is the length of the body. An answer with 'cut' promises more than it sends and closes. In dl-report.pdf the system, the dates and the id are zeros.",
+  "variants": {
+    "first": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1"
+    ],
+    "desktop": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15"
+    ],
+    "reload": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Cache-Control: no-cache",
+      "Pragma: no-cache"
+    ],
+    "second": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1"
+    ],
+    "range 0-1": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=0-1"
+    ],
+    "range 100-199": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=100-199"
+    ],
+    "range -100": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=-100"
+    ],
+    "range 285000-": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=285000-"
+    ],
+    "range 0-99999999": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=0-99999999"
+    ],
+    "range 0-1,5-6": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=0-1,5-6"
+    ],
+    "range 99999999-": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=99999999-"
+    ],
+    "range x": [
+      "Host: localhost:{{port}}",
+      "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+      "Range: bytes=x"
+    ]
+  },
+  "routes": [
+    {
+      "request": "/_meetups/r.php",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "_meetups-r.php.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/a",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "a.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/app-bar",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "app-bar.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/article",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "article.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/audio",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "audio.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/audio-tail",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "audio-tail.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/autoplay",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "autoplay.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/b",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "b.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/big",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "big.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/blocking",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "blocking.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/c",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "c.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/camera",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "camera.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/carrier/www.ups.com/track",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "carrier-www.ups.com-track.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/checkout",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "checkout.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/checkout-card",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "checkout-card.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/checkout-done",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "checkout-done.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/checkout-frame",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "checkout-frame.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/closer",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "closer.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/closer-opener",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "closer-opener.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/closes-itself",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "closes-itself.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/closes-itself-opener",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "closes-itself-opener.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/clutter",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "clutter.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/consent",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "consent.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/cookie",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "cookie.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/count",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "count.html"
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "count-second.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload"
+      ]
+    },
+    {
+      "request": "/custom-player",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "custom-player.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dark-header",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dark-header.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dark-only-site",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dark-only-site.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dark-player-site",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dark-player-site.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dark-site",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dark-site.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/details",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "details.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/ada.vcf",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/vcard"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-ada.vcf"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/archive.zip",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-archive.zip"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/attachment.txt",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "attachment; filename=\"plain-attachment.txt\""
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-attachment.txt"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/big.zip",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "byte": 0,
+            "count": 6000000
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/broken.pkpass",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/vnd.apple.pkpass"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-broken.pkpass"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/chair.usdz",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "model/vnd.usdz+zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-chair.usdz"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/family.pkpasses",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/vnd.apple.pkpasses"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-family.pkpasses"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/flaky.zip",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "cut": {
+            "promised": 2000000,
+            "sent": 600000
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "byte": 0,
+            "count": 2000000
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload"
+      ]
+    },
+    {
+      "request": "/dl/installer.dmg",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-apple-diskimage"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-installer.dmg"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/invite.ics",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/calendar"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-invite.ics"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/nothing.txt",
+      "answers": [
+        {
+          "when": "first",
+          "status": "404 Not Found",
+          "headers": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/package.pkg",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/octet-stream"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-package.pkg"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/page.txt",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-page.txt"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/report.pdf",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/pdf"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-report.pdf"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/report.pdf?attachment",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/pdf"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "attachment; filename=\"plain-report.pdf\""
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-report.pdf-attachment.pdf"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/slow.zip",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "byte": 0,
+            "count": 6000000
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/ticket.pkpass",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/vnd.apple.pkpass"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-ticket.pkpass"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/dl/two.ics",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/calendar"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "dl-two.ics"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/downloads",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "downloads.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/echo",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "echo.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/echo?q=plain&utm_source=test",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "echo-q-plain-utm_source-test.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/instagram/ABC123",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-instagram-ABC123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/instagram/GONE99",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-instagram-GONE99.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/file.txt",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "attachment; filename=\"plain-notes.txt\""
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "file.txt"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/files",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "files.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/fixed-header",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fixed-header.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/fold",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fold.html"
+          }
+        },
+        {
+          "when": "desktop",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fold-desktop.html"
+          }
+        }
+      ],
+      "as_first": [
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/footer",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "footer.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/framed-location",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "framed-location.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/framed-photo",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "framed-photo.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-article",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-article.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-article-asks",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-article-asks.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-article-leaves",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-article-leaves.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-asks-late",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-asks-late.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-endless",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-endless.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-field",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-field.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-fields",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-fields.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-focus",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-focus.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-greedy",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-greedy.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-hop-on?http://localhost/a",
+      "answers": [
+        {
+          "when": "first",
+          "status": "302 Found",
+          "headers": [
+            {
+              "name": "Location",
+              "value": "http://127.0.0.1:{{port}}/frameless-short?http://localhost/a"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-hop?http://localhost/a",
+      "answers": [
+        {
+          "when": "first",
+          "status": "302 Found",
+          "headers": [
+            {
+              "name": "Location",
+              "value": "/frameless-hop-on?http://localhost/a"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-inner",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-inner.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-link",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-link.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-link?+http%3A%2F%2Flocalhost%2Fa",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-link--http-3A-2F-2Flocalhost-2Fa.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-link?http%3A%2F%2Flocalhost%2Fa",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-link-http-3A-2F-2Flocalhost-2Fa.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-menu",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-menu.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-short",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-short.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/frameless-short?http://localhost/a",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "frameless-short-http---localhost-a.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/french",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "french.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/french-article",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "french-article.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/fresh",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh.html"
+          }
+        },
+        {
+          "when": "reload",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh-reload.html"
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh-second.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop"
+      ]
+    },
+    {
+      "request": "/fresh.svg",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "image/svg+xml"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "max-age=3600"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh.svg"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/ground-busy",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "ground-busy.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/ground-dark",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "ground-dark.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/ground-grey",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "ground-grey.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/history-later",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "history-later.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/hop-app",
+      "answers": [
+        {
+          "when": "first",
+          "status": "302 Found",
+          "headers": [
+            {
+              "name": "Location",
+              "value": "/to-app"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/hop-b",
+      "answers": [
+        {
+          "when": "first",
+          "status": "302 Found",
+          "headers": [
+            {
+              "name": "Location",
+              "value": "/b"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/jquery.overlayad.js",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/javascript"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "jquery.overlayad.js"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/keep",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "keep.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/keep?set=1",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "keep-set-1.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/key-count",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "key-count.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/launch",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "launch.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/launch-slow",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "launch-slow.html"
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "launch-slow-second.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload"
+      ]
+    },
+    {
+      "request": "/light-site",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-site.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/light-site-2",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-site-2.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/light-sticky",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-sticky.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/light-sticky-glass",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-sticky-glass.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/light-sticky-theme",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-sticky-theme.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/light-theme",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "light-theme.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/location",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "location.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/location-frame",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "location-frame.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/login",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "login.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/long",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/long-count",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-count.html"
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-count-second.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload"
+      ]
+    },
+    {
+      "request": "/long-viewport",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-viewport.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/long?reload=slow",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-reload-slow.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/longtitle1",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "longtitle1.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/longtitle2",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "longtitle2.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/longtitle3",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "longtitle3.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/longtitle4",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "longtitle4.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/longtitle5",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "longtitle5.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/media-clip.mp4",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "media-clip.mp4"
+          }
+        },
+        {
+          "when": "range 0-1",
+          "status": "206 Partial Content",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Content-Range",
+              "value": "bytes 0-1/285041"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "count": 2,
+            "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+          }
+        },
+        {
+          "when": "range 100-199",
+          "status": "206 Partial Content",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Content-Range",
+              "value": "bytes 100-199/285041"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "count": 100,
+            "sha256": "bee4201dbd6d364a176f577c8540e9d31f7d5a20964d5b142e6270ae24acad7f"
+          }
+        },
+        {
+          "when": "range -100",
+          "status": "206 Partial Content",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Content-Range",
+              "value": "bytes 284941-285040/285041"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "count": 100,
+            "sha256": "8d3d7f375dba23bc619bf8176d1c035a6a1ae1faa594a432ab505a6b48bff6b8"
+          }
+        },
+        {
+          "when": "range 285000-",
+          "status": "206 Partial Content",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Content-Range",
+              "value": "bytes 285000-285040/285041"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "count": 41,
+            "sha256": "5382eec625b1668b7e4a6a25e95fb47731b09b074f7f537bec7615043e2ec08f"
+          }
+        },
+        {
+          "when": "range 0-99999999",
+          "status": "206 Partial Content",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "video/mp4"
+            },
+            {
+              "name": "Accept-Ranges",
+              "value": "bytes"
+            },
+            {
+              "name": "Content-Range",
+              "value": "bytes 0-285040/285041"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "count": 285041,
+            "sha256": "a5b333922f74f4c850f58c650b309024bfdd76e4a6e77b1635449bd188e401f0"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second",
+        "range 0-1,5-6",
+        "range 99999999-",
+        "range x"
+      ]
+    },
+    {
+      "request": "/nothing",
+      "answers": [
+        {
+          "when": "first",
+          "status": "404 Not Found",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "nothing.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/opener",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "opener.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/opener-long",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "opener-long.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/order",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "order.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/paint-start",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "paint-start.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/paint-target",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "paint-target.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/passkey",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "passkey.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/photo",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "photo.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/photo-decoy",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "photo-decoy.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/photo-frame",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "photo-frame.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/picture",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "picture.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/pinch",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "pinch.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/pinch-article",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "pinch-article.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/place-note?%7B%7D",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/place/columns",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "place-columns.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/place/images",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "place-images.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/place/short",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "place-short.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/place/text",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "place-text.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/popped",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "popped.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/popper",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "popper.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post-links",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-links.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.instagram.com/p/ABC123/",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.instagram.com-p-ABC123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.instagram.com/p/GONE99/",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.instagram.com-p-GONE99.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/schemes",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "schemes.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/site-player",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "site-player.html"
+          }
+        },
+        {
+          "when": "desktop",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "site-player-desktop.html"
+          }
+        }
+      ],
+      "as_first": [
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/slow",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "slow.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/smooth-top",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "smooth-top.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/special",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "special.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/sticky-header",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "sticky-header.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/sticky-solid",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "sticky-solid.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/sunset.svg",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "image/svg+xml"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "sunset.svg"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/tab1",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "tab1.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/tab2",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "tab2.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/tab9",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "tab9.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/tabs",
+      "answers": [
+        {
+          "when": "first",
+          "status": "404 Not Found",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "tabs.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/tally",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "tally.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/titled1",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "titled1.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/titled2",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "titled2.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/to-app",
+      "answers": [
+        {
+          "when": "first",
+          "status": "302 Found",
+          "headers": [
+            {
+              "name": "Location",
+              "value": "https://www.icloud.com/shortcuts/0123456789abcdef0123456789abcdef"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/trackers",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "trackers.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/turn",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "turn.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/ua",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "ua.html"
+          }
+        },
+        {
+          "when": "desktop",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "ua-desktop.html"
+          }
+        }
+      ],
+      "as_first": [
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/upright",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "upright.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/video",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "video.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/video-bare",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "video-bare.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/wallet",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "wallet.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    }
+  ],
+  "in_turn": [
+    {
+      "name": "the picture of /fresh",
+      "steps": [
+        {
+          "request": "/fresh",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh.html"
+          },
+          "places": []
+        },
+        {
+          "request": "/fresh.svg",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "image/svg+xml"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "max-age=3600"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh.svg"
+          },
+          "places": []
+        },
+        {
+          "request": "/fresh",
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh-in-turn-1-3.html"
+          },
+          "places": []
+        },
+        {
+          "request": "/fresh.svg",
+          "when": "reload",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "image/svg+xml"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "max-age=3600"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh.svg"
+          },
+          "places": []
+        },
+        {
+          "request": "/fresh",
+          "when": "reload",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "fresh-in-turn-1-5.html"
+          },
+          "places": []
+        }
+      ]
+    },
+    {
+      "name": "the loads of /count and /long-count",
+      "steps": [
+        {
+          "request": "/count",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "count.html"
+          },
+          "places": []
+        },
+        {
+          "request": "/long-count",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-count-second.html"
+          },
+          "places": []
+        },
+        {
+          "request": "/count",
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "count-in-turn-2-3.html"
+          },
+          "places": []
+        },
+        {
+          "request": "/long-count",
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "long-count-in-turn-2-4.html"
+          },
+          "places": []
+        }
+      ]
+    },
+    {
+      "name": "the notes of /place-note",
+      "steps": [
+        {
+          "request": "/place-note?%7B%22y%22%3A1%7D",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "places": [
+            "{\"y\":1}"
+          ]
+        },
+        {
+          "request": "/place-note?a%20b",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "places": [
+            "{\"y\":1}",
+            "a b"
+          ]
+        },
+        {
+          "request": "/place-note?%zz",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "places": [
+            "{\"y\":1}",
+            "a b"
+          ]
+        },
+        {
+          "request": "/place-note?a%20b",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "places": [
+            "{\"y\":1}",
+            "a b",
+            "a b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a download that is cut once",
+      "steps": [
+        {
+          "request": "/dl/flaky.zip",
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "cut": {
+            "promised": 2000000,
+            "sent": 600000
+          },
+          "places": []
+        },
+        {
+          "request": "/dl/flaky.zip",
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "byte": 0,
+            "count": 2000000
+          },
+          "places": []
+        },
+        {
+          "request": "/dl/flaky.zip",
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/zip"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "byte": 0,
+            "count": 2000000
+          },
+          "places": []
+        }
+      ]
+    }
+  ],
+  "by_hand": [
+    "/slow... answers after 8 s",
+    "/launch-slow... answers after 5 s from the second request on",
+    "a request with reload=slow in it answers after 3 s from the second one on. All paths count together, in one counter of the server. Not counted and not late: /media-clip.mp4..., /dl/... and the redirects, which are answered before. A /held... one counts, but only its release or its 600 s say when it is answered; a /slow... or /launch-slow... one that is late for this waits 3 s and no longer",
+    "a request for /held... never waits for reload=slow",
+    "/held... answers when the test releases it",
+    "/held... answers by itself after 600 s",
+    "/dl/big.zip comes in 60 parts, one each 0.1 s",
+    "/dl/slow.zip comes in 120 parts, one each 0.25 s",
+    "/dl/flaky.zip comes in 20 parts, one each 0.1 s; the first answer ends after 6"
+  ]
+}

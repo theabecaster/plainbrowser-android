@@ -1,0 +1,1 @@
+(() => { try { return !!({{code}}); } catch (e) { return false; } })()

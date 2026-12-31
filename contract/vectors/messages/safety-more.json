@@ -1,0 +1,55 @@
+{
+  "_note": "Safety numbers and the k of a Passport link (docs/messages-protocol.md of iOS, 13). Ids and keys are hex. The two sides are ordered by account id, so both see one number; a group keeps its zeros.",
+  "cases": [
+    {
+      "account_a": "878cfd51d7800ccebc46380ffdd1a5fc",
+      "key_a": "2a88631e912a31e002ac6329e0405a3621ab819bdf7e4084108cb4e0e297bd2e",
+      "account_b": "188ebfabc4c5e75d13da5f9ec14497bf",
+      "key_b": "97377875eacd6abbb92ba6804596892dfb55e0d9516c196f6268dc4fc896fc85",
+      "fingerprint_a": "024940070786094112381906660179",
+      "fingerprint_b": "624418561496182844348585194638",
+      "number": "624418561496182844348585194638024940070786094112381906660179",
+      "k_a": "pOYkckp_xiLBXysgKZ_3vQ"
+    },
+    {
+      "account_a": "188ebfabc4c5e75d13da5f9ec14497bf",
+      "key_a": "97377875eacd6abbb92ba6804596892dfb55e0d9516c196f6268dc4fc896fc85",
+      "account_b": "878cfd51d7800ccebc46380ffdd1a5fc",
+      "key_b": "2a88631e912a31e002ac6329e0405a3621ab819bdf7e4084108cb4e0e297bd2e",
+      "fingerprint_a": "624418561496182844348585194638",
+      "fingerprint_b": "024940070786094112381906660179",
+      "number": "624418561496182844348585194638024940070786094112381906660179",
+      "k_a": "j8S_tCEJPLxqgdWnuMq0kw"
+    },
+    {
+      "account_a": "878cfd51d7800ccebc46380ffdd1a5fc",
+      "key_a": "2a88631e912a31e002ac6329e0405a3621ab819bdf7e4084108cb4e0e297bd2e",
+      "account_b": "ccbd5ac41ecdf9ffe983f6ae2468c598",
+      "key_b": "686b69e394d412163b8a0f403c4aee8d60959eea5e9dc5b13cd7565f9f2cd892",
+      "fingerprint_a": "024940070786094112381906660179",
+      "fingerprint_b": "778180653048655094517920169317",
+      "number": "024940070786094112381906660179778180653048655094517920169317",
+      "k_a": "pOYkckp_xiLBXysgKZ_3vQ"
+    },
+    {
+      "account_a": "ccbd5ac41ecdf9ffe983f6ae2468c598",
+      "key_a": "686b69e394d412163b8a0f403c4aee8d60959eea5e9dc5b13cd7565f9f2cd892",
+      "account_b": "878cfd51d7800ccebc46380ffdd1a5fc",
+      "key_b": "2a88631e912a31e002ac6329e0405a3621ab819bdf7e4084108cb4e0e297bd2e",
+      "fingerprint_a": "778180653048655094517920169317",
+      "fingerprint_b": "024940070786094112381906660179",
+      "number": "024940070786094112381906660179778180653048655094517920169317",
+      "k_a": "LXKECmVJNJnIMvKEwgBpwg"
+    },
+    {
+      "account_a": "4b0d6b7ec7165e2f30272687966973b1",
+      "key_a": "57ce474bbb962ff105e37fdf322e2f44573548c5d63b1b624439cd4cb43042fe",
+      "account_b": "4b0d6b7ec7165e2f30272687966973b1",
+      "key_b": "57ce474bbb962ff105e37fdf322e2f44573548c5d63b1b624439cd4cb43042fe",
+      "fingerprint_a": "390118388647067462089552235679",
+      "fingerprint_b": "390118388647067462089552235679",
+      "number": "390118388647067462089552235679390118388647067462089552235679",
+      "k_a": "SfpBnsJCgG4KyoF2Ev3b7w"
+    }
+  ]
+}

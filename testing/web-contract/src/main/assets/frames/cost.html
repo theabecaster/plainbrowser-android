@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><title>Cost</title></head><body><h1>Cost</h1><p>Some words to draw.</p>{{frames}}<script>
+// First script and load, from the start of the document, and then how fast this core is just now. Two frames have to be drawn first: a page
+// that nobody draws says nothing. The title is what a view without Plain's
+// scripts can tell too.
+addEventListener('load', () => {
+  const loaded = performance.now();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const start = performance.now(), box = document.querySelector('p').getBoundingClientRect();
+    let sum = 0;
+    for (let i = 0; i < 3000000; i++) sum = (sum + i * 7) % 1000003;
+    const speed = performance.now() - start + (sum < 0 ? 1 : 0);
+    document.title = ['cost' + location.search, window.seen.at.toFixed(1), loaded.toFixed(1), speed.toFixed(1), document.visibilityState, Math.round(box.width), Math.round(box.height), window.seen.wrapped].join(' ');
+  }));
+});
+</script></body></html>

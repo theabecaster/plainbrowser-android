@@ -1,0 +1,2 @@
+# The iPhone's Smoke plan, as far as its tests are ported: Class or Class/test, one per line.
+SystemAccessTests/testCellularOffErrorPage

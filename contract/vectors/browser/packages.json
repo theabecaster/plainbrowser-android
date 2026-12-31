@@ -1,0 +1,7578 @@
+{
+  "_note": "PackageCodes, PackageCarrier and PackagePages of iOS. Places and lengths are UTF-16 units. A strong code stands by its own check digit; a weak one needs a cue word and the phone's own reader of tracking numbers to agree: with_the_reader_saying is what is recognized when it names every weak code and that carrier. without_the_first leaves out the first letter of the first code found. Names of carriers are the English ones.",
+  "texts": [
+    {
+      "text": "1Z999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 1Z999AA10123456784 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 1Z999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "1Z5R89390357567127",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 1Z5R89390357567127 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 1Z5R89390357567127",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 18,
+              "written": "1Z5R89390357567127",
+              "key": "1Z5R89390357567127",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 18,
+          "written": "1Z5R89390357567127",
+          "key": "1Z5R89390357567127",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "9400111201080805483016",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 9400111201080805483016 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 9400111201080805483016",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9400111201080805483016",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 22,
+          "written": "9400111201080805483016",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "9205590164917312751089",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 9205590164917312751089 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 9205590164917312751089",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "9205590164917312751089",
+              "key": "9205590164917312751089",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 22,
+          "written": "9205590164917312751089",
+          "key": "9205590164917312751089",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RB123456785US",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RB123456785US",
+        "key": "RB123456785US",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RB123456785US thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RB123456785US",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RB123456785US",
+              "key": "RB123456785US",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RB123456785US",
+          "key": "RB123456785US",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "EE123456785ES",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "EE123456785ES",
+        "key": "EE123456785ES",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: EE123456785ES thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: EE123456785ES",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "EE123456785ES",
+              "key": "EE123456785ES",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "EE123456785ES",
+          "key": "EE123456785ES",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "CP123456785MX",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "CP123456785MX",
+        "key": "CP123456785MX",
+        "carrier": "correosMX",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: CP123456785MX thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: CP123456785MX",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "CP123456785MX",
+              "key": "CP123456785MX",
+              "carrier": "correosMX",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "CP123456785MX",
+          "key": "CP123456785MX",
+          "carrier": "correosMX",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785GB",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785GB thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RR123456785GB",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785DE",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785DE",
+        "key": "RR123456785DE",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785DE thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RR123456785DE",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785DE",
+              "key": "RR123456785DE",
+              "carrier": "post(DE)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785DE",
+          "key": "RR123456785DE",
+          "carrier": "post(DE)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785FR",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785FR",
+        "key": "RR123456785FR",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785FR thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RR123456785FR",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785FR",
+              "key": "RR123456785FR",
+              "carrier": "post(FR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785FR",
+          "key": "RR123456785FR",
+          "carrier": "post(FR)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785AR",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785AR",
+        "key": "RR123456785AR",
+        "carrier": "post(AR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785AR thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RR123456785AR",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785AR",
+              "key": "RR123456785AR",
+              "carrier": "post(AR)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785AR",
+          "key": "RR123456785AR",
+          "carrier": "post(AR)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785CA",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785CA",
+        "key": "RR123456785CA",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785CA thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RR123456785CA",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 13,
+              "written": "RR123456785CA",
+              "key": "RR123456785CA",
+              "carrier": "canadaPost",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 13,
+          "written": "RR123456785CA",
+          "key": "RR123456785CA",
+          "carrier": "canadaPost",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "TBA123456789012",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 15,
+        "written": "TBA123456789012",
+        "key": "TBA123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: TBA123456789012 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: TBA123456789012",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBA123456789012",
+              "key": "TBA123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 15,
+          "written": "TBA123456789012",
+          "key": "TBA123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "TBC123456789012",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 15,
+        "written": "TBC123456789012",
+        "key": "TBC123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: TBC123456789012 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: TBC123456789012",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "TBC123456789012",
+              "key": "TBC123456789012",
+              "carrier": "amazon",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 15,
+          "written": "TBC123456789012",
+          "key": "TBC123456789012",
+          "carrier": "amazon",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "TBD123456789012",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: TBD123456789012 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: TBD123456789012",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "PQ4F6P0703673180128001A",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 23,
+        "written": "PQ4F6P0703673180128001A",
+        "key": "PQ4F6P0703673180128001A",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: PQ4F6P0703673180128001A thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 12,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 12,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 12,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: PQ4F6P0703673180128001A",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 10,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 23,
+              "written": "PQ4F6P0703673180128001A",
+              "key": "PQ4F6P0703673180128001A",
+              "carrier": "correos",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 10,
+          "length": 23,
+          "written": "PQ4F6P0703673180128001A",
+          "key": "PQ4F6P0703673180128001A",
+          "carrier": "correos",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "PQAAAAAAAAA3180128001AB",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: PQAAAAAAAAA3180128001AB thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: PQAAAAAAAAA3180128001AB",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "986578788855",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 986578788855 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 986578788855",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 10,
+          "length": 12,
+          "written": "986578788855",
+          "key": "986578788855",
+          "carrier": "fedex",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "449044304137821",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 449044304137821 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 449044304137821",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "449044304137821",
+              "key": "449044304137821",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "449044304137821",
+              "key": "449044304137821",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 15,
+              "written": "449044304137821",
+              "key": "449044304137821",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 10,
+          "length": 15,
+          "written": "449044304137821",
+          "key": "449044304137821",
+          "carrier": "fedex",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "3318810025",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 3318810025 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 3318810025",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 10,
+          "length": 10,
+          "written": "3318810025",
+          "key": "3318810025",
+          "carrier": "dhl",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "1234567891",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 1234567891 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 1234567891",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "1234567891",
+              "key": "1234567891",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "1234567891",
+              "key": "1234567891",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 10,
+              "written": "1234567891",
+              "key": "1234567891",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 10,
+          "length": 10,
+          "written": "1234567891",
+          "key": "1234567891",
+          "carrier": "dhl",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "8055241380ABCDEF123456",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 8055241380ABCDEF123456 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 8055241380ABCDEF123456",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "8055241380ABCDEF123456",
+              "key": "8055241380ABCDEF123456",
+              "carrier": "estafeta",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "8055241380ABCDEF123456",
+              "key": "8055241380ABCDEF123456",
+              "carrier": "estafeta",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 10,
+              "length": 22,
+              "written": "8055241380ABCDEF123456",
+              "key": "8055241380ABCDEF123456",
+              "carrier": "estafeta",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 10,
+          "length": 22,
+          "written": "8055241380ABCDEF123456",
+          "key": "8055241380ABCDEF123456",
+          "carrier": "estafeta",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "LX123456785CN",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: LX123456785CN thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: LX123456785CN",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "1Z999AA10123456785",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 1Z999AA10123456785 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 1Z999AA10123456785",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "1Z999AA1012345678G",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 1Z999AA1012345678G thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 1Z999AA1012345678G",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "9400111201080805483017",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 9400111201080805483017 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 9400111201080805483017",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "RB123456784US",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: RB123456784US thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RB123456784US",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "RB123456785JP",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: RB123456785JP thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: RB123456785JP",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "986578788856",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 986578788856 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 986578788856",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "449044304137822",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 449044304137822 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 449044304137822",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "3318810026",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: 3318810026 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: 3318810026",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "C11031500001879",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: C11031500001879 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: C11031500001879",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "LP00123456789012",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Here it is: LP00123456789012 thanks",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking: LP00123456789012",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "",
+      "might_contain": false,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "hello 12345",
+      "might_contain": false,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "ups: 1z 999 aa1 01 2345 6784.",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 5,
+          "length": 23,
+          "written": "1z 999 aa1 01 2345 6784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 23,
+              "written": "1z 999 aa1 01 2345 6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 23,
+              "written": "1z 999 aa1 01 2345 6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 23,
+              "written": "1z 999 aa1 01 2345 6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 5,
+          "length": 23,
+          "written": "1z 999 aa1 01 2345 6784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "9400 1112 0108 0805 4830 16",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 27,
+          "written": "9400 1112 0108 0805 4830 16",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 27,
+              "written": "9400 1112 0108 0805 4830 16",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 27,
+              "written": "9400 1112 0108 0805 4830 16",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 27,
+              "written": "9400 1112 0108 0805 4830 16",
+              "key": "9400111201080805483016",
+              "carrier": "usps",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 27,
+          "written": "9400 1112 0108 0805 4830 16",
+          "key": "9400111201080805483016",
+          "carrier": "usps",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 27,
+        "written": "9400 1112 0108 0805 4830 16",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "1Z-999-AA1-01-2345-6784",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 23,
+          "written": "1Z-999-AA1-01-2345-6784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "1Z-999-AA1-01-2345-6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "1Z-999-AA1-01-2345-6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 23,
+              "written": "1Z-999-AA1-01-2345-6784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 23,
+          "written": "1Z-999-AA1-01-2345-6784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 0,
+        "length": 23,
+        "written": "1Z-999-AA1-01-2345-6784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "x1Z999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "1Z999AA10123456784x",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "\u00f11Z999AA10123456784\u00f1",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 1,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 1,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 1,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 1,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 1,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "1Z\u00a0999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Call 986578788855",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "DHL tracking 3318810025",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 13,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 13,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 13,
+              "length": 10,
+              "written": "3318810025",
+              "key": "3318810025",
+              "carrier": "dhl",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 13,
+          "length": 10,
+          "written": "3318810025",
+          "key": "3318810025",
+          "carrier": "dhl",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "gu\u00eda 986578788855",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 5,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 5,
+          "length": 12,
+          "written": "986578788855",
+          "key": "986578788855",
+          "carrier": "fedex",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "GU\u00cdA: 986578788855",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 6,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 6,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 6,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": null,
+      "indexable": [
+        {
+          "at": 6,
+          "length": 12,
+          "written": "986578788855",
+          "key": "986578788855",
+          "carrier": "fedex",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "tracked 986578788855",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "\ud83d\udce6 1Z999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 3,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 3,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 3,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 3,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 3,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "1Z999AA10123456784 RR123456785GB",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        },
+        {
+          "at": 19,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 19,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 19,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 19,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [
+        {
+          "at": 19,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        },
+        {
+          "at": 19,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "RR123456785GB, 1Z999AA10123456784 y seguimiento 986578788855",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": true,
+      "recognized": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        },
+        {
+          "at": 15,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            },
+            {
+              "at": 15,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 48,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            },
+            {
+              "at": 15,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 48,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 0,
+              "length": 13,
+              "written": "RR123456785GB",
+              "key": "RR123456785GB",
+              "carrier": "post(GB)",
+              "strong": true
+            },
+            {
+              "at": 15,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            },
+            {
+              "at": 48,
+              "length": 12,
+              "written": "986578788855",
+              "key": "986578788855",
+              "carrier": "fedex",
+              "strong": false
+            }
+          ]
+        }
+      ],
+      "without_the_first": [
+        {
+          "at": 15,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "indexable": [
+        {
+          "at": 0,
+          "length": 13,
+          "written": "RR123456785GB",
+          "key": "RR123456785GB",
+          "carrier": "post(GB)",
+          "strong": true
+        },
+        {
+          "at": 15,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        },
+        {
+          "at": 48,
+          "length": 12,
+          "written": "986578788855",
+          "key": "986578788855",
+          "carrier": "fedex",
+          "strong": false
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "  1Z999AA10123456784\u000a",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 2,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 2,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 2,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 2,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 2,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": {
+        "at": 2,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "https://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [
+        {
+          "at": 35,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "with_the_reader_saying": [
+        {
+          "carrier": "FedEx",
+          "recognized": [
+            {
+              "at": 35,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "DHL",
+          "recognized": [
+            {
+              "at": 35,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        },
+        {
+          "carrier": "UPS",
+          "recognized": [
+            {
+              "at": 35,
+              "length": 18,
+              "written": "1Z999AA10123456784",
+              "key": "1Z999AA10123456784",
+              "carrier": "ups",
+              "strong": true
+            }
+          ]
+        }
+      ],
+      "without_the_first": [],
+      "indexable": [
+        {
+          "at": 35,
+          "length": 18,
+          "written": "1Z999AA10123456784",
+          "key": "1Z999AA10123456784",
+          "carrier": "ups",
+          "strong": true
+        }
+      ],
+      "code_only": null
+    },
+    {
+      "text": "Call me at +34 612 345 678 or 612345678",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "My number is (415) 555-0132, order #1123456789",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "IBAN ES91 2100 0418 4502 0005 1332",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Card 4111 1111 1111 1111 exp 12/29",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "See you 2026-12-18 at 10:30",
+      "might_contain": true,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Pedido 4024007198964",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "Tracking order 1234567890123456",
+      "might_contain": true,
+      "has_cue_word": true,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    },
+    {
+      "text": "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660",
+      "might_contain": false,
+      "has_cue_word": false,
+      "needs_agreement": false,
+      "recognized": [],
+      "with_the_reader_saying": [],
+      "without_the_first": null,
+      "indexable": [],
+      "code_only": null
+    }
+  ],
+  "typed": [
+    {
+      "text": "1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 1Z999AA10123456784 thanks",
+      "code": {
+        "at": 12,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: 1Z999AA10123456784",
+      "code": {
+        "at": 10,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 1Z5R89390357567127 thanks",
+      "code": {
+        "at": 12,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: 1Z5R89390357567127",
+      "code": {
+        "at": 10,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 9400111201080805483016 thanks",
+      "code": {
+        "at": 12,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: 9400111201080805483016",
+      "code": {
+        "at": 10,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: 9205590164917312751089 thanks",
+      "code": {
+        "at": 12,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: 9205590164917312751089",
+      "code": {
+        "at": 10,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "RB123456785US",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RB123456785US",
+        "key": "RB123456785US",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RB123456785US thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RB123456785US",
+        "key": "RB123456785US",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RB123456785US",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RB123456785US",
+        "key": "RB123456785US",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "EE123456785ES",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "EE123456785ES",
+        "key": "EE123456785ES",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: EE123456785ES thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "EE123456785ES",
+        "key": "EE123456785ES",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: EE123456785ES",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "EE123456785ES",
+        "key": "EE123456785ES",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "CP123456785MX",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "CP123456785MX",
+        "key": "CP123456785MX",
+        "carrier": "correosMX",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: CP123456785MX thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "CP123456785MX",
+        "key": "CP123456785MX",
+        "carrier": "correosMX",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: CP123456785MX",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "CP123456785MX",
+        "key": "CP123456785MX",
+        "carrier": "correosMX",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785GB",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785GB thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RR123456785GB",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785DE",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785DE",
+        "key": "RR123456785DE",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785DE thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RR123456785DE",
+        "key": "RR123456785DE",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RR123456785DE",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RR123456785DE",
+        "key": "RR123456785DE",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785FR",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785FR",
+        "key": "RR123456785FR",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785FR thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RR123456785FR",
+        "key": "RR123456785FR",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RR123456785FR",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RR123456785FR",
+        "key": "RR123456785FR",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785AR",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785AR",
+        "key": "RR123456785AR",
+        "carrier": "post(AR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785AR thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RR123456785AR",
+        "key": "RR123456785AR",
+        "carrier": "post(AR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RR123456785AR",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RR123456785AR",
+        "key": "RR123456785AR",
+        "carrier": "post(AR)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785CA",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785CA",
+        "key": "RR123456785CA",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: RR123456785CA thanks",
+      "code": {
+        "at": 12,
+        "length": 13,
+        "written": "RR123456785CA",
+        "key": "RR123456785CA",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: RR123456785CA",
+      "code": {
+        "at": 10,
+        "length": 13,
+        "written": "RR123456785CA",
+        "key": "RR123456785CA",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "text": "TBA123456789012",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "TBA123456789012",
+        "key": "TBA123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: TBA123456789012 thanks",
+      "code": {
+        "at": 12,
+        "length": 15,
+        "written": "TBA123456789012",
+        "key": "TBA123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: TBA123456789012",
+      "code": {
+        "at": 10,
+        "length": 15,
+        "written": "TBA123456789012",
+        "key": "TBA123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "TBC123456789012",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "TBC123456789012",
+        "key": "TBC123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: TBC123456789012 thanks",
+      "code": {
+        "at": 12,
+        "length": 15,
+        "written": "TBC123456789012",
+        "key": "TBC123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: TBC123456789012",
+      "code": {
+        "at": 10,
+        "length": 15,
+        "written": "TBC123456789012",
+        "key": "TBC123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "text": "TBD123456789012",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "TBD123456789012",
+        "key": "TBD123456789012",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: TBD123456789012 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: TBD123456789012",
+      "code": null
+    },
+    {
+      "text": "PQ4F6P0703673180128001A",
+      "code": {
+        "at": 0,
+        "length": 23,
+        "written": "PQ4F6P0703673180128001A",
+        "key": "PQ4F6P0703673180128001A",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Here it is: PQ4F6P0703673180128001A thanks",
+      "code": {
+        "at": 12,
+        "length": 23,
+        "written": "PQ4F6P0703673180128001A",
+        "key": "PQ4F6P0703673180128001A",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "Tracking: PQ4F6P0703673180128001A",
+      "code": {
+        "at": 10,
+        "length": 23,
+        "written": "PQ4F6P0703673180128001A",
+        "key": "PQ4F6P0703673180128001A",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "text": "PQAAAAAAAAA3180128001AB",
+      "code": {
+        "at": 0,
+        "length": 23,
+        "written": "PQAAAAAAAAA3180128001AB",
+        "key": "PQAAAAAAAAA3180128001AB",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: PQAAAAAAAAA3180128001AB thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: PQAAAAAAAAA3180128001AB",
+      "code": null
+    },
+    {
+      "text": "986578788855",
+      "code": {
+        "at": 0,
+        "length": 12,
+        "written": "986578788855",
+        "key": "986578788855",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 986578788855 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 986578788855",
+      "code": {
+        "at": 10,
+        "length": 12,
+        "written": "986578788855",
+        "key": "986578788855",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "449044304137821",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "449044304137821",
+        "key": "449044304137821",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 449044304137821 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 449044304137821",
+      "code": {
+        "at": 10,
+        "length": 15,
+        "written": "449044304137821",
+        "key": "449044304137821",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "3318810025",
+      "code": {
+        "at": 0,
+        "length": 10,
+        "written": "3318810025",
+        "key": "3318810025",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 3318810025 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 3318810025",
+      "code": {
+        "at": 10,
+        "length": 10,
+        "written": "3318810025",
+        "key": "3318810025",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "text": "1234567891",
+      "code": {
+        "at": 0,
+        "length": 10,
+        "written": "1234567891",
+        "key": "1234567891",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 1234567891 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 1234567891",
+      "code": {
+        "at": 10,
+        "length": 10,
+        "written": "1234567891",
+        "key": "1234567891",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "text": "8055241380ABCDEF123456",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "8055241380ABCDEF123456",
+        "key": "8055241380ABCDEF123456",
+        "carrier": "estafeta",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 8055241380ABCDEF123456 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 8055241380ABCDEF123456",
+      "code": {
+        "at": 10,
+        "length": 22,
+        "written": "8055241380ABCDEF123456",
+        "key": "8055241380ABCDEF123456",
+        "carrier": "estafeta",
+        "strong": false
+      }
+    },
+    {
+      "text": "LX123456785CN",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "LX123456785CN",
+        "key": "LX123456785CN",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: LX123456785CN thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: LX123456785CN",
+      "code": null
+    },
+    {
+      "text": "1Z999AA10123456785",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456785",
+        "key": "1Z999AA10123456785",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 1Z999AA10123456785 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 1Z999AA10123456785",
+      "code": null
+    },
+    {
+      "text": "1Z999AA1012345678G",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA1012345678G",
+        "key": "1Z999AA1012345678G",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 1Z999AA1012345678G thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 1Z999AA1012345678G",
+      "code": null
+    },
+    {
+      "text": "9400111201080805483017",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483017",
+        "key": "9400111201080805483017",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 9400111201080805483017 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 9400111201080805483017",
+      "code": null
+    },
+    {
+      "text": "RB123456784US",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RB123456784US",
+        "key": "RB123456784US",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: RB123456784US thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: RB123456784US",
+      "code": null
+    },
+    {
+      "text": "RB123456785JP",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RB123456785JP",
+        "key": "RB123456785JP",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: RB123456785JP thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: RB123456785JP",
+      "code": null
+    },
+    {
+      "text": "986578788856",
+      "code": {
+        "at": 0,
+        "length": 12,
+        "written": "986578788856",
+        "key": "986578788856",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 986578788856 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 986578788856",
+      "code": null
+    },
+    {
+      "text": "449044304137822",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "449044304137822",
+        "key": "449044304137822",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 449044304137822 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 449044304137822",
+      "code": null
+    },
+    {
+      "text": "3318810026",
+      "code": {
+        "at": 0,
+        "length": 10,
+        "written": "3318810026",
+        "key": "3318810026",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: 3318810026 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: 3318810026",
+      "code": null
+    },
+    {
+      "text": "C11031500001879",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "C11031500001879",
+        "key": "C11031500001879",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: C11031500001879 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: C11031500001879",
+      "code": null
+    },
+    {
+      "text": "LP00123456789012",
+      "code": {
+        "at": 0,
+        "length": 16,
+        "written": "LP00123456789012",
+        "key": "LP00123456789012",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "Here it is: LP00123456789012 thanks",
+      "code": null
+    },
+    {
+      "text": "Tracking: LP00123456789012",
+      "code": null
+    },
+    {
+      "text": "",
+      "code": null
+    },
+    {
+      "text": "hello 12345",
+      "code": null
+    },
+    {
+      "text": "ups: 1z 999 aa1 01 2345 6784.",
+      "code": {
+        "at": 5,
+        "length": 23,
+        "written": "1z 999 aa1 01 2345 6784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "9400 1112 0108 0805 4830 16",
+      "code": {
+        "at": 0,
+        "length": 27,
+        "written": "9400 1112 0108 0805 4830 16",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "text": "1Z-999-AA1-01-2345-6784",
+      "code": {
+        "at": 0,
+        "length": 23,
+        "written": "1Z-999-AA1-01-2345-6784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "x1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 19,
+        "written": "x1Z999AA10123456784",
+        "key": "X1Z999AA10123456784",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "1Z999AA10123456784x",
+      "code": {
+        "at": 0,
+        "length": 19,
+        "written": "1Z999AA10123456784x",
+        "key": "1Z999AA10123456784X",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "\u00f11Z999AA10123456784\u00f1",
+      "code": {
+        "at": 1,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "1Z\u00a0999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 19,
+        "written": "1Z\u00a0999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Call 986578788855",
+      "code": null
+    },
+    {
+      "text": "DHL tracking 3318810025",
+      "code": {
+        "at": 13,
+        "length": 10,
+        "written": "3318810025",
+        "key": "3318810025",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "text": "gu\u00eda 986578788855",
+      "code": {
+        "at": 5,
+        "length": 12,
+        "written": "986578788855",
+        "key": "986578788855",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "GU\u00cdA: 986578788855",
+      "code": {
+        "at": 6,
+        "length": 12,
+        "written": "986578788855",
+        "key": "986578788855",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "tracked 986578788855",
+      "code": null
+    },
+    {
+      "text": "\ud83d\udce6 1Z999AA10123456784",
+      "code": {
+        "at": 3,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "1Z999AA10123456784 RR123456785GB",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785GB, 1Z999AA10123456784 y seguimiento 986578788855",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "  1Z999AA10123456784\u000a",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "https://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "code": {
+        "at": 35,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "Call me at +34 612 345 678 or 612345678",
+      "code": null
+    },
+    {
+      "text": "My number is (415) 555-0132, order #1123456789",
+      "code": null
+    },
+    {
+      "text": "IBAN ES91 2100 0418 4502 0005 1332",
+      "code": null
+    },
+    {
+      "text": "Card 4111 1111 1111 1111 exp 12/29",
+      "code": null
+    },
+    {
+      "text": "See you 2026-12-18 at 10:30",
+      "code": null
+    },
+    {
+      "text": "Pedido 4024007198964",
+      "code": null
+    },
+    {
+      "text": "Tracking order 1234567890123456",
+      "code": null
+    },
+    {
+      "text": "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660",
+      "code": null
+    },
+    {
+      "text": "   ",
+      "code": null
+    },
+    {
+      "text": "Call me 986578788855",
+      "code": null
+    },
+    {
+      "text": "ABCDEFGHIJK",
+      "code": null
+    },
+    {
+      "text": "1Z99",
+      "code": null
+    },
+    {
+      "text": "see https://example.com/123456789",
+      "code": null
+    },
+    {
+      "text": "Pedido: 4024 0071 9896 4 llega ma\u00f1ana",
+      "code": null
+    },
+    {
+      "text": "Please call 9865 7878 8855",
+      "code": null
+    },
+    {
+      "text": "9865 7878 8855",
+      "code": {
+        "at": 0,
+        "length": 14,
+        "written": "9865 7878 8855",
+        "key": "986578788855",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "text": "1LS7 2345 6789 0123",
+      "code": {
+        "at": 0,
+        "length": 19,
+        "written": "1LS7 2345 6789 0123",
+        "key": "1LS7234567890123",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "rr123456785gb",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "rr123456785gb",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "Your UPS package 1Z5R89390357567127 is on its way",
+      "code": {
+        "at": 17,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "text": "ABC1234",
+      "code": null
+    },
+    {
+      "text": "ABCD1234",
+      "code": {
+        "at": 0,
+        "length": 8,
+        "written": "ABCD1234",
+        "key": "ABCD1234",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "ABCDE123",
+      "code": null
+    },
+    {
+      "text": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "code": {
+        "at": 0,
+        "length": 40,
+        "written": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+        "key": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+      "code": null
+    },
+    {
+      "text": "ABCD 1234 5678",
+      "code": null
+    },
+    {
+      "text": "ABC 1234 5678",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "ABC 1234 5678",
+        "key": "ABC12345678",
+        "carrier": "other",
+        "strong": false
+      }
+    },
+    {
+      "text": "12345678\u00f1",
+      "code": null
+    },
+    {
+      "text": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        RR123456785GB",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785GB xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "text": "RR123456785GB xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "code": null
+    }
+  ],
+  "pages": [
+    {
+      "address": "https://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?loc=en_US&tracknum=1Z5R89390357567127&requester=ST/trackdetails",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/WebTracking/track?track=yes&trackNums=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://wwwapps.ups.com/WebTracking/processInputRequest?InquiryNumber1=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction.action?tLabels=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111201080805483016%2C9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=449044304137821",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "449044304137821",
+        "key": "449044304137821",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.fedex.com/wtrk/track/?trknbr=449044304137821",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "449044304137821",
+        "key": "449044304137821",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.fedex.com/apps/fedextrack/?tracknumbers=449044304137821",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "449044304137821",
+        "key": "449044304137821",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=1234567891",
+      "code": {
+        "at": 0,
+        "length": 10,
+        "written": "1234567891",
+        "key": "1234567891",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.dhl.com/us-en/home/tracking/tracking-parcel.html?submit=1&tracking-id=JJD0099999999",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "JJD0099999999",
+        "key": "JJD0099999999",
+        "carrier": "dhl",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://track.amazon.com/tracking/TBA123456789012",
+      "code": {
+        "at": 0,
+        "length": 15,
+        "written": "TBA123456789012",
+        "key": "TBA123456789012",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=PQ4F6P0703673180128001A",
+      "code": {
+        "at": 0,
+        "length": 23,
+        "written": "PQ4F6P0703673180128001A",
+        "key": "PQ4F6P0703673180128001A",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=7023210039414604",
+      "code": {
+        "at": 0,
+        "length": 16,
+        "written": "7023210039414604",
+        "key": "7023210039414604",
+        "carrier": "canadaPost",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item#/tracking-results/RR123456785GB",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "RR123456785GB",
+        "key": "RR123456785GB",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=00340434161094042557",
+      "code": {
+        "at": 0,
+        "length": 20,
+        "written": "00340434161094042557",
+        "key": "00340434161094042557",
+        "carrier": "post(DE)",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois?code=6A12345678901",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "6A12345678901",
+        "key": "6A12345678901",
+        "carrier": "post(FR)",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/track-a-parcel?code=6A12345678901",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "6A12345678901",
+        "key": "6A12345678901",
+        "carrier": "post(FR)",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=LX123456785CN",
+      "code": {
+        "at": 0,
+        "length": 13,
+        "written": "LX123456785CN",
+        "key": "LX123456785CN",
+        "carrier": "usps",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=123456789012",
+      "code": {
+        "at": 0,
+        "length": 12,
+        "written": "123456789012",
+        "key": "123456789012",
+        "carrier": "fedex",
+        "strong": false
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=1z%20999%20aa1%2001%202345%206784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?TRACKNUM=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/us/en/Home.page",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/track",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/track?loc=en_US",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/ship?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction",
+      "code": null
+    },
+    {
+      "address": "https://www.usps.com/",
+      "code": null
+    },
+    {
+      "address": "https://www.fedex.com/en-us/home.html",
+      "code": null
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/",
+      "code": null
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home.html",
+      "code": null
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking.html",
+      "code": null
+    },
+    {
+      "address": "https://track.amazon.com/",
+      "code": null
+    },
+    {
+      "address": "https://track.amazon.com/tracking/",
+      "code": null
+    },
+    {
+      "address": "https://www.amazon.com/gp/your-account/order-history",
+      "code": null
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios",
+      "code": null
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en",
+      "code": null
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search",
+      "code": null
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item",
+      "code": null
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois",
+      "code": null
+    },
+    {
+      "address": "https://www.estafeta.com/rastrear-envio",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/trackanything?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/us/en/track?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/careers.html?tracking-id=1234567891",
+      "code": null
+    },
+    {
+      "address": "https://www.correos.es/es/es/empresas?tracking-number=PQ4F6P0703673180128001A",
+      "code": null
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden.html?piececode=00340434161094042557",
+      "code": null
+    },
+    {
+      "address": "https://www.fedex.com/en-us/shipping.html?trknbr=449044304137821",
+      "code": null
+    },
+    {
+      "address": "https://track.amazon.com/tracking/TBA123456789012%2Fjunk",
+      "code": null
+    },
+    {
+      "address": "https://track.amazon.com/tracking/TBA123456789012/more",
+      "code": null
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?other=x%26searchFor=7023210039414604",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/track?other=x%26tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://example.com/track?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://notups.com/track?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://ups.com.example.net/track?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://www.google.com/search?q=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://parcelsapp.com/en/tracking/1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://amazon.com/tracking/TBA123456789012",
+      "code": null
+    },
+    {
+      "address": "http://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=",
+      "code": null
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.ups.com/track?tracknum=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "ups",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "usps",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "fedex",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "fedex",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "fedex",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.fedex.com/fedextrack/?trknbr=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "fedex",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "dhl",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "dhl",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "dhl",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "dhl",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://track.amazon.com/tracking/1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://track.amazon.com/tracking/1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://track.amazon.com/tracking/9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://track.amazon.com/tracking/9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "amazon",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "correos",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "canadaPost",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item#/tracking-results/1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item#/tracking-results/1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item#/tracking-results/9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.royalmail.com/track-your-item#/tracking-results/9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "post(GB)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "post(DE)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois?code=1Z999AA10123456784",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z999AA10123456784",
+        "key": "1Z999AA10123456784",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois?code=1Z5R89390357567127",
+      "code": {
+        "at": 0,
+        "length": 18,
+        "written": "1Z5R89390357567127",
+        "key": "1Z5R89390357567127",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois?code=9400111201080805483016",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9400111201080805483016",
+        "key": "9400111201080805483016",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    },
+    {
+      "address": "https://www.laposte.fr/outils/suivre-vos-envois?code=9205590164917312751089",
+      "code": {
+        "at": 0,
+        "length": 22,
+        "written": "9205590164917312751089",
+        "key": "9205590164917312751089",
+        "carrier": "post(FR)",
+        "strong": true
+      }
+    }
+  ],
+  "carriers": [
+    {
+      "carrier": "ups",
+      "name": "UPS",
+      "known": true,
+      "page": "https://www.ups.com/track",
+      "address_of_AB123": "https://www.ups.com/track?tracknum=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "usps",
+      "name": "USPS",
+      "known": true,
+      "page": "https://tools.usps.com/go/TrackConfirmAction",
+      "address_of_AB123": "https://tools.usps.com/go/TrackConfirmAction?tLabels=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "fedex",
+      "name": "FedEx",
+      "known": true,
+      "page": "https://www.fedex.com/fedextrack/",
+      "address_of_AB123": "https://www.fedex.com/fedextrack/?trknbr=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "dhl",
+      "name": "DHL",
+      "known": true,
+      "page": "https://www.dhl.com/global-en/home/tracking.html",
+      "address_of_AB123": "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "amazon",
+      "name": "Amazon",
+      "known": true,
+      "page": "https://track.amazon.com",
+      "address_of_AB123": "https://track.amazon.com/tracking/AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "correos",
+      "name": "Correos",
+      "known": true,
+      "page": "https://www.correos.es/es/es/herramientas/localizador/envios",
+      "address_of_AB123": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "correosMX",
+      "name": "Correos de M\u00e9xico",
+      "known": true,
+      "page": "https://www.correosdemexico.gob.mx/SSLServicios/SeguimientoEnvio/Seguimiento.aspx",
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "estafeta",
+      "name": "Estafeta",
+      "known": true,
+      "page": "https://www.estafeta.com/rastrear-envio",
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "canadaPost",
+      "name": "Canada Post",
+      "known": true,
+      "page": "https://www.canadapost-postescanada.ca/track-reperage/en",
+      "address_of_AB123": "https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "post(GB)",
+      "name": "Royal Mail",
+      "known": true,
+      "page": "https://www.royalmail.com/track-your-item",
+      "address_of_AB123": "https://www.royalmail.com/track-your-item#/tracking-results/AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "post(DE)",
+      "name": "Deutsche Post",
+      "known": true,
+      "page": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html",
+      "address_of_AB123": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "post(FR)",
+      "name": "La Poste",
+      "known": true,
+      "page": "https://www.laposte.fr/outils/suivre-vos-envois",
+      "address_of_AB123": "https://www.laposte.fr/outils/suivre-vos-envois?code=AB123",
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "post(AR)",
+      "name": "Correo Argentino",
+      "known": true,
+      "page": "https://www.correoargentino.com.ar/formularios/e-commerce",
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "post(JP)",
+      "name": null,
+      "known": false,
+      "page": null,
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "other",
+      "name": null,
+      "known": false,
+      "page": null,
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    },
+    {
+      "carrier": "nobody",
+      "name": "nobody",
+      "known": false,
+      "page": null,
+      "address_of_AB123": null,
+      "address_of_a_bad_code": null
+    }
+  ],
+  "names_of_the_reader": [
+    {
+      "name": "UPS",
+      "carrier": "ups"
+    },
+    {
+      "name": "USPS",
+      "carrier": "usps"
+    },
+    {
+      "name": "US Postal Service",
+      "carrier": "usps"
+    },
+    {
+      "name": "FedEx",
+      "carrier": "fedex"
+    },
+    {
+      "name": "DHL",
+      "carrier": "dhl"
+    },
+    {
+      "name": "Amazon",
+      "carrier": "amazon"
+    },
+    {
+      "name": "Estafeta",
+      "carrier": "estafeta"
+    },
+    {
+      "name": "Canada Post",
+      "carrier": "canadaPost"
+    },
+    {
+      "name": "Correos de M\u00e9xico",
+      "carrier": "correosMX"
+    },
+    {
+      "name": "Correos",
+      "carrier": "correos"
+    },
+    {
+      "name": "Nobody",
+      "carrier": null
+    }
+  ],
+  "shortened": [
+    {
+      "key": "1Z999AA10123456784",
+      "short": "1Z99\u20266784"
+    },
+    {
+      "key": "1Z5R89390357567127",
+      "short": "1Z5R\u20267127"
+    },
+    {
+      "key": "9400111201080805483016",
+      "short": "9400\u20263016"
+    },
+    {
+      "key": "9205590164917312751089",
+      "short": "9205\u20261089"
+    },
+    {
+      "key": "RB123456785US",
+      "short": "RB12\u202685US"
+    },
+    {
+      "key": "EE123456785ES",
+      "short": "EE12\u202685ES"
+    },
+    {
+      "key": "CP123456785MX",
+      "short": "CP12\u202685MX"
+    },
+    {
+      "key": "RR123456785GB",
+      "short": "RR12\u202685GB"
+    },
+    {
+      "key": "RR123456785DE",
+      "short": "RR12\u202685DE"
+    },
+    {
+      "key": "RR123456785FR",
+      "short": "RR12\u202685FR"
+    },
+    {
+      "key": "RR123456785AR",
+      "short": "RR12\u202685AR"
+    },
+    {
+      "key": "RR123456785CA",
+      "short": "RR12\u202685CA"
+    },
+    {
+      "key": "TBA123456789012",
+      "short": "TBA1\u20269012"
+    },
+    {
+      "key": "TBC123456789012",
+      "short": "TBC1\u20269012"
+    },
+    {
+      "key": "TBD123456789012",
+      "short": "TBD1\u20269012"
+    },
+    {
+      "key": "PQ4F6P0703673180128001A",
+      "short": "PQ4F\u2026001A"
+    },
+    {
+      "key": "PQAAAAAAAAA3180128001AB",
+      "short": "PQAA\u202601AB"
+    },
+    {
+      "key": "986578788855",
+      "short": "986578788855"
+    },
+    {
+      "key": "449044304137821",
+      "short": "4490\u20267821"
+    },
+    {
+      "key": "3318810025",
+      "short": "3318810025"
+    },
+    {
+      "key": "1234567891",
+      "short": "1234567891"
+    },
+    {
+      "key": "8055241380ABCDEF123456",
+      "short": "8055\u20263456"
+    },
+    {
+      "key": "LX123456785CN",
+      "short": "LX12\u202685CN"
+    },
+    {
+      "key": "1Z999AA10123456785",
+      "short": "1Z99\u20266785"
+    },
+    {
+      "key": "1Z999AA1012345678G",
+      "short": "1Z99\u2026678G"
+    },
+    {
+      "key": "9400111201080805483017",
+      "short": "9400\u20263017"
+    },
+    {
+      "key": "RB123456784US",
+      "short": "RB12\u202684US"
+    },
+    {
+      "key": "RB123456785JP",
+      "short": "RB12\u202685JP"
+    },
+    {
+      "key": "986578788856",
+      "short": "986578788856"
+    },
+    {
+      "key": "449044304137822",
+      "short": "4490\u20267822"
+    },
+    {
+      "key": "3318810026",
+      "short": "3318810026"
+    },
+    {
+      "key": "C11031500001879",
+      "short": "C110\u20261879"
+    },
+    {
+      "key": "LP00123456789012",
+      "short": "LP00\u20269012"
+    },
+    {
+      "key": "TBA12345",
+      "short": "TBA12345"
+    },
+    {
+      "key": "123456789012",
+      "short": "123456789012"
+    },
+    {
+      "key": "1234567890123",
+      "short": "1234\u20260123"
+    }
+  ]
+}

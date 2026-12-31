@@ -1,0 +1,317 @@
+package com.plainbrowser.engine.web
+
+import android.content.Context
+import android.view.View
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.iosText
+import com.plainbrowser.engine.web.scripts.ScriptHost
+import com.plainbrowser.engine.web.scripts.ScriptView
+import kotlin.math.abs
+import kotlin.time.Duration
+import kotlin.time.TimeSource
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+
+/** Pages that write down what is asked of them, in the order it is asked, in one list for the whole engine. */
+internal class FakeEngine : EngineFactory {
+    val said = mutableListOf<String>()
+    val pages = mutableListOf<FakePage>()
+    var arePaused = false
+    private var done: ((EngineTrouble?) -> Unit)? = null
+
+    var asked = 0
+    override fun prepare(done: (EngineTrouble?) -> Unit) { asked++; this.done = done }
+    fun isThere(trouble: EngineTrouble? = null) = done!!(trouble)
+
+    /** The profile of each page, in the order of their making. */
+    val profiles = mutableListOf<String>()
+    override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean) = profiles.add(if (isPrivate) "$profile, with its scripts" else profile).let { FakePage("page ${pages.size}", said, events) }.also { pages += it }
+
+    val auxiliaries = mutableListOf<FakeAuxiliary>()
+    override fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit) = FakeAuxiliary(kind, died).also { auxiliaries += it }
+
+    override fun pauseTimers(isPaused: Boolean) {
+        arePaused = isPaused
+        said += if (isPaused) "timers stop" else "timers go"
+    }
+
+    /** What was said since the last look. */
+    fun heard() = said.toList().also { said.clear() }
+}
+
+/** The engine's profiles for the tests of the pool: a first start, or an ordinary one with [old] names of before beside Personal's. One that is loaded cannot be deleted. */
+internal class FakeProfiles(old: List<String> = emptyList(), lost: Set<String> = emptySet()) : EngineProfiles {
+    private val own = "regular.${Profile.defaultID.iosText}.1"
+    private val loaded = HashSet<String>()
+    val known = if (old.isEmpty()) mutableSetOf() else (old + own).toMutableSet()
+    val marks = HashMap<String, String>()
+    var wipesWork = true
+
+    /** Until then nobody hears of a mark. */
+    var readings: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+
+    /** Until then no mark is taken. */
+    var writings: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+    private var note: NoteRead = if (old.isEmpty()) NoteRead.Missing else NoteRead.Found(ProfileNote(9, mapOf(Profile.defaultID to ProfileNote.Entry(own, own, 1)), lost))
+
+    val gate = ProfileGate(this, CoroutineScope(Dispatchers.Unconfined), object : ProfileNotes {
+        override fun read() = note
+        override fun write(note: ProfileNote) { this@FakeProfiles.note = NoteRead.Found(note) }
+    }, false, TimeSource.Monotonic, Dispatchers.Unconfined)
+
+    override fun names() = known.toSet()
+    override fun make(name: String) = object : EngineProfile {
+        init { known += name; loaded += name }
+        override suspend fun marks(): List<String> { readings.await(); return listOfNotNull(marks[name]) }
+        override suspend fun markSince(mark: String) = emptyList<Long>()
+        override suspend fun putMark(mark: String): Boolean { writings.await(); marks[name] = mark; return true }
+        override suspend fun write() { writing.await(); written += name }
+        override suspend fun wipe(): Boolean { whenWiped(name); wiping.await(); wiped += name; return wipesWork }
+    }
+    var whenWiped: (String) -> Unit = {}
+    val wiped = mutableListOf<String>()
+    val written = mutableListOf<String>()
+
+    /** Until then no wipe has an answer. */
+    var wiping: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+    /** Until then no cookie is written. */
+    var writing: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+    val sessions get() = known.filter { it.startsWith("private-") }
+    var whenDeleted = {}
+    /** How often it was asked, and what happens meanwhile. */
+    var forgets = 0
+    var whenItForgets: suspend () -> Unit = {}
+    override suspend fun forgetSites(listed: Set<String>?) { forgets++; whenItForgets() }
+    override fun delete(name: String) = (name !in loaded && known.remove(name)).also { if (it) whenDeleted() }
+}
+
+internal class FakeAuxiliary(val kind: ScriptView, val died: () -> Unit) : AuxiliaryView {
+    /** A real one stays for as long as the pane has it on the screen. */
+    var isOnScreen = false
+    var isClosed = false
+    private var isAsked = false
+    private var ended = {}
+    override val view: View get() = error("no Android here")
+    override val scripts: ScriptHost get() = error("no engine here")
+    override fun preview(address: String) = Unit
+    override fun hostIn(parent: PageParent?) = Unit
+    override fun close(ended: () -> Unit) {
+        check(!isAsked)
+        isAsked = true
+        this.ended = ended
+        if (!isOnScreen) goes()
+    }
+
+    fun goes() {
+        isClosed = true
+        ended()
+    }
+}
+
+internal class FakePage(val name: String, private val said: MutableList<String>, val events: EngineViewEvents) : EngineView {
+    override val view: View get() = error("no Android here")
+    override var holdsKeys = false
+    var parent: PageParent? = null
+    var look = PageLook.Shown
+    var isResting = false
+    var isWaived = true
+    var isClosed = false
+    var address: String? = null
+    val words = mutableListOf<() -> Unit>()
+
+    /** What a view does at once when it is told to rest. */
+    var whenItRests = {}
+    var whenItLoads = {}
+
+    private fun say(what: String) {
+        check(!isClosed) { "$name was closed, and is told: $what" }
+        said += "$name $what"
+    }
+
+    override fun hostIn(parent: PageParent?) { say(if (parent == null) "in no window" else "in $parent"); this.parent = parent }
+    override fun stand(look: PageLook) { say("$look"); this.look = look; if (look == PageLook.Invisible) holdsKeys = false }
+    override fun keepDrawn(isOn: Boolean) = say(if (isOn) "stays drawn" else "need not be drawn")
+    override fun rest(isResting: Boolean) { say(if (isResting) "rests" else "wakes"); this.isResting = isResting; whenItRests() }
+    override fun waive(isWaived: Boolean) { this.isWaived = isWaived }
+    override fun takeKeys() { say("takes the keys"); holdsKeys = true }
+    override fun whenDrawn(then: () -> Unit) { words += then }
+    override fun drawAgain() = say("draws again")
+    /** Whether its last load brought back what its tab had. */
+    var wasReturn = false
+
+    override fun load(address: String, isReturn: Boolean) {
+        wasReturn = isReturn
+        say("loads $address")
+        whenItLoads()
+        this.address = address
+        isAsked = true
+        events.changed(PageState(address, isLoading = true, isOnItsWay = true))
+    }
+
+    override fun stop() {
+        isAsked = false
+        say("stops")
+        tellsPage()
+    }
+
+    override fun reload() = say("reloads")
+    override fun goBack() = say("back")
+    override fun goForward() = say("forward")
+
+    /** Its list of addresses, and the place in it. A load that comes is added. */
+    var list = emptyList<String>()
+    var at = -1
+    private var isAsked = false
+
+    /** The engine passes by what nobody touched. */
+    var canGoBack = true
+    override fun canGo(forward: Boolean) = if (forward) at < list.lastIndex else at > 0 && canGoBack
+    override fun tellList() = lists()
+    override fun letGoOfList() {
+        say("lets go of its list")
+        list = listOf(list[at])
+        at = 0
+        lists()
+    }
+
+    private fun lists(isAsked: Boolean = false, isForm: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAsked, isForm)
+
+    /** The page went on to [address], by a link or a form in it. */
+    fun goesTo(address: String, isForm: Boolean = false) {
+        this.address = address
+        list = list.take(at + 1) + address
+        at++
+        lists(isForm = isForm)
+        comes()
+    }
+
+    /** The engine has done what [goBack] and the like asked for. */
+    fun isAt(place: Int) {
+        at = place
+        address = list[place]
+        lists()
+        comes()
+    }
+    override fun source() = address?.let { PageSource(it, "agent") { to -> "for=$to" } }
+    override fun leaveRefused() = true.also { say("leaves a refused page") }
+    override fun reloadFromOrigin() = say("reloads from the origin")
+    override fun loadFromOrigin(address: String, isReturn: Boolean) {
+        load(address, isReturn)
+        say("from the origin")
+    }
+
+    /** Set: another list than its own. */
+    var steps: List<HistoryStep>? = null
+    private fun ownSteps() = list.mapIndexed { place, address -> HistoryStep("", address, place - at, address) }.filter { it.offset != 0 }.sortedBy { abs(it.offset) }
+    override fun historySteps(forward: Boolean, limit: Int) = (steps ?: ownSteps()).filter { (it.offset > 0) == forward }.take(limit)
+    override fun go(step: HistoryStep) = say("goes to ${step.address}")
+
+    /** Its last words, which are nobody's. */
+    override fun close() {
+        say("closes")
+        isClosed = true
+        events.changed(PageState("about:blank"))
+    }
+
+    /** What it says of the page that is there, or of none. */
+    private var shown = PageState()
+    private fun tellsPage() = events.changed(shown)
+
+    /** The document of its load is there. */
+    fun comes(title: String = "", isLoading: Boolean = false) {
+        if (isAsked) {
+            isAsked = false
+            list = list.take(at + 1) + address!!
+            at++
+            lists(isAsked = true)
+        }
+        shown = PageState(address, title)
+        events.changed(shown.copy(isLoading = isLoading))
+    }
+
+    /** An answer without a page, or a download. */
+    fun comesToNothing() {
+        isAsked = false
+        tellsPage()
+    }
+
+    fun tells(use: PageUse = PageUse(), title: String = "") = events.changed(PageState(address, title, use = use))
+}
+
+internal class FakeWindow(private val name: String, private val said: MutableList<String>) : PageParent {
+    /** From the bottom to the top. */
+    val pages = mutableListOf<EngineView>()
+    private val covers = LinkedHashMap<EngineTab, Int>()
+    val covered get() = covers.values.toSet()
+    fun cover(tab: EngineTab) = covers[tab]
+    override val windowContext: Context get() = error("no Android here")
+
+    override fun add(page: EngineView, pane: Int, below: Boolean) {
+        check(page !in pages)
+        said += "${(page as FakePage).name} into $name, pane $pane"
+        if (below) pages.add(0, page) else pages += page
+    }
+
+    override fun move(page: EngineView, pane: Int) {
+        check(page in pages)
+        said += "${(page as FakePage).name} to pane $pane"
+    }
+
+    override fun remove(page: EngineView) {
+        check(pages.remove(page))
+        said += "${(page as FakePage).name} out of $name"
+    }
+
+    override fun cover(pane: Int, tab: EngineTab) { covers[tab] = pane }
+    var uncoverings = 0
+    override fun uncover(tab: EngineTab) {
+        check(covers.remove(tab) != null)
+        uncoverings++
+    }
+    override fun toString() = name
+}
+
+/** Time that goes on when the test says so. */
+internal class FakeTime : Later {
+    private class Act(val at: Duration, val number: Int, val run: () -> Unit)
+
+    private val acts = mutableListOf<Act>()
+    private val frame = mutableListOf<Act>()
+    private var now = Duration.ZERO
+    private var number = 0
+    val waits get() = acts.size
+
+    override fun after(wait: Duration, act: () -> Unit) = put(acts, now + wait, act)
+    override fun afterFrame(act: () -> Unit) = put(frame, now, act)
+
+    /** So long the main thread has something to do before it is idle. */
+    var busyFor = Duration.ZERO
+    override fun whenIdle(act: () -> Unit) = put(acts, now + busyFor, act)
+
+    private fun put(list: MutableList<Act>, at: Duration, run: () -> Unit): Later.Cancel {
+        val act = Act(at, number++, run)
+        list += act
+        return Later.Cancel { list -= act }
+    }
+
+    fun pass(time: Duration) {
+        val end = now + time
+        while (true) {
+            val next = acts.filter { it.at <= end }.minWithOrNull(compareBy({ it.at }, { it.number })) ?: break
+            acts -= next
+            now = next.at
+            next.run()
+        }
+        now = end
+    }
+
+    /** The first that waits for a frame, alone: what comes after a frame may come late, when the next has begun. */
+    fun oneFrameActRuns() = frame.removeAt(0).run()
+
+    fun frameEnds() {
+        val due = frame.toList()
+        frame.clear()
+        due.forEach { it.run() }
+    }
+}

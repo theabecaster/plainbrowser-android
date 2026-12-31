@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Site Player</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="state">Video</h1><p id="fe"></p><p id="pp"></p><p id="site">Desktop player</p><script>window.desktopPlayer = true;</script>
+<div style="height:520px;background:linear-gradient(#8ab,#fda);border-radius:8px"></div>
+<div id="player" style="position:relative;background:#000"><video id="v" src="/media-clip.mp4" playsinline preload="auto" style="width:100%;display:block"></video></div>
+<p><button id="fs" style="font-size:20px;padding:10px 16px;margin:6px 6px 0 0" onclick="fullscreen()">Go Fullscreen</button><button id="play" style="font-size:20px;padding:10px 16px;margin:6px 6px 0 0" onclick="play()">Play Video</button><button id="pip" style="font-size:20px;padding:10px 16px;margin:6px 6px 0 0" onclick="pip()">Start Picture in Picture</button></p>
+<div style="height:900px"></div><script>
+const v = document.getElementById('v');
+const state = document.getElementById('state');
+const log = (t) => { state.textContent = t; };
+const exitAfter = Number(new URLSearchParams(location.search).get('exit') || 0);
+// `?slack=<pt>`: how far the page may move and still count as kept (a turn reflows it).
+const slack = Number(new URLSearchParams(location.search).get('slack') || 1);
+let scrollAtEntry = 0, hiddenAt = 0, timeAtHide = 0;
+document.getElementById('fe').textContent = 'Element fullscreen ' + (document.fullscreenEnabled ? 'on' : 'off');
+// The simulator has no picture in picture (Safari's own `document.pictureInPictureEnabled` is false there).
+document.getElementById('pp').textContent = 'Picture in picture ' + (document.pictureInPictureEnabled ? 'on' : 'off');
+const scrollNote = () => Math.abs(scrollY - scrollAtEntry) <= slack ? 'scroll kept' : 'scroll moved ' + Math.round(scrollAtEntry) + ' to ' + Math.round(scrollY);
+v.addEventListener('webkitbeginfullscreen', () => {
+  log('Native player');
+  if (exitAfter) setTimeout(() => v.webkitExitFullscreen(), exitAfter * 1000);
+});
+v.addEventListener('webkitendfullscreen', () => setTimeout(() => log('Left native player, ' + scrollNote()), 600));
+// The app turned while the player was up (the page under it turns with it).
+addEventListener('resize', () => {
+  if (v.webkitDisplayingFullscreen && innerWidth > innerHeight) document.getElementById('fe').textContent += ', turned';
+});
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) {
+    log('Element fullscreen');
+    if (exitAfter) setTimeout(() => document.exitFullscreen(), exitAfter * 1000);
+  } else setTimeout(() => log('Left element fullscreen, ' + scrollNote()), 600);
+});
+v.addEventListener('enterpictureinpicture', () => log('In picture in picture'));
+v.addEventListener('leavepictureinpicture', () => log('Left picture in picture'));
+v.addEventListener('playing', () => { if (!v.webkitDisplayingFullscreen && state.textContent === 'Video') log('Playing inline'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); timeAtHide = v.currentTime; return; }
+  if (!hiddenAt || v.webkitPresentationMode !== 'picture-in-picture') return;
+  const away = (Date.now() - hiddenAt) / 1000, played = v.currentTime - timeAtHide;
+  log(played > away * 0.6 ? 'Kept playing in picture in picture' : 'Stalled in picture in picture ' + played.toFixed(1) + ' of ' + away.toFixed(1));
+});
+const fullscreen = () => {
+  scrollAtEntry = scrollY;
+  const player = document.getElementById('player');
+  // What YouTube's and Vimeo's players do: the player's box when the page may go
+  // fullscreen, the video's own fullscreen otherwise. A desktop site's player has no such
+  // fallback (`/site-player`).
+  if (player && document.fullscreenEnabled) player.requestFullscreen();
+  else if (window.desktopPlayer) { log("Your browser doesn't support full screen"); return; }
+  else v.webkitEnterFullscreen();
+  v.play();
+};
+const play = () => { scrollAtEntry = scrollY; v.play(); };
+const pip = () => { v.play(); v.webkitSetPresentationMode('picture-in-picture'); };
+</script></body></html>

@@ -1,0 +1,86 @@
+{
+ "_note": "File names after the pin, by hand, from the rule of the iPhone's 1.1 branch: an extension that leaves no room for a name is not treated as an extension, and the whole name is cut to 255 scalars. These lengths are not in the recorded vectors. Read as long_file_names of text-vectors.json. The code of ios_commit gives the same for every case.",
+ "ios_commit": "93b88e750b946bd35cd4f3b93d6df5a92e6c6e64",
+ "long_file_names": [
+  {
+   "name": [
+    {
+     "text": "0061",
+     "times": 10
+    },
+    {
+     "text": "002E",
+     "times": 1
+    },
+    {
+     "text": "0062",
+     "times": 253
+    }
+   ],
+   "scalars": 255,
+   "sha256": "e4ddebd68cc41fcb80bd4a5d7147a93c13b7dfabf2af658d07c5fbb8b724f12c",
+   "starts_with": "0061 002E 0062 0062 0062 0062 0062 0062 0062 0062 0062 0062",
+   "ends_in": "0062 0062 0062 0062 0062 0062"
+  },
+  {
+   "name": [
+    {
+     "text": "0061",
+     "times": 10
+    },
+    {
+     "text": "002E",
+     "times": 1
+    },
+    {
+     "text": "0062",
+     "times": 254
+    }
+   ],
+   "scalars": 255,
+   "sha256": "a02b3b90ade28a8882e52f2f26ca9ce88aa74ef8b9a20180cde933863cb62736",
+   "starts_with": "0061 0061 0061 0061 0061 0061 0061 0061 0061 0061 002E 0062",
+   "ends_in": "0062 0062 0062 0062 0062 0062"
+  },
+  {
+   "name": [
+    {
+     "text": "0061",
+     "times": 10
+    },
+    {
+     "text": "002E",
+     "times": 1
+    },
+    {
+     "text": "0062",
+     "times": 255
+    }
+   ],
+   "scalars": 255,
+   "sha256": "a02b3b90ade28a8882e52f2f26ca9ce88aa74ef8b9a20180cde933863cb62736",
+   "starts_with": "0061 0061 0061 0061 0061 0061 0061 0061 0061 0061 002E 0062",
+   "ends_in": "0062 0062 0062 0062 0062 0062"
+  },
+  {
+   "name": [
+    {
+     "text": "0061",
+     "times": 10
+    },
+    {
+     "text": "002E",
+     "times": 1
+    },
+    {
+     "text": "0062",
+     "times": 300
+    }
+   ],
+   "scalars": 255,
+   "sha256": "a02b3b90ade28a8882e52f2f26ca9ce88aa74ef8b9a20180cde933863cb62736",
+   "starts_with": "0061 0061 0061 0061 0061 0061 0061 0061 0061 0061 002E 0062",
+   "ends_in": "0062 0062 0062 0062 0062 0062"
+  }
+ ]
+}

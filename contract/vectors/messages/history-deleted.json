@@ -1,0 +1,1662 @@
+{
+  "_note": "What a phone does with each record it reads in the account's history log, by the pinned engine: every step's record is new to it. All messages are Ben's, numbered; their record's time is ms + seq, a deletion's ms + 500. After each step: the chat's rows, the kept names of deleted messages, the records it asks the server to forget, and how many wait for a chat that is not here. A deletion that this phone makes itself is kept in the log too (kind 4), which these steps do not show; the queue's envelopes are in ledger.json.",
+  "ms": 1798365471000,
+  "conversation": "1dd52089-19e8-ba63-714a-3deb8b37020e",
+  "ben": "db5f401f-3506-1355-eecc-d14837e55a98",
+  "cat": "f6fb4885-a037-1517-599a-e35713d177b8",
+  "clients": [
+    "01a2b6ef-6119-7001-8000-000000000001",
+    "01a2b6ef-611a-7001-8000-000000000002",
+    "01a2b6ef-611b-7001-8000-000000000003",
+    "01a2b6ef-611c-7001-8000-000000000004"
+  ],
+  "scripts": [
+    {
+      "name": "a snapshot, twice",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a newer edit, then an older one",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"newer\",\"delivered\":false,\"editCount\":1,\"editedAt\":1798365471060,\"kind\":0,\"lastEffectSeq\":12,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "newer",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 1,
+              "edited_at": 1798365471060,
+              "last_effect_seq": 12,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "newer",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 1,
+              "edited_at": 1798365471060,
+              "last_effect_seq": 12,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "delivered and read only go up",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":true,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 1,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":true,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 1,
+              "read": 1,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "reactions, a newer and an older one",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[{\"account\":\"db5f401f-3506-1355-eecc-d14837e55a98\",\"client\":\"01a2b6ef-6184-7001-8000-00000000006c\",\"emoji\":\"\u2764\ufe0f\",\"sentAt\":1798365471008,\"seq\":8},{\"account\":\"f6fb4885-a037-1517-599a-e35713d177b8\",\"client\":\"01a2b6ef-6185-7001-8000-00000000006d\",\"emoji\":\"\ud83d\udc4d\",\"sentAt\":1798365471009,\"seq\":9}],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": [
+                {
+                  "who": "ben",
+                  "emoji": "\u2764\ufe0f",
+                  "seq": 8
+                },
+                {
+                  "who": "cat",
+                  "emoji": "\ud83d\udc4d",
+                  "seq": 9
+                }
+              ]
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[{\"account\":\"db5f401f-3506-1355-eecc-d14837e55a98\",\"client\":\"01a2b6ef-6186-7001-8000-00000000006e\",\"sentAt\":1798365471010,\"seq\":10},{\"account\":\"f6fb4885-a037-1517-599a-e35713d177b8\",\"client\":\"01a2b6ef-6183-7001-8000-00000000006b\",\"emoji\":\"\ud83d\udc4e\",\"sentAt\":1798365471007,\"seq\":7}],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": [
+                {
+                  "who": "cat",
+                  "emoji": "\ud83d\udc4d",
+                  "seq": 9
+                },
+                {
+                  "who": "ben",
+                  "emoji": null,
+                  "seq": 10
+                }
+              ]
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a card gets its details once",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"cardURL\":\"https://example.com/\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": "https://example.com/",
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"cardTitle\":\"T\",\"cardURL\":\"https://example.com/\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": "https://example.com/",
+              "card_title": "T",
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"cardTitle\":\"U\",\"cardURL\":\"https://example.com/\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": "https://example.com/",
+              "card_title": "T",
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "details of another link",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"cardURL\":\"https://example.com/\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": "https://example.com/",
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"cardTitle\":\"O\",\"cardURL\":\"https://example.org/\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": "https://example.com/",
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "no JSON of ours",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{}"
+          },
+          "messages": [],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "[]"
+          },
+          "messages": [],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "members a later version adds",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000,\"zNew\":[1]}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "unsent, never seen",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "unsent",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": true,
+              "seq": 7,
+              "sent_at": 1798365471001,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 0,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a snapshot, then unsent",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[{\"account\":\"db5f401f-3506-1355-eecc-d14837e55a98\",\"client\":\"01a2b6ef-6184-7001-8000-00000000006c\",\"emoji\":\"\u2764\ufe0f\",\"sentAt\":1798365471008,\"seq\":8},{\"account\":\"f6fb4885-a037-1517-599a-e35713d177b8\",\"client\":\"01a2b6ef-6185-7001-8000-00000000006d\",\"emoji\":\"\ud83d\udc4d\",\"sentAt\":1798365471009,\"seq\":9}],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": [
+                {
+                  "who": "ben",
+                  "emoji": "\u2764\ufe0f",
+                  "seq": 8
+                },
+                {
+                  "who": "cat",
+                  "emoji": "\ud83d\udc4d",
+                  "seq": 9
+                }
+              ]
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "unsent",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": true,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 0,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "unsent, then a late snapshot",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "unsent",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": true,
+              "seq": 7,
+              "sent_at": 1798365471001,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 0,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": true,
+              "seq": 7,
+              "sent_at": 1798365471001,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 0,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "deleted, then a late snapshot",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a snapshot, then deleted, then again",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"newer\",\"delivered\":false,\"editCount\":1,\"editedAt\":1798365471060,\"kind\":0,\"lastEffectSeq\":12,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "deleted, then its unsent place",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "unsent",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "an unsent place, then deleted",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "unsent",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": true,
+              "seq": 7,
+              "sent_at": 1798365471001,
+              "server_at": 1798365471007,
+              "body": null,
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 0,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "deleted before its chat is here",
+      "chat_is_here": false,
+      "steps": [
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "the chat comes"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 2,
+            "seq": 8,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 2,
+              "unsent": false,
+              "seq": 8,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471008,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a snapshot waits for its chat",
+      "chat_is_here": false,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 1
+        },
+        {
+          "step": {
+            "do": "the chat comes"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "deleted twice, first without a place",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 0
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 0,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 3
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "deleted here",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "delete for me",
+            "message": 1
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 1"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a deleted chat covers it",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "the chat was deleted through",
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 2,
+            "seq": 8
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 8,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 8,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "unsent",
+            "message": 3,
+            "seq": 6
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 8,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 4,
+            "seq": 9,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 4,
+              "unsent": false,
+              "seq": 9,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471009,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 8,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "a deleted chat takes the names in its range",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "deleted",
+            "message": 1,
+            "seq": 7
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 2,
+            "seq": 9
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            },
+            {
+              "message": 2,
+              "seq": 9,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 3,
+            "seq": 0
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 1,
+              "seq": 7,
+              "at": 1798365471500
+            },
+            {
+              "message": 2,
+              "seq": 9,
+              "at": 1798365471500
+            },
+            {
+              "message": 3,
+              "seq": 0,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "the chat was deleted through",
+            "seq": 8
+          },
+          "messages": [],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 9,
+              "at": 1798365471500
+            },
+            {
+              "message": 3,
+              "seq": 0,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    },
+    {
+      "name": "one of three is deleted",
+      "chat_is_here": true,
+      "steps": [
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 1,
+            "seq": 7,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 2,
+            "seq": 8,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            },
+            {
+              "message": 2,
+              "unsent": false,
+              "seq": 8,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471008,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "snapshot",
+            "message": 3,
+            "seq": 9,
+            "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471000}"
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            },
+            {
+              "message": 2,
+              "unsent": false,
+              "seq": 8,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471008,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            },
+            {
+              "message": 3,
+              "unsent": false,
+              "seq": 9,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471009,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [],
+          "to_forget": [],
+          "waiting_for_the_chat": 0
+        },
+        {
+          "step": {
+            "do": "deleted",
+            "message": 2,
+            "seq": 8
+          },
+          "messages": [
+            {
+              "message": 1,
+              "unsent": false,
+              "seq": 7,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471007,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            },
+            {
+              "message": 3,
+              "unsent": false,
+              "seq": 9,
+              "sent_at": 1798365471000,
+              "server_at": 1798365471009,
+              "body": "hi",
+              "card_url": null,
+              "card_title": null,
+              "edit_count": 0,
+              "edited_at": null,
+              "last_effect_seq": 0,
+              "delivered": 0,
+              "read": 0,
+              "counted": 1,
+              "reactions": []
+            }
+          ],
+          "deleted": [
+            {
+              "message": 2,
+              "seq": 8,
+              "at": 1798365471500
+            }
+          ],
+          "to_forget": [
+            "snapshot of 2"
+          ],
+          "waiting_for_the_chat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+# Page titles as their sites write them: title, host, what a person would write, what the rules give, "root" for a front page.
+# From TitleShortenerCorpus.swift of the pinned iPhone app. A change to the rules that moves a row changes it here on purpose.
+Amazon.com: Apple AirPods Pro (2nd Generation) Wireless Ear Buds with USB-C Charging, Up to 2X More Active Noise Cancelling Bluetooth Headphones, Transparency Mode, Adaptive Audio : Electronics	www.amazon.com	AirPods Pro (2nd Generation)	Apple AirPods Pro (2nd Generation) Wireless Ear Buds
+Amazon.com: Kindle Paperwhite (16 GB) – Our fastest Kindle ever, with new 7" glare-free display and weeks of battery life – Black : Amazon Devices & Accessories	www.amazon.com	Kindle Paperwhite (16 GB)	Kindle Paperwhite (16 GB)
+Amazon.com : Keurig K-Mini Single Serve Coffee Maker, Black : Everything Else	www.amazon.com	Keurig K-Mini Coffee Maker	Keurig K-Mini Single Serve Coffee Maker, Black
+Amazon.co.uk: Low Prices in Electronics, Books, Sports Equipment & more	www.amazon.co.uk	Amazon	Amazon	root
+Your Account	www.amazon.com	Your Account	Your Account
+Apple 2025 MacBook Air 13-inch Laptop with M4 chip - Best Buy	www.bestbuy.com	Apple 2025 MacBook Air 13-inch Laptop	Apple 2025 MacBook Air 13-inch Laptop with M4 chip
+Ninja AF101 Air Fryer, 4 Qt, Black/Gray - Walmart.com	www.walmart.com	Ninja AF101 Air Fryer	Ninja AF101 Air Fryer, 4 Qt, Black/Gray
+LEGO Star Wars Millennium Falcon 75375 Building Set : Target	www.target.com	LEGO Star Wars Millennium Falcon 75375	LEGO Star Wars Millennium Falcon 75375 Building Set
+Handmade Ceramic Mug, Speckled Stoneware Coffee Cup - Etsy	www.etsy.com	Handmade Ceramic Mug	Handmade Ceramic Mug, Speckled Stoneware Coffee Cup
+Apple iPhone 15 Pro 128GB Natural Titanium Unlocked Very Good | eBay	www.ebay.com	iPhone 15 Pro 128GB Natural Titanium	Apple iPhone 15 Pro 128GB Natural Titanium Unlocked Very Good
+iPhone 17 Pro and iPhone 17 Pro Max - Apple	www.apple.com	iPhone 17 Pro and iPhone 17 Pro Max	iPhone 17 Pro and iPhone 17 Pro Max
+Buy AirPods Pro 3 - Apple	www.apple.com	Buy AirPods Pro 3	Buy AirPods Pro 3
+IKEA KALLAX Shelf unit, white, 30 3/8x57 7/8 " - IKEA	www.ikea.com	KALLAX Shelf unit	IKEA KALLAX Shelf unit, white, 30 3/8x57 7/8 "
+Patagonia Men's Better Sweater Fleece Jacket | REI Co-op	www.rei.com	Patagonia Men's Better Sweater Fleece Jacket	Patagonia Men's Better Sweater Fleece Jacket
+Nike Air Force 1 '07 Men's Shoes. Nike.com	www.nike.com	Nike Air Force 1 '07 Men's Shoes	Nike Air Force 1 '07 Men's Shoes
+Costco Wholesale	www.costco.com	Costco Wholesale	Costco Wholesale	root
+Wireless Earbuds - AliExpress	www.aliexpress.com	Wireless Earbuds	Wireless Earbuds
+Swift (programming language) - Wikipedia	en.wikipedia.org	Swift (programming language)	Swift (programming language)
+Ada Lovelace - Wikipedia	en.wikipedia.org	Ada Lovelace	Ada Lovelace
+Wikipedia, the free encyclopedia	en.wikipedia.org	Wikipedia, the free encyclopedia	Wikipedia, the free encyclopedia
+Liste der Städte in Deutschland – Wikipedia	de.wikipedia.org	Liste der Städte in Deutschland	Liste der Städte in Deutschland
+Revolución mexicana - Wikipedia, la enciclopedia libre	es.wikipedia.org	Revolución mexicana	Revolución mexicana
+SERENDIPITY Definition & Meaning - Merriam-Webster	www.merriam-webster.com	Serendipity Definition & Meaning	SERENDIPITY Definition & Meaning
+Photosynthesis | Definition, Formula, Process, Diagram, Reactants, Products, & Facts | Britannica	www.britannica.com	Photosynthesis	Photosynthesis
+Array.prototype.map() - JavaScript | MDN	developer.mozilla.org	Array.prototype.map()	Array.prototype.map()
+UICollectionView | Apple Developer Documentation	developer.apple.com	UICollectionView	UICollectionView
+Foundation Models | Apple Developer Documentation	developer.apple.com	Foundation Models	Foundation Models
+The Swift Programming Language: Documentation	docs.swift.org	The Swift Programming Language: Documentation	The Swift Programming Language: Documentation
+Python 3.13 documentation	docs.python.org	Python 3.13 documentation	Python 3.13 documentation
+pandas.DataFrame.merge — pandas 2.2.3 documentation	pandas.pydata.org	pandas.DataFrame.merge	pandas.DataFrame.merge
+GitHub - apple/swift: The Swift Programming Language	github.com	apple/swift: The Swift Programming Language	apple/swift: The Swift Programming Language
+GitHub - ghostty-org/ghostty: 👻 Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.	github.com	ghostty-org/ghostty	ghostty-org/ghostty
+Crash when opening settings on iOS 27 · Issue #4821 · example/app	github.com	Crash when opening settings on iOS 27	Crash when opening settings on iOS 27
+Add short tab titles by abe · Pull Request #212 · example/plain	github.com	Add short tab titles	Add short tab titles by abe
+swift - How do I convert a String to an Int in Swift? - Stack Overflow	stackoverflow.com	How do I convert a String to an Int in Swift?	How do I convert a String to an Int in Swift?
+ios - UICollectionView cell not resizing after rotation - Stack Overflow	stackoverflow.com	UICollectionView cell not resizing after rotation	UICollectionView cell not resizing after rotation
+Why is processing a sorted array faster than processing an unsorted array? - Stack Overflow	stackoverflow.com	Why is processing a sorted array faster than an unsorted array?	Why is processing a sorted array faster than processing an unsorted array?
+bash - How to check if a directory exists? - Unix & Linux Stack Exchange	unix.stackexchange.com	How to check if a directory exists?	How to check if a directory exists?
+Show HN: A terminal that renders at 120 fps | Hacker News	news.ycombinator.com	Show HN: A terminal that renders at 120 fps	Show HN: A terminal that renders at 120 fps
+Hacker News	news.ycombinator.com	Hacker News	Hacker News	root
+Hey Siri, open the pod bay doors · Discussion #88 · example/assistant	github.com	Hey Siri, open the pod bay doors	Hey Siri, open the pod bay doors
+npm: react	www.npmjs.com	react	npm: react
+Releases · swiftlang/swift	github.com	Releases	Releases
+Pricing | Vercel	vercel.com	Pricing	Pricing
+Railway | Deploy apps, databases, and more	railway.com	Railway	Railway	root
+Apple unveils iPhone 17 lineup with thinner Air model | Reuters	www.reuters.com	Apple unveils iPhone 17 lineup with thinner Air model	Apple unveils iPhone 17 lineup with thinner Air model
+Fed holds rates steady, signals two cuts later this year as inflation cools - The New York Times	www.nytimes.com	Fed holds rates steady	Fed holds rates steady
+The Morning: A busy week in Washington - The New York Times	www.nytimes.com	The Morning: A busy week in Washington	The Morning: A busy week in Washington
+Storm Darragh: Thousands without power as winds hit 90mph - BBC News	www.bbc.com	Storm Darragh: Thousands without power	Storm Darragh: Thousands without power as winds hit 90mph
+Home - BBC News	www.bbc.co.uk	BBC News	BBC News	root
+Scientists map the entire brain of a fruit fly | Science | The Guardian	www.theguardian.com	Scientists map the entire brain of a fruit fly	Scientists map the entire brain of a fruit fly
+Opinion | Why cities should ban cars from downtown - The Washington Post	www.washingtonpost.com	Why cities should ban cars from downtown	Why cities should ban cars from downtown
+Nvidia Shares Rise After Earnings Beat Expectations - WSJ	www.wsj.com	Nvidia Shares Rise After Earnings Beat Expectations	Nvidia Shares Rise After Earnings Beat Expectations
+Markets live: Stocks slip as investors weigh jobs data - The Wall Street Journal	www.wsj.com	Stocks slip as investors weigh jobs data	Stocks slip as investors weigh jobs data
+The iPhone 17 Pro review: a camera with a phone attached | The Verge	www.theverge.com	The iPhone 17 Pro review	The iPhone 17 Pro review
+Apple's M5 chip benchmarks leak ahead of launch - Ars Technica	arstechnica.com	Apple's M5 chip benchmarks leak ahead of launch	Apple's M5 chip benchmarks leak ahead of launch
+Hurricane season 2025: What to know about the forecast | CNN	www.cnn.com	Hurricane season 2025	Hurricane season 2025: What to know about the forecast
+Live updates: Election results 2024 | AP News	apnews.com	Election results 2024	Election results 2024
+How a tiny startup built the fastest browser on the iPhone | TechCrunch	techcrunch.com	How a tiny startup built the fastest browser on the iPhone	How a tiny startup built the fastest browser on the iPhone
+El Gobierno aprueba la reforma de las pensiones | Economía | EL PAÍS	elpais.com	El Gobierno aprueba la reforma de las pensiones	El Gobierno aprueba la reforma de las pensiones
+Bundestag beschließt Haushalt für 2025 | tagesschau.de	www.tagesschau.de	Bundestag beschließt Haushalt für 2025	Bundestag beschließt Haushalt für 2025
+Le Monde.fr - Actualités et Infos en France et dans le monde	www.lemonde.fr	Le Monde	Le Monde	root
+The best laptops of 2025, tested and reviewed | Engadget	www.engadget.com	The best laptops of 2025	The best laptops of 2025, tested and reviewed
+Apple Event - September 9 - Apple Newsroom	www.apple.com	Apple Event – September 9	Apple Event – September 9
+Bloomberg - Are you a robot?	www.bloomberg.com	Are you a robot?	Are you a robot?
+What we know about the outage that took down half the internet : NPR	www.npr.org	What we know about the outage that took down half the internet	What we know about the outage that took down half the internet
+NFL Week 14 scores, highlights, news: Chiefs clinch playoff spot - ESPN	www.espn.com	NFL Week 14 scores, highlights, news	NFL Week 14 scores, highlights, news: Chiefs clinch playoff spot
+Premier League table, fixtures and results - BBC Sport	www.bbc.com	Premier League table, fixtures and results	Premier League table, fixtures and results
+(3) Never Gonna Give You Up - Rick Astley (Official Music Video) - YouTube	www.youtube.com	Never Gonna Give You Up – Rick Astley	Never Gonna Give You Up
+How to Make Perfect Pizza at Home | Gordon Ramsay - YouTube	www.youtube.com	How to Make Perfect Pizza at Home	How to Make Perfect Pizza at Home
+YouTube	m.youtube.com	YouTube	YouTube
+r/swift on Reddit: Is SwiftUI ready for production in 2025?	www.reddit.com	Is SwiftUI ready for production in 2025?	Is SwiftUI ready for production in 2025?
+What's the best budget mechanical keyboard? : r/MechanicalKeyboards	www.reddit.com	What's the best budget mechanical keyboard?	What's the best budget mechanical keyboard?
+Reddit - Dive into anything	www.reddit.com	Reddit	Reddit	root
+Tim Cook on X: "Today we're introducing the most powerful iPhone ever." / X	x.com	Tim Cook: "Today we're introducing the most powerful iPhone ever."	Tim Cook: "Today we're introducing the most powerful iPhone ever."
+Home / X	x.com	X	X	root
+NASA (@nasa) • Instagram photos and videos	www.instagram.com	NASA (@nasa)	NASA (@nasa)
+(20+) Facebook	www.facebook.com	Facebook	Facebook
+Satya Nadella | LinkedIn	www.linkedin.com	Satya Nadella	Satya Nadella
+(5) Feed | LinkedIn	www.linkedin.com	Feed	Feed
+Watch Stranger Things | Netflix Official Site	www.netflix.com	Watch Stranger Things	Watch Stranger Things
+Twitch	www.twitch.tv	Twitch	Twitch
+Lofi Girl - Twitch	www.twitch.tv	Lofi Girl	Lofi Girl
+Bohemian Rhapsody - song and lyrics by Queen | Spotify	open.spotify.com	Bohemian Rhapsody – Queen	Bohemian Rhapsody – song and lyrics by Queen
+Dune: Part Two (2024) - IMDb	www.imdb.com	Dune: Part Two (2024)	Dune: Part Two (2024)
+Dune: Part Two | Rotten Tomatoes	www.rottentomatoes.com	Dune: Part Two	Dune: Part Two
+Pinterest	www.pinterest.com	Pinterest	Pinterest
+Medium – Where good ideas find you.	medium.com	Medium	Medium	root
+Building a Browser in Swift: Lessons Learned | by Jane Doe | Medium	medium.com	Building a Browser in Swift: Lessons Learned	Building a Browser in Swift: Lessons Learned
+The Case for Slow Software - by Sam Writer - Notes	samwriter.substack.com	The Case for Slow Software	The Case for Slow Software
+swift async let - Google Search	www.google.com	swift async let	swift async let
+Google	www.google.com	Google	Google
+best ramen near me at DuckDuckGo	duckduckgo.com	best ramen near me	best ramen near me
+Inbox (3) - abe@example.com - Gmail	mail.google.com	Inbox (3)	Inbox (3)
+Untitled document - Google Docs	docs.google.com	Untitled document	Untitled document
+Q3 Budget Plan - Google Sheets	docs.google.com	Q3 Budget Plan	Q3 Budget Plan
+Google Maps	www.google.com	Google Maps	Google Maps
+Mail - Abraham - Outlook	outlook.live.com	Mail	Mail
+Notion – The all-in-one workspace for your notes, tasks, wikis, and databases.	www.notion.so	Notion	Notion	root
+Sprint Planning | Notion	www.notion.so	Sprint Planning	Sprint Planning
+Figma: The Collaborative Interface Design Tool	www.figma.com	Figma	Figma	root
+ChatGPT	chatgpt.com	ChatGPT	ChatGPT
+DeepL Translate: The world's most accurate translator	www.deepl.com	DeepL Translate	DeepL Translate	root
+Weather Forecast and Conditions for Mexico City - The Weather Channel | Weather.com	weather.com	Weather for Mexico City	Weather Forecast and Conditions for Mexico City
+Flights from New York to London | Google Flights	www.google.com	Flights from New York to London	Flights from New York to London
+Sign in - Google Accounts	accounts.google.com	Sign in	Sign in
+Sign In | Bank of America	secure.bankofamerica.com	Sign In	Sign In
+Booking.com | Official site | The best hotels, flights, car rentals & accommodations	www.booking.com	Booking.com	Booking	root
+Hotel Arts Barcelona, Barcelona (updated prices 2025)	www.booking.com	Hotel Arts Barcelona	Hotel Arts Barcelona, Barcelona
+Airbnb | Vacation rentals, cabins, beach houses, & more	www.airbnb.com	Airbnb	Airbnb	root
+Joe's Pizza - New York, NY - Yelp	www.yelp.com	Joe's Pizza – New York, NY	Joe's Pizza – New York, NY
+THE 10 BEST Things to Do in Lisbon (2025) - Must-See Attractions	www.tripadvisor.com	THE 10 BEST Things to Do in Lisbon (2025)	THE 10 BEST Things to Do in Lisbon (2025)
+Easy Banana Bread Recipe (Moist and Delicious!) | Allrecipes	www.allrecipes.com	Easy Banana Bread Recipe	Easy Banana Bread Recipe
+Classic Chocolate Chip Cookies Recipe - NYT Cooking	cooking.nytimes.com	Classic Chocolate Chip Cookies Recipe	Classic Chocolate Chip Cookies Recipe
+Migraine - Symptoms and causes - Mayo Clinic	www.mayoclinic.org	Migraine – Symptoms and causes	Migraine – Symptoms and causes
+Flu (Influenza): Symptoms, Causes & Treatment | Cleveland Clinic	my.clevelandclinic.org	Flu (Influenza)	Flu (Influenza): Symptoms, Causes & Treatment
+How to Change a Car Tire (with Pictures) - wikiHow	www.wikihow.com	How to Change a Car Tire	How to Change a Car Tire
+Apply for a Passport | Travel.State.Gov	travel.state.gov	Apply for a Passport	Apply for a Passport
+Free File: Do your Federal Taxes for Free | Internal Revenue Service	www.irs.gov	Free File	Free File: Do your Federal Taxes for Free
+Renew your driving licence - GOV.UK	www.gov.uk	Renew your driving licence	Renew your driving licence
+Mortgage Calculator - Free Home Loan Calculator | Zillow	www.zillow.com	Mortgage Calculator	Mortgage Calculator – Free Home Loan Calculator
+123 Main St, Springfield, IL 62701 | MLS #12345 | Zillow	www.zillow.com	123 Main St, Springfield, IL 62701	123 Main St, Springfield, IL 62701
+Course: Introduction to Computer Science | Harvard University	pll.harvard.edu	Introduction to Computer Science	Course: Introduction to Computer Science
+MIT OpenCourseWare | Free Online Course Materials	ocw.mit.edu	MIT OpenCourseWare	MIT OpenCourseWare	root
+localhost:3000	localhost	localhost:3000	localhost:3000
+Index of /pub/	ftp.example.org	Index of /pub/	Index of /pub/
+404 Not Found	example.com	404 Not Found	404 Not Found
+Example Domain	example.com	Example Domain	Example Domain
+東京の天気 - Yahoo!天気・災害	weather.yahoo.co.jp	東京の天気	東京の天気
+Apple (日本)	www.apple.com	Apple (日本)	Apple (日本)

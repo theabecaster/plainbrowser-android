@@ -1,0 +1,15 @@
+[package]
+name = "blocklists"
+description = "Builds the blocker's engines from the raw lists, and compares them with the iPhone's compiled lists. Runs on a Mac, never on a phone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+workspace = "../../engine/content-blocking/rust"
+
+[dependencies]
+blocker = { path = "../../engine/content-blocking/rust/blocker" }
+adblock.workspace = true
+regex.workspace = true
+serde_json.workspace = true

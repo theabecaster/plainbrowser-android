@@ -1,0 +1,56 @@
+#!/bin/zsh
+# Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `PageAreaTest` for where they
+# stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came; docs/plan/02, step 7.3, and 03, 2.9.1),
+# on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
+# and then of a tab that comes from the disk (`PagesAfterTheProcessTest`).
+#
+#   scripts/pages-phone.sh <folder> [keys | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
+#
+# The folder holds app.apk (Plain Dev, debug) and app-test.apk. It refuses a device that has one of the two apps: its data is somebody's. It installs them, runs
+# the tests, the last two in a process each, and takes them away. The pages come from the test, one plays silence, and it changes no setting. About three minutes; `keys` alone half a one.
+# Exit 1: something is not as it must be. Exit 2: refused.
+set -u
+: ${ANDROID_SERIAL:?} ${ANDROID_HOME:?}
+here=${0:A:h} folder=${1:?the folder with the two APKs} app=com.plainbrowser.app.dev
+adb() { $ANDROID_HOME/platform-tools/adb "$@" }
+on() { adb shell "$@" </dev/null }
+source $here/lib/phone-state.zsh
+
+for file in app.apk app-test.apk; do [[ -f $folder/$file ]] || { print -u2 "refused: no $folder/$file"; exit 2 }; done
+# Android itself is always in the list: no answer does not mean "not there".
+packages=(${(f)"$(on pm list packages | tr -d '\r')"})
+(( $packages[(Ie)package:android] )) || { print -u2 "refused: the device did not say what is installed"; exit 2 }
+for id in $app $app.test; do (( $packages[(Ie)package:$id] )) && { print -u2 "refused: this device has $id"; exit 2 }; done
+phone_awake || exit 2
+python3 -B $here/lib/web_floor.py || exit 2
+ours=()
+finish() { local id; for id in $ours; do adb uninstall $id >/dev/null || print -u2 "NOT REMOVED: $id"; done }
+trap finish EXIT
+trap 'exit 130' INT TERM HUP
+ours=($app); phone_install $folder/app.apk $app || { print "FAILED: app.apk was not installed"; exit 1 }
+ours+=($app.test); phone_install $folder/app-test.apk $app.test || { print "FAILED: app-test.apk was not installed"; exit 1 }
+
+print "Android $(on getprop ro.build.version.release | tr -d '\r'), $(on dumpsys webviewupdate | tr -d '\r' | sed -n 's/^ *Current WebView package (name, version): /WebView /p')"
+run() { perl $here/lib/limit.pl $1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $2 $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r' }
+tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest runs=()
+# The first looks at the picture of Recents, where a person's own apps stand, the second tells Android which app owns a link, and the third has the computer for a neighbour: only on an emulator.
+[[ $ANDROID_SERIAL == emulator-* ]] && tests+=,com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest
+if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2"; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi
+# Another run's crash is none of ours.
+begun=$(on date +%s.000 | tr -d '\r')
+isBad=0
+judge() {
+  print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
+  if print -r -- $output | grep -q '^OK ('; then print "passed: $(print -r -- $output | grep '^OK (')"; return; fi
+  isBad=1
+  print -r -- $output | grep -A6 -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^INSTRUMENTATION_RESULT' | cut -c1-300 | head -60
+}
+output=$(run 5 $tests); judge
+# The permission cannot be taken back in a running process.
+if [[ $ANDROID_SERIAL == emulator-* && ${2:-} == (|links-and-neighbours) ]]; then on pm revoke $app android.permission.ACCESS_LOCAL_NETWORK; on am force-stop $app; output=$(run 1 com.plainbrowser.app.LocalNetworkBesideSettingsTest); judge; fi
+# Each a process of its own: the second finds on the disk what the first left.
+for one in $runs; do on am force-stop $app; output=$(run 1 com.plainbrowser.app.PagesAfterTheProcessTest#$one); judge; done
+(( isBad )) || exit 0
+adb logcat -d -b crash -T $begun | cut -c1-240 | grep -A18 "$app" | head -40
+print "FAILED"
+exit 1

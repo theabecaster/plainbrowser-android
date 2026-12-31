@@ -1,0 +1,15 @@
+[package]
+name = "blocker-jni"
+description = "The blocker's edge to the JVM"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "plainblocker"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+blocker = { path = "../blocker" }

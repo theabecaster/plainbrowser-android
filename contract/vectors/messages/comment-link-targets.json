@@ -1,0 +1,133 @@
+{
+  "_note": "Links to one comment. target is null when the link is not one. written: the link iOS makes.",
+  "cases": [
+    {
+      "link": "https://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": {
+        "host": "example.com",
+        "comment": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/AAAAAAAA-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/11111111222243338444555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/x",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555/",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555/x",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c?x=1#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c?#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c/#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://PlainBrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": {
+        "host": "example.com",
+        "comment": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "link": "HTTPS://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": {
+        "host": "example.com",
+        "comment": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "link": "http://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://www.plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com:443/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": {
+        "host": "example.com",
+        "comment": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "link": "https://user@plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555",
+      "target": {
+        "host": "example.com",
+        "comment": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "link": "https://plainbrowser.com/C#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/%63#example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#www.example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#Example.com/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#localhost/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#/11111111-2222-4333-8444-555555555555",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c",
+      "target": null
+    },
+    {
+      "link": "https://plainbrowser.com/c#11111111-2222-4333-8444-555555555555",
+      "target": null
+    }
+  ],
+  "written": [
+    {
+      "host": "example.com",
+      "comment": "11111111-2222-4333-8444-555555555555",
+      "link": "https://plainbrowser.com/c#example.com/11111111-2222-4333-8444-555555555555"
+    },
+    {
+      "host": "www.example.com",
+      "comment": "11111111-2222-4333-8444-555555555555",
+      "link": null
+    },
+    {
+      "host": "xn--bcher-kva.de",
+      "comment": "11111111-2222-4333-8444-555555555555",
+      "link": "https://plainbrowser.com/c#xn--bcher-kva.de/11111111-2222-4333-8444-555555555555"
+    }
+  ]
+}

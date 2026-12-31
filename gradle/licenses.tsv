@@ -1,0 +1,29 @@
+# Licences linked code may have (docs/plan/01, 2.8), and how POM files name them. Tab-separated: SPDX id, name or address.
+# "closed" is Google's closed code. It also needs an approval, in dependency-table.tsv or brought-along.tsv.
+# "closed-group" is a group of Google's, with the groups below it, whose libraries count as closed whatever their POM says.
+# A POM fits when its licence's name or address is here, compared without case, http(s):// and a last slash.
+Apache-2.0	www.apache.org/licenses/license-2.0.txt
+Apache-2.0	www.apache.org/licenses/license-2.0
+Apache-2.0	apache-2.0
+MIT	opensource.org/licenses/mit
+MIT	mit
+MIT	www.bouncycastle.org/licence.html
+BSD-3-Clause	opensource.org/licenses/bsd-3-clause
+BSD-3-Clause	bsd-3-clause
+BSD-2-Clause	opensource.org/licenses/bsd-2-clause
+BSD-2-Clause	bsd-2-clause
+ISC	opensource.org/licenses/isc
+ISC	isc
+MPL-2.0	mozilla.org/mpl/2.0
+MPL-2.0	www.mozilla.org/mpl/2.0
+MPL-2.0	mpl-2.0
+closed	developer.android.com/studio/terms.html
+closed	developers.google.com/ml-kit/terms
+closed-group	com.android.installreferrer
+closed-group	com.google.android.datatransport
+closed-group	com.google.android.gms
+closed-group	com.google.android.libraries
+closed-group	com.google.android.odml
+closed-group	com.google.android.play
+closed-group	com.google.firebase
+closed-group	com.google.mlkit

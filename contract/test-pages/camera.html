@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Camera</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="state">Calling</h1>
+<script>
+const state = (text) => { document.getElementById('state').textContent = text; };
+try {
+  navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+    .then(() => state('Camera allowed'), () => state('Camera denied'));
+} catch (e) { state('Camera denied'); }
+</script></body></html>

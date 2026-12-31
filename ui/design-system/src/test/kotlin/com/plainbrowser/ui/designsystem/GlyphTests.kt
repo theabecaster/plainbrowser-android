@@ -1,0 +1,98 @@
+package com.plainbrowser.ui.designsystem
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** One symbol for each meaning, as the iPhone's `GlyphTests` ask it, of our drawings too. */
+class GlyphTests {
+    private class Row(line: String) {
+        private val cells = line.split('\t')
+        val name = cells[0]
+        val symbol = cells[1]
+        val ours = cells[2]
+        val hasSemibold = cells[3] == "yes"
+        val mirrors = cells[4] == "yes"
+    }
+
+    private val rows = File("../../scripts/glyphs.tsv").readLines().filter { it.isNotEmpty() && !it.startsWith("#") }.map(::Row)
+    private fun file(name: String, weight: String = "") =
+        File("src/main/res/drawable/glyph_${name.replace(Regex("[A-Z]")) { "_" + it.value.lowercase() }}$weight.xml")
+
+    @Test fun `the glyphs are the table's, which is the iPhone's set`() {
+        assertEquals(rows.map { it.name.replaceFirstChar(Char::uppercase) to it.symbol }, Glyph.entries.map { it.name to it.symbol })
+        assertEquals(110, rows.size)
+    }
+
+    @Test fun `each symbol and each drawing has one meaning`() {
+        assertEquals(Glyph.entries.size, Glyph.entries.map { it.symbol }.toSet().size)
+        val drawings = rows.groupBy { file(it.name).readText().substringAfter("<path") }.values.filter { it.size > 1 }
+        assertEquals("the same drawing twice", emptyList<Any>(), drawings.map { same -> same.map { it.name } })
+    }
+
+    @Test fun `the closed eye means private and nothing else`() {
+        assertEquals(setOf(Glyph.PrivateBrowsing, Glyph.PrivateMark, Glyph.LeavePrivate), Glyph.entries.filter { it.symbol.startsWith("plain.") }.toSet())
+        assertEquals(setOf("privateBrowsing", "privateMark", "leavePrivate"), rows.filter { it.ours.startsWith("plain") }.map { it.name }.toSet())
+        assertFalse(Glyph.entries.any { it.symbol.startsWith("hand.raised") })
+        assertEquals("nosign", Glyph.Block.symbol)
+    }
+
+    @Test fun `a state is filled and its action is not`() {
+        for ((action, state) in listOf(Glyph.Mute to Glyph.Muted, Glyph.Pin to Glyph.Pinned, Glyph.PrivateBrowsing to Glyph.PrivateMark)) {
+            assertFalse(action.symbol.endsWith(".fill"))
+            assertTrue(state.symbol.endsWith(".fill"))
+            assertNotEquals(action.drawable(GlyphSize.Row), state.drawable(GlyphSize.Row))
+        }
+        for (state in listOf(Glyph.NotSent, Glyph.KeyChanged, Glyph.Verified, Glyph.Checked)) assertTrue(state.symbol.endsWith(".fill"))
+    }
+
+    /** Arrows that point along the line of reading turn round in Arabic and Hebrew. */
+    @Test fun `what has a direction mirrors`() {
+        for (row in rows) {
+            assertEquals(row.name, row.mirrors, "android:autoMirrored=\"true\"" in file(row.name).readText())
+            if (Regex("(^|\\.)(forward|backward)(\\.|$)").containsMatchIn(row.symbol) && !row.symbol.startsWith("arrow.uturn")) assertTrue(row.name, row.mirrors)
+        }
+    }
+
+    @Test fun `the heavier drawing is used where one is asked for`() {
+        for (row in rows) assertEquals(row.name, row.hasSemibold, file(row.name, "_semibold").exists())
+        assertNotEquals(Glyph.PrivateBrowsing.drawable(GlyphSize.Row), Glyph.PrivateBrowsing.drawable(GlyphSize.Header))
+        for (glyph in Glyph.entries) assertNotEquals(0, glyph.drawable(GlyphSize.Header))
+    }
+
+    /** The template's inner edge of the stem as a share of the mark's width, read by hand from the pinned plain.private.svg. A drawing that is only resized keeps the share. */
+    @Test fun `Plain's own marks have a drawing for each scale`() {
+        val scales = listOf(
+            GlyphSize.Status to "_small", GlyphSize.Row to "", GlyphSize.Header to "_semibold_large", GlyphSize.Disclosure to "_semibold",
+            GlyphSize.inline(TextStyle.Headline) to "_semibold_small",
+        )
+        val stems = listOf(26.107 / 82.203, 32.394 / 103.905, 44.072 / 132.347, 35.226 / 103.905, 28.507 / 82.203)
+        for (glyph in listOf(Glyph.PrivateBrowsing, Glyph.PrivateMark, Glyph.LeavePrivate)) {
+            assertEquals("${glyph.name}: a drawing for each", 5, scales.map { glyph.drawable(it.first) }.toSet().size)
+            for ((scale, stem) in scales.zip(stems)) {
+                val drawing = file(glyph.name.replaceFirstChar(Char::lowercase), scale.second)
+                assertEquals("${glyph.name}: the drawing of its scale", R.drawable::class.java.getField(drawing.nameWithoutExtension).getInt(null), glyph.drawable(scale.first))
+                val path = drawing.readText().substringAfter("pathData=\"")
+                val across = Regex("[MLC]([-\\d.,]+)").findAll(path.substringBefore("Z")).flatMap { it.groupValues[1].split(",").chunked(2) }.map { it[0].toDouble() }.toList()
+                val inner = Regex("L([-\\d.]+),").find(path)!!.groupValues[1].toDouble()
+                assertEquals(drawing.name, stem, (inner - across.min()) / (across.max() - across.min()), 0.0005)
+            }
+        }
+    }
+
+    /** TD-041: Material's plane and seal say something else than the iPhone's, and Apple's own may not be copied. */
+    @Test fun `the paper plane and the seal are our own drawings`() {
+        for (name in listOf("sendInPlain", "verified")) {
+            assertTrue(name, rows.single { it.name == name }.ours.startsWith("own("))
+            assertTrue(name, "Plain's own drawing." in file(name).readText())
+        }
+        assertTrue("lines as heavy as our set's", "android:strokeWidth=\"60\"" in file("sendInPlain").readText())
+    }
+
+    /** Without it Android lays everything out from left to right, in Arabic too. */
+    @Test fun `the app turns round for a language that is read from the right`() =
+        assertTrue("android:supportsRtl=\"true\"" in File("../../app/src/main/AndroidManifest.xml").readText())
+}

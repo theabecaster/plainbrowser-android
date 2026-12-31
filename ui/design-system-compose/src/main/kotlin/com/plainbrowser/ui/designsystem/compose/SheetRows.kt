@@ -1,0 +1,319 @@
+package com.plainbrowser.ui.designsystem.compose
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.plainbrowser.ui.designsystem.BorderedButton
+import com.plainbrowser.ui.designsystem.Edge
+import com.plainbrowser.ui.designsystem.Glyph
+import com.plainbrowser.ui.designsystem.GlyphSize
+import com.plainbrowser.ui.designsystem.Menu
+import com.plainbrowser.ui.designsystem.MenuItem
+import com.plainbrowser.ui.designsystem.MenuSection
+import com.plainbrowser.ui.designsystem.Metrics
+import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.PlainColor
+import com.plainbrowser.ui.designsystem.PlainMenu
+import com.plainbrowser.ui.designsystem.Spacing
+import com.plainbrowser.ui.designsystem.TextStyle
+import com.plainbrowser.ui.designsystem.isLargestText
+
+// The rows of Plain's sheets (FeatureUI/Style.swift). A list is a LazyColumn with [SheetList]'s margins; a card is a run of rows, each with its own part
+// of the card's ground, so a long card is as lazy as its rows.
+
+/** The window's menu: the shell gives it to what it shows in a sheet. */
+val LocalPlainMenu = staticCompositionLocalOf<PlainMenu?> { null }
+
+/** The list is as narrow as a side pane: it says so once, and no row measures itself. */
+val LocalListWidth = staticCompositionLocalOf { Float.MAX_VALUE }
+
+/** The measures of every list in a sheet, in dp. */
+object SheetList {
+    /** From the header to the first card, and from the sheet's side to a card. */
+    const val top = Spacing.l
+    const val side = Spacing.l
+    /** Between two cards. */
+    const val gap = Spacing.xl
+    /** From a card's side to its rows' words. */
+    const val inset = 20f
+    const val corner = 26f
+    /** What the words of a row have over and under them. */
+    const val upright = 11f
+}
+
+/** A row's place in its card: the first and the last one have the card's corners, and all but the last a line under them. */
+enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean) {
+    Only(true, true), First(true, false), Middle(false, false), Last(false, true);
+
+    companion object {
+        fun of(at: Int, count: Int) = if (count == 1) Only else if (at == 0) First else if (at == count - 1) Last else Middle
+    }
+}
+
+@Composable internal fun style(style: TextStyle, color: PlainColor) = ComposeTextStyle(color = color.color, fontSize = style.sp.sp, fontWeight = FontWeight(style.weight))
+
+/**
+ * A row on its part of a card.
+ *
+ * @param lineFrom where the line under it begins, in dp from the card's side: under the name, past the symbol's column
+ * @param onLongPress opens a row's menu
+ */
+@Composable fun CardRow(
+    place: CardPlace, modifier: Modifier = Modifier, lineFrom: Float = SheetList.inset, id: String? = null, isEnabled: Boolean = true,
+    onLongPress: (() -> Unit)? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
+) {
+    val round = SheetList.corner.dp
+    val shape = RoundedCornerShape(if (place.isFirst) round else 0.dp, if (place.isFirst) round else 0.dp, if (place.isLast) round else 0.dp, if (place.isLast) round else 0.dp)
+    val line = Palette.paperHairline.color
+    val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val touches = remember { MutableInteractionSource() }
+    val press = when {
+        onLongPress != null -> Modifier.combinedClickable(touches, null, isEnabled, role = Role.Button, onLongClick = onLongPress, onClick = onClick ?: {})
+        onClick != null -> Modifier.clickable(touches, null, isEnabled, role = Role.Button, onClick = onClick)
+        else -> Modifier
+    }
+    val isPressed by touches.collectIsPressedAsState()
+    val isFocused by touches.collectIsFocusedAsState()
+    val wash = Palette.pressed.color
+    Box(
+        modifier.fillMaxWidth().clip(shape).background(Palette.paperCard.color)
+            .drawWithContent {
+                if (isPressed || isFocused) drawRect(wash)
+                drawContent()
+                if (!place.isLast) {
+                    val thick = Edge.pixels(density).toFloat()
+                    val from = lineFrom.dp.toPx()
+                    drawRect(line, Offset(if (isMirrored) 0f else from, size.height - thick), Size(size.width - from, thick))
+                }
+            }
+            .then(if (id != null) Modifier.testTag(id) else Modifier).then(press)
+            .heightIn(min = Metrics.tapTarget.dp).padding(horizontal = SheetList.inset.dp, vertical = SheetList.upright.dp),
+        Alignment.CenterStart,
+    ) { content() }
+}
+
+/** A history or bookmark row's words: title, address and when (`TimedRowLabel`). */
+@Composable fun TimedRowLabel(title: String, detail: String, time: String) {
+    val shape = TimedRowShape.of(LocalListWidth.current, isLargestText(LocalResources.current))
+    val quiet = style(TextStyle.Footnote, Palette.inkSecondary)
+    val figures = quiet.copy(fontFeatureSettings = "tnum")
+    val name = @Composable { Text(title, style = style(TextStyle.Body, Palette.ink), maxLines = if (shape == TimedRowShape.Stacked) 2 else 1, overflow = TextOverflow.Ellipsis) }
+    val address = @Composable { modifier: Modifier -> Text(detail, modifier, style = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    // One thing for TalkBack: a row is a title, its address and its time.
+    Box(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        when (shape) {
+            TimedRowShape.Stacked -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                name()
+                if (detail.isNotEmpty()) address(Modifier)
+                Text(time, style = figures)
+            }
+            TimedRowShape.TimeBesideDetail -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                name()
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s.dp)) {
+                    if (detail.isNotEmpty()) address(Modifier.weight(1f, fill = false).alignByBaseline())
+                    Text(time, Modifier.alignByBaseline(), style = figures, maxLines = 1, softWrap = false)
+                }
+            }
+            TimedRowShape.OneLine -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).alignByBaseline(), Arrangement.spacedBy(2.dp)) {
+                    name()
+                    if (detail.isNotEmpty()) address(Modifier)
+                }
+                Text(time, Modifier.alignByBaseline(), style = figures)
+            }
+        }
+    }
+}
+
+/** The width of the symbols' column, in dp: it grows with the text, so the names of a card begin in one line. */
+@Composable fun glyphColumn(): Float = with(LocalDensity.current) { COLUMN.sp.toDp().value }
+
+private const val COLUMN = 28f
+
+/** Where the line under a row with a symbol begins ([CardRow]). */
+@Composable fun glyphRowLine(): Float = SheetList.inset + glyphColumn() + Spacing.m
+
+/** A row's symbol in its own column, and beside it what the row says: words that take a second line begin under the first. */
+@Composable fun GlyphRow(glyph: Glyph, content: @Composable () -> Unit) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.m.dp), Alignment.CenterVertically) {
+    Box(Modifier.width(glyphColumn().dp), Alignment.Center) { PlainGlyph(glyph, GlyphSize.Row, null, color = Palette.accentOnPaper.color) }
+    Box(Modifier.weight(1f)) { content() }
+}
+
+/** A name and its value: side by side, and one under the other where the two do not fit a line. */
+@Composable private fun Labeled(name: String, value: (@Composable () -> Unit)?) = FlowRow(
+    Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    Text(name, Modifier.padding(end = Spacing.m.dp), style = style(TextStyle.Body, Palette.ink))
+    value?.invoke()
+}
+
+/**
+ * A row's name and what it stands at ("Search Engine", "Google").
+ *
+ * @param value null: there is none now
+ * @param spoken what TalkBack reads for a value that is short on the screen ("2": "2 friend requests")
+ */
+@Composable fun ValueLabel(name: String, value: String?, spoken: String? = null, glyph: Glyph? = null) {
+    val words = @Composable {
+        Labeled(name, value?.let {
+            {
+                val mayBreak = isLargestText(LocalResources.current) && Hyphenation.mayBreak(it)
+                Text(
+                    it, if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier,
+                    style = style(TextStyle.Body, Palette.inkSecondary).copy(fontFeatureSettings = "tnum", hyphens = if (mayBreak) Hyphens.Auto else Hyphens.None),
+                )
+            }
+        })
+    }
+    if (glyph != null) GlyphRow(glyph) { words() } else words()
+}
+
+/**
+ * A row that picks one of a few values from a menu, which opens at the row's value. All of the row opens it.
+ *
+ * @param choices values that are equal to themselves when they are made anew: other ones close the menu
+ */
+@Composable fun <Choice> ChoiceRow(
+    place: CardPlace, name: String, glyph: Glyph, choices: List<Choice>, title: (Choice) -> String, chosen: Choice, id: String? = null, choose: (Choice) -> Unit,
+) {
+    val menu = LocalPlainMenu.current
+    var there by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var opening by remember { mutableStateOf<PlainMenu.Opening?>(null) }
+    // The menu is this row's, and offers these choices. The row goes, becomes another in the same place, or has others to choose from: the menu goes.
+    DisposableEffect(menu, id, name, choices) { onDispose { opening?.close() } }
+    CardRow(place, lineFrom = glyphRowLine(), id = id, onClick = {
+        val rows = choices.map { MenuItem.Action(title(it), isOn = it == chosen) { choose(it) } }
+        opening = menu?.open(Menu(listOf(MenuSection(rows))), name) { place ->
+            there?.takeIf { it.isAttached }?.boundsInWindow()?.run { place.set(left, top, right, bottom) } != null
+        }
+    }) {
+        GlyphRow(glyph) {
+            Labeled(name) {
+                Row(Modifier.onGloballyPositioned { there = it }, Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
+                    Text(title(chosen), style = style(TextStyle.Body, Palette.accentOnPaper))
+                    PlainGlyph(Glyph.Expand, GlyphSize.Status, null, color = Palette.accentOnPaper.color)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A list's search field, its first row: it scrolls away with the rows.
+ *
+ * @param clear what TalkBack says for the cross that empties it
+ */
+@Composable fun SheetSearchRow(state: TextFieldState, prompt: String, clear: String, modifier: Modifier = Modifier, id: String? = null) {
+    val ink = Palette.ink.color
+    // The field is 36 high, as on the iPhone, and takes a finger on 48.
+    Box(Modifier.fillMaxWidth().heightIn(min = Metrics.tapTarget.dp), Alignment.Center) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.07f)).heightIn(min = 36.dp).padding(start = 10.dp),
+            Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+        ) {
+            val isPrivate = isPrivateHere
+            PlainGlyph(if (isPrivate) Glyph.PrivateMark else Glyph.Search, GlyphSize.inline(TextStyle.Body), null, color = (if (isPrivate) Palette.privateAccent else Palette.inkSecondary).color)
+            BasicTextField(
+                state, modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
+                textStyle = style(TextStyle.Body, Palette.ink), cursorBrush = SolidColor(Palette.accentOnPaper.color), lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                decorator = { field ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) Text(prompt, style = style(TextStyle.Body, Palette.placeholderInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        field()
+                    }
+                },
+            )
+            if (state.text.isNotEmpty()) {
+                val touches = remember { MutableInteractionSource() }
+                Box(
+                    Modifier.clickable(touches, null, role = Role.Button) { state.clearText() }.semantics { contentDescription = clear }.sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = 36.dp).dims(touches),
+                    Alignment.Center,
+                ) { PlainGlyph(Glyph.Dismiss, GlyphSize.inline(TextStyle.Body), null, color = Palette.inkSecondary.color) }
+            } else Box(Modifier.width(10.dp))
+        }
+    }
+}
+
+/** An empty list: its symbol and one sentence, and at most one main button under them. */
+@Composable fun PaperEmptyState(message: String, glyph: Glyph, modifier: Modifier = Modifier, footer: String? = null, action: (@Composable () -> Unit)? = null) =
+    Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp), Arrangement.spacedBy(Spacing.l.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Column(Modifier.semantics(mergeDescendants = true) {}.testTag("sheetEmptyState"), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally) {
+            PlainGlyph(glyph, GlyphSize.Empty, null, Modifier.padding(bottom = Spacing.xs.dp), Palette.inkSecondary.color)
+            Text(message, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center)
+            footer?.let { Text(it, style = style(TextStyle.Footnote, Palette.inkSecondary), textAlign = TextAlign.Center) }
+        }
+        action?.invoke()
+    }
+
+/** A list that could not be read: one sentence and [again], never the empty state. */
+@Composable fun ReadFailed(message: String, glyph: Glyph, again: String, modifier: Modifier = Modifier, retry: () -> Unit) = PaperEmptyState(message, glyph, modifier) {
+    WordButton(again, style(TextStyle.Body, Palette.accentOnPaper), id = "sheetTryAgain", onClick = retry)
+}
+
+/** A rare action that deletes, last on its screen and set apart: red words with no ground. Beside the words a tap does nothing. */
+@Composable fun QuietDestructiveButton(words: String, modifier: Modifier = Modifier, isEnabled: Boolean = true, id: String? = null, onClick: () -> Unit) =
+    WordButton(words, style(TextStyle.Body, BorderedButton.destructive), modifier, isEnabled, id, onClick)
+
+@Composable private fun WordButton(words: String, style: ComposeTextStyle, modifier: Modifier = Modifier, isEnabled: Boolean = true, id: String? = null, onClick: () -> Unit) {
+    val touches = remember { MutableInteractionSource() }
+    Box(
+        modifier.then(if (id != null) Modifier.testTag(id) else Modifier).clickable(touches, null, isEnabled, role = Role.Button, onClick = onClick)
+            .sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = Metrics.tapTarget.dp).padding(horizontal = Spacing.l.dp).dims(touches, rest = if (isEnabled) 1f else 0.45f),
+        Alignment.Center,
+    ) { Text(words, style = style, textAlign = TextAlign.Center) }
+}

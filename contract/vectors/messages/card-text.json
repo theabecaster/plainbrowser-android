@@ -1,0 +1,41 @@
+{
+  "_note": "The member number on the Passport card, in English.",
+  "numbers": [
+    {
+      "number": 0,
+      "text": "No. 000000"
+    },
+    {
+      "number": 1,
+      "text": "No. 000001"
+    },
+    {
+      "number": 42,
+      "text": "No. 000042"
+    },
+    {
+      "number": 4213,
+      "text": "No. 004213"
+    },
+    {
+      "number": 99999,
+      "text": "No. 099999"
+    },
+    {
+      "number": 100000,
+      "text": "No. 100000"
+    },
+    {
+      "number": 999999,
+      "text": "No. 999999"
+    },
+    {
+      "number": 1000000,
+      "text": "No. 1000000"
+    },
+    {
+      "number": 12345678,
+      "text": "No. 12345678"
+    }
+  ]
+}

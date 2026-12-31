@@ -1,0 +1,819 @@
+{
+  "_note": "The live stream, as the pinned parser reads it. Each feed is a piece as it comes from the network, its text in parts, each so many times. json is what was read, written again with sorted names: compare it as JSON.",
+  "max_buffered_bytes": 1048576,
+  "cases": [
+    {
+      "name": "every event, and meta twice",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: meta\u000adata: {\"head\":9,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000a\u000aevent: row\u000adata: {\"kind\":\"void\",\"q\":4,\"at\":5}\u000a\u000aevent: typing\u000adata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\"}\u000a\u000aevent: read\u000adata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}\u000a\u000aevent: settings\u000adata: {\"revision\":8}\u000a\u000aevent: history\u000adata: {\"head\":9}\u000a\u000aevent: profile\u000adata: {\"revision\":10}\u000a\u000aevent: join\u000adata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"kind\":1,\"expires_in_s\":60}\u000a\u000aevent: join_ended\u000adata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"reason\":\"taken\"}\u000a\u000a: hb\u000aevent: rollover\u000adata: {}\u000a\u000aevent: resync\u000adata: {\"head\":11}\u000a\u000aevent: replaced\u000adata: {\"generation\":12}\u000a\u000aevent: revoked\u000adata: {}\u000a\u000aevent: meta\u000adata: {\"head\":10,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":9,\"retired_prekeys\":[]}"
+            },
+            {
+              "event": "row",
+              "kind": "void",
+              "q": 4,
+              "json": "{\"at\":5,\"kind\":\"void\",\"q\":4}"
+            },
+            {
+              "event": "typing",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\"}"
+            },
+            {
+              "event": "read",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}"
+            },
+            {
+              "event": "settings",
+              "revision": 8
+            },
+            {
+              "event": "history",
+              "head": 9
+            },
+            {
+              "event": "profile",
+              "revision": 10
+            },
+            {
+              "event": "join",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "kind": 1,
+              "expires_in_s": 60
+            },
+            {
+              "event": "join_ended",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "reason": "taken"
+            },
+            {
+              "event": "heartbeat"
+            },
+            {
+              "event": "rollover"
+            },
+            {
+              "event": "resync",
+              "head": 11
+            },
+            {
+              "event": "replaced",
+              "generation": 12
+            },
+            {
+              "event": "revoked"
+            },
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":10,\"retired_prekeys\":[]}"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "line ends CRLF",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: meta\u000d\u000adata: {\"head\":9,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000d\u000a\u000d\u000aevent: row\u000d\u000adata: {\"kind\":\"void\",\"q\":4,\"at\":5}\u000d\u000a\u000d\u000aevent: typing\u000d\u000adata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\"}\u000d\u000a\u000d\u000aevent: read\u000d\u000adata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}\u000d\u000a\u000d\u000aevent: settings\u000d\u000adata: {\"revision\":8}\u000d\u000a\u000d\u000aevent: history\u000d\u000adata: {\"head\":9}\u000d\u000a\u000d\u000aevent: profile\u000d\u000adata: {\"revision\":10}\u000d\u000a\u000d\u000aevent: join\u000d\u000adata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"kind\":1,\"expires_in_s\":60}\u000d\u000a\u000d\u000aevent: join_ended\u000d\u000adata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"reason\":\"taken\"}\u000d\u000a\u000d\u000a: hb\u000d\u000aevent: rollover\u000d\u000adata: {}\u000d\u000a\u000d\u000aevent: resync\u000d\u000adata: {\"head\":11}\u000d\u000a\u000d\u000aevent: replaced\u000d\u000adata: {\"generation\":12}\u000d\u000a\u000d\u000aevent: revoked\u000d\u000adata: {}\u000d\u000a\u000d\u000aevent: meta\u000d\u000adata: {\"head\":10,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000d\u000a\u000d\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":9,\"retired_prekeys\":[]}"
+            },
+            {
+              "event": "row",
+              "kind": "void",
+              "q": 4,
+              "json": "{\"at\":5,\"kind\":\"void\",\"q\":4}"
+            },
+            {
+              "event": "typing",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\"}"
+            },
+            {
+              "event": "read",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}"
+            },
+            {
+              "event": "settings",
+              "revision": 8
+            },
+            {
+              "event": "history",
+              "head": 9
+            },
+            {
+              "event": "profile",
+              "revision": 10
+            },
+            {
+              "event": "join",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "kind": 1,
+              "expires_in_s": 60
+            },
+            {
+              "event": "join_ended",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "reason": "taken"
+            },
+            {
+              "event": "heartbeat"
+            },
+            {
+              "event": "rollover"
+            },
+            {
+              "event": "resync",
+              "head": 11
+            },
+            {
+              "event": "replaced",
+              "generation": 12
+            },
+            {
+              "event": "revoked"
+            },
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":10,\"retired_prekeys\":[]}"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "line ends CR",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: meta\u000ddata: {\"head\":9,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000d\u000devent: row\u000ddata: {\"kind\":\"void\",\"q\":4,\"at\":5}\u000d\u000devent: typing\u000ddata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\"}\u000d\u000devent: read\u000ddata: {\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}\u000d\u000devent: settings\u000ddata: {\"revision\":8}\u000d\u000devent: history\u000ddata: {\"head\":9}\u000d\u000devent: profile\u000ddata: {\"revision\":10}\u000d\u000devent: join\u000ddata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"kind\":1,\"expires_in_s\":60}\u000d\u000devent: join_ended\u000ddata: {\"join_id\":\"g6IG7u2B-hM9FkNihXJwKg\",\"reason\":\"taken\"}\u000d\u000d: hb\u000devent: rollover\u000ddata: {}\u000d\u000devent: resync\u000ddata: {\"head\":11}\u000d\u000devent: replaced\u000ddata: {\"generation\":12}\u000d\u000devent: revoked\u000ddata: {}\u000d\u000devent: meta\u000ddata: {\"head\":10,\"expired_through\":2,\"retired_prekeys\":[],\"generation\":3}\u000d\u000d",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":9,\"retired_prekeys\":[]}"
+            },
+            {
+              "event": "row",
+              "kind": "void",
+              "q": 4,
+              "json": "{\"at\":5,\"kind\":\"void\",\"q\":4}"
+            },
+            {
+              "event": "typing",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"ct\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"enc\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"prekey_id\":\"gGiH_-cX0z8d2vhL9CMF6vSDH_gL8S_9_hF6Bmy5AQE\",\"sender_account\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"sender_device\":\"11111111-2222-4333-8444-555555555555\"}"
+            },
+            {
+              "event": "read",
+              "json": "{\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"seq\":7}"
+            },
+            {
+              "event": "settings",
+              "revision": 8
+            },
+            {
+              "event": "history",
+              "head": 9
+            },
+            {
+              "event": "profile",
+              "revision": 10
+            },
+            {
+              "event": "join",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "kind": 1,
+              "expires_in_s": 60
+            },
+            {
+              "event": "join_ended",
+              "join_id": "83a206eeed81fa133d1643628572702a",
+              "reason": "taken"
+            },
+            {
+              "event": "heartbeat"
+            },
+            {
+              "event": "rollover"
+            },
+            {
+              "event": "resync",
+              "head": 11
+            },
+            {
+              "event": "replaced",
+              "generation": 12
+            },
+            {
+              "event": "revoked"
+            },
+            {
+              "event": "meta",
+              "json": "{\"expired_through\":2,\"generation\":3,\"head\":10,\"retired_prekeys\":[]}"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "cut inside a line",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: set",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "tings\u000adata: {\"revi",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "sion\":8}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "settings",
+              "revision": 8
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "cut inside CRLF",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: revoked\u000d",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "\u000adata: {}\u000d",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "\u000a\u000d",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "revoked"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "\u000a: hb\u000d\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "heartbeat"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "a name with a letter of two bytes",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: \u00e9\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": "\u00e9"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "id: 41\u000aevent: revoked\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "revoked"
+            }
+          ],
+          "last_id": "41",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "id with a NUL is not taken",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "id: 41\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": "41",
+          "failed": false
+        },
+        {
+          "bytes": [
+            {
+              "text": "id: 4\u0000002\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": "41",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "empty id",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "id: 41\u000aid\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": "",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": ":\u000a: hello\u000a:hb\u000a: hb\u000a:  hb\u000a: hb \u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "heartbeat"
+            },
+            {
+              "event": "heartbeat"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "no data",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: revoked\u000a\u000aevent: rollover\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "rollover"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "no name",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "data: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": "message"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "data in two lines",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: settings\u000adata: {\"revision\":\u000adata: 8}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "settings",
+              "revision": 8
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "no space after the colon",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event:settings\u000adata:{\"revision\":8}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "settings",
+              "revision": 8
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "two spaces after the colon",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event:  settings\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": " settings"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "a field without a colon, and a field nobody knows",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "data\u000aevent\u000aretry: 5\u000ax: y\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": ""
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "the last name counts",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: revoked\u000aevent: rollover\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "rollover"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "no empty line at the end",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: revoked\u000adata: {}\u000a",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "a kind nobody knows",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: party\u000adata: not json\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": "party"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "wrong data",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: settings\u000adata: {}\u000a\u000aevent: settings\u000adata: {\"revision\":-1}\u000a\u000aevent: settings\u000adata: {\"revision\":1.5}\u000a\u000aevent: settings\u000adata: {\"revision\":1,\"revision\":1}\u000a\u000aevent: settings\u000adata: []\u000a\u000aevent: revoked\u000adata: x\u000a\u000aevent: join\u000adata: {\"join_id\":\"eA\",\"kind\":1,\"expires_in_s\":60}\u000a\u000aevent: join_ended\u000adata: {\"join_id\":\"eA\",\"reason\":\"x\"}\u000a\u000aevent: revoked\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "malformed",
+              "name": "settings"
+            },
+            {
+              "event": "malformed",
+              "name": "settings"
+            },
+            {
+              "event": "malformed",
+              "name": "settings"
+            },
+            {
+              "event": "malformed",
+              "name": "settings"
+            },
+            {
+              "event": "malformed",
+              "name": "settings"
+            },
+            {
+              "event": "malformed",
+              "name": "revoked"
+            },
+            {
+              "event": "malformed",
+              "name": "join"
+            },
+            {
+              "event": "malformed",
+              "name": "join_ended"
+            },
+            {
+              "event": "revoked"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "members nobody knows",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "event: settings\u000adata: {\"revision\":8,\"more\":[1]}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "settings",
+              "revision": 8
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "a line at the limit",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": ":",
+              "times": 1
+            },
+            {
+              "text": "x",
+              "times": 1048575
+            },
+            {
+              "text": "\u000a: hb\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "heartbeat"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "name": "a line over the limit",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": ":",
+              "times": 1
+            },
+            {
+              "text": "x",
+              "times": 1048576
+            },
+            {
+              "text": "\u000a: hb\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "malformed",
+              "name": "stream"
+            }
+          ],
+          "last_id": null,
+          "failed": true
+        },
+        {
+          "bytes": [
+            {
+              "text": ": hb\u000a",
+              "times": 1
+            }
+          ],
+          "events": [],
+          "last_id": null,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "name": "data over the limit in many lines",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u000a",
+              "times": 1025
+            },
+            {
+              "text": ": hb\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "malformed",
+              "name": "stream"
+            }
+          ],
+          "last_id": null,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "name": "a byte order mark at the start",
+      "feeds": [
+        {
+          "bytes": [
+            {
+              "text": "\ufeffevent: revoked\u000adata: {}\u000a\u000a",
+              "times": 1
+            }
+          ],
+          "events": [
+            {
+              "event": "unknown",
+              "name": "message"
+            }
+          ],
+          "last_id": null,
+          "failed": false
+        }
+      ]
+    }
+  ]
+}

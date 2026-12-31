@@ -1,0 +1,313 @@
+{
+  "_note": "What the pinned engine says of a person when their code is checked (docs/plan/05, MS-152), run against the test server of the iOS tests. 'knows' is the pin before the check. code_shows names the key whose fingerprint is the k of the code; empty is a k without letters. verified is the seal the screen shows. No case here: a person who is blocked or has no keys (always blocked and notReady, not verified), and the same key with another device list.",
+  "cases": [
+    {
+      "knows": "nothing",
+      "code_shows": "none",
+      "scanned": false,
+      "is": "new",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "none",
+      "scanned": true,
+      "is": "new",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "their key",
+      "scanned": false,
+      "is": "new",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "their key",
+      "scanned": true,
+      "is": "new",
+      "verified": true
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "another key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "another key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "empty",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "nothing",
+      "code_shows": "empty",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "none",
+      "scanned": false,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "none",
+      "scanned": true,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "their key",
+      "scanned": false,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "their key",
+      "scanned": true,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "another key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "another key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "empty",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, not verified",
+      "code_shows": "empty",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "none",
+      "scanned": false,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "none",
+      "scanned": true,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "their key",
+      "scanned": false,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "their key",
+      "scanned": true,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "another key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "another key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "empty",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their key, verified",
+      "code_shows": "empty",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "none",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "none",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "their first key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "their first key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "their new key",
+      "scanned": false,
+      "is": "identityChanged",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "their new key",
+      "scanned": true,
+      "is": "identityChanged",
+      "verified": true
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "another key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "another key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "empty",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their first key; they have a new one",
+      "code_shows": "empty",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "none",
+      "scanned": false,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "none",
+      "scanned": true,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "their first key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "their first key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "their new key",
+      "scanned": false,
+      "is": "contact",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "their new key",
+      "scanned": true,
+      "is": "contact",
+      "verified": true
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "another key",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "another key",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "empty",
+      "scanned": false,
+      "is": "mismatch",
+      "verified": false
+    },
+    {
+      "knows": "their new key, accepted from a typed code",
+      "code_shows": "empty",
+      "scanned": true,
+      "is": "mismatch",
+      "verified": false
+    }
+  ]
+}

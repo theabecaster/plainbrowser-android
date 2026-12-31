@@ -1,0 +1,143 @@
+{
+  "_note": "The color behind the letter of a person without a picture. index points into washes, null for an account that is no id. iOS adds the bytes 7, 14 and 15 of the id, counted from 0, and takes the rest by the number of washes.",
+  "washes": [
+    {
+      "light": "CFE0FF",
+      "dark": "254A85"
+    },
+    {
+      "light": "C5F2EA",
+      "dark": "1C5A5A"
+    },
+    {
+      "light": "FFD9D2",
+      "dark": "6E3A3C"
+    },
+    {
+      "light": "FFE3C7",
+      "dark": "6A4A32"
+    },
+    {
+      "light": "E2DBFF",
+      "dark": "443C86"
+    }
+  ],
+  "cases": [
+    {
+      "account": "D694CC8C-F0BE-4083-EC38-0880CCD3ABE9",
+      "index": 0
+    },
+    {
+      "account": "2ADCC77F-9B75-0E56-B1B3-C79385D703C1",
+      "index": 2
+    },
+    {
+      "account": "4BE949C1-C033-33EA-F52C-BE94C856CC09",
+      "index": 2
+    },
+    {
+      "account": "970CD0B2-9A53-FA62-906D-0F8332C9307C",
+      "index": 0
+    },
+    {
+      "account": "98B8DD98-22C8-E341-7F95-77E20DFDFBA5",
+      "index": 1
+    },
+    {
+      "account": "D5665F27-E41A-FE15-B841-04FB1A665EEC",
+      "index": 1
+    },
+    {
+      "account": "DA553D68-132F-3727-EBDB-C3ABECF9BFD7",
+      "index": 0
+    },
+    {
+      "account": "BEC82676-E05D-9DFE-9A7D-8E849B44477D",
+      "index": 0
+    },
+    {
+      "account": "04C37107-2A55-D662-B9B7-AAB0B25D5953",
+      "index": 0
+    },
+    {
+      "account": "C72F61E5-DD34-16B2-6C55-9152DA8956AD",
+      "index": 2
+    },
+    {
+      "account": "C42D01FD-8E13-F674-91F8-2AAB86DCA15D",
+      "index": 0
+    },
+    {
+      "account": "73C7B228-29D3-6845-71F9-597C0FC7D5F8",
+      "index": 0
+    },
+    {
+      "account": "889BC202-DF00-AC79-AD78-94D03C44D52B",
+      "index": 2
+    },
+    {
+      "account": "F3FFEAD2-ADDA-0D9A-7A22-B31421B61D94",
+      "index": 1
+    },
+    {
+      "account": "AB225A64-9671-7B78-56A8-B7047703C092",
+      "index": 3
+    },
+    {
+      "account": "0A26C438-AB68-3271-B1C1-F3B533609673",
+      "index": 3
+    },
+    {
+      "account": "7F9A772D-634A-9EDA-0D30-2287D36900C8",
+      "index": 3
+    },
+    {
+      "account": "0B84821D-78C4-DE07-70F0-3BD547BEE648",
+      "index": 4
+    },
+    {
+      "account": "D87111FC-D858-966D-48E1-B332A97262C5",
+      "index": 4
+    },
+    {
+      "account": "91778C52-D7DB-6335-2A77-6632FAAF4037",
+      "index": 2
+    },
+    {
+      "account": "2EBAF8DC-5E8F-FCC0-983F-C6366B2BCBCA",
+      "index": 2
+    },
+    {
+      "account": "92BE2C6E-1820-152F-D6E3-ED0C1443222F",
+      "index": 3
+    },
+    {
+      "account": "7A4D5DB5-DF40-5534-FEFB-53FA0EF333B9",
+      "index": 3
+    },
+    {
+      "account": "AF121E3D-9990-CB95-D8D9-E4DF48D7FE74",
+      "index": 4
+    },
+    {
+      "account": "00000000-0000-0000-0000-000000000000",
+      "index": 0
+    },
+    {
+      "account": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
+      "index": 0
+    },
+    {
+      "account": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "index": 0
+    },
+    {
+      "account": "x",
+      "index": null
+    },
+    {
+      "account": "",
+      "index": null
+    }
+  ]
+}

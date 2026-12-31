@@ -1,0 +1,19 @@
+{
+ "articles": {},
+ "lines": {
+  "newer": {
+   "ios": {
+    "en": "That's in a newer version of Plain. Update Plain in the App Store.",
+    "es": "Eso está en una versión más nueva de Plain. Actualiza Plain en la App Store."
+   },
+   "en": "That's in a newer version of Plain. Update Plain in Google Play.",
+   "es": "Eso está en una versión más nueva de Plain. Actualiza Plain en Google Play.",
+   "reason": "Android's updates come from Google Play",
+   "owner": "yes, 2026-12-28"
+  }
+ },
+ "places": {
+  "Android's own": {},
+  "not on Android": {}
+ }
+}

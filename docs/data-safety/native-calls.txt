@@ -1,0 +1,8 @@
+# Every call of Plain's own code that reaches the network, or may (docs/plan/01, 2.4; docs/plan/06, 5.3.2). nativeTrafficMap reads the compiled
+# code of the build and fails on a call without a line here, and on a line without its call.
+# module	class (the outermost, so a lambda counts as its file's class)	call	part (gradle/native-traffic.tsv)	row	builds
+:engine:web-webview	com.plainbrowser.engine.webwebview.WebViewPage	android.webkit.WebView.<extends>	page	17	all
+:engine:web-webview	com.plainbrowser.engine.webwebview.WebViewPage	android.webkit.WebView.loadUrl	page	17	all
+:engine:web-webview	com.plainbrowser.engine.webwebview.WebViewAuxiliary	android.webkit.WebView.loadUrl	page	17	all
+:engine:messages	com.plainbrowser.engine.messages.LiveMessages	PlainHttp.api	api	5	full
+:engine:messages	com.plainbrowser.engine.messages.RestoreKeyClientKt	PlainHttp.api	api	5	full

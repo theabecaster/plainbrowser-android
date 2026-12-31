@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><title>Told</title><style>html { background: #1a7f37 }</style></head><body>
+<script>
+// A number of this load: a page that was loaded again has another.
+document.title = `Told ${Math.random()}`;
+if (location.search === '?moves') setTimeout(() => { history.pushState(1, '', '/moved'); document.title = 'Moved'; }, 300);
+if (location.search === '?waits') document.body.append(Object.assign(new Image(), { src: '/held' }));
+</script></body></html>

@@ -1,0 +1,702 @@
+{
+  "_note": "The scripts of docs/plan/02, 3.7 ('row'), as the pinned Swift gives them to WebKit. 'runs' is document start or end for a script that is in every page, body for a function body with arguments, evaluate for a script whose last value is the answer. A script made by a function is there for the 'values' named with it; two of them show where the values go. {{token}} is random on iOS. Rows 28 to 31 are in cookie-banners.json. The order in which iOS installs the scripts of a page is in install-order.json. 'left_out' is what iOS runs and Android does not.",
+  "scripts": [
+    {
+      "row": 1,
+      "file": "preconnect.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main"
+    },
+    {
+      "row": 2,
+      "file": "pressed-element.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main"
+    },
+    {
+      "row": 3,
+      "file": "subframe-press.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainPress"
+    },
+    {
+      "row": 3,
+      "file": "field-has-keys.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 4,
+      "file": "pressed-image.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 5,
+      "file": "media.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainMedia"
+    },
+    {
+      "row": 7,
+      "file": "read-blob.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "asking",
+      "arguments": [
+        "url"
+      ]
+    },
+    {
+      "row": 8,
+      "file": "passkey-fallback.js",
+      "world": "page",
+      "runs": "document start",
+      "frames": "all",
+      "values": {
+        "token": "{{token}}"
+      }
+    },
+    {
+      "row": 9,
+      "file": "passkey-relay.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainPasskey",
+      "values": {
+        "token": "{{token}}"
+      }
+    },
+    {
+      "row": 10,
+      "file": "dark-pages.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main",
+      "handler": "plainDarkPages",
+      "values": {
+        "default": null,
+        "sites": []
+      }
+    },
+    {
+      "row": 10,
+      "file": "dark-pages-with-choices.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main",
+      "handler": "plainDarkPages",
+      "values": {
+        "default": "dark",
+        "sites": [
+          {
+            "site": "example.com",
+            "appearance": "light"
+          },
+          {
+            "site": "m.example.org",
+            "appearance": "off"
+          }
+        ]
+      }
+    },
+    {
+      "row": 10,
+      "file": "dark-pages.js",
+      "sha256": "f333e4ade858d5bbe651f1cc5d985c040ea64b5f49417bb6ab08ba6fc7046f06",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "asking",
+      "answer": false
+    },
+    {
+      "row": 10,
+      "file": "dark-pages-with-choices.js",
+      "sha256": "e573e3c675dc064811ad3951205b7ba1066ea0d2072b66a6dc25af92dc1d4adc",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "asking",
+      "answer": false
+    },
+    {
+      "row": 11,
+      "file": "dark-pages-frame.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainDarkPages"
+    },
+    {
+      "row": 12,
+      "file": "dark-pages-choice.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [],
+      "values": {
+        "appearance": "dark",
+        "is_own": true
+      }
+    },
+    {
+      "row": 12,
+      "file": "dark-pages-choice-off.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [],
+      "values": {
+        "appearance": "off",
+        "is_own": false
+      }
+    },
+    {
+      "row": 12,
+      "file": "dark-pages-tell.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false,
+      "values": {
+        "appearance": "dark",
+        "is_own": true
+      }
+    },
+    {
+      "row": 12,
+      "file": "dark-pages-recheck.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false
+    },
+    {
+      "row": 13,
+      "file": "hidden-items.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main",
+      "values": {
+        "sites": []
+      }
+    },
+    {
+      "row": 13,
+      "file": "hidden-items-with-choices.js",
+      "world": "PlainEngine",
+      "runs": "document start",
+      "frames": "main",
+      "values": {
+        "sites": [
+          {
+            "site": "example.com",
+            "selectors": [
+              "#ad",
+              "div > p:nth-child(2)",
+              "@unlock-scroll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-begin.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [],
+      "values": {
+        "accent": [
+          0,
+          127,
+          255
+        ],
+        "dissolve_ms": 300,
+        "scale": "0.96",
+        "blur": "6.0",
+        "reduce_motion": false
+      }
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-next.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-end-keep.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": true,
+      "values": {
+        "keep": true
+      }
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-end-cancel.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": true,
+      "values": {
+        "keep": false
+      }
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-set.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false,
+      "values": {
+        "selectors": [
+          "#ad"
+        ],
+        "fade_ms": null
+      }
+    },
+    {
+      "row": 14,
+      "file": "hidden-items-set-fade.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false,
+      "values": {
+        "selectors": [
+          "#ad"
+        ],
+        "fade_ms": 300
+      }
+    },
+    {
+      "row": 15,
+      "file": "mode-probe.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "topInset"
+      ]
+    },
+    {
+      "row": 15,
+      "file": "mode-place.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "topInset",
+        "holds"
+      ]
+    },
+    {
+      "row": 15,
+      "file": "mode-restore.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "topInset",
+        "fraction",
+        "anchor"
+      ]
+    },
+    {
+      "row": 15,
+      "file": "mode-two-frames.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 16,
+      "file": "language.js",
+      "world": "PlainTranslate",
+      "runs": "document end",
+      "frames": "main",
+      "handler": "plainTranslate"
+    },
+    {
+      "row": 16,
+      "file": "language-private.js",
+      "world": "PlainTranslate",
+      "runs": "document end",
+      "frames": "main",
+      "handler": "plainTranslate"
+    },
+    {
+      "row": 17,
+      "file": "translate-start.js",
+      "world": "PlainTranslate",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": true
+    },
+    {
+      "row": 17,
+      "file": "translate-restore.js",
+      "world": "PlainTranslate",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false
+    },
+    {
+      "row": 19,
+      "file": "readerable.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.reader",
+      "runs": "document end",
+      "frames": "main",
+      "handler": "plainReaderAvailability"
+    },
+    {
+      "row": 20,
+      "file": "readability.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.reader",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false
+    },
+    {
+      "row": 20,
+      "file": "reader-extract.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.reader",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 20,
+      "file": "reader-token.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.reader",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 21,
+      "file": "reader-text.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.reader",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "limit"
+      ]
+    },
+    {
+      "row": 23,
+      "file": "browse-challenge.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.browse",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 23,
+      "file": "browse-links.js",
+      "world": "dev.abrahamgonzalez.plainbrowser.browse",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "links",
+        "ads",
+        "max",
+        "titleLength"
+      ]
+    },
+    {
+      "row": 24,
+      "file": "ready-state.js",
+      "world": "default client",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": true
+    },
+    {
+      "row": 25,
+      "file": "export-lazy-images.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 25,
+      "file": "export-mark.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": false,
+      "values": {
+        "token": "{{token}}"
+      }
+    },
+    {
+      "row": 25,
+      "file": "export-marked.js",
+      "world": "PlainEngine",
+      "runs": "evaluate",
+      "frames": "main",
+      "answer": true
+    },
+    {
+      "row": 26,
+      "file": "find.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "query",
+        "limit",
+        "context",
+        "chunk"
+      ]
+    },
+    {
+      "row": 26,
+      "file": "find-reveal.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "index"
+      ]
+    },
+    {
+      "row": 26,
+      "file": "find-clear.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 27,
+      "file": "favicon-report.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 32,
+      "file": "embed-bridge-instagram.js",
+      "world": "PlainEmbed",
+      "runs": "document end",
+      "frames": "main",
+      "handler": "plainEmbed",
+      "values": {
+        "origin": "https://www.instagram.com",
+        "platform": "instagram"
+      }
+    },
+    {
+      "row": 32,
+      "file": "embed-bridge-youtube.js",
+      "world": "PlainEmbed",
+      "runs": "document end",
+      "frames": "main",
+      "handler": "plainEmbed",
+      "values": {
+        "origin": "https://www.youtube-nocookie.com",
+        "platform": "youtube"
+      }
+    },
+    {
+      "row": 33,
+      "file": "embed-probe.js",
+      "world": "PlainEmbedProbe",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainEmbedProbe"
+    },
+    {
+      "row": 34,
+      "file": "mode-verify.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": []
+    },
+    {
+      "row": 35,
+      "file": "reading-place.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "topInset"
+      ]
+    },
+    {
+      "row": 35,
+      "file": "reading-new-width.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "time",
+        "wait"
+      ]
+    },
+    {
+      "row": 35,
+      "file": "reading-place-back.js",
+      "world": "PlainEngine",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "topInset",
+        "fraction",
+        "anchor",
+        "shift",
+        "time",
+        "scrolled",
+        "left"
+      ]
+    },
+    {
+      "row": 36,
+      "file": "popup-watch.js",
+      "world": "page",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainPopup"
+    },
+    {
+      "row": 37,
+      "file": "popup-open.js",
+      "world": "PlainPopups",
+      "runs": "body",
+      "frames": "asking",
+      "arguments": [
+        "url",
+        "features",
+        "origin"
+      ]
+    },
+    {
+      "row": 38,
+      "file": "autofill.js",
+      "world": "PlainAutoFill",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainAutoFill",
+      "values": {
+        "captures": true
+      }
+    },
+    {
+      "row": 38,
+      "file": "autofill-private.js",
+      "world": "PlainAutoFill",
+      "runs": "document start",
+      "frames": "all",
+      "handler": "plainAutoFill",
+      "values": {
+        "captures": false
+      }
+    },
+    {
+      "row": 38,
+      "file": "autofill-frame-shown.js",
+      "world": "PlainAutoFill",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "again"
+      ]
+    },
+    {
+      "row": 38,
+      "file": "autofill-mark.js",
+      "world": "PlainAutoFill",
+      "runs": "body",
+      "frames": "asking",
+      "arguments": [
+        "key",
+        "indexes"
+      ]
+    },
+    {
+      "row": 38,
+      "file": "autofill-fill.js",
+      "world": "PlainAutoFill",
+      "runs": "body",
+      "frames": "asking",
+      "arguments": [
+        "key",
+        "origin",
+        "instructions",
+        "doc",
+        "next",
+        "from"
+      ]
+    },
+    {
+      "row": 38,
+      "file": "autofill-reveal.js",
+      "world": "PlainAutoFill",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "top",
+        "bottom",
+        "keyboard"
+      ]
+    },
+    {
+      "row": 39,
+      "file": "first-paint.js",
+      "world": "PlainFirstPaint",
+      "runs": "body",
+      "frames": "main",
+      "arguments": [
+        "expected",
+        "limit",
+        "contentfulOnly"
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "row": 6,
+      "script": "UserScripts.blockedLoads",
+      "why": "The blocker of Android tells what it blocked."
+    },
+    {
+      "row": 18,
+      "script": "AccessRequestWatch.source, also evaluated in open pages and their frames",
+      "why": "Android asks Plain even when the system permission is off."
+    },
+    {
+      "row": 22,
+      "script": "The reader's Reduce Transparency switch",
+      "why": "Android has no such setting."
+    },
+    {
+      "row": null,
+      "script": "webView.evaluateJavaScript(\"0\") { _, _ in done(()) }",
+      "why": "WebKit only. It starts the page's process before a held state goes back; without one WebKit would load the page later by itself."
+    }
+  ]
+}

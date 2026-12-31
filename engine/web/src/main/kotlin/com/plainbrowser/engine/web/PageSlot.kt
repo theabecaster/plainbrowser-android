@@ -1,0 +1,190 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PressedElement
+import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.core.browsercore.mediaStateGrace
+
+/** One page view and what hangs on it. It is there only as long as the view. */
+internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Boolean, private val later: Later, private val pool: EnginePool) : EngineViewEvents {
+    /** Null for the warm one. */
+    var tab: EngineTab? = null
+    private val exits = PageExits(pool.clock, pool.shell, ::shown)
+    private val asks = PageAsks(pool.shell, ::shown)
+    val page = factory.view(this, profile, isPrivate)
+
+    /** The window in whose tree it stands. */
+    var window: WindowEngines? = null
+    var stand = Stand.Apart
+        set(value) {
+            val wasShown = field == Stand.Shown
+            field = value
+            if (wasShown != (value == Stand.Shown)) if (wasShown) asks.disappeared() else asks.appeared()
+        }
+    var pane = -1
+    var isResting = false
+    var isWaived = true
+    var look = PageLook.Shown
+
+    /** It has left the screen and still holds the keys, until this comes. */
+    var leaving: Later.Cancel? = null
+        set(value) {
+            field?.cancel()
+            field = value
+        }
+    val isLeaving get() = leaving != null
+    var lastUse = 0L
+    var lastShown = 0L
+
+    private var use = PageUse()
+    private var wasAsked = false
+    private var isLoading = false
+    private var isOver = false
+
+    /**
+     * What ended a moment ago, each with its own time: a player is quiet between two songs, and must not lose its place for that. One of a kind, however often a page
+     * begins and ends it: the script tells every change.
+     */
+    private val ended = HashMap<PageUse, Later.Cancel>()
+
+    private fun does(what: (PageUse) -> Boolean) = what(use) || ended.keys.any(what)
+
+    /** The page that opens this window, until the engine has put it into the view, and how many such windows this page has. Neither view may go before that: the engine still stands on both. */
+    private var opening: PageSlot? = null
+    private var windows = 0
+
+    /** A window that a page opened has no address yet that could bring it back. */
+    val isBusy get() = does { it.isBusy } || isLeaving || opening != null || windows > 0 || awaitsPage && tab?.opener != null || hasPicker
+    val hasPicker get() = asks.hasPicker
+    val goesOnUnseen get() = does { it.goesOnUnseen }
+
+    /** What keeps the timers of the whole app while nobody sees a window. */
+    val needsTimers get() = goesOnUnseen || does { it.isDownloading }
+
+    /** The view has a page. Before its first one there is nothing to load again and nothing to look at. */
+    var hasPage = false
+        private set
+
+    /** Its first page is on the way. */
+    val awaitsPage get() = !hasPage && isLoading
+
+    override fun tapped() {
+        if (hasPage) tab?.redirects = null
+        exits.tapped()
+    }
+    override fun visited(address: String, title: String) { if (!isOver) tab?.visited(address, title) }
+    override fun named(address: String, title: String) { if (!isOver) tab?.named(address, title) }
+    override fun followsLink() = exits.wentOn()
+    override fun leavesPlain(address: String, hasGesture: Boolean, isMainFrame: Boolean) {
+        val tab = tab
+        val isAllOfIt = !hasPage && tab?.opener != null
+        exits.link(address, hasGesture, isMainFrame) { if (isAllOfIt) closeEmpty(tab) }
+    }
+
+    override fun appTakes(address: String, hasGesture: Boolean, isRedirect: Boolean, isSameLoad: Boolean): Boolean {
+        val tab = tab ?: return false
+        val closesTab = isRedirect && tab.redirects?.closesTab == true
+        if (!exits.appTakes(address, tab.state.value.address.takeIf { hasPage }, hasGesture, isRedirect, isSameLoad)) return false
+        // Nothing of this tab was ever there: it was made for the link.
+        if (!hasPage) if (closesTab) { val _ = later.afterFrame { if (!isOver && !hasPage) pool.shell.wantsToClose(tab) } } else if (tab.opener != null) closeEmpty(tab)
+        return true
+    }
+
+    /** A window for a link that led out of Plain: the iPhone opens none. Later, since the engine still stands on the view. */
+    private fun closeEmpty(tab: EngineTab) {
+        val _ = later.afterFrame { if (!isOver && tab.state.value.address.let { it == null || it == "about:blank" }) pool.shell.wantsToClose(tab) }
+    }
+
+    private fun shown() = tab?.takeIf { !isOver && stand == Stand.Shown }
+
+    override fun <A> asks(question: PageQuestion<A>, answer: (A) -> Unit) = if (isOver) answer(question.unasked) else asks.ask(question, answer)
+    override fun wants(permissions: List<SitePermission>, site: String, answer: (Boolean) -> Unit) = if (isOver) ({}).also { answer(false) } else asks.want(permissions, site, answer)
+    override fun pageHasGone() = asks.pageHasGone()
+    fun asksNoMore() = asks.takeBack()
+    override fun pressed(element: PressedElement) { shown()?.let { pool.shell.pressed(it, element) } }
+    override fun opensWindow(): EngineView? = if (isOver || tab?.popups?.allows() != true) null else pool.openChild(this)
+    override fun closesWindow() { tab?.takeIf { !isOver && it.opener != null }?.let(pool.shell::wantsToClose) }
+
+    /** The view is for a window that the page of [opener] opens. */
+    fun opens(child: EngineTab, opener: PageSlot) {
+        tab = child
+        opening = opener
+        opener.windows++
+        opener.exits.handTapOn(exits)
+        wasAsked = true
+        isLoading = true
+        child.opens()
+    }
+
+    /** The person does something with the tab, in Plain and not in its page. */
+    fun commanded() {
+        asks.takeBack()
+        exits.wentOn()
+    }
+
+    fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean) {
+        wasAsked = true
+        commanded()
+        if (isFromOrigin) page.loadFromOrigin(address, isReturn) else page.load(address, isReturn)
+    }
+
+    /** The first word of its view. */
+    private fun hasOpened() {
+        opening?.windows--
+        opening = null
+    }
+
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAsked: Boolean, isForm: Boolean) {
+        val history = tab?.history?.takeIf { !isOver } ?: return
+        if (isAsked && history.landed()) page.letGoOfList() else history.engineHas(list, current)
+        if (isForm) list.getOrNull(current)?.let { history.isForm(it.address) }
+    }
+
+    override fun changed(state: PageState) {
+        if (isOver) return
+        exits.changed(state, tab)
+        val tab = tab ?: return
+        if (wasAsked && !state.isLoading && !state.isOnItsWay && tab.history.cameToNothing()) {
+            page.tellList()
+            if (!hasPage) pool.isBackWithoutPage(this)
+        }
+        val wasBusy = isBusy
+        val wasOpening = opening != null
+        hasOpened()
+        val wentOn = goesOnUnseen
+        val neededTimers = needsTimers
+        for (over in use.endedIn(state.use)) {
+            ended.remove(over)?.cancel()
+            ended[over] = later.after(FixedChoices.mediaStateGrace) {
+                ended -= over
+                pool.settle()
+            }
+        }
+        use = state.use
+        isLoading = state.isLoading
+        if (state.address != null && !state.isOnItsWay) hasPage = true
+        tab.follow(state, wasAsked)
+        if (hasPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
+        if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
+    }
+
+    override fun progressed(value: Double) {
+        if (!isOver) tab?.progressed(value)
+    }
+
+    override fun died() {
+        if (!isOver) pool.died(this)
+    }
+
+    /** Only from [EnginePool]: it takes the view out of its window first. */
+    fun close() {
+        asks.pageHasGone()
+        // Its load went with it.
+        tab?.redirects = null
+        isOver = true
+        hasOpened()
+        ended.values.forEach { it.cancel() }
+        leaving = null
+        page.close()
+    }
+}

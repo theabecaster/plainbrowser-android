@@ -1,0 +1,1367 @@
+{
+  "_note": "MessagesEngine.runStream of iOS. A signed-in phone comes to the front with 5 as the last place it took from its queue. 'stream', 'queue' and 'account_status' are what the server does with each request, in order; a status of 0 is no answer, and after the last one the stream stays open and the others answer as ever. up_ms passes on the phone's clock before the stream ends: by a break ('cut') or in order ('close'). 'asks' is what the phone does, in order; its random number is 0.5, and a wait is over at once. 'asks again in' is the wait before the next question about a refused session: it never ends here. It runs beside the stream, so its place among the others means nothing: it stands right behind the 'status' it follows from. 'then' is how it stands at the end.",
+  "cases": [
+    {
+      "name": "it stays open",
+      "stream": [],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      },
+      "in_the_background": {
+        "connection": "offline",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "asks_when_back": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then_when_back": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "rollover",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: rollover\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "rollover after 14 minutes",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: rollover\u000adata: {}\u000a\u000a",
+          "up_ms": 840000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "resync without its number",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: resync\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "resync",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: resync\u000adata: {\"head\":9}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "replaced",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: replaced\u000adata: {\"generation\":9}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "in_the_background": {
+        "connection": "offline",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "asks_when_back": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then_when_back": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "revoked, and the account is active",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: revoked\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"active\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "in_the_background": {
+        "connection": "offline",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "asks_when_back": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then_when_back": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "revoked, and the account is banned",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: revoked\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"banned\",\"rule\":3}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "banned",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "revoked, and the session is over",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: revoked\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"device_removed\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "signInAgain",
+        "has_token": false,
+        "ended": "device_removed",
+        "runs": false
+      }
+    },
+    {
+      "name": "revoked, and nobody answers",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: revoked\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 0,
+          "text": ""
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 0.5",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a break after 1 s",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 1000,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a break after 59.999 s",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 1000,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 59999,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a break after 60 s",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 1000,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 1000,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 60000,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "breaks without end",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 2.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 5.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 15.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 30.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 30.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 30.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "it ends in order, with no word",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 1000,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a rollover forgets the breaks before",
+      "stream": [
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 200,
+          "text": "event: rollover\u000adata: {}\u000a\u000a",
+          "up_ms": 1000,
+          "end": "close"
+        },
+        {
+          "status": 200,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 2.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "words nobody knows, then a break",
+      "stream": [
+        {
+          "status": 200,
+          "text": "event: party\u000adata: {}\u000a\u000aevent: read\u000adata: 7\u000a\u000a: hb\u000a\u000a",
+          "up_ms": 1000,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "no network at the connect",
+      "stream": [
+        {
+          "status": 0,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        },
+        {
+          "status": 0,
+          "text": "",
+          "up_ms": 0,
+          "end": "cut"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "no network at the queue",
+      "stream": [],
+      "queue": [
+        {
+          "status": 0,
+          "text": ""
+        },
+        {
+          "status": 0,
+          "text": ""
+        },
+        {
+          "status": 0,
+          "text": ""
+        }
+      ],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "waits 0.5",
+        "queue",
+        "waits 1.0",
+        "queue",
+        "waits 2.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "the queue is busy",
+      "stream": [],
+      "queue": [
+        {
+          "status": 503,
+          "text": "{\"error\":\"unavailable\",\"message\":\"m\"}"
+        }
+      ],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "500",
+      "stream": [
+        {
+          "status": 500,
+          "text": "{\"error\":\"internal\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "503",
+      "stream": [
+        {
+          "status": 503,
+          "text": "{\"error\":\"unavailable\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        },
+        {
+          "status": 503,
+          "text": "{\"error\":\"unavailable\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 1.0",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "429",
+      "stream": [
+        {
+          "status": 429,
+          "text": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a status nobody knows",
+      "stream": [
+        {
+          "status": 418,
+          "text": "",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "ack_ahead",
+      "stream": [
+        {
+          "status": 400,
+          "text": "{\"error\":\"ack_ahead\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "waits 0.5",
+        "queue",
+        "events after=0, last 0, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "upgrade_required",
+      "stream": [
+        {
+          "status": 426,
+          "text": "{\"error\":\"upgrade_required\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "updateRequired",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "in_the_background": {
+        "connection": "offline",
+        "account": "updateRequired",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      },
+      "asks_when_back": [],
+      "then_when_back": {
+        "connection": "offline",
+        "account": "updateRequired",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "account_banned",
+      "stream": [
+        {
+          "status": 403,
+          "text": "{\"error\":\"account_banned\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"banned\",\"rule\":3}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "banned",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "account_banned, and the account is active by then",
+      "stream": [
+        {
+          "status": 403,
+          "text": "{\"error\":\"account_banned\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"active\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "account_banned, and nobody says why",
+      "stream": [
+        {
+          "status": 403,
+          "text": "{\"error\":\"account_banned\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 0,
+          "text": ""
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "banned",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "401 with its reason",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"device_replaced\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "signInAgain",
+        "has_token": false,
+        "ended": "device_replaced",
+        "runs": false
+      }
+    },
+    {
+      "name": "a bare 401, and the account is active",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"active\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "signInAgain",
+        "has_token": false,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "a bare 401, and the account is banned",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"banned\",\"rule\":3}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "banned",
+        "has_token": true,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "a bare 401, and the status names the reason",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"device_removed\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "signInAgain",
+        "has_token": false,
+        "ended": "device_removed",
+        "runs": false
+      }
+    },
+    {
+      "name": "a bare 401, and the status is a bare 401",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status"
+      ],
+      "then": {
+        "connection": "offline",
+        "account": "signInAgain",
+        "has_token": false,
+        "ended": null,
+        "runs": false
+      }
+    },
+    {
+      "name": "a bare 401, and nobody answers",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 0,
+          "text": ""
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 0.5",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a bare 401, and the status is busy",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 503,
+          "text": "{\"error\":\"unavailable\",\"message\":\"m\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 0.5",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a bare 401, and the status says wait",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 429,
+          "text": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":17}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 17.0",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a bare 401, and the status says nothing",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 0.5",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    },
+    {
+      "name": "a bare 401, and the status knows another state",
+      "stream": [
+        {
+          "status": 401,
+          "text": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+          "up_ms": 0,
+          "end": "close"
+        }
+      ],
+      "queue": [],
+      "account_status": [
+        {
+          "status": 200,
+          "text": "{\"state\":\"unknown\"}"
+        }
+      ],
+      "asks": [
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "status",
+        "asks again in 0.5",
+        "waits 0.5",
+        "queue",
+        "events after=5, last 5, accepts text/event-stream",
+        "stays open"
+      ],
+      "then": {
+        "connection": "connected",
+        "account": "ready",
+        "has_token": true,
+        "ended": null,
+        "runs": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><title>Child</title></head><body><p>A frame.</p>
+<script>
+// The answer of a consent check, another one in each frame of the same address but for its query.
+window.consent = location.search === '?yes';
+window.openOne = () => window.open('/from' + location.search);
+</script></body></html>

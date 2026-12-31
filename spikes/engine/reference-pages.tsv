@@ -1,0 +1,30 @@
+# What the spike loads, from docs/plan/02, 6.1. Both engines get the same rows in the same order. `page`: the ten reference pages.
+# `extra`: named additions for single probes, outside the ten. `download`: an address that answers with a file. `own`: the spike's pages.
+# needs: what the page must ask for, each once and whole, unless marked: `media:` in parts, `maybe:` asked for or not, `note:` a report of that kind.
+# own content: areas of the page as it is without the server's mark, in CSS pixels from its corner: `x0,y0,x1,y1 colour~tolerance least-most`,
+# the last two in per cent of the area. `ink` and `light` are dark and white text. All areas in one frame, with the mark: the page is there.
+# request	kind	needs	own content	what it is there for
+/long	page		20,25,200,72 ink 3-60; 20,100,390,340 ink 3-60	plain text, longer than any screen: collapse and scroll
+/article	page		20,70,250,118 ink 3-60; 20,190,390,340 ink 3-60	an article as the reader sees it
+/sticky-header	page		200,6,400,50 1F6F43~6 90-100; 16,80,330,130 ink 3-60	a sticky header (probe 4)
+/fixed-header	page		200,6,400,50 C0392B~6 90-100; 16,80,330,130 ink 3-60	a fixed header
+/footer	page		20,25,200,72 ink 3-60; 20,100,390,340 ink 3-60	a fixed footer: where a layout step shows
+/place/images	page		20,25,110,72 ink 3-60; 20,100,390,340 ink 3-60	pictures in the text
+/place/columns	page		20,25,110,72 ink 3-60; 200,105,380,300 EEF1F6~4 90-100	columns
+/big	page		8,20,160,60 ink 3-60; 10,80,400,180 00AA00~24 8-60	the heaviest page: 390 KB of markup
+/checkout	page		20,26,150,62 ink 3-60; 180,20,400,62 F6F5F1~4 95-100	a form, in the page itself
+/video	page	media:/media-clip.mp4	20,25,110,72 ink 3-60; 40,190,370,230 8CADBB~24 90-100	a video in the page
+/checkout-frame	extra	/checkout-card	20,26,150,62 ink 3-60; 180,20,400,62 F6F5F1~4 95-100	the card form in a frame from another site
+/spike/units	extra	note:load	8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	viewport units and the safe area, reported at the load and at each change of size (probe 14)
+/dl/archive.zip	download			an ordinary download: only its type says that it is a file (probe 12)
+/dl/attachment.txt	download			an ordinary download: text that the server calls an attachment (probe 12)
+/spike/file.bin	download			200 kB, for a device without the exported pages
+/spike/quick	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	a small page
+/spike/held	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the same page, held back 400 ms by the server
+/spike/longer	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the same page, held back 800 ms by the server
+/spike/wait100	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the same page, held back 100 ms by the server
+/spike/wait200	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the same page, held back 200 ms by the server
+/spike/slow	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	nothing for 5 s, then the page
+/spike/late	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the title at once, the page after 5 s
+/spike/keeper	own	note:kept maybe:/spike/keeper-worker.js	8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	writes a word into every store (probe 7)
+/spike/blank	own		8,20,180,62 light 3-60; 260,20,400,62 1F6F43~6 95-100	the control: the mark, and nothing of the page

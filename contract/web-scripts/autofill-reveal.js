@@ -1,0 +1,1 @@
+return globalThis.__plainAutoFill ? __plainAutoFill.reveal(top, bottom, keyboard) : 0

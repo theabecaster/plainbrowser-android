@@ -1,0 +1,693 @@
+{
+  "_note": "A text of this phone, and the server's answers to its post, one after the other; after them the server takes it. outbox is its row then, null when it is gone. store_closed: the answer signed the phone out and its store is closed, so there is no row to read. wait_ms is the time from now to the next try, null when that is past; the phone's clock stands still from the send on. A status of 0 is a connection that broke. place_is_999 is the place the id_reused answer names.",
+  "backoff_seconds": [
+    "0.5",
+    "1.0",
+    "2.0",
+    "5.0",
+    "15.0",
+    "30.0"
+  ],
+  "cases": [
+    {
+      "name": "taken",
+      "answers": [],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "membership_stale, nothing newer",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"membership_stale\",\"message\":\"m\",\"membership_version\":1,\"commits\":[]}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "cannot_verify",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "devices_changed, once",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"devices_changed\",\"message\":\"m\",\"accounts\":[]}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 2,
+      "store_closed": false,
+      "every_post_is_the_same": false,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "devices_changed, four times",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"devices_changed\",\"message\":\"m\",\"accounts\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"devices_changed\",\"message\":\"m\",\"accounts\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"devices_changed\",\"message\":\"m\",\"accounts\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"devices_changed\",\"message\":\"m\",\"accounts\":[]}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 4,
+      "store_closed": false,
+      "every_post_is_the_same": false,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 500,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "prekey_stale, once",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 2,
+      "store_closed": false,
+      "every_post_is_the_same": false,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "prekey_stale, four times",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+          "retry_after": null
+        },
+        {
+          "status": 409,
+          "body": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 4,
+      "store_closed": false,
+      "every_post_is_the_same": false,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 500,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "request_pending",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"request_pending\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "waiting",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "request_pending",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "id_reused",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"id_reused\",\"message\":\"m\",\"seq\":999}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": true
+      }
+    },
+    {
+      "name": "rate_limited with a wait",
+      "answers": [
+        {
+          "status": 429,
+          "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+          "retry_after": "30"
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 30000,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "rate_limited without one",
+      "answers": [
+        {
+          "status": 429,
+          "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 5000,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "quota",
+      "answers": [
+        {
+          "status": 429,
+          "body": "{\"error\":\"quota\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 5000,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "clock_ahead",
+      "answers": [
+        {
+          "status": 400,
+          "body": "{\"error\":\"clock_ahead\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 60000,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "idempotency_in_progress",
+      "answers": [
+        {
+          "status": 409,
+          "body": "{\"error\":\"idempotency_in_progress\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 1000,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "not_member",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"not_member\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "not_member",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "not_allowed",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"not_allowed\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "not_allowed",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "send_banned",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"send_banned\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "send_banned",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "malformed",
+      "answers": [
+        {
+          "status": 400,
+          "body": "{\"error\":\"malformed\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "malformed",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "too_large",
+      "answers": [
+        {
+          "status": 413,
+          "body": "{\"error\":\"too_large\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "too_large",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "a code nobody knows",
+      "answers": [
+        {
+          "status": 400,
+          "body": "{\"error\":\"party\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "party",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "a refusal without a body",
+      "answers": [
+        {
+          "status": 400,
+          "body": "",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "failed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": "http_400",
+        "keeps_bundle": false
+      },
+      "message": {
+        "state": "failed",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "500",
+      "answers": [
+        {
+          "status": 500,
+          "body": "{\"error\":\"internal\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 500,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "503 with a wait",
+      "answers": [
+        {
+          "status": 503,
+          "body": "{\"error\":\"unavailable\",\"message\":\"m\"}",
+          "retry_after": "30"
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 500,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "no answer",
+      "answers": [
+        {
+          "status": 0,
+          "body": "",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 1,
+        "wait_ms": 500,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "session_invalid",
+      "answers": [
+        {
+          "status": 401,
+          "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"revoked\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": true,
+      "every_post_is_the_same": true,
+      "outbox": null,
+      "message": null
+    },
+    {
+      "name": "account_banned",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"account_banned\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 2,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "upgrade_required",
+      "answers": [
+        {
+          "status": 426,
+          "body": "{\"error\":\"upgrade_required\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 1,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": {
+        "state": "sealed",
+        "attempts": 0,
+        "wait_ms": 0,
+        "last_error": null,
+        "keeps_bundle": true
+      },
+      "message": {
+        "state": "queued",
+        "has_place": false,
+        "place_is_999": false
+      }
+    },
+    {
+      "name": "device_required",
+      "answers": [
+        {
+          "status": 403,
+          "body": "{\"error\":\"device_required\",\"message\":\"m\"}",
+          "retry_after": null
+        }
+      ],
+      "answers_not_used": 0,
+      "posts": 2,
+      "store_closed": false,
+      "every_post_is_the_same": true,
+      "outbox": null,
+      "message": {
+        "state": "sent",
+        "has_place": true,
+        "place_is_999": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,908 @@
+{
+  "_note": "What a stored message sends up to the account's history log, by the pinned engine. row: its columns as SQL (contract/schema has the table); contact 901 is Ben, 902 Cat. record: null when nothing goes up. json is what the record carries, with its members sorted; iOS writes them in any order, leaves out what is null, and writes bytes in base64. The record's layout, ids and seal are in account-data.json; what a phone does with a snapshot is in history-deleted.json.",
+  "conversation": "1dd52089-19e8-ba63-714a-3deb8b37020e",
+  "ben": "db5f401f-3506-1355-eecc-d14837e55a98",
+  "cat": "f6fb4885-a037-1517-599a-e35713d177b8",
+  "card_data": "{\"durationMs\":4000,\"handle\":\"ana\",\"imageAspect\":1.5,\"mention\":true,\"page\":\"https://example.com/\",\"thumb\":\"//79\",\"video\":true}",
+  "messages": [
+    {
+      "name": "a text",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a text with every sort of character",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'\"a/b\"\\\u000a\u00e9\ud83d\ude00\u2028'''"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"\\\"a/b\\\"\\\\\\n\u00e9\ud83d\ude00\u2028'\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "an edited text",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'new'"
+        ],
+        [
+          "edit_count",
+          "2"
+        ],
+        [
+          "edited_at",
+          "1798365471050"
+        ],
+        [
+          "last_effect_seq",
+          "12"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"new\",\"delivered\":false,\"editCount\":2,\"editedAt\":1798365471050,\"kind\":0,\"lastEffectSeq\":12,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a text with a name in it",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi @cat'"
+        ],
+        [
+          "mentions",
+          "'{\"h\":\"810ab39b2053b0ca\",\"r\":[[\"f6fb4885-a037-1517-599a-e35713d177b8\",\"3\",\"4\",\"1\"]]}'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"hi @cat\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"mentionRanges\":\"{\\\"h\\\":\\\"810ab39b2053b0ca\\\",\\\"r\\\":[[\\\"f6fb4885-a037-1517-599a-e35713d177b8\\\",\\\"3\\\",\\\"4\\\",\\\"1\\\"]]}\",\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a reply",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'yes'"
+        ],
+        [
+          "reply_to_author_id",
+          "902"
+        ],
+        [
+          "reply_to_client_id",
+          "x'01a2b6ef61657001800000000000004d'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"yes\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"replyAuthor\":\"f6fb4885-a037-1517-599a-e35713d177b8\",\"replyClient\":\"01a2b6ef-6165-7001-8000-00000000004d\",\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a card",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "2"
+        ],
+        [
+          "card_url",
+          "'https://example.com/a?b=c'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"cardURL\":\"https://example.com/a?b=c\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a card with all",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "2"
+        ],
+        [
+          "body",
+          "'look'"
+        ],
+        [
+          "card_url",
+          "'https://example.com/a?b=c'"
+        ],
+        [
+          "card_title",
+          "'T'"
+        ],
+        [
+          "card_caption",
+          "'C'"
+        ],
+        [
+          "card_author",
+          "'A'"
+        ],
+        [
+          "card_data",
+          "CAST('{\"durationMs\":4000,\"handle\":\"ana\",\"imageAspect\":1.5,\"mention\":true,\"page\":\"https://example.com/\",\"thumb\":\"//79\",\"video\":true}' AS BLOB)"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"look\",\"cardAuthor\":\"A\",\"cardCaption\":\"C\",\"cardData\":\"eyJkdXJhdGlvbk1zIjo0MDAwLCJoYW5kbGUiOiJhbmEiLCJpbWFnZUFzcGVjdCI6MS41LCJtZW50aW9uIjp0cnVlLCJwYWdlIjoiaHR0cHM6Ly9leGFtcGxlLmNvbS8iLCJ0aHVtYiI6Ii8vNzkiLCJ2aWRlbyI6dHJ1ZX0=\",\"cardTitle\":\"T\",\"cardURL\":\"https://example.com/a?b=c\",\"delivered\":false,\"editCount\":0,\"kind\":2,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "photos",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "1"
+        ],
+        [
+          "body",
+          "'us'"
+        ],
+        [
+          "card_title",
+          "'2 Photos'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"us\",\"cardTitle\":\"2 Photos\",\"delivered\":false,\"editCount\":0,\"kind\":1,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a file",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "6"
+        ],
+        [
+          "card_title",
+          "'Plan.pdf'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"cardTitle\":\"Plan.pdf\",\"delivered\":false,\"editCount\":0,\"kind\":6,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "a kind of a later version",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "5"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"delivered\":false,\"editCount\":0,\"kind\":5,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "reactions",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi'"
+        ],
+        [
+          "last_effect_seq",
+          "9"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":9,\"reactions\":[{\"account\":\"db5f401f-3506-1355-eecc-d14837e55a98\",\"client\":\"01a2b6ef-6184-7001-8000-00000000006c\",\"emoji\":\"\u2764\ufe0f\",\"sentAt\":1798365471108,\"seq\":8},{\"account\":\"f6fb4885-a037-1517-599a-e35713d177b8\",\"client\":\"01a2b6ef-6185-7001-8000-00000000006d\",\"sentAt\":1798365471109,\"seq\":9}],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "read",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi'"
+        ],
+        [
+          "delivered",
+          "1"
+        ],
+        [
+          "read",
+          "1"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"hi\",\"delivered\":true,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":true,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "without the server's time",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "NULL"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi'"
+        ]
+      ],
+      "record": {
+        "kind": 2,
+        "seq": 7,
+        "at": 1798365471001,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001",
+        "json": "{\"body\":\"hi\",\"delivered\":false,\"editCount\":0,\"kind\":0,\"lastEffectSeq\":0,\"reactions\":[],\"read\":false,\"sentAt\":1798365471001}"
+      }
+    },
+    {
+      "name": "without a place yet",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "NULL"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "3"
+        ],
+        [
+          "kind",
+          "0"
+        ],
+        [
+          "body",
+          "'hi'"
+        ]
+      ],
+      "record": null
+    },
+    {
+      "name": "unsent",
+      "row": [
+        [
+          "conversation_id",
+          "900"
+        ],
+        [
+          "author_id",
+          "901"
+        ],
+        [
+          "client_id",
+          "x'01a2b6ef611970018000000000000001'"
+        ],
+        [
+          "seq",
+          "7"
+        ],
+        [
+          "sort_key",
+          "7"
+        ],
+        [
+          "membership_version",
+          "1"
+        ],
+        [
+          "sent_at",
+          "1798365471001"
+        ],
+        [
+          "server_at",
+          "1798365471005"
+        ],
+        [
+          "state",
+          "4"
+        ],
+        [
+          "kind",
+          "0"
+        ]
+      ],
+      "record": {
+        "kind": 3,
+        "seq": 7,
+        "at": 1798365471005,
+        "author": "db5f401f-3506-1355-eecc-d14837e55a98",
+        "client": "01a2b6ef-6119-7001-8000-000000000001"
+      }
+    }
+  ]
+}

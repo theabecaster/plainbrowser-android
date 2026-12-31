@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Cookie</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="state">Checking</h1>
+<script>
+if (location.search.includes('set')) document.cookie = 'plain=1; max-age=3600; path=/';
+document.getElementById('state').textContent = document.cookie.includes('plain=1') ? 'Signed In' : 'Signed Out';
+</script></body></html>

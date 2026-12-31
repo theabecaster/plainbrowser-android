@@ -1,0 +1,28 @@
+.DS_Store
+# Gradle and Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+# Signing and local values: never commit
+*.jks
+*.keystore
+keystore.properties
+scripts/local.env
+google-services.json
+# Worktrees
+.claude/worktrees/
+node_modules/
+# The export of the iOS repo at the pin (scripts/contract-sync.sh)
+.ios-ref/
+__pycache__/
+# What a job on another Mac needs of this one (docs/development.md, "Tests on an emulator")
+/carry/
+# The maintainers' working papers, a repository of their own (docs/architecture.md, "The plan")
+/papers/
+.DS_Store

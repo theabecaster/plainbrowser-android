@@ -1,0 +1,278 @@
+package com.plainbrowser.app
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
+import com.plainbrowser.core.browsercore.BackgroundWork
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.Idna
+import com.plainbrowser.core.browsercore.SharedPage
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TabStore
+import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.browsercore.WindowID
+import com.plainbrowser.core.signposts.LaunchIntervals
+import com.plainbrowser.core.storage.AppDatabase
+import com.plainbrowser.core.storage.AppTabs
+import com.plainbrowser.core.storage.Databases
+import com.plainbrowser.core.storage.LaunchMemory
+import com.plainbrowser.core.storage.MemoryRelease
+import com.plainbrowser.core.storage.RestoreGate
+import com.plainbrowser.core.storage.ShareAnswer
+import com.plainbrowser.core.storage.ShareListAnswer
+import com.plainbrowser.core.storage.SharePlace
+import com.plainbrowser.core.storage.ShareSaves
+import com.plainbrowser.engine.browserimport.ImportReader
+import com.plainbrowser.engine.systemsync.SystemSync
+import com.plainbrowser.engine.web.EnginePool
+import com.plainbrowser.engine.web.MainLater
+import com.plainbrowser.engine.web.SitePermissions
+import com.plainbrowser.engine.web.StoredAnswers
+import com.plainbrowser.engine.webwebview.WebViewFactory
+import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.android.PhoneStart
+import com.plainbrowser.platform.android.Pictures
+import com.plainbrowser.platform.android.engineNoteFolder
+import com.plainbrowser.platform.android.importFolder
+import com.plainbrowser.platform.android.mayUseLocalNetwork
+import com.plainbrowser.platform.android.phoneNetwork
+import com.plainbrowser.platform.android.launchFolder
+import com.plainbrowser.platform.android.openTasks
+import com.plainbrowser.platform.android.releaseMemoryWhenAsked
+import com.plainbrowser.platform.android.storeFolder
+import com.plainbrowser.platform.android.systemAccess
+import com.plainbrowser.platform.android.widgetFavorites
+import com.plainbrowser.platform.strings.R as Words
+import java.util.UUID
+import kotlin.coroutines.resume
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.TimeSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+
+/** What every way into Plain needs: the window, a push, a worker, a widget. */
+class CoreServices internal constructor(val databases: Databases, val main: AppDatabase, val edition: EditionCore)
+
+/** What only a window needs: the engine and what stands around it. Each part comes with its step. */
+class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages)
+
+private object Worker : BackgroundWork {
+    override suspend fun <T> run(work: () -> T): T = withContext(Dispatchers.Default) { work() }
+}
+
+/** The one place where Plain's services are made and handed to each other (docs/plan/01, 2.3). Making it opens nothing. */
+class AppServices(private val context: Context, private val launch: LaunchIntervals, gate: RestoreGate = RestoreGate.NothingToRestore) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // They outlive a start that failed, so that the next one does not open the same files a second time.
+    private val databases = Databases(gate) {
+        // Whoever opens the first store of a test run empties its folder before.
+        TestIsolation.prepare()
+        storeFolder(context)
+    }
+    private val edition = SharedStart(scope) { editionCore(context, scope) }
+
+    private val shared = SharedStart(scope) {
+        // The gate comes first, inside the opening: a restore that is unfinished must be settled before any file is read.
+        val main = databases.main()
+        val core = CoreServices(databases, main, edition.get())
+        releaseMemoryWhenAsked(context, MemoryRelease(databases))
+        // What a dead process left behind. Nobody waits for it; what fails is found by the next start.
+        scope.launchBeside { recover(core.edition) }
+        scope.launchBeside { ImportReader.clear(importFolder(context)) }
+        scope.launchBeside { CameraFiles(context).clear() }
+        scope.launchBeside { Pictures(context).clearPrivate() }
+        core
+    }
+
+    /** The core, built once however many ask, off the main thread. After a failure the next caller tries again. */
+    suspend fun core(): CoreServices = shared.get()
+
+    /** For a start of the process in which perhaps nobody asks for the core: what is owed must still be found. Returns at once. */
+    fun startCore() { scope.launchStart(shared) }
+
+    /** For the card in another app's share sheet. */
+    internal val shareSaves by lazy { ShareSaves(databases) }
+    /** What its two buttons do. A test gives another one, whose disk is full or slow. */
+    internal var saveShared: suspend (SharedPage, SharePlace) -> ShareAnswer = { page, place -> shareSaves.save(page, place) }
+    internal var saveSharedList: suspend (String, List<String>) -> ShareListAnswer = { share, urls -> shareSaves.saveList(share, urls) }
+
+    /** Nothing redraws before the widget is there (docs/plan/03, P3-37), and no site is asked before the loader is (docs/plan/02, 7.9). */
+    private val systemSync by lazy { SystemSync(databases, scope, { widgetFavorites(context) }, redraw = {}) }
+    private var isFollowing = false
+
+    /** For a window that is drawn. Once in a process, and late enough to be in nobody's way. */
+    fun followFavorites() {
+        if (isFollowing) return
+        isFollowing = true
+        scope.launchBeside {
+            delay(FixedChoices.systemSyncLaunchDelay)
+            systemSync.follow()
+        }
+    }
+
+    private var hadWindow = false
+
+    /**
+     * Null for every window but the first of the process, and for that one too if it [hasCommand]: a link opens its own page, so the last tab, its picture or the
+     * field would only flash before it. [window] and [isPrivate]: what Android kept of it.
+     */
+    internal fun launchScreen(window: WindowID?, isPrivate: Boolean, hasCommand: Boolean): LaunchScreen<Bitmap>? {
+        if (hadWindow) return null
+        hadWindow = true
+        if (hasCommand) return null.also { launch.withoutWindow() }
+        launch.windowComes()
+        return LaunchScreen(launch, window, isPrivate, memory = { LaunchMemory(launchFolder(context)) }, decode = { ImageDecoder.decodeBitmap(ImageDecoder.createSource(it)) })
+    }
+
+    private val main by lazy(LazyThreadSafetyMode.NONE) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+
+    private val appLinks by lazy(LazyThreadSafetyMode.NONE) { AppLinks(TimeSource.Monotonic, { FixedChoices.defaultSearchEngine }) }
+
+    /** The private tabs' file is not there yet: `AppTabs` reads none and says that it wrote one, until E6 brings it. */
+    private val registry by lazy(LazyThreadSafetyMode.NONE) {
+        val sinceStart = { SystemClock.elapsedRealtimeNanos().nanoseconds }
+        val tabs = AppTabs(main, databases::main, PhoneStart()::line, { openTasks(context, besides = noWindows) }, sinceStart, UUID::randomUUID) { session, writer ->
+            TabStore(session, writer, background = Worker, personalName = context.getString(Words.string.s_personal_845f9286))
+        }
+        // Nobody can sign in yet: what an account asked for opens the Messages list (05 brings the account).
+        WindowRegistry(main, sinceStart, tabs, TaskOpener(context) { doorKeeper.front as? Door }, CommandAccount { null }, appLinks)
+    }
+
+    /** Every window and its tabs, in memory from the first moment. On the main thread, before the first frame too: making it opens nothing. */
+    val windows: WindowRegistry get() {
+        check(context.mainLooper.isCurrentThread) { "windows belong to the main thread" }
+        return registry
+    }
+
+    /** Reads what the doors bring, one after the other. */
+    private val reader = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+
+    /** After the first frame: unpacks the table for hosts with letters outside ASCII. A link that needs it sooner waits for it there. */
+    fun prepareLinks() { reader.launch { Idna.toAscii("\u00e9") } }
+
+    /** The search's drawings were made in this process ([SearchAhead]). */
+    internal var drewAhead = false
+        private set
+
+    internal fun drewAhead(note: DrawnAheadNote) {
+        drewAhead = true
+        TestLaunch.drewAhead()
+        main.launch {
+            delay(FixedChoices.searchAheadNote)
+            withContext(Dispatchers.Default) { note.write() }
+        }
+    }
+
+    /** The clock is the one of the main thread's line. */
+    internal val doorKeeper by lazy(LazyThreadSafetyMode.NONE) {
+        val line = Handler(Looper.getMainLooper())
+        DoorKeeper({ SystemClock.uptimeMillis().milliseconds }, { turn, time, act ->
+            line.removeCallbacksAndMessages(turn)
+            line.postAtTime(act, turn, time.inWholeMilliseconds)
+        }, { read, answer -> reader.launch { read().let { line.post { answer(it) } } } }, windows::isInUse, windows.commands::add, TaskOpener(context)::openDoors)
+    }
+
+    private suspend fun mainIsIdle() = suspendCancellableCoroutine { wait -> Looper.myQueue().addIdleHandler { false.also { if (wait.isActive) wait.resume(Unit) } } }
+    private fun endProcess() = Process.killProcess(Process.myPid())
+
+    private val lazyFreshStart = lazy(LazyThreadSafetyMode.NONE) { windows.freshStart({
+        mainIsIdle()
+        // A history that cannot be written is no reason to keep the person from another try.
+        val _ = owedVisits.write()
+    }, ::endProcess) }
+
+    /** For the button that stands where the engine did not start. */
+    internal val freshStart by lazyFreshStart
+    /** Null, as nearly always: no such button was shown. */
+    internal val freshStartIfAny get() = if (lazyFreshStart.isInitialized()) freshStart else null
+
+    private val tasks = ClosedTasks { openTasks(context).map { it.id } }
+
+    /** For the steps that bring work without a window, and for the menu of a picture. */
+    internal val workUnseen = WorkUnseen()
+
+    private val nobodyThere = object : Owed { override val isDone get() = windows.isDeserted && doorKeeper.isIdle }
+    /** Asked only when a private session got no profile, so the engine is there. */
+    private val pickers = object : Owed { override val isDone get() = !browserServices.pool.hasPicker }
+    private val sharedPages = object : Owed { override val isDone get() = shareSaves.isIdle }
+    private val owedVisits = object : Owed {
+        override suspend fun write() = !lazyVisits.isInitialized() || lazyVisits.value.writeAll()
+        override val isDone get() = !lazyVisits.isInitialized() || lazyVisits.value.isAllWritten
+    }
+
+    /** The engine cannot say later whether another one came. */
+    private val cookies = object : Owed {
+        override suspend fun write() = browserServices.pool.write()
+        override val isDone get() = true
+    }
+    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, windows.ofTabs, cookies), ::endProcess) }
+
+    /** A window is made in [task]. */
+    internal fun windowMade(task: Int) = tasks.isBack(task)
+
+    /** The person closed the window of [task]. */
+    internal fun windowClosed(task: Int) {
+        tasks.closed(task)
+        if (!lazyBrowser.isInitialized() || !browserServices.pool.needsNewStart) return
+        quietEnd.windowClosed()
+    }
+
+    /** Made for the first page that asks: it listens to the network from then on. */
+    internal val access by lazy(LazyThreadSafetyMode.NONE) { systemAccess(context, accessOfBuild(main)) }
+
+    private val shell by lazy(LazyThreadSafetyMode.NONE) {
+        val links = OpenDoor(BuildConfig.LINK_SCHEME, BuildConfig.DEBUG)
+        val window = { tab: TabID -> windows.store.windowID(tab)?.let(windows::live) as? Activity }
+        // A notice has no place on the screen before docs/plan/03, P3-15 (`WITHOUT_A_PLACE`).
+        val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window) { access }, tell = { _, _ -> false })
+        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, appLinks)
+    }
+
+    private val began = Clock.System.now()
+
+    private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
+
+    internal val visits by lazyVisits
+
+    /** A window leaves the screen, and Plain may end at any moment. */
+    internal fun writeVisits() { if (lazyVisits.isInitialized()) lazyVisits.value.run { main.launch { flush() } } }
+
+    /** Asked only once a load has failed. */
+    internal val network by lazy(LazyThreadSafetyMode.NONE) { networkOfBuild(phoneNetwork(context)) }
+
+    private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
+        val engine = WebViewFactory(context, main, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
+        val pool = EnginePool(engineOfBuild(engine), MainLater(), shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) })
+        val pages = TabPages(pool, main, lazyVisits.value, began, appLinks)
+        windows.follow(pages::follow)
+        pool.prepare {
+            // Nobody waits for the view of the next new tab.
+            Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }
+        }
+        BrowserServices(pool, pages)
+    }
+    private val browserServices: BrowserServices by lazyBrowser
+
+    /** A test's ear: who asks for the engine, and when. */
+    internal var browserAsked: (() -> Unit)? = null
+
+    /** For a window alone, on the main thread after its first frame. A push, a worker or a widget never asks. */
+    fun browser(): BrowserServices {
+        check(context.mainLooper.isCurrentThread) { "the browser's services belong to the main thread" }
+        browserAsked?.invoke()
+        return browserServices
+    }
+}

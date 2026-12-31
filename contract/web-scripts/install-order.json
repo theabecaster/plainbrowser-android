@@ -1,0 +1,818 @@
+{
+  "_note": "The scripts of a tab, in the order in which iOS adds them; WebKit runs those of one moment in this order. 'row' and 'file' are those of scripts.json and cookie-banners.json; a script with no file is not used on Android. Dark pages and hidden items are there with no choices made. Reader's check and the two cookie scripts are read at the same time after the launch, so in a view made before that either may come first. A view for a post, a preview and the hidden views have no script of this list but those that their rows name.",
+  "orders": [
+    {
+      "when": "regular tab",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "private tab",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill-private.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language-private.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "regular tab, passkeys off",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 8,
+          "file": "passkey-fallback.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 9,
+          "file": "passkey-relay.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "private tab, passkeys off",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 8,
+          "file": "passkey-fallback.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 9,
+          "file": "passkey-relay.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill-private.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language-private.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "made before Reader's check and the cookie scripts are read",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "the same one, once they are read",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        }
+      ]
+    },
+    {
+      "when": "regular tab, the system does not allow the camera",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 18,
+          "file": null,
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "regular tab, open, after a page appearance choice changed",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    },
+    {
+      "when": "the same one, after hidden items changed too",
+      "scripts": [
+        {
+          "row": 1,
+          "file": "preconnect.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 36,
+          "file": "popup-watch.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 2,
+          "file": "pressed-element.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 3,
+          "file": "subframe-press.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 5,
+          "file": "media.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 38,
+          "file": "autofill.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 19,
+          "file": "readerable.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 28,
+          "file": "cookie-probe.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 29,
+          "file": "cookie-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 11,
+          "file": "dark-pages-frame.js",
+          "runs": "document start",
+          "frames": "all"
+        },
+        {
+          "row": 16,
+          "file": "language.js",
+          "runs": "document end",
+          "frames": "main"
+        },
+        {
+          "row": 6,
+          "file": null,
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 10,
+          "file": "dark-pages.js",
+          "runs": "document start",
+          "frames": "main"
+        },
+        {
+          "row": 13,
+          "file": "hidden-items.js",
+          "runs": "document start",
+          "frames": "main"
+        }
+      ]
+    }
+  ]
+}

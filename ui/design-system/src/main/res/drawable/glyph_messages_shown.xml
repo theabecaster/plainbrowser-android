@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/gen_glyphs.py. Plain's own drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+    <group>
+        <clip-path android:pathData="M0,0H960V960H0ZM540,240A230,230 0 0 0 310,470V560A230,230 0 0 0 540,790H785A230,230 0 0 0 1015,560V470A230,230 0 0 0 785,240Z" />
+        <path android:fillColor="#FF000000" android:pathData="M540,165H185A150,150 0 0 0 35,315V460C35,535 75,585 135,603V725L268,610H540A150,150 0 0 0 690,460V315A150,150 0 0 0 540,165Z" />
+    </group>
+    <group>
+        <clip-path android:pathData="M0,0H960V960H0ZM540,240A230,230 0 0 0 310,470V560A230,230 0 0 0 540,790H785A230,230 0 0 0 1015,560V470A230,230 0 0 0 785,240Z" />
+        <path android:strokeColor="#FF000000" android:strokeWidth="60" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M540,165H185A150,150 0 0 0 35,315V460C35,535 75,585 135,603V725L268,610H540A150,150 0 0 0 690,460V315A150,150 0 0 0 540,165Z" />
+    </group>
+    <path android:fillColor="#FF000000" android:pathData="M540,330H785A140,140 0 0 1 925,470V560C925,628 888,675 832,692V796L702,700H540A140,140 0 0 1 400,560V470A140,140 0 0 1 540,330Z" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="60" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M540,330H785A140,140 0 0 1 925,470V560C925,628 888,675 832,692V796L702,700H540A140,140 0 0 1 400,560V470A140,140 0 0 1 540,330Z" />
+</vector>

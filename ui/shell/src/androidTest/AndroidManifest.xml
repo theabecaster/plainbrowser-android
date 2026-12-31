@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:supportsRtl="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <!-- As Plain's own window, it lives through a turn and a fold. -->
+        <activity android:name="androidx.activity.ComponentActivity" android:exported="false"
+            android:configChanges="uiMode|assetsPaths|orientation|screenSize|smallestScreenSize|screenLayout" />
+    </application>
+</manifest>

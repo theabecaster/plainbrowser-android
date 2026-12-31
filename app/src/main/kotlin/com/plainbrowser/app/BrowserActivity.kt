@@ -1,0 +1,857 @@
+package com.plainbrowser.app
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.pm.PackageManager.ResolveInfoFlags
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.drawable.ColorDrawable
+import android.os.Bundle
+import android.os.PersistableBundle
+import android.provider.Settings
+import android.view.Choreographer
+import android.view.MotionEvent
+import android.view.ViewTreeObserver
+import android.view.WindowInsets
+import android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+import android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+import androidx.activity.BackEventCompat
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.annotation.StringRes
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import com.plainbrowser.core.browsercore.AddressBarInput
+import com.plainbrowser.core.browsercore.BackHold
+import com.plainbrowser.core.browsercore.BackRules
+import com.plainbrowser.core.browsercore.BackState
+import com.plainbrowser.core.browsercore.ChromeState
+import com.plainbrowser.core.browsercore.ControlRules
+import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HapticKind
+import com.plainbrowser.core.browsercore.HistoryReach
+import com.plainbrowser.core.browsercore.KeyHandOff
+import com.plainbrowser.core.browsercore.LinkTracking
+import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageFacts
+import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.ProfileID
+import com.plainbrowser.core.browsercore.RecentsPicture
+import com.plainbrowser.core.browsercore.RetryWatch
+import com.plainbrowser.core.browsercore.SiteChoice
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.browsercore.WindowID
+import com.plainbrowser.core.browsercore.WindowValues
+import com.plainbrowser.core.browsercore.chromeState
+import com.plainbrowser.core.browsercore.openerOf
+import com.plainbrowser.core.browsercore.showsPrivate
+import com.plainbrowser.core.shared.PlainCommand
+import com.plainbrowser.core.signposts.Interval
+import com.plainbrowser.core.signposts.OpenIntervals
+import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.core.storage.AddressBarCandidates
+import com.plainbrowser.core.storage.addressBarCandidates
+import com.plainbrowser.core.storage.readAddressSearchAhead
+import com.plainbrowser.engine.web.EngineTab
+import com.plainbrowser.engine.web.EngineTrouble
+import com.plainbrowser.engine.web.PageFailure
+import com.plainbrowser.engine.web.PageSecurity
+import com.plainbrowser.engine.web.WindowEngines
+import com.plainbrowser.platform.android.AccessState
+import com.plainbrowser.platform.android.Clips
+import com.plainbrowser.platform.android.ClosedNetwork
+import com.plainbrowser.platform.android.SystemAccess
+import com.plainbrowser.platform.android.SystemFeature
+import com.plainbrowser.platform.android.mayUseLocalNetwork
+import com.plainbrowser.platform.android.permissions
+import com.plainbrowser.platform.android.whileStarted
+import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.designsystem.Paper
+import com.plainbrowser.ui.designsystem.PlainWindow
+import com.plainbrowser.ui.designsystem.Toast
+import com.plainbrowser.ui.designsystem.followLook
+import com.plainbrowser.ui.designsystem.withPrivateLook
+import com.plainbrowser.ui.shell.BrowserActions
+import com.plainbrowser.ui.shell.BrowserScreen
+import com.plainbrowser.ui.shell.PageStateView
+import com.plainbrowser.ui.shell.PageStep
+import com.plainbrowser.ui.shell.SearchDrawings
+import com.plainbrowser.ui.shell.WindowReader
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+
+/**
+ * One window of Plain (docs/plan/01, 2.3). It holds nothing that has to outlive it: its tabs are `AppTabs`', what it shows besides is [WindowRegistry]'s
+ * memory, and Android gets what [WindowState] writes.
+ *
+ * Before its first frame it makes no Compose, no engine and no service, and reads no file but the small one that says what this frame shows ([LaunchScreen]), on
+ * another thread.
+ */
+class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
+    private val services get() = (application as PlainApplication).services
+    private val windows get() = services.windows
+    private val keys = KeyHandOff { act -> window.decorView.post(act) }
+    /** The commit of a frame is told on any thread, and only once the frame has gone to the display. */
+    private val picture = RecentsPicture(::setRecentsScreenshotEnabled) { act ->
+        val decor = window.decorView
+        decor.viewTreeObserver.registerFrameCommitCallback { decor.post(act) }
+    }
+    private val privateCover = PrivateCover(this)
+    private var kept: PersistableBundle? = null
+    private var isEndedByApp = false
+    private var isPrivate = false
+    private lateinit var screen: BrowserScreen
+    /** The colour of its paper. */
+    private var ground = 0
+
+    /** Of the first window of the process alone, unless it comes with a command. */
+    internal var launch: LaunchScreen<Bitmap>? = null
+        private set
+    /** It was made for a command, so the field stays closed. */
+    private var comesWithCommand = false
+    /** The last tab's picture may still be shown. */
+    private var awaitsPage = false
+
+    /** From the first frame on. */
+    internal var engines: WindowEngines? = null
+        private set
+
+    /** Which window of the store this is. */
+    lateinit var id: WindowID
+        private set
+    override val firstFrame = FirstFrame()
+    override lateinit var values: WindowValues
+        private set
+
+    private val hold = BackHold()
+    private val back = object : OnBackPressedCallback(enabled = false) {
+
+        override fun handleOnBackStarted(backEvent: BackEventCompat) = hold.begin(backState)
+        override fun handleOnBackProgressed(backEvent: BackEventCompat) = if (hold.isOn) screen.backHeld(backEvent.progress) else Unit
+        override fun handleOnBackCancelled() {
+            if (hold.cancel()) screen.backCancelled()
+        }
+
+        override fun handleOnBackPressed() {
+            if (hold.release(backState) == null) return
+            if (!screen.back()) this@BrowserActivity.goBack()
+        }
+    }
+
+    /** Up to Android 16 only for a window that Plain opened itself: one from the launcher has no [persistent] there (docs/plan/03, 2.3 item 6). */
+    override fun onCreate(state: Bundle?, persistent: PersistableBundle?) {
+        kept = persistent
+        super.onCreate(state, persistent)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val saved = WindowState.read(savedInstanceState) ?: WindowState.read(kept)
+        // Not [kept]: from Android 17 on a new start of the launcher's window gets it too, and then a test would not have its store emptied.
+        TestLaunch.begin(this, restored = savedInstanceState != null)
+        super.onCreate(savedInstanceState)
+        val claimed = windows.created(this, saved)
+        services.windowMade(taskId)
+        id = claimed.id
+        val copy = CommandCopy.read(intent, isRestored = savedInstanceState != null || kept != null)
+        comesWithCommand = windows.commands.awaits(copy)
+        launch = services.launchScreen(saved?.id, claimed.isPrivate, comesWithCommand)
+        if (launch?.isCoal == true) windows.beganCoal(id)
+        show(isPrivate = claimed.isPrivate || launch?.isCoal == true)
+        launch?.let(::begin)
+        // From the first frame on beside the fold. A phone without a hinge does not pay for the library before that frame: [begun] asks then.
+        if (packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)) followFolds()
+        onBackPressedDispatcher.addCallback(this, back)
+        whileStarted(windows.flows.window(id)) { now ->
+            windows.nextScreen(now, isPrivate, values)?.let(::change)
+            showPages()
+        }
+        // Another window may take its tabs while nobody sees this one, and what it showed must not count as shown.
+        lifecycleScope.launch { windows.flows.window(id).collect { if (it == null) showPages() } }
+        windows.arrived(this, id, copy)
+        watchFirstFrame()
+    }
+
+    /** By now the field has the text of before, and Android has given the keys back to the view that had them. */
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (comesWithCommand) screen.clear { }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        services.freshStartIfAny?.cameBack()
+        firstFrame.after(windows::cameToFront)
+        engines?.isSeen = true
+        // Somebody may have been in the settings.
+        localNetwork = null
+        localNetworkMayHaveChanged()
+        ahead?.seen(true)
+    }
+
+    /** Also after a cover that went before it hid the window: then there is no [onStart]. */
+    override fun onResume() {
+        super.onResume()
+        services.freshStartIfAny?.cameBack()
+        privateCover.rule.resumed()
+    }
+
+    override fun onPause() {
+        privateCover.rule.paused()
+        super.onPause()
+    }
+
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        privateCover.rule.topmost(isTopResumedActivity)
+        if (!isTopResumedActivity) return windows.unused(id)
+        windows.used(id)
+        // The settings may have stood beside Plain, and then there is no [onStart]. The page comes by itself if they allow it now.
+        if (saysLocalNetwork) lookAtLocalNetwork(::localNetworkNow)
+        services.doorKeeper.windowInUse()
+    }
+
+    override fun onStop() {
+        privateCover.rule.stopped()
+        windows.left()
+        services.writeVisits()
+        engines?.isSeen = false
+        ahead?.seen(false)
+        super.onStop()
+        services.freshStartIfAny?.left()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        TestLaunch.begin(this, restored = false)
+        windows.arrived(this, id, CommandCopy.read(intent, isRestored = false))
+    }
+
+    // --- Commands from outside ---
+
+    override val showsPrivate get() = isPrivate
+
+    override fun comeForward() = startActivity(Intent(this, BrowserActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+
+    override val isSeen get() = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
+    @Suppress("DEPRECATION") // Nobody waits for a result. This one alone can be ended from here.
+    override fun cover() {
+        privateCover.rule.ourSheetOpens()
+        startActivityForResult(
+            Intent(this, CoverActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(FreshStart.COLOR, ground).putExtras(Bundle().apply { putBinder(FreshStart.LIFE, FreshStart.life) }), COVER,
+        )
+    }
+
+    override fun uncover() = finishActivity(COVER)
+
+    override suspend fun drawn() = suspendCancellableCoroutine { wait -> firstFrame.after { if (wait.isActive) wait.resume(Unit) } }
+
+    override suspend fun clearScreen() = clearOf { screen }
+
+    /** 03 P3-16 puts the others on the screen. */
+    override fun perform(command: PlainCommand) = TestIsolation.note("command ${command.signpostName}")
+
+    // --- Its launch ---
+
+    private fun begin(launch: LaunchScreen<Bitmap>) {
+        if (launch.opensToSearch) launch.search(screen::focusField)
+        if (launch.hint == null) return
+        awaitsPage = true
+        // The last moment before the frame: the picture had all the time until here.
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                val shown = launch.picture(late = { picture -> runOnUiThread { if (awaitsPage) screen.showPicture(picture, fades = true) } })
+                if (shown != null) screen.showPicture(shown, fades = false)
+                return true
+            }
+        })
+        screen.pages.uncovered = ::dropPicture
+    }
+
+    private fun dropPicture() {
+        awaitsPage = false
+        screen.hidePicture()
+    }
+
+    /** The stored tabs are read, or this start goes on without them. */
+    private fun settle() {
+        // Coal ends now, also when no tab could be read and so none has said so.
+        windows.nextScreen(windows.store.window(id), isPrivate, values)?.let(::change)
+        search.storeChanged()
+        val launch = launch ?: return
+        if (launch.isCoal) launch.search(screen::focusField)
+        if (!launch.isOf(windows.store.selectedTabID(id))) dropPicture()
+        launch.settled()
+    }
+
+    private fun tellKeys() { launch?.keys(hasWindowFocus() && screen.isFieldFocused) }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> engines?.hasFinger = true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> engines?.hasFinger = false
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        privateCover.windowFocus(hasFocus)
+        tellKeys()
+    }
+
+    // --- What it shows ---
+
+    private fun show(isPrivate: Boolean) {
+        this.isPrivate = isPrivate
+        picture.shows(isPrivate)
+        values = windows.memory.values(id, isPrivate)
+        screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet))
+        screen.coverChanged = { backTurns() }
+        screen.fieldFocusChanged = ::tellKeys
+        screen.source = search
+        showBars()
+        setContentView(screen)
+        privateCover.follow(isPrivate)
+        if (engines != null) joinEngine()
+        screen.followLook { look ->
+            ground = Paper.flat(look)
+            window.setBackgroundDrawable(ColorDrawable(ground))
+            val light = APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (look.isDark) 0 else light, light)
+        }
+    }
+
+    private fun change(isPrivate: Boolean) {
+        // The next screen is another mode's, or has other words: the picture is not of it.
+        awaitsPage = false
+        val old = screen
+        old.keep()
+        // Let go before the next screen is made: its tab may be of the other mode, and the watch would go on telling the old screen.
+        watched = null
+        unwatch()
+        show(isPrivate)
+        old.replaced()
+    }
+
+    // --- Its pages ---
+
+    private fun joinEngine() {
+        engines?.leave()
+        engines = services.browser().pool.window(screen.pages).also {
+            screen.pages.touched = it::touched
+            screen.pages.keyComes = it::releaseKeyHolders
+            it.isSeen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        }
+        said = null
+        showPages()
+    }
+
+    /** Null, as nearly always: the engine works, or nobody knows yet. */
+    private var trouble: EngineTrouble? = null
+    /** Private tabs get no page in this process. */
+    private var hasNoPrivate = false
+    /** The store's page of the app that brings the engine, on a phone that has a store. */
+    private var update: Intent? = null
+
+    // --- What stands in the place of a page (BrowserViewController+Tab.swift: `updatePageState`) ---
+
+    /** What this screen says now, and of which tab. */
+    private var said: Pair<TabID?, Any>? = null
+    private val retry = RetryWatch()
+    /** The number of the last load that failed in the tab on screen. */
+    private var failures = 0
+
+    private fun showState(tab: EngineTab?) {
+        val page = tab?.state?.value
+        val failure = page?.failure
+        if (failure != null) failures = failure.number
+        val hasFailed = failure != null && !page.isLoading
+        // Somebody has allowed it since, in Android's question, in the settings or for another tab: what they wanted comes by itself. Once: it may go on failing.
+        if (hasFailed && failure.reason == LoadFailure.LocalNetwork && allowedTry != tab.id to failure.address && mayUseLocalNetwork(this)) {
+            allowedTry = tab.id to failure.address
+            return tryAgain(tab, failure)
+        }
+        if (retry.update(tab?.id, page?.isLoading == true, hasFailed, failures, failure?.address) && !screen.isSheetOpen) Haptics.play(HapticKind.Failed)
+        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (hasFailed) Failed(it, closedNetwork(it)) else Retried }
+        if (now == said) return
+        said = now
+        screen.pages.say(when (val why = now?.second) {
+            is EngineTrouble -> troubleState(why)
+            is Failed if why.failure.reason == LoadFailure.LocalNetwork -> localNetworkState(why.failure)
+            is Failed -> {
+                val again = PageStateView.State.Button(getString(Words.string.s_try_again_df0fe9e0)) { tryAgain(tab!!, why.failure) }
+                if (why.closed == null) PageStateView.State(getString(why.failure.reason.words), again)
+                else PageStateView.State(getString(why.closed), PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings), again)
+            }
+            // The engine's own error page is still there until the next one comes, and its words are not Plain's.
+            Retried -> PageStateView.State("", null)
+            Expired -> PageStateView.State(
+                getString(Words.string.s_page_expired_0fe8e96d), PageStateView.State.Button(getString(Words.string.s_back_76900f1b), ::goBack).takeIf { page?.canGoBack == true },
+            )
+            NoPrivate -> PageStateView.State(getString(Words.string.s_engine_noprivatetabs_7442d63e), null)
+            else -> null
+        })
+    }
+
+    /** What Android would do if it were asked for the local network. Null: not looked yet. */
+    private var localNetwork: AccessState? = null
+    /** The page that was tried again by itself since Plain may use it. */
+    private var allowedTry: Pair<TabID, String>? = null
+    private val localNetworkQuestion = registerForActivityResult(RequestPermission()) { _ -> lookAtLocalNetwork { access, mayExplain -> access.answered(SystemFeature.LOCAL_NETWORK, mayExplain) } }
+
+    private fun localNetworkState(failure: PageFailure): PageStateView.State {
+        if (localNetwork == null) lookAtLocalNetwork(::localNetworkNow)
+        return PageStateView.State(getString(failure.reason.words), if (mayUseLocalNetwork(this)) PageStateView.State.Button(getString(Words.string.s_try_again_df0fe9e0)) { watched?.let { tryAgain(it, failure) } } else when (localNetwork) {
+            AccessState.DENIED_FOR_GOOD -> PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings)
+            AccessState.BLOCKED_BY_POLICY -> null
+            else -> PageStateView.State.Button(getString(Words.string.s_allow_e213c161)) { localNetworkQuestion.launch(SystemFeature.LOCAL_NETWORK.permissions.single()) }
+        })
+    }
+
+    private suspend fun localNetworkNow(access: SystemAccess, mayExplain: Boolean) = access.state(SystemFeature.LOCAL_NETWORK, mayExplain)
+
+    /** One after the other: the answer to Android's question is written down before the next look. */
+    private var looks: Job? = null
+    private fun lookAtLocalNetwork(state: suspend (SystemAccess, Boolean) -> AccessState) {
+        val before = looks
+        looks = lifecycleScope.launch {
+            before?.join()
+            localNetwork = state(services.access, SystemFeature.LOCAL_NETWORK.permissions.any(::shouldShowRequestPermissionRationale))
+            localNetworkMayHaveChanged()
+        }
+    }
+
+    private val saysLocalNetwork get() = (said?.second as? Failed)?.failure?.reason == LoadFailure.LocalNetwork
+    private fun localNetworkMayHaveChanged() {
+        if (!saysLocalNetwork) return
+        said = null
+        showBars()
+    }
+
+    private object Retried
+    private object NoPrivate
+    /** Nothing brings its page back. */
+    private object Expired
+
+    /** @property closed the sentence that names the network which the phone keeps from Plain, in place of the failure's own */
+    private data class Failed(val failure: PageFailure, @param:StringRes val closed: Int?)
+
+    private fun tryAgain(tab: EngineTab, failure: PageFailure) {
+        retry.begin(tab.id, failure.address, failure.number)
+        tab.reload()
+    }
+
+    /** From the first load on that failed for want of a network. */
+    private var isAskingForNetwork = false
+
+    /** Only where Android itself says so. In doubt the phone is offline. */
+    @StringRes private fun closedNetwork(failure: PageFailure): Int? {
+        if (failure.reason != LoadFailure.Offline) return null
+        val closed = services.network.closed
+        if (!isAskingForNetwork) {
+            // First: it answers at once, and that comes here again.
+            isAskingForNetwork = true
+            whileStarted(closed, ::networkChanged)
+        }
+        return when (closed.value) {
+            ClosedNetwork.MOBILE -> Words.string.s_cellular_data_is_off_for_plain_e998f50b
+            ClosedNetwork.WIFI -> Words.string.s_wi_fi_is_off_for_plain_eb84e631
+            ClosedNetwork.OTHER, null -> null
+        }
+    }
+
+    private fun networkChanged(closed: ClosedNetwork?) {
+        val (id, why) = said ?: return
+        // It is open again, perhaps since the person was in the settings: what they wanted comes by itself.
+        if (closed == null && why is Failed && why.closed != null) watched?.takeIf { it.id == id }?.let { tryAgain(it, why.failure) } else showBars()
+    }
+
+    private fun openOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+
+    private fun troubleState(trouble: EngineTrouble) = when (trouble) {
+        is EngineTrouble.TooOld -> PageStateView.State(
+            getString(Words.string.s_engine_tooold_2dc4399e), update?.let { PageStateView.State.Button(getString(Words.string.s_engine_update_863a4703)) { openStore(it) } },
+        )
+        EngineTrouble.DoesNotStart ->
+            PageStateView.State(getString(Words.string.s_engine_doesnotstart_f2f5138a), PageStateView.State.Button(getString(Words.string.s_try_again_df0fe9e0), services.freshStart::begin))
+    }
+
+    private fun storePage(trouble: EngineTrouble.TooOld): Intent? {
+        val page = Intent(Intent.ACTION_VIEW, "market://details?id=${trouble.provider ?: return null}".toUri())
+        return page.takeIf { packageManager.resolveActivity(it, ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())) != null }
+    }
+
+    private fun openStore(page: Intent): Unit = try { startActivity(page) } catch (_: ActivityNotFoundException) {
+        // The store went since it was asked for.
+        update = null
+        said = null
+        showBars()
+    }
+
+    private fun showPages() {
+        // Before the first frame there is no engine, and nobody may ask for one: the bar shows what the store knows. Nor does a page of the other mode come into this screen.
+        val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
+        engines?.show(shown)
+        val tab = shown.firstOrNull()
+        if (tab !== watched) {
+            watched = tab
+            unwatch()
+            // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
+            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
+        }
+        showBars()
+    }
+
+    // --- Its bars ---
+
+    private var watched: EngineTab? = null
+    private var watch = emptyList<Job>()
+    private fun unwatch() {
+        watch.forEach(Job::cancel)
+        watch = emptyList()
+    }
+    private var state = ChromeState()
+
+    /** The rules get one state for each change, and Back and the bar the same. */
+    private fun showBars() {
+        val shown = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] }?.takeIf { it.isPrivate == isPrivate }
+        val page = watched?.takeIf { it.id == shown?.id }?.state?.value
+        state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
+        ahead?.loads(state.condition == PageCondition.Loading)
+        val notSecure = page?.security == PageSecurity.NotSecure
+        screen.show(
+            state, PillPage.of(page?.address ?: shown?.url, FixedChoices.defaultSearchEngine, notSecure),
+            HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true),
+        )
+        screen.ground(page?.ground)
+        showState(watched?.takeIf { it.id == shown?.id })
+        val now = Arrival(shown?.id, page?.arrival)
+        if (now != arrival) navigation += 1
+        arrival = now
+        this.page = BackState(tab = shown?.id, navigation = navigation, canGoBack = page?.canGoBack == true, returnsToOpener = shown?.let(windows.store::openerOf), layout = layout)
+        backTurns()
+    }
+
+    // --- Back ---
+
+    /** The page as Back sees it, and with what the screen has over it. Made at each change, not at each step of a finger. */
+    private var page = BackState()
+    private var backState = BackState()
+    /** Which entry of which tab is there. The tab's number begins anew with another view, so any other one is another entry. */
+    private data class Arrival(val tab: TabID?, val count: Long?)
+    private var arrival: Arrival? = null
+    /** Goes up with every entry that came, also one that a page made inside itself, and with every other tab. */
+    private var navigation = 0L
+    /** Goes up with every fold and resize. */
+    private var layout = 0L
+
+    private fun backTurns() {
+        backState = screen.backState(page)
+        if (hold.ends(backState)) screen.backCancelled()
+        back.isEnabled = BackRules.next(backState) != null
+    }
+
+    private fun goBack() {
+        val tab = watched
+        if (tab?.state?.value?.canGoBack == true) return tab.goBack()
+        val entry = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] } ?: return
+        // The store shows the opener again.
+        if (windows.store.openerOf(entry) != null) windows.store.close(entry.id)
+    }
+
+    private fun step(by: Int) {
+        val list = windows.store.tabs(id, isPrivate)
+        val at = list.indexOfFirst { it.id == windows.store.selectedTabID(id) }
+        if (at >= 0) list.getOrNull(at + by)?.let { windows.store.select(it.id) }
+    }
+
+    internal val clips = Clips(this)
+
+    private val asked = object : BrowserActions {
+        override fun goTo(text: String) = go(text)
+        override fun copy(address: String) {
+            Signposter.event(Signposts.copyLink)
+            // A copy goes to other people.
+            clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
+            Haptics.play(HapticKind.Success)
+        }
+        override fun share() = sharePage()
+        override fun back() = goBack()
+        override fun forward() { watched?.goForward() }
+        override fun reload() { watched?.reload() }
+        override fun reloadFromOrigin() {
+            // The page may have begun to load while the menu was open.
+            if (!ControlRules(state).reloadFromOrigin) return Haptics.play(HapticKind.NothingThere)
+            // On the screen it looks like any reload: this says that the stronger one was taken.
+            Haptics.play(HapticKind.Tap)
+            watched?.reloadFromOrigin()
+        }
+        override fun history(forward: Boolean): List<PageStep> {
+            val tab = watched ?: return emptyList()
+            return tab.historySteps(forward).map { step -> PageStep(step.title, step.address, step.offset) { if (tab === watched) tab.go(step) } }
+        }
+        override fun stop() { watched?.stop() }
+        override fun previousTab() = step(-1)
+        override fun nextTab() = step(1)
+        override fun newTab() { windows.store.open(window = id, isPrivate = isPrivate) }
+        /** Nobody comes here before the first step that brings a row (`SiteSettingsItem.waitsFor`). */
+        override fun site(choice: SiteChoice, of: PageOrigin) = error("Site Settings has no such row yet")
+    }
+
+    /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */
+    private fun sharePage() {
+        val tab = watched ?: return
+        val page = tab.state.value
+        val address = page.address ?: return
+        Signposter.event(Signposts.share)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(address, LinkTracking.Use.Sharing))
+        windows.store.tabs[tab.id]?.title?.takeIf { page.failure == null && it.isNotEmpty() }?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
+        privateCover.rule.ourSheetOpens()
+        startActivity(Intent.createChooser(send, null))
+    }
+
+    /** False: there was nothing to go to. */
+    private fun go(text: String): Boolean {
+        val input = AddressBarInput.of(text)
+        val typed = input?.destination(FixedChoices.defaultSearchEngine)
+        if (typed == null) {
+            Haptics.play(HapticKind.NothingThere)
+            return false
+        }
+        // The search is the engine's own address and stays as it is.
+        val address = if (input is AddressBarInput.Url) LinkTracking.cleaned(typed, LinkTracking.Use.Navigation) else typed
+        load(address)
+        return true
+    }
+
+    /** @param learned the text that it was picked for */
+    private fun load(address: String, learned: String? = null) = firstFrame.after {
+        // Without this the store would open the tab in another window.
+        if (windows.store.window(id) == null) return@after
+        val tab = windows.store.selectedTabID(id) ?: windows.store.open(window = id, isPrivate = isPrivate)
+        if (learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, learned, address) }
+        services.browser().pages.load(tab, address, VisitKind.Typed)
+    }
+
+    // --- What the field finds ---
+
+    private val search by lazy(LazyThreadSafetyMode.NONE) {
+        val read: suspend (ProfileID, String) -> AddressBarCandidates? = { profile, typed -> services.core().databases.database(profile)?.addressBarCandidates(typed) }
+        val readAhead: suspend (ProfileID) -> Unit = { services.core().databases.database(it)?.readAddressSearchAhead() }
+        WindowSearch(id, { isPrivate }, { windows.store }, lifecycleScope, read, readAhead, places) { screen.found(it) }
+    }
+
+    private val places = object : SearchPlaces {
+        override fun load(address: String, learned: String?) = this@BrowserActivity.load(address, learned)
+        override fun isEmpty(tab: TabID) = windows.store.tabs[tab]?.url == null &&
+            watched?.takeIf { it.id == tab }?.state?.value?.run { address != null || isLoading || failure != null } != true
+        override fun comeForward(window: WindowID) = windows.bringForward(window)
+        override fun nothingThere() = Haptics.play(HapticKind.NothingThere)
+        override fun windowIsGone() {
+            nothingThere()
+            screen.say(Toast(getString(Words.string.s_that_window_was_closed_92893cbb)))
+        }
+    }
+
+    private val shape = Configuration()
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val what = shape.updateFrom(newConfig)
+        if (what and ActivityInfo.CONFIG_SCREEN_SIZE != 0) turns() else newLayout()
+        // Size and look the views follow by themselves. Words and sizes of text they were made with.
+        if (what and MADE_WITH != 0) change(isPrivate)
+        // The folds come in dp. The library tells them again to whoever asks anew.
+        if (what and ActivityInfo.CONFIG_DENSITY != 0 && folding != null) followFolds()
+    }
+
+    private fun newLayout() {
+        layout += 1
+        page = page.copy(layout = layout)
+        backTurns()
+    }
+
+    private val intervals = OpenIntervals { delay, act -> window.decorView.postDelayed(act, delay.inWholeMilliseconds) }
+    private var turning = Interval.None
+
+    /** The window has another size or bends: until the frame that shows it so. The new size and the new fold come one by one, and make one layout. */
+    private fun turns() {
+        newLayout()
+        if (turning != Interval.None) return
+        turning = intervals.begin(Signposts.foldTransition)
+        if (turning == Interval.None) return
+        val decor = window.decorView
+        decor.viewTreeObserver.registerFrameCommitCallback {
+            decor.post {
+                intervals.arrived(Signposts.foldTransition, turning)
+                turning = Interval.None
+            }
+        }
+        decor.invalidate()
+    }
+
+    /** Who listens for the folds; null before anybody has asked. */
+    internal var folding: Job? = null
+        private set
+
+    /** A window made anew has the last ones it knew until the library answers. */
+    private fun followFolds() {
+        folding?.cancel()
+        folding = whileStarted(WindowReader.folds(this)) { folds ->
+            if (folds == windows.memory.folds(id)) return@whileStarted
+            windows.memory.keep(id, folds)
+            turns()
+            screen.folds(folds)
+        }
+    }
+
+    private fun watchFirstFrame() {
+        shape.setTo(resources.configuration)
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+            private var isSeen = false
+            override fun onDraw() {
+                if (isSeen) return
+                isSeen = true
+                // The turn that shows the window is over when the next frame begins. What waits for the first frame comes after it, so nothing of that is in it.
+                Choreographer.getInstance().postFrameCallback {
+                    launch?.firstFrame()
+                    decor.post {
+                        decor.viewTreeObserver.removeOnDrawListener(this)
+                        if (!isDestroyed) begun()
+                    }
+                }
+            }
+        })
+    }
+
+    /** Taken off in [onDestroy]: Android can keep the root of a window that has ended, and with it whatever listens there. */
+    private val frames = ViewTreeObserver.OnDrawListener { engines?.draws() }
+
+    /** The window is on the screen: now what costs time. */
+    private fun begun() {
+        Haptics.prepare()
+        services.startCore()
+        joinEngine()
+        window.decorView.viewTreeObserver.addOnDrawListener(frames)
+        lifecycleScope.launch {
+            // The words go again when an engine that was given up answers after all.
+            services.browser().pool.trouble.dropWhile { it == null }.collectLatest { found ->
+                // No page comes while it is there, and the picture would stand for one that nobody can use.
+                if (found != null) dropPicture()
+                // A button that could do nothing is never shown, so this is asked before anything is.
+                if (found is EngineTrouble.TooOld) update = withContext(Dispatchers.Default) { storePage(found) }
+                trouble = found
+                showBars()
+            }
+        }
+        lifecycleScope.launch {
+            services.browser().pool.hasNoPrivateProfile.collect {
+                if (hasNoPrivate == it) return@collect
+                hasNoPrivate = it
+                showBars()
+            }
+        }
+        TestLaunch.whenStoreIsReady(lifecycleScope) {
+            services.core()
+            windows.load()
+        }
+        lifecycleScope.launch {
+            windows.load()
+            settle()
+        }
+        firstFrame.drawn()
+        // Android obliges no maker to say that a phone has a hinge.
+        if (folding == null) followFolds()
+        services.prepareLinks()
+        lifecycleScope.launch { drawAhead() }
+        services.followFavorites()
+    }
+
+    // --- The search's drawings, ahead of its first opening ---
+
+    /** Null once they are made, as nearly always. */
+    private var ahead: SearchAhead? = null
+
+    private suspend fun drawAhead() {
+        val note = DrawnAheadNote(applicationContext)
+        if (services.drewAhead || withContext(Dispatchers.Default) { note.isThere() }) return
+        val drawings = SearchDrawings(withPrivateLook(isPrivate))
+        ahead = SearchAhead(
+            MainLine(), drawings.count,
+            // Someone types.
+            isBusy = { services.drewAhead || window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true },
+            draw = { piece, done -> drawings.draw(piece, mainExecutor, done) },
+        ) {
+            ahead = null
+            services.drewAhead(note)
+        }.also {
+            it.loads(state.condition == PageCondition.Loading)
+            it.seen(isSeen)
+        }
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        ahead?.disturbed()
+    }
+
+    // --- What it leaves ---
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        screen.keep()
+        super.onSaveInstanceState(outState)
+        WindowState.write(windows.saved(id, isPrivate), outState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
+        super.onSaveInstanceState(outState, outPersistentState)
+        WindowState.writeIdentity(windows.saved(id, isPrivate), outPersistentState)
+    }
+
+    override fun finish() {
+        isEndedByApp = true
+        super.finish()
+    }
+
+    override fun onDestroy() {
+        screen.keep()
+        search.closed()
+        privateCover.end()
+        engines?.leave()
+        window.decorView.viewTreeObserver.removeOnDrawListener(frames)
+        windows.destroyed(this, id, isFinishing, isEndedByApp, isChangingConfigurations)
+        // Who still waits for a sheet to go would hold this window.
+        screen.replaced()
+        if (isFinishing) services.windowClosed(taskId)
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val COVER = 1
+        const val MADE_WITH = ActivityInfo.CONFIG_LOCALE or ActivityInfo.CONFIG_LAYOUT_DIRECTION or ActivityInfo.CONFIG_FONT_SCALE or
+            ActivityInfo.CONFIG_FONT_WEIGHT_ADJUSTMENT or ActivityInfo.CONFIG_DENSITY
+    }
+}

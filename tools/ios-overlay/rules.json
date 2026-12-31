@@ -1,0 +1,119 @@
+{
+  "_note": "How much is in the files of rules, kept by hand: tools/contract/overlay.py compares it with the run and with contract/ (docs/development.md). A smaller number here is a decision to test less, so it needs a reason in the commit.",
+  "files": {
+    "contract/vectors/browser/tab-rules.json": {
+      "scripts": {
+        "open, children and close": 18, "a batch closes and comes back as one": 17, "pinned tabs stay first": 16, "a split is one entry": 23,
+        "a split's empty half": 13, "a waiting or loading empty half stays": 9, "the fallback": 15, "private tabs are never saved": 14, "profiles": 24,
+        "profiles from another device": 4, "windows": 21, "the archive": 35, "a pair on screen ends": 42, "a pair beside the screen": 42,
+        "pairs of private tabs": 23, "the closed list is full": 88, "as many profiles as there can be": 18, "an empty session": 10,
+        "a session with everything": 9, "a closed list that is too long": 2, "how a closed split comes back": 13, "room and age in the archive": 25,
+        "idle empty tabs": 19, "what the archive gives back": 30, "a tab with something in it is no empty tab": 29, "windows that merge": 19,
+        "a closed window comes back": 22, "the picture of a tab": 18, "a change that nobody saved": 24, "the tabs of the time before the session was read": 25,
+        "the empty halves of the time before": 11, "tabs of another profile": 34, "a deleted profile leaves the screen": 6, "a damaged session": 2,
+        "an old split with an empty pane": 3, "a child is never put into a split": 18, "the start page stays": 19, "a deleted profile and other windows": 10,
+        "a saved session that holds private tabs": 14, "names that clash from the start": 5, "private tabs of another profile": 39,
+        "a fallback becomes a tab": 34, "windows that merge with a pinned fallback and a pair": 20, "two pairs beside each other": 36,
+        "a tab chosen beside an empty half": 29, "which closed tabs come back": 22, "a batch of two windows and two profiles": 18,
+        "a private tab opens a split in a window of another profile": 4, "a closed batch from an older version": 8, "a tab goes to the archive again": 18,
+        "an opener that a tab cannot go back to": 33, "a batch, tab by tab": 61, "a start page beside a tab": 28,
+        "a pair that moves, turns, loses a side and comes back": 58, "nothing is left of a fallback": 7, "pairs and doubles in a saved session": 6,
+        "what two stores both hold": 12, "a child opens in the window of its opener": 8, "a saved tab on screen brings its own pair, not the first": 3, "a tab chosen for the other pane trades places": 9, "a pane that is traded takes no third tab": 7, "a tab chosen for the pane beside an empty half": 7, "a fallback that ends on screen stays": 7, "walk 1": 53, "walk 2": 51, "walk 3": 48, "walk 4": 52, "walk 5": 52, "walk 6": 50, "walk 7": 51, "walk 8": 54,
+        "walk 9": 40, "walk 10": 52, "walk 11": 50, "walk 12": 49, "walk 13": 53, "walk 14": 52, "walk 15": 37, "walk 16": 51, "walk 17": 52, "walk 18": 48,
+        "walk 19": 50, "walk 20": 54, "walk 21": 47, "walk 22": 53, "walk 23": 51, "walk 24": 45, "walk 25": 49, "walk 26": 51, "walk 27": 44, "walk 28": 51,
+        "walk 29": 56, "walk 30": 51, "walk 31": 46, "walk 32": 53, "batches 1": 38, "batches 2": 40, "batches 3": 42, "batches 4": 41, "batches 5": 42,
+        "batches 6": 42, "batches 7": 42, "batches 8": 36, "batches 9": 32, "batches 10": 43, "batches 11": 38, "batches 12": 40
+      },
+      "calls, and those that did something": {
+        "launch": [136, 134], "open": [550, 550], "wait": [256, 0], "close": [220, 214], "select": [235, 216], "forget_opener": [5, 3],
+        "reopen_last": [119, 93], "clear_closed": [3, 2], "pin": [54, 39], "close_all": [65, 41], "close_others": [52, 36], "move": [141, 127],
+        "split": [130, 88], "focus_pane": [47, 13], "swap_panes": [30, 9], "swap_split": [7, 6], "move_split": [15, 12], "close_pane": [75, 24],
+        "page": [25, 22], "separate": [16, 14], "pair": [225, 101], "relaunch": [55, 36], "engine": [55, 0], "open_fallback": [46, 46],
+        "mark_fallback": [14, 13], "end_fallback": [1, 1], "discard": [49, 48], "restore_private": [6, 6], "add_profile": [11, 5], "rename_profile": [8, 5],
+        "delete_profile": [11, 9], "remote_profiles": [8, 6], "add_window": [64, 63], "merge_window": [56, 15], "close_window": [53, 52],
+        "archive_idle": [63, 30], "close_idle_empty": [57, 6], "take_archive_notice": [5, 3], "restore_archived": [28, 14], "delete_archived": [3, 2],
+        "clear_archive": [3, 3], "prune_archive": [3, 3], "ask": [213, 213], "reopen": [59, 55], "save": [2, 2], "flush": [2, 2], "set_thumbnail": [45, 43],
+        "adopt_private": [7, 5], "keep_empty_halves": [2, 2]
+      }
+    },
+    "contract/vectors/browser/launch-rules.json": {"opening": 8, "on_return": 28, "is_long_away": 7, "hold": [3376, 12], "save": 16, "new_tab": 6},
+    "contract/vectors/browser/control-rules.json": {
+      "chrome": {
+        "members": [
+          "hasTab: false, true", "isFallback: false, true", "hasPage: false, true", "condition: loaded, loading, failed, crashed, awaitingResubmit",
+          "isPrivate: false, true", "canGoBack: false, true", "canGoForward: false, true", "isReaderOpen: false, true", "isFindOpen: false, true",
+          "isEditing: false, true", "hasDownloads: false, true", "hasQuery: false, true", "showsFocusRows: false, true", "others: 0, 1, 2",
+          "listCount: 0, 1, 2, 3", "closableInList: 0, 1, 2, 3", "closableOthers: 0, 1, 2", "hasPrevious: false, true", "hasNext: false, true",
+          "isSwitchingTabs: false, true", "hasClosed: false, true", "hasArchived: false, true", "offersImport: false, true", "usesVerticalBar: false, true",
+          "usesTopBar: false, true", "isWebPage: false, true", "isPostFrame: false, true", "isReaderAvailable: false, true", "isPDF: false, true",
+          "darkPages: none, available, converted, off", "pageAppearance: off, light, dark", "pageAppearanceIsOwn: false, true", "isForeignLanguage: false, true",
+          "isUnreadLanguage: false, true", "isSummaryLanguage: true, false", "isTranslated: false, true", "isCookieBannersOff: false, true",
+          "hiddenItemCount: 0, 1, 2", "isHidingItems: false, true", "offersMessages: false, true", "isMessagesInPane: false, true", "isNarrowWindow: false, true",
+          "isMessagesSurfaceOpen: false, true", "hasCommentThread: false, true", "isRecordable: false, true", "canSplit: false, true", "isSplit: false, true",
+          "canShowSidePane: false, true", "isSidePaneOpen: false, true", "sideTabs: false, true", "usesAssistiveTech: false, true", "isAIAvailable: false, true",
+          "queryIsSearch: false, true"
+        ],
+        "new": [
+          "isStart", "barShown", "barBesidePill", "usesPhoneBar", "chromeMayHide", "back", "narrowPhoneBar", "forward", "forwardInPhoneBar", "newTab",
+          "standsForNoTab", "usesSkinnyBar", "more", "tabsSlot", "opensGallery", "tabsSlotIsGrabber", "tabsButton", "barGrabber", "galleryHasCards",
+          "swipeUpOpensGallery", "acceptsBarGestures", "barSwipeSwitchesTabs", "offersNewTabCard", "pullToRefresh", "pillReload", "reloadFromOrigin",
+          "menuNewTab", "menuNewPrivateTab", "menuPreviousTab", "menuNextTab", "menuShowAllTabs", "offersTabUndo", "menuReopenClosedTab", "menuArchivedTabs",
+          "menuCloseTab", "menuCloseAllPrivateTabs", "menuCloseAllTabs", "menuCloseOtherTabs", "reload", "findOnPage", "reader", "savePDF", "shareAndCopy",
+          "zoom", "desktopSite", "blockingToggle", "pageAppearanceMenu", "pageAppearanceIndicator", "translate", "print", "saveAsPDF", "fullPage", "hideItems",
+          "showHiddenItems", "cookieBanners", "favorite", "readLater", "summarizePage", "downloads", "openInOtherPane", "paneItems", "sidePane",
+          "historyInSidePane", "findInSidePane", "moreNewTabOpensPrivate", "moreNewTab", "moreShowAllTabs", "browseForMe", "startScreenRecedes", "startShortcuts",
+          "messagesInSidePane", "sendInPlain", "pillMessages.unread", "moreShowsUnread.unread", "pillMessages.none", "moreShowsUnread.none", "messagesButton",
+          "messagesButtonSelected", "barRestsForMessages", "resting.shown", "resting.dimmed", "resting.hidden", "listenToPage", "pillListen.off",
+          "pillListen.playing", "pillListen.paused", "pillPackage.hidden", "pillPackage.unsaved", "pillPackage.saved", "siteComments.key", "siteComments.none",
+          "pillComments"
+        ],
+        "cases": [2191, 937],
+        "tables": {
+          "isStart": [2, 2], "barShown": [8, 2], "barBesidePill": [8, 2], "usesPhoneBar": [4, 2], "chromeMayHide": [80, 2], "back": [128, 3],
+          "narrowPhoneBar": [8, 2], "forward": [32, 3], "forwardInPhoneBar": [16, 2], "newTab": [8, 2], "standsForNoTab": [16, 2], "usesSkinnyBar": [4, 2],
+          "more": [4, 2], "tabsSlot": [192, 2], "opensGallery": [96, 2], "tabsSlotIsGrabber": [8, 2], "tabsButton": [384, 2], "barGrabber": [3072, 2],
+          "galleryHasCards": [48, 2], "swipeUpOpensGallery": [96, 2], "acceptsBarGestures": [8, 2], "barSwipeSwitchesTabs": [16, 2], "offersNewTabCard": [32, 2],
+          "pullToRefresh": [20, 2], "pillReload": [40, 3], "reloadFromOrigin": [40, 2], "menuNewTab": [1, 1], "menuNewPrivateTab": [1, 1],
+          "menuPreviousTab": [16, 3], "menuNextTab": [16, 3], "menuShowAllTabs": [96, 2], "offersTabUndo": [4, 2], "menuReopenClosedTab": [4, 2],
+          "menuArchivedTabs": [2, 2], "menuCloseTab": [16, 2], "menuCloseAllPrivateTabs": [8, 2], "menuCloseAllTabs": [8, 2], "menuCloseOtherTabs": [48, 2],
+          "reload": [20, 3], "findOnPage": [40, 2], "reader": [40, 3], "savePDF": [40, 2], "shareAndCopy": [2, 2], "zoom": [40, 2], "desktopSite": [40, 2],
+          "blockingToggle": [40, 2], "pageAppearanceMenu": [40, 2], "pageAppearanceIndicator": [480, 4], "translate": [160, 3], "print": [80, 2],
+          "saveAsPDF": [80, 2], "fullPage": [160, 2], "hideItems": [160, 2], "showHiddenItems": [480, 2], "cookieBanners": [80, 3], "favorite": [40, 2],
+          "readLater": [40, 2], "summarizePage": [640, 2], "downloads": [2, 2], "openInOtherPane": [160, 2], "paneItems": [8, 2], "sidePane": [8, 3],
+          "historyInSidePane": [2, 2], "findInSidePane": [4, 2], "moreNewTabOpensPrivate": [2, 2], "moreNewTab": [4, 2], "moreShowAllTabs": [384, 2],
+          "browseForMe": [8, 2], "startScreenRecedes": [16, 2], "startShortcuts": [32, 11], "messagesInSidePane": [2, 2], "sendInPlain": [4, 2],
+          "pillMessages.unread": [1, 1], "moreShowsUnread.unread": [1, 1], "pillMessages.none": [1, 1], "moreShowsUnread.none": [1, 1], "messagesButton": [2, 2],
+          "messagesButtonSelected": [4, 2], "barRestsForMessages": [4, 2], "resting.shown": [4, 2], "resting.dimmed": [4, 1], "resting.hidden": [4, 1],
+          "listenToPage": [320, 2], "pillListen.off": [8, 1], "pillListen.playing": [8, 2], "pillListen.paused": [8, 2], "pillPackage.hidden": [160, 1],
+          "pillPackage.unsaved": [160, 2], "pillPackage.saved": [160, 2], "siteComments.key": [40, 2], "siteComments.none": [40, 1], "pillComments": [640, 2]
+        }
+      },
+      "gallery": {
+        "members": [
+          "listCount: 0, 1, 2, 3", "closableCount: 0, 1, 2, 3", "isPrivateList: false, true", "selectionInList: false, true", "hasClosed: false, true",
+          "hasArchived: false, true", "profileCount: 0, 1, 2, 3", "canSearch: false, true", "hasOtherDevices: false, true"
+        ],
+        "new": [
+          "newTabButton", "done", "reopenClosedTab", "archivedTabs", "closeAllTabs", "profileSwitcher", "newProfile", "searchTabs", "otherDevices", "more",
+          "reopenToastAfterClose.page", "reopenToastAfterClose.empty"
+        ],
+        "cases": [156, 83],
+        "tables": {
+          "newTabButton": [4, 2], "done": [2, 2], "reopenClosedTab": [4, 2], "archivedTabs": [4, 2], "closeAllTabs": [8, 2], "profileSwitcher": [8, 2],
+          "newProfile": [8, 2], "searchTabs": [32, 2], "otherDevices": [4, 2], "more": [2048, 2], "reopenToastAfterClose.page": [2, 2],
+          "reopenToastAfterClose.empty": [2, 1]
+        }
+      },
+      "forward_held": 12,
+      "opens_saved_copy": 16,
+      "close_others_asks": 13,
+      "unread": 8,
+      "visibility": 3,
+      "wording": 10,
+      "gallery_list_to_open": 12,
+      "gallery_after_last_card": 4,
+      "intro_unfold_row": 32,
+      "intro_columns": 15
+    }
+  }
+}

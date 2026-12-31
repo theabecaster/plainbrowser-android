@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the system needs before any code of ours runs. Everything else is in Palette.kt; PaletteResourcesTests holds these to it. -->
+<resources>
+    <color name="plain_background">#FFF6E6</color>
+    <color name="plain_accent">#2973FF</color>
+    <color name="plain_coal">#121212</color>
+    <color name="plain_coal_ink">#ECECEC</color>
+</resources>

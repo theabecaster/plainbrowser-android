@@ -1,0 +1,16 @@
+# The plugins that our build files may apply, ours and others (docs/plan/01, 2.4). A new one needs a line here and in
+# docs/decisions.md. Their versions are in libs.versions.toml, their files are pinned by locks and checksums.
+plain.root
+plain.module
+plain.jvm.library
+plain.android.library
+plain.android.compose
+plain.android.application
+plain.android.test
+com.android.application
+com.android.library
+com.android.test
+org.jetbrains.kotlin.jvm
+org.jetbrains.kotlin.plugin.compose
+java-library
+kotlin-dsl

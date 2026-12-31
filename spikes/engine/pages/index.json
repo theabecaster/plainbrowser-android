@@ -1,0 +1,670 @@
+{
+ "_note": "The spike's own pages, in the form of contract/test-pages/index.json. 'delay_ms' waits before the answer; 'head' sends so many bytes, then waits; 'method' is for that method alone; {{token}} is the run's own word.",
+ "routes": [
+  {
+   "request": "/spike/quick",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "quick.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/slow",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "slow.html"
+     },
+     "delay_ms": 5000
+    }
+   ]
+  },
+  {
+   "request": "/spike/late",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "late.html"
+     },
+     "head": {
+      "bytes": 173,
+      "then_ms": 5000
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/file.bin",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "application/octet-stream"
+      },
+      {
+       "name": "Content-Disposition",
+       "value": "attachment; filename=\"file.bin\""
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "file.bin"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/hop",
+   "answers": [
+    {
+     "when": "first",
+     "status": "302 Found",
+     "headers": [
+      {
+       "name": "Location",
+       "value": "http://localhost:{{port}}/spike/file.bin"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "request": "/spike/held",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "held.html"
+     },
+     "delay_ms": 400
+    }
+   ]
+  },
+  {
+   "request": "/spike/longer",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "longer.html"
+     },
+     "delay_ms": 800
+    }
+   ]
+  },
+  {
+   "request": "/spike/units",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "units.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/keeper",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "max-age=86400"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "keeper.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/keeper-worker.js",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/javascript"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "keeper-worker.js"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/either",
+   "answers": [
+    {
+     "when": "first",
+     "method": "GET",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/plain"
+      },
+      {
+       "name": "Content-Disposition",
+       "value": "attachment; filename=\"either.txt\""
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "either-get.txt"
+     }
+    },
+    {
+     "when": "first",
+     "method": "POST",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/plain"
+      },
+      {
+       "name": "Content-Disposition",
+       "value": "attachment; filename=\"either.txt\""
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "either-post.txt"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/blank",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "blank.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/wait100",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "wait100.html"
+     },
+     "delay_ms": 100
+    }
+   ]
+  },
+  {
+   "request": "/spike/wait200",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "wait200.html"
+     },
+     "delay_ms": 200
+    }
+   ]
+  },
+  {
+   "request": "/spike/ruler",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "ruler.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/foot",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "foot.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/foot-slow",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "foot-slow.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/ruler-touch",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "ruler-touch.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/ruler-head",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "ruler-head.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/placed",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "placed.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/moving",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "moving.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/tab-0",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "tab-0.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/tab-1",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "tab-1.html"
+     }
+    }
+   ]
+  },
+  {
+   "request": "/spike/tab-2",
+   "answers": [
+    {
+     "when": "first",
+     "status": "200 OK",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "text/html; charset=utf-8"
+      },
+      {
+       "name": "Cache-Control",
+       "value": "no-store"
+      },
+      {
+       "name": "Connection",
+       "value": "close"
+      }
+     ],
+     "body": {
+      "file": "tab-2.html"
+     }
+    }
+   ]
+  }
+ ]
+}

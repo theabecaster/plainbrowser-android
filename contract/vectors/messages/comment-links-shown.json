@@ -1,0 +1,233 @@
+{
+  "_note": "The links in a comment's text and what stands in their place. start and length count UTF-16 units.",
+  "path_length": 24,
+  "cases": [
+    {
+      "text": "https://example.com",
+      "links": [
+        {
+          "start": 0,
+          "length": 19,
+          "url": "https://example.com",
+          "host": "example.com",
+          "shown": "example.com"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/",
+      "links": [
+        {
+          "start": 0,
+          "length": 20,
+          "url": "https://example.com/",
+          "host": "example.com",
+          "shown": "example.com"
+        }
+      ]
+    },
+    {
+      "text": "https://www.example.com/a",
+      "links": [
+        {
+          "start": 0,
+          "length": 25,
+          "url": "https://www.example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        }
+      ]
+    },
+    {
+      "text": "http://example.com/a?b=c#d",
+      "links": [
+        {
+          "start": 0,
+          "length": 26,
+          "url": "http://example.com/a?b=c#d",
+          "host": "example.com",
+          "shown": "example.com/a?b=c"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/?q=1",
+      "links": [
+        {
+          "start": 0,
+          "length": 24,
+          "url": "https://example.com/?q=1",
+          "host": "example.com",
+          "shown": "example.com/?q=1"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaa",
+      "links": [
+        {
+          "start": 0,
+          "length": 43,
+          "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "example.com",
+          "shown": "example.com/aaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaa",
+      "links": [
+        {
+          "start": 0,
+          "length": 44,
+          "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "example.com",
+          "shown": "example.com/aaaaaaaaaaaaaaaaaaaaaaa\u2026"
+        }
+      ]
+    },
+    {
+      "text": "www.example.com/a",
+      "links": [
+        {
+          "start": 0,
+          "length": 17,
+          "url": "https://www.example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        }
+      ]
+    },
+    {
+      "text": "WWW.Example.com/A",
+      "links": [
+        {
+          "start": 0,
+          "length": 17,
+          "url": "https://WWW.Example.com/A",
+          "host": "example.com",
+          "shown": "example.com/A"
+        }
+      ]
+    },
+    {
+      "text": "https://b\u00fccher.de/\u00fc",
+      "links": [
+        {
+          "start": 0,
+          "length": 19,
+          "url": "https://xn--bcher-kva.de/%C3%BC",
+          "host": "xn--bcher-kva.de",
+          "shown": "xn--bcher-kva.de/%C3%BC"
+        }
+      ]
+    },
+    {
+      "text": "https://xn--bcher-kva.de/%C3%BC",
+      "links": [
+        {
+          "start": 0,
+          "length": 31,
+          "url": "https://xn--bcher-kva.de/%C3%BC",
+          "host": "xn--bcher-kva.de",
+          "shown": "xn--bcher-kva.de/%C3%BC"
+        }
+      ]
+    },
+    {
+      "text": "(https://example.com/a)",
+      "links": [
+        {
+          "start": 1,
+          "length": 21,
+          "url": "https://example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/a_(b)",
+      "links": [
+        {
+          "start": 0,
+          "length": 25,
+          "url": "https://example.com/a_(b)",
+          "host": "example.com",
+          "shown": "example.com/a_(b)"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/a.",
+      "links": [
+        {
+          "start": 0,
+          "length": 21,
+          "url": "https://example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        }
+      ]
+    },
+    {
+      "text": "https://example.com/a, https://example.org/b!",
+      "links": [
+        {
+          "start": 0,
+          "length": 21,
+          "url": "https://example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        },
+        {
+          "start": 23,
+          "length": 21,
+          "url": "https://example.org/b",
+          "host": "example.org",
+          "shown": "example.org/b"
+        }
+      ]
+    },
+    {
+      "text": "https://localhost/a",
+      "links": []
+    },
+    {
+      "text": "https://1.2.3.4/a",
+      "links": []
+    },
+    {
+      "text": "ftp://example.com/a",
+      "links": []
+    },
+    {
+      "text": "example.com",
+      "links": []
+    },
+    {
+      "text": "https://user@example.com/a",
+      "links": []
+    },
+    {
+      "text": "https://example.com:8080/a",
+      "links": []
+    },
+    {
+      "text": "x https://example.com/a\u00a0y",
+      "links": [
+        {
+          "start": 2,
+          "length": 21,
+          "url": "https://example.com/a",
+          "host": "example.com",
+          "shown": "example.com/a"
+        }
+      ]
+    },
+    {
+      "text": "\"https://example.com/a\"",
+      "links": []
+    }
+  ]
+}

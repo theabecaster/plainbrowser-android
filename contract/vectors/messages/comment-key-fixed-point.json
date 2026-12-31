@@ -1,0 +1,200 @@
+{
+  "_note": "Hosts, and the key iOS gives each. A host is a key when its key is the host itself. null: no comments there.",
+  "cases": [
+    {
+      "host": "nytimes.com",
+      "key": "nytimes.com",
+      "is_key": true
+    },
+    {
+      "host": "cooking.nytimes.com",
+      "key": "cooking.nytimes.com",
+      "is_key": true
+    },
+    {
+      "host": "xn--bcher-kva.de",
+      "key": "xn--bcher-kva.de",
+      "is_key": true
+    },
+    {
+      "host": "www.com",
+      "key": "www.com",
+      "is_key": true
+    },
+    {
+      "host": "a.b.c.example.org",
+      "key": "a.b.c.example.org",
+      "is_key": true
+    },
+    {
+      "host": "www.nytimes.com",
+      "key": "nytimes.com",
+      "is_key": false
+    },
+    {
+      "host": "NYTimes.com",
+      "key": "nytimes.com",
+      "is_key": false
+    },
+    {
+      "host": "nytimes.com.",
+      "key": "nytimes.com",
+      "is_key": false
+    },
+    {
+      "host": "",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": ".",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "localhost",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "example.invalid",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "example.test",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "example.local",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "1.2.3.4",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "[::1]",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "::1",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "example.com:80",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "user@example.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "b\u00fccher.de",
+      "key": "xn--bcher-kva.de",
+      "is_key": false
+    },
+    {
+      "host": "xn--a.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "a..com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "-a.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "a-.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "a_b.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "a--b.com",
+      "key": "a--b.com",
+      "is_key": true
+    },
+    {
+      "host": "example.com/",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "exa mple.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "www.www.com",
+      "key": "www.com",
+      "is_key": false
+    },
+    {
+      "host": "m.example.com",
+      "key": "m.example.com",
+      "is_key": true
+    },
+    {
+      "host": "example.github.io",
+      "key": "example.github.io",
+      "is_key": true
+    },
+    {
+      "host": "github.io",
+      "key": "github.io",
+      "is_key": true
+    },
+    {
+      "host": "co.uk",
+      "key": "co.uk",
+      "is_key": true
+    },
+    {
+      "host": "example.co.uk",
+      "key": "example.co.uk",
+      "is_key": true
+    },
+    {
+      "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "is_key": true
+    },
+    {
+      "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "key": null,
+      "is_key": false
+    },
+    {
+      "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "is_key": true
+    },
+    {
+      "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "key": null,
+      "is_key": false
+    }
+  ]
+}

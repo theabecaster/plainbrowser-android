@@ -1,0 +1,152 @@
+{
+  "_note": "Ids are 16 bytes as hex. time_ms is as text, since it goes above 2^53. random_a and random_b are the whole random values that clientID is given; it keeps 12 and 62 bits of them. Ids are ordered as unsigned bytes.",
+  "client_ids": [
+    {
+      "time_ms": "0",
+      "random_a": "0000",
+      "random_b": "0000000000000000",
+      "id": "00000000000070008000000000000000"
+    },
+    {
+      "time_ms": "1798365471000",
+      "random_a": "0abc",
+      "random_b": "0123456789abcdef",
+      "id": "01a2b6ef61187abc8123456789abcdef"
+    },
+    {
+      "time_ms": "281474976710655",
+      "random_a": "ffff",
+      "random_b": "ffffffffffffffff",
+      "id": "ffffffffffff7fffbfffffffffffffff"
+    },
+    {
+      "time_ms": "281474976710656",
+      "random_a": "f000",
+      "random_b": "c000000000000000",
+      "id": "00000000000070008000000000000000"
+    },
+    {
+      "time_ms": "1",
+      "random_a": "0001",
+      "random_b": "0000000000000001",
+      "id": "00000000000170018000000000000001"
+    }
+  ],
+  "client_id_times": [
+    {
+      "name": "version 7",
+      "id": "01a2b6ef611870058000000000000006",
+      "time_ms": "1798365471000"
+    },
+    {
+      "name": "version 4",
+      "id": "01a2b6ef611840058000000000000006",
+      "time_ms": null
+    },
+    {
+      "name": "version 8",
+      "id": "01a2b6ef611880058000000000000006",
+      "time_ms": null
+    },
+    {
+      "name": "variant 00",
+      "id": "01a2b6ef611870050000000000000006",
+      "time_ms": null
+    },
+    {
+      "name": "variant 11",
+      "id": "01a2b6ef61187005c000000000000006",
+      "time_ms": null
+    },
+    {
+      "name": "zero",
+      "id": "00000000000000000000000000000000",
+      "time_ms": null
+    },
+    {
+      "name": "the last time",
+      "id": "ffffffffffff70008000000000000000",
+      "time_ms": "281474976710655"
+    }
+  ],
+  "dm_ids": [
+    {
+      "a": "8106e9e543460d25e875f9511a753a9f",
+      "b": "129aa7441cc1e5cc7f9e2914f227dd93",
+      "conversation": "d17278b7f5a58a969151eccd0df2adae"
+    },
+    {
+      "a": "129aa7441cc1e5cc7f9e2914f227dd93",
+      "b": "8106e9e543460d25e875f9511a753a9f",
+      "conversation": "d17278b7f5a58a969151eccd0df2adae"
+    },
+    {
+      "a": "129aa7441cc1e5cc7f9e2914f227dd93",
+      "b": "00000000000000000000000000000001",
+      "conversation": "b232153fc335861e8abda471c94d9a6e"
+    },
+    {
+      "a": "00000000000000000000000000000001",
+      "b": "129aa7441cc1e5cc7f9e2914f227dd93",
+      "conversation": "b232153fc335861e8abda471c94d9a6e"
+    },
+    {
+      "a": "00000000000000000000000000000001",
+      "b": "ffffffffffffffffffffffffffffffff",
+      "conversation": "6f81dcbc92fd820b842e99c53f13f9e1"
+    },
+    {
+      "a": "ffffffffffffffffffffffffffffffff",
+      "b": "00000000000000000000000000000001",
+      "conversation": "6f81dcbc92fd820b842e99c53f13f9e1"
+    },
+    {
+      "a": "ffffffffffffffffffffffffffffffff",
+      "b": "7fffffffffffffff0000000000000000",
+      "conversation": "9b960494faea8fd4b968f02cc1172f90"
+    },
+    {
+      "a": "7fffffffffffffff0000000000000000",
+      "b": "ffffffffffffffffffffffffffffffff",
+      "conversation": "9b960494faea8fd4b968f02cc1172f90"
+    },
+    {
+      "a": "7fffffffffffffff0000000000000000",
+      "b": "80000000000000000000000000000000",
+      "conversation": "25e50fb8e7448227858584e1c3f8a83a"
+    },
+    {
+      "a": "80000000000000000000000000000000",
+      "b": "7fffffffffffffff0000000000000000",
+      "conversation": "25e50fb8e7448227858584e1c3f8a83a"
+    },
+    {
+      "a": "80000000000000000000000000000000",
+      "b": "8106e9e543460d25e875f9511a753a9f",
+      "conversation": "cd1cf094317681c2baf098125b62826b"
+    },
+    {
+      "a": "8106e9e543460d25e875f9511a753a9f",
+      "b": "80000000000000000000000000000000",
+      "conversation": "cd1cf094317681c2baf098125b62826b"
+    }
+  ],
+  "prekey_ids": [
+    {
+      "prekey_pub": "046b7e82493560b25805807324b1e47b65bdf9eda1943b59c2de6c05f153c8de",
+      "prekey_id": "7245c14c8dd0a49f0cdb8791633d6243"
+    },
+    {
+      "prekey_pub": "f99fee5ff06c28eeb9c0048b4efe388fa0ae9c62b417467c5b90b1fd8a382aad",
+      "prekey_id": "5d9e69aef0b04a5bde980ed775296e12"
+    }
+  ],
+  "sorted": [
+    "00000000000000000000000000000001",
+    "129aa7441cc1e5cc7f9e2914f227dd93",
+    "7fffffffffffffff0000000000000000",
+    "80000000000000000000000000000000",
+    "8106e9e543460d25e875f9511a753a9f",
+    "ffffffffffffffffffffffffffffffff"
+  ]
+}

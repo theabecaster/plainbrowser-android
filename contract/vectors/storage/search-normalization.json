@@ -1,0 +1,165 @@
+{
+  "_note": "The address of a page as history search stores it, and the first word (lead) of an address: sql_lead as the index cuts it, typed_lead as typed text is cut.",
+  "addresses": [
+    {
+      "url": "https://example.com/",
+      "searchable": "example.com"
+    },
+    {
+      "url": "http://www.example.com",
+      "searchable": "example.com"
+    },
+    {
+      "url": "HTTPS://WWW.Example.com/A/",
+      "searchable": "Example.com/A"
+    },
+    {
+      "url": "https://www.www.example/",
+      "searchable": "www.example"
+    },
+    {
+      "url": "https://example.com/a#part",
+      "searchable": "example.com/a"
+    },
+    {
+      "url": "https://example.com/#",
+      "searchable": "example.com"
+    },
+    {
+      "url": "https://example.com///",
+      "searchable": "example.com"
+    },
+    {
+      "url": "https://example.com/?q=a%20b&c=%26",
+      "searchable": "example.com/?q=a b&c=&"
+    },
+    {
+      "url": "https://example.com/%25zz",
+      "searchable": "example.com/%zz"
+    },
+    {
+      "url": "https://example.com/%FF",
+      "searchable": "example.com/%FF"
+    },
+    {
+      "url": "https://example.com/caf%C3%A9",
+      "searchable": "example.com/caf\u00e9"
+    },
+    {
+      "url": "https://xn--bcher-kva.example/",
+      "searchable": "xn--bcher-kva.example"
+    },
+    {
+      "url": "https://example.com:8080/",
+      "searchable": "example.com:8080"
+    },
+    {
+      "url": "https://user@example.com/",
+      "searchable": "user@example.com"
+    },
+    {
+      "url": "about:blank",
+      "searchable": "about:blank"
+    },
+    {
+      "url": "file:///a/b",
+      "searchable": "/a/b"
+    },
+    {
+      "url": "https://www.",
+      "searchable": ""
+    },
+    {
+      "url": "https://example.com/https://other.example/",
+      "searchable": "example.com/https://other.example"
+    },
+    {
+      "url": "https://github.com/apple/swift",
+      "searchable": "github.com/apple/swift"
+    },
+    {
+      "url": "https://my-site.example/",
+      "searchable": "my-site.example"
+    }
+  ],
+  "leads": [
+    {
+      "text": "github.com/apple",
+      "sql_lead": "github",
+      "typed_lead": "github",
+      "typed_is_whole": false
+    },
+    {
+      "text": "my-site.example",
+      "sql_lead": "my",
+      "typed_lead": "my",
+      "typed_is_whole": false
+    },
+    {
+      "text": "-_x.y",
+      "sql_lead": "x",
+      "typed_lead": "x",
+      "typed_is_whole": false
+    },
+    {
+      "text": "...",
+      "sql_lead": "...",
+      "typed_lead": "...",
+      "typed_is_whole": true
+    },
+    {
+      "text": "\u00e9t\u00e9.example",
+      "sql_lead": "\u00e9t\u00e9",
+      "typed_lead": "\u00e9t\u00e9",
+      "typed_is_whole": false
+    },
+    {
+      "text": "\u00e9.\u00e8",
+      "sql_lead": "\u00e9.\u00e8",
+      "typed_lead": "\u00e9.\u00e8",
+      "typed_is_whole": true
+    },
+    {
+      "text": "",
+      "sql_lead": "",
+      "typed_lead": "",
+      "typed_is_whole": true
+    },
+    {
+      "text": "abc",
+      "sql_lead": "abc",
+      "typed_lead": "abc",
+      "typed_is_whole": true
+    },
+    {
+      "text": "a b.c",
+      "sql_lead": "a b",
+      "typed_lead": "a b",
+      "typed_is_whole": false
+    },
+    {
+      "text": "\u4eca\u65e5",
+      "sql_lead": "\u4eca\u65e5",
+      "typed_lead": "\u4eca\u65e5",
+      "typed_is_whole": true
+    },
+    {
+      "text": "9.x",
+      "sql_lead": "9",
+      "typed_lead": "9",
+      "typed_is_whole": false
+    },
+    {
+      "text": "\"q\".z",
+      "sql_lead": "q",
+      "typed_lead": "q",
+      "typed_is_whole": false
+    },
+    {
+      "text": "e\u0301a.b",
+      "sql_lead": "e\u0301a",
+      "typed_lead": "e\u0301a",
+      "typed_is_whole": false
+    }
+  ]
+}

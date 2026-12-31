@@ -1,0 +1,299 @@
+{
+  "_note": "AcceptStatement.swift of iOS (protocol 10A), beside messages-fixtures/accept-proof.json, which has the request, the accounts, the acceptor's key and the statement that holds. 'answers' is SignedAccept.answers for these statements: rules 2, 3 and 5, not the signature. 'signatures' is isSigned(by:), 'bytes' what the two parts read as, and 'rows' what a request_accepted row says of its proof: 'unreadable' is not 'none'.",
+  "encoded_length": 120,
+  "clock_skew_ms": 600000,
+  "request_issued_at": 1796688000000,
+  "third": "b21929895ce7be24952c7f7bb5eccc2b",
+  "answers": [
+    {
+      "why": "the fixture",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": true
+    },
+    {
+      "why": "ten minutes ahead of this clock",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796687460000,
+      "answers": true
+    },
+    {
+      "why": "one millisecond more than ten minutes ahead",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796687459999,
+      "answers": false
+    },
+    {
+      "why": "much later",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1828224060000,
+      "answers": true
+    },
+    {
+      "why": "made with the request",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f33400",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": true
+    },
+    {
+      "why": "ten minutes before the request",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252ea0c40",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": true
+    },
+    {
+      "why": "one millisecond more than ten minutes before the request",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252ea0c3f",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "made at zero",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc0000000000000000",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "asked by the acceptor",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "acceptor",
+      "peer": "requester",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "another peer",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "third",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "another account asks",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "third",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "one account on both sides",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "requester",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "another chat",
+      "ap": "0f706c61696e2e6163636570742e7631b21929895ce7be24952c7f7bb5eccc2b46e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "another request",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f52979990e03df1c7b16b14b4fbfa030e80cdb6beea9213f65b134ee887d6d1701058e24d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "names another requester",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b7b21929895ce7be24952c7f7bb5eccc2b6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "names another acceptor",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28eb21929895ce7be24952c7f7bb5eccc2b535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "the two accounts changed over",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b76700869c8ff7780eb4a70a708b02870024d4b96f58da7d4a8512313bbd02a28e535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": false
+    },
+    {
+      "why": "another device: its key is looked up later",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700b21929895ce7be24952c7f7bb5eccc2b000001a252f41e60",
+      "own": "requester",
+      "peer": "acceptor",
+      "now_ms": 1796688120000,
+      "answers": true
+    }
+  ],
+  "signatures": [
+    {
+      "why": "the fixture",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "key": "6b2cba1ae485d41733707eeae209ed014a644c2aad3aa1544268340cbd9becdb",
+      "holds": true
+    },
+    {
+      "why": "a changed signature",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "276764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "key": "6b2cba1ae485d41733707eeae209ed014a644c2aad3aa1544268340cbd9becdb",
+      "holds": false
+    },
+    {
+      "why": "another key",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "key": "83a35b6b23d7a34ed25d785546571b5f3d2c11c6932e767ba37e5c28d9b59a65",
+      "holds": false
+    },
+    {
+      "why": "another statement",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e61",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "key": "6b2cba1ae485d41733707eeae209ed014a644c2aad3aa1544268340cbd9becdb",
+      "holds": false
+    }
+  ],
+  "bytes": [
+    {
+      "why": "whole",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "error": null
+    },
+    {
+      "why": "one byte short",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "error": "truncated"
+    },
+    {
+      "why": "one byte more",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e6000",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "error": "trailingBytes"
+    },
+    {
+      "why": "another label",
+      "ap": "0e706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "error": "badLabel"
+    },
+    {
+      "why": "nothing",
+      "ap": "",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b",
+      "error": "truncated"
+    },
+    {
+      "why": "a short signature",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe379",
+      "error": "badLength"
+    },
+    {
+      "why": "a long signature",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "266764c9e6394190052b64697385080e0391013f803c81d1246cf6955dc1bc16b73716a0261d91da7cfbb7550526e3f538ddf339a6f2a03c01226e7c6fe3790b00",
+      "error": "badLength"
+    },
+    {
+      "why": "no signature",
+      "ap": "0f706c61696e2e6163636570742e76318875431afcf88d31a6a29365a5f5297946e244a0d36c3790cca836924aadb24c04831ef8a0428d85f089e532ffe228b724d4b96f58da7d4a8512313bbd02a28e6700869c8ff7780eb4a70a708b028700535f5d74e6e671b299d4fc1cc2233cfc000001a252f41e60",
+      "sig": "",
+      "error": "badLength"
+    }
+  ],
+  "rows": [
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\"}",
+      "proof": "none"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":null}",
+      "proof": "none"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g\",\"sig\":\"JmdkyeY5QZAFK2Rpc4UIDgORAT-APIHRJGz2lV3BvBa3NxagJh2R2nz7t1UFJuP1ON3zOabyoDwBIm58b-N5Cw\"}}",
+      "proof": "signed"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"sig\":\"JmdkyeY5QZAFK2Rpc4UIDgORAT-APIHRJGz2lV3BvBa3NxagJh2R2nz7t1UFJuP1ON3zOabyoDwBIm58b-N5Cw\",\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g\",\"more\":1}}",
+      "proof": "signed"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":7}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":\"x\"}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":[]}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":true}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"eA\",\"sig\":\"eA\"}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"!\",\"sig\":\"!\"}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g\"}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g\",\"sig\":null}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g\",\"sig\":\"eA\"}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"eA\",\"sig\":\"JmdkyeY5QZAFK2Rpc4UIDgORAT-APIHRJGz2lV3BvBa3NxagJh2R2nz7t1UFJuP1ON3zOabyoDwBIm58b-N5Cw\"}}",
+      "proof": "unreadable"
+    },
+    {
+      "row": "{\"kind\":\"request_accepted\",\"q\":1,\"at\":1,\"conversation_id\":\"00000000-0000-4000-8000-000000000001\",\"account_id\":\"00000000-0000-4000-8000-000000000002\",\"proof\":{\"ap\":\"D3BsYWluLmFjY2VwdC52MYh1Qxr8-I0xpqKTZaX1KXlG4kSg02w3kMyoNpJKrbJMBIMe-KBCjYXwieUy_-IotyTUuW9Y2n1KhRIxO70Coo5nAIacj_d4DrSnCnCLAocAU19ddObmcbKZ1PwcwiM8_AAAAaJS9B5g=\",\"sig\":\"JmdkyeY5QZAFK2Rpc4UIDgORAT-APIHRJGz2lV3BvBa3NxagJh2R2nz7t1UFJuP1ON3zOabyoDwBIm58b-N5Cw\"}}",
+      "proof": "unreadable"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.popupLimit
+import com.plainbrowser.core.browsercore.popupWindow
+import com.plainbrowser.core.browsercore.tapWindow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/** Windows that a tap in a page opens. */
+class PageWindowsTests {
+    private val engine = FakeEngine()
+    private val clock = TestTimeSource()
+    private val shell = FakeShell()
+    private val time = FakeTime()
+    private val pool = EnginePool(engine, time, shell, FakeProfiles().gate, mostPages = 2, clock = clock)
+    private val parent = FakeWindow("A", engine.said)
+    private val window = pool.window(parent)
+    private val opener = pool.makeTab(address = "https://a.com/")
+
+    init {
+        pool.prepare()
+        engine.isThere()
+        window.isSeen = true
+        window.show(listOf(opener))
+        page.comes()
+    }
+
+    @AfterEach fun end() = pool.end()
+
+    private val page get() = engine.pages.first()
+
+    @Test fun aWindowIsATabBesideItsOpener() {
+        shell.whenOpened = { window.show(listOf(it)) }
+        val view = page.events.opensWindow()
+        val (child, from) = shell.windows.single()
+        assertSame(engine.pages[1], view)
+        assertSame(opener, from)
+        assertEquals(opener.id, child.opener)
+        assertEquals(PageState(isLoading = true), child.state.value, "on its way, and nobody knows where to")
+        assertEquals(Tier.Live, child.tier.value)
+        assertNull(engine.pages[1].address, "the engine loads it, not Plain")
+        assertEquals(setOf(0), parent.covered, "nothing white before its page")
+        engine.pages[1].events.changed(PageState(isLoading = true))
+        assertTrue(child.state.value.isLoading)
+        engine.pages[1].events.changed(PageState("https://b.com/", "B"))
+        assertEquals("https://b.com/", child.state.value.address)
+    }
+
+    /** Nothing could bring it back. */
+    @Test fun aWindowWithoutAnAddressIsNotGivenBack() {
+        page.events.opensWindow()
+        val child = shell.windows.single().first
+        pool.giveBackMemory()
+        val others = List(2) { pool.makeTab(address = "https://$it.com/") }
+        others.forEach { window.show(listOf(it)) }
+        assertEquals(Tier.Hidden, child.tier.value)
+        engine.pages[1].events.changed(PageState("https://b.com/"))
+        pool.giveBackMemory()
+        assertEquals(Tier.Discarded, child.tier.value)
+    }
+
+    @Test fun oneThatLoadsNothingIsAnEmptyTab() {
+        page.events.opensWindow()
+        engine.pages[1].events.changed(PageState())
+        assertEquals(PageState(), shell.windows.single().first.state.value)
+    }
+
+    @Test fun noMoreThanAFewAtOnce() {
+        repeat(FixedChoices.popupLimit) { assertNotNull(page.events.opensWindow()) }
+        assertNull(page.events.opensWindow())
+        assertEquals(FixedChoices.popupLimit, shell.windows.size)
+        clock += FixedChoices.popupWindow
+        assertNotNull(page.events.opensWindow())
+    }
+
+    @Test fun aViewThatComesBackBeginsNoNewCount() {
+        repeat(FixedChoices.popupLimit) { page.events.opensWindow() }
+        shell.windows.toList().forEach { (child) -> pool.close(child) }
+        window.show(listOf(null))
+        pool.giveBackMemory()
+        assertTrue(page.isClosed)
+        window.show(listOf(opener))
+        assertNull(engine.pages.last().events.opensWindow())
+    }
+
+    /** The engine still stands on both views, and one that goes then takes the app with it. */
+    @Test fun neitherViewGoesBeforeTheWindowIsInItsView() {
+        val others = List(2) { pool.makeTab(address = "https://$it.com/") }
+        shell.whenOpened = {
+            others.forEach { other -> window.show(listOf(other)) }
+            pool.giveBackMemory()
+            window.show(listOf(it))
+        }
+        page.events.opensWindow()
+        pool.giveBackMemory()
+        assertFalse(page.isClosed)
+        val child = shell.windows.single().first
+        assertEquals(Tier.Live, child.tier.value)
+        engine.pages[1].events.changed(PageState(isLoading = true))
+        pool.giveBackMemory()
+        assertTrue(page.isClosed, "from then on it is a page like others")
+        assertEquals("https://a.com/", opener.state.value.address)
+    }
+
+    @Test fun aWindowThatIsClosedAtOnceLetsItsOpenerGo() {
+        shell.whenOpened = pool::close
+        assertNull(page.events.opensWindow())
+        window.show(listOf(null))
+        pool.giveBackMemory()
+        assertTrue(page.isClosed)
+    }
+
+    // --- A link in a new window that leads out of Plain ---
+
+    private fun taps(link: String, after: Duration = Duration.ZERO, hasGesture: Boolean = true): EngineTab {
+        shell.whenOpened = { window.show(listOf(it)) }
+        page.events.tapped()
+        page.events.opensWindow()
+        engine.pages[1].events.changed(PageState(isLoading = true))
+        clock += after
+        engine.pages[1].events.leavesPlain(link, hasGesture, isMainFrame = true)
+        return shell.windows.single().first
+    }
+
+    @Test fun theTapGoesAlongOnceAndNoEmptyTabStays() {
+        val child = taps("mailto:a@b.c")
+        assertEquals(listOf("opens mailto:a@b.c"), shell.heard())
+        engine.pages[1].events.changed(PageState("about:blank"))
+        assertEquals(emptyList<EngineTab>(), shell.closing, "the engine still stands on the view")
+        time.frameEnds()
+        assertEquals(listOf(child), shell.closing)
+        engine.pages[1].events.leavesPlain("mailto:a@b.c", hasGesture = true, isMainFrame = true)
+        assertEquals(listOf("asks AsksForAnotherApp"), shell.heard(), "one tap opens one thing")
+        window.show(listOf(opener))
+        page.events.leavesPlain("mailto:a@b.c", hasGesture = true, isMainFrame = true)
+        assertEquals(listOf("asks AsksForAnotherApp"), shell.heard(), "and its own page has spent it")
+    }
+
+    @Test fun aTapKeepsItsFirstTime() {
+        taps("mailto:a@b.c", after = FixedChoices.tapWindow + 1.milliseconds)
+        assertEquals(listOf("asks AsksForAnotherApp"), shell.heard())
+        time.frameEnds()
+        assertEquals(emptyList<EngineTab>(), shell.closing, "the question stands over it")
+        shell.answers(false)
+        time.frameEnds()
+        assertEquals(1, shell.closing.size)
+    }
+
+    @Test fun thePageOfAnIntentStays() {
+        val child = taps("intent://x#Intent;scheme=a;S.browser_fallback_url=https%3A%2F%2Fb.com%2Fx;end")
+        shell.answers(false)
+        time.frameEnds()
+        assertEquals(emptyList<EngineTab>(), shell.closing)
+        assertEquals("https://b.com/x", child.state.value.address)
+    }
+
+    /** What a page wrote into its window stays, and so does a page. */
+    @Test fun aWindowWithAPageStays() {
+        shell.whenOpened = { window.show(listOf(it)) }
+        page.events.opensWindow()
+        engine.pages[1].events.changed(PageState("about:blank"))
+        engine.pages[1].events.tapped()
+        engine.pages[1].events.leavesPlain("mailto:a@b.c", hasGesture = true, isMainFrame = true)
+        time.frameEnds()
+        assertEquals(listOf("opens mailto:a@b.c"), shell.heard())
+        assertEquals(emptyList<EngineTab>(), shell.closing)
+    }
+
+    @Test fun withoutAPlaceThereIsNoWindow() {
+        shell.takesWindows = false
+        assertNull(page.events.opensWindow())
+        assertTrue(engine.pages[1].isClosed)
+        assertEquals(1, pool.pageCount)
+    }
+
+    @Test fun onlyAWindowOfAPageClosesItself() {
+        page.events.closesWindow()
+        assertEquals(emptyList<EngineTab>(), shell.closing)
+        page.events.opensWindow()
+        engine.pages[1].events.closesWindow()
+        assertEquals(listOf(shell.windows.single().first), shell.closing)
+    }
+
+    @Test fun aPageThatIsOverOpensNothing() {
+        pool.close(opener)
+        assertNull(page.events.opensWindow())
+    }
+}

@@ -1,0 +1,1319 @@
+{
+  "_note": "Every Messages parser reads JSON by these rules (docs/messages-protocol.md of iOS, 9). bytes and written are hex. 'value' is the tree with each type; other_number is a number outside 0 to 2^53 - 1 or with a sign, a point or an exponent, as its text, and 'only_integers' false says that the wire and body readers refuse it. 'written' is how the value is written again. 'relevance_score' is a push payload read with the one exception. 'server_accepts' stands only where the server's own reader decides otherwise: the phone counts a value inside 32 arrays or objects as level 33, the server counts only the arrays and objects. Android does what the phone does.",
+  "cases": [
+    {
+      "name": "an object",
+      "bytes": "7b2261223a312c2262223a5b747275652c66616c73652c6e756c6c5d2c2263223a2278227d",
+      "value": {
+        "object": [
+          {
+            "name": "a",
+            "value": {
+              "int": 1
+            }
+          },
+          {
+            "name": "b",
+            "value": {
+              "array": [
+                {
+                  "bool": true
+                },
+                {
+                  "bool": false
+                },
+                null
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "value": {
+              "string": "x"
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b2261223a312c2262223a5b747275652c66616c73652c6e756c6c5d2c2263223a2278227d"
+    },
+    {
+      "name": "empty object",
+      "bytes": "7b7d",
+      "value": {
+        "object": []
+      },
+      "only_integers": true,
+      "written": "7b7d"
+    },
+    {
+      "name": "empty array",
+      "bytes": "5b5d",
+      "value": {
+        "array": []
+      },
+      "only_integers": true,
+      "written": "5b5d"
+    },
+    {
+      "name": "a string alone",
+      "bytes": "227822",
+      "value": {
+        "string": "x"
+      },
+      "only_integers": true,
+      "written": "227822"
+    },
+    {
+      "name": "a number alone",
+      "bytes": "37",
+      "value": {
+        "int": 7
+      },
+      "only_integers": true,
+      "written": "37"
+    },
+    {
+      "name": "space around",
+      "bytes": "20090d0a7b20226122203a2031202c20226222203a205b2031202c2032205d207d200a",
+      "value": {
+        "object": [
+          {
+            "name": "a",
+            "value": {
+              "int": 1
+            }
+          },
+          {
+            "name": "b",
+            "value": {
+              "array": [
+                {
+                  "int": 1
+                },
+                {
+                  "int": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b2261223a312c2262223a5b312c325d7d"
+    },
+    {
+      "name": "member order is kept",
+      "bytes": "7b2262223a312c2261223a327d",
+      "value": {
+        "object": [
+          {
+            "name": "b",
+            "value": {
+              "int": 1
+            }
+          },
+          {
+            "name": "a",
+            "value": {
+              "int": 2
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b2262223a312c2261223a327d"
+    },
+    {
+      "name": "an empty name",
+      "bytes": "7b22223a317d",
+      "value": {
+        "object": [
+          {
+            "name": "",
+            "value": {
+              "int": 1
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b22223a317d"
+    },
+    {
+      "name": "every escape",
+      "bytes": "225c225c5c5c2f5c625c665c6e5c725c745c75303034315c753030653922",
+      "value": {
+        "string": "\"\\/\u0008\u000c\u000a\u000d\u0009A\u00e9"
+      },
+      "only_integers": true,
+      "written": "225c225c5c2f5c75303030385c75303030635c6e5c75303030645c753030303941c3a922"
+    },
+    {
+      "name": "upper-case hex in an escape",
+      "bytes": "225c753030453922",
+      "value": {
+        "string": "\u00e9"
+      },
+      "only_integers": true,
+      "written": "22c3a922"
+    },
+    {
+      "name": "an escaped pair",
+      "bytes": "225c75643833645c756465303022",
+      "value": {
+        "string": "\ud83d\ude00"
+      },
+      "only_integers": true,
+      "written": "22f09f988022"
+    },
+    {
+      "name": "NUL as an escape",
+      "bytes": "225c753030303022",
+      "value": {
+        "string": "\u0000"
+      },
+      "only_integers": true,
+      "written": "225c753030303022"
+    },
+    {
+      "name": "DEL, raw",
+      "bytes": "227f22",
+      "value": {
+        "string": "\u007f"
+      },
+      "only_integers": true,
+      "written": "227f22"
+    },
+    {
+      "name": "two, three and four bytes",
+      "bytes": "22c3a9e282acf09f988022",
+      "value": {
+        "string": "\u00e9\u20ac\ud83d\ude00"
+      },
+      "only_integers": true,
+      "written": "22c3a9e282acf09f988022"
+    },
+    {
+      "name": "the last scalar before the surrogates",
+      "bytes": "22ed9fbf22",
+      "value": {
+        "string": "\ud7ff"
+      },
+      "only_integers": true,
+      "written": "22ed9fbf22"
+    },
+    {
+      "name": "U+E000",
+      "bytes": "22ee808022",
+      "value": {
+        "string": "\ue000"
+      },
+      "only_integers": true,
+      "written": "22ee808022"
+    },
+    {
+      "name": "0",
+      "bytes": "30",
+      "value": {
+        "int": 0
+      },
+      "only_integers": true,
+      "written": "30"
+    },
+    {
+      "name": "2^53 - 1",
+      "bytes": "39303037313939323534373430393931",
+      "value": {
+        "int": 9007199254740991
+      },
+      "only_integers": true,
+      "written": "39303037313939323534373430393931"
+    },
+    {
+      "name": "2^53",
+      "bytes": "39303037313939323534373430393932",
+      "value": {
+        "other_number": "9007199254740992"
+      },
+      "only_integers": false,
+      "written": "39303037313939323534373430393932"
+    },
+    {
+      "name": "16 digits",
+      "bytes": "31303030303030303030303030303030",
+      "value": {
+        "int": 1000000000000000
+      },
+      "only_integers": true,
+      "written": "31303030303030303030303030303030"
+    },
+    {
+      "name": "17 digits",
+      "bytes": "3130303030303030303030303030303030",
+      "value": {
+        "other_number": "10000000000000000"
+      },
+      "only_integers": false,
+      "written": "3130303030303030303030303030303030"
+    },
+    {
+      "name": "a very long number",
+      "bytes": "3130303030303030303030303030303030303030303030303030303030303030303030303030303030",
+      "value": {
+        "other_number": "10000000000000000000000000000000000000000"
+      },
+      "only_integers": false,
+      "written": "3130303030303030303030303030303030303030303030303030303030303030303030303030303030"
+    },
+    {
+      "name": "-0",
+      "bytes": "2d30",
+      "value": {
+        "other_number": "-0"
+      },
+      "only_integers": false,
+      "written": "2d30"
+    },
+    {
+      "name": "-1",
+      "bytes": "2d31",
+      "value": {
+        "other_number": "-1"
+      },
+      "only_integers": false,
+      "written": "2d31"
+    },
+    {
+      "name": "1.0",
+      "bytes": "312e30",
+      "value": {
+        "other_number": "1.0"
+      },
+      "only_integers": false,
+      "written": "312e30"
+    },
+    {
+      "name": "0.5",
+      "bytes": "302e35",
+      "value": {
+        "other_number": "0.5"
+      },
+      "only_integers": false,
+      "written": "302e35"
+    },
+    {
+      "name": "1e3",
+      "bytes": "316533",
+      "value": {
+        "other_number": "1e3"
+      },
+      "only_integers": false,
+      "written": "316533"
+    },
+    {
+      "name": "1E+3",
+      "bytes": "31452b33",
+      "value": {
+        "other_number": "1E+3"
+      },
+      "only_integers": false,
+      "written": "31452b33"
+    },
+    {
+      "name": "1e-3",
+      "bytes": "31652d33",
+      "value": {
+        "other_number": "1e-3"
+      },
+      "only_integers": false,
+      "written": "31652d33"
+    },
+    {
+      "name": "a fraction inside",
+      "bytes": "7b2261223a5b7b2262223a302e357d5d7d",
+      "value": {
+        "object": [
+          {
+            "name": "a",
+            "value": {
+              "array": [
+                {
+                  "object": [
+                    {
+                      "name": "b",
+                      "value": {
+                        "other_number": "0.5"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "only_integers": false,
+      "written": "7b2261223a5b7b2262223a302e357d5d7d"
+    },
+    {
+      "name": "names alike after normalization",
+      "bytes": "7b22c3a9223a312c2265cc81223a327d",
+      "value": {
+        "object": [
+          {
+            "name": "\u00e9",
+            "value": {
+              "int": 1
+            }
+          },
+          {
+            "name": "e\u0301",
+            "value": {
+              "int": 2
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b22c3a9223a312c2265cc81223a327d"
+    },
+    {
+      "name": "depth 32",
+      "bytes": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+      "value": {
+        "array": [
+          {
+            "array": [
+              {
+                "array": [
+                  {
+                    "array": [
+                      {
+                        "array": [
+                          {
+                            "array": [
+                              {
+                                "array": [
+                                  {
+                                    "array": [
+                                      {
+                                        "array": [
+                                          {
+                                            "array": [
+                                              {
+                                                "array": [
+                                                  {
+                                                    "array": [
+                                                      {
+                                                        "array": [
+                                                          {
+                                                            "array": [
+                                                              {
+                                                                "array": [
+                                                                  {
+                                                                    "array": [
+                                                                      {
+                                                                        "array": [
+                                                                          {
+                                                                            "array": [
+                                                                              {
+                                                                                "array": [
+                                                                                  {
+                                                                                    "array": [
+                                                                                      {
+                                                                                        "array": [
+                                                                                          {
+                                                                                            "array": [
+                                                                                              {
+                                                                                                "array": [
+                                                                                                  {
+                                                                                                    "array": [
+                                                                                                      {
+                                                                                                        "array": [
+                                                                                                          {
+                                                                                                            "array": [
+                                                                                                              {
+                                                                                                                "array": [
+                                                                                                                  {
+                                                                                                                    "array": [
+                                                                                                                      {
+                                                                                                                        "array": [
+                                                                                                                          {
+                                                                                                                            "array": [
+                                                                                                                              {
+                                                                                                                                "array": [
+                                                                                                                                  {
+                                                                                                                                    "array": []
+                                                                                                                                  }
+                                                                                                                                ]
+                                                                                                                              }
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        ]
+                                                                                                                      }
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                ]
+                                                                                                              }
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        ]
+                                                                                                      }
+                                                                                                    ]
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    ]
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
+    },
+    {
+      "name": "depth 32, objects",
+      "bytes": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a317d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+      "value": {
+        "object": [
+          {
+            "name": "a",
+            "value": {
+              "object": [
+                {
+                  "name": "a",
+                  "value": {
+                    "object": [
+                      {
+                        "name": "a",
+                        "value": {
+                          "object": [
+                            {
+                              "name": "a",
+                              "value": {
+                                "object": [
+                                  {
+                                    "name": "a",
+                                    "value": {
+                                      "object": [
+                                        {
+                                          "name": "a",
+                                          "value": {
+                                            "object": [
+                                              {
+                                                "name": "a",
+                                                "value": {
+                                                  "object": [
+                                                    {
+                                                      "name": "a",
+                                                      "value": {
+                                                        "object": [
+                                                          {
+                                                            "name": "a",
+                                                            "value": {
+                                                              "object": [
+                                                                {
+                                                                  "name": "a",
+                                                                  "value": {
+                                                                    "object": [
+                                                                      {
+                                                                        "name": "a",
+                                                                        "value": {
+                                                                          "object": [
+                                                                            {
+                                                                              "name": "a",
+                                                                              "value": {
+                                                                                "object": [
+                                                                                  {
+                                                                                    "name": "a",
+                                                                                    "value": {
+                                                                                      "object": [
+                                                                                        {
+                                                                                          "name": "a",
+                                                                                          "value": {
+                                                                                            "object": [
+                                                                                              {
+                                                                                                "name": "a",
+                                                                                                "value": {
+                                                                                                  "object": [
+                                                                                                    {
+                                                                                                      "name": "a",
+                                                                                                      "value": {
+                                                                                                        "object": [
+                                                                                                          {
+                                                                                                            "name": "a",
+                                                                                                            "value": {
+                                                                                                              "object": [
+                                                                                                                {
+                                                                                                                  "name": "a",
+                                                                                                                  "value": {
+                                                                                                                    "object": [
+                                                                                                                      {
+                                                                                                                        "name": "a",
+                                                                                                                        "value": {
+                                                                                                                          "object": [
+                                                                                                                            {
+                                                                                                                              "name": "a",
+                                                                                                                              "value": {
+                                                                                                                                "object": [
+                                                                                                                                  {
+                                                                                                                                    "name": "a",
+                                                                                                                                    "value": {
+                                                                                                                                      "object": [
+                                                                                                                                        {
+                                                                                                                                          "name": "a",
+                                                                                                                                          "value": {
+                                                                                                                                            "object": [
+                                                                                                                                              {
+                                                                                                                                                "name": "a",
+                                                                                                                                                "value": {
+                                                                                                                                                  "object": [
+                                                                                                                                                    {
+                                                                                                                                                      "name": "a",
+                                                                                                                                                      "value": {
+                                                                                                                                                        "object": [
+                                                                                                                                                          {
+                                                                                                                                                            "name": "a",
+                                                                                                                                                            "value": {
+                                                                                                                                                              "object": [
+                                                                                                                                                                {
+                                                                                                                                                                  "name": "a",
+                                                                                                                                                                  "value": {
+                                                                                                                                                                    "object": [
+                                                                                                                                                                      {
+                                                                                                                                                                        "name": "a",
+                                                                                                                                                                        "value": {
+                                                                                                                                                                          "object": [
+                                                                                                                                                                            {
+                                                                                                                                                                              "name": "a",
+                                                                                                                                                                              "value": {
+                                                                                                                                                                                "object": [
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "name": "a",
+                                                                                                                                                                                    "value": {
+                                                                                                                                                                                      "object": [
+                                                                                                                                                                                        {
+                                                                                                                                                                                          "name": "a",
+                                                                                                                                                                                          "value": {
+                                                                                                                                                                                            "object": [
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "name": "a",
+                                                                                                                                                                                                "value": {
+                                                                                                                                                                                                  "int": 1
+                                                                                                                                                                                                }
+                                                                                                                                                                                              }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                          }
+                                                                                                                                                                                        }
+                                                                                                                                                                                      ]
+                                                                                                                                                                                    }
+                                                                                                                                                                                  }
+                                                                                                                                                                                ]
+                                                                                                                                                                              }
+                                                                                                                                                                            }
+                                                                                                                                                                          ]
+                                                                                                                                                                        }
+                                                                                                                                                                      }
+                                                                                                                                                                    ]
+                                                                                                                                                                  }
+                                                                                                                                                                }
+                                                                                                                                                              ]
+                                                                                                                                                            }
+                                                                                                                                                          }
+                                                                                                                                                        ]
+                                                                                                                                                      }
+                                                                                                                                                    }
+                                                                                                                                                  ]
+                                                                                                                                                }
+                                                                                                                                              }
+                                                                                                                                            ]
+                                                                                                                                          }
+                                                                                                                                        }
+                                                                                                                                      ]
+                                                                                                                                    }
+                                                                                                                                  }
+                                                                                                                                ]
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              ]
+                                                                                                            }
+                                                                                                          }
+                                                                                                        ]
+                                                                                                      }
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a317d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d"
+    },
+    {
+      "name": "a leading zero",
+      "bytes": "3031",
+      "refused": "syntax"
+    },
+    {
+      "name": "a leading zero after minus",
+      "bytes": "2d3031",
+      "refused": "syntax"
+    },
+    {
+      "name": "+1",
+      "bytes": "2b31",
+      "refused": "syntax"
+    },
+    {
+      "name": ".5",
+      "bytes": "2e35",
+      "refused": "syntax"
+    },
+    {
+      "name": "1.",
+      "bytes": "312e",
+      "refused": "syntax"
+    },
+    {
+      "name": "1e",
+      "bytes": "3165",
+      "refused": "syntax"
+    },
+    {
+      "name": "1e+",
+      "bytes": "31652b",
+      "refused": "syntax"
+    },
+    {
+      "name": "-",
+      "bytes": "2d",
+      "refused": "syntax"
+    },
+    {
+      "name": "0x10",
+      "bytes": "30783130",
+      "refused": "syntax"
+    },
+    {
+      "name": "NaN",
+      "bytes": "4e614e",
+      "refused": "syntax"
+    },
+    {
+      "name": "nothing",
+      "bytes": "",
+      "refused": "syntax"
+    },
+    {
+      "name": "only space",
+      "bytes": "2020",
+      "refused": "syntax"
+    },
+    {
+      "name": "bytes after the end",
+      "bytes": "7b7d2078",
+      "refused": "syntax"
+    },
+    {
+      "name": "two values",
+      "bytes": "312032",
+      "refused": "syntax"
+    },
+    {
+      "name": "NUL after the end",
+      "bytes": "7b7d00",
+      "refused": "syntax"
+    },
+    {
+      "name": "a comma at the end of an object",
+      "bytes": "7b2261223a312c7d",
+      "refused": "syntax"
+    },
+    {
+      "name": "a comma at the end of an array",
+      "bytes": "5b312c5d",
+      "refused": "syntax"
+    },
+    {
+      "name": "no comma",
+      "bytes": "5b3120325d",
+      "refused": "syntax"
+    },
+    {
+      "name": "no colon",
+      "bytes": "7b22612220317d",
+      "refused": "syntax"
+    },
+    {
+      "name": "a name without quotes",
+      "bytes": "7b613a317d",
+      "refused": "syntax"
+    },
+    {
+      "name": "single quotes",
+      "bytes": "7b2761273a317d",
+      "refused": "syntax"
+    },
+    {
+      "name": "an open object",
+      "bytes": "7b2261223a31",
+      "refused": "syntax"
+    },
+    {
+      "name": "an open array",
+      "bytes": "5b31",
+      "refused": "syntax"
+    },
+    {
+      "name": "an open string",
+      "bytes": "22616263",
+      "refused": "syntax"
+    },
+    {
+      "name": "a comment",
+      "bytes": "2f2a2a2f31",
+      "refused": "syntax"
+    },
+    {
+      "name": "tru",
+      "bytes": "747275",
+      "refused": "syntax"
+    },
+    {
+      "name": "True",
+      "bytes": "54727565",
+      "refused": "syntax"
+    },
+    {
+      "name": "nul",
+      "bytes": "6e756c",
+      "refused": "syntax"
+    },
+    {
+      "name": "form feed as space",
+      "bytes": "0c31",
+      "refused": "syntax"
+    },
+    {
+      "name": "no-break space as space",
+      "bytes": "c2a031",
+      "refused": "syntax"
+    },
+    {
+      "name": "a raw line feed in a string",
+      "bytes": "22610a6222",
+      "refused": "syntax"
+    },
+    {
+      "name": "a raw tab in a string",
+      "bytes": "2261096222",
+      "refused": "syntax"
+    },
+    {
+      "name": "a raw NUL in a string",
+      "bytes": "2261006222",
+      "refused": "syntax"
+    },
+    {
+      "name": "an unknown escape",
+      "bytes": "225c7822",
+      "refused": "syntax"
+    },
+    {
+      "name": "an escape cut short",
+      "bytes": "225c75313222",
+      "refused": "syntax"
+    },
+    {
+      "name": "an escape that is no hex",
+      "bytes": "225c753132473422",
+      "refused": "syntax"
+    },
+    {
+      "name": "a string that ends in a backslash",
+      "bytes": "22615c",
+      "refused": "syntax"
+    },
+    {
+      "name": "a duplicate name",
+      "bytes": "7b2261223a312c2261223a327d",
+      "refused": "duplicateMember"
+    },
+    {
+      "name": "a duplicate name through an escape",
+      "bytes": "7b2261223a312c225c7530303631223a327d",
+      "refused": "duplicateMember"
+    },
+    {
+      "name": "a duplicate name, deep",
+      "bytes": "5b7b2261223a7b2262223a312c2262223a317d7d5d",
+      "refused": "duplicateMember"
+    },
+    {
+      "name": "a duplicate among 14",
+      "bytes": "7b226d30223a302c226d31223a312c226d32223a322c226d33223a332c226d34223a342c226d35223a352c226d36223a362c226d37223a372c226d38223a382c226d39223a392c226d3130223a31302c226d3131223a31312c226d3132223a31322c226d30223a317d",
+      "refused": "duplicateMember"
+    },
+    {
+      "name": "13 names",
+      "bytes": "7b226d30223a302c226d31223a312c226d32223a322c226d33223a332c226d34223a342c226d35223a352c226d36223a362c226d37223a372c226d38223a382c226d39223a392c226d3130223a31302c226d3131223a31312c226d3132223a31327d",
+      "value": {
+        "object": [
+          {
+            "name": "m0",
+            "value": {
+              "int": 0
+            }
+          },
+          {
+            "name": "m1",
+            "value": {
+              "int": 1
+            }
+          },
+          {
+            "name": "m2",
+            "value": {
+              "int": 2
+            }
+          },
+          {
+            "name": "m3",
+            "value": {
+              "int": 3
+            }
+          },
+          {
+            "name": "m4",
+            "value": {
+              "int": 4
+            }
+          },
+          {
+            "name": "m5",
+            "value": {
+              "int": 5
+            }
+          },
+          {
+            "name": "m6",
+            "value": {
+              "int": 6
+            }
+          },
+          {
+            "name": "m7",
+            "value": {
+              "int": 7
+            }
+          },
+          {
+            "name": "m8",
+            "value": {
+              "int": 8
+            }
+          },
+          {
+            "name": "m9",
+            "value": {
+              "int": 9
+            }
+          },
+          {
+            "name": "m10",
+            "value": {
+              "int": 10
+            }
+          },
+          {
+            "name": "m11",
+            "value": {
+              "int": 11
+            }
+          },
+          {
+            "name": "m12",
+            "value": {
+              "int": 12
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b226d30223a302c226d31223a312c226d32223a322c226d33223a332c226d34223a342c226d35223a352c226d36223a362c226d37223a372c226d38223a382c226d39223a392c226d3130223a31302c226d3131223a31312c226d3132223a31327d"
+    },
+    {
+      "name": "one name in two objects",
+      "bytes": "5b7b2261223a317d2c7b2261223a317d5d",
+      "value": {
+        "array": [
+          {
+            "object": [
+              {
+                "name": "a",
+                "value": {
+                  "int": 1
+                }
+              }
+            ]
+          },
+          {
+            "object": [
+              {
+                "name": "a",
+                "value": {
+                  "int": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "5b7b2261223a317d2c7b2261223a317d5d"
+    },
+    {
+      "name": "one name inside itself",
+      "bytes": "7b2261223a7b2261223a317d7d",
+      "value": {
+        "object": [
+          {
+            "name": "a",
+            "value": {
+              "object": [
+                {
+                  "name": "a",
+                  "value": {
+                    "int": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "only_integers": true,
+      "written": "7b2261223a7b2261223a317d7d"
+    },
+    {
+      "name": "depth 33",
+      "bytes": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+      "refused": "tooDeep"
+    },
+    {
+      "name": "depth 33, objects",
+      "bytes": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a317d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+      "refused": "tooDeep",
+      "server_accepts": true
+    },
+    {
+      "name": "a number inside 32 arrays",
+      "bytes": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b315d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+      "refused": "tooDeep",
+      "server_accepts": true
+    },
+    {
+      "name": "33 objects",
+      "bytes": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a317d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+      "refused": "tooDeep"
+    },
+    {
+      "name": "33 objects, the last one empty",
+      "bytes": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+      "refused": "tooDeep"
+    },
+    {
+      "name": "a byte order mark",
+      "bytes": "efbbbf7b7d",
+      "refused": "syntax"
+    },
+    {
+      "name": "a lone continuation byte",
+      "bytes": "228022",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "an overlong slash",
+      "bytes": "22c0af22",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "overlong, three bytes",
+      "bytes": "22e080af22",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "a surrogate in UTF-8",
+      "bytes": "22eda08022",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "above U+10FFFF",
+      "bytes": "22f490808022",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "byte 0xFF",
+      "bytes": "22ff22",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "two bytes cut short",
+      "bytes": "22c3",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "four bytes cut short",
+      "bytes": "22f09f98",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "bad bytes after the end",
+      "bytes": "7b7dff",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "a lone high surrogate",
+      "bytes": "225c756438336422",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "a lone low surrogate",
+      "bytes": "225c756465303022",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "two high surrogates",
+      "bytes": "225c75643833645c756438336422",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "a high surrogate and a letter",
+      "bytes": "225c75643833644122",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+FFFE, raw",
+      "bytes": "22efbfbe22",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+FFFF as an escape",
+      "bytes": "225c756666666622",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+FDD0, raw",
+      "bytes": "22efb79022",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+FDEF as an escape",
+      "bytes": "225c756664656622",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+1FFFE, raw",
+      "bytes": "22f09fbfbe22",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+10FFFF as an escape",
+      "bytes": "225c75646266665c756466666622",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "a noncharacter in a name",
+      "bytes": "7b22efbfbf223a317d",
+      "refused": "invalidUTF8"
+    },
+    {
+      "name": "U+FDCF",
+      "bytes": "22efb78f22",
+      "value": {
+        "string": "\ufdcf"
+      },
+      "only_integers": true,
+      "written": "22efb78f22"
+    },
+    {
+      "name": "U+FFFD",
+      "bytes": "22efbfbd22",
+      "value": {
+        "string": "\ufffd"
+      },
+      "only_integers": true,
+      "written": "22efbfbd22"
+    }
+  ],
+  "relevance_score": [
+    {
+      "json": "{\"aps\":{\"relevance-score\":0}}",
+      "accepted": true,
+      "accepted_without_the_exception": true
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":1}}",
+      "accepted": true,
+      "accepted_without_the_exception": true
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":0.5}}",
+      "accepted": true,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":1.0}}",
+      "accepted": true,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":1e-1}}",
+      "accepted": true,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":-0}}",
+      "accepted": true,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":2}}",
+      "accepted": false,
+      "accepted_without_the_exception": true
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":1.5}}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":-0.5}}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":\"1\"}}",
+      "accepted": true,
+      "accepted_without_the_exception": true
+    },
+    {
+      "json": "{\"aps\":{\"relevance-score\":null}}",
+      "accepted": true,
+      "accepted_without_the_exception": true
+    },
+    {
+      "json": "{\"aps\":{\"other\":0.5}}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"relevance-score\":0.5}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":{\"x\":{\"relevance-score\":0.5}}}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"aps\":[{\"relevance-score\":0.5}]}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    },
+    {
+      "json": "{\"x\":{\"relevance-score\":0.5}}",
+      "accepted": false,
+      "accepted_without_the_exception": false
+    }
+  ]
+}

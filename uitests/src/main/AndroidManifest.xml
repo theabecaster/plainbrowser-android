@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For the server of the test pages, which runs in this app. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- The tests run in a process of their own, so they see the app as any other app would: they must name it. -->
+    <queries>
+        <package android:name="${testedApp}" />
+    </queries>
+
+    <!-- The app that has the link: it stands behind Plain, and Back leads to it. -->
+    <application>
+        <activity android:name="android.app.Activity" android:exported="false" />
+        <!-- Counts what AutoFill is asked. Only `scripts/autofill-emulator.sh` ever chooses it, on an emulator. -->
+        <service android:name="com.plainbrowser.uitests.CountingAutoFill" android:exported="true" android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

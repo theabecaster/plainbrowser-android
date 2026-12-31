@@ -1,0 +1,1 @@
+if (location.origin !== origin) return false; window.open(url, '_blank', features); return true;

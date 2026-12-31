@@ -1,0 +1,119 @@
+{
+  "_note": "A comment's age beside its author, and the wait after too many comments, in English. A number below zero is a server clock that is ahead.",
+  "ages": [
+    {
+      "seconds": "-30",
+      "text": "now"
+    },
+    {
+      "seconds": "0",
+      "text": "now"
+    },
+    {
+      "seconds": "59",
+      "text": "now"
+    },
+    {
+      "seconds": "60",
+      "text": "1m"
+    },
+    {
+      "seconds": "119",
+      "text": "1m"
+    },
+    {
+      "seconds": "120",
+      "text": "2m"
+    },
+    {
+      "seconds": "3599",
+      "text": "59m"
+    },
+    {
+      "seconds": "3600",
+      "text": "1h"
+    },
+    {
+      "seconds": "86399",
+      "text": "23h"
+    },
+    {
+      "seconds": "86400",
+      "text": "1d"
+    },
+    {
+      "seconds": "2505600",
+      "text": "29d"
+    },
+    {
+      "seconds": "2591999",
+      "text": "29d"
+    },
+    {
+      "seconds": "2592000",
+      "text": "1mo"
+    },
+    {
+      "seconds": "5097600",
+      "text": "1mo"
+    },
+    {
+      "seconds": "5184000",
+      "text": "2mo"
+    },
+    {
+      "seconds": "31449600",
+      "text": "12mo"
+    },
+    {
+      "seconds": "31535999",
+      "text": "12mo"
+    },
+    {
+      "seconds": "31536000",
+      "text": "1y"
+    },
+    {
+      "seconds": "63071999",
+      "text": "1y"
+    },
+    {
+      "seconds": "63072000",
+      "text": "2y"
+    }
+  ],
+  "waits": [
+    {
+      "seconds": 0,
+      "text": "1 s"
+    },
+    {
+      "seconds": 1,
+      "text": "1 s"
+    },
+    {
+      "seconds": 59,
+      "text": "59 s"
+    },
+    {
+      "seconds": 60,
+      "text": "1 min"
+    },
+    {
+      "seconds": 61,
+      "text": "2 min"
+    },
+    {
+      "seconds": 3599,
+      "text": "60 min"
+    },
+    {
+      "seconds": 3600,
+      "text": "1 h"
+    },
+    {
+      "seconds": 3601,
+      "text": "2 h"
+    }
+  ]
+}

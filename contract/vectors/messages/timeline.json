@@ -1,0 +1,2704 @@
+{
+  "_note": "The rows a chat's messages make, by the pinned ChatTimeline. Now is 27 January 2027, 15:00, in the phone's own time zone; a list starts days_ago days before, at hour (24: 23:59:59), and at is seconds after that, a multiple of 86,400 whole days of the calendar. message is the place in the list; day is which words the separator says, before the time. The other person is Ana. empty row and empty bar keep the height of the bar and show nothing.",
+  "run_gap_s": 120,
+  "pause_s": 3600,
+  "lists": [
+    {
+      "name": "none",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [],
+      "rows": []
+    },
+    {
+      "name": "one",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "a run, up to the gap",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 119,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 239,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 240,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": true,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": true,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 3,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "two people",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ben",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ben",
+          "at": 2,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 3,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": true,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 3,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "two people, in a chat of two",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 2,
+          "kind": "message",
+          "delivery": "delivered",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 3,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "delivered"
+        },
+        {
+          "row": "bubble",
+          "message": 3,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "a pause, one second short of it, and one of it",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 3599,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 7199,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 2,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "over midnight",
+      "given": {
+        "group": true,
+        "days_ago": 1,
+        "hour": 24,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "yesterday"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 1,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "a message from before the one above it",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 100,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": true,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "days",
+      "given": {
+        "group": false,
+        "days_ago": 8,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 86400,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 172800,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 259200,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 432000,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 518400,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 604800,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 691200,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "date"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 1,
+          "day": "date"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 2,
+          "day": "weekday"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 3,
+          "day": "weekday"
+        },
+        {
+          "row": "bubble",
+          "message": 3,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 4,
+          "day": "weekday"
+        },
+        {
+          "row": "bubble",
+          "message": 4,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 5,
+          "day": "weekday"
+        },
+        {
+          "row": "bubble",
+          "message": 5,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 6,
+          "day": "yesterday"
+        },
+        {
+          "row": "bubble",
+          "message": 6,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 7,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 7,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "last year and this",
+      "given": {
+        "group": false,
+        "days_ago": 400,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 17280000,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 28512000,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "date with year"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 1,
+          "day": "date with year"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "separator",
+          "message": 2,
+          "day": "date with year"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "tomorrow",
+      "given": {
+        "group": false,
+        "days_ago": "tomorrow",
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "a line of the chat between",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "notice",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 2,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "notice",
+          "message": 1
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "a changed key between",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "keyChange",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 2,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        },
+        {
+          "row": "key change",
+          "message": 1
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": true,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "one that waits for a key",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "waiting",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 2,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": true,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": true,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "only the last says how far it is",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "read",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "delivered",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 2,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        }
+      ]
+    },
+    {
+      "name": "the last of mine is above another's",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "read",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "read"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "read, in a group",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "read",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "delivered, in a group",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "delivered",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "delivered"
+        }
+      ]
+    },
+    {
+      "name": "a line of the chat of mine is not the last",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "notice",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        },
+        {
+          "row": "notice",
+          "message": 1
+        }
+      ]
+    },
+    {
+      "name": "failed, and one after it",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "failed",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "not sent, retry"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        }
+      ]
+    },
+    {
+      "name": "failed, tried again",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [
+          0,
+          1,
+          2
+        ],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "failed",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 2,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sending again"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sending again"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        }
+      ]
+    },
+    {
+      "name": "failed again",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [
+          1
+        ],
+        "failed_again": [
+          0
+        ],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "failed",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "failed",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "could not send again"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sending again"
+        }
+      ]
+    },
+    {
+      "name": "failed, where nothing is taken",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [
+          0
+        ],
+        "failed_again": [],
+        "takes_retries": false,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "failed",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "not sent, no retry"
+        }
+      ]
+    },
+    {
+      "name": "not to all",
+      "given": {
+        "group": true,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [
+            "Ben"
+          ],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "delivered",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "not delivered to Ben"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "delivered"
+        }
+      ]
+    },
+    {
+      "name": "waits for the friend's yes",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "waitingForAccept",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "waitingForAccept",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 2,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "clock"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sends when Ana accepts"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sending"
+        }
+      ]
+    },
+    {
+      "name": "photos go up, a text waits",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "bar"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "photos go up, photos and a text wait",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [
+            "ready",
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": true,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 2,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "bar"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "a photo goes up, covered",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": true,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "one goes up above the list",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": true,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "a text above the list waits",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": true,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "it said that it waits",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": [
+          0
+        ]
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sending",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "waiting to send"
+        }
+      ]
+    },
+    {
+      "name": "it said that it waits, and was sent",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": [
+          0
+        ]
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        }
+      ]
+    },
+    {
+      "name": "the bar's place stays",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [
+          0,
+          1
+        ],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "me",
+          "at": 0,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "me",
+          "at": 1,
+          "kind": "message",
+          "delivery": "sent",
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "empty row"
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "sent"
+        }
+      ]
+    },
+    {
+      "name": "theirs load",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "ready",
+            "loading",
+            "remote"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "bar, loading"
+        }
+      ]
+    },
+    {
+      "name": "theirs are to be loaded",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "ready",
+            "remote"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "empty bar"
+        }
+      ]
+    },
+    {
+      "name": "theirs are here",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [
+          1
+        ],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "ana",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "ready"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": "empty row"
+        }
+      ]
+    },
+    {
+      "name": "theirs are gone",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "unavailable"
+          ],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "theirs load, covered",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "ana",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [
+            "loading"
+          ],
+          "file": false,
+          "covered": true,
+          "not_delivered_to": [],
+          "byline": null
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    },
+    {
+      "name": "two kinds of answer",
+      "given": {
+        "group": false,
+        "days_ago": 0,
+        "hour": 9,
+        "retrying": [],
+        "failed_again": [],
+        "takes_retries": true,
+        "upload_ahead": false,
+        "keeps_row": [],
+        "waited": []
+      },
+      "messages": [
+        {
+          "who": "team",
+          "at": 0,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": "ai"
+        },
+        {
+          "who": "team",
+          "at": 1,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": "ai"
+        },
+        {
+          "who": "team",
+          "at": 2,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": null
+        },
+        {
+          "who": "team",
+          "at": 3,
+          "kind": "message",
+          "delivery": null,
+          "media": [],
+          "file": false,
+          "covered": false,
+          "not_delivered_to": [],
+          "byline": "automatic"
+        }
+      ],
+      "rows": [
+        {
+          "row": "separator",
+          "message": 0,
+          "day": "today"
+        },
+        {
+          "row": "bubble",
+          "message": 0,
+          "starts_run": true,
+          "ends_run": false,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 1,
+          "starts_run": false,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 2,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        },
+        {
+          "row": "bubble",
+          "message": 3,
+          "starts_run": true,
+          "ends_run": true,
+          "shows_name": false,
+          "shows_avatar": false,
+          "status": null
+        }
+      ]
+    }
+  ]
+}

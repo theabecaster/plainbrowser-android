@@ -1,0 +1,817 @@
+{
+  "_note": "What the pinned Messages engine makes of texts (docs/plan/05, MS-190, 236, 245, 252). Texts that go in, and those that come out of names and notes, are code points in hex; a long one is parts, each so many times, and what comes out is its length, its last scalars and the SHA-256 of its UTF-8. encoded: each body as the pinned BodyEncoder writes it. unreadable: what it writes (hex) of a text and a name with a character that Unicode keeps for no use, and whether the pin reads its own body. The words of titles are the keys of the string catalog with their numbers, in English before the plural rules: \"1 Photos, 1 Videos\" is what the catalog then words. mime_types without a type given come from the system's own list by extension.",
+  "joined": [
+    {
+      "name": "both",
+      "note": [
+        {
+          "text": "0073 0065 0065 0020 0074 0068 0069 0073",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 3978,
+      "scalars": 30,
+      "sha256": "5f1b7ecd1dd4a463600fe23bd15a6c7238826b86ba39a75ac235e8112be2ceac",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "no note",
+      "note": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 3978,
+      "scalars": 21,
+      "sha256": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "a note of spaces",
+      "note": [
+        {
+          "text": "0020 000A 0020",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 3978,
+      "scalars": 21,
+      "sha256": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "no link",
+      "note": [
+        {
+          "text": "0073 0065 0065 0020 0074 0068 0069 0073",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 4000,
+      "scalars": 8,
+      "sha256": "c087dc0a2f2530fa2beb5fc844a62184adae0dbf250bafbb36ae177a1f84fe14",
+      "ends_in": "0065 0020 0074 0068 0069 0073"
+    },
+    {
+      "name": "neither",
+      "note": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 4000,
+      "scalars": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ends_in": ""
+    },
+    {
+      "name": "spaces around the note",
+      "note": [
+        {
+          "text": "0020 0073 0065 0065 0020 000A",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 3978,
+      "scalars": 25,
+      "sha256": "78fd6de09601236e13df730ba775fdb38ea4cf8aaaa388fa0f0bc48af838c703",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "fits exactly",
+      "note": [
+        {
+          "text": "0061",
+          "times": 3978
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 3978,
+      "scalars": 4000,
+      "sha256": "6899553295bae4cad29771db1b099d69c5cadc9be71ab9a8138d5cc11a277abb",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "one too long",
+      "note": [
+        {
+          "text": "0061",
+          "times": 3979
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": true,
+      "room": 3978,
+      "scalars": 4000,
+      "sha256": "6899553295bae4cad29771db1b099d69c5cadc9be71ab9a8138d5cc11a277abb",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "cut inside a family",
+      "note": [
+        {
+          "text": "0061",
+          "times": 3975
+        },
+        {
+          "text": "1F468 200D 1F469 200D 1F467",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": true,
+      "room": 3978,
+      "scalars": 3997,
+      "sha256": "1b78464931eb52f718c6fdf82248c838642f73ac7f728448447b2c84199f7d71",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "cut before a space",
+      "note": [
+        {
+          "text": "0061",
+          "times": 3977
+        },
+        {
+          "text": "0020",
+          "times": 1
+        },
+        {
+          "text": "0062",
+          "times": 5
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        }
+      ],
+      "cut": true,
+      "room": 3978,
+      "scalars": 3999,
+      "sha256": "e528489d254d06ad8f7a3b0f1136f1d74a99bf6e05d8482499c4048937e1eee1",
+      "ends_in": "002E 0063 006F 006D 002F 0061"
+    },
+    {
+      "name": "the link fills it",
+      "note": [
+        {
+          "text": "006E 006F 0074 0065",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        },
+        {
+          "text": "0061",
+          "times": 3979
+        }
+      ],
+      "cut": true,
+      "room": 0,
+      "scalars": 4000,
+      "sha256": "e9f875d5e9e6a1f954974f6c85f20c42e9934f15da37b4bb785f5406982a9835",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": "the link is too long alone",
+      "note": [
+        {
+          "text": "006E 006F 0074 0065",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        },
+        {
+          "text": "0061",
+          "times": 3985
+        }
+      ],
+      "cut": true,
+      "room": 0,
+      "scalars": 4000,
+      "sha256": "e9f875d5e9e6a1f954974f6c85f20c42e9934f15da37b4bb785f5406982a9835",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": "room for the new line only",
+      "note": [
+        {
+          "text": "006E 006F 0074 0065",
+          "times": 1
+        }
+      ],
+      "tail": [
+        {
+          "text": "0068 0074 0074 0070 0073 003A 002F 002F 0065 0078 0061 006D 0070 006C 0065 002E 0063 006F 006D 002F 0061",
+          "times": 1
+        },
+        {
+          "text": "0061",
+          "times": 3978
+        }
+      ],
+      "cut": true,
+      "room": 0,
+      "scalars": 3999,
+      "sha256": "159bf1de7682ca894f5db8125e6e6a288ed1f40d0b51460909bd1b07ff561524",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": "only a note, too long",
+      "note": [
+        {
+          "text": "0061",
+          "times": 4001
+        }
+      ],
+      "tail": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "cut": true,
+      "room": 4000,
+      "scalars": 4000,
+      "sha256": "82396ec9191a22922e88923ef14b5d225e26e7fc2d1571d0d6cd51920f83880b",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": "only a note, four bytes each",
+      "note": [
+        {
+          "text": "1F600",
+          "times": 4001
+        }
+      ],
+      "tail": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "cut": true,
+      "room": 4000,
+      "scalars": 4000,
+      "sha256": "bea9f0af40095f0f614e08f60ce070026c37e57de70e1d7edc5d25d4318b10e1",
+      "ends_in": "1F600 1F600 1F600 1F600 1F600 1F600"
+    },
+    {
+      "name": "decomposed",
+      "note": [
+        {
+          "text": "0065 0301",
+          "times": 4000
+        }
+      ],
+      "tail": [
+        {
+          "text": "",
+          "times": 1
+        }
+      ],
+      "cut": false,
+      "room": 4000,
+      "scalars": 4000,
+      "sha256": "a2c3145a3618181a177ffdec1c1fb468567f84c0008342875c6e5e489704a1be",
+      "ends_in": "00E9 00E9 00E9 00E9 00E9 00E9"
+    }
+  ],
+  "file_names": [
+    {
+      "name": "0050 006C 0061 006E 002E 0070 0064 0066",
+      "is": "0050 006C 0061 006E 002E 0070 0064 0066"
+    },
+    {
+      "name": "002E 0068 0069 0064 0064 0065 006E",
+      "is": "0068 0069 0064 0064 0065 006E"
+    },
+    {
+      "name": "002E 002E 0061",
+      "is": "0061"
+    },
+    {
+      "name": "0061 002F 0062 005C 0063 003A 0064",
+      "is": "0061 002D 0062 002D 0063 002D 0064"
+    },
+    {
+      "name": "0061 000A 0062",
+      "is": "0061 002D 0062"
+    },
+    {
+      "name": "",
+      "is": "0046 0069 006C 0065"
+    },
+    {
+      "name": "002E 002E 002E",
+      "is": "0046 0069 006C 0065"
+    },
+    {
+      "name": "0020 0061 002E 0074 0078 0074 0020",
+      "is": "0061 002E 0074 0078 0074"
+    },
+    {
+      "name": "0065 0301 002E 0074 0078 0074",
+      "is": "00E9 002E 0074 0078 0074"
+    },
+    {
+      "name": "202E 0066 0064 0070 002E 0065 0078 0065",
+      "is": "0066 0064 0070 002E 0065 0078 0065"
+    },
+    {
+      "name": "0061 0009 0062",
+      "is": "0061 0062"
+    },
+    {
+      "name": "002E 0020 0061",
+      "is": "0020 0061"
+    },
+    {
+      "name": "00A0 0061",
+      "is": "0061"
+    },
+    {
+      "name": "0046 0069 006C 0065",
+      "is": "0046 0069 006C 0065"
+    }
+  ],
+  "long_file_names": [
+    {
+      "name": [
+        {
+          "text": "0061",
+          "times": 255
+        }
+      ],
+      "scalars": 255,
+      "sha256": "b0f3323e7a3cad8ae6778340cc2a17ae0cb31c818df3767cda7c3dd423725e90",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": [
+        {
+          "text": "0061",
+          "times": 256
+        }
+      ],
+      "scalars": 255,
+      "sha256": "b0f3323e7a3cad8ae6778340cc2a17ae0cb31c818df3767cda7c3dd423725e90",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": [
+        {
+          "text": "0061",
+          "times": 252
+        },
+        {
+          "text": "002E 0070 0064 0066",
+          "times": 1
+        }
+      ],
+      "scalars": 255,
+      "sha256": "eff5425b1e3acb0db1a1bafe67bd082408cc2650acd15eca976136ce4608e6ce",
+      "ends_in": "0061 0061 002E 0070 0064 0066"
+    },
+    {
+      "name": [
+        {
+          "text": "0061",
+          "times": 251
+        },
+        {
+          "text": "002E 0070 0064 0066",
+          "times": 1
+        }
+      ],
+      "scalars": 255,
+      "sha256": "eff5425b1e3acb0db1a1bafe67bd082408cc2650acd15eca976136ce4608e6ce",
+      "ends_in": "0061 0061 002E 0070 0064 0066"
+    },
+    {
+      "name": [
+        {
+          "text": "002E",
+          "times": 1
+        },
+        {
+          "text": "0061",
+          "times": 255
+        }
+      ],
+      "scalars": 255,
+      "sha256": "b0f3323e7a3cad8ae6778340cc2a17ae0cb31c818df3767cda7c3dd423725e90",
+      "ends_in": "0061 0061 0061 0061 0061 0061"
+    },
+    {
+      "name": [
+        {
+          "text": "1F600",
+          "times": 256
+        },
+        {
+          "text": "002E 0070 0064 0066",
+          "times": 1
+        }
+      ],
+      "scalars": 255,
+      "sha256": "399a548e3a53ac5f212de496bddb82de1d640d1011aa091fa24566dacc36c652",
+      "ends_in": "1F600 1F600 002E 0070 0064 0066"
+    },
+    {
+      "name": [
+        {
+          "text": "0061",
+          "times": 10
+        },
+        {
+          "text": "002E",
+          "times": 1
+        },
+        {
+          "text": "0062",
+          "times": 250
+        }
+      ],
+      "scalars": 255,
+      "sha256": "9a55e0888a0282eff06ed1a4d0e9aea373fe26e8abe86fa5f2240d1bb6b7091e",
+      "ends_in": "0062 0062 0062 0062 0062 0062"
+    }
+  ],
+  "mime_types": [
+    {
+      "name": "a.pdf",
+      "given": null,
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.PDF",
+      "given": null,
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.txt",
+      "given": null,
+      "is": "text/plain"
+    },
+    {
+      "name": "a.zip",
+      "given": null,
+      "is": "application/zip"
+    },
+    {
+      "name": "a.jpg",
+      "given": null,
+      "is": "image/jpeg"
+    },
+    {
+      "name": "a",
+      "given": null,
+      "is": "application/octet-stream"
+    },
+    {
+      "name": "a.zzzz",
+      "given": null,
+      "is": "application/octet-stream"
+    },
+    {
+      "name": "a.pdf",
+      "given": "Application/PDF",
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.pdf",
+      "given": "x",
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.pdf",
+      "given": "",
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.pdf",
+      "given": "text/plain; charset=utf-8",
+      "is": "application/pdf"
+    },
+    {
+      "name": "a.zzzz",
+      "given": "a/b",
+      "is": "a/b"
+    },
+    {
+      "name": "a.pdf",
+      "given": "text/x-\u00e9",
+      "is": "application/pdf"
+    }
+  ],
+  "encoded": [
+    {
+      "name": "text",
+      "body": "{\"t\":\"text\",\"text\":\"hi \u00e9/\"}",
+      "sha256": "4e927a3755a265cf88bbeae8bd3f0455536407e2e3f4c1a8fdf4920a698fe2cb"
+    },
+    {
+      "name": "text with a mention",
+      "body": "{\"mention_ranges\":[{\"a\":\"71eb8121-a839-6a2d-15cd-06261c54934f\",\"l\":3,\"s\":3}],\"mentions\":[\"71eb8121-a839-6a2d-15cd-06261c54934f\"],\"t\":\"text\",\"text\":\"hi Ben\"}",
+      "sha256": "74f7d9ff8d995ea483d7de8bb98d549d52d2c42e89374d6f75f100d23be25790"
+    },
+    {
+      "name": "text with a countdown",
+      "body": "{\"countdown\":{\"duration_s\":600,\"line\":9},\"t\":\"text\",\"text\":\"Dinner\\n\u23f1 10 min\"}",
+      "sha256": "3a03c50fe801789787a4245f5184537d2aad6d42315534f306419290f5cb75ff"
+    },
+    {
+      "name": "countdown, more time",
+      "body": "{\"countdown_change\":{\"add_s\":300,\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\"},\"t\":\"text\",\"text\":\"+5 min\"}",
+      "sha256": "9bf862dc0c5292a725a16d2b1f980af7edf7208bee5d4bc330c84fa955e36f05"
+    },
+    {
+      "name": "countdown, cancelled",
+      "body": "{\"countdown_change\":{\"cancel\":true,\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\"},\"t\":\"text\",\"text\":\"Cancelled\"}",
+      "sha256": "734d43dab027383afdd23530153772c9e19eec145838b2869ddac87281db365c"
+    },
+    {
+      "name": "card",
+      "body": "{\"t\":\"card\",\"url\":\"https://example.com/a\"}",
+      "sha256": "a66e5b5986e39d3f2bb772f19a78f3d2b425b252c54f81b82d7d0ef76e62cac5"
+    },
+    {
+      "name": "card, all",
+      "body": "{\"author\":\"Ana\",\"caption\":\"c\",\"duration_ms\":900,\"handle\":\"@ana\",\"image\":{\"expires_at\":1800000000000,\"h\":480,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"image/jpeg\",\"w\":640},\"t\":\"card\",\"text\":\"look\",\"title\":\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\",\"url\":\"https://example.com/a\",\"video\":true}",
+      "sha256": "267eb96db3969bbf507445a579cd89f55938c405d851f0e529639d5f0e8df589"
+    },
+    {
+      "name": "mention card",
+      "body": "{\"mention\":{\"page\":\"https://example.com/p\"},\"t\":\"card\",\"url\":\"https://example.com/a\"}",
+      "sha256": "a5419ecf3465f05f8aa3a3451e61b7360580cf5fa25c0b25188aeb3df4c747e4"
+    },
+    {
+      "name": "media",
+      "body": "{\"items\":[{\"expires_at\":1800000000000,\"h\":480,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"image/jpeg\",\"w\":640},{\"expires_at\":1800000000000,\"h\":480,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"image/jpeg\",\"w\":640}],\"t\":\"media\",\"text\":\"two\"}",
+      "sha256": "5044a163fd9ce7203c55c1c5fa99ef4c03d9938f45238dd6b75e8b9c368e5c56"
+    },
+    {
+      "name": "file",
+      "body": "{\"file\":{\"expires_at\":1800000000000,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"name\":\"Plan.pdf\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"application/pdf\"},\"t\":\"file\"}",
+      "sha256": "35955924600c1f83dba8d9782ecdf57c1fff0f60ca19a685c3979b9a83a94ab7"
+    },
+    {
+      "name": "other text under a file",
+      "body": "{\"file\":{\"expires_at\":1800000000000,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"name\":\"Plan.pdf\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"application/pdf\"},\"t\":\"file\",\"text\":\"new\"}",
+      "sha256": "bfcc877e004d118205edf3a3cad6b674cad947d2fe70b9012b3c7e0571908a04"
+    },
+    {
+      "name": "reaction",
+      "body": "{\"emoji\":\"\ud83d\udc4d\",\"remove\":false,\"t\":\"reaction\",\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"target_author\":\"71eb8121-a839-6a2d-15cd-06261c54934f\"}",
+      "sha256": "e2692bc04bf964bce42967bc71c13e1f655376fc35382262d112ca04f471534f"
+    },
+    {
+      "name": "reaction taken back",
+      "body": "{\"emoji\":\"\ud83d\udc4d\",\"remove\":true,\"t\":\"reaction\",\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"target_author\":\"71eb8121-a839-6a2d-15cd-06261c54934f\"}",
+      "sha256": "6017848d92833dc8cfbfbb8dda06f9f31be2dabe669a2a38e87bccc49adb600d"
+    },
+    {
+      "name": "edit",
+      "body": "{\"mode\":\"text\",\"t\":\"edit\",\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"text\":\"new\"}",
+      "sha256": "80b0c6c4cb829054a71fa4a0d160e5bff339beedbfab07a7a7c5e7cd29f6ebe6"
+    },
+    {
+      "name": "unsend",
+      "body": "{\"t\":\"unsend\",\"target\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"target_seq\":9}",
+      "sha256": "12edd2e09f124ffe62eb7323afad99ee3ac6c2294358dc72ffa0c090966727a7"
+    },
+    {
+      "name": "delivered",
+      "body": "{\"state\":\"delivered\",\"t\":\"receipt\",\"targets\":[\"4153bc57-0c56-f814-d7a1-2c91d281c016\"]}",
+      "sha256": "09b285aa454a9e0f4434469effb9739dcf471c002ac5ebc5499e1dee798a91ef"
+    },
+    {
+      "name": "read",
+      "body": "{\"seq\":9,\"state\":\"read\",\"t\":\"receipt\",\"targets\":[\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"71eb8121-a839-6a2d-15cd-06261c54934f\"]}",
+      "sha256": "d25eb8ab73aba25a12889def648a8dcbe4c8d6da0671a0a3dc30b6fc4778f169"
+    },
+    {
+      "name": "profile",
+      "body": "{\"name\":\"Ana\",\"t\":\"profile\"}",
+      "sha256": "1263f6a075dfce079cd6ef6b926e2237f92500823b2c36c38ca20aa29e417a71"
+    },
+    {
+      "name": "profile with a photo",
+      "body": "{\"avatar\":{\"expires_at\":1800000000000,\"h\":480,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"image/jpeg\",\"w\":640},\"name\":\"Ana\",\"t\":\"profile\"}",
+      "sha256": "e4a8da04eccca8373670321914c37c1e6c2a57dfbaa858ffa03eb755dcddcd95"
+    },
+    {
+      "name": "profile without a photo",
+      "body": "{\"name\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"no_avatar\":true,\"t\":\"profile\"}",
+      "sha256": "3cca7d680931da920312b3a3f372848069d6340fc6fd57a187d38c7ca22c783e"
+    },
+    {
+      "name": "group name",
+      "body": "{\"commit\":\"8fNmcqSW0hcKfhz37dkRjQGoySPVcY6evsCxZKSfbrU\",\"name\":\"Trip\",\"of\":4,\"t\":\"group_meta\"}",
+      "sha256": "c8c2af993f8a110bc290de2ce4a66390ed699326808e15c107c0571235dd51fa"
+    },
+    {
+      "name": "group photo",
+      "body": "{\"commit\":\"8fNmcqSW0hcKfhz37dkRjQGoySPVcY6evsCxZKSfbrU\",\"photo\":{\"expires_at\":1800000000000,\"h\":480,\"id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"key\":\"1lllnbgH8PLeVh2K75XMxGZC6NEP0B_k9_7cxi-SuPQ\",\"sha256\":\"Uv8HuOAeyLr_VXcIzEUYxYB_w-P3j-JZB-gpBajXTB8\",\"size\":1040,\"type\":\"image/jpeg\",\"w\":640},\"photo_hash\":\"CKr9lVJmilY8r8qkSs_p9tRofF5SbI50F5LO029qPM4\",\"t\":\"group_meta\"}",
+      "sha256": "1ad6ee91cf379c34d6281fa74770ce2d1482601d685cceb267fdc569e6ff0f84"
+    },
+    {
+      "name": "group photo taken away",
+      "body": "{\"commit\":\"8fNmcqSW0hcKfhz37dkRjQGoySPVcY6evsCxZKSfbrU\",\"no_photo\":true,\"of\":4,\"t\":\"group_meta\"}",
+      "sha256": "7b5a8c6eabcd1b5891a214ebb6c575a332e5a1109f3b610514109e29d45ee1ef"
+    },
+    {
+      "name": "group photo wanted",
+      "body": "{\"commit\":\"8fNmcqSW0hcKfhz37dkRjQGoySPVcY6evsCxZKSfbrU\",\"t\":\"group_meta\",\"want_photo\":true}",
+      "sha256": "7c6b907bda7afc4cc17cc6ffd88e200e85a3db788ee1a7e7289a6ab03b8ba2e5"
+    },
+    {
+      "name": "read receipts off",
+      "body": "{\"op\":\"prefs\",\"read_receipts\":false,\"t\":\"sync\"}",
+      "sha256": "800553265298c1e5d0e9070de136631bc55f5d8459616e214f0b9ba5add8242b"
+    },
+    {
+      "name": "conversation deleted",
+      "body": "{\"conversation_id\":\"4153bc57-0c56-f814-d7a1-2c91d281c016\",\"delete_id\":\"71eb8121-a839-6a2d-15cd-06261c54934f\",\"op\":\"delete_conversation\",\"t\":\"sync\",\"through_seq\":12}",
+      "sha256": "cced37d1f6955998555ae56eac2aa43b17ba22d8578a3d8078be5a91dfd3c05d"
+    },
+    {
+      "name": "typing",
+      "body": "{\"on\":true,\"t\":\"typing\"}",
+      "sha256": "5aa0b1c6731284fdfc283702bf41825807f8c07521f129b74ffd81bc9ef202ef"
+    },
+    {
+      "name": "met",
+      "body": "{\"n\":\"QVO8VwxW-BTXoSyR0oHAFg\",\"t\":\"met\"}",
+      "sha256": "a3a25501ded638445c77fca164c455cca951fa0a817f63111b7ea5e475eb1f4a"
+    }
+  ],
+  "unreadable": [
+    {
+      "character": "FDD0",
+      "text": "7b2274223a2274657874222c2274657874223a224869efb790227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61efb790222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "FDEF",
+      "text": "7b2274223a2274657874222c2274657874223a224869efb7af227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61efb7af222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "FFFE",
+      "text": "7b2274223a2274657874222c2274657874223a224869efbfbe227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61efbfbe222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "FFFF",
+      "text": "7b2274223a2274657874222c2274657874223a224869efbfbf227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61efbfbf222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "1FFFE",
+      "text": "7b2274223a2274657874222c2274657874223a224869f09fbfbe227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61f09fbfbe222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "10FFFF",
+      "text": "7b2274223a2274657874222c2274657874223a224869f48fbfbf227d",
+      "text_is_read": false,
+      "name": "7b226e616d65223a22416e61f48fbfbf222c2274223a2270726f66696c65227d",
+      "name_is_read": false
+    },
+    {
+      "character": "FFFD",
+      "text": "7b2274223a2274657874222c2274657874223a224869efbfbd227d",
+      "text_is_read": true,
+      "name": "7b226e616d65223a22416e61efbfbd222c2274223a2270726f66696c65227d",
+      "name_is_read": true
+    }
+  ],
+  "media_titles": [
+    {
+      "videos": 0,
+      "total": 1,
+      "is": "Photo"
+    },
+    {
+      "videos": 1,
+      "total": 1,
+      "is": "Video"
+    },
+    {
+      "videos": 0,
+      "total": 2,
+      "is": "2 Photos"
+    },
+    {
+      "videos": 2,
+      "total": 2,
+      "is": "2 Videos"
+    },
+    {
+      "videos": 1,
+      "total": 2,
+      "is": "1 Photos, 1 Videos"
+    },
+    {
+      "videos": 1,
+      "total": 3,
+      "is": "2 Photos, 1 Videos"
+    },
+    {
+      "videos": 2,
+      "total": 3,
+      "is": "1 Photos, 2 Videos"
+    },
+    {
+      "videos": 0,
+      "total": 10,
+      "is": "10 Photos"
+    },
+    {
+      "videos": 10,
+      "total": 10,
+      "is": "10 Videos"
+    }
+  ]
+}

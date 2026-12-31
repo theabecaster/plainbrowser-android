@@ -1,0 +1,13 @@
+# The emulator profiles of the screen matrix (docs/plan/01, 2.12 and 2.15). One row, one emulator per API level; a matrix row that only
+# changes a setting (dark, font, posture, rotation) uses the same emulator. Fields are separated by tabs.
+# device: the id in `avdmanager list device`; it brings the size, the density and the hinge. ram in MB. nav: gesture or buttons (3-button bar).
+# apis: the images it may be made on. stands: the ones that `avd-set.sh --make` makes and keeps; the others are made when first asked for.
+# profile	device	cores	ram	nav	apis	stands
+phone	pixel_10	6	4096	gesture	37.2,35	37.2,35
+fold	pixel_10_pro_fold	6	4096	gesture	37.2	37.2
+slow	pixel_10	4	3072	gesture	37.2	-
+small	small_phone	6	4096	buttons	37.2	-
+large	pixel_10_pro_xl	6	4096	gesture	37.2	-
+tablet	pixel_tablet	6	4096	gesture	37.2	-
+tablet-small	small_tablet	6	4096	gesture	37.2	-
+flip	6.7in Foldable	6	4096	gesture	37.2	-

@@ -1,0 +1,4851 @@
+{
+  "_note": "WalletPassRules of iOS. 'names' is the name a pass is saved under. 'headers' is the name in a Content-Disposition header, null when it has none.",
+  "passes": [
+    {
+      "type": null,
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": null,
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpass",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/vnd.apple.pkpasses",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/octet-stream",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/zip",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/x-download",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "application/unknown",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "text/html",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": "image/png",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": null,
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": null,
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/a",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "file:///a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.PKPASSES",
+      "address": "http://example.com/a.pkpass/",
+      "pass": true
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": ".pkpass",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": null,
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a.PkPasses?x=1#y",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/a",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "https://example.com/?f=a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "file:///a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "blob:https://example.com/a.pkpass",
+      "pass": false
+    },
+    {
+      "type": ";x",
+      "filename": "a.pkpass.zip",
+      "address": "http://example.com/a.pkpass/",
+      "pass": false
+    }
+  ],
+  "names": [
+    {
+      "name": "a",
+      "type": null,
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a",
+      "type": "",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a",
+      "type": "application/vnd.apple.pkpass",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a",
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a",
+      "type": "application/vnd.apple.pkpasses",
+      "saved_as": "a.pkpasses"
+    },
+    {
+      "name": "a",
+      "type": "application/octet-stream",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": null,
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": "",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": "application/vnd.apple.pkpass",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": "application/vnd.apple.pkpasses",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.pkpass",
+      "type": "application/octet-stream",
+      "saved_as": "a.pkpass"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": null,
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": "",
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": "application/vnd.apple.pkpass",
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": "application/vnd.apple.pkpasses",
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.PKPASS",
+      "type": "application/octet-stream",
+      "saved_as": "a.PKPASS"
+    },
+    {
+      "name": "a.zip",
+      "type": null,
+      "saved_as": "a.zip.pkpass"
+    },
+    {
+      "name": "a.zip",
+      "type": "",
+      "saved_as": "a.zip.pkpass"
+    },
+    {
+      "name": "a.zip",
+      "type": "application/vnd.apple.pkpass",
+      "saved_as": "a.zip.pkpass"
+    },
+    {
+      "name": "a.zip",
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "saved_as": "a.zip.pkpass"
+    },
+    {
+      "name": "a.zip",
+      "type": "application/vnd.apple.pkpasses",
+      "saved_as": "a.zip.pkpasses"
+    },
+    {
+      "name": "a.zip",
+      "type": "application/octet-stream",
+      "saved_as": "a.zip.pkpass"
+    },
+    {
+      "name": "",
+      "type": null,
+      "saved_as": ".pkpass"
+    },
+    {
+      "name": "",
+      "type": "",
+      "saved_as": ".pkpass"
+    },
+    {
+      "name": "",
+      "type": "application/vnd.apple.pkpass",
+      "saved_as": ".pkpass"
+    },
+    {
+      "name": "",
+      "type": " Application/VND.apple.PKPASS ; charset=x",
+      "saved_as": ".pkpass"
+    },
+    {
+      "name": "",
+      "type": "application/vnd.apple.pkpasses",
+      "saved_as": ".pkpasses"
+    },
+    {
+      "name": "",
+      "type": "application/octet-stream",
+      "saved_as": ".pkpass"
+    }
+  ],
+  "headers": [
+    {
+      "header": null,
+      "filename": null
+    },
+    {
+      "header": "",
+      "filename": null
+    },
+    {
+      "header": "attachment",
+      "filename": null
+    },
+    {
+      "header": "attachment; filename=a.pkpass",
+      "filename": "a.pkpass"
+    },
+    {
+      "header": "attachment; filename=\"a b.pkpass\"",
+      "filename": "a b.pkpass"
+    },
+    {
+      "header": "attachment; filename=\"a;b.pkpass\"; x=1",
+      "filename": "a;b.pkpass"
+    },
+    {
+      "header": "attachment; filename=\"a\\\"b.pkpass\"",
+      "filename": "a\"b.pkpass"
+    },
+    {
+      "header": "attachment; filename=\"a\\\\b.pkpass\"",
+      "filename": "a\\\\b.pkpass"
+    },
+    {
+      "header": "attachment; filename*=UTF-8''caf%C3%A9.pkpass",
+      "filename": "caf\u00e9.pkpass"
+    },
+    {
+      "header": "attachment; filename=a.pkpass; filename*=UTF-8'en'b.pkpass",
+      "filename": "b.pkpass"
+    },
+    {
+      "header": "attachment; filename*=UTF-8''b.pkpass; filename=a.pkpass",
+      "filename": "b.pkpass"
+    },
+    {
+      "header": "attachment; filename*=b.pkpass; filename=a.pkpass",
+      "filename": "a.pkpass"
+    },
+    {
+      "header": "attachment; filename*=UTF-8''%zz; filename=a.pkpass",
+      "filename": "a.pkpass"
+    },
+    {
+      "header": "attachment; filename*=UTF-8''it's.pkpass",
+      "filename": "it's.pkpass"
+    },
+    {
+      "header": "attachment; FILENAME = a.pkpass ",
+      "filename": "a.pkpass"
+    },
+    {
+      "header": "attachment; filename=",
+      "filename": null
+    },
+    {
+      "header": "attachment; filename=\"\"",
+      "filename": null
+    },
+    {
+      "header": "attachment; filename=\"a",
+      "filename": "\"a"
+    },
+    {
+      "header": "filename=a.pkpass",
+      "filename": null
+    },
+    {
+      "header": "attachment;filename=a;filename=b",
+      "filename": "b"
+    },
+    {
+      "header": "inline; filename=../a.pkpass",
+      "filename": "../a.pkpass"
+    }
+  ]
+}

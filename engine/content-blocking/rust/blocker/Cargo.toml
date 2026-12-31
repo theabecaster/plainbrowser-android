@@ -1,0 +1,12 @@
+[package]
+name = "blocker"
+description = "Plain's content blocker: how the lists are shared out, the three engines, and the set in use"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+adblock.workspace = true
+idna.workspace = true

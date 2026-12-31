@@ -1,0 +1,1036 @@
+{
+  "_note": "The comments an account likes, as a phone keeps them, by the pinned CommentLikes. Each step, then the file: {\"account\": the account, \"ids\": [comment ids, the newest like last]}. Comments are numbers here; number n is the id 00000000-0000-4000-8000- and n in 12 hex digits. A list of more than 12 is its count and both ends. refresh: the pages of GET /v1/comments/liked, newest like first; meanwhile happens while the last but at most the second page is on its way. stale_after: whether the list counts as an hour old right after.",
+  "most": 5000,
+  "ana": "cc856a49-db28-2230-8912-d80eaa3d922d",
+  "ben": "d2842b89-f399-54c4-f96d-389d717a0b93",
+  "scripts": [
+    {
+      "name": "hearts, one taken back, one liked again",
+      "steps": [
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 2,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 3,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 2,
+            "liked": false,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": [
+              1,
+              3
+            ]
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "start again"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": [
+              1,
+              3
+            ]
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "another account",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "liked": []
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "none"
+        }
+      ]
+    },
+    {
+      "name": "a tap of another account",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 2,
+            "liked": true,
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93"
+          },
+          "file": {
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "ids": [
+              2
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "liked": [
+              2
+            ]
+          },
+          "file": {
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "ids": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "signed out",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": null,
+            "liked": []
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "none"
+        }
+      ]
+    },
+    {
+      "name": "cleared",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "erase"
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 2,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's list, newest first",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 9,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5,
+                4
+              ],
+              [
+                4,
+                3
+              ]
+            ],
+            "meanwhile": [],
+            "requests": 2,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": [
+              3,
+              4,
+              5
+            ]
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an empty list",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 9,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              []
+            ],
+            "meanwhile": [],
+            "requests": 1,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "no answer to the first page",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 9,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              "no answer"
+            ],
+            "meanwhile": [],
+            "requests": 1,
+            "taken": false,
+            "stale_after": true
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "no answer to the second page",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 9,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5
+              ],
+              "no answer"
+            ],
+            "meanwhile": [],
+            "requests": 2,
+            "taken": false,
+            "stale_after": true
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a heart meanwhile",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5,
+                4
+              ],
+              [
+                3
+              ]
+            ],
+            "meanwhile": [
+              {
+                "do": "answered",
+                "comment": 8,
+                "liked": true,
+                "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+              }
+            ],
+            "requests": 2,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              4,
+              5,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a heart meanwhile that the list has",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5,
+                4
+              ],
+              [
+                3
+              ]
+            ],
+            "meanwhile": [
+              {
+                "do": "answered",
+                "comment": 4,
+                "liked": true,
+                "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+              }
+            ],
+            "requests": 2,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              5,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a heart taken back meanwhile",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5,
+                4
+              ],
+              [
+                3
+              ]
+            ],
+            "meanwhile": [
+              {
+                "do": "answered",
+                "comment": 5,
+                "liked": false,
+                "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+              }
+            ],
+            "requests": 2,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              3,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a tap before the refresh is the server's to say",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 5,
+            "liked": false,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": []
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 8,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              8
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5,
+                4
+              ]
+            ],
+            "meanwhile": [],
+            "requests": 1,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              4,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleared meanwhile",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 9,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              9
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5
+              ],
+              [
+                3
+              ]
+            ],
+            "meanwhile": [
+              {
+                "do": "erase"
+              }
+            ],
+            "requests": 2,
+            "taken": false,
+            "stale_after": true
+          },
+          "file": "none"
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "none"
+        }
+      ]
+    },
+    {
+      "name": "another account meanwhile",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              [
+                5
+              ],
+              [
+                3
+              ]
+            ],
+            "meanwhile": [
+              {
+                "do": "answered",
+                "comment": 1,
+                "liked": true,
+                "account": "d2842b89-f399-54c4-f96d-389d717a0b93"
+              }
+            ],
+            "requests": 2,
+            "taken": false,
+            "stale_after": true
+          },
+          "file": {
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "liked": [
+              1
+            ]
+          },
+          "file": {
+            "account": "d2842b89-f399-54c4-f96d-389d717a0b93",
+            "ids": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "more than are kept",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              {
+                "count": 1000,
+                "first": [
+                  1,
+                  2,
+                  3
+                ],
+                "last": [
+                  998,
+                  999,
+                  1000
+                ]
+              },
+              {
+                "count": 1000,
+                "first": [
+                  1001,
+                  1002,
+                  1003
+                ],
+                "last": [
+                  1998,
+                  1999,
+                  2000
+                ]
+              },
+              {
+                "count": 1000,
+                "first": [
+                  2001,
+                  2002,
+                  2003
+                ],
+                "last": [
+                  2998,
+                  2999,
+                  3000
+                ]
+              },
+              {
+                "count": 1000,
+                "first": [
+                  3001,
+                  3002,
+                  3003
+                ],
+                "last": [
+                  3998,
+                  3999,
+                  4000
+                ]
+              },
+              {
+                "count": 1000,
+                "first": [
+                  4001,
+                  4002,
+                  4003
+                ],
+                "last": [
+                  4998,
+                  4999,
+                  5000
+                ]
+              },
+              {
+                "count": 1000,
+                "first": [
+                  5001,
+                  5002,
+                  5003
+                ],
+                "last": [
+                  5998,
+                  5999,
+                  6000
+                ]
+              }
+            ],
+            "meanwhile": [],
+            "requests": 5,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": {
+              "count": 5000,
+              "first": [
+                5000,
+                4999,
+                4998
+              ],
+              "last": [
+                3,
+                2,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 7000,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": {
+              "count": 5000,
+              "first": [
+                4999,
+                4998,
+                4997
+              ],
+              "last": [
+                2,
+                1,
+                7000
+              ]
+            }
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 4999,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": {
+              "count": 5000,
+              "first": [
+                4998,
+                4997,
+                4996
+              ],
+              "last": [
+                1,
+                7000,
+                4999
+              ]
+            }
+          }
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": false,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": {
+              "count": 4999,
+              "first": [
+                4998,
+                4997,
+                4996
+              ],
+              "last": [
+                2,
+                7000,
+                4999
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page over the bound",
+      "steps": [
+        {
+          "step": {
+            "do": "refresh",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "pages": [
+              {
+                "count": 5001,
+                "first": [
+                  1,
+                  2,
+                  3
+                ],
+                "last": [
+                  4999,
+                  5000,
+                  6000
+                ]
+              }
+            ],
+            "meanwhile": [],
+            "requests": 1,
+            "taken": true,
+            "stale_after": false
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": {
+              "count": 5000,
+              "first": [
+                5000,
+                4999,
+                4998
+              ],
+              "last": [
+                3,
+                2,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a broken file",
+      "steps": [
+        {
+          "step": {
+            "do": "answered",
+            "comment": 1,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "step": {
+            "do": "start again with a broken file"
+          },
+          "file": "broken"
+        },
+        {
+          "step": {
+            "do": "ask",
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "liked": []
+          },
+          "file": "broken"
+        },
+        {
+          "step": {
+            "do": "answered",
+            "comment": 2,
+            "liked": true,
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d"
+          },
+          "file": {
+            "account": "cc856a49-db28-2230-8912-d80eaa3d922d",
+            "ids": [
+              2
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

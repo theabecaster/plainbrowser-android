@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><title>Wait</title></head><body><input id="typed"><input id="filled">
+<script>
+// What a person leaves in a tab, under names that a memory dump can be searched for (scripts/held-by.py). The query is the tab's number.
+const number = location.search.slice(-1);
+const typed = document.getElementById('typed'), filled = document.getElementById('filled');
+filled.value = 'filledofpage' + number;
+filled.dispatchEvent(new Event('input', { bubbles: true }));
+typed.oninput = () => { if (typed.value === 'typedofpage' + number) document.title = 'titleofpage' + number + ' typed'; };
+typed.onfocus = () => { document.title = 'titleofpage' + number + ' ready'; };
+document.title = 'titleofpage' + number;
+onload = () => typed.focus();
+</script></body></html>

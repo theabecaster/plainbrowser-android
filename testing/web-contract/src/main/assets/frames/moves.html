@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Moves</title></head><body>
+<p><button id="play">Play</button></p><p><input id="name" name="email" autocomplete="email"></p>
+<iframe id="yes" src="/child.html?yes"></iframe><iframe id="no" src="/child.html?no"></iframe>
+<script>
+const sounds = () => [window, ...document.querySelectorAll('iframe')].map((at) => at.contentWindow || at);
+const add = (own) => { own.sound = own.document.body.appendChild(Object.assign(own.document.createElement('audio'), { src: '/tone.wav' })); };
+addEventListener('load', () => { sounds().forEach(add); window.isLoaded = true; });
+// One finger starts the page's player and those of its frames.
+document.getElementById('play').onclick = () => { window.started = []; for (const own of sounds()) own.sound.play().then(() => started.push('plays'), (error) => started.push(String(error))); };
+</script></body></html>

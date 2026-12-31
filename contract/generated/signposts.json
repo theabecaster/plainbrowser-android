@@ -1,0 +1,2529 @@
+{
+ "count": 627,
+ "names": {
+  "Stale intent dropped": {
+   "constant": "staleIntentDropped",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "addFriends.add": {
+   "constant": "addFriendsAdd",
+   "file": "PerfSignposts/Signposts+AddFriends.swift"
+  },
+  "addFriends.lookup": {
+   "constant": "addFriendsLookup",
+   "file": "PerfSignposts/Signposts+AddFriends.swift"
+  },
+  "addFriends.nearby": {
+   "constant": "addFriendsNearby",
+   "file": "PerfSignposts/Signposts+AddFriends.swift"
+  },
+  "addFriends.open": {
+   "constant": "addFriendsOpen",
+   "file": "PerfSignposts/Signposts+AddFriends.swift"
+  },
+  "address.correction": {
+   "constant": "addressCorrection",
+   "file": "PerfSignposts/Signposts+DidYouMean.swift"
+  },
+  "address.didYouMean": {
+   "constant": "didYouMeanAction",
+   "file": "PerfSignposts/Signposts+DidYouMean.swift"
+  },
+  "address.submit": {
+   "constant": "addressSubmit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "appIcon.change": {
+   "constant": "appIconChange",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "appLink.check": {
+   "constant": "appLinkCheck",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "appLink.return": {
+   "constant": "appLinkReturn",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "appLink.tabClosed": {
+   "constant": "appLinkTabClosed",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "archive.load": {
+   "constant": "archiveLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "archive.notice": {
+   "constant": "archiveNotice",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "archive.show": {
+   "constant": "archiveShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "autoFill.bar": {
+   "constant": "autoFillBar",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.fill": {
+   "constant": "autoFillFill",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.offer": {
+   "constant": "autoFillOffer",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.save": {
+   "constant": "autoFillSave",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.scan": {
+   "constant": "autoFillScan",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.sent": {
+   "constant": "autoFillSent",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.settings": {
+   "constant": "autoFillSettings",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.store": {
+   "constant": "autoFillStore",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "autoFill.tap": {
+   "constant": "autoFillTap",
+   "file": "PerfSignposts/Signposts+AutoFill.swift"
+  },
+  "bar.forward": {
+   "constant": "barForward",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "bar.newTab": {
+   "constant": "barNewTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "bar.preLift": {
+   "constant": "barPreLift",
+   "file": "PerfSignposts/Signposts+PhoneBar.swift"
+  },
+  "claim.check": {
+   "constant": "claimCheck",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "claim.open": {
+   "constant": "claimOpen",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "claim.share": {
+   "constant": "claimShare",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "claim.stop": {
+   "constant": "claimStop",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "command": {
+   "constant": "command",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "comments.friends": {
+   "constant": "commentsFriends",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.hidden": {
+   "constant": "commentsHidden",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.hide": {
+   "constant": "commentsHide",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.like": {
+   "constant": "commentsLike",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.link": {
+   "constant": "commentsLink",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.mention.leaveOutPage": {
+   "constant": "commentsMentionLeaveOutPage",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.open": {
+   "constant": "commentsMentionOpen",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.pick": {
+   "constant": "commentsMentionPick",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.remove": {
+   "constant": "commentsMentionRemove",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.send": {
+   "constant": "commentsMentionSend",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.suggest": {
+   "constant": "commentsMentionSuggest",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.mention.unsend": {
+   "constant": "commentsMentionUnsend",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.names.list": {
+   "constant": "commentsNamesList",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.names.page": {
+   "constant": "commentsNamesPage",
+   "file": "PerfSignposts/Signposts+CommentMentions.swift"
+  },
+  "comments.open": {
+   "constant": "commentsOpen",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.ownerMode": {
+   "constant": "commentsOwnerMode",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.page": {
+   "constant": "commentsPage",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.person": {
+   "constant": "commentsPerson",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.person.action": {
+   "constant": "commentsPersonAction",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.pin": {
+   "constant": "commentsPin",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.post": {
+   "constant": "commentsPost",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.replies": {
+   "constant": "commentsReplies",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "comments.sheet": {
+   "constant": "commentsSheet",
+   "file": "PerfSignposts/PerfSignposts+SiteComments.swift"
+  },
+  "contentBlocking.compile": {
+   "constant": "contentBlockingCompile",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentBlocking.firstRules": {
+   "constant": "contentBlockingFirstRules",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentBlocking.openPageAnyway": {
+   "constant": "openPageAnyway",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentBlocking.prepare": {
+   "constant": "contentBlockingPrepare",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentBlocking.siteToggle": {
+   "constant": "contentBlockingSiteToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentMode.kept": {
+   "constant": "contentModeKept",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentMode.paneChange": {
+   "constant": "contentModePaneChange",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentMode.place": {
+   "constant": "contentModePlace",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentMode.restore": {
+   "constant": "contentModeRestore",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "contentMode.switch": {
+   "constant": "contentModeSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "cookieBanners.answered": {
+   "constant": "cookieBannerAnswered",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "cookieBanners.engine": {
+   "constant": "cookieBannerEngine",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "cookieBanners.prepare": {
+   "constant": "cookieBannersPrepare",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "db.writeFailed": {
+   "constant": "event",
+   "file": "PerfSignposts/WriteFailures.swift"
+  },
+  "defaultBrowser.cardClose": {
+   "constant": "defaultBrowserCardClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "defaultBrowser.check": {
+   "constant": "defaultBrowserCheck",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "defaultBrowser.open": {
+   "constant": "defaultBrowserPrompt",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "download": {
+   "constant": "download",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "download.delete": {
+   "constant": "downloadDelete",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "download.preview": {
+   "constant": "downloadPreview",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "download.retry": {
+   "constant": "downloadRetry",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "download.showInFiles": {
+   "constant": "downloadShowInFiles",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "downloads.clear": {
+   "constant": "downloadsClear",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "downloads.show": {
+   "constant": "downloadsShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "engine.prompt": {
+   "constant": "enginePrompt",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "favicon.decode": {
+   "constant": "faviconDecode",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "favicon.fetch": {
+   "constant": "faviconFetch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "favorites.edit": {
+   "constant": "favoritesEdit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "favorites.editorOpen": {
+   "constant": "favoritesEditorOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "favorites.menu": {
+   "constant": "favoritesMenu",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "fold.transition": {
+   "constant": "foldTransition",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "frameless.enter": {
+   "constant": "framelessEnter",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "frameless.fold": {
+   "constant": "framelessFold",
+   "file": "PerfSignposts/Signposts+FramelessMotion.swift"
+  },
+  "frameless.foldKit": {
+   "constant": "framelessFoldKit",
+   "file": "PerfSignposts/Signposts+FramelessMotion.swift"
+  },
+  "frameless.foldStart": {
+   "constant": "framelessFoldStart",
+   "file": "PerfSignposts/Signposts+FramelessMotion.swift"
+  },
+  "frameless.leave": {
+   "constant": "framelessLeave",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.back": {
+   "constant": "galleryBack",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.cardClose": {
+   "constant": "galleryCardClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.cardKept": {
+   "constant": "galleryCardKept",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.closeAll": {
+   "constant": "galleryCloseAll",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.copyLink": {
+   "constant": "galleryCopyLink",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.faceHold": {
+   "constant": "galleryFaceHold",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.menu": {
+   "constant": "galleryMenu",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.newTab": {
+   "constant": "galleryNewTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.open": {
+   "constant": "galleryOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.openTab": {
+   "constant": "galleryOpenTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.openTabFirstFrame": {
+   "constant": "galleryOpenTabFirstFrame",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.otherPane": {
+   "constant": "galleryOtherPane",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.reload": {
+   "constant": "galleryReload",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.reopen": {
+   "constant": "galleryReopen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.reorder": {
+   "constant": "galleryReorder",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.scroll": {
+   "constant": "galleryScroll",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.share": {
+   "constant": "galleryShare",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.show": {
+   "constant": "galleryShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "gallery.showFirstFrame": {
+   "constant": "galleryShowFirstFrame",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "haptic": {
+   "constant": "haptic",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "haptics.cue": {
+   "constant": "hapticCue",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "history.clear": {
+   "constant": "historyClear",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "history.delete": {
+   "constant": "historyDelete",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "history.load": {
+   "constant": "historyLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "history.open": {
+   "constant": "historyOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "history.show": {
+   "constant": "historyShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "import.choose": {
+   "constant": "importChoose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "import.done": {
+   "constant": "importDone",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "import.read": {
+   "constant": "importRead",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "import.write": {
+   "constant": "importWrite",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.aiAvailability": {
+   "constant": "introAIAvailability",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.aiSettings": {
+   "constant": "introAISettings",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.blockingDemo": {
+   "constant": "introBlockingDemo",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.browseDemo": {
+   "constant": "introBrowseDemo",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.defaultAnswer": {
+   "constant": "introDefaultAnswer",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.finish": {
+   "constant": "introFinish",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.linkDemo": {
+   "constant": "introLinkDemo",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.messagesAction": {
+   "constant": "introMessagesAction",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "intro.packagesDemo": {
+   "constant": "introPackagesDemo",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "intro.skip": {
+   "constant": "introSkip",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.splash": {
+   "constant": "introSplash",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "intro.step": {
+   "constant": "introStep",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introHaptics.drop": {
+   "constant": "introHapticsDrop",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introHaptics.duck": {
+   "constant": "introHapticsDuck",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introHaptics.segment": {
+   "constant": "introHapticsSegment",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introHaptics.start": {
+   "constant": "introHapticsStart",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introHaptics.stop": {
+   "constant": "introHapticsStop",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "introMusic.toggle": {
+   "constant": "introMusicToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "join.allowed": {
+   "constant": "joinAllowed",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.codeRenewed": {
+   "constant": "joinCodeRenewed",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.codeShown": {
+   "constant": "joinCodeShown",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.done": {
+   "constant": "joinDone",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.failed": {
+   "constant": "joinFailed",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.open": {
+   "constant": "joinOpen",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "join.scanned": {
+   "constant": "joinScanned",
+   "file": "PerfSignposts/Signposts+Join.swift"
+  },
+  "key.shortcut": {
+   "constant": "keyShortcut",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch": {
+   "constant": "launch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.firstFrame": {
+   "constant": "launchFirstFrame",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.freshSearch": {
+   "constant": "freshSearch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.pictureDecode": {
+   "constant": "launchPictureDecode",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.pictureHandoff": {
+   "constant": "launchPictureHandoff",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.pictureSave": {
+   "constant": "launchPictureSave",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.pictureWait": {
+   "constant": "launchPictureWait",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.restoreTab": {
+   "constant": "launchRestoreTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.searchFieldReady": {
+   "constant": "searchFieldReady",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.splash": {
+   "constant": "launchSplash",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.splashBuild": {
+   "constant": "launchSplashBuild",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.splashDive": {
+   "constant": "launchSplashDive",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.splashFold": {
+   "constant": "launchSplashFold",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "launch.splashFrames": {
+   "constant": "launchSplashFrames",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "link.fromOtherApp": {
+   "constant": "linkFromOtherApp",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "linkMenu.action": {
+   "constant": "linkMenuAction",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "linkMenu.build": {
+   "constant": "linkMenu",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "linkMenu.preview": {
+   "constant": "linkPreview",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "linkTracking.removed": {
+   "constant": "linkTrackingRemoved",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "listen.audio": {
+   "constant": "listenAudio",
+   "file": "PerfSignposts/Signposts+Listen.swift"
+  },
+  "listen.control": {
+   "constant": "listenControl",
+   "file": "PerfSignposts/Signposts+Listen.swift"
+  },
+  "listen.end": {
+   "constant": "listenEnd",
+   "file": "PerfSignposts/Signposts+Listen.swift"
+  },
+  "listen.glyph": {
+   "constant": "listenGlyph",
+   "file": "PerfSignposts/Signposts+Listen.swift"
+  },
+  "listen.start": {
+   "constant": "listenStart",
+   "file": "PerfSignposts/Signposts+Listen.swift"
+  },
+  "messages.acceptKey": {
+   "constant": "messagesAcceptKey",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.apply": {
+   "constant": "messagesApply",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.attach": {
+   "constant": "messagesAttach",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.backToConversation": {
+   "constant": "messagesBackToConversation",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.backToConversation.firstFrame": {
+   "constant": "messagesBackFirstFrame",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.banNotice": {
+   "constant": "messagesBanNotice",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.block": {
+   "constant": "messagesBlock",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.blocked.load": {
+   "constant": "messagesBlockedLoad",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.cancelUpload": {
+   "constant": "messagesCancelUpload",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.cardPicture": {
+   "constant": "messagesCardPicture",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.checkCode": {
+   "constant": "messagesCheckCode",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.close": {
+   "constant": "messagesClose",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.composerCard": {
+   "constant": "messagesComposerCard",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.copy": {
+   "constant": "messagesCopy",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.countdown.activityEnd": {
+   "constant": "messagesCountdownActivityEnd",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.activityStart": {
+   "constant": "messagesCountdownActivityStart",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.activityUpdate": {
+   "constant": "messagesCountdownActivityUpdate",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.answer": {
+   "constant": "messagesCountdownAnswer",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.answerDropped": {
+   "constant": "messagesCountdownAnswerDropped",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.answerPending": {
+   "constant": "messagesCountdownAnswerPending",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.atOnce": {
+   "constant": "messagesCountdownAtOnce",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.attach": {
+   "constant": "messagesCountdownAttach",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.cancel": {
+   "constant": "messagesCountdownCancel",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.extend": {
+   "constant": "messagesCountdownExtend",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.hold": {
+   "constant": "messagesCountdownHold",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.nudge": {
+   "constant": "messagesCountdownNudge",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.pass": {
+   "constant": "messagesCountdownPass",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.reminder": {
+   "constant": "messagesCountdownReminder",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.rowRemove": {
+   "constant": "messagesCountdownRowRemove",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.send": {
+   "constant": "messagesCountdownSend",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.shortLabel": {
+   "constant": "countdownShortLabelModel",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.signOut": {
+   "constant": "messagesCountdownSignOut",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.stop": {
+   "constant": "messagesCountdownStop",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.tick": {
+   "constant": "messagesCountdownTick",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.countdown.zero": {
+   "constant": "messagesCountdownZero",
+   "file": "PerfSignposts/Signposts+Countdown.swift"
+  },
+  "messages.deleteForMe": {
+   "constant": "messagesDeleteForMe",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.discard": {
+   "constant": "messagesDiscard",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.edit": {
+   "constant": "messagesEdit",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.editHistory": {
+   "constant": "messagesEditHistory",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.entry": {
+   "constant": "messagesEntry",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.failedMenu": {
+   "constant": "messagesFailedMenu",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.followBroken": {
+   "constant": "messagesFollowBroken",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.gallery.action": {
+   "constant": "messagesGalleryAction",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.decode": {
+   "constant": "messagesGalleryDecode",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.gateHold": {
+   "constant": "messagesGalleryGateHold",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.apply": {
+   "constant": "messagesGalleryLandingApply",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.cover": {
+   "constant": "messagesGalleryLandingCover",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.deferred": {
+   "constant": "messagesGalleryLandingDeferred",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.layout": {
+   "constant": "messagesGalleryLandingLayout",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.lease": {
+   "constant": "messagesGalleryLandingLease",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.notes": {
+   "constant": "messagesGalleryLandingNotes",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.redraw": {
+   "constant": "messagesGalleryLandingRedraw",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.steps": {
+   "constant": "messagesGalleryLandingSteps",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.waitBound": {
+   "constant": "messagesGalleryLandingWaitBound",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.landing.waitForHold": {
+   "constant": "messagesGalleryLandingWaitForHold",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.links": {
+   "constant": "messagesGalleryLinks",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.open": {
+   "constant": "messagesGalleryOpen",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.openItem": {
+   "constant": "messagesGalleryOpenItem",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.page": {
+   "constant": "messagesGalleryPage",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.pin": {
+   "constant": "messagesGalleryPin",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.pinTapPhase": {
+   "constant": "messagesGalleryPinTapPhase",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.pinTapToMotion": {
+   "constant": "messagesGalleryPinTapToMotion",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.readAgainApply": {
+   "constant": "messagesGalleryReadAgainApply",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.scroll": {
+   "constant": "messagesGalleryScroll",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.showAll": {
+   "constant": "messagesGalleryShowAll",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.showInChat": {
+   "constant": "messagesGalleryShowInChat",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.tab": {
+   "constant": "messagesGalleryTab",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.gallery.unpin": {
+   "constant": "messagesGalleryUnpin",
+   "file": "PerfSignposts/Signposts+ChatGallery.swift"
+  },
+  "messages.groupPhoto.crop": {
+   "constant": "messagesGroupPhotoCrop",
+   "file": "PerfSignposts/Signposts+GroupPhoto.swift"
+  },
+  "messages.groupPhoto.load": {
+   "constant": "messagesGroupPhotoLoad",
+   "file": "PerfSignposts/Signposts+GroupPhoto.swift"
+  },
+  "messages.groupPhoto.menu": {
+   "constant": "messagesGroupPhotoMenu",
+   "file": "PerfSignposts/Signposts+GroupPhoto.swift"
+  },
+  "messages.groupPhoto.set": {
+   "constant": "messagesGroupPhotoSet",
+   "file": "PerfSignposts/Signposts+GroupPhoto.swift"
+  },
+  "messages.hidden.ask": {
+   "constant": "messagesHiddenAsk",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.cover": {
+   "constant": "messagesHiddenCover",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.coverMove": {
+   "constant": "messagesHiddenCoverMove",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.hide": {
+   "constant": "messagesHiddenHide",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.media": {
+   "constant": "messagesHiddenMedia",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.revealMove": {
+   "constant": "messagesHiddenRevealMove",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.show": {
+   "constant": "messagesHiddenShow",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.showAll": {
+   "constant": "messagesHiddenShowAll",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.hidden.unhide": {
+   "constant": "messagesHiddenUnhide",
+   "file": "PerfSignposts/Signposts+HiddenMessages.swift"
+  },
+  "messages.inAppNotice": {
+   "constant": "inAppNotice",
+   "file": "PerfSignposts/Signposts+InAppNotices.swift"
+  },
+  "messages.info": {
+   "constant": "messagesInfo",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.jumpToKeyChange": {
+   "constant": "messagesJumpToKeyChange",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.jumpToLatest": {
+   "constant": "messagesJumpToLatest",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.jumpToQuote": {
+   "constant": "messagesJumpToQuote",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.leaveConversation": {
+   "constant": "messagesLeaveConversation",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.linkBeside": {
+   "constant": "messagesLinkBeside",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.listAction": {
+   "constant": "messagesListAction",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.listReorder": {
+   "constant": "messagesListReorder",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.listTimeRepair": {
+   "constant": "messagesListTimeRepair",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.loadEarlier": {
+   "constant": "messagesLoadEarlier",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.loadMedia": {
+   "constant": "messagesLoadMedia",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.measure": {
+   "constant": "messagesMeasure",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.mediaDecode": {
+   "constant": "messagesMediaDecode",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.mediaScroll": {
+   "constant": "messagesMediaScroll",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.mention.open": {
+   "constant": "messagesMentionOpen",
+   "file": "PerfSignposts/Signposts+Mentions.swift"
+  },
+  "messages.mention.pick": {
+   "constant": "messagesMentionPick",
+   "file": "PerfSignposts/Signposts+Mentions.swift"
+  },
+  "messages.mention.suggest": {
+   "constant": "messagesMentionSuggest",
+   "file": "PerfSignposts/Signposts+Mentions.swift"
+  },
+  "messages.menu.drop": {
+   "constant": "messagesMenuDrop",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.menu.lift": {
+   "constant": "messagesMenuLift",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.new": {
+   "constant": "messagesNew",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.notification.open": {
+   "constant": "messagesNotificationOpen",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.notification.reply": {
+   "constant": "messagesNotificationReply",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.open": {
+   "constant": "messagesOpen",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.openConversation": {
+   "constant": "messagesOpenConversation",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.openPost": {
+   "constant": "messagesOpenPost",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.openPost.firstFrame": {
+   "constant": "messagesOpenPostFirstFrame",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.pick": {
+   "constant": "messagesPick",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.pinCarry": {
+   "constant": "messagesPinCarry",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.pinReorder": {
+   "constant": "messagesPinReorder",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.react": {
+   "constant": "messagesReact",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.react.any": {
+   "constant": "messagesReactAny",
+   "file": "PerfSignposts/Signposts+Reactions.swift"
+  },
+  "messages.react.picker": {
+   "constant": "messagesReactPicker",
+   "file": "PerfSignposts/Signposts+Reactions.swift"
+  },
+  "messages.reactions.card": {
+   "constant": "messagesReactionsCard",
+   "file": "PerfSignposts/Signposts+Reactions.swift"
+  },
+  "messages.reactions.filter": {
+   "constant": "messagesReactionsFilter",
+   "file": "PerfSignposts/Signposts+Reactions.swift"
+  },
+  "messages.reactions.open": {
+   "constant": "messagesReactionsOpen",
+   "file": "PerfSignposts/Signposts+Reactions.swift"
+  },
+  "messages.readReceipts": {
+   "constant": "messagesReadReceipts",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.reply": {
+   "constant": "messagesReply",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.report.open": {
+   "constant": "messagesReportOpen",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.report.send": {
+   "constant": "messagesReportSend",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.retry": {
+   "constant": "messagesRetry",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.search": {
+   "constant": "messagesSearch",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.seen.list": {
+   "constant": "messagesSeenList",
+   "file": "PerfSignposts/Signposts+GroupSeen.swift"
+  },
+  "messages.seen.move": {
+   "constant": "messagesSeenMove",
+   "file": "PerfSignposts/Signposts+GroupSeen.swift"
+  },
+  "messages.seen.send": {
+   "constant": "messagesSeenSend",
+   "file": "PerfSignposts/Signposts+GroupSeen.swift"
+  },
+  "messages.send": {
+   "constant": "messagesSend",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.sendMedia": {
+   "constant": "messagesSendMedia",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.sendPage": {
+   "constant": "messagesSendPage",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.sendPage.sent": {
+   "constant": "messagesSendPageSent",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.setupBanner": {
+   "constant": "messagesSetupBanner",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "messages.share.dismiss": {
+   "constant": "messagesShareDismiss",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.share.later": {
+   "constant": "messagesShareLater",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.share.open": {
+   "constant": "messagesShareOpen",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.share.pick": {
+   "constant": "messagesSharePick",
+   "file": "PerfSignposts/Signposts+ShareGrid.swift"
+  },
+  "messages.share.search": {
+   "constant": "messagesShareSearch",
+   "file": "PerfSignposts/Signposts+ShareGrid.swift"
+  },
+  "messages.share.send": {
+   "constant": "messagesShareSend",
+   "file": "PerfSignposts/Signposts+MessagesPush.swift"
+  },
+  "messages.stack": {
+   "constant": "messagesStack",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.tapback": {
+   "constant": "messagesTapback",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.timestamps": {
+   "constant": "messagesTimestamps",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.typingBubble": {
+   "constant": "messagesTypingBubble",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.typingReceive": {
+   "constant": "messagesTypingReceive",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.typingSend": {
+   "constant": "messagesTypingSend",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.unblock": {
+   "constant": "messagesUnblock",
+   "file": "PerfSignposts/Signposts+MessagesSafety.swift"
+  },
+  "messages.unsend": {
+   "constant": "messagesUnsend",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.viewer.action": {
+   "constant": "messagesViewerAction",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.viewer.close": {
+   "constant": "messagesViewerClose",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.viewer.open": {
+   "constant": "messagesViewerOpen",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "messages.viewer.page": {
+   "constant": "messagesViewerPage",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "met.matched": {
+   "constant": "metMatched",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "nav.back": {
+   "constant": "navBack",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nav.commit": {
+   "constant": "navCommit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nav.finish": {
+   "constant": "navFinish",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nav.forward": {
+   "constant": "navForward",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nav.historyJump": {
+   "constant": "historyJump",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nav.historyMenu": {
+   "constant": "historyMenu",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "nearby.add": {
+   "constant": "nearbyAdd",
+   "file": "PerfSignposts/Signposts+Nearby.swift"
+  },
+  "nearby.incoming": {
+   "constant": "nearbyIncoming",
+   "file": "PerfSignposts/Signposts+Nearby.swift"
+  },
+  "nearby.publish": {
+   "constant": "nearbyPublish",
+   "file": "PerfSignposts/Signposts+Nearby.swift"
+  },
+  "nearby.resolve": {
+   "constant": "nearbyResolve",
+   "file": "PerfSignposts/Signposts+Nearby.swift"
+  },
+  "nearby.toggle": {
+   "constant": "nearbyToggle",
+   "file": "PerfSignposts/Signposts+Nearby.swift"
+  },
+  "notices.appeal": {
+   "constant": "noticesAppeal",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.appeal.cancel": {
+   "constant": "noticesAppealCancel",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.appeal.open": {
+   "constant": "noticesAppealOpen",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.load": {
+   "constant": "noticesLoad",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.open": {
+   "constant": "noticesOpen",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.quote": {
+   "constant": "noticesQuote",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "notices.toast": {
+   "constant": "noticesToast",
+   "file": "PerfSignposts/Signposts+Notices.swift"
+  },
+  "package.addPaste": {
+   "constant": "packageAddPaste",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.addRecognize": {
+   "constant": "packageAddRecognize",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.addSave": {
+   "constant": "packageAddSave",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.addShow": {
+   "constant": "packageAddShow",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.agreement": {
+   "constant": "packageAgreement",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.copy": {
+   "constant": "packageCopy",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.delete": {
+   "constant": "packageDelete",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.detail": {
+   "constant": "packageDetail",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.mentionOpen": {
+   "constant": "packageMentionOpen",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.mentions": {
+   "constant": "packageMentions",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.pagePill": {
+   "constant": "packagePagePill",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.pageRead": {
+   "constant": "packagePageRead",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.received": {
+   "constant": "packageReceived",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.recognize": {
+   "constant": "packageRecognize",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.rename": {
+   "constant": "packageRename",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.save": {
+   "constant": "packageSave",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.saveCard": {
+   "constant": "packageSaveCard",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.status": {
+   "constant": "packageStatus",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "package.track": {
+   "constant": "packageTrack",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "packages.show": {
+   "constant": "packagesShow",
+   "file": "PerfSignposts/Signposts+Packages.swift"
+  },
+  "page.cookieBanners": {
+   "constant": "cookieBannersToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.copyLink": {
+   "constant": "copyLink",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.darkPages": {
+   "constant": "darkPagesToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.darkPagesCrossfade": {
+   "constant": "darkPagesCrossfade",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.darkPagesSuggestion": {
+   "constant": "darkPagesSuggestion",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.darkPagesSwitch": {
+   "constant": "darkPagesSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.desktopSite": {
+   "constant": "desktopSite",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.exportPDF": {
+   "constant": "exportPDF",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.favorite": {
+   "constant": "favoriteToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.find": {
+   "constant": "findOnPage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.fullPage": {
+   "constant": "fullPage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.hideItems": {
+   "constant": "hideItems",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.language": {
+   "constant": "pageLanguage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.print": {
+   "constant": "printPage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.reader": {
+   "constant": "readerToggle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.reconnectRetry": {
+   "constant": "reconnectRetry",
+   "file": "PerfSignposts/Signposts+DidYouMean.swift"
+  },
+  "page.reload": {
+   "constant": "reload",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.save": {
+   "constant": "savePage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.showHiddenItems": {
+   "constant": "showHiddenItems",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.showOriginal": {
+   "constant": "showOriginal",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.stateAction": {
+   "constant": "pageStateAction",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.translate": {
+   "constant": "translatePage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.turnKept": {
+   "constant": "pageTurnKept",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.zoom": {
+   "constant": "pageZoom",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pageMenu.open": {
+   "constant": "pageMenu",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pageSheet.close": {
+   "constant": "pageSheetClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pageSheet.firstFrame": {
+   "constant": "pageSheetFirstFrame",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pageSheet.open": {
+   "constant": "pageSheet",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pageSheet.show": {
+   "constant": "pageSheetShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "pane.focus": {
+   "constant": "paneFocus",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "paper.pattern": {
+   "constant": "paperPattern",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "paper.tile": {
+   "constant": "paperTile",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "passport.cardLive": {
+   "constant": "passportCardLive",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.code": {
+   "constant": "passportCode",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.codeRender": {
+   "constant": "passportCodeRender",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.flip": {
+   "constant": "passportFlip",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.handleCheck": {
+   "constant": "passportHandleCheck",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.handleSet": {
+   "constant": "passportHandleSet",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.leave": {
+   "constant": "passportLeave",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.link": {
+   "constant": "passportLink",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.myCode": {
+   "constant": "passportMyCode",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.notifications": {
+   "constant": "passportNotifications",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.open": {
+   "constant": "passportOpen",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.openMail": {
+   "constant": "passportOpenMail",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.photoCrop": {
+   "constant": "passportPhotoCrop",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.photoLoad": {
+   "constant": "passportPhotoLoad",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.photoMenu": {
+   "constant": "passportPhotoMenu",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.print": {
+   "constant": "passportPrint",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.profileSave": {
+   "constant": "passportProfileSave",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.request": {
+   "constant": "passportRequest",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.reveal": {
+   "constant": "passportReveal",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.setUp": {
+   "constant": "passportSetUp",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.share": {
+   "constant": "passportShare",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.signIn": {
+   "constant": "passportSignIn",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "passport.update": {
+   "constant": "passportUpdate",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "popup.allowSite": {
+   "constant": "popupsAllowedChange",
+   "file": "PerfSignposts/Signposts+Popups.swift"
+  },
+  "popup.held": {
+   "constant": "popupHeld",
+   "file": "PerfSignposts/Signposts+Popups.swift"
+  },
+  "popup.notice": {
+   "constant": "popupNotice",
+   "file": "PerfSignposts/Signposts+Popups.swift"
+  },
+  "popup.open": {
+   "constant": "popupOpen",
+   "file": "PerfSignposts/Signposts+Popups.swift"
+  },
+  "postFrame.leave": {
+   "constant": "postFrameLeave",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postFrame.load": {
+   "constant": "postFrameLoad",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postFrame.openInApp": {
+   "constant": "postFrameOpenInApp",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postFrame.reload": {
+   "constant": "postFrameReload",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postFrame.return": {
+   "constant": "postFrameReturn",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postView.document": {
+   "constant": "postViewDocument",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postView.playable": {
+   "constant": "postViewPlayable",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postView.samePost": {
+   "constant": "postViewSamePost",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postView.show": {
+   "constant": "postViewShow",
+   "file": "PerfSignposts/Signposts+PostFrame.swift"
+  },
+  "postViewer.close": {
+   "constant": "postViewerClose",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.close.firstFrame": {
+   "constant": "postViewerCloseFirstFrame",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.menu": {
+   "constant": "postViewerMenu",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.open": {
+   "constant": "postViewerOpen",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.open.firstFrame": {
+   "constant": "postViewerOpenFirstFrame",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.promote": {
+   "constant": "postViewerPromote",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.ready": {
+   "constant": "postViewerReady",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "postViewer.warmDrop": {
+   "constant": "postViewerWarmDrop",
+   "file": "PerfSignposts/Signposts+PostViewer.swift"
+  },
+  "privacyReport.match": {
+   "constant": "trackerMatch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "privacyReport.open": {
+   "constant": "privacyReportOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.create": {
+   "constant": "profileCreate",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.dataOpen": {
+   "constant": "profileDataOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.delete": {
+   "constant": "profileDelete",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.kept": {
+   "constant": "profileKept",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.rename": {
+   "constant": "profileRename",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "profile.show": {
+   "constant": "profileShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "proof.cardBuild": {
+   "constant": "proofCardBuild",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "proof.cardFetch": {
+   "constant": "proofCardFetch",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "proof.cardImage": {
+   "constant": "proofCardImage",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "proof.cardParse": {
+   "constant": "proofCardParse",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "proof.cardText": {
+   "constant": "proofCardText",
+   "file": "PerfSignposts/Signposts+MessagesUI.swift"
+  },
+  "proof.deleteMessage": {
+   "constant": "proofDeleteMessage",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.embedKill": {
+   "constant": "proofEmbedKill",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.embedLoad": {
+   "constant": "proofEmbedLoad",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.embedPlay": {
+   "constant": "proofEmbedPlay",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.embedRecover": {
+   "constant": "proofEmbedRecover",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.embedTap": {
+   "constant": "proofEmbedTap",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.open": {
+   "constant": "proofOpen",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "proof.verdict": {
+   "constant": "proofVerdict",
+   "file": "PerfSignposts/Signposts.swift",
+   "only in": "DEBUG"
+  },
+  "ptr.arm": {
+   "constant": "pullToRefreshArm",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "ptr.refresh": {
+   "constant": "pullToRefresh",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "ptr.refreshing": {
+   "constant": "pullRefreshing",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reader.extract": {
+   "constant": "readerExtract",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reader.show": {
+   "constant": "readerShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reader.swipe": {
+   "constant": "readerSwipe",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.edit": {
+   "constant": "readingListEdit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.load": {
+   "constant": "readingListLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.offlineCopy": {
+   "constant": "readingListOfflineCopy",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.open": {
+   "constant": "readingListOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.remove": {
+   "constant": "readingListRemove",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.save": {
+   "constant": "readingListSave",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "readingList.show": {
+   "constant": "readingListShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reference.keyboardStart": {
+   "constant": "referenceKeyboardStart",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reference.keystroke": {
+   "constant": "referenceKeystroke",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "reference.ready": {
+   "constant": "referenceReady",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "scanner.action": {
+   "constant": "scannerAction",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "scanner.check": {
+   "constant": "scannerCheck",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "scanner.dismiss": {
+   "constant": "scannerDismiss",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "scanner.found": {
+   "constant": "scannerFound",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "scanner.open": {
+   "constant": "scannerOpen",
+   "file": "PerfSignposts/Signposts+Passport.swift"
+  },
+  "search.suggestions": {
+   "constant": "suggestionsShown",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "search.suggestionsApply": {
+   "constant": "suggestionsApply",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "search.suggestionsScroll": {
+   "constant": "suggestionsScroll",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sessionCookies.check": {
+   "constant": "sessionCookiesCheck",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.appearance": {
+   "constant": "appearanceChange",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.change": {
+   "constant": "settingsChange",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.clearData": {
+   "constant": "clearBrowsingData",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.open": {
+   "constant": "settingsOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.passport": {
+   "constant": "settingsPassport",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "settings.show": {
+   "constant": "settingsShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "share.open": {
+   "constant": "share",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "share.save": {
+   "constant": "shareSave",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "shortTitle.model": {
+   "constant": "shortTitleModel",
+   "file": "PerfSignposts/Signposts+ShortTitles.swift"
+  },
+  "shortTitle.shown": {
+   "constant": "shortTitleShown",
+   "file": "PerfSignposts/Signposts+ShortTitles.swift"
+  },
+  "sidePane.close": {
+   "constant": "sidePaneClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.commit": {
+   "constant": "sidePaneCommit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.drag": {
+   "constant": "sidePaneDrag",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.find": {
+   "constant": "sidePaneFind",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.open": {
+   "constant": "sidePaneOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.picker": {
+   "constant": "sidePanePicker",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.section": {
+   "constant": "sidePaneSection",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.settle": {
+   "constant": "sidePaneSettle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidePane.width": {
+   "constant": "sidePaneWidth",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidebar.combine": {
+   "constant": "sidebarCombine",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidebar.footer": {
+   "constant": "sidebarFooter",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidebar.separatePinch": {
+   "constant": "sidebarSeparatePinch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sidebar.state": {
+   "constant": "sidebarState",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "signIn.passkeyUnavailable": {
+   "constant": "passkeyUnavailable",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "site.permission": {
+   "constant": "sitePermissionChange",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "soundtrack.end": {
+   "constant": "soundtrackEnd",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "soundtrack.scene": {
+   "constant": "soundtrackScene",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "soundtrack.start": {
+   "constant": "soundtrackStart",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "split.close": {
+   "constant": "splitClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "split.open": {
+   "constant": "splitOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "split.separate": {
+   "constant": "splitSeparate",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "split.swap": {
+   "constant": "splitSwap",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "start.markSpin": {
+   "constant": "startMarkSpin",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "startPicture.draw": {
+   "constant": "startPictureDraw",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "storage.releaseMemory": {
+   "constant": "databaseMemoryRelease",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "strip.combine": {
+   "constant": "stripCombine",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "strip.separatePinch": {
+   "constant": "stripSeparatePinch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary": {
+   "constant": "summary",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.firstWords": {
+   "constant": "summaryFirstWords",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.fit": {
+   "constant": "summaryFit",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.openSource": {
+   "constant": "summaryOpenSource",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.pinch": {
+   "constant": "summaryPinch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.recovery": {
+   "constant": "summaryRecovery",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.reportChoice": {
+   "constant": "summaryReportChoice",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.reportOpen": {
+   "constant": "summaryReportOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.reportSend": {
+   "constant": "summaryReportSend",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.results": {
+   "constant": "summaryResults",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.show": {
+   "constant": "summaryShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.showAgain": {
+   "constant": "summaryShowAgain",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.source": {
+   "constant": "summarySource",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "summary.write": {
+   "constant": "summaryWrite",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.account": {
+   "constant": "syncAccount",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.apply": {
+   "constant": "syncApply",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.fetch": {
+   "constant": "syncFetch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.initialUpload": {
+   "constant": "syncInitialUpload",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.openRemoteTab": {
+   "constant": "syncOpenRemoteTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "sync.send": {
+   "constant": "syncSend",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "system.command": {
+   "constant": "systemCommand",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "systemAccess.notice": {
+   "constant": "systemAccessNotice",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "systemAccess.openSettings": {
+   "constant": "openSettings",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "systemFile.load": {
+   "constant": "systemFileLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "systemFile.read": {
+   "constant": "systemFileRead",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "systemFile.show": {
+   "constant": "systemFileShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.archive": {
+   "constant": "tabArchive",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.attach": {
+   "constant": "tabAttach",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.close": {
+   "constant": "tabClose",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.closeAll": {
+   "constant": "tabCloseAll",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.closeMotion": {
+   "constant": "tabCloseMotion",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.closeOthers": {
+   "constant": "tabCloseOthers",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.crash": {
+   "constant": "tabCrash",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.discard": {
+   "constant": "tabDiscard",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.dragOut": {
+   "constant": "tabDragOut",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.linkDrop": {
+   "constant": "linkDrop",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.menuSwitch": {
+   "constant": "tabsMenuSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.newKeyboardStart": {
+   "constant": "newTabKeyboardStart",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.newReady": {
+   "constant": "newTabReady",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.open": {
+   "constant": "tabOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.pillAccessibilitySwitch": {
+   "constant": "pillAccessibilitySwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.privateLock": {
+   "constant": "privateLock",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.privateMode": {
+   "constant": "privateMode",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.privateModeSwitch": {
+   "constant": "privateModeSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.reopen": {
+   "constant": "tabReopen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.restore": {
+   "constant": "tabRestore",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.save": {
+   "constant": "tabSave",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.select": {
+   "constant": "tabSelect",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.sessionLoad": {
+   "constant": "tabSessionLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.snapshot": {
+   "constant": "tabSnapshot",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.swipe": {
+   "constant": "tabSwipe",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.swipeEnd": {
+   "constant": "tabSwipeEnd",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.swipeHandoff": {
+   "constant": "tabSwipeHandoff",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.swipeSettle": {
+   "constant": "tabSwipeSettle",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.switcherHint": {
+   "constant": "switcherHint",
+   "file": "PerfSignposts/Signposts+PhoneBar.swift"
+  },
+  "tab.switcherHintSkip": {
+   "constant": "switcherHintSkip",
+   "file": "PerfSignposts/Signposts+PhoneBar.swift"
+  },
+  "tab.unarchive": {
+   "constant": "tabUnarchive",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tab.undoClose": {
+   "constant": "undoCloseTab",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabList.presence": {
+   "constant": "tabListPresence",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabList.reload": {
+   "constant": "tabListReload",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabSearch.load": {
+   "constant": "tabSearchLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabSearch.match": {
+   "constant": "tabSearchMatch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabSearch.open": {
+   "constant": "tabSearchOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabSearch.pick": {
+   "constant": "tabSearchPick",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tabSearch.switch": {
+   "constant": "tabSearchSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "team.ai.choice": {
+   "constant": "teamAIChoice",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "team.answer": {
+   "constant": "teamAnswer",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "team.device": {
+   "constant": "teamDevice",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "team.place.open": {
+   "constant": "teamPlaceOpen",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "team.privacy.open": {
+   "constant": "teamPrivacyOpen",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "team.report.send": {
+   "constant": "teamReportSend",
+   "file": "PerfSignposts/Signposts+PlainTeam.swift"
+  },
+  "tip.retire": {
+   "constant": "tipRetire",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "tip.show": {
+   "constant": "tipShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toast.show": {
+   "constant": "toast",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.collapse": {
+   "constant": "toolbarCollapse",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.hide": {
+   "constant": "toolbarHide",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.pageInset": {
+   "constant": "pageInset",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.reveal": {
+   "constant": "toolbarReveal",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.scrollStep": {
+   "constant": "scrollStep",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.snap": {
+   "constant": "toolbarSnap",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.statusItems": {
+   "constant": "statusItems",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.stripRelease": {
+   "constant": "stripRelease",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "toolbar.stripScrollReveal": {
+   "constant": "stripScrollReveal",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "updateIntro.build": {
+   "constant": "updateIntroBuild",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.checks": {
+   "constant": "updateIntroChecks",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.decide": {
+   "constant": "updateIntroDecide",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.eligible": {
+   "constant": "updateIntroEligible",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.end": {
+   "constant": "updateIntroEnd",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.hold": {
+   "constant": "updateIntroHold",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.late": {
+   "constant": "updateIntroLate",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "updateIntro.show": {
+   "constant": "updateIntroShow",
+   "file": "PerfSignposts/Signposts+UpdateIntro.swift"
+  },
+  "urlBar.completion": {
+   "constant": "inlineCompletion",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.editAddress": {
+   "constant": "editAddress",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.fieldOption": {
+   "constant": "fieldOption",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.focus": {
+   "constant": "urlBarFocus",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.focusAction": {
+   "constant": "focusAction",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.focusContent": {
+   "constant": "focusContent",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.focusContentLoad": {
+   "constant": "focusContentLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.keyboardStart": {
+   "constant": "urlBarKeyboardStart",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.ready": {
+   "constant": "urlBarReady",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.sheetDismiss": {
+   "constant": "searchSheetDismiss",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.sheetDrag": {
+   "constant": "searchSheetDrag",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "urlBar.sheetMorph": {
+   "constant": "searchSheetMorph",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "wallet.load": {
+   "constant": "walletLoad",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "wallet.read": {
+   "constant": "walletRead",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "wallet.show": {
+   "constant": "walletShow",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "webView.warmUp": {
+   "constant": "webViewWarmUp",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "window.open": {
+   "constant": "windowOpen",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "window.switch": {
+   "constant": "windowSwitch",
+   "file": "PerfSignposts/Signposts.swift"
+  }
+ },
+ "names written at the call": {
+  "storage.compact": {
+   "file": "Storage/Maintenance.swift"
+  },
+  "storage.maintenance": {
+   "file": "Storage/Maintenance.swift"
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "_note": "The system's colors that Plain uses, on an iPhone: alpha, red, green, blue, two hex digits each, in the four looks. high is Increase Contrast. placeholderInk is Plain's own, which takes secondaryLabel by day. What is not the system's is in contract/generated/palette.json.",
+  "colors": [
+    {
+      "name": "label",
+      "light": "FF000000",
+      "dark": "FFFFFFFF",
+      "light high": "FF000000",
+      "dark high": "FFFFFFFF"
+    },
+    {
+      "name": "secondaryLabel",
+      "light": "993C3C43",
+      "dark": "99EBEBF5",
+      "light high": "CC3C3C43",
+      "dark high": "B2EBEBF5"
+    },
+    {
+      "name": "placeholderInk",
+      "light": "993C3C43",
+      "dark": "C2FFF6E6",
+      "light high": "CC3C3C43",
+      "dark high": "E6FFF6E6"
+    },
+    {
+      "name": "systemRed",
+      "light": "FFFF383C",
+      "dark": "FFFF4245",
+      "light high": "FFE9152D",
+      "dark high": "FFFF6165"
+    }
+  ]
+}

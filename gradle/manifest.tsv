@@ -1,0 +1,74 @@
+# What the finished manifest of :app may hold, and which step brings it (docs/plan/01, 3.1 AP-021; docs/plan/06, 7.1.1). Tab-separated.
+# verifyManifest reads each build's merged manifest: an entry that stands here for no such build, or whose step is not on the line "Steps done"
+# of docs/plan/06, fails; so does one whose step is done and that is missing.
+# A step that is not done yet is listed where the plan names it; any other entry gets its row in the change that brings it.
+# kind: application (an attribute), meta-data (the application's own), property, permission, declared (a permission of ours), feature,
+#       library, profileable, query (an action, or package:<name>), activity, alias, service, receiver, provider, startup (an initializer of App Startup),
+#       before-unlock (a component that Android may start before the first unlock after a restart: there no file of Plain can be read, so none of ours).
+# builds: every, or words of a build's name joined by + (full+release); more than one kind of build is separated by commas.
+# door: for a component: closed (no other app starts it), open, or the permission that whoever starts it needs. Else -.
+# kind	name	builds	door	step	why
+application	allowBackup=false	every	-	A1.1	no backup until 04 E13, which changes this row with its agent
+application	dataExtractionRules=@xml/nothing_leaves	every	-	A1.1	and none by a way that does not ask allowBackup
+application	networkSecurityConfig=@xml/network_security_config	every	-	A1.1	pages may be HTTP (AP-026)
+application	name=com.plainbrowser.app.PlainApplication	every	-	A1.2	the two starts of the services
+meta-data	firebase_messaging_auto_init_enabled=false	full	-	A1.1	no push address before a person signs in
+meta-data	firebase_messaging_installation_id_enabled=true	full	-	A1.1	Firebase's switch for the new address
+permission	android.permission.INTERNET	every	-	A1.1	
+permission	android.permission.ACCESS_NETWORK_STATE	every	-	A1.1	SystemAccess: is the network closed to Plain
+permission	${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION	every	-	A1.1	androidx.core, for receivers that no other app may reach
+declared	${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION	every	-	A1.1	the same
+query	android.speech.RecognitionService	every	-	A1.1	SystemAccess: without it Android hides the recognizer
+library	androidx.window.extensions	every	-	A1.1	folds; the phone's own, if it has them
+library	androidx.window.sidecar	every	-	A1.1	the same, of older phones
+provider	androidx.startup.InitializationProvider	every	closed	A1.1	
+startup	androidx.lifecycle.ProcessLifecycleInitializer	every	-	A1.1	the only one: any other would run at every start
+receiver	androidx.profileinstaller.ProfileInstallReceiver	every	android.permission.DUMP	A1.1	our measurements install and drop the profile through it
+
+permission	android.permission.RECEIVE_BOOT_COMPLETED	full	-	A1.2	WorkManager: work that is owed survives a restart of the phone
+permission	android.permission.WAKE_LOCK	full	-	A1.2	WorkManager
+service	androidx.work.impl.background.systemjob.SystemJobService	full	android.permission.BIND_JOB_SERVICE	A1.2	
+service	androidx.room.MultiInstanceInvalidationService	full	closed	A1.2	comes with WorkManager's database
+before-unlock	androidx.room.MultiInstanceInvalidationService	full	-	A1.2	only an open database starts it, and none is open then
+receiver	androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver	full	closed	A1.2	
+receiver	androidx.work.impl.background.systemalarm.RescheduleReceiver	full	closed	A1.2	
+receiver	androidx.work.impl.diagnostics.DiagnosticsReceiver	full	android.permission.DUMP	A1.2	
+activity	com.google.android.gms.common.api.GoogleApiActivity	full	closed	E14	comes with Block Store: Play services ask the person something, such as an update; Plain calls them only when nothing has to be asked
+meta-data	com.google.android.gms.version=@integer/google_play_services_version	full	-	E14	the version of Play services that its library needs
+receiver	com.plainbrowser.app.OwedTestReceiver	full+debug	android.permission.DUMP	A1.2	goes with 05 M7.2
+
+permission	android.permission.POST_NOTIFICATIONS	debug,traffic,benchmark	-	F4.1	PermissionActivity asks for it
+profileable	shell=true	traffic,benchmark	-	F4.1	the shell may measure it
+activity	com.plainbrowser.app.PerfReferenceActivity	debug,traffic,benchmark	android.permission.DUMP	A1.4	what Plain's own start is measured against
+activity	com.plainbrowser.app.PermissionActivity	debug,traffic,benchmark	android.permission.DUMP	F4.6	goes with 03 P3-15: until then no page brings up Android's question or a dialog
+alias	com.plainbrowser.app.TestEntry	debug,traffic,benchmark	android.permission.DUMP	F4.1	
+provider	com.plainbrowser.app.ProbeProvider	debug,traffic,benchmark	android.permission.DUMP	F4.1	
+activity	com.plainbrowser.app.TokensActivity	dev+full+debug	open	P3-01	the design tokens
+provider	com.plainbrowser.app.TestDoor	dev+full+debug	android.permission.DUMP	F4.4	what a UI test cannot do from outside yet
+
+activity	com.plainbrowser.app.BrowserActivity	every	closed	A1.3	the launcher starts it through its alias
+alias	com.plainbrowser.app.IconDawn	every	open	A1.3	the launcher's entry
+activity	com.plainbrowser.app.CoverActivity	every	closed	7.3	stands over the windows while Plain begins anew, where the engine did not start
+activity	com.plainbrowser.app.RouterActivity	every	open	A1.5	links from any app
+activity	com.plainbrowser.app.RowRouterActivity	every	closed	A1.5	Plain's own rows and shortcuts
+activity	com.plainbrowser.app.ShareActivity	every	open	P3-39	one link or text from another app's share sheet
+permission	android.permission.VIBRATE	every	-	P3-04	
+permission	android.permission.RECORD_AUDIO	every	-	P3-08	Dictate
+permission	android.permission.RECORD_AUDIO	every	-	7.18	a page
+permission	android.permission.MODIFY_AUDIO_SETTINGS	every	-	7.18	WebView needs it beside RECORD_AUDIO to choose a microphone
+permission	android.permission.CAMERA	every	-	7.18	
+permission	android.permission.ACCESS_FINE_LOCATION	every	-	7.18	
+permission	android.permission.ACCESS_COARSE_LOCATION	every	-	7.18	
+permission	android.permission.ACCESS_LOCAL_NETWORK	every	-	7.18	
+feature	android.hardware.camera	every	-	7.18	not required
+feature	android.hardware.microphone	every	-	7.18	not required
+feature	android.hardware.location	every	-	7.18	not required
+provider	com.plainbrowser.platform.android.HandedFiles	every	closed	7.18	the camera's picture for a page, and a picture on the clipboard
+permission	android.permission.FOREGROUND_SERVICE	every	-	7.15	page media
+permission	android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK	every	-	7.15	
+permission	android.permission.RUN_USER_INITIATED_JOBS	every	-	7.19	downloads
+query	android.intent.action.VIEW	every	-	7.3	market: is there a store with an update of WebView, asked only when it is too old
+query	android.intent.action.TTS_SERVICE	every	-	7.17	Listen
+permission	android.permission.DETECT_SCREEN_RECORDING	every	-	P3-42	
+permission	android.permission.USE_BIOMETRIC	every	-	P3-56	the prompt of a saved card
+permission	android.permission.SCHEDULE_EXACT_ALARM	full	-	M19.4	never USE_EXACT_ALARM

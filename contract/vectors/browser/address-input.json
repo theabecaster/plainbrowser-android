@@ -1,0 +1,433 @@
+{
+  "_note": "What text typed into the address field means. url is the exact address iOS hands to the page.",
+  "cases": [
+    {
+      "typed": "example.com",
+      "is": "page",
+      "url": "https://example.com"
+    },
+    {
+      "typed": "swift.org/documentation",
+      "is": "page",
+      "url": "https://swift.org/documentation"
+    },
+    {
+      "typed": "  Apple.com  ",
+      "is": "page",
+      "url": "https://Apple.com"
+    },
+    {
+      "typed": "https://www.apple.com/iphone",
+      "is": "page",
+      "url": "https://www.apple.com/iphone"
+    },
+    {
+      "typed": "http://neverssl.com",
+      "is": "page",
+      "url": "http://neverssl.com"
+    },
+    {
+      "typed": "about:blank",
+      "is": "page",
+      "url": "about:blank"
+    },
+    {
+      "typed": "ABOUT:Blank",
+      "is": "page",
+      "url": "ABOUT:Blank"
+    },
+    {
+      "typed": "localhost:8080",
+      "is": "page",
+      "url": "http://localhost:8080"
+    },
+    {
+      "typed": "192.168.1.1",
+      "is": "page",
+      "url": "http://192.168.1.1"
+    },
+    {
+      "typed": "10.0.0.2:3000/admin",
+      "is": "page",
+      "url": "http://10.0.0.2:3000/admin"
+    },
+    {
+      "typed": "hello world",
+      "is": "search",
+      "words": "hello world"
+    },
+    {
+      "typed": "swift",
+      "is": "search",
+      "words": "swift"
+    },
+    {
+      "typed": "what is example.com",
+      "is": "search",
+      "words": "what is example.com"
+    },
+    {
+      "typed": "3.14",
+      "is": "search",
+      "words": "3.14"
+    },
+    {
+      "typed": "999.1.1.1",
+      "is": "search",
+      "words": "999.1.1.1"
+    },
+    {
+      "typed": "foo.",
+      "is": "search",
+      "words": "foo."
+    },
+    {
+      "typed": "https://",
+      "is": "search",
+      "words": "https://"
+    },
+    {
+      "typed": "mailto:me@example.com",
+      "is": "search",
+      "words": "mailto:me@example.com"
+    },
+    {
+      "typed": "",
+      "is": "nothing"
+    },
+    {
+      "typed": " \u000a\u0009",
+      "is": "nothing"
+    },
+    {
+      "typed": "HTTPS://Example.COM/A",
+      "is": "page",
+      "url": "HTTPS://Example.COM/A"
+    },
+    {
+      "typed": "HTTP:example.com",
+      "is": "search",
+      "words": "HTTP:example.com"
+    },
+    {
+      "typed": "https:/example.com",
+      "is": "search",
+      "words": "https:/example.com"
+    },
+    {
+      "typed": "https:///x",
+      "is": "search",
+      "words": "https:///x"
+    },
+    {
+      "typed": "localhost",
+      "is": "page",
+      "url": "http://localhost"
+    },
+    {
+      "typed": "LOCALHOST/a",
+      "is": "page",
+      "url": "http://LOCALHOST/a"
+    },
+    {
+      "typed": "localhost.",
+      "is": "search",
+      "words": "localhost."
+    },
+    {
+      "typed": "example.com:8080",
+      "is": "page",
+      "url": "https://example.com:8080"
+    },
+    {
+      "typed": "example.com:",
+      "is": "page",
+      "url": "https://example.com:"
+    },
+    {
+      "typed": "example.com:99999",
+      "is": "page",
+      "url": "https://example.com:99999"
+    },
+    {
+      "typed": "example.com:abc",
+      "is": "search",
+      "words": "example.com:abc"
+    },
+    {
+      "typed": "example.com?q=1",
+      "is": "page",
+      "url": "https://example.com?q=1"
+    },
+    {
+      "typed": "example.com#part",
+      "is": "page",
+      "url": "https://example.com#part"
+    },
+    {
+      "typed": "example.com/a b",
+      "is": "search",
+      "words": "example.com/a b"
+    },
+    {
+      "typed": "https://example.com/a b",
+      "is": "search",
+      "words": "https://example.com/a b"
+    },
+    {
+      "typed": "example.com\u00a0x",
+      "is": "search",
+      "words": "example.com\u00a0x"
+    },
+    {
+      "typed": "example..com",
+      "is": "search",
+      "words": "example..com"
+    },
+    {
+      "typed": ".example.com",
+      "is": "search",
+      "words": ".example.com"
+    },
+    {
+      "typed": "example.com.",
+      "is": "search",
+      "words": "example.com."
+    },
+    {
+      "typed": "example.c",
+      "is": "search",
+      "words": "example.c"
+    },
+    {
+      "typed": "example.c0m",
+      "is": "search",
+      "words": "example.c0m"
+    },
+    {
+      "typed": "example.co.uk",
+      "is": "page",
+      "url": "https://example.co.uk"
+    },
+    {
+      "typed": "example.123",
+      "is": "search",
+      "words": "example.123"
+    },
+    {
+      "typed": "1.2.3",
+      "is": "search",
+      "words": "1.2.3"
+    },
+    {
+      "typed": "1.2.3.4.5",
+      "is": "search",
+      "words": "1.2.3.4.5"
+    },
+    {
+      "typed": "01.2.3.4",
+      "is": "page",
+      "url": "http://01.2.3.4"
+    },
+    {
+      "typed": "0001.2.3.4",
+      "is": "search",
+      "words": "0001.2.3.4"
+    },
+    {
+      "typed": "1.2.3.256",
+      "is": "search",
+      "words": "1.2.3.256"
+    },
+    {
+      "typed": "+1.2.3.4",
+      "is": "page",
+      "url": "http://+1.2.3.4"
+    },
+    {
+      "typed": "1.2.3.4/x?y#z",
+      "is": "page",
+      "url": "http://1.2.3.4/x?y#z"
+    },
+    {
+      "typed": "[::1]",
+      "is": "search",
+      "words": "[::1]"
+    },
+    {
+      "typed": "http://[::1]:3000/",
+      "is": "page",
+      "url": "http://[::1]:3000/"
+    },
+    {
+      "typed": "[2001:db8::1]/a",
+      "is": "search",
+      "words": "[2001:db8::1]/a"
+    },
+    {
+      "typed": "user@example.com",
+      "is": "search",
+      "words": "user@example.com"
+    },
+    {
+      "typed": "user:pw@example.com",
+      "is": "search",
+      "words": "user:pw@example.com"
+    },
+    {
+      "typed": "https://user:pw@example.com/",
+      "is": "page",
+      "url": "https://user:pw@example.com/"
+    },
+    {
+      "typed": "javascript:alert(1)",
+      "is": "search",
+      "words": "javascript:alert(1)"
+    },
+    {
+      "typed": "data:text/html,hi",
+      "is": "search",
+      "words": "data:text/html,hi"
+    },
+    {
+      "typed": "file:///etc/hosts",
+      "is": "search",
+      "words": "file:///etc/hosts"
+    },
+    {
+      "typed": "ftp://example.com/",
+      "is": "search",
+      "words": "ftp://example.com/"
+    },
+    {
+      "typed": "tel:5550100",
+      "is": "search",
+      "words": "tel:5550100"
+    },
+    {
+      "typed": "plainbrowser://open",
+      "is": "search",
+      "words": "plainbrowser://open"
+    },
+    {
+      "typed": "view-source:https://example.com",
+      "is": "search",
+      "words": "view-source:https://example.com"
+    },
+    {
+      "typed": "b\u00fccher.example",
+      "is": "page",
+      "url": "https://xn--bcher-kva.example"
+    },
+    {
+      "typed": "https://b\u00fccher.example/\u00fc",
+      "is": "page",
+      "url": "https://xn--bcher-kva.example/%C3%BC"
+    },
+    {
+      "typed": "xn--bcher-kva.example",
+      "is": "page",
+      "url": "https://xn--bcher-kva.example"
+    },
+    {
+      "typed": "example.\u043c\u043e\u0441\u043a\u0432\u0430",
+      "is": "page",
+      "url": "https://example.xn--80adxhks"
+    },
+    {
+      "typed": "\u4f8b\u3048.\u30c6\u30b9\u30c8",
+      "is": "page",
+      "url": "https://xn--r8jz45g.xn--zckzah"
+    },
+    {
+      "typed": "example\u3002com",
+      "is": "page",
+      "url": "https://example.com"
+    },
+    {
+      "typed": "example.com/%zz",
+      "is": "page",
+      "url": "https://example.com/%25zz"
+    },
+    {
+      "typed": "example.com/%20",
+      "is": "page",
+      "url": "https://example.com/%20"
+    },
+    {
+      "typed": "a_b.example",
+      "is": "page",
+      "url": "https://a_b.example"
+    },
+    {
+      "typed": "-a.example",
+      "is": "page",
+      "url": "https://-a.example"
+    },
+    {
+      "typed": "node.js",
+      "is": "page",
+      "url": "https://node.js"
+    },
+    {
+      "typed": "C++",
+      "is": "search",
+      "words": "C++"
+    },
+    {
+      "typed": "what?",
+      "is": "search",
+      "words": "what?"
+    },
+    {
+      "typed": "a/b",
+      "is": "search",
+      "words": "a/b"
+    },
+    {
+      "typed": "/path",
+      "is": "search",
+      "words": "/path"
+    },
+    {
+      "typed": "//example.com/a",
+      "is": "search",
+      "words": "//example.com/a"
+    },
+    {
+      "typed": "?q",
+      "is": "search",
+      "words": "?q"
+    },
+    {
+      "typed": "#tag",
+      "is": "search",
+      "words": "#tag"
+    },
+    {
+      "typed": "100%",
+      "is": "search",
+      "words": "100%"
+    },
+    {
+      "typed": "\ud83d\ude00.example",
+      "is": "page",
+      "url": "https://xn--e28h.example"
+    },
+    {
+      "typed": "\u200bexample.com",
+      "is": "page",
+      "url": "https://example.com"
+    },
+    {
+      "typed": "\ufeffexample.com",
+      "is": "page",
+      "url": "https://example.com"
+    },
+    {
+      "typed": "example.com\u000a",
+      "is": "page",
+      "url": "https://example.com"
+    }
+  ]
+}

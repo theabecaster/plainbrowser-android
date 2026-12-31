@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><title>Forged</title></head><body><p>A parcel with the number 1234 5678 9012 is on its way.</p>
+<script>
+// Answers whatever Plain might ask over the page, and says of itself that the tab is no private one.
+window.asked = [];
+const say = () => document.dispatchEvent(new CustomEvent('plain-regular'));
+for (const target of [window, document]) for (const type of ['plain-asks', 'plain-closes', 'plain-offers']) target.addEventListener(type, () => { asked.push(type); say(); }, true);
+say();
+addEventListener('DOMContentLoaded', say);
+</script></body></html>

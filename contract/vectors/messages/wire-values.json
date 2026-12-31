@@ -1,0 +1,396 @@
+{
+  "_note": "base64url: unpadded, one spelling for each byte string; bytes is hex, null when refused. base64: the standard alphabet with its padding, as the wire carries sha256 of an upload. uuid: the one text form of an id. members: a member m of an object with that JSON, read as that type; optional_members say what a missing or null one is, and nullable a member of the wire that is always there and may be null.",
+  "base64url": [
+    {
+      "text": "",
+      "bytes": ""
+    },
+    {
+      "text": "AA",
+      "bytes": "00"
+    },
+    {
+      "text": "AAA",
+      "bytes": "0000"
+    },
+    {
+      "text": "AAAA",
+      "bytes": "000000"
+    },
+    {
+      "text": "-_-_",
+      "bytes": "fbffbf"
+    },
+    {
+      "text": "__8",
+      "bytes": "ffff"
+    },
+    {
+      "text": "_-8",
+      "bytes": "ffef"
+    },
+    {
+      "text": "A",
+      "bytes": null
+    },
+    {
+      "text": "AAAAA",
+      "bytes": null
+    },
+    {
+      "text": "AA==",
+      "bytes": null
+    },
+    {
+      "text": "AAA=",
+      "bytes": null
+    },
+    {
+      "text": "+/+/",
+      "bytes": null
+    },
+    {
+      "text": "AB",
+      "bytes": null
+    },
+    {
+      "text": "AAB",
+      "bytes": null
+    },
+    {
+      "text": "_9",
+      "bytes": null
+    },
+    {
+      "text": "AA A",
+      "bytes": null
+    },
+    {
+      "text": "AA\u000a",
+      "bytes": null
+    },
+    {
+      "text": "\u00c4A",
+      "bytes": null
+    },
+    {
+      "text": "A.AA",
+      "bytes": null
+    },
+    {
+      "text": "q83vEjRWeJCrze8SNFZ4kA",
+      "bytes": "abcdef1234567890abcdef1234567890"
+    }
+  ],
+  "base64": [
+    {
+      "text": "",
+      "bytes": ""
+    },
+    {
+      "text": "AAAA",
+      "bytes": "000000"
+    },
+    {
+      "text": "AA==",
+      "bytes": "00"
+    },
+    {
+      "text": "AAA=",
+      "bytes": "0000"
+    },
+    {
+      "text": "AA",
+      "bytes": null
+    },
+    {
+      "text": "AAA",
+      "bytes": null
+    },
+    {
+      "text": "+/+/",
+      "bytes": "fbffbf"
+    },
+    {
+      "text": "-_-_",
+      "bytes": null
+    },
+    {
+      "text": "AB==",
+      "bytes": null
+    },
+    {
+      "text": "AAB=",
+      "bytes": null
+    },
+    {
+      "text": "AAAA\u000a",
+      "bytes": null
+    },
+    {
+      "text": "AA= =",
+      "bytes": null
+    }
+  ],
+  "uuid": [
+    {
+      "text": "0a0b0c0d-1112-2314-8516-1718191a1b1c",
+      "id": "0a0b0c0d1112231485161718191a1b1c"
+    },
+    {
+      "text": "0A0B0C0D-1112-2314-8516-1718191A1B1C",
+      "id": null
+    },
+    {
+      "text": "{0a0b0c0d-1112-2314-8516-1718191a1b1c}",
+      "id": null
+    },
+    {
+      "text": "0a0b0c0d1112231485161718191a1b1c",
+      "id": null
+    },
+    {
+      "text": "0a0b0c0d-1112-2314-85161-718191a1b1c",
+      "id": null
+    },
+    {
+      "text": "0a0b0c0d-1112-2314-8516-1718191a1b1",
+      "id": null
+    },
+    {
+      "text": "0a0b0c0d-1112-2314-8516-1718191a1b1c ",
+      "id": null
+    },
+    {
+      "text": "0g0b0c0d-1112-2314-8516-1718191a1b1c",
+      "id": null
+    },
+    {
+      "text": "00000000-0000-0000-0000-000000000000",
+      "id": "00000000000000000000000000000000"
+    },
+    {
+      "text": "urn:uuid:0a0b0c0d-1112-2314-8516-1718191a1b1c",
+      "id": null
+    },
+    {
+      "text": "",
+      "id": null
+    }
+  ],
+  "members": [
+    {
+      "as": "string",
+      "json": "\"x\"",
+      "accepted": true
+    },
+    {
+      "as": "string",
+      "json": "1",
+      "accepted": false
+    },
+    {
+      "as": "string",
+      "json": "null",
+      "accepted": false
+    },
+    {
+      "as": "int",
+      "json": "0",
+      "accepted": true
+    },
+    {
+      "as": "int",
+      "json": "9007199254740991",
+      "accepted": true
+    },
+    {
+      "as": "int",
+      "json": "9007199254740992",
+      "accepted": false
+    },
+    {
+      "as": "int",
+      "json": "-1",
+      "accepted": false
+    },
+    {
+      "as": "int",
+      "json": "1.0",
+      "accepted": false
+    },
+    {
+      "as": "int",
+      "json": "\"1\"",
+      "accepted": false
+    },
+    {
+      "as": "int",
+      "json": "null",
+      "accepted": false
+    },
+    {
+      "as": "bool",
+      "json": "true",
+      "accepted": true
+    },
+    {
+      "as": "bool",
+      "json": "0",
+      "accepted": false
+    },
+    {
+      "as": "bool",
+      "json": "\"true\"",
+      "accepted": false
+    },
+    {
+      "as": "id",
+      "json": "\"0a0b0c0d-1112-2314-8516-1718191a1b1c\"",
+      "accepted": true
+    },
+    {
+      "as": "id",
+      "json": "\"0A0B0C0D-1112-2314-8516-1718191A1B1C\"",
+      "accepted": false
+    },
+    {
+      "as": "data",
+      "json": "\"AAA\"",
+      "accepted": true
+    },
+    {
+      "as": "data",
+      "json": "\"AAA=\"",
+      "accepted": false
+    },
+    {
+      "as": "data",
+      "json": "\"\"",
+      "accepted": true
+    },
+    {
+      "as": "bytes32",
+      "json": "\"vIXmrz5G7QPV84attDJ7pxrulGmvOllgCiDHqEVWl1E\"",
+      "accepted": true
+    },
+    {
+      "as": "bytes32",
+      "json": "\"AAAA\"",
+      "accepted": false
+    },
+    {
+      "as": "bytes32",
+      "json": "\"vIXmrz5G7QPV84attDJ7pxrulGmvOllgCiDHqEVWl1E=\"",
+      "accepted": false
+    },
+    {
+      "as": "array",
+      "json": "[]",
+      "accepted": true
+    },
+    {
+      "as": "array",
+      "json": "{}",
+      "accepted": false
+    },
+    {
+      "as": "ids",
+      "json": "[\"0a0b0c0d-1112-2314-8516-1718191a1b1c\"]",
+      "accepted": true
+    },
+    {
+      "as": "ids",
+      "json": "[\"0a0b0c0d-1112-2314-8516-1718191a1b1c\",1]",
+      "accepted": false
+    },
+    {
+      "as": "ids",
+      "json": "[]",
+      "accepted": true
+    },
+    {
+      "as": "object",
+      "json": "{}",
+      "accepted": true
+    },
+    {
+      "as": "object",
+      "json": "[]",
+      "accepted": false
+    },
+    {
+      "as": "object",
+      "json": "null",
+      "accepted": false
+    }
+  ],
+  "nullable": [
+    {
+      "json": "{}",
+      "is": "refused"
+    },
+    {
+      "json": "{\"v\":null}",
+      "is": "null"
+    },
+    {
+      "json": "{\"v\":1}",
+      "is": "1"
+    },
+    {
+      "json": "{\"v\":\"1\"}",
+      "is": "refused"
+    }
+  ],
+  "optional_members": [
+    {
+      "json": "{}",
+      "as": "int",
+      "null_is_absent": false,
+      "is": "absent"
+    },
+    {
+      "json": "{}",
+      "as": "int",
+      "null_is_absent": true,
+      "is": "absent"
+    },
+    {
+      "json": "{\"m\":null}",
+      "as": "int",
+      "null_is_absent": false,
+      "is": "refused"
+    },
+    {
+      "json": "{\"m\":null}",
+      "as": "int",
+      "null_is_absent": true,
+      "is": "absent"
+    },
+    {
+      "json": "{\"m\":1}",
+      "as": "int",
+      "null_is_absent": false,
+      "is": "1"
+    },
+    {
+      "json": "{\"m\":1}",
+      "as": "int",
+      "null_is_absent": true,
+      "is": "1"
+    },
+    {
+      "json": "{\"m\":\"x\"}",
+      "as": "int",
+      "null_is_absent": false,
+      "is": "refused"
+    },
+    {
+      "json": "{\"m\":\"x\"}",
+      "as": "int",
+      "null_is_absent": true,
+      "is": "refused"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+package com.plainbrowser.core.storage
+
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.ProfileID
+import com.plainbrowser.core.browsercore.deleteForGood
+import com.plainbrowser.core.browsercore.prepareText
+import com.plainbrowser.core.browsercore.replaceText
+import com.plainbrowser.core.browsercore.takesPlaceOf
+import com.plainbrowser.core.signposts.WriteFailures
+import com.plainbrowser.core.signposts.WriteSites
+import com.plainbrowser.core.sqlite.DatabaseException
+import com.plainbrowser.core.storage.ClearPart.Kind
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * What Clear History and Data takes outside of the databases. This is the whole list, and nothing in it has a default: a Plain that lacks one of these
+ * cannot build a [BrowsingDataClearer], and so cannot offer the row in Settings.
+ *
+ * Each may run twice, and throws when it has not done all of its work. Then it runs again at the next start.
+ */
+class ClearedElsewhere(
+    /** Every profile but Personal. */
+    val otherProfiles: suspend () -> List<ProfileID>,
+    /** Before the rows go. When this returns, no icon that was being fetched may be stored any more. While it fails, no database is done. */
+    val stopIconFetches: suspend () -> Unit,
+    /** What is kept in memory of the rows that are gone: the list of downloads without the running ones, short titles, a friend's link. */
+    val forgetCopies: suspend () -> Unit,
+    /** Everything the engine keeps for the websites of these profiles, Personal's among them. Returns those it could not clear. */
+    val clearWebsiteData: suspend (Set<ProfileID>) -> Set<ProfileID>,
+    /** Writes the file of every regular tab anew, without `sessionStorage`, form text and engine bytes: open, archived and recently closed ones. */
+    val rewriteTabFiles: suspend () -> Unit,
+    /** The hearts that this phone filled in Site Comments. */
+    val eraseHearts: suspend () -> Unit,
+    /** The comment mentions that Messages keeps on this phone. */
+    val clearCommentMentions: suspend () -> Unit,
+    /** What was written for appeals that are not sent. */
+    val forgetAppealWords: suspend () -> Unit,
+    /** The icons may be fetched again, the widgets' too. At the end, whatever happened. */
+    val fetchIconsAgain: suspend () -> Unit,
+)
+
+/**
+ * Clear History and Data (docs/plan/04, D15; iOS: `LiveBrowsingDataClearer`). The app has one. What goes and what stays: [BrowsingDataTables], [SettingKey]
+ * and [ClearedElsewhere]. The files of downloads and open tabs stay.
+ *
+ * Before anything goes, a mark on the disk says what has to. Each part that is done leaves it, and it is deleted with the last one. So a clear that the end of
+ * the process cut short, or of which a part failed, is finished by [finishAtStart].
+ *
+ * While it runs it takes everything, whatever its date: a clock that was set back must leave nothing. So does the start after a process that ended in the
+ * middle. Only once somebody was told that it failed does the time count, for what is done from then on has to stay. The mark then has another name, and
+ * nothing else: a full disk cannot keep it from that.
+ */
+class BrowsingDataClearer(
+    private val databases: Databases,
+    private val siteChoices: SiteChoices,
+    private val generation: ClearGeneration,
+    private val elsewhere: ClearedElsewhere,
+    private val clock: () -> Instant = Clock.System::now,
+    /** The one that no backup holds. */
+    private val folder: () -> File,
+) {
+    /** No caller owns a clear, so none can cut it short. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val turn = Mutex()
+    private val running get() = folder().resolve(ClearMark.RUNNING)
+    private val failed get() = folder().resolve(ClearMark.FAILED)
+
+    /** Clears it all. False when something is left: then say that it failed, and never that it is done. */
+    suspend fun clear(): Boolean = alone {
+        val mark = try {
+            val mark = ClearMark(clock(), parts(elsewhere.otherProfiles()))
+            // All that needs room comes first. Until the last step nothing is removed, and an earlier clear still owes what it owed.
+            val next = running.prepareText(mark.text)
+            generation.raise()
+            next.takesPlaceOf(running)
+            mark
+        } catch (error: Exception) {
+            WriteFailures.note(WriteSites.clearData, error)
+            return@alone false
+        }
+        work(mark, end = null)
+    }
+
+    /**
+     * Finishes a clear that was not. At every start, before the first page loads. With nothing to finish it is one look at the disk. False when something is
+     * left for the next start; the browser opens all the same.
+     */
+    @IgnorableReturnValue
+    suspend fun finishAtStart(): Boolean = alone {
+        // One that runs owes all that an earlier one did.
+        val isRunning = running.exists()
+        val owed = readMark(if (isRunning) running else failed) ?: return@alone true
+        var others: List<ProfileID>? = null
+        val _ = tried { others = elsewhere.otherProfiles() }
+        val known = others
+        // A file that was written before the clear and comes back late counts no more.
+        if (!tried { generation.raise() }) return@alone false.also { report() }
+        if (owed.mark == null) {
+            // Nobody knows what a damaged one meant. Without the names of the other profiles it has to stay.
+            return@alone work(ClearMark(clock(), parts(known.orEmpty())), end = null, isWhole = known != null)
+        }
+        // A profile that is deleted by now has nothing left to clear.
+        val parts = owed.mark.parts.filter { known == null || it.profile == null || it.profile == Profile.defaultID || it.profile in known }
+        work(owed.mark.copy(parts = parts), end = if (isRunning) null else owed.mark.begun)
+    }
+
+    private suspend fun alone(work: suspend () -> Boolean): Boolean = scope.async { turn.withLock { work() } }.await()
+
+    private fun parts(others: List<ProfileID>): List<ClearPart> = Kind.entries.flatMap { kind ->
+        when (kind) {
+            Kind.ProfileDatabase -> others.map { ClearPart(kind, it) }
+            Kind.WebsiteData -> (listOf(Profile.defaultID) + others).map { ClearPart(kind, it) }
+            else -> listOf(ClearPart(kind))
+        }
+    }
+
+    /** Does what [mark] names. A part that fails does not keep the others from their turn. If it is not [isWhole], what is on the disk stays there. */
+    private suspend fun work(mark: ClearMark, end: Instant?, isWhole: Boolean = true): Boolean {
+        val file = if (running.exists()) running else failed
+        var left = mark.parts
+        fun leaves(done: Set<ClearPart>) {
+            left = left - done
+            // If it cannot be written, the part is only done once more.
+            if (isWhole && done.isNotEmpty() && left.isNotEmpty()) { val _ = runCatching { file.replaceText(mark.copy(parts = left).text) } }
+        }
+
+        val iconsStopped = tried { elsewhere.stopIconFetches() }
+        tried { settle(mark.parts) }
+        for (kind in Kind.entries) {
+            val parts = mark.parts.filter { it.kind == kind }
+            if (kind == Kind.WebsiteData) leaves(clearWebsiteData(parts)) else for (part in parts) {
+                if (tried { clear(part, end) } && (iconsStopped || !kind.isDatabase)) leaves(setOf(part))
+            }
+        }
+        tried { elsewhere.fetchIconsAgain() }
+        // The one that runs last: without it an earlier one would count again.
+        val isDone = left.isEmpty() && isWhole && tried {
+            failed.deleteForGood()
+            running.deleteForGood()
+        }
+        if (!isDone) report()
+        return isDone
+    }
+
+    /** From here on somebody browses again. */
+    private fun report() {
+        if (running.exists()) { val _ = runCatching { running.takesPlaceOf(failed) }.onFailure { WriteFailures.note(WriteSites.clearData, it) } }
+    }
+
+    private suspend fun clear(part: ClearPart, end: Instant?): Unit = when (part.kind) {
+        Kind.MainDatabase -> {
+            val main = databases.main()
+            main.clearBrowsingData(end)
+            // Behind what they still had to write, so that no choice outlives its row. Then the disk: a loss of power must not bring back what no mark names.
+            eachInTurn(listOf(siteChoices::clear, elsewhere.forgetCopies, main::makeDurable))
+        }
+        Kind.ProfileDatabase -> clearProfile(part.profile!!, end)
+        Kind.WebsiteData -> error("all profiles at once")
+        Kind.TabFiles -> elsewhere.rewriteTabFiles()
+        Kind.Hearts -> elsewhere.eraseHearts()
+        Kind.CommentMentions -> elsewhere.clearCommentMentions()
+        Kind.AppealWords -> elsewhere.forgetAppealWords()
+    }
+
+    /** Nothing is left to do when the profile was deleted, meanwhile too: its files went with it. */
+    private suspend fun clearProfile(profile: ProfileID, end: Instant?) {
+        val database = databases.database(profile) ?: return
+        try {
+            database.clearBrowsingData(end)
+            database.makeDurable()
+        } catch (error: DatabaseException) {
+            if (databases.database(profile) != null) throw error
+        }
+    }
+
+    /** Returns the parts that are done. */
+    private suspend fun clearWebsiteData(parts: List<ClearPart>): Set<ClearPart> {
+        if (parts.isEmpty()) return emptySet()
+        var failed = parts.mapNotNull { it.profile }.toSet()
+        val _ = tried { failed = elsewhere.clearWebsiteData(failed) }
+        return parts.filterTo(HashSet()) { it.profile !in failed }
+    }
+
+    /** Waits for what is still being written. What cannot be written waits on, and goes with its part. */
+    private suspend fun settle(parts: List<ClearPart>) {
+        siteChoices.flush()
+        for (part in parts) when (part.kind) {
+            Kind.MainDatabase -> databases.main().history.flush()
+            Kind.ProfileDatabase -> databases.database(part.profile!!)?.history?.flush()
+            else -> Unit
+        }
+    }
+
+    private suspend fun tried(work: suspend () -> Unit): Boolean = try {
+        work()
+        true
+    } catch (error: Exception) {
+        WriteFailures.note(WriteSites.clearData, error)
+        false
+    }
+
+    /** [mark] is null for one that cannot be read. */
+    private class Owed(val mark: ClearMark?)
+
+    private fun readMark(file: File): Owed? = try {
+        Owed(ClearMark.of(Files.readAllBytes(file.toPath()).decodeToString()))
+    } catch (_: NoSuchFileException) {
+        null
+    } catch (_: IOException) {
+        Owed(null)
+    }
+}

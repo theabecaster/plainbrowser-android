@@ -1,0 +1,196 @@
+{
+  "_note": "LinkFetchRules of iOS: may a card be read from this address. null: iOS's URL does not take the text at all, so nothing is asked. The same question is put to each redirect.",
+  "limits": {
+    "redirects": 5,
+    "seconds": {
+      "bits": "4020000000000000",
+      "about": "8.0"
+    },
+    "page_bytes": 2097152,
+    "image_bytes": 8388608,
+    "image_pixels": 2400,
+    "card_pixels": 1080,
+    "declared_pixels": 60000000,
+    "whole_decode_pixels": 16000000,
+    "share_extension_whole_decode_pixels": 4194304,
+    "streamed_thumbnail_types": [
+      "com.microsoft.bmp",
+      "public.avif",
+      "public.heic",
+      "public.heif",
+      "public.jpeg",
+      "public.png",
+      "public.tiff"
+    ]
+  },
+  "addresses": [
+    {
+      "address": "https://example.com",
+      "allowed": true
+    },
+    {
+      "address": "https://example.com/a?b",
+      "allowed": true
+    },
+    {
+      "address": "HTTPS://EXAMPLE.COM",
+      "allowed": true
+    },
+    {
+      "address": "http://example.com",
+      "allowed": false
+    },
+    {
+      "address": "ftp://example.com",
+      "allowed": false
+    },
+    {
+      "address": "https://",
+      "allowed": false
+    },
+    {
+      "address": "https:///x",
+      "allowed": false
+    },
+    {
+      "address": "example.com",
+      "allowed": false
+    },
+    {
+      "address": "https://localhost",
+      "allowed": false
+    },
+    {
+      "address": "https://printer",
+      "allowed": false
+    },
+    {
+      "address": "https://printer.local",
+      "allowed": false
+    },
+    {
+      "address": "https://a.b.LOCAL",
+      "allowed": false
+    },
+    {
+      "address": "https://x.localhost",
+      "allowed": false
+    },
+    {
+      "address": "https://x.internal",
+      "allowed": false
+    },
+    {
+      "address": "https://x.lan",
+      "allowed": false
+    },
+    {
+      "address": "https://x.home",
+      "allowed": false
+    },
+    {
+      "address": "https://x.intranet",
+      "allowed": false
+    },
+    {
+      "address": "https://x.corp",
+      "allowed": false
+    },
+    {
+      "address": "https://x.localdomain",
+      "allowed": false
+    },
+    {
+      "address": "https://x.home.arpa",
+      "allowed": false
+    },
+    {
+      "address": "https://home.arpa",
+      "allowed": true
+    },
+    {
+      "address": "https://x.arpa",
+      "allowed": true
+    },
+    {
+      "address": "https://local.example.com",
+      "allowed": true
+    },
+    {
+      "address": "https://x.local.",
+      "allowed": false
+    },
+    {
+      "address": "https://example.com.",
+      "allowed": true
+    },
+    {
+      "address": "https://.com",
+      "allowed": false
+    },
+    {
+      "address": "https://10.0.0.1",
+      "allowed": false
+    },
+    {
+      "address": "https://1.2",
+      "allowed": false
+    },
+    {
+      "address": "https://127.1",
+      "allowed": false
+    },
+    {
+      "address": "https://2130706433",
+      "allowed": false
+    },
+    {
+      "address": "https://0x7f.0.0.1",
+      "allowed": true
+    },
+    {
+      "address": "https://1.2.3.4.example.com",
+      "allowed": true
+    },
+    {
+      "address": "https://[::1]",
+      "allowed": false
+    },
+    {
+      "address": "https://[2001:db8::1]:443",
+      "allowed": false
+    },
+    {
+      "address": "https://example.com:443",
+      "allowed": true
+    },
+    {
+      "address": "https://example.com:8443",
+      "allowed": false
+    },
+    {
+      "address": "https://example.com:80",
+      "allowed": false
+    },
+    {
+      "address": "https://example.com:0",
+      "allowed": false
+    },
+    {
+      "address": "https://ada:x@example.com",
+      "allowed": true
+    },
+    {
+      "address": "https://m\u00fcnchen.example",
+      "allowed": true
+    },
+    {
+      "address": "https://xn--mnchen-3ya.example",
+      "allowed": true
+    },
+    {
+      "address": "https://\u0661.\u0662.\u0663.\u0664",
+      "allowed": null
+    }
+  ]
+}

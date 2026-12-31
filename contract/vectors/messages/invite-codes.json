@@ -1,0 +1,74 @@
+{
+  "_note": "An invite code as typed, and as sent. null: it is no code.",
+  "length": 12,
+  "cases": [
+    {
+      "typed": "ABCDEFGH1234",
+      "code": "ABCDEFGH1234"
+    },
+    {
+      "typed": "abcd efgh-ilo0",
+      "code": "ABCDEFGH1100"
+    },
+    {
+      "typed": "ABCDEFGHU123",
+      "code": null
+    },
+    {
+      "typed": "ABCDEFGH123",
+      "code": null
+    },
+    {
+      "typed": "ABCDEFGH12345",
+      "code": null
+    },
+    {
+      "typed": "",
+      "code": null
+    },
+    {
+      "typed": "ABCD\u00a0EFGH1234",
+      "code": null
+    },
+    {
+      "typed": "ABCD\u2013EFGH1234",
+      "code": null
+    },
+    {
+      "typed": "abcdefghijkl",
+      "code": "ABCDEFGH1JK1"
+    },
+    {
+      "typed": "OOOOOOOOOOOO",
+      "code": "000000000000"
+    },
+    {
+      "typed": "\uff21BCDEFGH1234",
+      "code": null
+    },
+    {
+      "typed": "\u00dfBCDEFGH123",
+      "code": "SSBCDEFGH123"
+    },
+    {
+      "typed": "ABCD\u000aEFGH1234",
+      "code": null
+    },
+    {
+      "typed": "- - -",
+      "code": null
+    },
+    {
+      "typed": "0123456789AB",
+      "code": "0123456789AB"
+    },
+    {
+      "typed": "CDEFGHJKMNPQ",
+      "code": "CDEFGHJKMNPQ"
+    },
+    {
+      "typed": "RSTVWXYZ0000",
+      "code": "RSTVWXYZ0000"
+    }
+  ]
+}

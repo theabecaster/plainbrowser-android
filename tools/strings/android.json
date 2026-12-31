@@ -1,0 +1,707 @@
+{
+ "changed": {
+  "Check Messages on your iPhone.": {
+   "ios": {
+    "en": "Check Messages on your iPhone.",
+    "es": "Revisa Mensajes en tu iPhone."
+   },
+   "en": "Check Messages on your phone.",
+   "es": "Revisa Mensajes en tu teléfono.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Check Messages on your iPad.": {
+   "ios": {
+    "en": "Check Messages on your iPad.",
+    "es": "Revisa Mensajes en tu iPad."
+   },
+   "en": "Check Messages on your tablet.",
+   "es": "Revisa Mensajes en tu tableta.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "On your iPhone, tap Use Another Device, then scan.": {
+   "ios": {
+    "en": "On your iPhone, tap Use Another Device, then scan.",
+    "es": "En tu iPhone, toca Usar otro dispositivo y luego escanea."
+   },
+   "en": "On your phone, tap Use Another Device, then scan.",
+   "es": "En tu teléfono, toca Usar otro dispositivo y luego escanea.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "On your iPad, tap Use Another Device, then scan.": {
+   "ios": {
+    "en": "On your iPad, tap Use Another Device, then scan.",
+    "es": "En tu iPad, toca Usar otro dispositivo y luego escanea."
+   },
+   "en": "On your tablet, tap Use Another Device, then scan.",
+   "es": "En tu tableta, toca Usar otro dispositivo y luego escanea.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Scan the new code on your iPhone.": {
+   "ios": {
+    "en": "Scan the new code on your iPhone.",
+    "es": "Escanea el código nuevo en tu iPhone."
+   },
+   "en": "Scan the new code on your phone.",
+   "es": "Escanea el código nuevo en tu teléfono.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Scan the new code on your iPad.": {
+   "ios": {
+    "en": "Scan the new code on your iPad.",
+    "es": "Escanea el código nuevo en tu iPad."
+   },
+   "en": "Scan the new code on your tablet.",
+   "es": "Escanea el código nuevo en tu tableta.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Sending to your iPhone": {
+   "ios": {
+    "en": "Sending to your iPhone",
+    "es": "Enviando a tu iPhone"
+   },
+   "en": "Sending to your phone",
+   "es": "Enviando a tu teléfono",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Sending to your iPad": {
+   "ios": {
+    "en": "Sending to your iPad",
+    "es": "Enviando a tu iPad"
+   },
+   "en": "Sending to your tablet",
+   "es": "Enviando a tu tableta",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPhone closed its code.": {
+   "ios": {
+    "en": "Your iPhone closed its code.",
+    "es": "Tu iPhone cerró su código."
+   },
+   "en": "Your phone closed its code.",
+   "es": "Tu teléfono cerró su código.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPad closed its code.": {
+   "ios": {
+    "en": "Your iPad closed its code.",
+    "es": "Tu iPad cerró su código."
+   },
+   "en": "Your tablet closed its code.",
+   "es": "Tu tableta cerró su código.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPhone couldn't finish.": {
+   "ios": {
+    "en": "Your iPhone couldn't finish.",
+    "es": "Tu iPhone no pudo terminar."
+   },
+   "en": "Your phone couldn't finish.",
+   "es": "Tu teléfono no pudo terminar.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPad couldn't finish.": {
+   "ios": {
+    "en": "Your iPad couldn't finish.",
+    "es": "Tu iPad no pudo terminar."
+   },
+   "en": "Your tablet couldn't finish.",
+   "es": "Tu tableta no pudo terminar.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPhone may still be setting up.": {
+   "ios": {
+    "en": "Your iPhone may still be setting up.",
+    "es": "Es posible que tu iPhone aún se esté configurando."
+   },
+   "en": "Your phone may still be setting up.",
+   "es": "Es posible que tu teléfono aún se esté configurando.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPad may still be setting up.": {
+   "ios": {
+    "en": "Your iPad may still be setting up.",
+    "es": "Es posible que tu iPad aún se esté configurando."
+   },
+   "en": "Your tablet may still be setting up.",
+   "es": "Es posible que tu tableta aún se esté configurando.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPhone is set up.": {
+   "ios": {
+    "en": "Your iPhone is set up.",
+    "es": "Tu iPhone está listo."
+   },
+   "en": "Your phone is set up.",
+   "es": "Tu teléfono está listo.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Your iPad is set up.": {
+   "ios": {
+    "en": "Your iPad is set up.",
+    "es": "Tu iPad está listo."
+   },
+   "en": "Your tablet is set up.",
+   "es": "Tu tableta está lista.",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Let another iPhone in?": {
+   "ios": {
+    "en": "Let another iPhone in?",
+    "es": "¿Dejar entrar a otro iPhone?"
+   },
+   "en": "Let another phone in?",
+   "es": "¿Dejar entrar a otro teléfono?",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Let another iPad in?": {
+   "ios": {
+    "en": "Let another iPad in?",
+    "es": "¿Dejar entrar a otro iPad?"
+   },
+   "en": "Let another tablet in?",
+   "es": "¿Dejar entrar a otra tableta?",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Scan Code for New iPhone": {
+   "ios": {
+    "en": "Scan Code for New iPhone",
+    "es": "Escanear código para iPhone nuevo"
+   },
+   "en": "Scan Code for New Phone",
+   "es": "Escanear código para teléfono nuevo",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Scan Code for New iPad": {
+   "ios": {
+    "en": "Scan Code for New iPad",
+    "es": "Escanear código para iPad nuevo"
+   },
+   "en": "Scan Code for New Tablet",
+   "es": "Escanear código para tableta nueva",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Start fresh on this iPhone?": {
+   "ios": {
+    "en": "Start fresh on this iPhone?",
+    "es": "¿Empezar de cero en este iPhone?"
+   },
+   "en": "Start fresh on this phone?",
+   "es": "¿Empezar de cero en este teléfono?",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Start fresh on this iPad?": {
+   "ios": {
+    "en": "Start fresh on this iPad?",
+    "es": "¿Empezar de cero en este iPad?"
+   },
+   "en": "Start fresh on this tablet?",
+   "es": "¿Empezar de cero en esta tableta?",
+   "reason": "The person holds an Android phone or tablet; Android says phone and tablet (OQ-54, plan 05 MS-619)",
+   "owner": "yes, 2026-12-28"
+  },
+  "iPhone": {
+   "ios": {
+    "en": "iPhone",
+    "es": "iPhone"
+   },
+   "en": "Phone",
+   "es": "Teléfono",
+   "reason": "A device of the person's that sent no name. The kind does not tell an iPhone from an Android phone (plan 04)",
+   "owner": "yes, 2026-12-28"
+  },
+  "iPad": {
+   "ios": {
+    "en": "iPad",
+    "es": "iPad"
+   },
+   "en": "Tablet",
+   "es": "Tableta",
+   "reason": "A device of the person's that sent no name. The kind does not tell an iPhone from an Android phone (plan 04)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Written on this %@": {
+   "ios": {
+    "en": "Written on this %@",
+    "es": "Escrito en este %@"
+   },
+   "en": "Written on this %@",
+   "es": "Escrito en tu %@",
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "From %lld pages, written on this %@": {
+   "ios": {
+    "en": {
+     "sentence": "From %#@pages@, written on this %2$@",
+     "parts": {
+      "pages": {
+       "argument": 1,
+       "one": "%arg page",
+       "other": "%arg pages"
+      }
+     }
+    },
+    "es": {
+     "sentence": "De %#@pages@, escrito en este %2$@",
+     "parts": {
+      "pages": {
+       "argument": 1,
+       "one": "%arg página",
+       "other": "%arg páginas"
+      }
+     }
+    }
+   },
+   "en": {
+    "sentence": "From %#@pages@, written on this %2$@",
+    "parts": {
+     "pages": {
+      "argument": 1,
+      "one": "%arg page",
+      "other": "%arg pages"
+     }
+    }
+   },
+   "es": {
+    "sentence": "De %#@pages@, escrito en tu %2$@",
+    "parts": {
+     "pages": {
+      "argument": 1,
+      "one": "%arg página",
+      "other": "%arg páginas"
+     }
+    }
+   },
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "Messages and the key on this %@ are deleted.": {
+   "ios": {
+    "en": "Messages and the key on this %@ are deleted.",
+    "es": "Se eliminan los mensajes y la clave de este %@."
+   },
+   "en": "Messages and the key on this %@ are deleted.",
+   "es": "Se eliminan los mensajes y la clave de tu %@.",
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "Messages and the key on this %@ are deleted. %lld unsent messages are deleted.": {
+   "ios": {
+    "en": {
+     "sentence": "Messages and the key on this %1$@ are deleted. %#@unsent@",
+     "parts": {
+      "unsent": {
+       "argument": 2,
+       "one": "%arg unsent message is deleted.",
+       "other": "%arg unsent messages are deleted."
+      }
+     }
+    },
+    "es": {
+     "sentence": "Se eliminan los mensajes y la clave de este %1$@. %#@unsent@",
+     "parts": {
+      "unsent": {
+       "argument": 2,
+       "one": "Se elimina %arg mensaje sin enviar.",
+       "other": "Se eliminan %arg mensajes sin enviar."
+      }
+     }
+    }
+   },
+   "en": {
+    "sentence": "Messages and the key on this %1$@ are deleted. %#@unsent@",
+    "parts": {
+     "unsent": {
+      "argument": 2,
+      "one": "%arg unsent message is deleted.",
+      "other": "%arg unsent messages are deleted."
+     }
+    }
+   },
+   "es": {
+    "sentence": "Se eliminan los mensajes y la clave de tu %1$@. %#@unsent@",
+    "parts": {
+     "unsent": {
+      "argument": 2,
+      "one": "Se elimina %arg mensaje sin enviar.",
+      "other": "Se eliminan %arg mensajes sin enviar."
+     }
+    }
+   },
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "Messages on this %@ are deleted.": {
+   "ios": {
+    "en": "Messages on this %@ are deleted.",
+    "es": "Se eliminan los mensajes de este %@."
+   },
+   "en": "Messages on this %@ are deleted.",
+   "es": "Se eliminan los mensajes de tu %@.",
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "Messages on this %@ are deleted. %lld unsent messages are deleted.": {
+   "ios": {
+    "en": {
+     "sentence": "Messages on this %1$@ are deleted. %#@unsent@",
+     "parts": {
+      "unsent": {
+       "argument": 2,
+       "one": "%arg unsent message is deleted.",
+       "other": "%arg unsent messages are deleted."
+      }
+     }
+    },
+    "es": {
+     "sentence": "Se eliminan los mensajes de este %1$@. %#@unsent@",
+     "parts": {
+      "unsent": {
+       "argument": 2,
+       "one": "Se elimina %arg mensaje sin enviar.",
+       "other": "Se eliminan %arg mensajes sin enviar."
+      }
+     }
+    }
+   },
+   "en": {
+    "sentence": "Messages on this %1$@ are deleted. %#@unsent@",
+    "parts": {
+     "unsent": {
+      "argument": 2,
+      "one": "%arg unsent message is deleted.",
+      "other": "%arg unsent messages are deleted."
+     }
+    }
+   },
+   "es": {
+    "sentence": "Se eliminan los mensajes de tu %1$@. %#@unsent@",
+    "parts": {
+     "unsent": {
+      "argument": 2,
+      "one": "Se elimina %arg mensaje sin enviar.",
+      "other": "Se eliminan %arg mensajes sin enviar."
+     }
+    }
+   },
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "To start fresh on this %@, confirm it's you.": {
+   "ios": {
+    "en": "To start fresh on this %@, confirm it's you.",
+    "es": "Para empezar de cero en este %@, confirma que eres tú."
+   },
+   "en": "To start fresh on this %@, confirm it's you.",
+   "es": "Para empezar de cero en tu %@, confirma que eres tú.",
+   "reason": "The argument is \"phone\" or \"tablet\" on Android. In Spanish one is masculine and the other feminine, so \"este\" would be wrong for a tablet; \"tu\" fits both",
+   "owner": "yes, 2026-12-28"
+  },
+  "Made for iPhone Duo": {
+   "ios": {
+    "en": "Made for iPhone Duo",
+    "es": "Hecho para iPhone Duo"
+   },
+   "en": "Made for Foldables",
+   "es": "Hecho para plegables",
+   "reason": "The row shows on any phone that folds (plan 03, FE-029). The owner approved the English on 2026-12-27; the Spanish waits",
+   "owner": "yes, 2026-12-28"
+  },
+  "History is also cleared on your other devices using iCloud.": {
+   "ios": {
+    "en": "History is also cleared on your other devices using iCloud.",
+    "es": "El historial también se borra en tus otros dispositivos con iCloud."
+   },
+   "en": "History is also cleared on your other devices.",
+   "es": "El historial también se borra en tus otros dispositivos.",
+   "reason": "There is no iCloud on Android",
+   "owner": "yes, 2026-12-28"
+  },
+  "Cellular data": {
+   "ios": {
+    "en": "Cellular data",
+    "es": "Datos celulares"
+   },
+   "en": "Mobile data",
+   "es": "Datos móviles",
+   "reason": "Android calls it mobile data (plan 05, MS-397)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Cellular data is off for Plain": {
+   "ios": {
+    "en": "Cellular data is off for Plain",
+    "es": "Los datos celulares están desactivados para Plain"
+   },
+   "en": "Mobile data is off for Plain",
+   "es": "Los datos móviles están desactivados para Plain",
+   "reason": "Android calls it mobile data (plan 05, MS-397)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Cellular data is off for Plain.": {
+   "ios": {
+    "en": "Cellular data is off for Plain.",
+    "es": "Los datos celulares están desactivados para Plain."
+   },
+   "en": "Mobile data is off for Plain.",
+   "es": "Los datos móviles están desactivados para Plain.",
+   "reason": "Android calls it mobile data (plan 05, MS-397)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Cellular data is restricted": {
+   "ios": {
+    "en": "Cellular data is restricted",
+    "es": "Los datos celulares están restringidos"
+   },
+   "en": "Mobile data is restricted",
+   "es": "Los datos móviles están restringidos",
+   "reason": "Android calls it mobile data (plan 05, MS-397)",
+   "owner": "yes, 2026-12-28"
+  },
+  "Saved to Photos": {
+   "ios": {
+    "en": "Saved to Photos",
+    "es": "Se guardó en Fotos"
+   },
+   "en": "Saved",
+   "es": "Guardado",
+   "reason": "Android has no app called Photos that everybody has: the picture goes to the shared media folders (plan 05, D1)",
+   "owner": "yes, 2026-12-28"
+  }
+ },
+ "own": {
+  "device.phone": {
+   "en": "phone",
+   "es": "teléfono",
+   "reason": "The word that goes into sentences such as \"Written on this %@\", where iOS puts iPhone or iPad (OQ-54)",
+   "owner": "yes, 2026-12-28"
+  },
+  "device.tablet": {
+   "en": "tablet",
+   "es": "tableta",
+   "reason": "The word that goes into sentences such as \"Written on this %@\", where iOS puts iPhone or iPad (OQ-54)",
+   "owner": "yes, 2026-12-28"
+  },
+  "engine.tooOld": {
+   "en": "Plain needs a newer Android System WebView",
+   "es": "Plain necesita una versión más nueva de Android System WebView",
+   "reason": "No page can be shown on this phone; the iPhone's engine comes with iOS (docs/plan/02, 2.2)",
+   "owner": "yes, 2026-12-29"
+  },
+  "engine.update": {
+   "en": "Update",
+   "es": "Actualizar",
+   "reason": "The button beside it: it opens the store's page of that app",
+   "owner": "yes, 2026-12-29"
+  },
+  "engine.doesNotStart": {
+   "en": "Android System WebView didn't start",
+   "es": "Android System WebView no se ha iniciado",
+   "reason": "No page can be shown on this phone; the iPhone's engine comes with iOS (docs/plan/02, 2.2)",
+   "owner": "yes, 2026-12-29"
+  },
+  "engine.noPrivateTabs": {
+   "en": "Private tabs work again once you close Plain and open it.",
+   "es": "Las pestañas privadas volverán a funcionar cuando cierres Plain y lo abras de nuevo.",
+   "reason": "Android's engine keeps every private session of a process in memory, so there is a last one; the iPhone's has no such limit (docs/plan/02, 2.5)",
+   "owner": "yes, 2026-12-31"
+  },
+  "page.expired": {
+   "en": "This page has expired.",
+   "es": "Esta página ha caducado.",
+   "reason": "In the place of a page that answered a form, or that another page had made, once the engine has it no more: nothing brings it back, with Back beside it (docs/plan/02, 2.7 and 2.18)",
+   "owner": "yes, 2026-12-28"
+  },
+  "page.localNetwork": {
+   "en": "Pages on your network, such as a router or a printer, need your permission.",
+   "es": "Las páginas de tu red, como las de un router o una impresora, necesitan tu permiso.",
+   "reason": "In the place of a page of the local network, with Allow beside it: Android 17 asks for a permission there, and the iPhone asks by itself (docs/plan/02, 2.11)",
+   "owner": "yes, 2026-12-31"
+  },
+  "share.addToFavorites": {
+   "en": "Add %lld to Favorites",
+   "es": "Añadir %lld a Favoritos",
+   "reason": "The button for a list of addresses that another app shares: how many there are. An iPhone's share brings no list (docs/plan/04, D10)",
+   "owner": "yes, 2026-12-31"
+  }
+ },
+ "not on Android": {
+  "Apple Intelligence is getting ready…": {
+   "ios": {
+    "en": "Apple Intelligence is getting ready…",
+    "es": "Apple Intelligence se está preparando…"
+   },
+   "reason": "Apple Intelligence is Apple's. The setup page of the summary model takes its words from the step that builds it (plan 03, FE-025)"
+  },
+  "Apple Intelligence is ready.": {
+   "ios": {
+    "en": "Apple Intelligence is ready.",
+    "es": "Apple Intelligence ya está disponible."
+   },
+   "reason": "Apple Intelligence is Apple's. The setup page of the summary model takes its words from the step that builds it (plan 03, FE-025)"
+  },
+  "Settings › Apple Intelligence & Siri": {
+   "ios": {
+    "en": "Settings › Apple Intelligence & Siri",
+    "es": "Configuración › Apple Intelligence y Siri"
+   },
+   "reason": "Apple Intelligence is Apple's. The setup page of the summary model takes its words from the step that builds it (plan 03, FE-025)"
+  },
+  "Turn On Apple Intelligence": {
+   "ios": {
+    "en": "Turn On Apple Intelligence",
+    "es": "Activar Apple Intelligence"
+   },
+   "reason": "Apple Intelligence is Apple's. The setup page of the summary model takes its words from the step that builds it (plan 03, FE-025)"
+  },
+  "Export from Safari": {
+   "ios": {
+    "en": "Export from Safari",
+    "es": "Exportar desde Safari"
+   },
+   "reason": "Safari's export is a file here: one button, Choose File…, reads every file (plan 03, 2.8)"
+  },
+  "Opens Safari's export in Settings": {
+   "ios": {
+    "en": "Opens Safari's export in Settings",
+    "es": "Abre la exportación de Safari en Configuración."
+   },
+   "reason": "Safari's export is a file here: one button, Choose File…, reads every file (plan 03, 2.8)"
+  },
+  "Plain couldn't open Safari's export. In Settings, open Apps, then Safari, then Export Browsing Data.": {
+   "ios": {
+    "en": "Plain couldn't open Safari's export. In Settings, open Apps, then Safari, then Export Browsing Data.",
+    "es": "Plain no pudo abrir la exportación de Safari. En Configuración, abre Apps, luego Safari y luego Exportar datos de navegación."
+   },
+   "reason": "Safari's export is a file here: one button, Choose File…, reads every file (plan 03, 2.8)"
+  },
+  "Unlock with Face ID": {
+   "ios": {
+    "en": "Unlock with Face ID",
+    "es": "Desbloquear con Face ID"
+   },
+   "reason": "Android does not say which method it will use, so the button is \"Unlock\" on every phone (plan 03, 2.8; plan 04, D8)"
+  },
+  "Unlock with Touch ID": {
+   "ios": {
+    "en": "Unlock with Touch ID",
+    "es": "Desbloquear con Touch ID"
+   },
+   "reason": "Android does not say which method it will use, so the button is \"Unlock\" on every phone (plan 03, 2.8; plan 04, D8)"
+  },
+  "Unlock with Optic ID": {
+   "ios": {
+    "en": "Unlock with Optic ID",
+    "es": "Desbloquear con Optic ID"
+   },
+   "reason": "Android does not say which method it will use, so the button is \"Unlock\" on every phone (plan 03, 2.8; plan 04, D8)"
+  },
+  "NSFaceIDUsageDescription": {
+   "ios": {
+    "en": "Face ID unlocks your private tabs after you leave Plain, shows your hidden messages, and confirms it's you before a saved card is filled or shown.",
+    "es": "Face ID desbloquea tus pestañas privadas después de salir de Plain, muestra tus mensajes ocultos y confirma que eres tú antes de llenar o mostrar una tarjeta guardada."
+   },
+   "reason": "Android asks for no permission to unlock with a face or a finger. Its sheet has a title, and that is iOS's own \"Unlock your private tabs.\" (plan 03, 2.8, decision 2)"
+  },
+  "NSPhotoLibraryAddUsageDescription": {
+   "ios": {
+    "en": "Photos and videos you save from websites and Messages go to your photo library. Plain can only add to it, never see it.",
+    "es": "Las fotos y los videos que guardas de sitios web y de Mensajes van a tu fototeca. Plain solo puede agregar a ella, nunca verla."
+   },
+   "reason": "Saving a photo needs no permission on Android (plan 03, AP-021)"
+  },
+  "They arrive on their own with iCloud Keychain.": {
+   "ios": {
+    "en": "They arrive on their own with iCloud Keychain.",
+    "es": "Llegan solos con el Llavero de iCloud."
+   },
+   "reason": "Android has no iCloud Keychain and does not wait for one: it opens on Use Another Device (plan 03, FE-100)"
+  },
+  "iCloud is full, so Plain can't sync. Free up space in Settings.": {
+   "ios": {
+    "en": "iCloud is full, so Plain can't sync. Free up space in Settings.",
+    "es": "iCloud está lleno, así que Plain no puede sincronizar. Libera espacio en Configuración."
+   },
+   "reason": "There is no iCloud on Android"
+  },
+  "Saving to Photos is off for Plain": {
+   "ios": {
+    "en": "Saving to Photos is off for Plain",
+    "es": "Guardar en Fotos está desactivado para Plain"
+   },
+   "reason": "Saving a photo needs no permission on Android (plan 03, AP-021)"
+  },
+  "Saving to Photos is restricted": {
+   "ios": {
+    "en": "Saving to Photos is restricted",
+    "es": "Guardar en Fotos está restringido"
+   },
+   "reason": "Saving a photo needs no permission on Android (plan 03, AP-021)"
+  },
+  "${title}": {
+   "ios": {
+    "en": "%1$@",
+    "es": "%1$@"
+   },
+   "reason": "A list row of Apple's Shortcuts app that shows only the page's title"
+  },
+  "Dictation is off. Tap the mic on the keyboard to turn it on.": {
+   "ios": {
+    "en": "Dictation is off. Tap the mic on the keyboard to turn it on.",
+    "es": "El dictado está desactivado. Toca el micrófono del teclado para activarlo."
+   },
+   "reason": "Android has no switch that turns dictation off for the whole phone (plan 03, SH-016)"
+  },
+  "Dictation is off. Turn it on in Settings.": {
+   "ios": {
+    "en": "Dictation is off. Turn it on in Settings.",
+    "es": "El dictado está desactivado. Actívalo en Configuración."
+   },
+   "reason": "Android has no switch that turns dictation off for the whole phone (plan 03, SH-016)"
+  },
+  "%@ can't prove who it is, so someone could read or change what you send.": {
+   "ios": {
+    "en": "%@ can't prove who it is, so someone could read or change what you send.",
+    "es": "%@ no puede demostrar su identidad, así que alguien podría leer o cambiar lo que envías."
+   },
+   "reason": "A bad certificate shows the error page alone: WebView cannot prove that the page itself failed, and there is no way past it (plan 02, WE-021)"
+  },
+  "This connection isn't private": {
+   "ios": {
+    "en": "This connection isn't private",
+    "es": "Esta conexión no es privada"
+   },
+   "reason": "A bad certificate shows the error page alone: WebView cannot prove that the page itself failed, and there is no way past it (plan 02, WE-021)"
+  },
+  "Visit Anyway": {
+   "ios": {
+    "en": "Visit Anyway",
+    "es": "Visitar de todos modos"
+   },
+   "reason": "A bad certificate shows the error page alone: WebView cannot prove that the page itself failed, and there is no way past it (plan 02, WE-021)"
+  }
+ },
+ "Apple's own": {
+  "Mac": "The kind of a real Mac among the person's other devices"
+ }
+}

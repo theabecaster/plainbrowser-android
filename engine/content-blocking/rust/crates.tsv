@@ -1,0 +1,40 @@
+# The crates of Cargo.lock, written by tools/blocklists/crates.py: name, version, checksum, where, licence as the crate names it.
+# "app": a part of libplainblocker.so. "build": runs on a Mac alone, as a macro, a build script or the tool in tools/blocklists.
+adblock	0.14.0	1422320b57de88fa31bc1ffcecc2ef36cc10ed0b999d233ba9e300dd6ac32b47	app	MPL-2.0
+addr	0.15.6	a93b8a41dbe230ad5087cc721f8d41611de654542180586b315d9f4cf6b72bef	app	MIT/Apache-2.0
+aho-corasick	1.1.5	c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba	app	Unlicense OR MIT
+arrayvec	0.7.9	47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d	app	MIT OR Apache-2.0
+base64	0.23.1	ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5	app	MIT OR Apache-2.0
+bitflags	2.13.2	3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06	app	MIT OR Apache-2.0
+either	1.19.0	0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be	app	MIT OR Apache-2.0
+flatbuffers	25.12.19	35f6839d7b3b98adde531effaf34f0c2badc6f4735d26fe74709d8e513a96ef3	app	Apache-2.0
+idna	1.1.0	3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de	app	MIT OR Apache-2.0
+idna_adapter	1.0.0	cfdf4f5d937a025381f5ab13624b1c5f51414bfe5c9885663226eae8d6d39560	app	Apache-2.0 OR MIT
+itertools	0.14.0	2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285	app	MIT OR Apache-2.0
+itoa	1.0.19	3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4	app	MIT OR Apache-2.0
+memchr	2.8.4	4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36	app	Unlicense OR MIT
+percent-encoding	2.3.2	9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220	app	MIT OR Apache-2.0
+proc-macro2	1.0.113	00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229	build	MIT OR Apache-2.0
+psl	2.1.284	c1efa97a61df3b3d545f834703de3e5557f9f3669f7795e66c7bbac012a89afe	app	MIT/Apache-2.0
+psl-types	2.0.11	33cb294fe86a74cbcf50d4445b37da762029549ebeea341421c7c70370f86cac	app	MIT/Apache-2.0
+quote	1.0.47	1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001	build	MIT OR Apache-2.0
+regex	1.13.2	9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857	app	MIT OR Apache-2.0
+regex-automata	0.4.19	41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158	app	MIT OR Apache-2.0
+regex-syntax	0.8.12	d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6	app	MIT OR Apache-2.0
+rustc-hash	2.1.5	2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf	app	Apache-2.0 OR MIT
+rustc_version	0.4.1	cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92	build	MIT OR Apache-2.0
+seahash	4.1.0	1c107b6f4780854c8b126e228ea8869f4d7b71260f962fefb57b996b8959ba6b	app	MIT
+semver	1.0.28	8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd	build	MIT OR Apache-2.0
+serde	1.0.230	8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9	app	MIT OR Apache-2.0
+serde_core	1.0.230	10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28	app	MIT OR Apache-2.0
+serde_derive	1.0.230	b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e	build	MIT OR Apache-2.0
+serde_json	1.0.157	debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc	app	MIT OR Apache-2.0
+smallvec	1.16.7	a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b	app	MIT OR Apache-2.0
+syn	2.0.119	872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297	build	MIT OR Apache-2.0
+syn	3.0.12	b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5	build	MIT OR Apache-2.0
+thiserror	1.0.69	b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52	app	MIT OR Apache-2.0
+thiserror-impl	1.0.69	4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1	build	MIT OR Apache-2.0
+unicode-ident	1.0.27	a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563	build	(MIT OR Apache-2.0) AND Unicode-3.0
+utf8_iter	1.1.0	af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0	app	Apache-2.0 OR MIT
+utf_types	1.0.0	3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6	app	Apache-2.0 OR MIT
+zmij	1.0.23	29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b	app	MIT

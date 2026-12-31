@@ -1,0 +1,2349 @@
+package com.plainbrowser.ui.shell
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Insets
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.AddressBarSuggestion
+import com.plainbrowser.core.browsercore.BackState
+import com.plainbrowser.core.browsercore.ChromeState
+import com.plainbrowser.core.browsercore.FieldText
+import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.HistoryReach
+import com.plainbrowser.core.browsercore.KeyHandOff
+import com.plainbrowser.core.browsercore.OpenSheet
+import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageSheetItem
+import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.SiteChoice
+import com.plainbrowser.core.browsercore.SiteFacts
+import com.plainbrowser.core.browsercore.SiteSettingsItem
+import com.plainbrowser.core.browsercore.WindowMemory
+import com.plainbrowser.core.browsercore.WindowValues
+import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.engine.web.EngineView
+import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.testing.phone.PhoneSettings
+import com.plainbrowser.ui.designsystem.GlassView
+import com.plainbrowser.ui.designsystem.LargeLabelled
+import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.PaperToastView
+import com.plainbrowser.ui.designsystem.PlainMenu
+import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetContent
+import com.plainbrowser.ui.designsystem.Toast
+import java.lang.reflect.Proxy
+import java.util.UUID
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The screen around the bar: where the bar rests over what the system keeps, what its buttons ask for, and which of its covers Back closes. */
+@RunWith(AndroidJUnit4::class)
+class BrowserScreenTest {
+    private val asked = ArrayList<String>()
+    private val covers = ArrayList<Boolean>()
+    private val keptFor = ArrayList<String>()
+
+    private var behind = listOf(step("Second", "https://www.example.com/2", -1), step("", "https://en.example.org/1", -2))
+    private var ahead = listOf(step("Fourth", "https://example.com/4", 1))
+
+    private fun step(title: String, address: String, offset: Int) = PageStep(title, address, offset) { asked += "step $offset" }
+
+    private val actions = object : BrowserActions {
+        override fun goTo(text: String): Boolean { asked += "go $text"; return true }
+        override fun copy(address: String) { asked += "copy $address" }
+        override fun share() { asked += "share" }
+        override fun back() { asked += "back" }
+        override fun forward() { asked += "forward" }
+        override fun reload() { asked += "reload" }
+        override fun stop() { asked += "stop" }
+        override fun previousTab() { asked += "previous" }
+        override fun nextTab() { asked += "next" }
+        override fun newTab() { asked += "new" }
+        override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) { asked += "$choice"; keptFor += of.address }
+        override fun reloadFromOrigin() { asked += "fresh" }
+        override fun history(forward: Boolean) = if (forward) ahead else behind
+    }
+
+    /** What a phone tells its window, in dp. */
+    private class Edge(val mandatory: Int, val tappable: Int, val drawn: Int, val sides: Int, val keyboard: Int = 0)
+
+    /** Gives the screen the insets that the test wants, and never the phone's own. */
+    private class Told(context: Context, private val insets: () -> WindowInsets) : FrameLayout(context) {
+        override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets = super.dispatchApplyWindowInsets(this.insets())
+    }
+
+    private fun inScreen(edge: Edge = Edge(32, 0, 24, 30), isFirstFrameDrawn: Boolean = true, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, more: FakeMore = FakeMore(), values: WindowValues? = null, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen, FirstFrame) -> Unit) = inWindow { activity: ComponentActivity ->
+        val frame = FirstFrame()
+        val screen = onMain {
+            val density = activity.resources.displayMetrics.density
+            fun px(dp: Int) = (dp * density).toInt()
+            if (isFirstFrameDrawn) frame.drawn()
+            val screen = BrowserScreen(
+                activity.looking(fontScale = fontScale, isPrivate = isPrivate), (values ?: WindowMemory().values(UUID.randomUUID(), isPrivate = isPrivate)).also(begins), frame, KeyHandOff { act -> activity.window.decorView.post(act) }, actions, more = more, features = features,
+            )
+            screen.coverChanged = { covers += it }
+            val root = Told(activity) {
+                WindowInsets.Builder()
+                    .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, px(40), 0, 0))
+                    .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, px(edge.drawn)))
+                    .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, px(edge.keyboard)))
+                    .setInsets(WindowInsets.Type.mandatorySystemGestures(), Insets.of(0, px(40), 0, px(edge.mandatory)))
+                    .setInsets(WindowInsets.Type.tappableElement(), Insets.of(0, px(40), 0, px(edge.tappable)))
+                    .setInsets(WindowInsets.Type.systemGestures(), Insets.of(px(edge.sides), px(40), px(edge.sides), px(edge.mandatory)))
+                    .build()
+            }
+            root.addView(screen, FrameLayout.LayoutParams(width?.let(::px) ?: -1, -1))
+            activity.setContentView(root)
+            screen
+        }
+        eventually("the screen stands", true) { screen.height > 0 && screen.findViewById<View>(R.id.browserAddress).width > 0 && activity.hasWindowFocus() }
+        test(screen, frame)
+    }
+
+    private val onPage = ChromeState(hasTab = true, hasPage = true, canGoBack = true, canGoForward = true, listCount = 2, others = 1)
+    private val page = PillPage("https://www.example.com/")
+
+    private fun BrowserScreen.find(id: Int): View = findViewById(id)
+    private fun BrowserScreen.press(id: Int) = onMain { find(id).performClick() }
+
+    /** From the bar's bottom to the window's, in dp. */
+    private fun BrowserScreen.under(): Double = onMain {
+        val bar = find(R.id.browserAddress).parent as View
+        (height - bar.bottom) / resources.displayMetrics.density.toDouble()
+    }
+
+    @Test fun theBarRestsOnTheGestureLinesInset() = inScreen(Edge(32, 0, 24, 30)) { screen, _ -> assertEquals(32.0, screen.under(), 0.6) }
+    @Test fun aPhoneWithATallerInsetLiftsIt() = inScreen(Edge(41, 0, 24, 30)) { screen, _ -> assertEquals(41.0, screen.under(), 0.6) }
+    @Test fun threeButtonsLiftItOverThem() = inScreen(Edge(48, 48, 48, 0)) { screen, _ -> assertEquals(48.0, screen.under(), 0.6) }
+    @Test fun aHiddenGestureLineLeavesTheFloor() = inScreen(Edge(0, 0, 0, 30)) { screen, _ -> assertEquals(16.0, screen.under(), 0.6) }
+
+    @Test
+    fun noPartOfTheBarLiesWhereASwipeIsTheSystems() {
+        for (edge in listOf(Edge(32, 0, 24, 30), Edge(48, 48, 48, 0), Edge(24, 0, 24, 40))) inScreen(edge) { screen, _ ->
+            onMain { screen.show(onPage, page) }
+            frames(3)
+            onMain {
+                val bar = screen.find(R.id.browserAddress).parent as View
+                val least = (screen.height - edge.mandatory * screen.resources.displayMetrics.density).toInt()
+                assertTrue("${bar.bottom} is under $least", bar.bottom <= least + 1)
+            }
+        }
+    }
+
+    /**
+     * What Plain says of the field while the search is open, as the iPhone's dictation does: over the card and the keyboard. With the
+     * largest letters.
+     */
+    @Test
+    fun aToastOfTheSearchStandsOverTheKeyboard() {
+        val high = instrumentation.targetContext.resources.configuration.screenHeightDp
+        for (keyboard in listOf(high * 2 / 5, 0)) inScreen(Edge(48, 48, 48, 0, keyboard), width = 360, fontScale = 2f) { screen, _ ->
+            onMain {
+                screen.focusField()
+                screen.say(Toast("El dictado no está disponible en este momento"))
+            }
+            val toast = onMain { screen.children().filterIsInstance<PaperToastView>().single() }
+            val capsule = onMain { toast.getChildAt(0) }
+            eventually("it stands", true) { toast.isShown && capsule.height > 0 && capsule.alpha == 1f }
+            onMain {
+                val density = screen.resources.displayMetrics.density
+                val pill = (screen.find(R.id.browserAddress).parent as View).top
+                val line = minOf(pill, screen.height - (keyboard * density).toInt())
+                // The view is larger than what one sees of it, by its shadow.
+                val shadow = 33 * density
+                assertEquals("8 dp over the keyboard, or over the pill's place", line - 8 * density, capsule.bottom - shadow, 1.5f)
+                assertTrue("under the field, which stays in sight", capsule.top + shadow >= screen.find(R.id.browserFieldRow).bottom)
+                assertTrue("over the card", screen.children().indexOf(toast) > screen.children().indexOfFirst { it is SearchSheet })
+                assertTrue("the field keeps the keys", screen.isFieldFocused)
+            }
+        }
+    }
+
+    /** One that offers something of the page would lie over the rows. One that stays comes back. */
+    @Test
+    fun theSearchPutsAToastAside() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page); screen.say(Toast("heron", stay = Toast.Stay.UntilTouched)) }
+        val toast = onMain { screen.children().filterIsInstance<PaperToastView>().single() }
+        eventually("it shows", true) { toast.isShown }
+        onMain { screen.focusField() }
+        eventually("the search has it put aside", false) { toast.isShown }
+        onMain { assertTrue(screen.back()) }
+        eventually("it is back", "heron" to true) { "${toast.message}" to toast.isShown }
+    }
+
+    /** The search has arrived: the bar that rode up with it has gone. */
+    private fun BrowserScreen.awaitSearch() = eventually("the search stands open", true) { isFieldShown && !(find(R.id.browserAddress).parent as View).isShown }
+
+    private fun BrowserScreen.children() = List(childCount, ::getChildAt)
+
+    @Test
+    fun eachButtonOfASentenceDoesItsOwn() = inScreen { screen, _ ->
+        val done = mutableListOf<String>()
+        fun button(name: String) = PageStateView.State.Button(name) { done += name }
+        onMain { screen.pages.say(PageStateView.State("Mobile data is off for Plain.", button("Open Settings"), button("Try Again"))) }
+        for (id in listOf(R.id.pageStateButton, R.id.pageStateSecond)) screen.press(id)
+        assertEquals(listOf("Open Settings", "Try Again"), done)
+        onMain {
+            screen.pages.say(PageStateView.State("You're offline.", button("Try Again")))
+            assertEquals("no second one is left", View.GONE, screen.find(R.id.pageStateSecond).visibility)
+        }
+    }
+
+    /** In a window that is too low for it, with the largest letters. */
+    @Test
+    fun theLastButtonOfALongSentenceCanBeReached() = inScreen(Edge(48, 48, 48, 0), width = 360, fontScale = 2f) { screen, _ ->
+        val high = (340 * onMain { screen.resources.displayMetrics.density }).toInt()
+        onMain {
+            screen.layoutParams = screen.layoutParams.apply { height = high }
+            screen.pages.say(PageStateView.State("Plain necesita una versión más nueva de Android System WebView", PageStateView.State.Button("Actualizar") {}, PageStateView.State.Button("Reintentar") {}))
+        }
+        eventually("the window is low", high) { screen.height }
+        frames(3)
+        fun place(id: Int) = IntArray(2).also(screen.find(id)::getLocationInWindow)[1].let { it to it + screen.find(id).height }
+        onMain {
+            val state = screen.find(R.id.pageStateMessage).parent.parent as PageStateView
+            val bar = place(R.id.browserAddress).first
+            assertTrue("the control: it is not in sight yet: ${place(R.id.pageStateSecond)}, the bar begins at $bar", place(R.id.pageStateSecond).second > bar)
+            state.scrollTo(0, state.getChildAt(0).height)
+            assertTrue("clear of the bar: ${place(R.id.pageStateSecond)}, that begins at $bar", place(R.id.pageStateSecond).second <= bar)
+        }
+    }
+
+    @Test
+    fun nobodyReadsOrReachesThePageUnderASentence() = inScreen { screen, _ ->
+        val page = onMain { screen.addPage() }
+        fun reached() = onMain { (page in screen.read()) to (page in screen.stepped()) }
+        assertEquals("the control: before", true to true, reached())
+        onMain { screen.pages.say(PageStateView.State("The site refused the connection.", PageStateView.State.Button("Try Again") {})) }
+        assertEquals("under it", false to false, reached())
+        onMain { screen.pages.say(PageStateView.State("", null)) }
+        assertEquals("while it is tried again", false to false, reached())
+        onMain { screen.pages.say(null) }
+        assertEquals("after it", true to true, reached())
+    }
+
+    /** A launch to the search, before anything is drawn. */
+    @Test
+    fun aLaunchOpensTheFieldBeforeTheFirstFrame() = inScreen(isFirstFrameDrawn = false) { screen, _ ->
+        val told = ArrayList<Boolean>()
+        onMain {
+            screen.fieldFocusChanged = { told += screen.isFieldFocused }
+            assertFalse(screen.isFieldFocused)
+            screen.focusField()
+            assertTrue("the field has the keys", screen.isFieldFocused)
+            assertEquals("AutoFill is asked in the first layout", View.AUTOFILL_TYPE_NONE, screen.find(R.id.browserField).autofillType)
+        }
+        frames(3)
+        onMain {
+            assertTrue("room for a finger", screen.find(R.id.browserField).height >= 48 * screen.resources.displayMetrics.density)
+            val typed = screen.find(R.id.browserField) as EditText
+            typed.setText("heron")
+            screen.focusField()
+            assertEquals("asked again, it keeps what is typed", "heron", "${typed.text}")
+            assertTrue(screen.back())
+            assertFalse(screen.isFieldFocused)
+            assertEquals(listOf(true, false), told)
+        }
+    }
+
+    /** Android ended Plain under an open sheet. Only that comes back, and closing it leaves the bar and no field that nobody asked for. */
+    @Test
+    fun aLaunchOpensNoFieldUnderASheetThatComesBack() = inScreen(isFirstFrameDrawn = false, begins = { it.sheet = OpenSheet(BrowserScreen.SHEET, "Large") }) { screen, frame ->
+        fun isFieldThere() = screen.findViewById<View>(R.id.browserFieldRow)?.visibility == View.VISIBLE
+        onMain {
+            screen.focusField()
+            assertFalse("before the first frame", isFieldThere())
+            frame.drawn()
+        }
+        eventually("the sheet is back", true) { screen.covers().any { it is PlainSheet && it.isOpen } }
+        onMain {
+            assertFalse("under the sheet", isFieldThere())
+            assertTrue(screen.back())
+            assertFalse("after it", isFieldThere())
+            screen.focusField()
+            assertTrue("the control: asked for without a sheet, it opens", isFieldThere())
+        }
+    }
+
+    @Test
+    fun theLastTabsPictureLiesOverThePagesAlone() = inScreen(isFirstFrameDrawn = false) { screen, _ ->
+        val picture = Bitmap.createBitmap(40, 80, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        onMain {
+            screen.showPicture(picture, fades = false)
+            assertEquals("at once", 255, screen.pages.foreground?.alpha)
+            screen.hidePicture()
+        }
+        eventually("it goes", true) { screen.pages.foreground == null }
+    }
+
+    @Test
+    fun eachButtonAsksForItsOwn() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        for (id in listOf(R.id.browserBack, R.id.browserForward, R.id.browserReload)) screen.press(id)
+        onMain { screen.show(onPage.copy(condition = com.plainbrowser.core.browsercore.PageCondition.Loading), page) }
+        screen.press(R.id.browserReload)
+        assertEquals(listOf("back", "forward", "reload", "stop"), asked)
+    }
+
+    @Test
+    fun beforeTheFirstFrameAPressWaits() = inScreen(isFirstFrameDrawn = false) { screen, frame ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserBack)
+        screen.press(R.id.browserAddress)
+        assertEquals(emptyList<String>(), asked)
+        assertNull("no field before it", onMain { screen.findViewById<View>(R.id.browserField) })
+        onMain(frame::drawn)
+        eventually("both came", true) { asked == listOf("back") && screen.findViewById<View>(R.id.browserField) != null }
+    }
+
+    @Test
+    fun theFieldTakesTheAddressAndTheBarStepsAside() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserAddress)
+        val field = onMain { screen.find(R.id.browserField) as EditText }
+        eventually("it has the keys", true) { field.isFocused }
+        screen.awaitSearch()
+        onMain {
+            assertEquals("https://www.example.com/", "${field.text}")
+            assertEquals("all of it is chosen", 0 to field.length(), field.selectionStart to field.selectionEnd)
+            field.setText("heron")
+            field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_GO)
+            assertTrue((screen.find(R.id.browserMore).parent as View).isShown)
+        }
+        assertEquals(listOf("go heron"), asked)
+        assertEquals(listOf(true, false), covers)
+    }
+
+    @Test
+    fun backClosesWhatCoversThePageAndNothingElse() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        assertFalse("nothing is open: the page's Back", onMain { screen.back() })
+        screen.press(R.id.browserAddress)
+        assertTrue(onMain { screen.back() })
+        assertFalse(onMain { screen.back() })
+        screen.press(R.id.browserMore)
+        eventually("the sheet is open", true) { covers.lastOrNull() == true }
+        assertTrue(onMain { screen.back() })
+        eventually("and gone", false) { covers.last() }
+        assertFalse(onMain { screen.back() })
+        assertEquals("Back never reached the page", emptyList<String>(), asked)
+    }
+
+    @Test
+    fun theGlassTakesItsLightFromADarkPage() = inScreen { screen, _ ->
+        onMain {
+            screen.show(onPage, page)
+            val pill = screen.find(R.id.browserAddress) as PillView
+            assertFalse("a page is bright until its ground is known", pill.isOverDark)
+            screen.ground(0x0D0D0F)
+            assertTrue(pill.isOverDark)
+            screen.ground(null)
+            assertTrue("the next load has not told its own yet", pill.isOverDark)
+            screen.ground(0xFFF6E6)
+            assertFalse(pill.isOverDark)
+        }
+    }
+
+    /** A window has one screen after the other, and a finger may hold Back all the while. */
+    @Test
+    fun noTwoScreensNameAnOpeningTheSame() {
+        val named = ArrayList<UUID?>()
+        for (round in 1..2) inScreen { screen, _ ->
+            onMain {
+                screen.focusField()
+                named += screen.backState(BackState()).search
+            }
+        }
+        assertEquals(2, named.filterNotNull().toSet().size)
+    }
+
+    /** Nothing is under a finger that comes down on a sheet that still leaves. */
+    @Test
+    fun aTouchOnALeavingSheetDoesNotCloseTheField() = inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 5, 5); it.sheet = OpenSheet(BrowserScreen.SHEET, "Large") }) { screen, frame ->
+        onMain { frame.drawn() }
+        eventually("the sheet is back", true) { screen.covers().any { it is PlainSheet && it.isOpen } }
+        frames(40)
+        fun touches() = listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+            val event = MotionEvent.obtain(0, 0, action, screen.width / 2f, 2f, 0)
+            screen.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        onMain {
+            assertTrue(screen.back())
+            assertEquals("it is on its way out", 1, screen.covers().size)
+            touches()
+            assertEquals("what they typed", "heron", "${screen.field.text}")
+        }
+        eventually("the sheet has gone", 0) { screen.covers().size }
+        onMain {
+            assertTrue(screen.isFieldShown)
+            assertEquals("and still", "heron", "${screen.field.text}")
+            touches()
+        }
+        eventually("the control: over the card a touch closes it", false) { screen.isFieldShown }
+    }
+
+    // --- The search under a finger ---
+
+    private val BrowserScreen.card get() = children().filterIsInstance<SearchSheet>().single().card
+    private val BrowserScreen.travel get() = find(R.id.browserAddress).let { (it.parent as View).run { top + it.top } } - find(R.id.browserFieldRow).top
+    private fun BrowserScreen.onCard() = find(R.id.browserFieldRow).bottom + 60 * resources.displayMetrics.density
+
+    /** One finger that goes from [y] through [ways], in pixels, 16 ms from one to the next, and lifts there unless it [stays]. */
+    private fun BrowserScreen.finger(y: Float, ways: List<Float>, across: Float = 0f, stays: Boolean = false) = onMain {
+        val down = SystemClock.uptimeMillis() - 16L * (ways.size + 2)
+        fun tell(action: Int, step: Int, way: Float) {
+            val event = MotionEvent.obtain(down, down + 16L * step, action, width / 2f + across * way, y + way, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
+            dispatchTouchEvent(event)
+            event.recycle()
+        }
+        tell(MotionEvent.ACTION_DOWN, 0, 0f)
+        ways.forEachIndexed { step, way -> tell(MotionEvent.ACTION_MOVE, step + 1, way) }
+        if (!stays) tell(MotionEvent.ACTION_UP, ways.size + 1, ways.last())
+    }
+
+    /** Down by [way] and then at rest, so that the lift has no speed. */
+    private fun slowly(way: Float) = List(20) { way * (it + 1) / 20 } + List(20) { way }
+
+    private fun searching(isPrivate: Boolean = false, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen) -> Unit) = inScreen(isPrivate = isPrivate, begins = begins) { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        test(screen)
+    }
+
+    @Test
+    fun theSearchFollowsAFingerAndTheBarComesBackUnderIt() = searching { screen ->
+        val slop = onMain { android.view.ViewConfiguration.get(screen.context).scaledTouchSlop }
+        for ((name, y) in listOf("the card" to { screen.onCard() }, "the field" to { screen.find(R.id.browserFieldRow).run { top + height / 2f } })) {
+            val half = onMain { screen.travel / 5f }
+            screen.finger(onMain(y), slowly(half + slop), stays = true)
+            onMain {
+                assertEquals("$name goes with it", half, screen.card.translationY, 2f)
+                assertEquals("and the field on it", half, screen.find(R.id.browserFieldRow).translationY, 2f)
+                assertTrue("the bar is under it", (screen.find(R.id.browserAddress).parent as View).isShown)
+                assertTrue("the field stays open", screen.isFieldFocused)
+                val event = MotionEvent.obtain(0, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+                screen.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            eventually("$name is back", 0f) { screen.card.translationY }
+            screen.awaitSearch()
+        }
+    }
+
+    /** Closing, the site's name is there from the first frame and what was typed is not: one would run under the other. */
+    @Test
+    fun theSitesNameIsBackAsTheSearchCloses() = searching { screen ->
+        val window = onMain { (screen.parent as View).context as ComponentActivity }
+        val density = onMain { screen.resources.displayMetrics.density }
+        val top = onMain { screen.find(R.id.browserFieldRow).top }
+        val bottom = onMain { (screen.find(R.id.browserAddress).parent as View).run { this.top + screen.find(R.id.browserAddress).top } }
+        /** Whether letters stand in the middle, on the way between the open field and the resting pill, and beside the grabber. They are dark in every channel, which the blue border is not. */
+        fun hasName(): Boolean {
+            val picture = window.picture()
+            return onMain {
+                val at = IntArray(2).also(screen::getLocationInWindow)
+                val middle = at[0] + screen.find(R.id.browserAddress).run { left + width / 2 }
+                val across = middle + (20 * density).toInt() until middle + (34 * density).toInt()
+                (at[1] + top until at[1] + bottom).any { y -> across.any { x -> picture.getPixel(x, y).let { maxOf(Color.red(it), Color.green(it), Color.blue(it)) } < 110 } }
+            }
+        }
+        onMain { screen.field.setText("x") }
+        frames(3)
+        assertFalse("the control: open there is only what was typed", hasName())
+        onMain { assertTrue(screen.back()) }
+        frames(3)
+        val seen = hasName()
+        onMain {
+            assertTrue("the control: it is still on its way", screen.find(R.id.browserFieldRow).isShown)
+            assertEquals("what was typed", 0f, screen.field.alpha)
+        }
+        assertTrue("the site's name", seen)
+        eventually("closed", false) { screen.isFieldShown }
+        frames(40)
+        onMain { assertEquals("the pill is whole", 1f, screen.find(R.id.browserAddress).alpha) }
+    }
+
+    /** The colours of the iPhone's picture: the card is paler than the field that lies on it, and in private darker. */
+    @Test
+    fun theCardAndTheFieldHaveTheirOwnGrounds() {
+        for ((isPrivate, card, field) in listOf(Triple(false, 0xFCF9F3, 0xFFF6E6), Triple(true, 0x121212, 0x212121))) searching(isPrivate) { screen ->
+            val picture = onMain { (screen.parent as View).context as ComponentActivity }.picture()
+            onMain {
+                val row = screen.find(R.id.browserFieldRow)
+                val at = IntArray(2).also(row::getLocationInWindow)
+                val density = screen.resources.displayMetrics.density
+                fun ground(y: Float) = "%06X".format(picture.getPixel(at[0] + row.width / 2, y.toInt()) and 0xFFFFFF)
+                assertEquals("the field, private: $isPrivate", "%06X".format(field), ground(at[1] + 6 * density))
+                assertEquals("the card, private: $isPrivate", "%06X".format(card), ground(at[1] + row.height + 60 * density))
+            }
+        }
+    }
+
+    /**
+     * iOS's continuous corner of 32, read where a circle lies furthest from it on a steep part: 1.4 and 0.7 from the edge, where the circle has 1.0 and 0.25.
+     * Each row and column is measured to a part of a pixel, by how much of it the card covers.
+     */
+    @Test
+    fun theCardsCornersAreTheIPhones() = searching { screen ->
+        val picture = onMain { (screen.parent as View).context as ComponentActivity }.picture()
+        onMain {
+            val at = IntArray(2).also(screen.card::getLocationInWindow)
+            val density = screen.resources.displayMetrics.density
+            val wide = screen.card.width
+            fun sum(color: Int) = Color.red(color) + Color.green(color) + Color.blue(color)
+            fun pixel(x: Int, y: Int) = sum(picture.getPixel(at[0] + x, at[1] + y))
+            val outside = pixel(0, 0)
+            val inside = pixel((48 * density).toInt(), (4 * density).toInt())
+            assertTrue("the control: the card stands out", inside - outside > 60)
+            fun open(pixel: (Int) -> Int) = (0 until (4 * density).toInt()).sumOf { (1 - (pixel(it) - outside).toDouble() / (inside - outside)).coerceIn(0.0, 1.0) } / density
+            for ((from, inset) in listOf(24 to 1.39, 28 to 0.70)) {
+                val far = (from * density).toInt()
+                assertEquals("left, $from down", inset, open { pixel(it, far) }, 0.2)
+                assertEquals("right, $from down", inset, open { pixel(wide - 1 - it, far) }, 0.2)
+                assertEquals("above, $from from the left", inset, open { pixel(far, it) }, 0.2)
+                assertEquals("above, $from from the right", inset, open { pixel(wide - 1 - far, it) }, 0.2)
+            }
+        }
+    }
+
+    /** Over a black page the line goes round the corner with the card. */
+    @Test
+    fun aPrivateCardsLineGoesRoundTheCorner() = searching(isPrivate = true) { screen ->
+        val picture = onMain { (screen.parent as View).context as ComponentActivity }.picture()
+        onMain {
+            val at = IntArray(2).also(screen.card::getLocationInWindow)
+            val density = screen.resources.displayMetrics.density
+            fun red(x: Double, y: Int) = Color.red(picture.getPixel(at[0] + (x * density).toInt(), at[1] + (y * density).toInt()))
+            for ((down, inset) in listOf(4 to 16.8, 8 to 10.8, 16 to 4.3)) {
+                val line = (-4..4).maxOf { red(inset + it / 4.0, down) }
+                assertTrue("$down down: $line", line > red(inset + 4, down) + 8 && line > red(inset - 3, down) + 8)
+            }
+        }
+    }
+
+    /** The border's ink as it is drawn, against the place that the field has in the same frame. */
+    private fun theBorderFades(closes: (BrowserScreen) -> Unit) = searching { screen ->
+        val seen = ArrayList<Pair<Double, Int>>()
+        val ends = onMain {
+            val field = screen.find(R.id.browserFieldRow) as AddressField
+            val travel = screen.travel.toDouble()
+            val density = screen.resources.displayMetrics.density
+            val line = Bitmap.createBitmap(field.rim.width, (2 * density).toInt(), Bitmap.Config.ARGB_8888);
+            {
+                if (field.isShown) {
+                    line.eraseColor(0)
+                    field.rim.draw(Canvas(line))
+                    seen += 1 - field.translationY / travel to Color.alpha(line.getPixel(screen.find(R.id.browserAddress).width / 2, density.toInt()))
+                }
+            }
+        }.let { look -> eachFrame { look() } }
+        try {
+            eventually("the control: whole over the open field", true) { seen.isNotEmpty() && seen.last() == 1.0 to 255 }
+            closes(screen)
+            eventually("closed", false) { screen.isFieldShown }
+        } finally { ends() }
+        val way = seen.dropWhile { it.first >= 1 }
+        assertTrue("the control: frames on the way: $way", way.count { it.first in 0.2..0.9 } >= 2)
+        for ((place, ink) in way) assertEquals("at $place of $way", 255 * FocusRimMotion.leaving(place, from = 1.0), ink.toDouble(), 3.0)
+    }
+
+    @Test fun theBorderFadesAfterTheHandle() = theBorderFades { it.press(R.id.searchClose) }
+    @Test fun theBorderFadesAfterBack() = theBorderFades { screen -> onMain { assertTrue(screen.back()) } }
+    @Test fun theBorderFadesAfterEscape() = theBorderFades { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE) }
+    @Test fun theBorderFadesAfterAFinger() = theBorderFades { screen -> screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f })) }
+    @Test fun theBorderFadesAfterAHeldBack() = theBorderFades { screen ->
+        onMain { screen.backHeld(0.5f) }
+        frames(3)
+        onMain { assertTrue(screen.back()) }
+    }
+
+    /** The field's button keeps its place while the field gets smaller, and is cut where the field ends. */
+    @Test
+    fun nothingOfTheFieldShowsPastItsEnds() = searching { screen ->
+        val window = onMain { (screen.parent as View).context as ComponentActivity }
+        val slop = onMain { android.view.ViewConfiguration.get(screen.context).scaledTouchSlop }
+        val gap = onMain { (4 * screen.resources.displayMetrics.density).toInt() }
+        /** The darkest there is in the field's row, in its right half or beside its right end. */
+        fun darkest(share: Float, isInside: Boolean): Int {
+            frames(3)
+            val picture = window.picture()
+            return onMain {
+                val field = screen.find(R.id.browserFieldRow)
+                val pill = screen.find(R.id.browserAddress)
+                val at = IntArray(2).also(field::getLocationInWindow)
+                val end = at[0] + (pill.width + (field.width - pill.width) * share).toInt()
+                val across = if (isInside) at[0] + field.width / 2 until end - gap else end + gap until picture.width
+                across.minOf { x -> (at[1] + field.height / 4 until at[1] + field.height * 3 / 4).minOf { y -> Color.red(picture.getPixel(x, y)) } }
+            }
+        }
+        assertTrue("the control: the button is seen", darkest(1f, isInside = true) < 120)
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f } + slop), stays = true)
+        val beside = darkest(0.6f, isInside = false)
+        assertTrue("beside the field is only the card: $beside", beside > 200)
+    }
+
+    @Test
+    fun aLongPullClosesTheSearchAndAShortOneDoesNot() = searching { screen ->
+        val travel = onMain { screen.travel }
+        val typed = onMain { "${screen.field.text}" }
+        screen.finger(onMain { screen.onCard() }, slowly(travel * 0.2f))
+        frames(40)
+        onMain {
+            assertTrue("a brush", screen.isFieldFocused)
+            assertEquals(typed, "${screen.field.text}")
+            assertEquals(0f, screen.card.translationY)
+        }
+        screen.finger(onMain { screen.onCard() }, slowly(travel * 0.4f))
+        eventually("a pull", false) { screen.isFieldShown }
+        onMain { assertTrue((screen.find(R.id.browserAddress).parent as View).isShown) }
+        assertEquals(listOf(true, false), covers)
+    }
+
+    @Test
+    fun aFlickClosesTheSearch() = searching { screen ->
+        val step = onMain { 12 * screen.resources.displayMetrics.density }
+        screen.finger(onMain { screen.onCard() }, List(6) { step * (it + 1) })
+        eventually("750 dp a second", false) { screen.isFieldShown }
+    }
+
+    @Test
+    fun aFingerThatGoesUpOrSidewaysMovesNoSearch() = searching { screen ->
+        val far = onMain { screen.travel * 0.4f }
+        for ((name, way, across) in listOf(Triple("up", -far, 0f), Triple("sideways", far / 2, 2f))) {
+            screen.finger(onMain { screen.onCard() }, slowly(way), across, stays = true)
+            onMain {
+                assertEquals(name, 0f, screen.card.translationY)
+                assertFalse("$name takes nothing up", (screen.find(R.id.browserAddress).parent as View).isShown)
+            }
+            screen.finger(onMain { screen.onCard() }, listOf(0f))
+        }
+        onMain { assertTrue(screen.isFieldFocused) }
+    }
+
+    /** As on the iPhone the page closes it with a tap: at the lift, and not where the finger went on. */
+    @Test
+    fun onlyATapOnThePageClosesTheSearch() = searching { screen ->
+        screen.finger(2f, slowly(onMain { screen.travel * 0.4f }))
+        frames(40)
+        onMain { assertTrue("a finger that goes on", screen.isFieldFocused) }
+        screen.finger(2f, listOf(0f), stays = true)
+        onMain { assertTrue("before it lifts", screen.isFieldFocused) }
+        screen.finger(2f, listOf(0f))
+        eventually("a tap", false) { screen.isFieldShown }
+    }
+
+    @Test
+    fun theHandleClosesTheSearch() = searching { screen ->
+        onMain {
+            val handle = screen.find(R.id.searchClose)
+            assertEquals("Close Search", handle.createAccessibilityNodeInfo().run { "$contentDescription" })
+            assertTrue(handle.performClick())
+        }
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    /** Down by a quarter of its way at most, and back when it is let go. */
+    @Test
+    fun theSearchFollowsAHeldBack() = searching { screen ->
+        val travel = onMain { screen.travel }
+        onMain {
+            screen.backHeld(0f)
+            screen.backHeld(0.5f)
+            assertEquals(travel / 8f, screen.card.translationY, 2f)
+            assertTrue("the bar is under it", (screen.find(R.id.browserAddress).parent as View).isShown)
+            screen.backCancelled()
+        }
+        eventually("back", 0f) { screen.card.translationY }
+        screen.awaitSearch()
+        onMain {
+            screen.backHeld(1f)
+            assertEquals(travel / 4f, screen.card.translationY, 2f)
+            assertTrue(screen.back())
+        }
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    private class Heard(val type: Int, val words: String)
+
+    /** What the window tells the services in [act], but for "something in here has changed", which nobody reads out. */
+    private fun heardIn(act: () -> Unit): List<Heard> {
+        val heard = java.util.Collections.synchronizedList(ArrayList<Heard>())
+        val automation = instrumentation.uiAutomation
+        // What came before is told late.
+        automation.waitForIdle(500, 5_000)
+        val spoken = AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_APPEARED or AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED or AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_TITLE
+        automation.setOnAccessibilityEventListener { event ->
+            val isOurs = event.packageName == instrumentation.targetContext.packageName
+            val isQuiet = event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && event.contentChangeTypes and spoken == 0
+            if (isOurs && !isQuiet) heard += Heard(event.eventType, "${event.text} ${event.contentDescription}")
+        }
+        try { act(); frames(60) } finally { automation.setOnAccessibilityEventListener(null) }
+        return heard.toList()
+    }
+
+    @Test
+    fun aSearchThatSpringsBackKeepsTheKeysAndTheWordsAndSaysNothing() = searching { screen ->
+        onMain { screen.field.setText("heron"); screen.field.setSelection(2) }
+        frames(10)
+        val said = heardIn { screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.2f })) }
+        assertEquals(emptyList<String>(), said.map { "${it.type} ${it.words}" })
+        screen.awaitSearch()
+        onMain {
+            assertTrue("the keys", screen.isFieldFocused)
+            assertEquals("the words and the caret", "heron 2 2", "${screen.field.text} ${screen.field.selectionStart} ${screen.field.selectionEnd}")
+        }
+        assertTrue("the control: it hears", heardIn { onMain { screen.find(R.id.searchClose).performClick() } }.isNotEmpty())
+    }
+
+    /** Under the last row, and with none, the card is the sheet's like the rest of it. */
+    @Test
+    fun aFingerOnTheListHasTheSearch() = searching { screen ->
+        val way = onMain { screen.travel * 0.4f }
+        screen.finger(onMain { screen.find(R.id.searchRows).let { (it.parent as View).top + it.top + it.height / 3f } }, slowly(way))
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    // --- The rows in it ---
+
+    /** Answers each text at once, with a page whose address begins with it and so many more. */
+    private inner class Source(private val screen: BrowserScreen, private val more: Int = 0) : SearchSource {
+        var isThere = true
+        /** Off: the test answers. */
+        var answers = true
+        fun page(name: String) = AddressBarSuggestion.Page("https://$name.example/", null, isFavorite = false)
+        override fun opened() = emptyList<SearchRow>().also { asked += "opened" }
+        override fun find(typed: String) {
+            asked += "find $typed"
+            if (answers) screen.found(FoundRows(typed, emptyList(), listOf(page("heron"), page("egret")) + List(more) { page("bird$it") }))
+        }
+        override fun stop() { asked += "stop" }
+        override fun closed() { asked += "closed" }
+        override fun pick(row: SearchRow, typed: String?) = isThere.also { asked += "pick ${row.identity} for $typed" }
+    }
+
+    private val BrowserScreen.list get() = find(R.id.searchRows) as SearchRows
+
+    private fun finding(more: Int = 0, keyboard: Int = 0, test: (BrowserScreen, Source) -> Unit) = inScreen(Edge(32, 0, 24, 30, keyboard)) { screen, _ ->
+        val source = onMain { Source(screen, more).also { screen.source = it; screen.show(onPage, page) } }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        eventually("the keys", true) { screen.isFieldFocused }
+        test(screen, source)
+    }
+
+    private fun typing(screen: BrowserScreen, text: String) {
+        instrumentation.sendStringSync(text)
+        eventually("the rows of it", true) { asked.lastOrNull { it.startsWith("find") } == "find $text" && screen.list.shown.isNotEmpty() }
+        frames(2)
+    }
+
+    @Test
+    fun whatIsTypedIsFoundAndThePagesOwnAddressIsNot() = finding { screen, _ ->
+        assertEquals(listOf("opened", "stop"), onMain { asked.toList() })
+        typing(screen, "her")
+        assertEquals(listOf("find h", "find he", "find her"), onMain { asked.drop(2) })
+        assertEquals(listOf("page heron.example", "page egret.example"), onMain { screen.list.shown.map { it.identity.removeSuffix("/") } })
+        onMain { screen.field.setText("") }
+        eventually("an empty field has none", emptyList<SearchRow>()) { screen.list.shown }
+        assertEquals("stop", onMain { asked.last() })
+        screen.press(R.id.searchClose)
+        eventually("closed", false) { screen.isFieldShown }
+        assertEquals("closed", onMain { asked.last() })
+    }
+
+    @Test
+    fun aRowIsTakenForWhatWasTyped() = finding { screen, source ->
+        typing(screen, "her")
+        source.isThere = false
+        onMain { screen.list.let { (it.getChildAt(0) as ViewGroup).getChildAt(1) }.performClick() }
+        frames(3)
+        assertTrue("the field stays for one that is gone", onMain { screen.isFieldFocused })
+        source.isThere = true
+        onMain { screen.list.let { (it.getChildAt(0) as ViewGroup).getChildAt(1) }.performClick() }
+        eventually("closed", false) { screen.isFieldShown }
+        assertEquals(2, onMain { asked.count { it.startsWith("pick page egret.example") && it.endsWith("for her") } })
+        assertEquals("nothing of it stays", 0, onMain { (screen.list.getChildAt(0) as ViewGroup).childCount })
+    }
+
+    /** Return opens the page that the field completes, and that is the row nearest the field. */
+    @Test
+    fun returnTakesTheCompletionsPage() = finding { screen, _ ->
+        typing(screen, "her")
+        assertEquals("on.example", onMain { (screen.field as AddressText).drawnCompletion })
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+        eventually("closed", false) { screen.isFieldShown }
+        assertEquals(1, onMain { asked.count { it.startsWith("pick page heron.example") && it.endsWith("for her") } })
+        assertEquals(0, onMain { asked.count { it.startsWith("go") } })
+    }
+
+    /** The rows of the letter before stand until the next answer, and for a frame after it. What is seen is what is taken. */
+    @Test
+    fun aRowOfTheLetterBeforeOpensWhatItShows() {
+        for (isAnswered in listOf(false, true)) finding { screen, source ->
+            typing(screen, "her")
+            source.answers = false
+            instrumentation.sendStringSync("o")
+            eventually("the next letter", "find hero") { asked.last() }
+            onMain {
+                if (isAnswered) screen.found(FoundRows("hero", emptyList(), listOf(source.page("heroine"), source.page("herold"))))
+                assertEquals("the control: the rows of before", listOf("page heron.example", "page egret.example"), screen.list.shown.map { it.identity.removeSuffix("/") })
+                screen.list.let { (it.getChildAt(0) as ViewGroup).getChildAt(1) }.performClick()
+            }
+            eventually("closed", false) { screen.isFieldShown }
+            assertEquals(listOf("page egret.example"), onMain { asked.filter { it.startsWith("pick") }.map { it.removePrefix("pick ").substringBefore(" for").removeSuffix("/") } })
+            onMain { asked.clear() }
+        }
+    }
+
+    /** Return goes by the field: to the page that it completes there, or with the bare text. */
+    @Test
+    fun returnBeforeTheNextRowsOpensWhatTheFieldShows() {
+        for (isAnswered in listOf(false, true)) finding { screen, source ->
+            typing(screen, "her")
+            source.answers = false
+            instrumentation.sendStringSync("o")
+            eventually("the next letter", "find hero") { asked.last() }
+            val shown = onMain {
+                if (isAnswered) screen.found(FoundRows("hero", emptyList(), listOf(source.page("heroine"), source.page("herold"))))
+                val completed = (screen.field as AddressText).drawnCompletion
+                screen.field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+                screen.field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+                completed?.let { "pick page hero$it" } ?: "go hero"
+            }
+            eventually("closed", false) { screen.isFieldShown }
+            if (isAnswered) assertEquals("the control: it completes the new page", "pick page heroine.example", shown)
+            assertEquals(listOf(shown), onMain { asked.filter { it.startsWith("pick") || it.startsWith("go") }.map { it.substringBefore(" for").removeSuffix("/") } })
+            onMain { asked.clear() }
+        }
+    }
+
+    /** The first takes the completion away, the next one the search. */
+    @Test
+    fun escapeWithRowsClosesTheSearch() = finding { screen, _ ->
+        typing(screen, "her")
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("no completion", null) { (screen.field as AddressText).drawnCompletion }
+        assertTrue(onMain { screen.isFieldFocused && screen.list.shown.size == 2 })
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    @Test
+    fun theRowsEndOverTheKeyboardAndScrollThere() {
+        val high = instrumentation.targetContext.resources.configuration.screenHeightDp
+        finding(more = 6, keyboard = high * 2 / 5) { screen, _ ->
+            typing(screen, "her")
+            val density = screen.resources.displayMetrics.density
+            val end = onMain { IntArray(2).also(screen.list::getLocationInWindow)[1] + screen.list.height }
+            assertEquals("2 dp over it", onMain { screen.height } - (high * 2 / 5 + 2) * density, end.toFloat(), 2f)
+            val most = onMain { (screen.list.getChildAt(0) as ViewGroup).height - screen.list.height }
+            assertTrue("the control: they do not fit", most > 60 * density)
+            onMain { screen.list.scrollTo(0, most) }
+            // Scrolled down, a way down is theirs, and the search stays.
+            val y = onMain { IntArray(2).also(screen.list::getLocationInWindow)[1] + 20 * density }
+            screen.finger(y, slowly(40 * density))
+            frames(5)
+            assertTrue("they went back: ${onMain { screen.list.scrollY }}", onMain { screen.list.scrollY } < most)
+            assertEquals(0f, onMain { screen.card.translationY }, 0.01f)
+            onMain { screen.list.scrollTo(0, 0) }
+            screen.finger(y, slowly(onMain { screen.travel * 0.4f }))
+            eventually("at their top it is the search's", false) { screen.isFieldShown }
+        }
+    }
+
+    /** With keys of its own a phone shows no keyboard. */
+    @Test
+    fun withoutAKeyboardTheRowsEndOverThePhonesBar() = finding(more = 20) { screen, _ ->
+        typing(screen, "her")
+        val density = screen.resources.displayMetrics.density
+        val end = onMain { IntArray(2).also(screen.list::getLocationInWindow)[1] + screen.list.height }
+        assertEquals("2 dp over it", onMain { screen.height } - 26 * density, end.toFloat(), 2f)
+    }
+
+    /** The window changes to private tabs, or its words change, while the search is open. */
+    @Test
+    fun aScreenThatIsReplacedLetsItsSearchGo() = finding { screen, _ ->
+        typing(screen, "her")
+        assertEquals("the control", 0, onMain { asked.count { it == "closed" } })
+        onMain { (screen.parent as ViewGroup).removeView(screen) }
+        assertEquals(1, onMain { asked.count { it == "closed" } })
+    }
+
+    /** The first finger lifts and the second goes on: nothing jumps, and the last lift decides. */
+    @Test
+    fun aSecondFingerTakesTheSearchOver() = searching { screen ->
+        val (y, tenth) = onMain { screen.onCard() to screen.travel * 0.1f }
+        val slop = onMain { android.view.ViewConfiguration.get(screen.context).scaledTouchSlop }
+        onMain {
+            val down = SystemClock.uptimeMillis() - 400
+            var at = down
+            fun tell(action: Int, vararg fingers: Pair<Int, Float>) {
+                at += 16
+                val places = fingers.map { (_, to) -> MotionEvent.PointerCoords().apply { x = screen.width / 2f; this.y = to; pressure = 1f; size = 1f } }.toTypedArray()
+                val names = fingers.map { (id, _) -> MotionEvent.PointerProperties().apply { this.id = id; toolType = MotionEvent.TOOL_TYPE_FINGER } }.toTypedArray()
+                val event = MotionEvent.obtain(down, at, action, fingers.size, names, places, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+                screen.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+            tell(MotionEvent.ACTION_DOWN, 0 to y)
+            tell(MotionEvent.ACTION_MOVE, 0 to y + slop + tenth)
+            tell(MotionEvent.ACTION_POINTER_DOWN or second, 0 to y + slop + tenth, 1 to y + 300)
+            tell(MotionEvent.ACTION_POINTER_UP, 0 to y + slop + tenth, 1 to y + 300)
+            assertEquals("no jump", tenth, screen.card.translationY, 2f)
+            tell(MotionEvent.ACTION_MOVE, 1 to y + 300 + tenth)
+            assertEquals("the second one's way", 2 * tenth, screen.card.translationY, 2f)
+            repeat(10) { tell(MotionEvent.ACTION_MOVE, 1 to y + 300 + tenth) }
+            tell(MotionEvent.ACTION_UP, 1 to y + 300 + tenth)
+        }
+        eventually("0.8 open is open", 0f) { screen.card.translationY }
+        screen.awaitSearch()
+    }
+
+    /** The window has another size in the middle of it. Android then takes the finger away, or it goes on to its lift. */
+    @Test
+    fun aTurnInTheMiddleOfAPullLeavesNothingBetween() {
+        for (lifts in listOf(false, true)) searching { screen ->
+            screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f }), stays = true)
+            val (wide, high) = onMain { screen.width to screen.height }
+            onMain { screen.layoutParams = screen.layoutParams.apply { width = high * 3 / 4; height = wide * 3 / 4 } }
+            eventually("it has turned", high * 3 / 4) { screen.width }
+            onMain {
+                val event = MotionEvent.obtain(0, SystemClock.uptimeMillis(), if (lifts) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, 0f, screen.onCard(), 0)
+                screen.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            frames(60)
+            onMain {
+                val isBarShown = (screen.find(R.id.browserAddress).parent as View).isShown
+                if (lifts) assertEquals("open or closed, and nothing between", !isBarShown, screen.isFieldShown) else assertTrue("taken away, so it stays", screen.isFieldShown && !isBarShown)
+                if (screen.isFieldShown) assertEquals(0f, screen.card.translationY)
+            }
+        }
+    }
+
+    @Test
+    fun aCommandInTheMiddleOfAPullClosesTheSearch() = searching { screen ->
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.2f }), stays = true)
+        var isClear = false
+        onMain { screen.clear { isClear = true } }
+        onMain {
+            assertTrue(isClear)
+            assertFalse("at once", screen.isFieldShown)
+            assertTrue((screen.find(R.id.browserAddress).parent as View).isShown)
+            // The finger still lies there.
+            val event = MotionEvent.obtain(0, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, screen.width / 2f, screen.height * 0.8f, 0)
+            screen.dispatchTouchEvent(event)
+            event.recycle()
+            assertFalse(screen.isFieldShown)
+            assertEquals("the bar is where it rests", 0f, (screen.find(R.id.browserAddress).parent as View).translationY, 0.01f)
+        }
+        // And the next finger has the next search.
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f }))
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    /** What is over the search takes the finger, and one that has the search when it closes has nothing any more. */
+    @Test
+    fun aSearchThatClosesLeavesTheFinger() = searching { screen ->
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.1f }), stays = true)
+        onMain { assertTrue(screen.back()) }
+        eventually("closed", false) { screen.isFieldShown }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        onMain { assertEquals(0f, screen.card.translationY) }
+    }
+
+    // --- A finger or a held Back whose end never comes ---
+
+    private fun BrowserScreen.touch(action: Int, y: Float) = onMain {
+        val event = MotionEvent.obtain(0, SystemClock.uptimeMillis(), action, width / 2f, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
+        dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    /** It came down on the search and has not moved yet as [closes] ends that. Then it moves, and lifts at once. */
+    private fun aRestingFingerHasNothing(closes: (BrowserScreen) -> Unit) = searching { screen ->
+        val (y, tenth) = onMain { screen.onCard() to screen.travel / 10f }
+        val slop = onMain { android.view.ViewConfiguration.get(screen.context).scaledTouchSlop }
+        screen.touch(MotionEvent.ACTION_DOWN, y)
+        closes(screen)
+        onMain { assertTrue("it closes, before the finger moves", (screen.find(R.id.browserAddress).parent as View).isShown) }
+        screen.touch(MotionEvent.ACTION_MOVE, y + slop + tenth)
+        screen.touch(MotionEvent.ACTION_MOVE, y + slop + tenth)
+        screen.touch(MotionEvent.ACTION_UP, y + slop + tenth)
+        eventually("the field has gone", false) { screen.find(R.id.browserFieldRow).isShown }
+        onMain {
+            // It may be a negative zero.
+            assertEquals("the bar rests", 0f, (screen.find(R.id.browserAddress).parent as View).translationY, 0f)
+        }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f }))
+        eventually("the next finger has the next search", false) { screen.isFieldShown }
+    }
+
+    /** The keyboard has each key first and hands it on, so the call can be back a moment before the field hears of it. */
+    @Test fun aRestingFingerHasNothingAfterEscape() = aRestingFingerHasNothing { screen ->
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("Escape has closed it", true) { (screen.find(R.id.browserAddress).parent as View).isShown }
+    }
+    @Test fun aRestingFingerHasNothingAfterTheHandle() = aRestingFingerHasNothing { it.press(R.id.searchClose) }
+    @Test fun aRestingFingerHasNothingAfterBack() = aRestingFingerHasNothing { screen -> onMain { assertTrue("Back is the search's", screen.back()) } }
+
+    /** The same finger, but another search under it. */
+    @Test
+    fun aFingerPullsOnlyTheSearchThatItCameDownOn() = searching { screen ->
+        val (y, half) = onMain { screen.onCard() to screen.travel / 2f }
+        screen.touch(MotionEvent.ACTION_DOWN, y)
+        onMain { assertTrue("Back is the search's", screen.back()) }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        screen.touch(MotionEvent.ACTION_MOVE, y + half)
+        frames(2)
+        onMain { assertEquals("the finger moves nothing", 0f, screen.card.translationY, 0f) }
+        screen.touch(MotionEvent.ACTION_UP, y + half)
+        screen.awaitSearch()
+    }
+
+    /** [ends] comes instead of the lift: the search stands open again, and the display's high rate is given back. */
+    private fun withNoEnd(isFinger: Boolean = true, ends: (BrowserScreen) -> Unit) = searching { screen ->
+        frames(40)
+        val rate = onMain { screen.card.requestedFrameRate }
+        if (isFinger) screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.2f }), stays = true) else onMain { screen.backHeld(0.8f) }
+        onMain {
+            assertTrue("the control: it is held", screen.card.translationY > 0)
+            assertTrue("the control: at the high rate", rate != screen.card.requestedFrameRate)
+        }
+        ends(screen)
+        eventually("open again", 0f) { screen.card.translationY }
+        eventually("and at rest", rate) { screen.card.requestedFrameRate }
+        onMain { assertTrue("the search is there", screen.isFieldShown) }
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f }))
+        eventually("the next finger closes it", false) { screen.isFieldShown }
+    }
+
+    private fun BrowserScreen.leavesTheWindow() = onMain {
+        val (parent, place) = parent as ViewGroup to layoutParams
+        parent.removeView(this)
+        parent.addView(this, place)
+    }
+
+    private fun BrowserScreen.losesTheFocus() = onMain { dispatchWindowFocusChanged(false); dispatchWindowFocusChanged(true) }
+    private fun BrowserScreen.isHidden() = onMain { dispatchWindowVisibilityChanged(View.GONE); dispatchWindowVisibilityChanged(View.VISIBLE) }
+
+    @Test fun aPullEndsWithTheNextFinger() = withNoEnd { screen ->
+        // The card is lower by now, and a tap over it would close the search.
+        val y = onMain { screen.onCard() + screen.card.translationY }
+        screen.touch(MotionEvent.ACTION_DOWN, y)
+        screen.touch(MotionEvent.ACTION_UP, y)
+    }
+    @Test fun aPullEndsWithTheFocus() = withNoEnd { it.losesTheFocus() }
+    @Test fun aPullEndsWithTheWindow() = withNoEnd { it.isHidden() }
+    @Test fun aPullEndsWithTheScreen() = withNoEnd { it.leavesTheWindow() }
+    @Test fun aHeldBackEndsWithTheFocus() = withNoEnd(isFinger = false) { it.losesTheFocus() }
+    @Test fun aHeldBackEndsWithTheWindow() = withNoEnd(isFinger = false) { it.isHidden() }
+    @Test fun aHeldBackEndsWithTheScreen() = withNoEnd(isFinger = false) { it.leavesTheWindow() }
+
+    @Test
+    fun privateWordsStayWhileTheCardCloses() = searching(isPrivate = true) { screen ->
+        onMain { screen.field.setText("heron") }
+        val seen = ArrayList<Pair<Float, String>>()
+        val ends = eachFrame { if (screen.isFieldShown) seen += screen.card.translationY / screen.travel to "${screen.field.text}" }
+        screen.press(R.id.searchClose)
+        eventually("closed", false) { screen.isFieldShown }
+        ends()
+        assertTrue("the control: frames on the way, $seen", seen.any { it.first in 0.3f..0.9f })
+        assertEquals("the words in each frame", setOf("heron"), seen.map { it.second }.toSet())
+        onMain { assertEquals("none are left", "", "${screen.field.text}") }
+    }
+
+    @Test
+    fun privateWordsGoWithTheScreen() {
+        for (isClosing in listOf(false, true)) searching(isPrivate = true) { screen ->
+            onMain { screen.field.setText("heron") }
+            if (isClosing) {
+                screen.press(R.id.searchClose)
+                eventually("on its way", true) { screen.card.translationY > screen.travel * 0.3f }
+            }
+            onMain {
+                val field = screen.field
+                assertEquals("the control, closing: $isClosing", "heron", "${field.text}")
+                (screen.parent as ViewGroup).removeView(screen)
+                assertEquals("closing: $isClosing", "", "${field.text}")
+            }
+        }
+    }
+
+    private fun glassIn(view: View): List<GlassView> = (view as? GlassView)?.let(::listOf) ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { glassIn(group.getChildAt(it)) } }.orEmpty()
+
+    /** [way] ends with the bar as it was. Android's own `alpha` would cut the glass's shadow off, so no frame of the way may have it. */
+    private fun leavesTheGlassWhole(way: (BrowserScreen) -> Unit) = searching { screen ->
+        val pieces = onMain { glassIn(screen.find(R.id.browserAddress).parent as View) }
+        assertEquals("the glass at the start, at the end and of the pill", 3, pieces.size)
+        val inks = ArrayList<Float>()
+        val alphas = HashSet<Float>()
+        val ends = eachFrame { for (piece in pieces) { inks += piece.ink; alphas += piece.alpha } }
+        // The look at how it was away: a way without motion may be over before the first frame.
+        frames(2)
+        way(screen)
+        eventually("closed", false) { screen.isFieldShown }
+        frames(5)
+        ends()
+        assertTrue("the control: it was away", 0f in inks)
+        assertEquals("never the view's own", setOf(1f), alphas)
+        onMain { assertEquals("whole again", listOf(1f, 1f, 1f), pieces.map { it.ink }) }
+    }
+
+    @Test fun theGlassIsWholeAfterAClose() = leavesTheGlassWhole { it.press(R.id.searchClose) }
+
+    @Test
+    fun theGlassIsWholeAfterACloseThatWasCancelled() = leavesTheGlassWhole { screen ->
+        onMain { screen.backHeld(0.8f) }
+        frames(3)
+        onMain { screen.backCancelled() }
+        eventually("open again", 0f) { screen.card.translationY }
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.1f }))
+        eventually("open once more", 0f) { screen.card.translationY }
+        screen.press(R.id.searchClose)
+    }
+
+    @Test
+    fun theGlassIsWholeAfterATurnInTheMiddle() = leavesTheGlassWhole { screen ->
+        screen.press(R.id.searchClose)
+        eventually("on its way", true) { screen.card.translationY > screen.travel * 0.5f }
+        screen.press(R.id.browserAddress)
+        eventually("open again", 0f) { screen.card.translationY }
+        screen.awaitSearch()
+        screen.press(R.id.searchClose)
+    }
+
+    @Test
+    fun theGlassIsWholeAfterACloseWithoutMotion() = leavesTheGlassWhole { screen ->
+        val row = Settings.Global.ANIMATOR_DURATION_SCALE
+        val was = Settings.Global.getString(screen.context.contentResolver, row) ?: "null"
+        try {
+            // Android tells an app of it only while that has a window.
+            PhoneSettings.set("global", row, "0")
+            eventually("nothing moves", true) { MotionPolicy.reduces }
+            screen.press(R.id.searchClose)
+            eventually("closed", false) { screen.isFieldShown }
+        } finally {
+            // Android keeps the last scale when the row goes: first the usual one, then the row.
+            PhoneSettings.putBack {
+                set("global", row, "1.0")
+                eventually("motion is on again", false) { MotionPolicy.reduces }
+                set("global", row, was)
+            }
+        }
+    }
+
+    /** The key as a real keyboard sends it, one half after the other: between them the field must not lose the keys. */
+    @Test
+    fun escapeClosesTheSearchFromItsField() = searching { screen ->
+        eventually("the keyboard is up", true) { screen.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+        onMain { assertTrue(screen.isFieldFocused) }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    @Test
+    fun theFirstEscapeEndsTheComposingAndTheNextOneTheSearch() = searching { screen ->
+        eventually("the keyboard is up", true) { screen.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+        onMain { screen.field.onCreateInputConnection(EditorInfo())!!.setComposingText("ぎ", 1) }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        frames(40)
+        onMain {
+            assertEquals("nothing is composed", -1, BaseInputConnection.getComposingSpanStart(screen.field.text))
+            assertTrue("the search stays, and has the keys", screen.isFieldFocused)
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("closed", false) { screen.isFieldShown }
+    }
+
+    private fun all(node: AccessibilityNodeInfo): List<AccessibilityNodeInfo> = listOf(node) + (0 until node.childCount).mapNotNull(node::getChild).flatMap(::all)
+
+    /** Android's bar for what is selected, or for Paste, comes in a window of its own. */
+    @Test
+    fun aLongPressInTheFieldLeavesTheSearchWhereItIs() = searching { screen ->
+        eventually("the keyboard is up", true) { screen.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+        val clips = screen.context.getSystemService(ClipboardManager::class.java)
+        val automation = instrumentation.uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        // A person's phone keeps what they copied.
+        val mayCopy = PhoneSettings.isEmulator
+        if (mayCopy) clips.setPrimaryClip(ClipData.newPlainText("", "egret"))
+        val own = automation.windows.map { it.id }.toSet()
+        val far = ArrayList<Float>()
+        val ends = eachFrame { far += screen.card.translationY }
+        try {
+            for ((text, offer) in listOf("heron" to android.R.string.copy, "" to android.R.string.paste)) {
+                if (text.isEmpty() && !mayCopy) continue
+                val (x, y) = onMain {
+                    screen.field.setText(text)
+                    screen.field.setSelection(text.length)
+                    val at = IntArray(2).also(screen.field::getLocationOnScreen)
+                    at[0] + screen.field.paddingLeft + 20 * screen.resources.displayMetrics.density to at[1] + screen.field.height / 2f
+                }
+                val down = SystemClock.uptimeMillis()
+                fun finger(action: Int) {
+                    val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
+                    instrumentation.sendPointerSync(event)
+                    event.recycle()
+                }
+                val name = screen.context.getString(offer)
+                // Android draws it in a process of its own, and the field has a Copy too.
+                fun isOffered() = automation.windows.filter { it.id !in own }.mapNotNull { it.root }.flatMap(::all).any { "${it.text}" == name }
+                frames(20)
+                assertFalse("the control: no $name yet", isOffered())
+                finger(MotionEvent.ACTION_DOWN)
+                frames(60)
+                finger(MotionEvent.ACTION_UP)
+                val end = SystemClock.uptimeMillis() + 5_000
+                while (!isOffered()) {
+                    assertTrue("Android does not offer $name; selected: ${onMain { screen.field.run { "$selectionStart to $selectionEnd of $text" } }}", SystemClock.uptimeMillis() < end)
+                    frames(3)
+                }
+                frames(20)
+                onMain { assertTrue("$name: the search is open, with the keys", screen.isFieldFocused) }
+            }
+        } finally {
+            ends()
+            if (mayCopy) clips.clearPrimaryClip()
+        }
+        assertEquals("and has not moved", setOf(0f), far.map { it + 0f }.toSet())
+        screen.finger(onMain { screen.onCard() }, slowly(onMain { screen.travel * 0.4f }))
+        eventually("the next finger closes it", false) { screen.isFieldShown }
+    }
+
+    @Test
+    fun escapeClosesTheSearchFromItsHandle() = searching { screen ->
+        instrumentation.setInTouchMode(false)
+        try {
+            eventually("a keyboard's window, not a finger's", false) { screen.isInTouchMode }
+            onMain { assertTrue("the handle has the keys", screen.find(R.id.searchClose).requestFocus()) }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            eventually("closed", false) { screen.isFieldShown }
+        } finally { instrumentation.resetInTouchMode() }
+    }
+
+    /** On its way the field takes what lies on its ground, from the first frame, and nothing past it. A button that is not seen yet leaves the finger to the text. */
+    @Test
+    fun aFieldOnItsWayTakesOnlyWhatIsSeen() = searching { screen ->
+        frames(40)
+        onMain {
+            val field = screen.find(R.id.browserFieldRow) as AddressField
+            val button = screen.find(R.id.fieldCopy)
+            val at = IntArray(2).also(button::getLocationInWindow)
+            val own = IntArray(2).also(field::getLocationInWindow)
+            val x = at[0] - own[0] + button.width / 4f
+            fun tap(x: Float): Boolean {
+                val isTaken = listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).map { action ->
+                    val event = MotionEvent.obtain(0, 10, action, x, field.height / 2f, 0)
+                    field.dispatchTouchEvent(event).also { event.recycle() }
+                }
+                return isTaken.first()
+            }
+            fun narrower(by: Float) = android.graphics.RectF(field.left.toFloat(), field.top.toFloat(), field.right - by, field.bottom.toFloat())
+            field.morph(0.2, narrower(8f))
+            assertTrue("early, and on it", tap(field.width / 2f))
+            assertTrue("where the button will be", tap(x))
+            field.morph(0.2, narrower(field.width / 2f))
+            assertFalse("past its end", tap(x))
+            field.morph(1.0, narrower(0f))
+        }
+        frames(3)
+        assertEquals("a button that nobody sees", emptyList<String>(), asked)
+        onMain {
+            val field = screen.find(R.id.browserFieldRow)
+            val button = screen.find(R.id.fieldCopy)
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val at = IntArray(2).also(button::getLocationInWindow)
+                val own = IntArray(2).also(field::getLocationInWindow)
+                val event = MotionEvent.obtain(0, 10, action, at[0] - own[0] + button.width / 4f, field.height / 2f, 0)
+                field.dispatchTouchEvent(event)
+                event.recycle()
+            }
+        }
+        eventually("the control: seen, it copies", listOf("copy https://www.example.com/")) { asked.toList() }
+    }
+
+    /** With a lambda each number would be an object of its own. */
+    private fun interface Frame { fun show(progress: Double) }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun noFrameOfTheSearchMakesAnObject() = searching { screen ->
+        frames(40)
+        onMain {
+            val field = screen.find(R.id.browserFieldRow) as AddressField
+            val bar = screen.find(R.id.browserAddress).parent as PhoneBarView
+            val rest = android.graphics.RectF(200f, 1800f, 900f, 1900f)
+            fun made(frame: Frame): Int {
+                // The first round makes what is kept.
+                for (at in 1..20) frame.show(at / 21.0)
+                android.os.Debug.startAllocCounting()
+                val before = android.os.Debug.getThreadAllocCount()
+                for (at in 1..20) frame.show(at / 21.0)
+                return (android.os.Debug.getThreadAllocCount() - before).also { android.os.Debug.stopAllocCounting() }
+            }
+            val kept = arrayOfNulls<Any>(1)
+            val seen = made { _ -> kept[0] = Any() }
+            // A number of the counter itself is in it.
+            assertTrue("the control: one a frame: $seen", seen in 20..24)
+            val ofBar = made { bar.ride((-100 * it).toFloat(), 1 - it, 1 - it, comesBack = false) }
+            val ofField = made { field.morph(it, rest) }
+            assertTrue("the bar in 20 frames: $ofBar, the field: $ofField", ofBar < 10 && ofField < 10)
+            field.morph(1.0, rest)
+            bar.ride(0f, 0.0, 0.0, comesBack = false)
+        }
+    }
+
+    private fun isIn(view: View, group: View) = generateSequence(view) { it.parent as? View }.any { it === group }
+
+    /** Nor does the screen itself take them: nobody sees that it has them, and Escape would not reach what is open. */
+    @Test
+    fun whatIsOpenHasTheTabKeyToItself() = inScreen { screen, _ ->
+        fun outside(top: View) = screen.stepped().filterNot { isIn(it, top) }.map { it.javaClass.simpleName }.toSet()
+        onMain { screen.show(onPage, page, HistoryReach(back = true)) }
+        screen.press(R.id.browserMore)
+        assertEquals("a sheet", emptySet<String>(), onMain { outside(screen.covers().single()) })
+        onMain { assertTrue(screen.back()) }
+        eventually("it has gone", 0) { screen.covers().size }
+        onMain { screen.find(R.id.browserBack).performLongClick() }
+        assertEquals("a menu", emptySet<String>(), onMain { outside(screen.covers().single()) })
+        onMain { screen.focusField() }
+        onMain {
+            val out = screen.stepped().filterNot { isIn(it, screen.find(R.id.browserFieldRow)) }.toSet()
+            assertEquals("the field, and the sheet's handle", setOf(screen.find(R.id.searchClose)), out)
+        }
+    }
+
+    /** The keys are where they were, for a finger opened it. */
+    @Test
+    fun escapeClosesTheMenuThatAFingerOpened() = inScreen { screen, _ ->
+        instrumentation.setInTouchMode(true)
+        onMain {
+            screen.show(onPage, page, HistoryReach(back = true))
+            assertTrue(screen.requestFocus())
+            screen.find(R.id.browserBack).performLongClick()
+        }
+        eventually("the menu", true) { screen.menu().isNotEmpty() }
+        assertTrue("the control: the screen has the keys", onMain { screen.isFocused })
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("Escape closes it", emptyList<String>()) { screen.menu() }
+        assertEquals("and does nothing else", emptyList<String>(), asked)
+    }
+
+    @Test
+    fun talkBacksOlderOfferIsAskedAgain() = inScreen { screen, _ ->
+        onMain {
+            val pill = screen.find(R.id.browserAddress)
+            screen.show(onPage.copy(listCount = 2, others = 1), page)
+            val offered = pill.createAccessibilityNodeInfo().actionList.map { it.id }.filter { it in listOf(R.id.pillPreviousTab, R.id.pillNextTab, R.id.pillNewTab) }
+            assertTrue("the control: something is offered", offered.isNotEmpty())
+            for (action in offered) assertTrue(pill.performAccessibilityAction(action, null))
+            assertEquals(offered.size, asked.size)
+            asked.clear()
+            screen.focusField()
+            for (action in offered) assertFalse("the field is open", pill.performAccessibilityAction(action, null))
+            assertEquals(emptyList<String>(), asked)
+        }
+    }
+
+    /** Who finds the bar's buttons: before a sheet, under it, and after. */
+    private fun underASheet(found: (BrowserScreen) -> List<View>) = inScreen { screen, _ ->
+        val all = setOf(R.id.browserMore, R.id.browserAddress)
+        fun reached() = found(screen).map { it.id }.filter { it in all }.toSet()
+        onMain { screen.show(onPage, page) }
+        assertEquals("the control: before it", all, onMain(::reached))
+        screen.press(R.id.browserMore)
+        assertEquals("under it", emptySet<Int>(), onMain(::reached))
+        onMain { assertTrue(screen.back()) }
+        eventually("after it", all, ::reached)
+    }
+
+    @Test fun underASheetTalkBackFindsNoButton() = underASheet { screen -> ArrayList<View>().also(screen::addChildrenForAccessibility) }
+
+    @Test
+    fun underASheetTheTabKeyFindsNoButton() = underASheet { screen ->
+        listOf(View.FOCUS_FORWARD, View.FOCUS_BACKWARD).flatMap { way -> ArrayList<View>().also { screen.addFocusables(it, way, View.FOCUSABLES_ALL) } }
+    }
+
+    @Test
+    fun talkBackStepsThroughTheTabs() = inScreen { screen, _ ->
+        fun offered() = onMain { screen.find(R.id.browserAddress).createAccessibilityNodeInfo().actionList.mapNotNull { it.label?.toString() } }
+        onMain { screen.show(onPage.copy(hasPrevious = true, hasNext = false), page) }
+        assertEquals(listOf("Search or enter address", "Previous Tab", "New Tab"), offered())
+        onMain { screen.find(R.id.browserAddress).performAccessibilityAction(R.id.pillPreviousTab, null) }
+        onMain { screen.find(R.id.browserAddress).performAccessibilityAction(R.id.pillNewTab, null) }
+        assertEquals(listOf("previous", "new"), asked)
+        onMain { screen.show(onPage.copy(hasPrevious = false, hasNext = true), page) }
+        assertEquals("a tab follows, and a new one would not stand beside this one", listOf("Search or enter address", "Next Tab"), offered())
+        onMain { screen.find(R.id.browserAddress).performAccessibilityAction(R.id.pillNextTab, null) }
+        assertEquals(listOf("previous", "new", "next"), asked)
+        assertTrue(onMain { "${screen.find(R.id.browserAddress).stateDescription}" }.endsWith("2 tabs"))
+    }
+
+    // --- A command from outside ---
+
+    private fun BrowserScreen.covers() = (0 until childCount).map(::getChildAt).filter { (it is PlainMenu || it is PlainSheet) && it.visibility == View.VISIBLE }
+
+    /** Asks for a clear screen, and gives how many covers were left at the answer. */
+    private fun BrowserScreen.leftAtTheAnswer(): Int {
+        var left: Int? = null
+        onMain { clear { left = covers().size } }
+        eventually("the answer", true) { left != null }
+        return onMain { left!! }
+    }
+
+    @Test
+    fun aClearScreenAnswersAtOnce() = inScreen { screen, _ ->
+        var isClear = false
+        onMain {
+            screen.show(onPage, page)
+            screen.clear { isClear = true }
+            assertTrue(isClear)
+        }
+        assertEquals(emptyList<Boolean>(), covers)
+    }
+
+    @Test
+    fun theSheetAndAMenuLeaveForACommand() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page, HistoryReach(back = true)) }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", 1) { screen.covers().size }
+        assertEquals("the sheet is gone at the answer", 0, screen.leftAtTheAnswer())
+        onMain { screen.find(R.id.browserBack).performLongClick() }
+        eventually("the menu", 1) { screen.covers().size }
+        assertEquals("the menu is gone at the answer", 0, screen.leftAtTheAnswer())
+        assertEquals("nothing was asked of the page", emptyList<String>(), asked)
+    }
+
+    @Test
+    fun theFieldLeavesForACommandWithWhatWasTyped() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserAddress)
+        onMain { (screen.find(R.id.browserField) as EditText).setText("her") }
+        assertEquals(0, screen.leftAtTheAnswer())
+        onMain {
+            assertFalse(screen.find(R.id.browserFieldRow).isShown)
+            assertTrue("the bar is back", screen.find(R.id.browserAddress).isShown)
+            screen.focusField()
+            assertEquals("https://www.example.com/", "${(screen.find(R.id.browserField) as EditText).text}")
+        }
+    }
+
+    /** A window that comes back for a link: what the one before it had open is not opened again. */
+    @Test
+    fun whatWaitsForTheFirstFrameDoesNotComeAfterACommand() {
+        val before = OpenSheet(BrowserScreen.SHEET, "Medium")
+        for (isCleared in listOf(false, true)) inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 1, 3); it.sheet = before }) { screen, frame ->
+            onMain {
+                if (isCleared) screen.clear { }
+                frame.drawn()
+            }
+            if (isCleared) {
+                frames(10)
+                onMain {
+                    assertEquals(0, screen.covers().size)
+                    assertNull(screen.findViewById<View>(R.id.browserField))
+                }
+            } else {
+                eventually("the control: both come back", 1 to "heron") { screen.covers().size to "${screen.findViewById<EditText>(R.id.browserField)?.text}" }
+            }
+        }
+    }
+
+    // --- Nothing typed is lost, and nothing is asked twice ---
+
+    private val BrowserScreen.field get() = find(R.id.browserField) as EditText
+    private val BrowserScreen.isFieldShown get() = findViewById<View>(R.id.browserFieldRow)?.isShown == true
+
+    /** A window that the phone had ended comes back for a search: the text of before is there at once, and what is typed meanwhile stays. */
+    @Test
+    fun theTextOfBeforeNeverComesOverWhatIsTyped() = inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 5, 5) }) { screen, frame ->
+        onMain {
+            screen.focusField()
+            assertEquals("heron", "${screen.field.text}")
+            screen.field.setText("egret")
+            // The window is left for a moment, and what is kept then is older than what is typed next.
+            screen.keep()
+            screen.field.setText("ibis")
+            frame.drawn()
+        }
+        frames(10)
+        assertEquals("ibis", onMain { "${screen.field.text}" })
+    }
+
+    @Test
+    fun theTextOfBeforeIsNotLostUnderASheet() = inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 1, 3) }) { screen, frame ->
+        onMain { screen.show(onPage, page) }
+        // Pressed before the first frame, so it opens as the frame is there, ahead of what comes back.
+        screen.press(R.id.browserMore)
+        onMain(frame::drawn)
+        eventually("the sheet", 1) { screen.covers().size }
+        frames(10)
+        assertTrue(onMain { screen.back() })
+        eventually("the sheet has gone", 0) { screen.covers().size }
+        onMain {
+            assertTrue("the field is there", screen.isFieldShown)
+            assertEquals("heron", "${screen.field.text}")
+        }
+        eventually("and has the keys", true) { screen.isFieldFocused }
+    }
+
+    /** Pressed twice, as one does: the second one has nothing of its own yet. */
+    @Test
+    fun aSecondBackWhileACoverLeavesReachesNothing() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page, HistoryReach(back = true)) }
+        for (open in listOf({ screen.find(R.id.browserMore).performClick() }, { screen.find(R.id.browserBack).performLongClick() })) {
+            val _ = onMain(open)
+            eventually("a cover", 1) { screen.covers().size }
+            frames(20)
+            onMain {
+                assertTrue(screen.back())
+                assertEquals("it is on its way out", 1, screen.covers().size)
+                assertTrue("the second is taken too", screen.back())
+            }
+            eventually("gone", 0) { screen.covers().size }
+            assertFalse("the third is the page's", onMain { screen.back() })
+        }
+    }
+
+    @Test
+    fun anOpenMenuGivesWayToTheFieldAndTheSheet() = inScreen { screen, _ ->
+        fun openMenu() {
+            onMain {
+                screen.show(onPage, page, HistoryReach(back = true))
+                screen.find(R.id.browserBack).performLongClick()
+            }
+            eventually("the menu", true) { screen.menu().isNotEmpty() }
+        }
+        // Made first, the sheet lies below every menu from here on.
+        screen.press(R.id.browserMore)
+        eventually("the sheet", 1) { screen.covers().size }
+        onMain { screen.clear { } }
+        eventually("and gone", 0) { screen.covers().size }
+        openMenu()
+        onMain {
+            screen.focusField()
+            assertTrue("the field is open", screen.isFieldShown)
+            assertEquals("no menu over it, not even one that leaves", 0, screen.covers().size)
+        }
+        eventually("whoever types now types into the field", true) { screen.isFieldFocused }
+        eventually("and has the keyboard", true) { screen.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+        assertTrue(onMain { screen.back() })
+        openMenu()
+        screen.press(R.id.browserMore)
+        onMain {
+            val sheet = screen.covers().single() as PlainSheet
+            assertTrue("the sheet is open, and no menu is beside it", sheet.isOpen)
+            assertTrue("it has the keys", sheet.hasFocus())
+            assertTrue(screen.back())
+            assertFalse("Back is the sheet's at once", sheet.isOpen)
+        }
+    }
+
+    /** A private word would stay in the window's views, where an assistant reads. */
+    @Test
+    fun aClosedFieldKeepsNothingOfWhatWasTyped() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        val ways: List<Pair<String, () -> Unit>> = listOf(
+            "Go" to { screen.field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_GO) }, "Back" to { val _ = screen.back() }, "a command" to { screen.clear { } },
+        )
+        for ((name, way) in ways) {
+            screen.press(R.id.browserAddress)
+            onMain {
+                screen.field.setText("heron")
+                way()
+                assertFalse(screen.isFieldShown)
+                assertEquals("after $name", "", "${screen.field.text}")
+            }
+        }
+        assertEquals(listOf("go heron"), asked)
+    }
+
+    private fun BrowserScreen.addPage(): View {
+        val view = View(context).apply { isFocusable = true; isFocusableInTouchMode = true }
+        pages.add(Proxy.newProxyInstance(javaClass.classLoader, arrayOf(EngineView::class.java)) { _, called, _ -> view.takeIf { called.name == "getView" } } as EngineView, 0, below = false)
+        return view
+    }
+
+    /** Beside the field a finger only closes it, so nobody who reads or steps through the screen comes to the page either. */
+    private fun whileAnAddressIsTyped(isFound: (BrowserScreen, View) -> Boolean) = inScreen { screen, _ ->
+        val page = onMain {
+            screen.show(onPage, page)
+            screen.addPage()
+        }
+        fun reached() = onMain { isFound(screen, page) }
+        assertTrue("the control: before", reached())
+        screen.press(R.id.browserAddress)
+        assertFalse("beside the field", reached())
+        assertTrue(onMain { screen.back() })
+        assertTrue("after it", reached())
+        screen.press(R.id.browserAddress)
+        onMain { screen.clear { } }
+        assertTrue("after a command", reached())
+    }
+
+    private fun BrowserScreen.read() = ArrayList<View>().also(::addChildrenForAccessibility)
+    private fun BrowserScreen.stepped() = listOf(View.FOCUS_FORWARD, View.FOCUS_BACKWARD).flatMap { way -> ArrayList<View>().also { addFocusables(it, way, View.FOCUSABLES_ALL) } }
+
+    @Test fun talkBackFindsNoPageWhileAnAddressIsTyped() = whileAnAddressIsTyped { screen, page -> page in screen.read() }
+    @Test fun theTabKeyFindsNoPageWhileAnAddressIsTyped() = whileAnAddressIsTyped { screen, page -> page in screen.stepped() }
+
+    /** The sheet lies over the field and the page. Whichever goes first, the page is there again only when both have gone. */
+    @Test
+    fun aFieldUnderASheetGivesThePageBackWithTheLastOfThem() {
+        for (isFieldFirst in listOf(true, false)) inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 1, 3); it.sheet = OpenSheet(BrowserScreen.SHEET, "Large") }) { screen, frame ->
+            val page = onMain { screen.addPage().also { frame.drawn() } }
+            eventually("the sheet is back", true) { screen.covers().any { it is PlainSheet && it.isOpen } }
+            assertTrue(onMain { screen.isFieldShown })
+            if (isFieldFirst) {
+                onMain {
+                    // The field goes at once, the sheet in its own time.
+                    screen.clear { }
+                    assertFalse(screen.isFieldShown)
+                    assertFalse("under the sheet", page in screen.read() || page in screen.stepped())
+                }
+            } else {
+                assertTrue(onMain { screen.back() })
+                eventually("the sheet has gone", 0) { screen.covers().size }
+                onMain {
+                    assertFalse("beside the field", page in screen.read() || page in screen.stepped())
+                    assertTrue(screen.back())
+                }
+            }
+            eventually("and there again", true) { page in screen.read() && page in screen.stepped() }
+        }
+    }
+
+    /** What a page would do if it could take the keys: they stay the browser's own. */
+    @Test
+    fun afterGoTheBrowserHasTheKeysAndNotThePage() = inScreen { screen, _ ->
+        // After a key Android itself looks for the next one to have them; after a touch nobody would.
+        instrumentation.setInTouchMode(true)
+        onMain {
+            screen.show(onPage, page)
+            screen.addPage()
+        }
+        screen.press(R.id.browserAddress)
+        eventually("the field has the keys", true) { screen.isFieldFocused }
+        onMain {
+            screen.field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_GO)
+            assertTrue("at once", screen.findFocus() === screen)
+        }
+        frames(5)
+        assertTrue("and after", onMain { screen.findFocus() === screen })
+    }
+
+    // --- The sheet behind More ---
+
+    private fun withMore(isPageThere: Boolean = true, more: FakeMore = FakeMore(), fontScale: Float = 1f, test: (BrowserScreen, FakeMore) -> Unit) = inScreen(fontScale = fontScale, more = more) { screen, _ ->
+        onMain { if (isPageThere) screen.show(onPage, page) else screen.show(ChromeState(hasTab = true), PillPage()) }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", true) { screen.isSheetOpen }
+        frames(30)
+        test(screen, more)
+    }
+
+    private val BrowserScreen.sheet get() = (0 until childCount).map(::getChildAt).filterIsInstance<PlainSheet>().single()
+
+    @Test
+    fun whatLeadsElsewhereWaitsUntilTheSheetHasGone() {
+        val ways = mapOf(PageSheetItem.Back to "back", PageSheetItem.Forward to "forward", PageSheetItem.Reload to "reload", PageSheetItem.Stop to "stop", PageSheetItem.Share to "share")
+        for ((item, word) in ways) withMore { screen, more ->
+            asked.clear()
+            onMain {
+                more.actions.chosen(item)
+                more.actions.chosen(PageSheetItem.Reload)
+                assertFalse("it goes", screen.isSheetOpen)
+                assertEquals("not over it", emptyList<String>(), asked)
+            }
+            eventually("once, and the first alone", listOf(word)) { asked.toList() }
+            assertEquals(0, onMain { screen.covers().size })
+        }
+    }
+
+    @Test
+    fun aCopyLeavesTheSheetWhereItIs() = withMore { screen, more ->
+        onMain { more.actions.chosen(PageSheetItem.CopyLink) }
+        frames(10)
+        assertEquals(listOf("copy https://www.example.com/"), asked)
+        assertTrue(onMain { screen.isSheetOpen })
+    }
+
+    @Test
+    fun aCommandDropsWhatWasChosenInTheSheet() = withMore { screen, more ->
+        onMain { more.actions.chosen(PageSheetItem.Reload) }
+        assertEquals(0, screen.leftAtTheAnswer())
+        frames(5)
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    /** One movement: the field is there with its keys while the sheet still goes, a second tap changes nothing, and the keyboard does not lift what leaves. */
+    @Test
+    fun theHostOpensTheFieldAsTheSheetBeginsToGo() = withMore { screen, more ->
+        val places = ArrayList<Float>()
+        val paper = screen.sheet.getChildAt(1)
+        onMain {
+            more.actions.editAddress()
+            more.actions.editAddress()
+            assertTrue("at once", screen.isFieldShown)
+            assertTrue("the sheet is still seen", screen.sheet.visibility == View.VISIBLE && !screen.isSheetOpen)
+            assertTrue("whoever types now types into the field", screen.isFieldFocused)
+        }
+        eventually("it is gone", true) { places += paper.translationY; screen.sheet.visibility == View.GONE }
+        assertEquals("only down: $places", places.sorted(), places)
+        assertTrue("it was seen on its way", places.toSet().size > 2)
+        onMain {
+            assertTrue(screen.isFieldShown)
+            assertTrue("the keys stay", screen.isFieldFocused)
+            assertEquals("https://www.example.com/", "${screen.field.text}")
+        }
+        eventually("with the keyboard", true) { screen.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+    }
+
+    /** The finger that drags it away has decided. */
+    @Test
+    fun aSheetThatGoesAlreadyOpensNoField() = withMore { screen, more ->
+        onMain {
+            screen.sheet.close()
+            more.actions.editAddress()
+        }
+        eventually("gone", 0) { screen.covers().size }
+        frames(5)
+        assertFalse(onMain { screen.isFieldShown })
+    }
+
+    /** By the shell's own rule. Without one row there would be a sheet of bare paper. */
+    @Test
+    fun moreIsThereWithSomethingBehindIt() = inScreen(more = FakeMore(isThere = null)) { screen, _ ->
+        fun isMoreThere() = onMain { screen.findViewById<View>(R.id.browserMore)?.isClickable == true }
+        onMain { screen.show(ChromeState(hasTab = true), PillPage()) }
+        frames(20)
+        assertFalse("nothing to offer without a page", isMoreThere())
+        onMain { screen.show(onPage, page) }
+        eventually("and back with one", true) { screen.findViewById<View>(R.id.browserMore)?.isClickable == true }
+    }
+
+    /** What changes on the page while it is open moves no row under a finger. */
+    @Test
+    fun theSheetKeepsTheModelItOpenedWith() = withMore { screen, more ->
+        val first = onMain { more.model.value }
+        assertEquals("example.com", first.address?.host)
+        onMain { screen.show(onPage.copy(condition = PageCondition.Loading), page) }
+        assertEquals(first, onMain { more.model.value })
+        assertTrue(onMain { screen.back() })
+        eventually("gone", 0) { screen.covers().size }
+        screen.press(R.id.browserMore)
+        assertEquals(PageSheetItem.Stop, onMain { more.model.value.address?.reload?.item })
+    }
+
+    private class Named(override val label: String, private val pressed: () -> Unit) : LargeLabelled {
+        override val glyph = null
+        override val hasMenu = false
+        override val isEnabled = true
+        override fun press() = pressed()
+    }
+
+    @Test
+    fun aRestingFingerShowsACellOfTheSheetLarge() = withMore(more = FakeMore(label = Named("Share") { asked += "pressed" }), fontScale = 2f) { screen, _ ->
+        val words = onMain { screen.sheet.withText("sheet")!! }
+        touch(MotionEvent.ACTION_DOWN, words)
+        eventually("its name, large", true) { screen.label() != null }
+        onMain { assertTrue("over the sheet, which stays", screen.isSheetOpen && screen.indexOfChild(screen.label()) > screen.indexOfChild(screen.sheet)) }
+        touch(MotionEvent.ACTION_UP, words)
+        eventually("the lift presses it", listOf("pressed")) { asked.toList() }
+        assertTrue(onMain { screen.isSheetOpen })
+    }
+
+    // --- Site Settings ---
+
+    private val onWebPage = onPage.copy(isWebPage = true)
+    private val everyRow = FakeMore(builds = SiteSettingsItem.entries.toSet())
+
+    private fun withSite(more: FakeMore = everyRow, site: SiteFacts = SiteFacts(zoom = 1.15), test: (BrowserScreen, FakeMore) -> Unit) = inScreen(more = more) { screen, _ ->
+        onMain { screen.show(onWebPage, page, site = site) }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", true) { screen.isSheetOpen }
+        frames(30)
+        onMain { more.actions.chosen(PageSheetItem.SiteSettings) }
+        eventually("the menu", true) { screen.siteMenu?.isOpen == true }
+        frames(30)
+        test(screen, more)
+    }
+
+    private val BrowserScreen.siteMenu get() = covers().filterIsInstance<PlainMenu>().singleOrNull()
+    private fun BrowserScreen.pressRow(id: String) = onMain { assertTrue(id, siteMenu!!.withId(id)!!.performClick()) }
+    private fun View.withId(id: String): View? = if (createAccessibilityNodeInfo().viewIdResourceName == id) this else (this as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { group.getChildAt(it).withId(id) } }
+
+    @Test
+    fun aChoiceInSiteSettingsWaitsUntilTheSheetHasGone() = withSite { screen, _ ->
+        onMain { assertTrue("over the sheet", screen.isSheetOpen && screen.indexOfChild(screen.siteMenu) > screen.indexOfChild(screen.sheet)) }
+        screen.pressRow("menu.desktopSite")
+        onMain {
+            assertFalse("both go", screen.isSheetOpen || screen.siteMenu?.isOpen == true)
+            assertEquals("not over it", emptyList<String>(), asked)
+        }
+        eventually("once", listOf("Desktop(isOn=true)")) { asked.toList() }
+        assertEquals("with its site", listOf("https://www.example.com/"), keptFor)
+        eventually("and nothing lies over the page", 0) { screen.covers().size }
+    }
+
+    @Test
+    fun aStepOfTheZoomShowsInTheOpenMenu() = withSite { screen, _ ->
+        val row = onMain { screen.siteMenu!!.withId("menu.zoomReset")!! }
+        fun said() = onMain { row.createAccessibilityNodeInfo().contentDescription.toString() }
+        assertEquals("Zoom, 115%, Actual Size", said())
+        screen.pressRow("menu.zoomOut")
+        assertEquals(listOf("Zoom(to=1.0)"), asked)
+        onMain { screen.show(onWebPage, page, site = SiteFacts(zoom = 1.0)) }
+        frames(3)
+        onMain { assertTrue("both stay", screen.isSheetOpen && screen.siteMenu?.isOpen == true && row.isShown) }
+        assertEquals("Zoom, 100%", said())
+    }
+
+    /** The page went on by itself: what is chosen now was meant for the site before. Some of them have the same name in the sheet, and permissions of their own. */
+    @Test
+    fun aChoiceCountsForItsOwnSiteAlone() {
+        for (other in listOf("https://example.org/", "https://www.example.com:8443/", "https://example.com/", "http://www.example.com/")) theSiteBecomes(PillPage(other))
+    }
+
+    private fun theSiteBecomes(other: PillPage) = withSite { screen, _ ->
+        val row = onMain { screen.siteMenu!!.withId("menu.zoomReset")!! }
+        onMain { screen.show(onWebPage, other, site = SiteFacts(zoom = 2.0)) }
+        assertEquals("nor does it say what holds there", "Zoom, 115%, Actual Size", onMain { row.createAccessibilityNodeInfo().contentDescription.toString() })
+        screen.pressRow("menu.zoomIn")
+        screen.pressRow("menu.blocking")
+        eventually("it closes", 0) { screen.covers().size }
+        frames(5)
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    /** Chosen in time, and the page goes on while the sheet leaves. */
+    @Test
+    fun aChoiceDoesNotGoOnWithThePage() = withSite { screen, _ ->
+        screen.pressRow("menu.desktopSite")
+        onMain { screen.show(onWebPage, PillPage("https://www.example.com:8443/"), site = SiteFacts()) }
+        eventually("it closes", 0) { screen.covers().size }
+        frames(5)
+        assertEquals(emptyList<String>(), asked)
+        assertEquals(emptyList<String>(), keptFor)
+    }
+
+    @Test
+    fun backTakesTheMenuAndThenTheSheet() = withSite { screen, _ ->
+        val state = onMain { screen.backState(BackState()) }
+        assertTrue("$state", state.menu != null && state.sheet != null)
+        assertTrue(onMain { screen.back() })
+        eventually("the menu has gone", null) { screen.siteMenu }
+        onMain {
+            assertTrue("the sheet stays", screen.isSheetOpen)
+            assertTrue(screen.back())
+        }
+        eventually("and then that", 0) { screen.covers().size }
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    @Test
+    fun aCommandTakesSiteSettingsAwayToo() = withSite { screen, _ ->
+        screen.pressRow("menu.desktopSite")
+        assertEquals(0, screen.leftAtTheAnswer())
+        frames(5)
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    /** The bar's menu was made before the sheet. */
+    @Test
+    fun siteSettingsLiesOverTheSheetAfterAMenuOfTheBar() = inScreen(more = everyRow) { screen, _ ->
+        onMain { screen.show(onWebPage, page, HistoryReach(back = true)); screen.find(R.id.browserBack).performLongClick() }
+        eventually("the bar's", 1) { screen.covers().size }
+        assertTrue(onMain { screen.back() })
+        eventually("gone", 0) { screen.covers().size }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", true) { screen.isSheetOpen }
+        onMain {
+            everyRow.actions.chosen(PageSheetItem.SiteSettings)
+            assertTrue(screen.indexOfChild(screen.siteMenu) > screen.indexOfChild(screen.sheet))
+            // As TalkBack and the keys find them.
+            fun hidden(view: ViewGroup) = view.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS || view.descendantFocusability == ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            assertEquals("the menu is there, and the sheet is not", listOf(false, true), listOf(hidden(screen.siteMenu!!), hidden(screen.sheet)))
+            assertTrue(screen.back())
+        }
+        eventually("the menu has gone", null) { screen.siteMenu }
+        onMain {
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, screen.sheet.importantForAccessibility)
+            assertEquals("the page stays covered", View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, screen.getChildAt(0).importantForAccessibility)
+        }
+    }
+
+    // --- The sheets of the features ---
+
+    private var closeFeature: () -> Unit = {}
+    /** A list with a search in it. */
+    private val features = FeatureSheets { name ->
+        if (name != "birds") null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, _, close ->
+            closeFeature = close
+            object : SheetContent {
+                override val view = EditText(context).apply { setText("birds") }
+                override fun setFoot(pixels: Int) = Unit
+            }
+        }
+    }
+    private fun BrowserScreen.birds() = covers().filterIsInstance<PlainSheet>().singleOrNull { it.withText("birds") != null }
+
+    @Test
+    fun aFeaturesSheetOpensByItsNameAndAloneOverThePage() = inScreen { screen, _ ->
+        onMain {
+            screen.show(onPage, page)
+            assertFalse("a name that nobody knows", screen.present("dinosaurs"))
+            assertTrue(screen.present("birds") { asked += "closed" })
+            assertFalse("a second one", screen.present("birds") { asked += "never" })
+            assertTrue(screen.isSheetOpen && screen.birds() != null)
+            assertTrue("Back is told", screen.backState(BackState()).sheet != null)
+        }
+        frames(30)
+        onMain {
+            closeFeature()
+            assertFalse("while the first still leaves", screen.present("birds") { asked += "never" })
+        }
+        eventually("told once", listOf("closed")) { asked.toList() }
+        frames(3)
+        onMain {
+            assertEquals("nothing of it is left", 0, (0 until screen.childCount).count { screen.getChildAt(it) is PlainSheet })
+            assertTrue("and it can come again", screen.present("birds"))
+            assertTrue(screen.back())
+        }
+        eventually("by Back too", 0) { screen.covers().size }
+    }
+
+    /** What a row of the page sheet leads to comes as that sheet has gone, and may be a sheet itself. */
+    @Test
+    fun aFeaturesSheetNeverComesOverThePageSheet() = withMore { screen, _ ->
+        onMain {
+            assertFalse(screen.present("birds"))
+            screen.sheet.closed.let { was -> screen.sheet.closed = { was?.invoke(); asked += "${screen.present("birds")}" } }
+            assertTrue(screen.back())
+        }
+        eventually("in its place", listOf("true")) { asked.toList() }
+        assertTrue(onMain { screen.birds()?.isOpen == true })
+    }
+
+    /** What ends as a sheet comes may ask for one itself. The place is taken: the later one is told so, whichever sheet it is that comes. */
+    @Test
+    fun aSheetThatComesLeavesNoRoomForASecondOne() {
+        for (isMore in listOf(false, true)) inScreen { screen, _ ->
+            asked.clear()
+            onMain { screen.show(onPage, page, HistoryReach(back = true)); screen.find(R.id.browserBack).performLongClick() }
+            eventually("the bar's menu", 1) { screen.covers().size }
+            onMain {
+                screen.clear { asked += "second ${screen.present("birds")}" }
+                assertEquals("it waits for the menu", emptyList<String>(), asked)
+                if (isMore) screen.find(R.id.browserMore).performClick() else assertTrue(screen.present("birds"))
+                assertEquals(listOf("second false"), asked)
+                assertEquals("one sheet", 1, screen.covers().filterIsInstance<PlainSheet>().size)
+                assertEquals(!isMore, screen.birds() != null)
+            }
+            frames(30)
+            assertTrue(onMain { screen.back() })
+            eventually("Back takes it, and nothing is left", 0) { screen.covers().size }
+        }
+    }
+
+    /** Also after Android made the window anew. */
+    @Test
+    fun aFeaturesSheetComesBackOnItsFirstPage() {
+        val values = WindowMemory().values(UUID.randomUUID(), isPrivate = false)
+        inScreen(isFirstFrameDrawn = false, values = values, begins = { it.sheet = OpenSheet("birds"); it.keep("birds", mapOf("page" to listOf(2))) }) { screen, frame ->
+            onMain(frame::drawn)
+            eventually("it is back", true) { screen.birds()?.isOpen == true }
+            assertNull(onMain { values.composed("birds") })
+        }
+    }
+
+    @Test
+    fun aFeaturesSheetComesBackByItsName() {
+        val values = WindowMemory().values(UUID.randomUUID(), isPrivate = false)
+        inScreen(values = values) { screen, _ ->
+            onMain {
+                screen.show(onPage, page)
+                assertTrue(screen.present("birds") { asked += "closed" })
+                screen.keep()
+            }
+        }
+        assertEquals("its name and nothing else", OpenSheet("birds", ""), values.sheet)
+        assertEquals("nobody closed it", emptyList<String>(), asked)
+        inScreen(isFirstFrameDrawn = false, values = values) { screen, frame ->
+            onMain {
+                assertFalse("no field under it", screen.focusField())
+                frame.drawn()
+            }
+            eventually("it is back", true) { screen.birds()?.isOpen == true }
+            assertTrue(onMain { screen.back() })
+            eventually("and goes", 0) { screen.covers().size }
+            onMain { screen.keep() }
+        }
+        assertNull(values.sheet)
+    }
+
+    /** From another version of Plain. */
+    @Test
+    fun aNameThatNobodyKnowsOpensNothing() = inScreen(isFirstFrameDrawn = false, begins = { it.sheet = OpenSheet("dinosaurs") }) { screen, frame ->
+        onMain(frame::drawn)
+        frames(10)
+        onMain {
+            assertEquals(0, screen.covers().size)
+            assertTrue("and holds up nothing", screen.focusField())
+            screen.keep()
+        }
+    }
+
+    // --- The large label ---
+
+    private fun BrowserScreen.label() = (0 until childCount).map(::getChildAt).filterIsInstance<com.plainbrowser.ui.designsystem.LargeLabelPopup>().firstOrNull()?.takeIf { it.isShowing }
+
+    private fun holdMore(test: (BrowserScreen) -> Unit) = inScreen(fontScale = 2f) { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        eventually("its name, large", true) { screen.label() != null }
+        test(screen)
+        touch(MotionEvent.ACTION_UP, screen.find(R.id.browserMore))
+        frames(5)
+        onMain {
+            assertNull("no label", screen.label())
+            assertEquals("the lift opens nothing", 0, screen.covers().size)
+        }
+        assertEquals("nothing was asked", emptyList<String>(), asked)
+        assertEquals("and the window's Back is the page's again", false, covers.lastOrNull())
+    }
+
+    @Test
+    fun backTakesTheLargeLabelFirst() = holdMore { screen ->
+        assertEquals("the window's Back is told of it", listOf(true), covers)
+        assertTrue(onMain { screen.back() })
+        assertNull(onMain { screen.label() })
+    }
+
+    @Test
+    fun escapeTakesTheLargeLabelAway() = holdMore { screen ->
+        onMain { assertTrue(screen.requestFocus()) }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        eventually("no label", true) { screen.label() == null }
+    }
+
+    @Test
+    fun aCommandTakesTheLargeLabelAway() = holdMore { screen ->
+        assertEquals(0, screen.leftAtTheAnswer())
+        assertNull(onMain { screen.label() })
+    }
+
+    /** Nothing changes its place under the finger that goes from name to name, until it lifts. */
+    @Test
+    fun theBarStandsStillUnderTheLargeLabelsFinger() = inScreen(fontScale = 2f) { screen, _ ->
+        onMain { screen.show(onPage, page, HistoryReach(back = true, forward = true)) }
+        val back = screen.find(R.id.browserBack)
+        val forward = screen.find(R.id.browserForward)
+        assertTrue("the control: Forward is there", onMain { forward.isClickable })
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        eventually("its name, large", true) { screen.label() != null }
+        touch(MotionEvent.ACTION_MOVE, back)
+        frames(5)
+        onMain { screen.show(onPage.copy(canGoForward = false), page, HistoryReach(back = true)) }
+        frames(20)
+        assertTrue("it stays while the finger is down", onMain { forward.isClickable })
+        touch(MotionEvent.ACTION_UP, back)
+        eventually("the lift was that button's", listOf("back")) { asked.toList() }
+        // Not by the limit that frees a forgotten bar after seconds.
+        frames(20)
+        assertFalse("and now it goes", onMain { forward.isClickable })
+    }
+
+    /** The field opens under a resting finger: no label comes over it, neither the one that shows nor one that waits. A window for each: the keyboard leaves in its own time. */
+    @Test fun theLargeLabelGivesWayToTheField() = theFieldOpensUnderAFinger(shows = true)
+    @Test fun aLabelThatWaitsGivesWayToTheField() = theFieldOpensUnderAFinger(shows = false)
+
+    private fun theFieldOpensUnderAFinger(shows: Boolean) = inScreen(fontScale = 2f) { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        if (shows) eventually("its name, large", true) { screen.label() != null }
+        onMain { screen.focusField() }
+        // Longer than a hold.
+        frames(90)
+        onMain {
+            assertNull(screen.label())
+            assertTrue(screen.isFieldShown)
+        }
+        // The keyboard may lie over the button by now, and a test touches no window but its own.
+        touch(MotionEvent.ACTION_UP, screen.field)
+        frames(10)
+        assertEquals("the lift opened nothing", 0, onMain { screen.covers().size })
+    }
+
+    /** The page behind it loads on, and each change of it reaches the screen. */
+    @Test
+    fun aFingerInTheFieldGoesOnWhileThePageChanges() = inScreen(fontScale = 2f) { screen, _ ->
+        // The large label is there from an earlier hold.
+        onMain { screen.show(onPage, page) }
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        eventually("its name, large", true) { screen.label() != null }
+        onMain { screen.focusField() }
+        touch(MotionEvent.ACTION_UP, screen.field)
+        screen.awaitSearch()
+        val seen = ArrayList<Int>()
+        onMain { screen.field.setOnTouchListener { _, event -> seen += event.actionMasked; false } }
+        touch(MotionEvent.ACTION_DOWN, screen.field)
+        onMain { screen.show(onPage.copy(condition = PageCondition.Loading), page) }
+        touch(MotionEvent.ACTION_UP, screen.field)
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), onMain { seen.toList() })
+    }
+
+    // --- The bar ---
+
+    /** While the field is open nobody sees the bar: it comes back as it is, and moves nothing. */
+    @Test
+    fun theBarComesBackFromTheFieldInItsNewShape() = inScreen { screen, _ ->
+        onMain { screen.show(onPage.copy(canGoForward = false), page) }
+        frames(3)
+        val before = onMain { screen.find(R.id.browserAddress).left }
+        screen.press(R.id.browserAddress)
+        screen.awaitSearch()
+        val atOnce = onMain {
+            screen.show(onPage, page)
+            assertTrue(screen.back())
+            screen.find(R.id.browserAddress).left
+        }
+        frames(60)
+        val after = onMain { screen.find(R.id.browserAddress).left }
+        assertTrue("the control: Forward pushes the pill", after > before)
+        assertEquals("no spring", after, atOnce)
+        assertEquals(1f, onMain { screen.find(R.id.browserForward).alpha })
+    }
+
+    /** From the start screen, where the pill has neither. */
+    @Test
+    fun reloadStandsInItsPlaceFromItsFirstFrame() = inScreen { screen, _ ->
+        frames(3)
+        onMain {
+            screen.show(onPage, page)
+            screen.find(R.id.browserReload).run { assertTrue("$left to $right", width > 0 && height > 0 && right == (parent as View).width) }
+        }
+    }
+
+    /** The iPhone's rules: a swipe with no tab only bumps, and the New Tab card stands past the last tab alone. */
+    @Test
+    fun talkBackIsOfferedWhatASwipeWouldDo() = inScreen { screen, _ ->
+        fun offered(state: ChromeState) = onMain {
+            screen.show(state, page)
+            screen.find(R.id.browserAddress).createAccessibilityNodeInfo().actionList.mapNotNull { it.label?.toString() }.drop(1)
+        }
+        assertEquals("no tab", emptyList<String>(), offered(ChromeState()))
+        assertEquals("no tab here, and others in the list", emptyList<String>(), offered(ChromeState(listCount = 2, hasPrevious = true, hasNext = true)))
+        assertEquals("the first of two", listOf("Next Tab"), offered(onPage.copy(hasNext = true)))
+        assertEquals("the last of two", listOf("Previous Tab", "New Tab"), offered(onPage.copy(hasPrevious = true)))
+    }
+
+    /** The queried action may come late. */
+    @Test
+    fun aLateReloadWithoutCacheDoesNotReachStop() = inScreen { screen, _ ->
+        onMain {
+            screen.show(onPage, page)
+            screen.show(onPage.copy(condition = PageCondition.Loading), page)
+            assertFalse(screen.find(R.id.browserReload).performAccessibilityAction(R.id.pillReloadFromOrigin, null))
+        }
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    /** Android gives each view the insets itself since Android 11: a closed sheet, which takes them for its own, keeps them from nobody. */
+    @Test
+    fun aClosedSheetKeepsTheInsetsFromNobody() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", 1) { screen.covers().size }
+        assertTrue(onMain { screen.back() })
+        eventually("gone", 0) { screen.covers().size }
+        var heard = 0
+        onMain {
+            screen.addView(View(screen.context).apply { setOnApplyWindowInsetsListener { _, insets -> heard += 1; insets } })
+            screen.requestApplyInsets()
+        }
+        eventually("the view after it hears of them", true) { heard > 0 }
+    }
+
+    /** The letters of large text, with marks above and below. */
+    @Test
+    fun theFieldHasRoomForLargeLetters() = inScreen(fontScale = 2f) { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserAddress)
+        for (text in listOf("https://www.example.com/", "بحث عن الطيور", "Ấ Ỗ g")) {
+            onMain { screen.field.setText(text) }
+            frames(3)
+            onMain {
+                val field = screen.field
+                val room = field.height - field.compoundPaddingTop - field.compoundPaddingBottom
+                assertTrue("$text: ${field.layout.height} in $room", field.layout.height <= room)
+                assertTrue(field.height >= 48 * field.resources.displayMetrics.density)
+            }
+        }
+    }
+
+    @Test
+    fun aReplacedScreenAnswersWhoWaits() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page) }
+        screen.press(R.id.browserMore)
+        eventually("the sheet", 1) { screen.covers().size }
+        frames(5)
+        onMain {
+            var isAnswered = false
+            screen.clear { isAnswered = true }
+            assertFalse("the sheet is on its way out", isAnswered)
+            screen.replaced()
+            assertTrue(isAnswered)
+        }
+    }
+
+    // --- The menus of a long press ---
+
+    private fun View.words(): List<String> = when (this) {
+        is TextView -> if (isShown && text.isNotEmpty()) listOf("$text") else emptyList()
+        is ViewGroup -> (0 until childCount).flatMap { getChildAt(it).words() }
+        else -> emptyList()
+    }
+
+    private fun View.withText(text: String): View? = when (this) {
+        is TextView -> takeIf { "${it.text}" == text && it.isShown }
+        is ViewGroup -> (0 until childCount).firstNotNullOfOrNull { getChildAt(it).withText(text) }
+        else -> null
+    }
+
+    /** The menu's words in the order they are seen; empty without one. On the main thread, where [eventually] looks. */
+    private fun BrowserScreen.menu(): List<String> = (0 until childCount).map(::getChildAt).filterIsInstance<PlainMenu>().firstOrNull()?.takeIf { it.isOpen }?.words().orEmpty()
+
+    private var downAt = 0L
+
+    private fun touch(action: Int, on: View) {
+        val (x, y) = onMain { IntArray(2).also(on::getLocationOnScreen).let { it[0] + on.width / 2f to it[1] + on.height / 2f } }
+        val now = SystemClock.uptimeMillis()
+        if (action == MotionEvent.ACTION_DOWN) downAt = now
+        val event = MotionEvent.obtain(downAt, now, action, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }
+        instrumentation.sendPointerSync(event)
+        event.recycle()
+    }
+
+    @Test
+    fun aLongPressOnBackListsItsPagesTheNearestLowest() = inScreen { screen, _ ->
+        onMain {
+            screen.show(onPage, page, HistoryReach(back = true))
+            assertFalse("Forward has no page of its own", screen.find(R.id.browserForward).isLongClickable)
+            assertTrue(screen.find(R.id.browserBack).performLongClick())
+        }
+        eventually("title over site, and a page without a title by its site", listOf("en.example.org", "Second", "example.com")) { screen.menu() }
+        assertEquals(listOf(true), covers)
+        frames(30)
+        onMain {
+            val (row, back) = listOf(screen.withText("Second")!!, screen.find(R.id.browserBack)).map { view -> IntArray(2).also(view::getLocationInWindow)[1].let { it..it + view.height } }
+            assertTrue("it stands over its button, and near: $row, Back $back", row.last <= back.first && back.first - row.last < screen.height / 4)
+        }
+        assertTrue(onMain { screen.back() })
+        eventually("Back closes it", emptyList<String>()) { screen.menu() }
+        eventually("the window hears of both", listOf(true, false)) { covers.toList() }
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    @Test
+    fun theFingerThatOpenedTheListLiftsOnAPage() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page, HistoryReach(back = true)) }
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserBack))
+        eventually("the list is open", true) { "Second" in screen.menu() }
+        frames(30)
+        touch(MotionEvent.ACTION_MOVE, onMain { screen.withText("Second")!! })
+        touch(MotionEvent.ACTION_UP, onMain { screen.withText("Second")!! })
+        eventually("that page, and Back itself was not pressed", listOf("step -1")) { asked.toList() }
+    }
+
+    @Test
+    fun aListWithoutAPageOpensNothing() = inScreen { screen, _ ->
+        behind = emptyList()
+        onMain {
+            screen.show(onPage, page, HistoryReach(back = true))
+            screen.find(R.id.browserBack).performLongClick()
+        }
+        frames(5)
+        assertEquals(emptyList<String>(), onMain { screen.menu() })
+        assertEquals(emptyList<Boolean>(), covers)
+        // And the bar waits for no menu.
+        onMain { screen.show(onPage.copy(canGoForward = false), page) }
+        // By itself the bar waits no longer than its limit, which would hide a hold here.
+        frames(60)
+        assertFalse("Forward leaves at once", onMain { screen.find(R.id.browserForward).isClickable })
+    }
+
+    @Test
+    fun aNarrowBarWithNowhereBackHasForwardInItsPlace() = inScreen(width = 375) { screen, _ ->
+        onMain { screen.show(onPage.copy(canGoBack = false, canGoForward = true), page) }
+        eventually("Forward alone", listOf(false, true)) { listOf(R.id.browserBack, R.id.browserForward).map { id -> screen.findViewById<View>(id)?.let { it.visibility == View.VISIBLE } == true } }
+    }
+
+    @Test
+    fun aNarrowBarsBackHasThePagesForwardToo() = inScreen(width = 360) { screen, _ ->
+        onMain {
+            screen.show(onPage, page, HistoryReach(back = true, forward = true))
+            screen.find(R.id.browserBack).performLongClick()
+        }
+        eventually("forward above, under its own word", listOf("Forward", "Fourth", "example.com", "en.example.org", "Second", "example.com")) { screen.menu() }
+    }
+
+    @Test
+    fun reloadsLongPressIsReloadWithoutCacheAndStopHasNone() = inScreen { screen, _ ->
+        val reload = onMain {
+            screen.show(onPage, page)
+            screen.find(R.id.browserReload).also { assertTrue(it.performLongClick()) }
+        }
+        eventually("its one choice", listOf("Reload Without Cache", "Fresh from the site")) { screen.menu() }
+        frames(30)
+        val row = onMain { screen.withText("Reload Without Cache")!! }
+        touch(MotionEvent.ACTION_DOWN, row)
+        touch(MotionEvent.ACTION_UP, row)
+        eventually("asked", listOf("fresh")) { asked.toList() }
+        eventually("closed", emptyList<String>()) { screen.menu() }
+        onMain {
+            assertTrue("TalkBack has it without a long press", reload.createAccessibilityNodeInfo().actionList.any { "${it.label}" == "Reload Without Cache" })
+            assertTrue(reload.performAccessibilityAction(R.id.pillReloadFromOrigin, null))
+        }
+        assertEquals(listOf("fresh", "fresh"), asked)
+        onMain { screen.show(onPage.copy(condition = PageCondition.Loading), page) }
+        eventually("Stop", "Stop") { "${reload.contentDescription}" }
+        onMain { assertFalse(reload.isLongClickable) }
+    }
+}

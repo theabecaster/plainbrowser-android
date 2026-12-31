@@ -1,0 +1,5 @@
+# What the browser edition without ML Kit may hold of Google's closed groups and of the listed modules: nothing. Of native code: SQLite, the content blocker, and Compose's own
+# for the outlines of shapes (androidx.graphics:graphics-path, Apache-2.0).
+native:libandroidx.graphics.path.so
+native:libplainblocker.so
+native:libplainsqlite.so

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/gen_android_icon.py from the iPhone's Brand/AppIcon.icon. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="1536" android:viewportHeight="1536">
+    <group android:translateX="256" android:translateY="256">
+    <path android:pathData="M-256,-256h1536v1536h-1536z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="102.4" android:endX="0" android:endY="921.6">
+                <item android:offset="0" android:color="#FF33DBC7" />
+                <item android:offset="1" android:color="#FF2973FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-256,-256h1536v1536h-1536z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="150" android:centerY="120" android:gradientRadius="640">
+                <item android:offset="0" android:color="#E6B8FFE0" />
+                <item android:offset="1" android:color="#00B8FFE0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-256,-256h1536v1536h-1536z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="960" android:centerY="980" android:gradientRadius="660">
+                <item android:offset="0" android:color="#D96B4BFF" />
+                <item android:offset="1" android:color="#006B4BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    </group>
+</vector>

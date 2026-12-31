@@ -1,0 +1,3018 @@
+{
+  "_note": "Scripts for the pinned ConversationLedger, the reference for what a phone keeps of a conversation (docs/messages-protocol.md of iOS, 9 to 12). Each step has its outcome, where the call has one; 'end' is all the ledger holds after the last. Messages have short names, with their ids in 'ids'. A message in 'end' is 'author name'; replay is 'account device message'; a reaction is 'who emoji seq', - when taken back; parked effects are 'name seq' in the order they came; an outbox row is 'name: kind state on target'. A card is 'address | title | text', a file 'name | text'. The order inside a list is by its text.",
+  "people": {
+    "me": "7e05819b-6da9-d2b3-6925-8cedde54a6c6",
+    "ben": "05ca5171-ec83-4a03-826b-13f35a8e0184",
+    "eva": "3aff154c-4a5e-b539-9fb8-758e23c032a7"
+  },
+  "devices": {
+    "phone": "51196af1-e9fc-f4e6-3636-3670cae372d1",
+    "tablet": "0f20a277-0aeb-d95c-be82-57f1eb2dada2",
+    "ben phone": "5aa723a0-5b28-d378-fd60-ed282010bc2b",
+    "eva phone": "b04bb456-3d23-a87d-dff3-e6635960709f"
+  },
+  "own_account": "me",
+  "own_device": "phone",
+  "scripts": [
+    {
+      "name": "the same envelope twice",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "duplicate"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"other\"}",
+          "is": "duplicate"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "one client id from two devices of the sender",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "eva phone",
+          "message": "a",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben eva phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "one client id from two people",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "a",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          },
+          {
+            "message": "eva a",
+            "seq": 2,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "eva eva phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "edits at 15 minutes and 1 ms later",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2b6fd-1cb8-7001-8000-000000000001",
+        "e2": "01a2b6fd-1cb9-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798366371000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 3,
+          "sent_at": 1798366371001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"three\"}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 3,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 2,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "six edits",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2b6ef-6119-7001-8000-000000000001",
+        "e2": "01a2b6ef-611a-7002-8000-000000000001",
+        "e3": "01a2b6ef-611b-7003-8000-000000000001",
+        "e4": "01a2b6ef-611c-7004-8000-000000000001",
+        "e5": "01a2b6ef-611d-7005-8000-000000000001",
+        "e6": "01a2b6ef-611e-7006-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"0\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798365471001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"1\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 3,
+          "sent_at": 1798365471002,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"2\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e3",
+          "seq": 4,
+          "sent_at": 1798365471003,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"3\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e4",
+          "seq": 5,
+          "sent_at": 1798365471004,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"4\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e5",
+          "seq": 6,
+          "sent_at": 1798365471005,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"5\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e6",
+          "seq": 7,
+          "sent_at": 1798365471006,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"6\"}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 7,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "5",
+            "placeholder": false,
+            "edits": 5,
+            "last_effect_seq": 6,
+            "card_filled": false,
+            "before": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2",
+          "ben ben phone e3",
+          "ben ben phone e4",
+          "ben ben phone e5",
+          "ben ben phone e6"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an edit with a lower seq counts and changes nothing",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e2": "01a2b6ef-611a-7001-8000-000000000001",
+        "e1": "01a2b6ef-6119-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 5,
+          "sent_at": 1798365471002,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"three\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 4,
+          "sent_at": 1798365471001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 5,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "three",
+            "placeholder": false,
+            "edits": 2,
+            "last_effect_seq": 5,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an edit and an unsend by another account",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001",
+        "u": "01a2b6ef-6118-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "u",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "parked"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 3,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "eva eva phone e",
+          "eva eva phone u"
+        ],
+        "failures": [],
+        "parked": [
+          "eva a: e 2, u 3"
+        ],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a card is filled once",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2b6ef-6118-7001-8000-000000000001",
+        "e2": "01a2b6ef-6118-7002-8000-000000000001",
+        "e3": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"card\",\"url\":\"https://example.com/a\",\"text\":\"look\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/a\",\"title\":\"Title\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/a\",\"title\":\"Other\"}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e3",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"read it\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "https://example.com/a | Title | read it",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 4,
+            "card_filled": true,
+            "before": [
+              "https://example.com/a | Title | look"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2",
+          "ben ben phone e3"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a card with another address, then at 24 hours",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2b6ef-6118-7001-8000-000000000001",
+        "e2": "01a2bc15-bd18-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"card\",\"url\":\"https://example.com/a\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/ab\",\"title\":\"T\"}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 3,
+          "sent_at": 1798451871000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/a\",\"title\":\"T\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 3,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "https://example.com/a | T | -",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": true,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a card 1 ms after 24 hours, and one that was full",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2bc15-bd19-7001-8000-000000000001",
+        "b": "01a2b6ef-6118-7002-8000-000000000001",
+        "e2": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"card\",\"url\":\"https://example.com/a\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798451871001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/a\",\"title\":\"T\"}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"card\",\"url\":\"https://example.com/a\",\"title\":\"Full\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7002-8000-000000000001\",\"mode\":\"card_data\",\"url\":\"https://example.com/a\",\"title\":\"T\"}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "https://example.com/a | - | -",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          },
+          {
+            "message": "ben b",
+            "seq": 3,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "https://example.com/a | Full | -",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone b",
+          "ben ben phone e1",
+          "ben ben phone e2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "the text of a file and of an unknown kind",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e1": "01a2b6ef-6118-7001-8000-000000000001",
+        "b": "01a2b6ef-6118-7002-8000-000000000001",
+        "e2": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"file\",\"file\":{\"id\":\"3aff154c-4a5e-b539-9fb8-758e23c032a7\",\"key\":\"60VqmaBiFy0rtwOhyldLE8lxixRde4BpTg0CMUOoZg0\",\"sha256\":\"UQ70CDOUQ3vcx9PVRmN0JFwhqGwW3JTrdSfvMXRYIeA\",\"size\":20,\"type\":\"application/pdf\",\"name\":\"Plan.pdf\",\"expires_at\":1800000000000}}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"the plan\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"poll\",\"q\":\"?\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7002-8000-000000000001\",\"mode\":\"text\",\"text\":\"x\"}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "Plan.pdf | the plan",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 2,
+            "card_filled": false,
+            "before": [
+              "Plan.pdf | -"
+            ],
+            "reactions": []
+          },
+          {
+            "message": "ben b",
+            "seq": 3,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "unknown poll",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone b",
+          "ben ben phone e1",
+          "ben ben phone e2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an unsend at 24 hours",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001",
+        "r": "01a2b6ef-6118-7002-8000-000000000001",
+        "u": "01a2bc15-bd18-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":false}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "u",
+          "seq": 4,
+          "sent_at": 1798451871000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e",
+          "ben ben phone u",
+          "eva eva phone r"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an unsend 1 ms after 24 hours",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2bc15-bd19-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "u",
+          "seq": 2,
+          "sent_at": 1798451871001,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone u"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an edit, a reaction and an unsend after an unsend",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2b6ef-6118-7001-8000-000000000001",
+        "e": "01a2b6ef-6118-7002-8000-000000000001",
+        "r": "01a2b6ef-6118-7003-8000-000000000001",
+        "u2": "01a2b6ef-6118-7004-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "u",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":false}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "u2",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 5,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e",
+          "ben ben phone u",
+          "ben ben phone u2",
+          "eva eva phone r"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "two reactions out of order",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "r2": "01a2b6ef-6118-7001-8000-000000000001",
+        "r1": "01a2b6ef-6118-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r2",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\u2764\ufe0f\",\"remove\":false}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r1",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":false}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 5,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": [
+              "eva \u2764\ufe0f 5"
+            ]
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "eva eva phone r1",
+          "eva eva phone r2"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a reaction taken back, then an older one",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "r1": "01a2b6ef-6118-7001-8000-000000000001",
+        "r3": "01a2b6ef-6118-7002-8000-000000000001",
+        "r2": "01a2b6ef-6118-7003-8000-000000000001",
+        "r4": "01a2b6ef-6118-7004-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r1",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":false}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r3",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":true}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r2",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\u2764\ufe0f\",\"remove\":false}",
+          "is": "dropped"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "r4",
+          "seq": 6,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\u2764\ufe0f\",\"remove\":false}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 6,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": [
+              "ben \u2764\ufe0f 6",
+              "eva - 5"
+            ]
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone r4",
+          "eva eva phone r1",
+          "eva eva phone r2",
+          "eva eva phone r3"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "effects before their message",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e2": "01a2b6ef-611a-7001-8000-000000000001",
+        "e1": "01a2b6ef-6119-7002-8000-000000000001",
+        "r": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 5,
+          "sent_at": 1798365471002,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"three\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 4,
+          "sent_at": 1798365471001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "r",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"reaction\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_author\":\"05ca5171-ec83-4a03-826b-13f35a8e0184\",\"emoji\":\"\ud83d\udc4d\",\"remove\":false}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 5,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "three",
+            "placeholder": false,
+            "edits": 2,
+            "last_effect_seq": 5,
+            "card_filled": false,
+            "before": [
+              "one",
+              "two"
+            ],
+            "reactions": [
+              "eva \ud83d\udc4d 3"
+            ]
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e1",
+          "ben ben phone e2",
+          "eva eva phone r"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "an unsend before its message",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "u",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":1}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 5,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone u"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a message at and above the cleared seq",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001",
+        "c": "01a2b6ef-6118-7002-8000-000000000001",
+        "d": "01a2b6ef-6118-7003-8000-000000000001",
+        "e": "01a2b6ef-6118-7004-8000-000000000001",
+        "x": "01a2b6ef-6118-7005-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        },
+        {
+          "do": "delete the conversation",
+          "is": "5"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "c",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"late\"}",
+          "is": "gated"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "d",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"late\"}",
+          "is": "gated"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 6,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"new\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x",
+          "seq": 7,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"zombie\"}",
+          "is": "parked"
+        }
+      ],
+      "end": {
+        "cleared_seq": 5,
+        "processed_seq": 7,
+        "messages": [
+          {
+            "message": "ben e",
+            "seq": 6,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "new",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone b",
+          "ben ben phone c",
+          "ben ben phone d",
+          "ben ben phone e",
+          "ben ben phone x"
+        ],
+        "failures": [],
+        "parked": [
+          "ben a: x 7"
+        ],
+        "outbox": []
+      }
+    },
+    {
+      "name": "deleted on another device",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001",
+        "mine": "01a2b6ef-6118-7002-8000-000000000001",
+        "later": "01a2b6ef-6118-7003-8000-000000000001",
+        "e1": "01a2b6ef-6118-7004-8000-000000000001",
+        "e2": "01a2b6ef-6118-7005-8000-000000000001",
+        "s": "01a2b6ef-6118-7006-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 9,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        },
+        {
+          "do": "send",
+          "message": "mine",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"not sent yet\"}"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e1",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7003-8000-000000000001\",\"mode\":\"text\",\"text\":\"x\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 11,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7003-8000-000000000001\",\"mode\":\"text\",\"text\":\"y\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "tablet",
+          "message": "s",
+          "seq": 10,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"sync\",\"op\":\"delete_conversation\",\"conversation_id\":\"3aff154c-4a5e-b539-9fb8-758e23c032a7\",\"through_seq\":8}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 8,
+        "processed_seq": 11,
+        "messages": [
+          {
+            "message": "ben b",
+            "seq": 9,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          },
+          {
+            "message": "me mine",
+            "seq": null,
+            "sent_at": 1798365471000,
+            "state": "queued",
+            "is": "not sent yet",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone b",
+          "ben ben phone e1",
+          "ben ben phone e2",
+          "me tablet s"
+        ],
+        "failures": [],
+        "parked": [
+          "ben later: e2 11"
+        ],
+        "outbox": [
+          "mine: message ready"
+        ]
+      }
+    },
+    {
+      "name": "deleting asked by another account",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "s": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "s",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"sync\",\"op\":\"delete_conversation\",\"conversation_id\":\"3aff154c-4a5e-b539-9fb8-758e23c032a7\",\"through_seq\":8}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone s"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a message deleted here does not come back",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "delete",
+          "message": "a",
+          "author": "ben"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "duplicate"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "parked"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e"
+        ],
+        "failures": [],
+        "parked": [
+          "ben a: e 2"
+        ],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a placeholder and its resend",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6119-7001-8000-000000000001",
+        "x": "01a2b6ef-6118-7002-8000-000000000001",
+        "y": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471001,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "parked"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJvbmUifQ\"}}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "y",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJhZ2FpbiJ9\"}}",
+          "is": "ignored"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 2,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e",
+          "ben ben phone x"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a placeholder that opens later",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 1,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a placeholder that was an edit",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001",
+        "e2": "01a2b6ef-6118-7002-8000-000000000001",
+        "x": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e2",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"three\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7001-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoiZWRpdCIsInRhcmdldCI6IjAxYTJiNmVmLTYxMTgtNzAwMC04MDAwLTAwMDAwMDAwMDAwMSIsIm1vZGUiOiJ0ZXh0IiwidGV4dCI6InR3byJ9\"}}",
+          "is": "ignored"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "three",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 3,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          },
+          {
+            "message": "ben e",
+            "seq": 2,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": null,
+            "placeholder": true,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e2"
+        ],
+        "failures": [
+          "ben ben phone e: a placeholder"
+        ],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "a placeholder that was an edit and opens later",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "ben a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 2,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone e"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "resends that are refused",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "x1": "01a2b6ef-6118-7001-8000-000000000001",
+        "x2": "01a2b6ef-6118-7002-8000-000000000001",
+        "x3": "01a2b6ef-6118-7003-8000-000000000001",
+        "x4": "01a2b6ef-6118-7004-8000-000000000001",
+        "x5": "01a2b6ef-6118-7005-8000-000000000001",
+        "x6": "01a2b6ef-6118-7006-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x1",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJub2JvZHkgYXNrZWQifQ\"}}",
+          "is": "ignored"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 2,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take",
+          "from": "eva",
+          "device": "eva phone",
+          "message": "x2",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJmcm9tIGFub3RoZXIifQ\"}}",
+          "is": "ignored"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x3",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"self\",\"notify\":\"none\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJhIGNsYXNzIHRoYXQgaXMgbm90IHRoZWlycyJ9\"}}",
+          "is": "ignored"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x4",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidHlwaW5nIiwib24iOnRydWV9\"}}",
+          "is": "ignored"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x5",
+          "seq": 6,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCJ9\"}}",
+          "is": "ignored"
+        },
+        {
+          "do": "delete",
+          "message": "a",
+          "author": "ben"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "x6",
+          "seq": 7,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"resend\",\"original\":{\"client_id\":\"01a2b6ef-6118-7000-8000-000000000001\",\"sender_ts\":1798365471000,\"membership_version\":1,\"class\":\"message\",\"notify\":\"normal\",\"body_b64\":\"eyJ0IjoidGV4dCIsInRleHQiOiJhZnRlciBpdCB3YXMgZGVsZXRlZCJ9\"}}",
+          "is": "ignored"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 7,
+        "messages": [],
+        "replay": [],
+        "failures": [
+          "ben ben phone a: none"
+        ],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "rows that do not open and show nothing",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001",
+        "c": "01a2b6ef-6118-7002-8000-000000000001",
+        "d": "01a2b6f8-88d9-7003-8000-000000000001",
+        "f": "01a2b6f8-88d8-7004-8000-000000000001",
+        "g": "01a2b6ef-6118-7005-8000-000000000001",
+        "h": "01a2b6ef-6118-7006-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 2,
+          "now": 1798365471000,
+          "is": "nothing shown"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "me",
+          "device": "phone",
+          "message": "b",
+          "seq": 3,
+          "now": 1798365471000,
+          "is": "nothing shown"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "c",
+          "seq": 4,
+          "now": 1803635871001,
+          "is": "nothing shown"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "d",
+          "seq": 5,
+          "now": 1798365471000,
+          "is": "nothing shown"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "f",
+          "seq": 6,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "f",
+          "seq": 7,
+          "now": 1798365471000,
+          "is": "nothing shown"
+        },
+        {
+          "do": "delete the conversation",
+          "is": "7"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "g",
+          "seq": 7,
+          "now": 1798365471000,
+          "is": "nothing shown"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "h",
+          "seq": 8,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        }
+      ],
+      "end": {
+        "cleared_seq": 7,
+        "processed_seq": 8,
+        "messages": [
+          {
+            "message": "ben h",
+            "seq": 8,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": null,
+            "placeholder": true,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a"
+        ],
+        "failures": [
+          "ben ben phone a: none",
+          "ben ben phone c: none",
+          "ben ben phone d: none",
+          "ben ben phone f: none",
+          "ben ben phone g: none",
+          "ben ben phone h: a placeholder",
+          "me phone b: none"
+        ],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "sent, answered, then its own copy",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "accepted",
+          "seq": 4
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "phone",
+          "message": "a",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": 4,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "me phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "its own copy before the answer",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "phone",
+          "message": "a",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "accepted",
+          "seq": 4
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": 4,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "me phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "the answer says the id is used",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "id reused",
+          "seq": 7
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 7,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": 7,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "refused, then sent again",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-611d-7001-8000-000000000001",
+        "c": "01a2b6ef-611e-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "refused",
+          "seq": null
+        },
+        {
+          "do": "retry",
+          "message": "a",
+          "as": "b"
+        },
+        {
+          "do": "answer",
+          "message": "b",
+          "answer": "accepted",
+          "seq": 2
+        },
+        {
+          "do": "retry",
+          "message": "b",
+          "as": "c"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "me b",
+            "seq": 2,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "me phone a"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "expired, and one to seal again",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "expired",
+          "seq": null
+        },
+        {
+          "do": "send",
+          "message": "b",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}"
+        },
+        {
+          "do": "seal",
+          "message": "b"
+        },
+        {
+          "do": "answer",
+          "message": "b",
+          "answer": "reseal",
+          "seq": null
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 0,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": null,
+            "sent_at": 1798365471000,
+            "state": "failed",
+            "is": "one",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          },
+          {
+            "message": "me b",
+            "seq": null,
+            "sent_at": 1798365471000,
+            "state": "queued",
+            "is": "two",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [],
+        "failures": [],
+        "parked": [],
+        "outbox": [
+          "a: message expired",
+          "b: message ready"
+        ]
+      }
+    },
+    {
+      "name": "unsent before it was sealed",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "unsend",
+          "message": "u",
+          "on": "a"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 0,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": null,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "unsent while it was on its way",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "unsend",
+          "message": "u",
+          "on": "a"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "reseal",
+          "seq": null
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 0,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": null,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [],
+        "failures": [],
+        "parked": [],
+        "outbox": [
+          "a: message ready",
+          "u: unsend ready on me a"
+        ]
+      }
+    },
+    {
+      "name": "unsent on its way, then accepted and its copy",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "u": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "seal",
+          "message": "a"
+        },
+        {
+          "do": "unsend",
+          "message": "u",
+          "on": "a"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "accepted",
+          "seq": 3
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "phone",
+          "message": "a",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "answer",
+          "message": "u",
+          "answer": "accepted",
+          "seq": 4
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "phone",
+          "message": "u",
+          "seq": 4,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"unsend\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"target_seq\":3}",
+          "is": "dropped"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 4,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": 3,
+            "sent_at": 1798365471000,
+            "state": "unsent",
+            "is": null,
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "me phone a",
+          "me phone u"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "own edit and reaction wait for their copies",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "e": "01a2b6ef-6118-7001-8000-000000000001",
+        "r": "01a2b6ef-6118-7002-8000-000000000001",
+        "o": "01a2b6ef-6118-7003-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send",
+          "message": "a",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}"
+        },
+        {
+          "do": "answer",
+          "message": "a",
+          "answer": "accepted",
+          "seq": 1
+        },
+        {
+          "do": "send an effect",
+          "message": "e",
+          "kind": "edit",
+          "on": "a",
+          "author": "me"
+        },
+        {
+          "do": "send an effect",
+          "message": "r",
+          "kind": "reaction",
+          "on": "a",
+          "author": "me"
+        },
+        {
+          "do": "send an effect",
+          "message": "o",
+          "kind": "other",
+          "on": "a",
+          "author": "me"
+        },
+        {
+          "do": "answer",
+          "message": "e",
+          "answer": "accepted",
+          "seq": 2
+        },
+        {
+          "do": "answer",
+          "message": "r",
+          "answer": "refused",
+          "seq": null
+        },
+        {
+          "do": "answer",
+          "message": "o",
+          "answer": "accepted",
+          "seq": 3
+        },
+        {
+          "do": "take",
+          "from": "me",
+          "device": "phone",
+          "message": "e",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"edit\",\"target\":\"01a2b6ef-6118-7000-8000-000000000001\",\"mode\":\"text\",\"text\":\"two\"}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 2,
+        "messages": [
+          {
+            "message": "me a",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "two",
+            "placeholder": false,
+            "edits": 1,
+            "last_effect_seq": 2,
+            "card_filled": false,
+            "before": [
+              "one"
+            ],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "me phone e"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "effects on what is not there",
+      "ids": {
+        "e": "01a2b6ef-6118-7000-8000-000000000001",
+        "a": "01a2b6ef-6118-7001-8000-000000000001",
+        "b": "01a2b6ef-6118-7002-8000-000000000001",
+        "r": "01a2b6ef-6118-7003-8000-000000000001",
+        "u": "01a2b6ef-6118-7004-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "send an effect",
+          "message": "e",
+          "kind": "edit",
+          "on": "a",
+          "author": "me"
+        },
+        {
+          "do": "take one that does not open",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 1,
+          "now": 1798365471000,
+          "is": "a placeholder"
+        },
+        {
+          "do": "send an effect",
+          "message": "r",
+          "kind": "reaction",
+          "on": "b",
+          "author": "ben"
+        },
+        {
+          "do": "unsend",
+          "message": "u",
+          "on": "a"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 1,
+        "messages": [
+          {
+            "message": "ben b",
+            "seq": 1,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": null,
+            "placeholder": true,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [],
+        "failures": [
+          "ben ben phone b: a placeholder"
+        ],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "accepted at or below the cleared seq",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 5,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"one\"}",
+          "is": "applied"
+        },
+        {
+          "do": "delete the conversation",
+          "is": "5"
+        },
+        {
+          "do": "send",
+          "message": "b",
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"text\",\"text\":\"two\"}"
+        },
+        {
+          "do": "answer",
+          "message": "b",
+          "answer": "accepted",
+          "seq": 5
+        }
+      ],
+      "end": {
+        "cleared_seq": 5,
+        "processed_seq": 5,
+        "messages": [],
+        "replay": [
+          "ben ben phone a",
+          "me phone b"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    },
+    {
+      "name": "receipts, profiles and kinds that draw nothing",
+      "ids": {
+        "a": "01a2b6ef-6118-7000-8000-000000000001",
+        "b": "01a2b6ef-6118-7001-8000-000000000001",
+        "c": "01a2b6ef-6118-7002-8000-000000000001"
+      },
+      "steps": [
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "a",
+          "seq": 1,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"receipt\",\"state\":\"read\",\"targets\":[\"3aff154c-4a5e-b539-9fb8-758e23c032a7\"]}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "b",
+          "seq": 2,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"profile\",\"name\":\"Ben\"}",
+          "is": "applied"
+        },
+        {
+          "do": "take",
+          "from": "ben",
+          "device": "ben phone",
+          "message": "c",
+          "seq": 3,
+          "sent_at": 1798365471000,
+          "body": "{\"t\":\"later\",\"x\":1}",
+          "is": "applied"
+        }
+      ],
+      "end": {
+        "cleared_seq": 0,
+        "processed_seq": 3,
+        "messages": [
+          {
+            "message": "ben c",
+            "seq": 3,
+            "sent_at": 1798365471000,
+            "state": "sent",
+            "is": "unknown later",
+            "placeholder": false,
+            "edits": 0,
+            "last_effect_seq": 0,
+            "card_filled": false,
+            "before": [],
+            "reactions": []
+          }
+        ],
+        "replay": [
+          "ben ben phone a",
+          "ben ben phone b",
+          "ben ben phone c"
+        ],
+        "failures": [],
+        "parked": [],
+        "outbox": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "_note": "The k of a Passport code (docs/messages-protocol.md of iOS, 13): an account's public key, 32 bytes in hex, and its fingerprint. The first ones are test keys; the last two are bytes that are no key, and have one too.",
+  "cases": [
+    {
+      "account_key": "ac6ba6f3fb352eb1856a2440215cbdcfb3ea04e3a18cbd09296c562916689d05",
+      "k": "N8RI6AKyH_zH4ojZ-Q03WQ"
+    },
+    {
+      "account_key": "fcd7b564f74b196f51195a27e13a7da87b40ac5f2f7745c66f57b7bc18c545a5",
+      "k": "gOPyvbd6IRzcfw0abN0sVg"
+    },
+    {
+      "account_key": "e4e70c0a6830893341b483b405a9e86f59a624cd69e0c95ee07dc69c71d467b4",
+      "k": "E9KmnxdwljvWmTDGh7hypg"
+    },
+    {
+      "account_key": "ffe22ff89a6264bb7d7c6ea67f2f27829f0ee9548d0ea7d20c75ea6424c7a65f",
+      "k": "1MQDMIdR0sAS2ljNZPttSA"
+    },
+    {
+      "account_key": "0000000000000000000000000000000000000000000000000000000000000000",
+      "k": "MTadqpHifFaSQ1QzoYrfwg"
+    },
+    {
+      "account_key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "k": "fTIFS27j5ZyQJAxNLWpEoA"
+    }
+  ]
+}

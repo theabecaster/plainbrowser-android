@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spike keeper</title><link rel="icon" href="data:,"><style>html,body{margin:0;min-height:100%;background:#1F6F43;color:#fff}</style></head><body><h1>Spike keeper</h1><script>
+// Writes one word into every store a page has, reads each back, and tells of each one: true, 'not supported' when the page has no such
+// store here, or what went wrong. Probe 7 looks for the word on the disk, which says nothing of a store that never had it.
+const word = '{{token}}';
+const bounded = (work) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 3000))]);
+const stores = {
+  cookie: async () => { document.cookie = 'keeper=' + word + ';max-age=86400;path=/'; return document.cookie.includes(word); },
+  local: async () => { localStorage.setItem('keeper', word); return localStorage.getItem('keeper') === word; },
+  session: async () => { sessionStorage.setItem('keeper', word); return sessionStorage.getItem('keeper') === word; },
+  indexed: () => new Promise((yes, no) => {
+    const open = indexedDB.open('keeper');
+    open.onerror = () => no(open.error);
+    open.onupgradeneeded = () => open.result.createObjectStore('words');
+    open.onsuccess = () => {
+      const work = open.result.transaction('words', 'readwrite');
+      work.objectStore('words').put(word, 'keeper');
+      work.oncomplete = () => {
+        const read = open.result.transaction('words').objectStore('words').get('keeper');
+        read.onsuccess = () => yes(read.result === word);
+      };
+      work.onerror = () => no(work.error);
+    };
+  }),
+  cache: async () => {
+    const cache = await caches.open('keeper');
+    await cache.put('/spike/kept', new Response(word));
+    return (await (await cache.match('/spike/kept')).text()) === word;
+  },
+  worker: async () => {
+    await navigator.serviceWorker.register('/spike/keeper-worker.js');
+    const worker = (await navigator.serviceWorker.ready).active;
+    return new Promise((yes) => {
+      const line = new MessageChannel();
+      line.port1.onmessage = (event) => yes(event.data === word);
+      worker.postMessage('word', [line.port2]);
+    });
+  },
+};
+const missing = { cache: () => !('caches' in self), worker: () => !('serviceWorker' in navigator), indexed: () => !self.indexedDB };
+(async () => {
+  const seen = { kind: 'kept' };
+  for (const name in stores) {
+    if (missing[name] && missing[name]()) { seen[name] = 'not supported'; continue; }
+    try { seen[name] = await bounded(stores[name]()); } catch (error) { seen[name] = String(error); }
+  }
+  fetch('/place-note?' + encodeURIComponent(JSON.stringify(seen)));
+})();
+</script></body></html>

@@ -1,0 +1,4953 @@
+{
+  "_note": "ReactionUses of iOS: seconds since 1970 for each emoji that the person reacted with. 'sets' are noted one after another; 'times' is what is kept, then the row at some times: 'row' of six, 'ranked' best first, and 'menu' the row with so many places. 'reads' is the value of the account's record at the time 1000, 'merges' is two phones' uses put together and the first without the second, 'with_own' the row for a message that has one's own reaction. Android's quick row leaves out an emoji that the phone cannot send (docs/decisions.md); that is not in this file.",
+  "rules": {
+    "defaults": [
+      "\u2764\ufe0f",
+      "\ud83d\udc4d",
+      "\ud83d\udc4e",
+      "\ud83d\ude02",
+      "\u203c\ufe0f",
+      "\u2753"
+    ],
+    "uses_per_emoji": 8,
+    "emoji_kept": 24,
+    "half_life_s": 1209600,
+    "default_weight": {
+      "bits": "3fe0000000000000",
+      "about": "0.5"
+    },
+    "default_step": {
+      "bits": "3f847ae147ae147b",
+      "about": "0.01"
+    },
+    "in_the_menu": 5
+  },
+  "sets": [
+    {
+      "name": "nothing",
+      "notes": [],
+      "times": {},
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one use",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        }
+      ],
+      "times": {
+        "\ud83d\udd25": [
+          1800000000
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83d\udd25"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83d\udd25"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25"
+          ]
+        },
+        {
+          "now": 1801296000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83d\udd25"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83d\udd25"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25"
+          ]
+        },
+        {
+          "now": 1801468800,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two new ones",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799999940
+        }
+      ],
+      "times": {
+        "\ud83d\udd25": [
+          1800000000
+        ],
+        "\ud83d\ude4f": [
+          1799999940
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a default that is used stays",
+      "notes": [
+        {
+          "emoji": "\u2753",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1800000000
+        }
+      ],
+      "times": {
+        "\u2753": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800,
+          1799654400
+        ],
+        "\ud83d\udd25": [
+          1800000000,
+          1799913600
+        ],
+        "\ud83d\ude4f": [
+          1800000000
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2753",
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e"
+          ],
+          "menu": {
+            "1": [
+              "\u2753"
+            ],
+            "2": [
+              "\ud83d\udd25",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\u2753"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seven used every day",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799568000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799481600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799395200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799568000
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799481600
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799568000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799913600
+        }
+      ],
+      "times": {
+        "\ud83c\udf89": [
+          1800000000,
+          1799913600
+        ],
+        "\ud83d\udc40": [
+          1800000000,
+          1799913600,
+          1799827200
+        ],
+        "\ud83d\udcaf": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800,
+          1799654400
+        ],
+        "\ud83d\udd25": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800,
+          1799654400,
+          1799568000,
+          1799481600,
+          1799395200
+        ],
+        "\ud83d\ude4f": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800,
+          1799654400,
+          1799568000,
+          1799481600
+        ],
+        "\ud83e\udd79": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800,
+          1799654400,
+          1799568000
+        ],
+        "\ud83e\udee0": [
+          1800000000,
+          1799913600,
+          1799827200,
+          1799740800
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\ud83e\udd79",
+            "\ud83d\udcaf",
+            "\ud83e\udee0",
+            "\ud83d\udc40"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\ud83e\udd79",
+            "\ud83d\udcaf",
+            "\ud83e\udee0",
+            "\ud83d\udc40"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "3": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\ud83e\udd79"
+            ],
+            "4": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\ud83e\udd79",
+              "\ud83d\udcaf"
+            ],
+            "5": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\ud83e\udd79",
+              "\ud83d\udcaf",
+              "\ud83e\udee0"
+            ],
+            "6": [
+              "\ud83d\udd25",
+              "\ud83d\ude4f",
+              "\ud83e\udd79",
+              "\ud83d\udcaf",
+              "\ud83e\udee0",
+              "\ud83d\udc40"
+            ]
+          },
+          "row_of_five": [
+            "\ud83d\udd25",
+            "\ud83d\ude4f",
+            "\ud83e\udd79",
+            "\ud83d\udcaf",
+            "\ud83e\udee0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the order they came in",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799999990
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799999995
+        }
+      ],
+      "times": {
+        "\ud83d\udc4d": [
+          1799999995
+        ],
+        "\ud83d\udd25": [
+          1800000000,
+          1799913600
+        ],
+        "\ud83d\ude4f": [
+          1799999990
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\ud83d\udc4d",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same, the other way round",
+      "notes": [
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799999995
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799999990
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        }
+      ],
+      "times": {
+        "\ud83d\udc4d": [
+          1799999995
+        ],
+        "\ud83d\udd25": [
+          1800000000,
+          1799913600
+        ],
+        "\ud83d\ude4f": [
+          1799999990
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\ud83d\udc4d",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25",
+              "\ud83d\ude4f"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\ud83d\ude4f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one new",
+      "notes": [
+        {
+          "emoji": "\ud83e\udd96",
+          "at": 1800000000
+        }
+      ],
+      "times": {
+        "\ud83e\udd96": [
+          1800000000
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83e\udd96"
+          ],
+          "ranked": [
+            "\ud83e\udd96",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83e\udd96"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83e\udd96"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83e\udd96"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83e\udd96"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83e\udd96"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83e\udd96"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83e\udd96"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a last default used twice, and one new",
+      "notes": [
+        {
+          "emoji": "\ud83e\udd96",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799999999
+        }
+      ],
+      "times": {
+        "\u2753": [
+          1800000000,
+          1799999999
+        ],
+        "\ud83e\udd96": [
+          1800000000
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83e\udd96",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2753",
+            "\ud83e\udd96",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\u2753"
+            ],
+            "2": [
+              "\ud83e\udd96",
+              "\u2753"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83e\udd96",
+              "\u2753"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83e\udd96",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83e\udd96",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83e\udd96",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83e\udd96",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "text is no emoji",
+      "notes": [
+        {
+          "emoji": "ok",
+          "at": 1800000000
+        },
+        {
+          "emoji": "",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udd25\ud83d\udd25",
+          "at": 1800000000
+        }
+      ],
+      "times": {},
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one from the future",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000100
+        }
+      ],
+      "times": {
+        "\ud83d\udd25": [
+          1800000100
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83d\udd25"
+          ],
+          "ranked": [
+            "\ud83d\udd25",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udd25"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udd25"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udd25"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83d\udd25"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udd25"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two that count the same: the later one first",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000050
+        },
+        {
+          "emoji": "\ud83e\udd96",
+          "at": 1800000100
+        }
+      ],
+      "times": {
+        "\ud83d\udd25": [
+          1800000050
+        ],
+        "\ud83e\udd96": [
+          1800000100
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83e\udd96",
+            "\ud83d\udd25"
+          ],
+          "ranked": [
+            "\ud83e\udd96",
+            "\ud83d\udd25",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\ud83e\udd96"
+            ],
+            "2": [
+              "\ud83e\udd96",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83e\udd96",
+              "\ud83d\udd25"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83e\udd96",
+              "\ud83d\udd25"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83e\udd96",
+              "\ud83d\udd25"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83e\udd96",
+              "\ud83d\udd25"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83e\udd96",
+            "\ud83d\udd25"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twenty of one",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 0
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 2
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 3
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 4
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 5
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 6
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 7
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 8
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 9
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 10
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 11
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 12
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 13
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 14
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 15
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 16
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 17
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 18
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 19
+        }
+      ],
+      "times": {
+        "\ud83d\udd25": [
+          19,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twenty of one, then many others",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 0
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 2
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 3
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 4
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 5
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 6
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 7
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 8
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 9
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 10
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 11
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 12
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 13
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 14
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 15
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 16
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 17
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 18
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 19
+        },
+        {
+          "emoji": "\ud83d\ude00",
+          "at": 100
+        },
+        {
+          "emoji": "\ud83d\ude01",
+          "at": 101
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 102
+        },
+        {
+          "emoji": "\ud83d\ude03",
+          "at": 103
+        },
+        {
+          "emoji": "\ud83d\ude04",
+          "at": 104
+        },
+        {
+          "emoji": "\ud83d\ude05",
+          "at": 105
+        },
+        {
+          "emoji": "\ud83d\ude06",
+          "at": 106
+        },
+        {
+          "emoji": "\ud83d\ude07",
+          "at": 107
+        },
+        {
+          "emoji": "\ud83d\ude08",
+          "at": 108
+        },
+        {
+          "emoji": "\ud83d\ude09",
+          "at": 109
+        },
+        {
+          "emoji": "\ud83d\ude0a",
+          "at": 110
+        },
+        {
+          "emoji": "\ud83d\ude0b",
+          "at": 111
+        },
+        {
+          "emoji": "\ud83d\ude0c",
+          "at": 112
+        },
+        {
+          "emoji": "\ud83d\ude0d",
+          "at": 113
+        },
+        {
+          "emoji": "\ud83d\ude0e",
+          "at": 114
+        },
+        {
+          "emoji": "\ud83d\ude0f",
+          "at": 115
+        },
+        {
+          "emoji": "\ud83d\ude10",
+          "at": 116
+        },
+        {
+          "emoji": "\ud83d\ude11",
+          "at": 117
+        },
+        {
+          "emoji": "\ud83d\ude12",
+          "at": 118
+        },
+        {
+          "emoji": "\ud83d\ude13",
+          "at": 119
+        },
+        {
+          "emoji": "\ud83d\ude14",
+          "at": 120
+        },
+        {
+          "emoji": "\ud83d\ude15",
+          "at": 121
+        },
+        {
+          "emoji": "\ud83d\ude16",
+          "at": 122
+        },
+        {
+          "emoji": "\ud83d\ude17",
+          "at": 123
+        },
+        {
+          "emoji": "\ud83d\ude18",
+          "at": 124
+        },
+        {
+          "emoji": "\ud83d\ude19",
+          "at": 125
+        },
+        {
+          "emoji": "\ud83d\ude1a",
+          "at": 126
+        },
+        {
+          "emoji": "\ud83d\ude1b",
+          "at": 127
+        },
+        {
+          "emoji": "\ud83d\ude1c",
+          "at": 128
+        },
+        {
+          "emoji": "\ud83d\ude1d",
+          "at": 129
+        },
+        {
+          "emoji": "\ud83d\ude1e",
+          "at": 130
+        },
+        {
+          "emoji": "\ud83d\ude1f",
+          "at": 131
+        },
+        {
+          "emoji": "\ud83d\ude20",
+          "at": 132
+        },
+        {
+          "emoji": "\ud83d\ude21",
+          "at": 133
+        },
+        {
+          "emoji": "\ud83d\ude22",
+          "at": 134
+        },
+        {
+          "emoji": "\ud83d\ude23",
+          "at": 135
+        },
+        {
+          "emoji": "\ud83d\ude24",
+          "at": 136
+        },
+        {
+          "emoji": "\ud83d\ude25",
+          "at": 137
+        },
+        {
+          "emoji": "\ud83d\ude26",
+          "at": 138
+        },
+        {
+          "emoji": "\ud83d\ude27",
+          "at": 139
+        },
+        {
+          "emoji": "\ud83d\ude28",
+          "at": 140
+        },
+        {
+          "emoji": "\ud83d\ude29",
+          "at": 141
+        },
+        {
+          "emoji": "\ud83d\ude2a",
+          "at": 142
+        },
+        {
+          "emoji": "\ud83d\ude2b",
+          "at": 143
+        },
+        {
+          "emoji": "\ud83d\ude2c",
+          "at": 144
+        },
+        {
+          "emoji": "\ud83d\ude2d",
+          "at": 145
+        },
+        {
+          "emoji": "\ud83d\ude2e",
+          "at": 146
+        },
+        {
+          "emoji": "\ud83d\ude2f",
+          "at": 147
+        },
+        {
+          "emoji": "\ud83d\ude30",
+          "at": 148
+        },
+        {
+          "emoji": "\ud83d\ude31",
+          "at": 149
+        },
+        {
+          "emoji": "\ud83d\ude32",
+          "at": 150
+        },
+        {
+          "emoji": "\ud83d\ude33",
+          "at": 151
+        },
+        {
+          "emoji": "\ud83d\ude34",
+          "at": 152
+        },
+        {
+          "emoji": "\ud83d\ude35",
+          "at": 153
+        },
+        {
+          "emoji": "\ud83d\ude36",
+          "at": 154
+        },
+        {
+          "emoji": "\ud83d\ude37",
+          "at": 155
+        },
+        {
+          "emoji": "\ud83d\ude38",
+          "at": 156
+        },
+        {
+          "emoji": "\ud83d\ude39",
+          "at": 157
+        },
+        {
+          "emoji": "\ud83d\ude3a",
+          "at": 158
+        },
+        {
+          "emoji": "\ud83d\ude3b",
+          "at": 159
+        },
+        {
+          "emoji": "\ud83d\ude3c",
+          "at": 160
+        },
+        {
+          "emoji": "\ud83d\ude3d",
+          "at": 161
+        },
+        {
+          "emoji": "\ud83d\ude3e",
+          "at": 162
+        },
+        {
+          "emoji": "\ud83d\ude3f",
+          "at": 163
+        },
+        {
+          "emoji": "\ud83d\ude40",
+          "at": 164
+        }
+      ],
+      "times": {
+        "\ud83d\ude29": [
+          141
+        ],
+        "\ud83d\ude2a": [
+          142
+        ],
+        "\ud83d\ude2b": [
+          143
+        ],
+        "\ud83d\ude2c": [
+          144
+        ],
+        "\ud83d\ude2d": [
+          145
+        ],
+        "\ud83d\ude2e": [
+          146
+        ],
+        "\ud83d\ude2f": [
+          147
+        ],
+        "\ud83d\ude30": [
+          148
+        ],
+        "\ud83d\ude31": [
+          149
+        ],
+        "\ud83d\ude32": [
+          150
+        ],
+        "\ud83d\ude33": [
+          151
+        ],
+        "\ud83d\ude34": [
+          152
+        ],
+        "\ud83d\ude35": [
+          153
+        ],
+        "\ud83d\ude36": [
+          154
+        ],
+        "\ud83d\ude37": [
+          155
+        ],
+        "\ud83d\ude38": [
+          156
+        ],
+        "\ud83d\ude39": [
+          157
+        ],
+        "\ud83d\ude3a": [
+          158
+        ],
+        "\ud83d\ude3b": [
+          159
+        ],
+        "\ud83d\ude3c": [
+          160
+        ],
+        "\ud83d\ude3d": [
+          161
+        ],
+        "\ud83d\ude3e": [
+          162
+        ],
+        "\ud83d\ude3f": [
+          163
+        ],
+        "\ud83d\ude40": [
+          164
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u2764\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 200,
+          "row": [
+            "\ud83d\ude40",
+            "\ud83d\ude3f",
+            "\ud83d\ude3e",
+            "\ud83d\ude3d",
+            "\ud83d\ude3c",
+            "\ud83d\ude3b"
+          ],
+          "ranked": [
+            "\ud83d\ude40",
+            "\ud83d\ude3f",
+            "\ud83d\ude3e",
+            "\ud83d\ude3d",
+            "\ud83d\ude3c",
+            "\ud83d\ude3b"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\ude40"
+            ],
+            "2": [
+              "\ud83d\ude40",
+              "\ud83d\ude3f"
+            ],
+            "3": [
+              "\ud83d\ude40",
+              "\ud83d\ude3f",
+              "\ud83d\ude3e"
+            ],
+            "4": [
+              "\ud83d\ude40",
+              "\ud83d\ude3f",
+              "\ud83d\ude3e",
+              "\ud83d\ude3d"
+            ],
+            "5": [
+              "\ud83d\ude40",
+              "\ud83d\ude3f",
+              "\ud83d\ude3e",
+              "\ud83d\ude3d",
+              "\ud83d\ude3c"
+            ],
+            "6": [
+              "\ud83d\ude40",
+              "\ud83d\ude3f",
+              "\ud83d\ude3e",
+              "\ud83d\ude3d",
+              "\ud83d\ude3c",
+              "\ud83d\ude3b"
+            ]
+          },
+          "row_of_five": [
+            "\ud83d\ude40",
+            "\ud83d\ude3f",
+            "\ud83d\ude3e",
+            "\ud83d\ude3d",
+            "\ud83d\ude3c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 1",
+      "notes": [
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1799524800
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798574400
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1798790400
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1798488000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799438400
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1798574400
+        ],
+        "\u2753": [
+          1799438400
+        ],
+        "\ud83d\udc4e": [
+          1798790400
+        ],
+        "\ud83d\udcaf": [
+          1798488000
+        ],
+        "\ud83d\ude02": [
+          1799524800
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\ude02",
+            "\u2753",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\ude02"
+            ],
+            "2": [
+              "\ud83d\ude02",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\ude02",
+            "\u2753",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\ude02"
+            ],
+            "2": [
+              "\ud83d\ude02",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 2",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797710400
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1797667200
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798444800
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797624000
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799481600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799395200
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799827200,
+          1798444800
+        ],
+        "\ud83d\udc40": [
+          1799395200
+        ],
+        "\ud83d\udc4e": [
+          1799654400
+        ],
+        "\ud83d\udd25": [
+          1797710400,
+          1797624000
+        ],
+        "\ud83d\ude02": [
+          1797667200
+        ],
+        "\ud83d\ude4f": [
+          1797753600
+        ],
+        "\ud83e\udd79": [
+          1799481600
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83e\udd79",
+            "\ud83d\udc40",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83d\udd25"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83e\udd79",
+            "\ud83d\ude02",
+            "\ud83d\udc40",
+            "\ud83d\udd25"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\ud83e\udd79",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\ud83e\udd79",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\ud83e\udd79",
+              "\ud83d\udc40",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\ud83e\udd79",
+              "\ud83d\udc40",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83d\udd25"
+            ]
+          },
+          "row_of_five": [
+            "\ud83e\udd79",
+            "\ud83d\udc40",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83e\udd79"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83e\udd79"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83e\udd79"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 3",
+      "notes": [
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799568000
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798228800
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799611200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799611200
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798876800
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1797710400
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797494400
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1797667200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1798056000
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1797969600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799049600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799438400
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1798963200
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799438400
+        ],
+        "\u2764\ufe0f": [
+          1798963200,
+          1797667200
+        ],
+        "\ud83c\udf89": [
+          1799913600
+        ],
+        "\ud83d\udc40": [
+          1799611200,
+          1798876800,
+          1797969600
+        ],
+        "\ud83d\udc4d": [
+          1797753600,
+          1797710400
+        ],
+        "\ud83d\udc4e": [
+          1799568000
+        ],
+        "\ud83d\udd25": [
+          1799049600,
+          1797494400
+        ],
+        "\ud83d\ude02": [
+          1798228800
+        ],
+        "\ud83d\ude4f": [
+          1798056000,
+          1797753600
+        ],
+        "\ud83e\udee0": [
+          1799611200
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u203c\ufe0f",
+            "\ud83c\udf89"
+          ],
+          "ranked": [
+            "\ud83d\udc40",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83c\udf89"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc40"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc40"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\udc40"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u203c\ufe0f",
+              "\ud83c\udf89"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\ud83d\udc40"
+          ],
+          "ranked": [
+            "\ud83d\udc40",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\ude02"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc40"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc40"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\udc40"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\ud83d\udc40"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\ud83d\udc40"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\ud83d\udc40"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 4",
+      "notes": [
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1797796800
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1798660800
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799092800
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798315200
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1797667200
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798185600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1800000000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1797840000
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798142400
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1797710400
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798272000
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798574400
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1798488000
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1798142400
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798488000
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799179200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1798920000
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1798574400,
+          1797796800
+        ],
+        "\u2764\ufe0f": [
+          1798660800
+        ],
+        "\ud83c\udf89": [
+          1798488000
+        ],
+        "\ud83d\udc40": [
+          1798272000
+        ],
+        "\ud83d\udc4d": [
+          1799179200,
+          1798315200,
+          1798185600
+        ],
+        "\ud83d\udc4e": [
+          1798142400,
+          1797753600,
+          1797710400
+        ],
+        "\ud83d\udcaf": [
+          1797840000
+        ],
+        "\ud83d\udd25": [
+          1800000000,
+          1798488000
+        ],
+        "\ud83d\ude02": [
+          1798142400
+        ],
+        "\ud83d\ude4f": [
+          1799092800,
+          1798920000
+        ],
+        "\ud83e\udee0": [
+          1797667200
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\u203c\ufe0f",
+            "\ud83d\ude4f"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\ud83d\udd25",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\ud83d\udc4d",
+              "\ud83d\udd25"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25"
+            ],
+            "4": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f",
+              "\ud83d\ude4f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f",
+              "\ud83d\ude4f"
+            ]
+          },
+          "row_of_five": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude4f",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\u203c\ufe0f",
+            "\ud83d\ude4f"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\ud83d\udd25",
+            "\u2764\ufe0f",
+            "\ud83d\ude4f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f",
+              "\ud83d\ude4f"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 5",
+      "notes": [
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798401600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799136000
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799006400
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1799697600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799395200
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799870400
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799179200
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799740800
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799481600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1798833600
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1798401600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798963200
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1798876800
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799438400
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798272000
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799395200,
+          1798963200
+        ],
+        "\u2753": [
+          1799179200
+        ],
+        "\u2764\ufe0f": [
+          1799697600
+        ],
+        "\ud83c\udf89": [
+          1798272000
+        ],
+        "\ud83d\udc40": [
+          1799481600,
+          1798401600
+        ],
+        "\ud83d\udc4d": [
+          1799006400
+        ],
+        "\ud83d\udc4e": [
+          1799740800,
+          1798876800
+        ],
+        "\ud83d\udcaf": [
+          1799654400
+        ],
+        "\ud83d\udd25": [
+          1798833600,
+          1798401600
+        ],
+        "\ud83d\ude4f": [
+          1799870400,
+          1799136000
+        ],
+        "\ud83e\udd79": [
+          1799438400,
+          1797753600
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\ude4f",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\ud83d\ude4f",
+            "\u2764\ufe0f",
+            "\ud83d\udc40",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4e"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\ude4f",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude4f",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\ud83d\ude4f",
+            "\ud83d\udc4d",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4e"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4e",
+              "\ud83d\ude4f",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude4f",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude4f",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude4f",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 6",
+      "notes": [
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1798444800
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798272000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1797710400
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1798272000
+        ],
+        "\ud83d\udcaf": [
+          1797710400
+        ],
+        "\ud83e\udd79": [
+          1798444800
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 7",
+      "notes": [
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1798315200
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799611200
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1797494400
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1797710400
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798228800
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1798531200
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799352000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799784000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797451200
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1797580800
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1797840000
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1798444800
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1797840000
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799092800
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798790400
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799222400
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798790400
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799092800
+        ],
+        "\u2753": [
+          1799352000,
+          1797710400
+        ],
+        "\u2764\ufe0f": [
+          1797840000
+        ],
+        "\ud83c\udf89": [
+          1798790400,
+          1797494400
+        ],
+        "\ud83d\udc40": [
+          1798228800
+        ],
+        "\ud83d\udc4d": [
+          1798790400,
+          1797580800
+        ],
+        "\ud83d\udc4e": [
+          1799784000,
+          1798531200
+        ],
+        "\ud83d\udd25": [
+          1799611200,
+          1797753600,
+          1797451200
+        ],
+        "\ud83d\ude02": [
+          1797840000
+        ],
+        "\ud83d\ude4f": [
+          1799222400,
+          1798444800
+        ],
+        "\ud83e\udd79": [
+          1798315200
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude4f",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\udc4e",
+            "\u2753",
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\u203c\ufe0f",
+            "\ud83d\ude4f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4e"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udd25",
+              "\ud83d\udc4e",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83d\udd25",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83d\udd25",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\ud83d\udd25",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude4f",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udd25",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\udc4e",
+            "\u2753",
+            "\ud83d\udc4d",
+            "\u203c\ufe0f",
+            "\ud83d\udd25",
+            "\u2764\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4e"
+            ],
+            "2": [
+              "\ud83d\udc4e",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udd25",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83d\udd25",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 8",
+      "notes": [
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799697600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799784000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1798833600
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1798185600
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1798228800
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798704000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1798617600
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798704000
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799438400
+        },
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1799222400
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799568000
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799049600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1798790400
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798056000
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798963200
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799784000
+        ],
+        "\u2753": [
+          1798833600
+        ],
+        "\u2764\ufe0f": [
+          1799222400
+        ],
+        "\ud83c\udf89": [
+          1799697600,
+          1799568000,
+          1798963200
+        ],
+        "\ud83d\udc40": [
+          1798056000
+        ],
+        "\ud83d\udcaf": [
+          1798617600,
+          1798185600
+        ],
+        "\ud83d\ude02": [
+          1798704000
+        ],
+        "\ud83d\ude4f": [
+          1798790400
+        ],
+        "\ud83e\udd79": [
+          1799049600,
+          1798228800
+        ],
+        "\ud83e\udee0": [
+          1799438400
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83c\udf89",
+            "\ud83e\udd79",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83c\udf89",
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\u2753",
+            "\ud83d\ude02",
+            "\ud83e\udd79"
+          ],
+          "menu": {
+            "1": [
+              "\ud83c\udf89"
+            ],
+            "2": [
+              "\ud83c\udf89",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\ud83e\udd79",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83c\udf89",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83c\udf89",
+            "\ud83e\udd79",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83c\udf89",
+            "\u203c\ufe0f",
+            "\u2764\ufe0f",
+            "\u2753",
+            "\ud83d\ude02",
+            "\ud83e\udd79"
+          ],
+          "menu": {
+            "1": [
+              "\ud83c\udf89"
+            ],
+            "2": [
+              "\ud83c\udf89",
+              "\u203c\ufe0f"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\u203c\ufe0f"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83c\udf89",
+              "\ud83e\udd79",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83c\udf89",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 9",
+      "notes": [
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1798056000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1798963200
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799395200
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799438400
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1799524800
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799395200
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799827200
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798704000
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1798272000
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799870400
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799438400
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1797580800
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1797840000
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1797840000
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798401600
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799784000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1797969600
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799524800
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798660800
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1799784000
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1797580800
+        ],
+        "\u2753": [
+          1799524800,
+          1799438400,
+          1797969600
+        ],
+        "\ud83c\udf89": [
+          1799784000,
+          1798704000
+        ],
+        "\ud83d\udc40": [
+          1799784000,
+          1799438400
+        ],
+        "\ud83d\udc4d": [
+          1799827200,
+          1798660800
+        ],
+        "\ud83d\udc4e": [
+          1799395200
+        ],
+        "\ud83d\udcaf": [
+          1797840000,
+          1797753600
+        ],
+        "\ud83d\udd25": [
+          1798963200,
+          1798056000
+        ],
+        "\ud83d\ude02": [
+          1798401600
+        ],
+        "\ud83d\ude4f": [
+          1799395200
+        ],
+        "\ud83e\udd79": [
+          1799913600,
+          1799870400,
+          1798272000,
+          1797840000
+        ],
+        "\ud83e\udee0": [
+          1799524800
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\ud83c\udf89",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83e\udd79",
+            "\u2753",
+            "\ud83d\udc4d",
+            "\ud83d\udc40",
+            "\ud83c\udf89",
+            "\ud83d\udc4e"
+          ],
+          "menu": {
+            "1": [
+              "\ud83e\udd79"
+            ],
+            "2": [
+              "\ud83e\udd79",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc40",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc40",
+              "\ud83c\udf89",
+              "\u2753"
+            ],
+            "6": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\ud83c\udf89",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udc40",
+            "\ud83c\udf89",
+            "\u2753"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\ud83c\udf89",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83e\udd79",
+            "\u2753",
+            "\ud83d\udc4d",
+            "\ud83d\udc40",
+            "\ud83d\udc4e",
+            "\ud83c\udf89"
+          ],
+          "menu": {
+            "1": [
+              "\ud83e\udd79"
+            ],
+            "2": [
+              "\ud83e\udd79",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc40",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\u2753"
+            ],
+            "6": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\udc40",
+              "\ud83c\udf89",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\udc40",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 10",
+      "notes": [
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1798920000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799697600
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1799654400
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799092800
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1798617600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1799308800
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799611200
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799092800
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1797969600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1799524800
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1797451200
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1797883200
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1799049600
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798099200
+        },
+        {
+          "emoji": "\u203c\ufe0f",
+          "at": 1798488000
+        },
+        {
+          "emoji": "\u2753",
+          "at": 1798056000
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1798315200
+        },
+        {
+          "emoji": "\ud83c\udf89",
+          "at": 1799049600
+        }
+      ],
+      "times": {
+        "\u203c\ufe0f": [
+          1799611200,
+          1799524800,
+          1798488000,
+          1798099200
+        ],
+        "\u2753": [
+          1799697600,
+          1799654400,
+          1798056000
+        ],
+        "\ud83c\udf89": [
+          1799049600,
+          1798920000
+        ],
+        "\ud83d\udc4e": [
+          1799049600,
+          1798315200
+        ],
+        "\ud83d\udcaf": [
+          1799092800
+        ],
+        "\ud83d\udd25": [
+          1797969600
+        ],
+        "\ud83d\ude02": [
+          1798617600
+        ],
+        "\ud83d\ude4f": [
+          1799308800,
+          1797451200
+        ],
+        "\ud83e\udd79": [
+          1797883200
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83c\udf89",
+            "\ud83d\ude4f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\u2753",
+            "\ud83d\udc4e",
+            "\ud83c\udf89",
+            "\ud83d\ude02",
+            "\ud83d\ude4f"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83c\udf89",
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83c\udf89",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\ud83c\udf89",
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83c\udf89",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\ud83c\udf89",
+            "\ud83d\ude4f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\u203c\ufe0f",
+            "\u2753",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83c\udf89",
+            "\ud83d\ude4f"
+          ],
+          "menu": {
+            "1": [
+              "\u203c\ufe0f"
+            ],
+            "2": [
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "3": [
+              "\ud83d\udc4e",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "4": [
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "5": [
+              "\ud83c\udf89",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ],
+            "6": [
+              "\ud83c\udf89",
+              "\ud83d\ude4f",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\ud83c\udf89",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 11",
+      "notes": [
+        {
+          "emoji": "\u2764\ufe0f",
+          "at": 1798142400
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798488000
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1797494400
+        },
+        {
+          "emoji": "\ud83d\udc4e",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1798833600
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1798920000
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1798228800
+        }
+      ],
+      "times": {
+        "\u2764\ufe0f": [
+          1798142400
+        ],
+        "\ud83d\udc4d": [
+          1798488000,
+          1798228800
+        ],
+        "\ud83d\udc4e": [
+          1797753600
+        ],
+        "\ud83d\udcaf": [
+          1798920000
+        ],
+        "\ud83d\ude02": [
+          1797494400
+        ],
+        "\ud83e\udd79": [
+          1798833600
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udcaf",
+            "\ud83e\udd79"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udcaf",
+            "\ud83e\udd79"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udcaf"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\ud83d\udcaf",
+              "\ud83e\udd79"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\ud83d\udcaf"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\u2764\ufe0f",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f",
+            "\u2753"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e"
+            ],
+            "4": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83d\udc4e",
+              "\ud83d\ude02",
+              "\u203c\ufe0f",
+              "\u2753"
+            ]
+          },
+          "row_of_five": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83d\udc4e",
+            "\ud83d\ude02",
+            "\u203c\ufe0f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "walk 12",
+      "notes": [
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1797796800
+        },
+        {
+          "emoji": "\ud83d\udcaf",
+          "at": 1799136000
+        },
+        {
+          "emoji": "\ud83d\udd25",
+          "at": 1799913600
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1797753600
+        },
+        {
+          "emoji": "\ud83d\ude4f",
+          "at": 1798790400
+        },
+        {
+          "emoji": "\ud83d\ude02",
+          "at": 1797969600
+        },
+        {
+          "emoji": "\ud83d\udc40",
+          "at": 1798358400
+        },
+        {
+          "emoji": "\ud83e\udd79",
+          "at": 1799956800
+        },
+        {
+          "emoji": "\ud83d\udc4d",
+          "at": 1799784000
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1798358400
+        },
+        {
+          "emoji": "\ud83e\udee0",
+          "at": 1798747200
+        }
+      ],
+      "times": {
+        "\ud83d\udc40": [
+          1798358400
+        ],
+        "\ud83d\udc4d": [
+          1799784000
+        ],
+        "\ud83d\udcaf": [
+          1799136000
+        ],
+        "\ud83d\udd25": [
+          1799913600
+        ],
+        "\ud83d\ude02": [
+          1797969600,
+          1797753600
+        ],
+        "\ud83d\ude4f": [
+          1798790400
+        ],
+        "\ud83e\udd79": [
+          1799956800,
+          1797796800
+        ],
+        "\ud83e\udee0": [
+          1798747200,
+          1798358400
+        ]
+      },
+      "at": [
+        {
+          "now": 1800000000,
+          "row": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udd25",
+            "\ud83d\ude02",
+            "\ud83e\udee0",
+            "\ud83d\udcaf"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\ud83e\udd79",
+            "\ud83d\ude02",
+            "\ud83d\udd25",
+            "\ud83e\udee0",
+            "\ud83d\udcaf"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d"
+            ],
+            "3": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\ude02"
+            ],
+            "4": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude02"
+            ],
+            "5": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude02",
+              "\ud83e\udee0"
+            ],
+            "6": [
+              "\ud83e\udd79",
+              "\ud83d\udc4d",
+              "\ud83d\udd25",
+              "\ud83d\ude02",
+              "\ud83e\udee0",
+              "\ud83d\udcaf"
+            ]
+          },
+          "row_of_five": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udd25",
+            "\ud83d\ude02",
+            "\ud83e\udee0"
+          ]
+        },
+        {
+          "now": 1800777600,
+          "row": [
+            "\u2764\ufe0f",
+            "\ud83d\udc4d",
+            "\ud83e\udd79",
+            "\ud83d\ude02",
+            "\ud83d\udd25",
+            "\ud83e\udee0"
+          ],
+          "ranked": [
+            "\ud83d\udc4d",
+            "\ud83d\ude02",
+            "\ud83e\udd79",
+            "\ud83d\udd25",
+            "\ud83e\udee0",
+            "\u2764\ufe0f"
+          ],
+          "menu": {
+            "1": [
+              "\ud83d\udc4d"
+            ],
+            "2": [
+              "\ud83d\udc4d",
+              "\ud83d\ude02"
+            ],
+            "3": [
+              "\ud83d\udc4d",
+              "\ud83e\udd79",
+              "\ud83d\ude02"
+            ],
+            "4": [
+              "\ud83d\udc4d",
+              "\ud83e\udd79",
+              "\ud83d\ude02",
+              "\ud83d\udd25"
+            ],
+            "5": [
+              "\ud83d\udc4d",
+              "\ud83e\udd79",
+              "\ud83d\ude02",
+              "\ud83d\udd25",
+              "\ud83e\udee0"
+            ],
+            "6": [
+              "\u2764\ufe0f",
+              "\ud83d\udc4d",
+              "\ud83e\udd79",
+              "\ud83d\ude02",
+              "\ud83d\udd25",
+              "\ud83e\udee0"
+            ]
+          },
+          "row_of_five": [
+            "\ud83e\udd79",
+            "\ud83d\udc4d",
+            "\ud83d\udd25",
+            "\ud83d\ude02",
+            "\ud83e\udee0"
+          ]
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "json": "{\"\ud83d\udd25\":[5,3],\"lol\":[1],\"\ud83d\ude4f\":\"x\",\"\ud83d\udc4d\":[2,\"y\"]}",
+      "times": {
+        "\ud83d\udc4d": [
+          2
+        ],
+        "\ud83d\udd25": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "json": "{\"\ud83d\udd25\":[true,-5,1.5,99999999999,7]}",
+      "times": {
+        "\ud83d\udd25": [
+          7
+        ]
+      }
+    },
+    {
+      "json": "{\"\ud83d\udd25\":[87400,87401]}",
+      "times": {
+        "\ud83d\udd25": [
+          87400
+        ]
+      }
+    },
+    {
+      "json": "{\"\ud83d\udd25\":[3.0,3,4]}",
+      "times": {
+        "\ud83d\udd25": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "json": "{\"\ud83d\udd25\":[]}",
+      "times": {}
+    },
+    {
+      "json": "{}",
+      "times": {}
+    },
+    {
+      "json": "[]",
+      "times": {}
+    }
+  ],
+  "merges": [
+    {
+      "one": {
+        "\ud83d\udd25": [
+          1
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "one_without_the_other": {
+        "\ud83d\ude4f": [
+          5
+        ]
+      }
+    },
+    {
+      "one": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ]
+      },
+      "other": {
+        "\ud83e\udd79": [
+          9
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ],
+        "\ud83e\udd79": [
+          9
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ],
+        "\ud83e\udd79": [
+          9
+        ]
+      },
+      "one_without_the_other": {
+        "\ud83d\udd25": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "one": {
+        "\ud83d\udd25": [
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other": {
+        "\ud83d\udd25": [
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "one_without_the_other": {}
+    },
+    {
+      "one": {
+        "\ud83d\udd25": [
+          30,
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other": {
+        "\ud83d\udd25": [
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          30,
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          30,
+          20,
+          10
+        ],
+        "\ud83d\ude4f": [
+          5
+        ]
+      },
+      "one_without_the_other": {
+        "\ud83d\udd25": [
+          30
+        ]
+      }
+    },
+    {
+      "one": {},
+      "other": {
+        "\ud83d\udd25": [
+          1
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          1
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          1
+        ]
+      },
+      "one_without_the_other": {}
+    },
+    {
+      "one": {
+        "\ud83d\udd25": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "other": {
+        "\ud83d\udd25": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      "merged": {
+        "\ud83d\udd25": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      "other_way_round": {
+        "\ud83d\udd25": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      "one_without_the_other": {
+        "\ud83d\udd25": [
+          3,
+          2,
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "with_own": [
+    {
+      "mine": "\ud83e\udd96",
+      "row": [
+        "\u2764\ufe0f",
+        "\ud83d\udc4d",
+        "\ud83d\udc4e",
+        "\ud83d\ude02",
+        "\u203c\ufe0f",
+        "\ud83e\udd96"
+      ]
+    },
+    {
+      "mine": "\ud83d\udc4d",
+      "row": [
+        "\u2764\ufe0f",
+        "\ud83d\udc4d",
+        "\ud83d\udc4e",
+        "\ud83d\ude02",
+        "\u203c\ufe0f",
+        "\u2753"
+      ]
+    },
+    {
+      "mine": null,
+      "row": [
+        "\u2764\ufe0f",
+        "\ud83d\udc4d",
+        "\ud83d\udc4e",
+        "\ud83d\ude02",
+        "\u203c\ufe0f",
+        "\u2753"
+      ]
+    }
+  ]
+}

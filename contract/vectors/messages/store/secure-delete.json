@@ -1,0 +1,108 @@
+{
+  "_note": "Words that leave a message also leave its database file. Written with the pinned MessagesStore on a real file. After each step its write-ahead log is emptied; search_finds are the words the index still finds, file_holds those whose letters are still in the file. pragma is PRAGMA secure_delete on the connection, index the setting of the full-text index, whose settings are index_settings.",
+  "words": [
+    "quillonmark",
+    "zephyrimark",
+    "vortexamark",
+    "jasperomark",
+    "kelvinimark",
+    "oblongamark"
+  ],
+  "pragma": 1,
+  "index": 1,
+  "index_settings": [
+    "secure-delete",
+    "version"
+  ],
+  "steps": [
+    {
+      "name": "written",
+      "sql": [
+        "INSERT INTO contact(id, account_id, updated_at) VALUES (1, 'a', 0)",
+        "INSERT INTO conversation(id, server_id, kind, state, last_activity_at, created_at) VALUES (1, 'c', 1, 0, 0, 0)",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (1, 1, 1, x'01', 1, 1, 0, 0, 0, 'quillonmark one', NULL)",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (2, 1, 1, x'02', 2, 1, 0, 0, 0, 'zephyrimark two', NULL)",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (3, 1, 1, x'03', 3, 1, 0, 0, 0, 'vortexamark three', NULL)",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (4, 1, 1, x'04', 4, 1, 0, 0, 0, NULL, 'jasperomark four')",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (5, 1, 1, x'05', 5, 1, 0, 0, 0, 'kelvinimark five', NULL)",
+        "INSERT INTO message(id, conversation_id, author_id, client_id, sort_key, membership_version, sent_at, kind, state, body, card_title) VALUES (6, 1, 1, x'06', 6, 1, 0, 0, 0, 'oblongamark \u00e9t\u00e9', NULL)"
+      ],
+      "search_finds": [
+        "quillonmark",
+        "zephyrimark",
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ],
+      "file_holds": [
+        "quillonmark",
+        "zephyrimark",
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ]
+    },
+    {
+      "name": "edited",
+      "sql": [
+        "UPDATE message SET body = 'other words' WHERE id = 1"
+      ],
+      "search_finds": [
+        "zephyrimark",
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ],
+      "file_holds": [
+        "zephyrimark",
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ]
+    },
+    {
+      "name": "unsent",
+      "sql": [
+        "UPDATE message SET body = NULL, state = 4 WHERE id = 2"
+      ],
+      "search_finds": [
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ],
+      "file_holds": [
+        "vortexamark",
+        "jasperomark",
+        "kelvinimark",
+        "oblongamark"
+      ]
+    },
+    {
+      "name": "deleted",
+      "sql": [
+        "DELETE FROM message WHERE id IN (3, 4)"
+      ],
+      "search_finds": [
+        "kelvinimark",
+        "oblongamark"
+      ],
+      "file_holds": [
+        "kelvinimark",
+        "oblongamark"
+      ]
+    },
+    {
+      "name": "the conversation deleted",
+      "sql": [
+        "DELETE FROM conversation WHERE id = 1"
+      ],
+      "search_finds": [],
+      "file_holds": []
+    }
+  ]
+}

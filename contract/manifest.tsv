@@ -1,0 +1,472 @@
+# What contract/ holds: the machine form of docs/plan/01, 4.2. People edit this file, and no other file here; run
+# scripts/contract-sync.sh after an edit. One row per file; the cells are apart by a tab.
+# A row of the kind "folder" copies nothing: every file of that iOS folder must have a row, so a new one there stops the sync.
+# A file with the source "overlay" is written by our own tests inside a copy of the pinned iOS
+# tree (scripts/ios-overlay.sh); its writer is the run and the Swift test target.
+# A file with the source "android" is written by a Kotlin test in contract-android/. A reader "mac <Target>" is the Swift test target that
+# opens it in the import run.
+# A file with the source "design" is of something the pinned iOS does not have: no run of ours makes it. It is written
+# from a design and later checked by both apps. Its row is pending until then; contract/ holds no such file.
+# The state "after the pin": iOS changed the rule after the pin. The cases are written by hand in tools/contract/after-the-pin/ and are
+# checked against the iOS commit that has the rule, once it is there; with the next pin they go into the exporter.
+# The state "waits <12 digits>": the overlay file's exporter is here (the first digits of its SHA-256) and its run was not possible yet.
+# contract/ does not hold the file; the lint fails when the exporter is newer than the mark. Before the sync after the run it says ready.
+# readers: the test classes and lints that read the file, - until the first one exists. blocks: the steps that wait for it.
+# A row of the kind "source" is an iOS file that is not copied: contract.lock keeps its hash, so a bump reports a change.
+kind	source	state	destination	ios path	writer	readers	owner	group	blocks	direction
+folder	ios	ready	contract/messages-fixtures/	docs/messages-fixtures/	iOS	-	05	-	-	-
+vector	fixture	ready	contract/messages-fixtures/accept-proof.json	docs/messages-fixtures/accept-proof.json	iOS	:core:messages-core AcceptStatementTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/ack-request.json	docs/messages-fixtures/ack-request.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/ack-response.json	docs/messages-fixtures/ack-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/ai-reports.json	docs/messages-fixtures/ai-reports.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/attachment-download-response.json	docs/messages-fixtures/attachment-download-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/attachment-finalize-response.json	docs/messages-fixtures/attachment-finalize-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/attachment-reserve-request.json	docs/messages-fixtures/attachment-reserve-request.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/attachment-reserve-response.json	docs/messages-fixtures/attachment-reserve-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-card-mention.json	docs/messages-fixtures/body-card-mention.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-file.json	docs/messages-fixtures/body-file.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-name-again.json	docs/messages-fixtures/body-group-name-again.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-name.json	docs/messages-fixtures/body-group-name.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-photo-again.json	docs/messages-fixtures/body-group-photo-again.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-photo-removed.json	docs/messages-fixtures/body-group-photo-removed.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-photo-wanted.json	docs/messages-fixtures/body-group-photo-wanted.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-group-photo.json	docs/messages-fixtures/body-group-photo.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-media.json	docs/messages-fixtures/body-media.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/body-receipt-group.json	docs/messages-fixtures/body-receipt-group.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/bundle-duplicate.json	docs/messages-fixtures/bundle-duplicate.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/bundle-request.json	docs/messages-fixtures/bundle-request.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/bundle-response.json	docs/messages-fixtures/bundle-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-host-idna.json	docs/messages-fixtures/comment-host-idna.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-hosts.json	docs/messages-fixtures/comment-hosts.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-index.json	docs/messages-fixtures/comment-index.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-links.json	docs/messages-fixtures/comment-links.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-one-response.json	docs/messages-fixtures/comment-one-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-post-request.json	docs/messages-fixtures/comment-post-request.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/comment-read-response.json	docs/messages-fixtures/comment-read-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/commit-create-request.json	docs/messages-fixtures/commit-create-request.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/devices-get.json	docs/messages-fixtures/devices-get.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/error-devices-changed.json	docs/messages-fixtures/error-devices-changed.json	iOS	:engine:messages ServerErrorTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/error-expired.json	docs/messages-fixtures/error-expired.json	iOS	:engine:messages ServerErrorTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/error-id-reused.json	docs/messages-fixtures/error-id-reused.json	iOS	:engine:messages ServerErrorTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/error-membership-stale.json	docs/messages-fixtures/error-membership-stale.json	iOS	:engine:messages ServerErrorTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/error-rate-limited.json	docs/messages-fixtures/error-rate-limited.json	iOS	:engine:messages ServerErrorTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/events.sse	docs/messages-fixtures/events.sse	iOS	:core:messages-core EventStreamTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/invite-create-response.json	docs/messages-fixtures/invite-create-response.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/invite-preview.json	docs/messages-fixtures/invite-preview.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/protocol-vectors.json	docs/messages-fixtures/protocol-vectors.json	iOS	:core:messages-core IdentifiersTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/push-clear.json	docs/messages-fixtures/push-clear.json	iOS	:core:messages-core PushInfoTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/push-fetch-hint.json	docs/messages-fixtures/push-fetch-hint.json	iOS	:core:messages-core PushInfoTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/push-mention.json	docs/messages-fixtures/push-mention.json	iOS	:core:messages-core PushInfoTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/push-message.json	docs/messages-fixtures/push-message.json	iOS	:core:messages-core PushInfoTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/push-unsend.json	docs/messages-fixtures/push-unsend.json	iOS	:core:messages-core PushInfoTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/queue-page.json	docs/messages-fixtures/queue-page.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/queue-row.json	docs/messages-fixtures/queue-row.json	iOS	-	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/report-request.json	docs/messages-fixtures/report-request.json	iOS	:core:messages-core ReportManifestTests	05	M0	C4, 05 M2	swift
+vector	fixture	ready	contract/messages-fixtures/unread.json	docs/messages-fixtures/unread.json	iOS	-	05	M0	C4, 05 M2	swift
+asset	ios	ready	contract/storage/schema.json	Packages/PlainKit/Tests/StorageTests/Goldens/schema.json	iOS	-	04	S1	C2, 04 E2	-
+asset	ios	ready	contract/strings/Localizable.xcstrings	Localization/Localizable.xcstrings	iOS	tools/strings/strings.py	01	-	F1.4	-
+asset	ios	ready	contract/strings/InfoPlist.xcstrings	Plain/InfoPlist.xcstrings	iOS	tools/strings/strings.py	01	-	F1.4	-
+asset	ios	ready	contract/strings/AppShortcuts.xcstrings	Plain/AppShortcuts.xcstrings	iOS	tools/strings/strings.py	01	-	F1.4	-
+asset	ios	ready	contract/help/help.json	Packages/PlainKit/Sources/FeatureUI/Resources/help.json	iOS	tools/help/help.py	03	-	F1.4	-
+folder	ios	ready	contract/soundtrack/	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/	iOS	-	03	-	-	-
+asset	ios	ready	contract/soundtrack/NOTICE.txt	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/NOTICE.txt	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/bass.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/bass.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/brushes.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/brushes.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/ending.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/ending.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/guitar.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/guitar.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/rhodes.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/rhodes.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/score.json	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/score.json	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/stamp.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/stamp.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/step-1.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/step-1.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/step-2.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/step-2.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/step-3.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/step-3.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/soundtrack/vibes.m4a	Packages/PlainKit/Sources/Soundtrack/Resources/Soundtrack/vibes.m4a	iOS	-	03	-	X1	-
+asset	ios	ready	contract/docs/messages-protocol.md	docs/messages-protocol.md	iOS	-	05	-	-	-
+asset	ios	ready	contract/docs/messages-api.md	docs/messages-api.md	iOS	-	05	-	-	-
+asset	ios	ready	contract/docs/messages-auth.md	docs/messages-auth.md	iOS	-	05	-	-	-
+asset	ios	ready	contract/docs/state-rules.md	docs/state-rules.md	iOS	-	03	-	-	-
+asset	ios	ready	contract/docs/ui-reference.md	docs/ui-reference.md	iOS	-	03	-	-	-
+asset	ios	ready	contract/docs/ui-motion.md	docs/ui-motion.md	iOS	-	03	-	-	-
+asset	ios	ready	contract/docs/localization.md	docs/localization.md	iOS	-	01	-	-	-
+asset	ios	ready	contract/docs/research/team-consent-card.json	docs/research/team-consent-card.json	iOS	:core:browser-core TeamConsentCardVersionTests	05	-	C1.1	-
+asset	ios	ready	contract/perf/budgets.json	perf/budgets.json	iOS	-	01	-	F5.3	-
+asset	ios	ready	contract/blocklists/sources.json	tools/blocklists/sources.json	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/manifest.json	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/manifest.json	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/trackers.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/trackers.txt	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/tracker-exceptions.json	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/tracker-exceptions.json	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/NOTICE.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/NOTICE.txt	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/rules.json	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/rules.json	iOS	-	02	-	02 7.12	-
+asset	ios	ready	contract/blocklists/rules-NOTICE.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/NOTICE.txt	iOS	-	02	-	02 7.12	-
+asset	ios	ready	contract/blocklists/autoconsent.js	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/autoconsent.js	iOS	-	02	-	02 7.0a, 02 7.12	-
+asset	ios	ready	contract/blocklists/MPL-2.0.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/MPL-2.0.txt	iOS	-	02	-	02 7.12	-
+asset	ios	ready	contract/autoconsent/package.json	tools/autoconsent/package.json	iOS	-	02	-	02 7.12	-
+asset	ios	ready	contract/public-suffix/PublicSuffixRules.swift	Packages/PlainKit/Sources/BrowserCore/PublicSuffixRules.swift	iOS	-	01	-	C1	-
+asset	ios	ready	contract/tools/perf_ab.py	scripts/lib/perf_ab.py	iOS	-	01	-	F5.3	-
+generated	generator	ready	contract/generated/signposts.json	-	contract-sync.sh	tools/parity/signposts.py	01	-	F5.1	-
+generated	generator	ready	contract/generated/fixed-choices.json	-	contract-sync.sh	tools/parity/fixed-choices.py	01	-	C1.1	-
+generated	generator	ready	contract/generated/palette.json	-	contract-sync.sh	tools/parity/palette.py	03	-	P3-01	-
+generated	generator	ready	contract/generated/motion.json	-	contract-sync.sh	tools/parity/motion.py	03	-	P3-02	-
+generated	generator	ready	contract/generated/ui-tests.json	-	contract-sync.sh	tools/parity/ui-tests.py	01	-	F1.5	-
+generated	generator	ready	contract/generated/strings.json	-	contract-sync.sh	tools/strings/strings.py	01	-	F1.4	-
+source	ios	ready	-	Packages/PlainKit/Sources/Reader/Resources/Reader/Readability.js	iOS	-	02	-	-	-
+source	ios	ready	-	Packages/PlainKit/Sources/Reader/Resources/Reader/Readability-readerable.js	iOS	-	02	-	-	-
+asset	overlay	ready	contract/vectors/made-by.json	-	ios-overlay.sh	-	01	-	-	-
+vector	overlay	ready	contract/vectors/messages/hpke-seal.json	-	mac MessagesCoreTests	:core:messages-core EnvelopeVectorTests	05	M1	SP-2, C4, 05 M2	both
+vector	overlay	ready	contract/vectors/messages/padding.json	-	mac MessagesCoreTests	:core:messages-core EnvelopeVectorTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/device-join.json	-	mac MessagesCoreTests	:core:messages-core DeviceJoinVectorTests	05	join	SP-2, 05 M2.7	both
+vector	overlay	ready	contract/vectors/messages/join/join-reject.json	-	mac MessagesCoreTests	:core:messages-core DeviceJoinVectorTests	05	join	SP-2, 05 M2.7	swift
+vector	overlay	ready	contract/vectors/messages/join/join-commit.json	-	mac MessagesCoreTests	:core:messages-core CaseFilesTests, :core:messages-core DeviceJoinVectorTests	05	join	05 M2.7	swift
+vector	overlay	ready	contract/vectors/messages/signatures.json	-	mac MessagesCoreTests	:core:messages-core CryptoTests	05	M1	SP-2, C4, 05 M2.2	swift
+vector	android	ready	contract-android/messages/hpke-seal.json	-	:core:messages-core	mac MessagesCoreTests	05	M1	SP-2, C4, 05 M2	kotlin
+vector	android	ready	contract-android/messages/device-join.json	-	:core:messages-core	mac MessagesCoreTests	05	join	SP-2, 05 M2.7	kotlin
+asset	android	ready	contract-android/paper/edges.png	-	tools/parity/paper-poses.py	:ui:design-system PaperPosesTest	03	-	03 P3-55	-
+asset	android	ready	contract-android/paper/looks.png	-	tools/parity/paper-poses.py	:ui:design-system PaperPosesTest	03	-	03 P3-55	-
+asset	android	ready	contract-android/opened-by-ios.json	-	ios-overlay.sh	-	01	-	-	-
+vector	overlay	ready	contract/vectors/messages/store/schema.json	-	mac MessagesTests	-	05	S1	05 M5.2	swift
+vector	overlay	ready	contract/vectors/storage/host-correction.json	-	mac BrowserCoreTests	-	04	S2	C1	swift
+vector	overlay	ready	contract/vectors/storage/import.json	-	mac BrowserImportTests	:engine:import ImportContractTests, :core:browser-core ImportRulesTests	04	S2	04 E10	swift
+vector	fixture	ready	contract/vectors/sqlite/date-parser.json	Packages/PlainKit/Tests/PlainSQLiteTests/Values/date-parser.json	iOS	ValueGoldenTests	04	S2	C2.2	swift
+vector	fixture	ready	contract/vectors/sqlite/values.json	Packages/PlainKit/Tests/PlainSQLiteTests/Values/values.json	iOS	ValueGoldenTests	04	S2	C2.2	swift
+vector	overlay	ready	contract/vectors/storage/fts-normalization.json	-	mac StorageTests	:core:storage HistoryTests	04	S2	04 E5	swift
+vector	overlay	ready	contract/vectors/browser/paper-tile.json	-	mac DesignSystemTests	-	03	-	03 P3-01	swift
+vector	overlay	ready	contract/vectors/browser/soundtrack-rules.json	-	mac SoundtrackTests	-	03	-	X1	swift
+asset	overlay	ready	contract/test-pages/index.json	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/_meetups-r.php.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/a.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/app-bar.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/article.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/audio-tail.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/audio.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/autoplay.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/b.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/big.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/blocking.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/c.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/camera.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/carrier-www.ups.com-track.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/checkout-card.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/checkout-done.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/checkout-frame.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/checkout.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/closer-opener.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/closer.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/closes-itself-opener.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/closes-itself.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/clutter.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/consent.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/cookie.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/count-second.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/count.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/custom-player.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dark-header.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dark-only-site.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dark-player-site.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dark-site.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/details.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-ada.vcf	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-archive.zip	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-attachment.txt	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-broken.pkpass	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-chair.usdz	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-family.pkpasses	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-installer.dmg	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-invite.ics	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-package.pkg	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-page.txt	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-report.pdf	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-report.pdf-attachment.pdf	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-ticket.pkpass	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/dl-two.ics	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/downloads.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/echo-q-plain-utm_source-test.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/echo.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-instagram-ABC123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-instagram-GONE99.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/file.txt	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/files.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fixed-header.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fold-desktop.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fold.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/footer.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/framed-location.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/framed-photo.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-article-asks.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-article-leaves.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-article.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-asks-late.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-endless.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-field.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-fields.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-focus.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-greedy.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-inner.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-link--http-3A-2F-2Flocalhost-2Fa.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-link-http-3A-2F-2Flocalhost-2Fa.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-link.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-menu.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-short.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/french-article.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/french.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh-reload.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh-second.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh.svg	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/ground-busy.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/ground-dark.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/ground-grey.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/history-later.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/jquery.overlayad.js	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/keep-set-1.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/keep.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/key-count.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/launch-slow-second.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/launch-slow.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/launch.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-site-2.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-site.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-sticky-glass.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-sticky-theme.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-sticky.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/light-theme.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/location-frame.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/location.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/login.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long-count-second.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long-count.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long-reload-slow.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long-viewport.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/longtitle1.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/longtitle2.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/longtitle3.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/longtitle4.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/longtitle5.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/media-clip.mp4	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/nothing.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/opener-long.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/opener.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/order.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/paint-start.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/paint-target.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/passkey.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/photo-decoy.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/photo-frame.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/photo.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/picture.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/pinch-article.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/pinch.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/place-columns.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/place-images.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/place-short.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/place-text.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/popped.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/popper.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-links.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.instagram.com-p-ABC123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.instagram.com-p-GONE99.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/schemes.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/site-player-desktop.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/site-player.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/slow.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/smooth-top.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/special.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/sticky-header.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/sticky-solid.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/sunset.svg	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/tab1.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/tab2.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/tab9.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/tabs.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/tally.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/titled1.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/titled2.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/trackers.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/turn.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/ua-desktop.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/ua.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/upright.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/video-bare.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/video.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/wallet.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/frameless-short-http---localhost-a.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/count-in-turn-2-3.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh-in-turn-1-3.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/fresh-in-turn-1-5.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/long-count-in-turn-2-4.html	-	pages PlainUITests	-	01	-	F4.2	-
+vector	overlay	ready	contract/vectors/browser/site-keys.json	-	simulator WebEngineTests	-	02	-	02 7.6, 02 7.8	swift
+vector	overlay	ready	contract/vectors/browser/control-rules.json	-	mac BrowserCoreTests	-	03	-	C1.3	swift
+vector	overlay	ready	contract/vectors/browser/launch-rules.json	-	mac BrowserCoreTests	-	04	-	C1.2	swift
+vector	overlay	ready	contract/vectors/browser/tab-rules.json	-	mac BrowserCoreTests	-	04	-	C1.2	swift
+asset	overlay	ready	contract/web-scripts/scripts.json	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/cookie-banners.json	-	mac ContentBlockingTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/cookie-eval.js	-	mac ContentBlockingTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/cookie-frame.js	-	mac ContentBlockingTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/cookie-probe.js	-	mac ContentBlockingTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/cookie-unhide.js	-	mac ContentBlockingTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill-fill.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill-frame-shown.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill-mark.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill-reveal.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/browse-challenge.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/browse-links.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-choice.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-choice-off.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-frame.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-recheck.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-tell.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/dark-pages-with-choices.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/embed-probe.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/export-lazy-images.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/export-mark.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/export-marked.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/favicon-report.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/field-has-keys.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/find.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/find-clear.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/find-reveal.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/first-paint.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-begin.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-end-cancel.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-end-keep.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-next.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-set.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-set-fade.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/hidden-items-with-choices.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/install-order.json	-	simulator ShellUITests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/language.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/language-private.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/media.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/mode-place.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/mode-probe.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/mode-restore.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/mode-two-frames.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/mode-verify.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/passkey-fallback.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/passkey-relay.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/popup-open.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/popup-watch.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/preconnect.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/pressed-element.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/pressed-image.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/read-blob.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/readability.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reader-extract.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reader-text.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reader-token.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/readerable.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reading-new-width.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reading-place.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/reading-place-back.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/ready-state.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/subframe-press.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/translate-restore.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/translate-start.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/embed-bridge-instagram.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/embed-bridge-youtube.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	overlay	ready	contract/web-scripts/autofill-private.js	-	simulator IntelligenceTests	-	02	-	02 7.0a, 02 7.4	-
+asset	ios	ready	contract/web-scripts/Readability-LICENSE.md	Packages/PlainKit/Sources/Reader/Resources/Reader/Readability-LICENSE.md	iOS	-	02	-	02 7.0a	-
+asset	ios	ready	contract/web-scripts/Apache-2.0.txt	Packages/PlainKit/Sources/Reader/Resources/Reader/Apache-2.0.txt	iOS	-	02	-	02 7.0a	-
+asset	ios	ready	contract/web-scripts/NOTICE.txt	Packages/PlainKit/Sources/Reader/Resources/Reader/NOTICE.txt	iOS	-	02	-	02 7.0a	-
+vector	overlay	ready	contract/vectors/messages/bundle-hash.json	-	mac MessagesCoreTests	:core:messages-core BundleVectorTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/ids-more.json	-	mac MessagesCoreTests	:core:messages-core IdentifiersTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/rules.json	-	mac MessagesCoreTests	:core:messages-core MessagesRulesTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/strict-json.json	-	mac MessagesCoreTests	:core:messages-core StrictJSONTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/wire-values.json	-	mac MessagesCoreTests	:core:messages-core WireTests	05	M1	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/attachment-more.json	-	mac MessagesCoreTests	:core:messages-core AttachmentVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/bodies.json	-	mac MessagesCoreTests	:core:messages-core BodySafetyTests, :core:messages-core BodyVectorTests, :core:messages-core EnvelopeVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/device-list-cases.json	-	mac MessagesCoreTests	:core:messages-core TrustVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/ledger.json	-	mac MessagesCoreTests	:core:messages-core LedgerVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/membership-cases.json	-	mac MessagesCoreTests	:core:messages-core MembershipVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/opening.json	-	mac MessagesCoreTests	:core:messages-core EnvelopeVectorTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/prekey-cases.json	-	mac MessagesCoreTests	:core:messages-core DeviceListTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/safety-more.json	-	mac MessagesCoreTests	:core:messages-core DeviceListTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/text-rules.json	-	mac MessagesCoreTests	:core:messages-core MentionTests, :core:messages-core TextRulesTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/typing.json	-	mac MessagesCoreTests	-	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/text-vectors.json	-	mac MessagesTests	:core:messages-core BodyEncoderTests	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/trust-check.json	-	mac MessagesTests	-	05	M2	C4, 05 M2	swift
+vector	overlay	ready	contract/vectors/messages/accept/accept-rules.json	-	mac MessagesTests	:core:messages-core AcceptRulesTests	05	accept	05 M2.6	swift
+vector	overlay	ready	contract/vectors/messages/accept/accept-statement.json	-	mac MessagesCoreTests	:core:messages-core AcceptStatementTests	05	accept	05 M2.6	swift
+vector	overlay	ready	contract/vectors/messages/lifecycle/account-lifecycle.json	-	mac MessagesTests	:core:messages-core AccountLifecycleVectorTests	05	lifecycle	04 E15	swift
+vector	overlay	ready	contract/vectors/messages/trust/trust-rule.json	-	mac MessagesCoreTests	:core:messages-core TrustRuleVectorTests	05	M2	05 M2.2	swift
+vector	overlay	ready	contract/vectors/messages/cover-rule.json	-	mac FeatureUITests	:core:messages-core CoverRuleTests	05	M2	05 M2.8	swift
+vector	overlay	ready	contract/vectors/messages/store/secure-delete.json	-	mac MessagesTests	-	05	S1	05 M5.2	swift
+vector	overlay	ready	contract/vectors/messages/preview-lines.json	-	simulator ShellUITests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/storage/frecency.json	-	mac StorageTests	-	04	S2	C1	swift
+vector	overlay	ready	contract/vectors/storage/search-normalization.json	-	mac StorageTests	:core:browser-core HistoryQueryTests, :core:storage HistoryTests	04	S2	04 E5	swift
+vector	overlay	ready	contract/vectors/browser/haptic-score.json	-	mac SoundtrackTests	-	03	-	X1	swift
+vector	overlay	ready	contract/vectors/browser/address-input.json	-	mac BrowserCoreTests	-	03	-	C1	swift
+vector	overlay	ready	contract/vectors/browser/plain-links.json	-	mac MessagesTests	-	03	-	C3	swift
+vector	overlay	ready	contract/vectors/messages/report-more.json	-	mac MessagesCoreTests	:core:messages-core ReportManifestTests	05	M3	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/stream.json	-	mac MessagesCoreTests	:core:messages-core EventStreamTests	05	M3	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/wire-more.json	-	mac MessagesCoreTests	:core:messages-core EventStreamTests	05	M3	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/outbox-answers.json	-	mac MessagesTests	-	05	M3	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/client-errors.json	-	mac MessagesTests	:engine:messages ServerErrorTests	05	M5.1	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/reconnect.json	-	mac MessagesTests	:engine:messages StreamLifeTests	05	M5.1	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/stream-life.json	-	mac MessagesTests	:engine:messages StreamLifeTests	05	M5.1	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/account-data.json	-	mac MessagesCoreTests	:core:messages-core AccountDataTests	05	M5	05 M2.7, 05 M5.6	swift
+vector	overlay	ready	contract/vectors/messages/profile-seal.json	-	mac MessagesCoreTests	:core:messages-core ProfileSealTests	05	M5	05 M2.7	swift
+vector	overlay	ready	contract/vectors/messages/push-request-seal.json	-	mac MessagesCoreTests	:core:messages-core PushInfoTests	05	M4	05 M7	swift
+vector	overlay	ready	contract/vectors/messages/card-text.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/email-rules.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/handles.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/invite-codes.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/limit-wording.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/passport-codes.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/comment-key-fixed-point.json	-	mac BrowserCoreTests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/comment-link-targets.json	-	mac BrowserCoreTests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/comment-links-shown.json	-	mac BrowserCoreTests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/comment-rank.json	-	mac BrowserCoreTests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/comment-friends-lookup.json	-	mac MessagesTests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/comment-ages.json	-	simulator ShellUITests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/avatar-wash.json	-	simulator ShellUITests	-	05	M6	05 M9, 03 P3-01	swift
+vector	overlay	ready	contract/vectors/storage/secure-delete-pragma.json	-	simulator ShellUITests	:core:sqlite SecureDeleteTests	04	S2	-	swift
+vector	overlay	ready	contract/vectors/browser/packages.json	-	mac BrowserCoreTests	-	03	-	C1	swift
+vector	overlay	ready	contract/vectors/browser/autofill-rules.json	-	mac BrowserCoreTests	-	03	-	C1	swift
+vector	overlay	ready	contract/vectors/browser/listen-text.json	-	mac BrowserCoreTests	-	03	-	C1	swift
+vector	overlay	ready	contract/vectors/messages/social-links.json	-	mac BrowserCoreTests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/messages/link-fetch-rules.json	-	mac BrowserCoreTests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/browser/spring-traces.json	-	simulator DesignSystemTests	-	03	-	X1	swift
+vector	overlay	ready	contract/vectors/browser/system-colors.json	-	simulator DesignSystemTests	:ui:design-system PaletteTests	03	-	P3-01	swift
+vector	overlay	ready	contract/vectors/messages/typing-rules.json	-	mac MessagesTests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/messages/countdown-model.json	-	mac MessagesCoreTests	:core:messages-core BodyVectorTests, :core:messages-core CountdownFoldTests	05	M9	05 M2.8, 05 M19	swift
+vector	overlay	ready	contract/vectors/messages/server-time.json	-	mac MessagesCoreTests	:core:messages-core ServerClockTests	05	M9	05 M2.8	swift
+vector	overlay	ready	contract/vectors/messages/reaction-uses.json	-	mac MessagesCoreTests	:core:messages-core ReactionUsesTests	05	M5	05 M2.8	swift
+vector	overlay	ready	contract/vectors/messages/wallet-rules.json	-	simulator WebEngineTests	-	05	M8	02 7.19	swift
+vector	overlay	ready	contract/vectors/messages/nearby-vectors.json	-	mac MessagesCoreTests	-	05	M8	05 M14	swift
+vector	overlay	ready	contract/vectors/messages/key-fingerprint.json	-	mac MessagesCoreTests	:core:messages-core DeviceListTests	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/report-notes.json	-	mac FeatureUITests	:core:messages-core ReportManifestTests	05	M8	05 M12	swift
+vector	overlay	ready	contract/vectors/messages/report-selection.json	-	mac FeatureUITests	-	05	M8	05 M12	swift
+vector	overlay	ready	contract/vectors/messages/notification-content.json	-	mac MessagesTests	-	05	M4	05 M7	swift
+vector	overlay	ready	contract/vectors/messages/push-more.json	-	mac MessagesTests	:core:messages-core PushInfoTests	05	M4	05 M7	swift
+vector	overlay	ready	contract/vectors/messages/notification-unsend.json	-	mac MessagesTests	-	05	M4	05 M7	swift
+vector	overlay	ready	contract/vectors/messages/settings-record.json	-	mac MessagesTests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/timeline.json	-	mac FeatureUITests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/messages/messages-notices.json	-	mac FeatureUITests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/messages/profile-name.json	-	mac FeatureUITests	-	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/share-input.json	-	mac MessagesTests	-	05	M6	05 M9	swift
+vector	overlay	ready	contract/vectors/messages/comment-errors.json	-	simulator ShellUITests	-	05	M7	05 M13	swift
+vector	overlay	ready	contract/vectors/messages/met.json	-	mac MessagesTests	:core:messages-core BodyVectorTests	05	M5	05 M6	swift
+vector	overlay	ready	contract/vectors/messages/nearby-session.json	-	mac NearbyTests	-	05	M8	05 M14	swift
+vector	overlay	ready	contract/vectors/messages/history-vectors.json	-	mac MessagesTests	-	05	M5	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/history-deleted.json	-	mac MessagesTests	-	05	M5	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/countdown-reminder.json	-	mac MessagesTests	-	05	M9	05 M19	swift
+vector	overlay	ready	contract/vectors/messages/countdown-card.json	-	mac MessagesTests	-	05	M9	05 M19	swift
+vector	overlay	ready	contract/vectors/messages/likes.json	-	mac MessagesTests	-	05	M6	05 M13	swift
+vector	overlay	ready	contract/vectors/browser/blocking-cases.json	-	mac ContentBlockingTests	-	02	-	SP-17, 02 7.8	swift
+vector	overlay	ready	contract/vectors/browser/page-protection.json	-	mac ContentBlockingTests	-	02	-	SP-17, 02 7.8	swift
+vector	overlay	ready	contract/vectors/browser/summary-fixtures/browse.json	-	mac IntelligenceTests	-	02	-	SP-16, 02 7.23	swift
+vector	overlay	ready	contract/vectors/browser/summary-fixtures/answers.json	-	mac IntelligenceTests	-	02	-	SP-16, 02 7.23	swift
+vector	overlay	ready	contract/vectors/browser/summary-fixtures/prompts.json	-	mac IntelligenceTests	-	02	-	SP-16, 02 7.23	swift
+vector	overlay	ready	contract/vectors/browser/translate-fixtures/pages.json	-	simulator WebEngineTests	-	02	-	SP-16, 02 7.22	swift
+vector	overlay	ready	contract/vectors/browser/splash.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
+vector	overlay	ready	contract/vectors/browser/splash-pictures.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
+asset	ios	ready	contract/summary-fixtures/article.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/article.html	iOS	-	02	-	SP-16, 02 7.23	-
+asset	ios	ready	contract/summary-fixtures/challenge.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/challenge.html	iOS	-	02	-	SP-16, 02 7.23	-
+vector	overlay	ready	contract/vectors/messages/auth/account-resolution.json	-	server flowtest	-	04	M6	05 M6	none
+vector	overlay	ready	contract/vectors/messages/join/join-routes.json	-	server flowtest	:core:messages-core CaseFilesTests	05	M4	05 M4	none
+vector	design	after the pin	contract/vectors/messages/file-names.json	-	by hand	-	05	M2	05 M2	none

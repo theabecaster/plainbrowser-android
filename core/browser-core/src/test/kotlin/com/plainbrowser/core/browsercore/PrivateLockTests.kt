@@ -1,0 +1,210 @@
+package com.plainbrowser.core.browsercore
+
+import com.plainbrowser.core.browsercore.PrivateLock.Outcome
+import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/** The lock of the private tabs (docs/plan/04, D8; iOS: ShellUI/PrivateLock.swift). */
+class PrivateLockTests {
+    private class Phone(scope: CoroutineScope) : OwnerCheck {
+        override var canAsk = true
+        var hasPages = true
+        var plays = false
+
+        /** What the engine says when it is asked. */
+        var playsReally = false
+        var asked = 0
+        var changes = 0
+        val answer = CompletableDeferred<OwnerCheck.Answer>()
+        val turns = ArrayDeque<() -> Unit>()
+        override suspend fun ask(): OwnerCheck.Answer { asked += 1; return answer.await() }
+        val a: WindowID = UUID.randomUUID()
+        val b: WindowID = UUID.randomUUID()
+        val lock = PrivateLock(scope, this, { turns.addLast(it) }, { hasPages }, { plays }, { plays = playsReally }).also { it.onChange = { changes += 1 } }
+        fun endTurn() { while (turns.isNotEmpty()) turns.removeFirst()() }
+    }
+
+    private fun test(body: suspend Phone.(CoroutineScope) -> Unit) = runBlocking { Phone(this).body(this) }
+
+    @Test fun leavingTheAppLocks() = test {
+        assertFalse(lock.isLocked)
+        lock.appLeft()
+        assertTrue(lock.isLocked)
+        lock.appLeft()
+        assertEquals(1, changes)
+    }
+
+    @Test fun withNothingToHideOrNobodyToAskThereIsNoLock() = test {
+        hasPages = false
+        lock.appLeft()
+        assertFalse(lock.isLocked)
+        hasPages = true
+        canAsk = false
+        lock.appLeft()
+        assertFalse(lock.isLocked)
+    }
+
+    /** The last private page closes: there is nothing to unlock any more, and a new one is open. */
+    @Test fun theLockEndsWithTheLastPrivatePage() = test {
+        lock.appLeft()
+        hasPages = false
+        assertFalse(lock.isLocked)
+        hasPages = true
+        assertFalse(lock.isLocked)
+    }
+
+    @Test fun leavingPrivateTabsLocksOnceTheTurnIsOver() = test {
+        lock.window(a, true)
+        lock.window(b, true)
+        lock.window(a, false)
+        endTurn()
+        assertFalse(lock.isLocked, "another window shows them")
+        // Closing one tab and showing the next.
+        lock.window(b, false)
+        lock.window(b, true)
+        endTurn()
+        assertFalse(lock.isLocked)
+        assertFalse(lock.closesOnLeaving)
+        lock.window(b, false)
+        assertFalse(lock.isLocked)
+        assertTrue(lock.closesOnLeaving)
+        endTurn()
+        assertTrue(lock.isLocked)
+    }
+
+    /** Sound holds the lock off. It closes as soon as Plain or a private tab comes back after the sound ended. */
+    @Test fun soundHoldsTheLockOff() = test {
+        plays = true
+        playsReally = true
+        lock.appLeft()
+        lock.appReturns()
+        yield()
+        assertFalse(lock.isLocked)
+        // The engine's last word was that it plays, and it does not any more.
+        playsReally = false
+        lock.appReturns()
+        assertFalse(lock.isLocked)
+        yield()
+        assertTrue(lock.isLocked)
+    }
+
+    /** The lock that sound held off closed for another reason. It is not owed any more: a yes counts, and nothing locks again by itself. */
+    @Test fun aLockThatClosedAfterAllIsNotOwed() = test {
+        plays = true
+        playsReally = true
+        lock.appLeft()
+        lock.restoring { }
+        assertTrue(lock.isLocked)
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        assertEquals(Outcome.Unlocked, lock.unlock())
+        plays = false
+        lock.appReturns()
+        lock.window(a, true)
+        yield()
+        assertFalse(lock.isLocked)
+    }
+
+    /** The same while the owner is being asked. */
+    @Test fun aReturnWhileTheOwnerIsAskedCostsNoYes() = test { scope ->
+        plays = true
+        playsReally = true
+        lock.appLeft()
+        lock.restoring { }
+        val outcome = scope.async { lock.unlock() }
+        yield()
+        lock.appReturns()
+        yield()
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        assertEquals(Outcome.Unlocked, outcome.await())
+        assertFalse(lock.isLocked)
+    }
+
+    @Test fun aReturnWithoutAnOwedLockLocksNothing() = test {
+        lock.appReturns()
+        lock.window(a, true)
+        yield()
+        assertFalse(lock.isLocked)
+    }
+
+    /** Nobody who hears of the tabs finds the lock open, sound or not. */
+    @Test fun tabsOfAnEarlierStartComeBehindTheLock() = test {
+        hasPages = false
+        plays = true
+        lock.restoring { assertTrue(lock.isLocked); hasPages = true }
+        assertTrue(lock.isLocked)
+        lock.restoring { }
+        assertEquals(1, changes)
+    }
+
+    @Test fun aStartWithoutTabsLeavesNoLock() = test {
+        hasPages = false
+        lock.restoring { }
+        assertFalse(lock.isLocked)
+    }
+
+    @Test fun lateTabsWaitForWhoeverIsInPrivateTabs() = test {
+        assertFalse(lock.mayRestoreLate)
+        lock.appLeft()
+        assertTrue(lock.mayRestoreLate)
+        hasPages = false
+        assertTrue(lock.mayRestoreLate)
+        hasPages = true
+        canAsk = false
+        assertTrue(lock.mayRestoreLate)
+    }
+
+    @Test fun theOwnerOpensIt() = test { scope ->
+        lock.appLeft()
+        val first = scope.async { lock.unlock() }
+        yield()
+        assertTrue(lock.isUnlocking)
+        val second = scope.async { lock.unlock() }
+        yield()
+        assertEquals(1, asked, "a second tap asks nothing")
+        assertTrue(lock.isLocked)
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        assertEquals(Outcome.Unlocked, first.await())
+        assertEquals(Outcome.Cancelled, second.await())
+        assertFalse(lock.isLocked || lock.isUnlocking)
+        assertEquals(1, asked)
+        assertEquals(Outcome.Unlocked, lock.unlock())
+        assertEquals(1, asked)
+    }
+
+    @Test fun aNoLeavesItLocked() = runBlocking {
+        for ((answer, outcome) in listOf(OwnerCheck.Answer.Cancelled to Outcome.Cancelled, OwnerCheck.Answer.Failed to Outcome.Failed)) Phone(this).run {
+            lock.appLeft()
+            this.answer.complete(answer)
+            assertEquals(outcome, lock.unlock())
+            assertTrue(lock.isLocked && !lock.isUnlocking)
+        }
+    }
+
+    /** Plain left while the sheet was up: the yes belongs to a lock from before. */
+    @Test fun aYesFromBeforeAnotherLockOpensNothing() = test { scope ->
+        lock.appLeft()
+        val first = scope.async { lock.unlock() }
+        yield()
+        lock.appLeft()
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        assertEquals(Outcome.Cancelled, first.await())
+        assertTrue(lock.isLocked)
+    }
+
+    @Test fun aCheckThatFailsLeavesTheLockUsable() = runBlocking {
+        Phone(this).run {
+            lock.appLeft()
+            answer.completeExceptionally(IllegalStateException())
+            assertTrue(runCatching { lock.unlock() }.isFailure)
+            assertTrue(lock.isLocked && !lock.isUnlocking)
+        }
+    }
+}

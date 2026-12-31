@@ -1,0 +1,399 @@
+# Texts in our Kotlin that read as words and that a person never sees, one a line: file, text (or * for the whole file), reason, with a tab between.
+# tools/strings/strings.py check fails on a line that nothing needs any more (docs/development.md, "Words").
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AppLinkRules.kt	Chat	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	scroll up	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	page top	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	page end	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	edge tap	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	band tap	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	status bar	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	new tab	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	short page	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ChromeCollapse.kt	post viewer	what brought the bar back, a detail in a trace
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FileInputRules.kt	Documents(, isMany=)	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FileInputRules.kt	Save	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoices.kt	Messages	a folder name on disk, never shown
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	how do i	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	how can i	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	how to	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	how do you	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	where is	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	where are	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPlainTeam.kt	where do i	how a question begins, matched against what a person types
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	home page	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	official site	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	official website	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	the official site	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	main page	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	live updates	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	markets live	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesShortTitles.kt	breaking news	words of page titles that say nothing, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HistoryQuery.kt	address : ^ 	a query to SQLite's index
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/InAppNotice.kt	Plain	a notification's title, compared and then left out
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/LinkMenuRules.kt	PressedElement(, )	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/LinkMenuRules.kt	no image	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/LinkMenuRules.kt	no link	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PublicSuffixRules.kt	*	the public suffix list
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/WholeNumbers.kt	*	a table of code points and their numbers
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Google	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Bing	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Brave Search	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Kagi	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Ecosia	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Startpage	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Yahoo	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SearchEngine.kt	Perplexity	shown, but a brand: one name in every language, as on iOS
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SuggestionClient.kt	Accept	a header of HTTP
+core/http/src/main/kotlin/com/plainbrowser/core/http/ClientFactory.kt	Plain	the User-Agent of our own requests
+core/http/src/main/kotlin/com/plainbrowser/core/http/GroupedClient.kt	Profile	toString, for a log
+core/http/src/main/kotlin/com/plainbrowser/core/http/GroupedClient.kt	Private	toString, for a log
+core/http/src/main/kotlin/com/plainbrowser/core/http/PlainApi.kt	ApiAnswer(,  bytes)	toString, for a log
+core/http/src/main/kotlin/com/plainbrowser/core/http/PlainApi.kt	ApiCall( )	toString, for a log
+core/http/src/main/kotlin/com/plainbrowser/core/http/PlainApi.kt	Accept	the name of an HTTP header
+core/http/src/main/kotlin/com/plainbrowser/core/http/RedirectRunner.kt	Location	the name of an HTTP header
+core/http/src/main/kotlin/com/plainbrowser/core/http/ServerApi.kt	Authorization	the name of an HTTP header
+core/http/src/main/kotlin/com/plainbrowser/core/http/ServerApi.kt	Bearer 	the value of an HTTP header
+core/http/src/main/kotlin/com/plainbrowser/core/http/ClientMarkers.kt	Only the modules that gradle/http-clients.tsv names may use this client.	what the compiler says to us
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= begin 	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= end lines=	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	Cookie	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= client= host= route= hop= cookie= 	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	Authorization	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	authorization= plain-client= 	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/WebFetches.kt	Accept	a header
+core/http/src/main/kotlin/com/plainbrowser/core/http/WebFetches.kt	Referer	a header
+core/http/src/main/kotlin/com/plainbrowser/core/http/WebFetches.kt	Cookie	a header
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Refusals.kt	the member \"\	a refusal, for the log
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/StoredPin.kt	the stored pin	a refusal, for the log
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Body.kt	Blob	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Body.kt	Previous	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownBody.kt	Countdown	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/EnvelopeMatrix.kt	text	the kind of a body, on the wire
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Opening.kt	Accepted	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/PushOpening.kt	Contact	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/PushOpening.kt	Conversation	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/PushOpening.kt	Show	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/PushOpening.kt	Unsend	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Audience.kt	Audience	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Audience.kt	Ready	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Audience.kt	Offered	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/BundleHashInput.kt	Envelope	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Commit.kt	Member	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Commit.kt	Commit	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/ConversationLedger.kt	Reaction	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/ConversationLedger.kt	Message	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/ConversationLedger.kt	Incoming	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Membership.kt	Entry	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Membership.kt	Fetched	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountData.kt	Envelope	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountData.kt	Snapshot	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountData.kt	Unsent	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountData.kt	Deleted	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountSeal.kt	Read	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/DeviceJoin.kt	Code	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/DeviceJoin.kt	Answer	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/PushInfo.kt	Opened	what toString says instead of the content
+core/shared/src/main/kotlin/com/plainbrowser/core/shared/InstallReferrerSource.kt	Read	the name of a kind, for a log
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/HardwareProbe.kt	motion= hapticFires= hapticEngine= cameraFrames=	read by the phone check
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/Signposts.kt	Stale intent dropped	a name in a trace
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	write cancelled at 	a line of the log
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	write failed at : 	a line of the log
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	read failed at : 	a line of the log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AutoFillClassifier.kt	*	words that name a field of a form, compared with what a page wrote
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SentenceBreaks.kt	*	abbreviations and code points, compared with a page's text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AutoFillField.kt	AutoFillField(, , )	toString, for us
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ListenScript.kt	Sentence( units, paragraph , offset )	toString, for us
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ListenScript.kt	ListenScript( sentences,  characters)	toString, for us
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Amazon	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Correos	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Correos de México	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Estafeta	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Canada Post	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Royal Mail	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Deutsche Post	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	La Poste	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	Correo Argentino	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	postal service	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	correos de mexico	a name of its own, or a word compared with a text
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	PackageCode(,  units)	toString, for us
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PackageCodes.kt	PackageReading( units)	toString, for us
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/CardScan.kt	Reading	what toString says instead of the content
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Visa	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Master Card	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Mastercard	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	American Express	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Amex	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Discover	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Diners	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Diners Club	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	China UnionPay	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	Maestro	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	April	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	August	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	December	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	February	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	January	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	July	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	June	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	March	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	May	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	November	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	October	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PaymentCard.kt	September	a brand is written the same in every language; months and other spellings go into the lists of a form
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Alabama	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Alaska	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Arizona	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Arkansas	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	California	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Colorado	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Connecticut	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Delaware	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	District of Columbia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Florida	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Georgia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Hawaii	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Idaho	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Illinois	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Indiana	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Iowa	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Kansas	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Kentucky	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Louisiana	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Maine	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Maryland	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Massachusetts	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Michigan	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Minnesota	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Mississippi	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Missouri	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Montana	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Nebraska	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Nevada	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	New Hampshire	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	New Jersey	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	New Mexico	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	New York	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	North Carolina	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	North Dakota	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Ohio	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Oklahoma	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Oregon	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Pennsylvania	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Puerto Rico	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Rhode Island	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	South Carolina	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	South Dakota	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Tennessee	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Texas	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Utah	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Vermont	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Virginia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Alberta	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	British Columbia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Washington	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	West Virginia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Wisconsin	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Wyoming	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Manitoba	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	New Brunswick	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Newfoundland and Labrador	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Nova Scotia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Northwest Territories	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Nunavut	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Ontario	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Prince Edward Island	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Quebec	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Saskatchewan	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Yukon	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	America	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	United States of America	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	England	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Great Britain	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Deutschland	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Espana	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	España	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	France	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Italia	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Nederland	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	The Netherlands	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Brasil	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	México	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Schweiz	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Suisse	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Österreich	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Korea	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Republic of Korea	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Regions.kt	Russian Federation	names of places, compared with a form and put in its fields
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ShortTitleGuard.kt	Short title:	what a model puts before its answer, taken off
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ShortTitleGuard.kt	short title:	what a model puts before its answer, taken off
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/TitleShortener.kt	pull request	words of page titles, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/TitleShortener.kt	 For 	words of page titles, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/TitleShortener.kt	 With 	words of page titles, compared with a title
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/RegionNames.kt	*	names of countries, compared with a form and put in its fields
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Plain Dev	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Colours, type, glyphs and paper. The browser comes next.	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Type	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Glyphs	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Palette	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Coal	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Day	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Night	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Day, high contrast	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Night, high contrast	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Coal, high contrast	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	One card, drawn twice	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Drawn by Android's Views	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Views	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Compose	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Drawn by Jetpack Compose	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Serif	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Read from the left, and from the right	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Our own drawings	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Mañana, pingüino: ¿qué tal? ¡Así!	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Back, and where a row leads	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Springs	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Toasts	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Progress	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	On and off, and waiting	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Glass over cards, and over a page	the token screen of Plain Dev's debug build, in no build that a person gets
+app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensViews.kt	 glyphs	the token screen of Plain Dev's debug build, in no build that a person gets
+ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Serif.kt	'wght' , 'opsz' 	the axes of a font file
+ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Curve.kt	Curve(, , , )	its numbers for a failed test
+ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Motion.kt	Fade(, )	its numbers for a failed test
+ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Spring.kt	Spring(, bounce = )	its numbers for a failed test
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/ChangeRegistry.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/Connection.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/DatabaseException.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/DatabaseType.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/DatabaseValue.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/Migrator.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/Records.kt	*	SQL, and errors for a log: this layer is below every screen
+core/sqlite/src/main/kotlin/com/plainbrowser/core/sqlite/SerialConnection.kt	*	SQL, and errors for a log: this layer is below every screen
+engine/content-blocking/src/main/kotlin/com/plainbrowser/engine/contentblocking/LoadKind.kt	Accept	the name of a request header
+engine/content-blocking/src/main/kotlin/com/plainbrowser/engine/contentblocking/LoadKind.kt	Origin	the name of a request header
+engine/content-blocking/src/main/kotlin/com/plainbrowser/engine/contentblocking/LoadKind.kt	Referer	the name of a request header
+engine/import/src/main/kotlin/com/plainbrowser/engine/browserimport/FirefoxFiles.kt	*	SQL, and the first signs of a database file: no screen shows it
+engine/import/src/main/kotlin/com/plainbrowser/engine/browserimport/HistoryFiles.kt	Browser History	The name of a member in Google's file: no screen shows it
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/PageAgent.kt	Android WebView	the engine's brand, which only sites read
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/PagePick.kt	 ?  : null	a piece of a script that only the page reads
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/ShippedScripts.kt	document end	a word of the script tool's list
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/ShippedScripts.kt	regular tab	a name in the script tool's list
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/ShippedScripts.kt	private tab	a name in the script tool's list
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/ShippedScripts.kt	regular tab, passkeys off	a name in the script tool's list
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/ShippedScripts.kt	private tab, passkeys off	a name in the script tool's list
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	Refused	the reason beside the number 403, which only the engine reads: the answer has no page
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/scripts/BridgeWords.kt	the engine cannot write this value	what a script or its caller is told when there is no answer
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/scripts/BridgeWords.kt	no script	what a script or its caller is told when there is no answer
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/scripts/WebViewScriptHost.kt	\n0\nthe app has no answer	what a script or its caller is told when there is no answer
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Baseline.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Favorites.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistorySearch.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Databases.kt	Profiles	a folder
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistorySearchIndex.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Migrations.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Packages.kt	*	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/Tabs.kt	isArchived" = ?	SQL: no screen shows it
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/BrowsingDataTables.kt	nnnn-nn-nn nn:nn:nn.nnn	the form of a stored date, for a pattern of SQLite
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Plain	a folder
+app/src/fullDebug/kotlin/com/plainbrowser/app/OwedWorkHook.kt	*	the log and the script file of a phone test, in debug builds alone
+app/src/trafficFixture/kotlin/com/plainbrowser/app/TrafficFixture.kt	GET /icon.png HTTP/1.1	a request that the traffic session's fixture writes itself, in no build that a person gets
+app/src/trafficFixture/kotlin/com/plainbrowser/app/TrafficFixture.kt	Cookie: a=b	a request that the traffic session's fixture writes itself, in no build that a person gets
+app/src/trafficFixture/kotlin/com/plainbrowser/app/TrafficFixture.kt	Connection: close	a request that the traffic session's fixture writes itself, in no build that a person gets
+engine/messages/src/testStore/kotlin/com/plainbrowser/engine/messages/TestOwedStore.kt	*	SQL and the steps of a test's store
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Phone	a folder
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PrivateLock.kt	left private	the trace of the private lock
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PrivateLock.kt	left app	the trace of the private lock
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PrivateLock.kt	after media	the trace of the private lock
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PrivateLock.kt	held by media	the trace of the private lock
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	Keystore	the name of an error domain, for the log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarInput.kt	Search	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarInput.kt	Url	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarSuggestions.kt	Page	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarSuggestions.kt	Search	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	Ignored	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	PageAppearanceChoices(,  sites)	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	Pick	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HistoryQuery.kt	Lead	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HostCorrection.kt	Candidate	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HostCorrection.kt	Go	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HostCorrection.kt	Suggest	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/InAppNotice.kt	App	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/InAppNotice.kt	Chat	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/InAppNotice.kt	Found	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/InAppNotice.kt	Said	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/OpenTabSearch.kt	Candidate	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/OpenTabSearch.kt	Match	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/PrivacyReport.kt	Entry	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/Profile.kt	Profile	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SidePaneGate.kt	Late	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SuggestionClient.kt	Key	the name of a class, in place of what it holds
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/ToastPlace.kt	Toast	the name of a class, in place of what it holds
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistoryRecorder.kt	Pick	the name of a class, in place of what it holds
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistoryRecorder.kt	Title	the name of a class, in place of what it holds
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistoryRecorder.kt	Trackers	the name of a class, in place of what it holds
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/HistoryRecorder.kt	Visit	the name of a class, in place of what it holds
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Launch	a folder
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Import	a folder
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownTimeline.kt	Origin	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownTimeline.kt	Reaction	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownTimeline.kt	Event	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownTimeline.kt	State	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CountdownTimeline.kt	Entry	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/CoverRule.kt	Hideable	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/ServerClock.kt	Sample	what toString says instead of the content
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/PageLineage.kt	Origin	a header of HTTP
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/PageLineage.kt	Referer	a header of HTTP
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/QueueRows.kt	Packed	what toString says instead of the content
+core/storage/src/main/kotlin/com/plainbrowser/core/storage/SealedSecrets.kt	Present	the name of an answer, for a failed test
+core/storage/src/testKeys/kotlin/com/plainbrowser/core/storage/StandInKeys.kt	a key takes the place of 	a test's own failure
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/LiveMessages.kt	not stored: 	a line for the log of a failure
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/Operations.kt	Draft	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/Operations.kt	Operation	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/Operations.kt	Done	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/ServerError.kt	Server	what toString says instead of the content
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/OutsideLinks.kt	no page	what toString says instead of the content
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/OutsideLinks.kt	with a page	what toString says instead of the content
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SharedInput.kt	Link	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SharedInput.kt	Links	toString, for a log
+core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/SharedInput.kt	Text	toString, for a log
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/CountdownLines.kt	key, rev, ends_at, rings_at, rung_for	the columns of a query
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/CountdownLines.kt	key, rev, state, ends_at, card, applied_rev, applied_ends_at, applied_card, swiped	the columns of a query
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/RowLedger.kt	tag, wanted_seq, wanted_stage, shown_seq, shown_stage, alerted, read, swiped, source	the columns of a query
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreLedger.kt	m.id, m.seq, m.sent_at, m.kind, m.state, m.edit_count, m.last_effect_seq, m.snapshot_seq	the columns of a query
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/SessionSecrets.kt	Here	what toString says instead of the content
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	Date.now() <  && (location.assign(), true)	a script that only the page reads
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Messages	a folder name on disk, never shown
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Keys	a folder
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountLifecycle.kt	Session	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/OwedNote.kt	Record	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/ResetProofs.kt	Plan	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/BundlePlanner.kt	Seal	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Outgoing.kt	One	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Outgoing.kt	Others	what toString says instead of the content
+core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Outgoing.kt	Outgoing	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/OwedNotes.kt	Deletions	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/UnsentRows.kt	Record	what toString says instead of the content
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Owed	a folder
+ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Latn	the code of a script, compared and never shown
+ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Cyrl	the code of a script, compared and never shown
+ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Grek	the code of a script, compared and never shown
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	does not read	a line of the log
+core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	queue row  () : 	a line of the log
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/ServerRows.kt	sender_account = ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/ServerRows.kt	conversation_server_id = ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	reason = 	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	id = ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	conversation_server_id = ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreLedger.kt	conversation_server_id = ? AND sender_account = ? AND client_id = ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreLedger.kt	conversation_server_id = ? AND seq <= ?	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreNames.kt	avatar_attachment_id = NULL, photo_pending_id = NULL	part of an SQL statement: no screen shows it
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreNames.kt	photo_pending_id = NULL	part of an SQL statement: no screen shows it
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewProfiles.kt	Preferences	a file of the engine
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewProfiles.kt	Profile 	the beginning of the engine's folders
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewProfiles.kt	=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=	the attributes of a cookie, never shown
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Engine	a folder
+app/src/measure/kotlin/com/plainbrowser/app/SearchStandIn.kt	A page about herons, number 	a made-up row of the measured search, in no release
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Handed	a folder
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/Pictures.kt	Pictures	a folder of an isolated run
+ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/PaperShaders.kt	*	shader code
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabHistory.kt	Load	the name of a step that hides its address, for a log

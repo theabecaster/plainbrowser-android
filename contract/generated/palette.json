@@ -1,0 +1,1238 @@
+{
+ "colors": {
+  "Mark.atmosphere": [
+   {
+    "dark": "FF9CFFE8",
+    "dark high": "FF9CFFE8",
+    "dark private": "FF9CFFE8",
+    "dark private high": "FF9CFFE8",
+    "light": "FF9CFFE8",
+    "light high": "FF9CFFE8",
+    "light private": "FF9CFFE8",
+    "light private high": "FF9CFFE8"
+   }
+  ],
+  "Mark.fold": [
+   {
+    "dark": "FFFFB096",
+    "dark high": "FFFFB096",
+    "dark private": "FFFFB096",
+    "dark private high": "FFFFB096",
+    "light": "FFFFB096",
+    "light high": "FFFFB096",
+    "light private": "FFFFB096",
+    "light private high": "FFFFB096"
+   },
+   {
+    "dark": "FFFF6E5E",
+    "dark high": "FFFF6E5E",
+    "dark private": "FFFF6E5E",
+    "dark private high": "FFFF6E5E",
+    "light": "FFFF6E5E",
+    "light high": "FFFF6E5E",
+    "light private": "FFFF6E5E",
+    "light private high": "FFFF6E5E"
+   },
+   {
+    "dark": "FFEC4A57",
+    "dark high": "FFEC4A57",
+    "dark private": "FFEC4A57",
+    "dark private high": "FFEC4A57",
+    "light": "FFEC4A57",
+    "light high": "FFEC4A57",
+    "light private": "FFEC4A57",
+    "light private high": "FFEC4A57"
+   }
+  ],
+  "Mark.paper": [
+   {
+    "dark": "FFFFF6E6",
+    "dark high": "FFFFF6E6",
+    "dark private": "FFFFF6E6",
+    "dark private high": "FFFFF6E6",
+    "light": "FFFFF6E6",
+    "light high": "FFFFF6E6",
+    "light private": "FFFFF6E6",
+    "light private high": "FFFFF6E6"
+   }
+  ],
+  "Mark.planet": [
+   {
+    "dark": "FF1B2A8F",
+    "dark high": "FF1B2A8F",
+    "dark private": "FF1B2A8F",
+    "dark private high": "FF1B2A8F",
+    "light": "FF1B2A8F",
+    "light high": "FF1B2A8F",
+    "light private": "FF1B2A8F",
+    "light private high": "FF1B2A8F"
+   },
+   {
+    "dark": "FF121552",
+    "dark high": "FF121552",
+    "dark private": "FF121552",
+    "dark private high": "FF121552",
+    "light": "FF121552",
+    "light high": "FF121552",
+    "light private": "FF121552",
+    "light private high": "FF121552"
+   }
+  ],
+  "Mark.shadow": [
+   {
+    "dark": "FF0A2133",
+    "dark high": "FF0A2133",
+    "dark private": "FF0A2133",
+    "dark private high": "FF0A2133",
+    "light": "FF0A2133",
+    "light high": "FF0A2133",
+    "light private": "FF0A2133",
+    "light private high": "FF0A2133"
+   }
+  ],
+  "Mark.sky": [
+   {
+    "dark": "FF3A2FCF",
+    "dark high": "FF3A2FCF",
+    "dark private": "FF3A2FCF",
+    "dark private high": "FF3A2FCF",
+    "light": "FF3A2FCF",
+    "light high": "FF3A2FCF",
+    "light private": "FF3A2FCF",
+    "light private high": "FF3A2FCF"
+   },
+   {
+    "dark": "FF3F86FF",
+    "dark high": "FF3F86FF",
+    "dark private": "FF3F86FF",
+    "dark private high": "FF3F86FF",
+    "light": "FF3F86FF",
+    "light high": "FF3F86FF",
+    "light private": "FF3F86FF",
+    "light private high": "FF3F86FF"
+   },
+   {
+    "dark": "FFFFC08E",
+    "dark high": "FFFFC08E",
+    "dark private": "FFFFC08E",
+    "dark private high": "FFFFC08E",
+    "light": "FFFFC08E",
+    "light high": "FFFFC08E",
+    "light private": "FFFFC08E",
+    "light private high": "FFFFC08E"
+   }
+  ],
+  "accent": [
+   {
+    "dark": "FF2973FF",
+    "dark high": "FF2973FF",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "accentFill": [
+   {
+    "dark": "FF2366F0",
+    "dark high": "FF2366F0",
+    "dark private": "FF2366F0",
+    "dark private high": "FF2366F0",
+    "light": "FF2366F0",
+    "light high": "FF2366F0",
+    "light private": "FF2366F0",
+    "light private high": "FF2366F0"
+   }
+  ],
+  "accentOnGlass": [
+   {
+    "dark": "FF8DB6FF",
+    "dark high": "FF8DB6FF",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "accentOnPaper": [
+   {
+    "dark": "FF8DB6FF",
+    "dark high": "FFB3CEFF",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FF2366F0",
+    "light high": "FF1A52D0",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "accentTextOnGlass": [
+   {
+    "dark": "FFB3CEFF",
+    "dark high": "FFB3CEFF",
+    "dark private": "FFB3CEFF",
+    "dark private high": "FFB3CEFF",
+    "light": "FF1A52D0",
+    "light high": "FF1A52D0",
+    "light private": "FF1A52D0",
+    "light private high": "FF1A52D0"
+   }
+  ],
+  "avatarWashes": [
+   {
+    "dark": "FF254A85",
+    "dark high": "FF254A85",
+    "dark private": "FF254A85",
+    "dark private high": "FF254A85",
+    "light": "FFCFE0FF",
+    "light high": "FFCFE0FF",
+    "light private": "FFCFE0FF",
+    "light private high": "FFCFE0FF"
+   },
+   {
+    "dark": "FF1C5A5A",
+    "dark high": "FF1C5A5A",
+    "dark private": "FF1C5A5A",
+    "dark private high": "FF1C5A5A",
+    "light": "FFC5F2EA",
+    "light high": "FFC5F2EA",
+    "light private": "FFC5F2EA",
+    "light private high": "FFC5F2EA"
+   },
+   {
+    "dark": "FF6E3A3C",
+    "dark high": "FF6E3A3C",
+    "dark private": "FF6E3A3C",
+    "dark private high": "FF6E3A3C",
+    "light": "FFFFD9D2",
+    "light high": "FFFFD9D2",
+    "light private": "FFFFD9D2",
+    "light private high": "FFFFD9D2"
+   },
+   {
+    "dark": "FF6A4A32",
+    "dark high": "FF6A4A32",
+    "dark private": "FF6A4A32",
+    "dark private high": "FF6A4A32",
+    "light": "FFFFE3C7",
+    "light high": "FFFFE3C7",
+    "light private": "FFFFE3C7",
+    "light private high": "FFFFE3C7"
+   },
+   {
+    "dark": "FF443C86",
+    "dark high": "FF443C86",
+    "dark private": "FF443C86",
+    "dark private high": "FF443C86",
+    "light": "FFE2DBFF",
+    "light high": "FFE2DBFF",
+    "light private": "FFE2DBFF",
+    "light private high": "FFE2DBFF"
+   }
+  ],
+  "background": [
+   {
+    "dark": "FF0A2133",
+    "dark high": "FF0A2133",
+    "dark private": "FF0A2133",
+    "dark private high": "FF0A2133",
+    "light": "FFFFF6E6",
+    "light high": "FFFFF6E6",
+    "light private": "FFFFF6E6",
+    "light private high": "FFFFF6E6"
+   }
+  ],
+  "bandGlassTint": [
+   {
+    "dark": "6B16344A",
+    "dark high": "6B16344A",
+    "dark private": "6B16344A",
+    "dark private high": "6B16344A",
+    "light": "4DFFF6E6",
+    "light high": "4DFFF6E6",
+    "light private": "4DFFF6E6",
+    "light private high": "4DFFF6E6"
+   }
+  ],
+  "cardEdge": [
+   {
+    "dark": "3DFFF6E6",
+    "dark high": "3DFFF6E6",
+    "dark private": "3DF4F4F4",
+    "dark private high": "3DF4F4F4",
+    "light": "1F0A2133",
+    "light high": "1F0A2133",
+    "light private": "3DF4F4F4",
+    "light private high": "3DF4F4F4"
+   }
+  ],
+  "cardGlassTint": [
+   {
+    "dark": "D616344A",
+    "dark high": "D616344A",
+    "dark private": "D616344A",
+    "dark private high": "D616344A",
+    "light": "E0FFF6E6",
+    "light high": "E0FFF6E6",
+    "light private": "E0FFF6E6",
+    "light private high": "E0FFF6E6"
+   }
+  ],
+  "coal": [
+   {
+    "dark": "FF121212",
+    "dark high": "FF121212",
+    "dark private": "FF121212",
+    "dark private high": "FF121212",
+    "light": "FF121212",
+    "light high": "FF121212",
+    "light private": "FF121212",
+    "light private high": "FF121212"
+   }
+  ],
+  "coalDeep": [
+   {
+    "dark": "FF0C0C0C",
+    "dark high": "FF0C0C0C",
+    "dark private": "FF0C0C0C",
+    "dark private high": "FF0C0C0C",
+    "light": "FF0C0C0C",
+    "light high": "FF0C0C0C",
+    "light private": "FF0C0C0C",
+    "light private high": "FF0C0C0C"
+   }
+  ],
+  "coalInk": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "coalLifted": [
+   {
+    "dark": "FF2C2C2C",
+    "dark high": "FF2C2C2C",
+    "dark private": "FF2C2C2C",
+    "dark private high": "FF2C2C2C",
+    "light": "FF2C2C2C",
+    "light high": "FF2C2C2C",
+    "light private": "FF2C2C2C",
+    "light private high": "FF2C2C2C"
+   }
+  ],
+  "coalPaper": [
+   {
+    "dark": "FFF4F4F4",
+    "dark high": "FFF4F4F4",
+    "dark private": "FFF4F4F4",
+    "dark private high": "FFF4F4F4",
+    "light": "FFF4F4F4",
+    "light high": "FFF4F4F4",
+    "light private": "FFF4F4F4",
+    "light private high": "FFF4F4F4"
+   }
+  ],
+  "coalRaised": [
+   {
+    "dark": "FF212121",
+    "dark high": "FF212121",
+    "dark private": "FF212121",
+    "dark private high": "FF212121",
+    "light": "FF212121",
+    "light high": "FF212121",
+    "light private": "FF212121",
+    "light private high": "FF212121"
+   }
+  ],
+  "coalUnderside": [
+   {
+    "dark": "FF565656",
+    "dark high": "FF565656",
+    "dark private": "FF565656",
+    "dark private high": "FF565656",
+    "light": "FF565656",
+    "light high": "FF565656",
+    "light private": "FF565656",
+    "light private high": "FF565656"
+   },
+   {
+    "dark": "FF303030",
+    "dark high": "FF303030",
+    "dark private": "FF303030",
+    "dark private high": "FF303030",
+    "light": "FF303030",
+    "light high": "FF303030",
+    "light private": "FF303030",
+    "light private high": "FF303030"
+   }
+  ],
+  "coral": [
+   {
+    "dark": "FFFF6E5E",
+    "dark high": "FFFF6E5E",
+    "dark private": "FFFF6E5E",
+    "dark private high": "FFFF6E5E",
+    "light": "FFFF6E5E",
+    "light high": "FFFF6E5E",
+    "light private": "FFFF6E5E",
+    "light private high": "FFFF6E5E"
+   }
+  ],
+  "drawerScrim": [
+   {
+    "dark": "66000000",
+    "dark high": "66000000",
+    "dark private": "70000000",
+    "dark private high": "70000000",
+    "light": "380A2133",
+    "light high": "380A2133",
+    "light private": "70000000",
+    "light private high": "70000000"
+   }
+  ],
+  "fieldOnSheet": [
+   {
+    "dark": "FF092031",
+    "dark high": "FF092031",
+    "dark private": "FF092031",
+    "dark private high": "FF092031",
+    "light": "FFFCF4E2",
+    "light high": "FFFCF4E2",
+    "light private": "FFFCF4E2",
+    "light private high": "FFFCF4E2"
+   }
+  ],
+  "floatingShadow": [
+   {
+    "dark": "FF000000",
+    "dark high": "FF000000",
+    "dark private": "FF000000",
+    "dark private high": "FF000000",
+    "light": "FF0A2133",
+    "light high": "FF0A2133",
+    "light private": "FF0A2133",
+    "light private high": "FF0A2133"
+   }
+  ],
+  "focusRim": [
+   {
+    "dark": "FF33DBC7",
+    "dark high": "FF33DBC7",
+    "dark private": "FF33DBC7",
+    "dark private high": "FF33DBC7",
+    "light": "FF33DBC7",
+    "light high": "FF33DBC7",
+    "light private": "FF33DBC7",
+    "light private high": "FF33DBC7"
+   },
+   {
+    "dark": "FF2973FF",
+    "dark high": "FF2973FF",
+    "dark private": "FF2973FF",
+    "dark private high": "FF2973FF",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FF2973FF",
+    "light private high": "FF2973FF"
+   }
+  ],
+  "galleryDim": [
+   {
+    "dark": "6B0A2133",
+    "dark high": "6B0A2133",
+    "dark private": "6B0A2133",
+    "dark private high": "6B0A2133",
+    "light": "6B0A2133",
+    "light high": "6B0A2133",
+    "light private": "6B0A2133",
+    "light private high": "6B0A2133"
+   }
+  ],
+  "galleryModeInk": [
+   {
+    "dark": "FF0A2133",
+    "dark high": "FF0A2133",
+    "dark private": "FF0A2133",
+    "dark private high": "FF0A2133",
+    "light": "FF0A2133",
+    "light high": "FF0A2133",
+    "light private": "FF0A2133",
+    "light private high": "FF0A2133"
+   }
+  ],
+  "galleryModeLight": [
+   {
+    "dark": "FFF4F1EA",
+    "dark high": "FFF4F1EA",
+    "dark private": "FFF4F1EA",
+    "dark private high": "FFF4F1EA",
+    "light": "FFF4F1EA",
+    "light high": "FFF4F1EA",
+    "light private": "FFF4F1EA",
+    "light private high": "FFF4F1EA"
+   }
+  ],
+  "glassTint": [
+   {
+    "dark": "9916344A",
+    "dark high": "9916344A",
+    "dark private": "9916344A",
+    "dark private high": "9916344A",
+    "light": "8CFFF6E6",
+    "light high": "8CFFF6E6",
+    "light private": "8CFFF6E6",
+    "light private high": "8CFFF6E6"
+   }
+  ],
+  "glassTintOnPaper": [
+   {
+    "dark": "7316344A",
+    "dark high": "7316344A",
+    "dark private": "7316344A",
+    "dark private high": "7316344A",
+    "light": "59FFFFFF",
+    "light high": "59FFFFFF",
+    "light private": "59FFFFFF",
+    "light private high": "59FFFFFF"
+   }
+  ],
+  "iconLetterFill": [
+   {
+    "dark": "1AFFF6E6",
+    "dark high": "1AFFF6E6",
+    "dark private": "1AF4F4F4",
+    "dark private high": "1AF4F4F4",
+    "light": "120A2133",
+    "light high": "120A2133",
+    "light private": "1AF4F4F4",
+    "light private high": "1AF4F4F4"
+   }
+  ],
+  "iconTileEdge": [
+   {
+    "dark": "1FFFF6E6",
+    "dark high": "1FFFF6E6",
+    "dark private": "1FF4F4F4",
+    "dark private high": "1FF4F4F4",
+    "light": "1A0A2133",
+    "light high": "1A0A2133",
+    "light private": "1FF4F4F4",
+    "light private high": "1FF4F4F4"
+   }
+  ],
+  "iconTileForDarkMark": [
+   {
+    "dark": "FFDCE5EC",
+    "dark high": "FFDCE5EC",
+    "dark private": "FFE4E4E4",
+    "dark private high": "FFE4E4E4",
+    "light": "FFDCE5EC",
+    "light high": "FFDCE5EC",
+    "light private": "FFE4E4E4",
+    "light private high": "FFE4E4E4"
+   }
+  ],
+  "iconTileForLightMark": [
+   {
+    "dark": "FF16344A",
+    "dark high": "FF16344A",
+    "dark private": "FF16344A",
+    "dark private high": "FF16344A",
+    "light": "FF16344A",
+    "light high": "FF16344A",
+    "light private": "FF16344A",
+    "light private high": "FF16344A"
+   }
+  ],
+  "ink": [
+   {
+    "dark": "FFFFF6E6",
+    "dark high": "FFFFF6E6",
+    "dark private": "FFF4F4F4",
+    "dark private high": "FFF4F4F4",
+    "light": "FF0A2133",
+    "light high": "FF0A2133",
+    "light private": "FFF4F4F4",
+    "light private high": "FFF4F4F4"
+   }
+  ],
+  "inkDisabled": [
+   {
+    "dark": "52FFF6E6",
+    "dark high": "80FFF6E6",
+    "dark private": "52F4F4F4",
+    "dark private high": "80F4F4F4",
+    "light": "4D0A2133",
+    "light high": "800A2133",
+    "light private": "4D0A2133",
+    "light private high": "800A2133"
+   }
+  ],
+  "inkSecondary": [
+   {
+    "dark": "C2FFF6E6",
+    "dark high": "E6FFF6E6",
+    "dark private": "C2F4F4F4",
+    "dark private high": "E6F4F4F4",
+    "light": "B80A2133",
+    "light high": "E00A2133",
+    "light private": "B80A2133",
+    "light private high": "E00A2133"
+   }
+  ],
+  "lagoon": [
+   {
+    "dark": "FF2973FF",
+    "dark high": "FF2973FF",
+    "dark private": "FF2973FF",
+    "dark private high": "FF2973FF",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FF2973FF",
+    "light private high": "FF2973FF"
+   }
+  ],
+  "messageFailed": [
+   {
+    "dark": "FFFF8A7C",
+    "dark high": "FFFF8A7C",
+    "dark private": "FFFF8A7C",
+    "dark private high": "FFFF8A7C",
+    "light": "FFC2362C",
+    "light high": "FFC2362C",
+    "light private": "FFC2362C",
+    "light private high": "FFC2362C"
+   }
+  ],
+  "messageOwnBubble": [
+   {
+    "dark": "FFFFF6E6",
+    "dark high": "FFFFF6E6",
+    "dark private": "FFF4F4F4",
+    "dark private high": "FFF4F4F4",
+    "light": "FF0A2133",
+    "light high": "FF0A2133",
+    "light private": "FFF4F4F4",
+    "light private high": "FFF4F4F4"
+   }
+  ],
+  "messageOwnText": [
+   {
+    "dark": "FF0A2133",
+    "dark high": "FF0A2133",
+    "dark private": "FF0A2133",
+    "dark private high": "FF0A2133",
+    "light": "FFFFF6E6",
+    "light high": "FFFFF6E6",
+    "light private": "FFFFF6E6",
+    "light private high": "FFFFF6E6"
+   }
+  ],
+  "messageOwnTextSecondary": [
+   {
+    "dark": "B80A2133",
+    "dark high": "B80A2133",
+    "dark private": "B80A2133",
+    "dark private high": "B80A2133",
+    "light": "BDFFF6E6",
+    "light high": "BDFFF6E6",
+    "light private": "BDFFF6E6",
+    "light private high": "BDFFF6E6"
+   }
+  ],
+  "mint": [
+   {
+    "dark": "FF33DBC7",
+    "dark high": "FF33DBC7",
+    "dark private": "FF33DBC7",
+    "dark private high": "FF33DBC7",
+    "light": "FF33DBC7",
+    "light high": "FF33DBC7",
+    "light private": "FF33DBC7",
+    "light private high": "FF33DBC7"
+   }
+  ],
+  "onAccent": [
+   {
+    "dark": "FFFFFFFF",
+    "dark high": "FFFFFFFF",
+    "dark private": "FF0C0C0C",
+    "dark private high": "FF0C0C0C",
+    "light": "FFFFFFFF",
+    "light high": "FFFFFFFF",
+    "light private": "FF0C0C0C",
+    "light private high": "FF0C0C0C"
+   }
+  ],
+  "onAccentOnPaper": [
+   {
+    "dark": "FF0A2133",
+    "dark high": "FF0A2133",
+    "dark private": "FF0C0C0C",
+    "dark private high": "FF0C0C0C",
+    "light": "FFFFFFFF",
+    "light high": "FFFFFFFF",
+    "light private": "FF0C0C0C",
+    "light private high": "FF0C0C0C"
+   }
+  ],
+  "paperCard": [
+   {
+    "dark": "FF11293D",
+    "dark high": "FF1A3850",
+    "dark private": "FF2C2C2C",
+    "dark private high": "FF3A3A3A",
+    "light": "FFFFF9EE",
+    "light high": "FFFFFFFF",
+    "light private": "FF2C2C2C",
+    "light private high": "FF3A3A3A"
+   }
+  ],
+  "paperHairline": [
+   {
+    "dark": "24FFF6E6",
+    "dark high": "6BFFF6E6",
+    "dark private": "24F4F4F4",
+    "dark private high": "6BF4F4F4",
+    "light": "1F0A2133",
+    "light high": "610A2133",
+    "light private": "1F0A2133",
+    "light private high": "610A2133"
+   }
+  ],
+  "pressed": [
+   {
+    "dark": "382973FF",
+    "dark high": "382973FF",
+    "dark private": "29ECECEC",
+    "dark private high": "29ECECEC",
+    "light": "1A2973FF",
+    "light high": "1A2973FF",
+    "light private": "29ECECEC",
+    "light private high": "29ECECEC"
+   }
+  ],
+  "privateAccent": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "privateBackground": [
+   {
+    "dark": "FF121212",
+    "dark high": "FF121212",
+    "dark private": "FF121212",
+    "dark private high": "FF121212",
+    "light": "FFE8E8E8",
+    "light high": "FFE8E8E8",
+    "light private": "FFE8E8E8",
+    "light private high": "FFE8E8E8"
+   }
+  ],
+  "privateBandGlassTint": [
+   {
+    "dark": "FF121212",
+    "dark high": "FF121212",
+    "dark private": "FF121212",
+    "dark private high": "FF121212",
+    "light": "FF121212",
+    "light high": "FF121212",
+    "light private": "FF121212",
+    "light private high": "FF121212"
+   }
+  ],
+  "privateBandLift": [
+   {
+    "dark": "12FFFFFF",
+    "dark high": "12FFFFFF",
+    "dark private": "12FFFFFF",
+    "dark private high": "12FFFFFF",
+    "light": "12FFFFFF",
+    "light high": "12FFFFFF",
+    "light private": "12FFFFFF",
+    "light private high": "12FFFFFF"
+   }
+  ],
+  "privateBarGround": [
+   {
+    "dark": "FF121212",
+    "dark high": "FF121212",
+    "dark private": "FF121212",
+    "dark private high": "FF121212",
+    "light": "FF121212",
+    "light high": "FF121212",
+    "light private": "FF121212",
+    "light private high": "FF121212"
+   }
+  ],
+  "privateFocusRim": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   },
+   {
+    "dark": "FF8C8C8C",
+    "dark high": "FF8C8C8C",
+    "dark private": "FF8C8C8C",
+    "dark private high": "FF8C8C8C",
+    "light": "FF8C8C8C",
+    "light high": "FF8C8C8C",
+    "light private": "FF8C8C8C",
+    "light private high": "FF8C8C8C"
+   }
+  ],
+  "privateGlassEdge": [
+   {
+    "dark": "3DF4F4F4",
+    "dark high": "3DF4F4F4",
+    "dark private": "3DF4F4F4",
+    "dark private high": "3DF4F4F4",
+    "light": "3DF4F4F4",
+    "light high": "3DF4F4F4",
+    "light private": "3DF4F4F4",
+    "light private high": "3DF4F4F4"
+   }
+  ],
+  "privateGlassLift": [
+   {
+    "dark": "11FFFFFF",
+    "dark high": "11FFFFFF",
+    "dark private": "11FFFFFF",
+    "dark private high": "11FFFFFF",
+    "light": "11FFFFFF",
+    "light high": "11FFFFFF",
+    "light private": "11FFFFFF",
+    "light private high": "11FFFFFF"
+   }
+  ],
+  "privateGlassTint": [
+   {
+    "dark": "F5212121",
+    "dark high": "F5212121",
+    "dark private": "F5212121",
+    "dark private high": "F5212121",
+    "light": "F5212121",
+    "light high": "F5212121",
+    "light private": "F5212121",
+    "light private high": "F5212121"
+   }
+  ],
+  "privateGlassTintOnPaper": [
+   {
+    "dark": "F53A3A3A",
+    "dark high": "F53A3A3A",
+    "dark private": "F53A3A3A",
+    "dark private high": "F53A3A3A",
+    "light": "F53A3A3A",
+    "light high": "F53A3A3A",
+    "light private": "F53A3A3A",
+    "light private high": "F53A3A3A"
+   }
+  ],
+  "privateGlow": [
+   {
+    "dark": "0DECECEC",
+    "dark high": "0DECECEC",
+    "dark private": "0DECECEC",
+    "dark private high": "0DECECEC",
+    "light": "0DECECEC",
+    "light high": "0DECECEC",
+    "light private": "0DECECEC",
+    "light private high": "0DECECEC"
+   }
+  ],
+  "privateGlyph": [
+   {
+    "dark": "FFFFFFFF",
+    "dark high": "FFFFFFFF",
+    "dark private": "FFFFFFFF",
+    "dark private high": "FFFFFFFF",
+    "light": "FFFFFFFF",
+    "light high": "FFFFFFFF",
+    "light private": "FFFFFFFF",
+    "light private high": "FFFFFFFF"
+   }
+  ],
+  "privateGlyphDimmed": [
+   {
+    "dark": "8CFFFFFF",
+    "dark high": "8CFFFFFF",
+    "dark private": "8CFFFFFF",
+    "dark private high": "8CFFFFFF",
+    "light": "8CFFFFFF",
+    "light high": "8CFFFFFF",
+    "light private": "8CFFFFFF",
+    "light private high": "8CFFFFFF"
+   }
+  ],
+  "privateInactiveTitle": [
+   {
+    "dark": "CCFFFFFF",
+    "dark high": "CCFFFFFF",
+    "dark private": "CCFFFFFF",
+    "dark private high": "CCFFFFFF",
+    "light": "CCFFFFFF",
+    "light high": "CCFFFFFF",
+    "light private": "CCFFFFFF",
+    "light private high": "CCFFFFFF"
+   }
+  ],
+  "privateProgress": [
+   {
+    "dark": "FF8C8C8C",
+    "dark high": "FF8C8C8C",
+    "dark private": "FF8C8C8C",
+    "dark private high": "FF8C8C8C",
+    "light": "FF8C8C8C",
+    "light high": "FF8C8C8C",
+    "light private": "FF8C8C8C",
+    "light private high": "FF8C8C8C"
+   },
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   },
+   {
+    "dark": "FFFFFFFF",
+    "dark high": "FFFFFFFF",
+    "dark private": "FFFFFFFF",
+    "dark private high": "FFFFFFFF",
+    "light": "FFFFFFFF",
+    "light high": "FFFFFFFF",
+    "light private": "FFFFFFFF",
+    "light private high": "FFFFFFFF"
+   }
+  ],
+  "privatePullCycle": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   },
+   {
+    "dark": "FFA6A6A6",
+    "dark high": "FFA6A6A6",
+    "dark private": "FFA6A6A6",
+    "dark private high": "FFA6A6A6",
+    "light": "FFA6A6A6",
+    "light high": "FFA6A6A6",
+    "light private": "FFA6A6A6",
+    "light private high": "FFA6A6A6"
+   },
+   {
+    "dark": "FF6A6A6A",
+    "dark high": "FF6A6A6A",
+    "dark private": "FF6A6A6A",
+    "dark private high": "FF6A6A6A",
+    "light": "FF6A6A6A",
+    "light high": "FF6A6A6A",
+    "light private": "FF6A6A6A",
+    "light private high": "FF6A6A6A"
+   }
+  ],
+  "privatePullFill": [
+   {
+    "dark": "FF565656",
+    "dark high": "FF565656",
+    "dark private": "FF565656",
+    "dark private high": "FF565656",
+    "light": "FF565656",
+    "light high": "FF565656",
+    "light private": "FF565656",
+    "light private high": "FF565656"
+   }
+  ],
+  "privatePullRest": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "privateSelection": [
+   {
+    "dark": "FFECECEC",
+    "dark high": "FFECECEC",
+    "dark private": "FFECECEC",
+    "dark private high": "FFECECEC",
+    "light": "FFECECEC",
+    "light high": "FFECECEC",
+    "light private": "FFECECEC",
+    "light private high": "FFECECEC"
+   }
+  ],
+  "privateSelectionInk": [
+   {
+    "dark": "FF0C0C0C",
+    "dark high": "FF0C0C0C",
+    "dark private": "FF0C0C0C",
+    "dark private high": "FF0C0C0C",
+    "light": "FF0C0C0C",
+    "light high": "FF0C0C0C",
+    "light private": "FF0C0C0C",
+    "light private high": "FF0C0C0C"
+   }
+  ],
+  "privateSheetTint": [
+   {
+    "dark": "F5121212",
+    "dark high": "FF121212",
+    "dark private": "F5121212",
+    "dark private high": "FF121212",
+    "light": "F5121212",
+    "light high": "FF121212",
+    "light private": "F5121212",
+    "light private high": "FF121212"
+   }
+  ],
+  "privateTabPlate": [
+   {
+    "dark": "8C2C2C2C",
+    "dark high": "8C2C2C2C",
+    "dark private": "8C2C2C2C",
+    "dark private high": "8C2C2C2C",
+    "light": "D9E8E8E8",
+    "light high": "D9E8E8E8",
+    "light private": "D9E8E8E8",
+    "light private high": "D9E8E8E8"
+   }
+  ],
+  "progress": [
+   {
+    "dark": "FF33DBC7",
+    "dark high": "FF33DBC7",
+    "dark private": "FF33DBC7",
+    "dark private high": "FF33DBC7",
+    "light": "FF33DBC7",
+    "light high": "FF33DBC7",
+    "light private": "FF33DBC7",
+    "light private high": "FF33DBC7"
+   },
+   {
+    "dark": "FF2973FF",
+    "dark high": "FF2973FF",
+    "dark private": "FF2973FF",
+    "dark private high": "FF2973FF",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FF2973FF",
+    "light private high": "FF2973FF"
+   },
+   {
+    "dark": "FFFF6E5E",
+    "dark high": "FFFF6E5E",
+    "dark private": "FFFF6E5E",
+    "dark private high": "FFFF6E5E",
+    "light": "FFFF6E5E",
+    "light high": "FFFF6E5E",
+    "light private": "FFFF6E5E",
+    "light private high": "FFFF6E5E"
+   }
+  ],
+  "pullCycle": [
+   {
+    "dark": "FF33DBC7",
+    "dark high": "FF33DBC7",
+    "dark private": "FF33DBC7",
+    "dark private high": "FF33DBC7",
+    "light": "FF33DBC7",
+    "light high": "FF33DBC7",
+    "light private": "FF33DBC7",
+    "light private high": "FF33DBC7"
+   },
+   {
+    "dark": "FF2973FF",
+    "dark high": "FF2973FF",
+    "dark private": "FF2973FF",
+    "dark private high": "FF2973FF",
+    "light": "FF2973FF",
+    "light high": "FF2973FF",
+    "light private": "FF2973FF",
+    "light private high": "FF2973FF"
+   },
+   {
+    "dark": "FF6B4BFF",
+    "dark high": "FF6B4BFF",
+    "dark private": "FF6B4BFF",
+    "dark private high": "FF6B4BFF",
+    "light": "FF6B4BFF",
+    "light high": "FF6B4BFF",
+    "light private": "FF6B4BFF",
+    "light private high": "FF6B4BFF"
+   },
+   {
+    "dark": "FFFF6E5E",
+    "dark high": "FFFF6E5E",
+    "dark private": "FFFF6E5E",
+    "dark private high": "FFFF6E5E",
+    "light": "FFFF6E5E",
+    "light high": "FFFF6E5E",
+    "light private": "FFFF6E5E",
+    "light private high": "FFFF6E5E"
+   }
+  ],
+  "sheetGrabber": [
+   {
+    "dark": "80FFF6E6",
+    "dark high": "BFFFF6E6",
+    "dark private": "80F4F4F4",
+    "dark private high": "BFF4F4F4",
+    "light": "6B0A2133",
+    "light high": "A60A2133",
+    "light private": "6B0A2133",
+    "light private high": "A60A2133"
+   }
+  ],
+  "sheetScrim": [
+   {
+    "dark": "5C000000",
+    "dark high": "5C000000",
+    "dark private": "66000000",
+    "dark private high": "66000000",
+    "light": "380A2133",
+    "light high": "380A2133",
+    "light private": "66000000",
+    "light private high": "66000000"
+   }
+  ],
+  "sheetTint": [
+   {
+    "dark": "C711293D",
+    "dark high": "FF11293D",
+    "dark private": "C711293D",
+    "dark private high": "FF11293D",
+    "light": "CCFFFBF4",
+    "light high": "FFFFFBF4",
+    "light private": "CCFFFBF4",
+    "light private high": "FFFFFBF4"
+   }
+  ],
+  "startGlow": [
+   {
+    "dark": "473A2FCF",
+    "dark high": "473A2FCF",
+    "dark private": "473A2FCF",
+    "dark private high": "473A2FCF",
+    "light": "2933DBC7",
+    "light high": "2933DBC7",
+    "light private": "2933DBC7",
+    "light private high": "2933DBC7"
+   }
+  ],
+  "surface": [
+   {
+    "dark": "FF16344A",
+    "dark high": "FF16344A",
+    "dark private": "FF2C2C2C",
+    "dark private high": "FF2C2C2C",
+    "light": "FFFFFFFF",
+    "light high": "FFFFFFFF",
+    "light private": "FF2C2C2C",
+    "light private high": "FF2C2C2C"
+   }
+  ],
+  "swipeMute": [
+   {
+    "dark": "FF5B6B7A",
+    "dark high": "FF5B6B7A",
+    "dark private": "FF5B6B7A",
+    "dark private high": "FF5B6B7A",
+    "light": "FF5B6B7A",
+    "light high": "FF5B6B7A",
+    "light private": "FF5B6B7A",
+    "light private high": "FF5B6B7A"
+   }
+  ],
+  "swipePin": [
+   {
+    "dark": "FFC9722A",
+    "dark high": "FFC9722A",
+    "dark private": "FFC9722A",
+    "dark private high": "FFC9722A",
+    "light": "FFC9722A",
+    "light high": "FFC9722A",
+    "light private": "FFC9722A",
+    "light private high": "FFC9722A"
+   }
+  ],
+  "tabPlate": [
+   {
+    "dark": "8C16344A",
+    "dark high": "8C16344A",
+    "dark private": "8C16344A",
+    "dark private high": "8C16344A",
+    "light": "80FFFFFF",
+    "light high": "80FFFFFF",
+    "light private": "80FFFFFF",
+    "light private high": "80FFFFFF"
+   }
+  ],
+  "tabPlateEdge": [
+   {
+    "dark": "24FFF6E6",
+    "dark high": "24FFF6E6",
+    "dark private": "29F4F4F4",
+    "dark private high": "29F4F4F4",
+    "light": "1F0A2133",
+    "light high": "1F0A2133",
+    "light private": "29F4F4F4",
+    "light private high": "29F4F4F4"
+   }
+  ]
+ },
+ "count": 84,
+ "looks": [
+  "light",
+  "dark",
+  "light private",
+  "dark private",
+  "light high",
+  "dark high",
+  "light private high",
+  "dark private high"
+ ],
+ "of the system": [
+  "placeholderInk",
+  "textPrimary",
+  "textSecondary"
+ ]
+}

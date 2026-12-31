@@ -1,0 +1,399 @@
+{
+  "_note": "ServerClock of iOS. Each script hands its samples over in order; 'kept' is the one that stays. Then 'now_ms' is the server's time, and 'on_the_wall_ms' the instant 'server_ms' on this phone's wall clock. 'headers' are Date headers of the pinned tests; null is refused. Foundation reads 30 Feb as 2 Mar, which no server sends.",
+  "scripts": [
+    {
+      "name": "no sample",
+      "samples": [],
+      "kept": null,
+      "asks": [
+        {
+          "continuous_ns": 5000000000,
+          "boot": 1,
+          "wall_ms": 4242,
+          "now_ms": 4242,
+          "server_ms": 5000,
+          "on_the_wall_ms": 5000
+        }
+      ]
+    },
+    {
+      "name": "a wall clock five minutes fast",
+      "samples": [
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 50000000000,
+          "boot": 7
+        }
+      ],
+      "kept": {
+        "server_ms": 1000000,
+        "continuous_ns": 50000000000,
+        "boot": 7
+      },
+      "asks": [
+        {
+          "continuous_ns": 52000000000,
+          "boot": 7,
+          "wall_ms": 1302000,
+          "now_ms": 1002000,
+          "server_ms": 1600000,
+          "on_the_wall_ms": 1900000
+        },
+        {
+          "continuous_ns": 50000000000,
+          "boot": 7,
+          "wall_ms": 1300000,
+          "now_ms": 1000000,
+          "server_ms": 1600000,
+          "on_the_wall_ms": 1900000
+        },
+        {
+          "continuous_ns": 50000000000,
+          "boot": 7,
+          "wall_ms": 1300000,
+          "now_ms": 1000000,
+          "server_ms": 900000,
+          "on_the_wall_ms": 1200000
+        },
+        {
+          "continuous_ns": 50000000000,
+          "boot": 7,
+          "wall_ms": 1300000,
+          "now_ms": 1000000,
+          "server_ms": 1000000,
+          "on_the_wall_ms": 1300000
+        }
+      ]
+    },
+    {
+      "name": "the wall clock jumps",
+      "samples": [
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 10000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 1000000,
+        "continuous_ns": 10000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 11000000000,
+          "boot": 1,
+          "wall_ms": 9999999,
+          "now_ms": 1001000,
+          "server_ms": 1100000,
+          "on_the_wall_ms": 10098999
+        },
+        {
+          "continuous_ns": 11000000000,
+          "boot": 1,
+          "wall_ms": 1,
+          "now_ms": 1001000,
+          "server_ms": 1100000,
+          "on_the_wall_ms": 99001
+        },
+        {
+          "continuous_ns": 11000000000,
+          "boot": 1,
+          "wall_ms": 1,
+          "now_ms": 1001000,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "less than a millisecond is cut off",
+      "samples": [
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 10000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 1000000,
+        "continuous_ns": 10000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 10000999999,
+          "boot": 1,
+          "wall_ms": 7,
+          "now_ms": 1000000,
+          "server_ms": 1000000,
+          "on_the_wall_ms": 7
+        },
+        {
+          "continuous_ns": 10001000000,
+          "boot": 1,
+          "wall_ms": 7,
+          "now_ms": 1000001,
+          "server_ms": 1000000,
+          "on_the_wall_ms": 6
+        }
+      ]
+    },
+    {
+      "name": "another boot: the wall clock",
+      "samples": [
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 10000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 1000000,
+        "continuous_ns": 10000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 1000000000,
+          "boot": 2,
+          "wall_ms": 4242,
+          "now_ms": 4242,
+          "server_ms": 5000,
+          "on_the_wall_ms": 5000
+        },
+        {
+          "continuous_ns": 20000000000,
+          "boot": 2,
+          "wall_ms": 4242,
+          "now_ms": 4242,
+          "server_ms": 5000,
+          "on_the_wall_ms": 5000
+        }
+      ]
+    },
+    {
+      "name": "before the sample was taken: the wall clock",
+      "samples": [
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 10000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 1000000,
+        "continuous_ns": 10000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 9999999999,
+          "boot": 1,
+          "wall_ms": 4242,
+          "now_ms": 4242,
+          "server_ms": 5000,
+          "on_the_wall_ms": 5000
+        }
+      ]
+    },
+    {
+      "name": "an older answer comes later",
+      "samples": [
+        {
+          "server_ms": 2000000,
+          "continuous_ns": 20000000000,
+          "boot": 1
+        },
+        {
+          "server_ms": 1000000,
+          "continuous_ns": 19000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 2000000,
+        "continuous_ns": 20000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 21000000000,
+          "boot": 1,
+          "wall_ms": 1,
+          "now_ms": 2001000,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "two at one time: the first stays",
+      "samples": [
+        {
+          "server_ms": 2000000,
+          "continuous_ns": 20000000000,
+          "boot": 1
+        },
+        {
+          "server_ms": 3000000,
+          "continuous_ns": 20000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 2000000,
+        "continuous_ns": 20000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 20000000000,
+          "boot": 1,
+          "wall_ms": 1,
+          "now_ms": 2000000,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "a newer one",
+      "samples": [
+        {
+          "server_ms": 2000000,
+          "continuous_ns": 20000000000,
+          "boot": 1
+        },
+        {
+          "server_ms": 1500000,
+          "continuous_ns": 21000000000,
+          "boot": 1
+        }
+      ],
+      "kept": {
+        "server_ms": 1500000,
+        "continuous_ns": 21000000000,
+        "boot": 1
+      },
+      "asks": [
+        {
+          "continuous_ns": 21000000000,
+          "boot": 1,
+          "wall_ms": 1,
+          "now_ms": 1500000,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "a new boot, whatever its clock says",
+      "samples": [
+        {
+          "server_ms": 2000000,
+          "continuous_ns": 20000000000,
+          "boot": 1
+        },
+        {
+          "server_ms": 5000000,
+          "continuous_ns": 1000000000,
+          "boot": 2
+        }
+      ],
+      "kept": {
+        "server_ms": 5000000,
+        "continuous_ns": 1000000000,
+        "boot": 2
+      },
+      "asks": [
+        {
+          "continuous_ns": 2000000000,
+          "boot": 2,
+          "wall_ms": 1,
+          "now_ms": 5001000,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        },
+        {
+          "continuous_ns": 30000000000,
+          "boot": 1,
+          "wall_ms": 77,
+          "now_ms": 77,
+          "server_ms": 0,
+          "on_the_wall_ms": 0
+        }
+      ]
+    }
+  ],
+  "headers": [
+    {
+      "header": "Thu, 01 Jan 1970 00:00:01 GMT",
+      "ms": 1000
+    },
+    {
+      "header": "Tue, 29 Feb 2000 00:00:00 GMT",
+      "ms": 951782400000
+    },
+    {
+      "header": "Sat, 31 Dec 2016 23:59:59 GMT",
+      "ms": 1483228799000
+    },
+    {
+      "header": "Wed, 09 Dec 2026 21:43:37 GMT",
+      "ms": 1796852617000
+    },
+    {
+      "header": "Tue, 19 Jan 2038 03:14:07 GMT",
+      "ms": 2147483647000
+    },
+    {
+      "header": "Sun, 28 Feb 2100 23:59:59 GMT",
+      "ms": 4107542399000
+    },
+    {
+      "header": "Mon, 01 Mar 2100 00:00:00 GMT",
+      "ms": 4107542400000
+    },
+    {
+      "header": "",
+      "ms": null
+    },
+    {
+      "header": "yesterday",
+      "ms": null
+    },
+    {
+      "header": "Wed, 09 dec 2026 21:43:37 GMT",
+      "ms": null
+    },
+    {
+      "header": "Wed, 09 Dec 2026 24:00:00 GMT",
+      "ms": null
+    },
+    {
+      "header": "Wednesday, 09-Dec-26 21:43:37 GMT",
+      "ms": null
+    },
+    {
+      "header": "Wed Dec  9 21:43:37 2026",
+      "ms": null
+    },
+    {
+      "header": "Thu, 01 Jan 1970 00:00:00 GMT",
+      "ms": null
+    },
+    {
+      "header": "Wed, 31 Dec 1969 23:59:59 GMT",
+      "ms": null
+    },
+    {
+      "header": "Mon, 30 Feb 2026 12:00:00 GMT",
+      "ms": 1772452800000
+    },
+    {
+      "header": "Mon, 02 Mar 2026 12:00:00 GMT",
+      "ms": 1772452800000
+    }
+  ]
+}

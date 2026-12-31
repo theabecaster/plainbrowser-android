@@ -1,0 +1,485 @@
+{
+  "_note": "Server texts and what the pinned iOS reads in them. reads false: iOS refuses the text. json is what was read, written again with sorted names: compare it as JSON. Names that begin with queue-row, error or unread are the files plan 01 4.2 lists in group M3. A code is known when iOS has a name of its own for it.",
+  "rows": [
+    {
+      "name": "queue-row-account-deleted",
+      "text": "{\"kind\":\"account_deleted\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\"}",
+      "reads": true,
+      "kind": "account_deleted",
+      "q": 4,
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"kind\":\"account_deleted\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-block",
+      "text": "{\"kind\":\"block\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"blocked\":true}",
+      "reads": true,
+      "kind": "block",
+      "q": 4,
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"blocked\":true,\"kind\":\"block\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-block, taken back",
+      "text": "{\"kind\":\"block\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"blocked\":false}",
+      "reads": true,
+      "kind": "block",
+      "q": 4,
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"blocked\":false,\"kind\":\"block\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-void",
+      "text": "{\"kind\":\"void\",\"q\":4,\"at\":5}",
+      "reads": true,
+      "kind": "void",
+      "q": 4,
+      "json": "{\"at\":5,\"kind\":\"void\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-unknown-kind",
+      "text": "{\"kind\":\"party\",\"q\":4,\"at\":5,\"hats\":3}",
+      "reads": true,
+      "kind": "party",
+      "q": 4,
+      "json": "{\"kind\":\"party\",\"q\":4}"
+    },
+    {
+      "name": "unknown kind without a place",
+      "text": "{\"kind\":\"party\"}",
+      "reads": false
+    },
+    {
+      "name": "no kind",
+      "text": "{\"q\":4,\"at\":5}",
+      "reads": false
+    },
+    {
+      "name": "a known kind with a member missing",
+      "text": "{\"kind\":\"block\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\"}",
+      "reads": false
+    },
+    {
+      "name": "an account id in capitals",
+      "text": "{\"kind\":\"account_deleted\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-AAAAAAAAAAAA\"}",
+      "reads": false
+    },
+    {
+      "name": "an account id that is none",
+      "text": "{\"kind\":\"account_deleted\",\"q\":4,\"at\":5,\"account_id\":\"x\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, accepted",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"accepted\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, pending",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"pending\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, request",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"request\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, declined",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"declined\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, left",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"left\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, deleted",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"deleted\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, removed",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"removed\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, active",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"active\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, party",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"party\"}",
+      "reads": false
+    },
+    {
+      "name": "queue-row-conversation-state, all members",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"accepted\",\"generation\":2,\"muted_until\":9}",
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"generation\":2,\"kind\":\"conversation_state\",\"muted_until\":9,\"q\":4,\"state\":\"accepted\"}"
+    },
+    {
+      "name": "queue-row-conversation-state, null members",
+      "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"accepted\",\"generation\":null,\"muted_until\":null}",
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"generation\":null,\"kind\":\"conversation_state\",\"muted_until\":null,\"q\":4,\"state\":\"accepted\"}"
+    },
+    {
+      "name": "queue-row-request-accepted",
+      "text": "{\"kind\":\"request_accepted\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\"}",
+      "reads": true,
+      "kind": "request_accepted",
+      "q": 4,
+      "proof": "absent",
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"request_accepted\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-request-accepted, null proof",
+      "text": "{\"kind\":\"request_accepted\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"proof\":null}",
+      "reads": true,
+      "kind": "request_accepted",
+      "q": 4,
+      "proof": "absent",
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"request_accepted\",\"q\":4}"
+    },
+    {
+      "name": "queue-row-request-accepted, proof that is no object",
+      "text": "{\"kind\":\"request_accepted\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"proof\":7}",
+      "reads": true,
+      "kind": "request_accepted",
+      "q": 4,
+      "proof": "unreadable",
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"request_accepted\",\"proof\":{},\"q\":4}"
+    },
+    {
+      "name": "queue-row-request-accepted, empty proof",
+      "text": "{\"kind\":\"request_accepted\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"proof\":{}}",
+      "reads": true,
+      "kind": "request_accepted",
+      "q": 4,
+      "proof": "unreadable",
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"request_accepted\",\"proof\":{},\"q\":4}"
+    },
+    {
+      "name": "queue-row-request-accepted, unreadable proof",
+      "text": "{\"kind\":\"request_accepted\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"proof\":{\"ap\":\"eA\",\"sig\":\"eA\"}}",
+      "reads": true,
+      "kind": "request_accepted",
+      "q": 4,
+      "proof": "unreadable",
+      "json": "{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"request_accepted\",\"proof\":{},\"q\":4}"
+    }
+  ],
+  "errors": [
+    {
+      "name": "error-exists",
+      "text": "{\"error\":\"exists\",\"message\":\"m\"}",
+      "reads": true,
+      "json": "{\"error\":\"exists\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-invite-required",
+      "text": "{\"error\":\"invite_required\",\"message\":\"m\"}",
+      "reads": true,
+      "json": "{\"error\":\"invite_required\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-prekey-stale",
+      "text": "{\"error\":\"prekey_stale\",\"message\":\"m\",\"devices\":[]}",
+      "reads": true,
+      "json": "{\"devices\":[],\"error\":\"prekey_stale\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-revision-conflict",
+      "text": "{\"error\":\"revision_conflict\",\"message\":\"m\",\"revision\":4}",
+      "reads": true,
+      "json": "{\"error\":\"revision_conflict\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-session-invalid, expired",
+      "text": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"expired\"}",
+      "reads": true,
+      "json": "{\"error\":\"session_invalid\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-session-invalid, revoked",
+      "text": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"revoked\"}",
+      "reads": true,
+      "json": "{\"error\":\"session_invalid\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-unknown-code",
+      "text": "{\"error\":\"party\",\"message\":\"m\"}",
+      "reads": true,
+      "json": "{\"error\":\"party\",\"message\":\"m\"}"
+    },
+    {
+      "name": "error-version-conflict",
+      "text": "{\"error\":\"version_conflict\",\"message\":\"m\"}",
+      "reads": true,
+      "json": "{\"error\":\"version_conflict\",\"message\":\"m\"}"
+    },
+    {
+      "name": "no error member",
+      "text": "{\"message\":\"m\"}",
+      "reads": false
+    },
+    {
+      "name": "no message member",
+      "text": "{\"error\":\"exists\"}",
+      "reads": false
+    },
+    {
+      "name": "null error",
+      "text": "{\"error\":null,\"message\":\"m\"}",
+      "reads": false
+    },
+    {
+      "name": "not an object",
+      "text": "[]",
+      "reads": false
+    },
+    {
+      "name": "nothing",
+      "text": "",
+      "reads": false
+    },
+    {
+      "name": "rate limited with a wait",
+      "text": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":30}",
+      "reads": true,
+      "json": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":30}"
+    },
+    {
+      "name": "a wait that is no whole number",
+      "text": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":1.5}",
+      "reads": false
+    },
+    {
+      "name": "id reused with its place",
+      "text": "{\"error\":\"id_reused\",\"message\":\"m\",\"seq\":12}",
+      "reads": true,
+      "json": "{\"error\":\"id_reused\",\"message\":\"m\",\"seq\":12}"
+    }
+  ],
+  "codes": [
+    {
+      "code": "malformed",
+      "known": true
+    },
+    {
+      "code": "bad_length",
+      "known": true
+    },
+    {
+      "code": "bad_class_notify",
+      "known": true
+    },
+    {
+      "code": "hash_mismatch",
+      "known": true
+    },
+    {
+      "code": "bad_signature",
+      "known": true
+    },
+    {
+      "code": "bad_version",
+      "known": true
+    },
+    {
+      "code": "bad_window",
+      "known": true
+    },
+    {
+      "code": "bad_retract",
+      "known": true
+    },
+    {
+      "code": "bad_seq",
+      "known": true
+    },
+    {
+      "code": "device_id_reused",
+      "known": true
+    },
+    {
+      "code": "ack_ahead",
+      "known": true
+    },
+    {
+      "code": "too_many_devices",
+      "known": true
+    },
+    {
+      "code": "clock_ahead",
+      "known": true
+    },
+    {
+      "code": "session_invalid",
+      "known": true
+    },
+    {
+      "code": "device_required",
+      "known": true
+    },
+    {
+      "code": "forbidden",
+      "known": true
+    },
+    {
+      "code": "not_allowed",
+      "known": true
+    },
+    {
+      "code": "not_member",
+      "known": true
+    },
+    {
+      "code": "request_pending",
+      "known": true
+    },
+    {
+      "code": "reauth_required",
+      "known": true
+    },
+    {
+      "code": "account_banned",
+      "known": true
+    },
+    {
+      "code": "send_banned",
+      "known": true
+    },
+    {
+      "code": "not_found",
+      "known": true
+    },
+    {
+      "code": "membership_stale",
+      "known": true
+    },
+    {
+      "code": "devices_changed",
+      "known": true
+    },
+    {
+      "code": "prekey_stale",
+      "known": true
+    },
+    {
+      "code": "id_reused",
+      "known": true
+    },
+    {
+      "code": "version_conflict",
+      "known": true
+    },
+    {
+      "code": "exists",
+      "known": true
+    },
+    {
+      "code": "identity_exists",
+      "known": true
+    },
+    {
+      "code": "not_uploaded",
+      "known": true
+    },
+    {
+      "code": "idempotency_in_progress",
+      "known": true
+    },
+    {
+      "code": "invite_limit",
+      "known": true
+    },
+    {
+      "code": "idempotency_conflict",
+      "known": true
+    },
+    {
+      "code": "report_conflict",
+      "known": true
+    },
+    {
+      "code": "expired",
+      "known": true
+    },
+    {
+      "code": "gone",
+      "known": true
+    },
+    {
+      "code": "too_large",
+      "known": true
+    },
+    {
+      "code": "checksum_mismatch",
+      "known": true
+    },
+    {
+      "code": "upgrade_required",
+      "known": true
+    },
+    {
+      "code": "rate_limited",
+      "known": true
+    },
+    {
+      "code": "quota",
+      "known": true
+    },
+    {
+      "code": "internal",
+      "known": true
+    },
+    {
+      "code": "unavailable",
+      "known": true
+    },
+    {
+      "code": "invite_required",
+      "known": false
+    },
+    {
+      "code": "revision_conflict",
+      "known": false
+    },
+    {
+      "code": "sync_reset",
+      "known": false
+    },
+    {
+      "code": "",
+      "known": false
+    },
+    {
+      "code": "Malformed",
+      "known": false
+    }
+  ],
+  "unread": [
+    {
+      "name": "unread-with-reads",
+      "text": "{\"badge\":1,\"conversations\":[{\"id\":\"11111111-2222-4333-8444-555555555555\",\"unread\":1,\"pings\":0,\"read_seq\":41,\"last_seq\":42,\"reads\":[{\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\",\"seq\":40}]}]}",
+      "reads": true,
+      "json": "{\"badge\":1,\"conversations\":[{\"id\":\"11111111-2222-4333-8444-555555555555\",\"last_seq\":42,\"pings\":0,\"read_seq\":41,\"unread\":1}]}"
+    },
+    {
+      "name": "none",
+      "text": "{\"badge\":0,\"conversations\":[]}",
+      "reads": true,
+      "json": "{\"badge\":0,\"conversations\":[]}"
+    },
+    {
+      "name": "a member missing",
+      "text": "{\"badge\":1,\"conversations\":[{\"id\":\"11111111-2222-4333-8444-555555555555\"}]}",
+      "reads": false
+    }
+  ]
+}

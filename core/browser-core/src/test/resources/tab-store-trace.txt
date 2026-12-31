@@ -1,0 +1,1572 @@
+# 90001
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> moveAmong t1 2 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 3
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 t1 1 0 - -
+= t1 W n1 t1 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;P home=Personal;A 0 1 0 0;session [W n1 t1 - 0 home ][T t1 https://e.example/1 - -  home 3 3 -][P home=Personal]
+> tick 119
+= . W n1 t1 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;P home=Personal;A 0 1 0 0
+> idleEmpty week
+= - W n1 t1 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;P home=Personal;A 0 1 0 0
+> relaunch 0 0 1
+= . W n1 t1 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;P home=Personal;A 0 1 0 0
+> tick 74
+= . W n1 t1 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;P home=Personal;A 0 1 0 0
+> open t2 https://e.example/2 n1 t1 1 0 2 -
+= t2 W n1 t1,t2 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 196 0;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 - 0 home ][1][T t2 https://e.example/2 - t1  home 196 196 -][2]
+> tick 66
+= . W n1 t1,t2 - - 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 196 0;P home=Personal;A 0 2 0 0
+> select t2 1 1
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][1][T t2 https://e.example/2 - t1  home 196 262 -][3]
+> tick 57
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;P home=Personal;A 0 2 0 0
+> move t2 5
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;P home=Personal;A 0 2 0 0;session [0-3]
+> tick 28
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;P home=Personal;A 0 2 0 0
+> addWindow w3
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [0][W w3 - - 0 home ][1-3]
+> tick 69
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> moveAmong t2 4 t2
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [0-4]
+> tick 119
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 3 0;T t2 https://e.example/2 - t1  home 196 262 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> close t1,t1,t1,t2,t1
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1][C n2 535 t1 https://e.example/1 - -  home 3 3 - in n1/0/-/-/0/-/-/0 | t2 https://e.example/2 - t1  home 196 262 - in n1/1/t1/0/1/-/-/0][4]
+> discard t1 0
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 73
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 -
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - -,- 1 home ][1-3]
+> tick 181
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> split w3 t1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 104
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 1 1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 25
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> discard t1 0
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 131
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 53
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> open t4 - w3 - 0 1 2 home
+= t4 W n1 - - -,- 1 home ;W w3 - t4 t4 0 home ;T t4 - - - x home 1102 1102 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [0-3]
+> tick 185
+= . W n1 - - -,- 1 home ;W w3 - t4 t4 0 home ;T t4 - - - x home 1102 1102 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> split w3 -
+= . W n1 - - -,- 1 home ;W w3 - t4,n3 t4,n3 1 home n4:t4,n3:1;T t4 - - - x home 1102 1102 0;T n3 - - - xe home 1287 1287 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 2 0 1;session [0][W w3 - -,- 1 home ][2-3]
+> tick 16
+= . W n1 - - -,- 1 home ;W w3 - t4,n3 t4,n3 1 home n4:t4,n3:1;T t4 - - - x home 1102 1102 0;T n3 - - - xe home 1287 1287 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> closeOthers t4 all
+= - W n1 - - -,- 1 home ;W w3 - t4,n3 t4,n3 1 home n4:t4,n3:1;T t4 - - - x home 1102 1102 0;T n3 - - - xe home 1287 1287 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> tick 168
+= . W n1 - - -,- 1 home ;W w3 - t4,n3 t4,n3 1 home n4:t4,n3:1;T t4 - - - x home 1102 1102 0;T n3 - - - xe home 1287 1287 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> move t4 8
+= . W n1 - - -,- 1 home ;W w3 - n3,t4 t4,n3 1 home n4:t4,n3:1;T n3 - - - xe home 1287 1287 0;T t4 - - - x home 1102 1102 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> close t4
+= . W n1 - - -,- 1 home ;W w3 - n3 n3 0 home ;T n3 - - - xe home 1287 1287 0;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 1 0 1;session [0][W w3 - - 0 home ][2-3]
+> close n3
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [0-3]
+> tick 31
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> discard t1 0
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 66
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 t1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 111
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 1
+= false W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 78
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> thumb t1 1
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 61
+= . W n1 - - -,- 1 home ;W w3 - - - 0 home ;C 535 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> reopenLast home -
+= t1,t2 W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][1][T t1 https://e.example/1 - -  home 3 1818 -][T t2 https://e.example/2 - t1  home 196 1818 -][3]
+> tick 45
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> reopenLast - -
+= - W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> tick 15
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 0;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> thumb t2 1
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [0-2][T t2 https://e.example/2 - t1  home 196 1818 x/1][4]
+> tick 104
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> move t2 6
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [0-4]
+> tick 131
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> read n1 -
+= t1,t2 t1+t2 - 2 -  - 0 W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> tick 4
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> reopen 0 - home 1
+= none W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> tick 34
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://e.example/2 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> page t2 https://p.example/42 -
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://p.example/42 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [0-2][T t2 https://p.example/42 - t1  home 196 1818 x/1][4]
+> tick 156
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://p.example/42 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> swapPanes n1
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://p.example/42 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> reopenLast - -
+= - W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://p.example/42 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> tick 105
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 1818 0;T t2 https://p.example/42 - t1  home 196 1818 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> close t1,t2
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 2412 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1][C n5 2412 t1 https://e.example/1 - -  home 3 1818 - in n1/0/-/-/0/-/-/0 | t2 https://p.example/42 - t1  home 196 1818 x/1 in n1/1/t1/0/1/-/-/0][4]
+> tick 94
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 2412 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> close t2
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 2412 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 93
+= . W n1 - - - 0 home ;W w3 - - - 0 home ;C 2412 t1/n1/0/-/-/0/-/-/0 t2/n1/1/t1/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> reopenLast - w3
+= t1,t2 W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 2599 0;T t2 https://p.example/42 - t1  home 196 2599 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][1][T t1 https://e.example/1 - -  home 3 2599 -][T t2 https://p.example/42 - t1  home 196 2599 x/1][3]
+> tick 177
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - -  home 3 2599 0;T t2 https://p.example/42 - t1  home 196 2599 1;W w3 - - - 0 home ;P home=Personal;A 0 2 0 0
+> open t5 https://e.example/5 n1 - 0 0 - -
+= t5 W n1 t1,t2,t5 - t5 0 home ;T t1 https://e.example/1 - -  home 3 2599 0;T t2 https://p.example/42 - t1  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;P home=Personal;A 0 3 0 0;session [W n1 t1,t2,t5 t5 0 home ][1-2][T t2 https://p.example/42 - t1  home 196 2776 x/1][T t5 https://e.example/5 - -  home 2776 2776 -][4]
+> tick 187
+= . W n1 t1,t2,t5 - t5 0 home ;T t1 https://e.example/1 - -  home 3 2599 0;T t2 https://p.example/42 - t1  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;P home=Personal;A 0 3 0 0
+> close t1
+= . W n1 t2,t5 - t5 0 home ;T t2 https://p.example/42 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t2,t5 t5 0 home ][1][T t2 https://p.example/42 - -  home 196 2776 x/1][4][C n6 2963 t1 https://e.example/1 - -  home 3 2599 - in n1/0/-/-/0/-/-/0][5]
+> tick 37
+= . W n1 t2,t5 - t5 0 home ;T t2 https://p.example/42 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0
+> addProfile 가
+= n7 W n1 t2,t5 - t5 0 home ;T t2 https://p.example/42 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 2 0 0;session [0-5][P n7=가]
+> tick 18
+= . W n1 t2,t5 - t5 0 home ;T t2 https://p.example/42 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 2 0 0
+> page t2 https://p.example/2 -
+= . W n1 t2,t5 - t5 0 home ;T t2 https://p.example/2 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 2 0 0;session [0-1][T t2 https://p.example/2 - -  home 196 2776 x/1][3-6]
+> tick 149
+= . W n1 t2,t5 - t5 0 home ;T t2 https://p.example/2 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 2776 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 2 0 0
+> open t6 https://e.example/6 - - 0 0 - n7
+= t6 W n1 t2,t5,t6 - t6 0 n7 ;T t2 https://p.example/2 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 3167 0;T t6 https://e.example/6 - -  n7 3167 3167 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 3 0 0;session [W n1 t2,t5,t6 t6 0 n7 ][1-2][T t5 https://e.example/5 - -  home 2776 3167 -][T t6 https://e.example/6 - -  n7 3167 3167 -][4-6]
+> tick 74
+= . W n1 t2,t5,t6 - t6 0 n7 ;T t2 https://p.example/2 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 3167 0;T t6 https://e.example/6 - -  n7 3167 3167 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 3 0 0
+> open t7 https://e.example/7 - - 1 1 - -
+= t7 W n1 t2,t5,t6 t7 t6 0 n7 ;T t2 https://p.example/2 - -  home 196 2776 1;T t5 https://e.example/5 - -  home 2776 3167 0;T t6 https://e.example/6 - -  n7 3167 3167 0;T t7 https://e.example/7 - - x n7 3241 3241 0;W w3 - - - 0 home ;C 2963 t1/n1/0/-/-/0/-/-/0;P home=Personal,n7=가;A 0 4 0 0
+# 90002
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> closeAll n1 1 -
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 85
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> deleteArchived t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0;deleteArchived t1
+> tick 135
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 163
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> restore 0 - - 1
+= none W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 4
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> page t1 - Title1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 191
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> reopen 0 - home 0
+= none W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 176
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> open t1 https://e.example/1 n1 - 0 1 - -
+= t1 W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0;session [W n1 - - 0 home ][P home=Personal]
+> tick 66
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0
+> tick 30
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0
+> tick 82
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0
+> move t1 -1
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0
+> tick 34
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 754 754 0;P home=Personal;A 1 1 0 0
+> split n1 t1
+= . W n1 - n2,t1 n2,t1 1 home n3:n2,t1:1;T n2 - - - xe home 966 966 0;T t1 https://e.example/1 - - x home 754 966 0;P home=Personal;A 1 2 0 1;session [W n1 - -,- 1 home ][1]
+> tick 162
+= . W n1 - n2,t1 n2,t1 1 home n3:n2,t1:1;T n2 - - - xe home 966 966 0;T t1 https://e.example/1 - - x home 754 966 0;P home=Personal;A 1 2 0 1
+> close n2,t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0;session [W n1 - - 0 home ][1]
+> tick 11
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> moveAmong t1 0 t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 21
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> select t1 - 0
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 131
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> select t1 - 1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 199
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> select t1 - 0
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 26
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> restore 0 - - 0
+= none W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> tick 74
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0
+> relaunch 0 0 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t2 https://e.example/2 - t1 1 0 0 home
+= t2 W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0;session [W n1 t2 - 0 home ][T t2 https://e.example/2 - -  home 1590 1590 -][1]
+> tick 125
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0
+> reopenLast - n1
+= - W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0
+> tick 177
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0
+> move t2 7
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0;session [0-2]
+> tick 194
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1590 1590 0;P home=Personal;A 0 1 0 0
+> select t2 - 1
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 1590 2086 0;P home=Personal;A 0 1 0 0;session [W n1 t2 t2 0 home ][T t2 https://e.example/2 - -  home 1590 2086 -][2]
+> tick 149
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 1590 2086 0;P home=Personal;A 0 1 0 0
+> split n1 t2
+= . W n1 n4,t2 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;P home=Personal;A 0 2 0 1;session [W n1 n4,t2 n4,t2 1 home n5:n4,t2:1][T n4 - - -  home 2235 2235 -][T t2 https://e.example/2 - -  home 1590 2235 -][2]
+> reopen 0 - - 0
+= none W n1 n4,t2 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;P home=Personal;A 0 2 0 1
+> tick 82
+= . W n1 n4,t2 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;P home=Personal;A 0 2 0 1
+> closeOthers t2 all
+= - W n1 n4,t2 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;P home=Personal;A 0 2 0 1
+> open t3 https://e.example/3 n1 - 1 0 - home
+= t3 W n1 n4,t2,t3 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;T t3 https://e.example/3 - -  home 2317 2317 0;P home=Personal;A 0 3 0 1;session [W n1 n4,t2,t3 n4,t2 1 home n5:n4,t2:1][1-2][T t3 https://e.example/3 - -  home 2317 2317 -][3]
+> tick 36
+= . W n1 n4,t2,t3 - n4,t2 1 home n5:n4,t2:1;T n4 - - - e home 2235 2235 0;T t2 https://e.example/2 - -  home 1590 2235 0;T t3 https://e.example/3 - -  home 2317 2317 0;P home=Personal;A 0 3 0 1
+> move n4 5
+= . W n1 t2,t3,n4 - n4,t2 1 home n5:n4,t2:1;T t2 https://e.example/2 - -  home 1590 2235 0;T t3 https://e.example/3 - -  home 2317 2317 0;T n4 - - - e home 2235 2235 0;P home=Personal;A 0 3 0 1;session [W n1 t2,t3,n4 n4,t2 1 home n5:n4,t2:1][2-3][1][4]
+> archive week 1
+= - W n1 t2,t3,n4 - n4,t2 1 home n5:n4,t2:1;T t2 https://e.example/2 - -  home 1590 2235 0;T t3 https://e.example/3 - -  home 2317 2317 0;T n4 - - - e home 2235 2235 0;P home=Personal;A 0 3 0 1
+> tick 16
+= . W n1 t2,t3,n4 - n4,t2 1 home n5:n4,t2:1;T t2 https://e.example/2 - -  home 1590 2235 0;T t3 https://e.example/3 - -  home 2317 2317 0;T n4 - - - e home 2235 2235 0;P home=Personal;A 0 3 0 1
+> close t2,t2,n4,t2
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 2317 2317 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t3 t3 0 home ][2][C n6 2369 t2 https://e.example/2 - -  home 1590 2235 - in n1/0/-/-/1/-/-/0][4]
+> restore 0 1555200 - 0
+= none W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 2317 2317 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 1 0 0
+> tick 75
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 2317 2317 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 1 0 0
+> open t4 https://e.example/4 n1 - 0 0 - -
+= t4 W n1 t3,t4 - t4 0 home ;T t3 https://e.example/3 - -  home 2317 2444 0;T t4 https://e.example/4 - -  home 2444 2444 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t3,t4 t4 0 home ][T t3 https://e.example/3 - -  home 2317 2444 -][T t4 https://e.example/4 - -  home 2444 2444 -][2-3]
+> tick 132
+= . W n1 t3,t4 - t4 0 home ;T t3 https://e.example/3 - -  home 2317 2444 0;T t4 https://e.example/4 - -  home 2444 2444 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0
+> idleEmpty week
+= - W n1 t3,t4 - t4 0 home ;T t3 https://e.example/3 - -  home 2317 2444 0;T t4 https://e.example/4 - -  home 2444 2444 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0
+> tick 13
+= . W n1 t3,t4 - t4 0 home ;T t3 https://e.example/3 - -  home 2317 2444 0;T t4 https://e.example/4 - -  home 2444 2444 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0
+> select t3 - 1
+= . W n1 t3,t4 - t3 0 home ;T t3 https://e.example/3 - -  home 2317 2589 0;T t4 https://e.example/4 - -  home 2444 2589 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t3,t4 t3 0 home ][T t3 https://e.example/3 - -  home 2317 2589 -][T t4 https://e.example/4 - -  home 2444 2589 -][3-4]
+> tick 166
+= . W n1 t3,t4 - t3 0 home ;T t3 https://e.example/3 - -  home 2317 2589 0;T t4 https://e.example/4 - -  home 2444 2589 0;C 2369 t2/n1/0/-/-/1/-/-/0;P home=Personal;A 0 2 0 0
+> close t3
+= . W n1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 2444 2589 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t4 t4 0 home ][2-3][C n7 2755 t3 https://e.example/3 - -  home 2317 2589 - in n1/0/-/0/1/-/-/0][4]
+> tick 86
+= . W n1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 2444 2589 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> close t4
+= . W n1 - - - 0 home ;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][2-3][C n8 2841 t4 https://e.example/4 - -  home 2444 2589 - in n1/0/-/0/1/-/-/0][4]
+> addProfile Third
+= n9 W n1 - - - 0 home ;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 0 0 0;session [0-4][P n9=Third]
+> tick 80
+= . W n1 - - - 0 home ;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 0 0 0
+> page t1 - -
+= . W n1 - - - 0 home ;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 0 0 0
+> tick 126
+= . W n1 - - - 0 home ;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 0 0 0
+> open t5 https://e.example/5 n1 - 0 0 2 -
+= t5 W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 3047 3047 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 1 0 0;session [W n1 t5 t5 0 home ][T t5 https://e.example/5 - -  home 3047 3047 -][1-5]
+> tick 45
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 3047 3047 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 1 0 0
+> open t6 https://e.example/6 n1 - 0 0 - n9
+= t6 W n1 t5,t6 - t6 0 n9 ;T t5 https://e.example/5 - -  home 3047 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 2 0 0;session [W n1 t5,t6 t6 0 n9 ][T t5 https://e.example/5 - -  home 3047 3092 -][T t6 https://e.example/6 - -  n9 3092 3092 -][2-6]
+> split n1 t6
+= . W n1 t5,n10,t6 - n10,t6 1 n9 n11:n10,t6:1;T t5 https://e.example/5 - -  home 3047 3092 0;T n10 - - - e n9 3092 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 3 0 1;session [W n1 t5,n10,t6 n10,t6 1 n9 n11:n10,t6:1][1][T n10 - - -  n9 3092 3092 -][2-7]
+> open t7 https://e.example/7 n1 t5 0 0 - -
+= t7 W n1 t5,t7,n10,t6 - n10,t6 1 n9 n11:n10,t6:1;T t5 https://e.example/5 - -  home 3047 3092 0;T t7 https://e.example/7 - t5  home 3092 3092 0;T n10 - - - e n9 3092 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 4 0 1;session [W n1 t5,t7,n10,t6 n10,t6 1 n9 n11:n10,t6:1][1][T t7 https://e.example/7 - t5  home 3092 3092 -][2-8]
+> tick 8
+= . W n1 t5,t7,n10,t6 - n10,t6 1 n9 n11:n10,t6:1;T t5 https://e.example/5 - -  home 3047 3092 0;T t7 https://e.example/7 - t5  home 3092 3092 0;T n10 - - - e n9 3092 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 4 0 1
+> split n1 t5
+= . W n1 t5,t7,n10,t6 - n10,t6 1 n9 n11:n10,t6:1;T t5 https://e.example/5 - -  home 3047 3092 0;T t7 https://e.example/7 - t5  home 3092 3092 0;T n10 - - - e n9 3092 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 4 0 1
+> split n1 t6
+= . W n1 t5,t7,n10,t6 - n10,t6 1 n9 n11:n10,t6:1;T t5 https://e.example/5 - -  home 3047 3092 0;T t7 https://e.example/7 - t5  home 3092 3092 0;T n10 - - - e n9 3092 3092 0;T t6 https://e.example/6 - -  n9 3092 3092 0;C 2369 t2/n1/0/-/-/1/-/-/0;C 2755 t3/n1/0/-/0/1/-/-/0;C 2841 t4/n1/0/-/0/1/-/-/0;P home=Personal,n9=Third;A 0 4 0 1
+# 90003
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 105
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> deleteProfile home
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> idleEmpty half
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> addWindow w1
+= . W n1 - - - 0 home ;W w1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][W w1 - - 0 home ][P home=Personal]
+> tick 165
+= . W n1 - - - 0 home ;W w1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t2 - w1 t1 1 0 - home
+= t2 W n1 - - - 0 home ;W t1 t2 - - 0 home ;T t2 - - -  home 270 270 0;P home=Personal;A 0 1 0 0;session [0][W t1 t2 - 0 home ][T t2 - - -  home 270 270 -][2]
+> tick 45
+= . W n1 - - - 0 home ;W t1 t2 - - 0 home ;T t2 - - -  home 270 270 0;P home=Personal;A 0 1 0 0
+> reopenLast home -
+= - W n1 - - - 0 home ;W t1 t2 - - 0 home ;T t2 - - -  home 270 270 0;P home=Personal;A 0 1 0 0
+> tick 194
+= . W n1 - - - 0 home ;W t1 t2 - - 0 home ;T t2 - - -  home 270 270 0;P home=Personal;A 0 1 0 0
+> select t2 0 1
+= . W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0;session [0][W t1 t2 t2 0 home ][T t2 - - -  home 270 509 -][3]
+> select t2 - 0
+= . W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0;session [0-3]
+> select t2 1 0
+= . W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0;session [0-3]
+> tick 159
+= . W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0
+> pair t2 t2 1 n1 0
+= false W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0
+> tick 5
+= . W n1 - - - 0 home ;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 1 0 0
+> open t3 - n1 t2 1 0 1 -
+= t3 W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 2 0 0;session [W n1 t3 - 0 home ][1][T t3 - - t2  home 673 673 -][2-3]
+> tick 186
+= . W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 2 0 0
+> closeOthers t3 all
+= - W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 2 0 0
+> tick 195
+= . W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2 - t2 0 home ;T t2 - - -  home 270 509 0;P home=Personal;A 0 2 0 0
+> open t4 https://e.example/4 t1 - 0 0 - -
+= t4 W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2,t4 - t4 0 home ;T t2 - - -  home 270 1054 0;T t4 https://e.example/4 - -  home 1054 1054 0;P home=Personal;A 0 3 0 0;session [0][W t1 t2,t4 t4 0 home ][2][T t2 - - -  home 270 1054 -][T t4 https://e.example/4 - -  home 1054 1054 -][4]
+> tick 53
+= . W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2,t4 - t4 0 home ;T t2 - - -  home 270 1054 0;T t4 https://e.example/4 - -  home 1054 1054 0;P home=Personal;A 0 3 0 0
+> pair t2 t4 0 t1 1
+= true W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2,t4 - t2,t4 0 home n2:t2,t4:0;T t2 - - -  home 270 1107 0;T t4 https://e.example/4 - -  home 1054 1107 0;P home=Personal;A 0 3 0 0;session [0][W t1 t2,t4 t2,t4 0 home n2:t2,t4:0][2][T t2 - - -  home 270 1107 -][T t4 https://e.example/4 - -  home 1054 1107 -][5]
+> tick 190
+= . W n1 t3 - - 0 home ;T t3 - - t2  home 673 673 0;W t1 t2,t4 - t2,t4 0 home n2:t2,t4:0;T t2 - - -  home 270 1107 0;T t4 https://e.example/4 - -  home 1054 1107 0;P home=Personal;A 0 3 0 0
+> close t2,t2,t4
+= . W n1 t3 - - 0 home ;T t3 - - -  home 673 673 0;W t1 - - - 0 home ;C 1297 t4/t1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [0][W t1 - - 0 home ][T t3 - - -  home 673 673 -][C n3 1297 t4 https://e.example/4 - -  home 1054 1107 - in t1/1/t2/-/0/-/-/0][5]
+> tick 129
+= . W n1 t3 - - 0 home ;T t3 - - -  home 673 673 0;W t1 - - - 0 home ;C 1297 t4/t1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> select t3 - 0
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 - - - 0 home ;C 1297 t4/t1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t3 t3 0 home ][1][T t3 - - -  home 673 1426 -][3-4]
+> tick 169
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 - - - 0 home ;C 1297 t4/t1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> reopen 0 - - 0
+= t4 W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;P home=Personal;A 0 2 0 0;session [0][W t1 t4 t4 0 home ][2][T t4 https://e.example/4 - -  home 1054 1595 -][4]
+> tick 43
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;P home=Personal;A 0 2 0 0
+> move t4 7
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;P home=Personal;A 0 2 0 0;session [0-4]
+> tick 142
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 - t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;P home=Personal;A 0 2 0 0
+> open t5 https://e.example/5 t1 - 1 1 - -
+= t5 W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5 t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 3 0 0
+> tick 40
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5 t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 3 0 0
+> tick 157
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5 t4 0 home ;T t4 https://e.example/4 - -  home 1054 1595 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 3 0 0
+> open t6 - t1 - 0 1 - home
+= t6 W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5,t6 t6 0 home ;T t4 https://e.example/4 - -  home 1054 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;T t6 - - - x home 1977 1977 0;P home=Personal;A 0 4 0 0;session [0][W t1 t4 - 0 home ][2][T t4 https://e.example/4 - -  home 1054 1977 -][4]
+> tick 40
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5,t6 t6 0 home ;T t4 https://e.example/4 - -  home 1054 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;T t6 - - - x home 1977 1977 0;P home=Personal;A 0 4 0 0
+> pair t3 t3 0 n1 0
+= false W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5,t6 t6 0 home ;T t4 https://e.example/4 - -  home 1054 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;T t6 - - - x home 1977 1977 0;P home=Personal;A 0 4 0 0
+> split t1 t4
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5,t6 t4 0 home ;T t4 https://e.example/4 - -  home 1054 2017 0;T t5 https://e.example/5 - - x home 1780 1780 0;T t6 - - - x home 1977 1977 0;P home=Personal;A 0 4 0 0;session [0][W t1 t4 t4 0 home ][2][T t4 https://e.example/4 - -  home 1054 2017 -][4]
+> tick 118
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t5,t6 t4 0 home ;T t4 https://e.example/4 - -  home 1054 2017 0;T t5 https://e.example/5 - - x home 1780 1780 0;T t6 - - - x home 1977 1977 0;P home=Personal;A 0 4 0 0
+> move t5 9
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t6,t5 t4 0 home ;T t4 https://e.example/4 - -  home 1054 2017 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 4 0 0
+> tick 65
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4 t6,t5 t4 0 home ;T t4 https://e.example/4 - -  home 1054 2017 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 4 0 0
+> split t1 -
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4,n4 t6,t5 t4,n4 1 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2017 0;T n4 - - - e home 2200 2200 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 5 0 1;session [0][W t1 t4,n4 t4,n4 1 home n5:t4,n4:1][2-3][T n4 - - -  home 2200 2200 -][4]
+> read n1 home
+= t3 t3 - 1 -  - 0 W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4,n4 t6,t5 t4,n4 1 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2017 0;T n4 - - - e home 2200 2200 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 5 0 1
+> tick 126
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 1426 0;W t1 t4,n4 t6,t5 t4,n4 1 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2017 0;T n4 - - - e home 2200 2200 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 5 0 1
+> select t3 2 1
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 2326 0;W t1 t4,n4 t6,t5 t4,n4 1 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2017 0;T n4 - - - e home 2200 2200 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 5 0 1;session [0-1][T t3 - - -  home 673 2326 -][3-5]
+> tick 174
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 2326 0;W t1 t4,n4 t6,t5 t4,n4 1 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2017 0;T n4 - - - e home 2200 2200 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 1780 0;P home=Personal;A 0 5 0 1
+> select t5 - 0
+= . W n1 t3 - t3 0 home ;T t3 - - -  home 673 2326 0;W t1 t4,n4 t6,t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 0 1;session [0][W t1 t4,n4 - 0 home n5:t4,n4:1][2][T t4 https://e.example/4 - -  home 1054 2500 -][T n4 - - -  home 2200 2500 -][5]
+> fallback n1 0 -
+= n6 W n1 t3,n6 - n6 0 home ;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2500 0;W t1 t4,n4 t6,t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 6 1 1;session [W n1 t3,n6 n6 0 home ][1][T t3 - - -  home 673 2500 -][T n6 - - -  home 2500 2500 -][3-5]
+> tick 108
+= . W n1 t3,n6 - n6 0 home ;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2500 0;W t1 t4,n4 t6,t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 6 1 1
+> split n1 n6
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t6,t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 6 1 1;session [W n1 t3,n6 t3,n6 1 home n7:t3,n6:1][1-2][T n6 - - -  home 2500 2608 -][4-6]
+> tick 101
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t6,t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t6 - - - x home 1977 1977 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 6 1 1
+> discard t6 0
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> reopen 0 - - 0
+= none W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> tick 6
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> reopenLast home n1
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> tick 185
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://e.example/4 - -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> page t4 https://p.example/21 Title4
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2608 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1;session [0-3][T t4 https://p.example/21 Title4 -  home 1054 2500 -][5-6]
+> select n6 1 0
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1;session [0-2][T n6 - - -  home 2500 2900 -][4-6]
+> tick 185
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4 t5 t5 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t5 https://e.example/5 - - x home 1780 2500 0;P home=Personal;A 0 5 1 1
+> open t7 - t1 n6 0 0 - -
+= t7 W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1;session [0][W t1 t4,n4,t7 t7 0 home n5:t4,n4:1][2-5][T t7 - - n6  home 3085 3085 -][6]
+> reopenLast - t1
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> tick 153
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> reopenLast - t1
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> tick 83
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> archive half 1000
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> tick 72
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> closeOthers t5 all
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> tick 47
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> idleEmpty day
+= - W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> tick 173
+= . W n1 t3,n6 - t3,n6 1 home n7:t3,n6:1;T t3 - - -  home 673 2500 0;T n6 - - - f home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 1 1
+> select t3 - 1
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3613 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1;session [W n1 t3,n6 t3,n6 0 home n7:t3,n6:0][1][T t3 - - -  home 673 3613 -][3-7]
+> tick 18
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3613 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3085 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1
+> select t7 1 0
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3613 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1;session [0-5][T t7 - - n6  home 3085 3631 -][7]
+> tick 128
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3613 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1
+> reopenLast - t1
+= - W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3613 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1
+> select t3 - 1
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3759 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1;session [0-1][T t3 - - -  home 673 3759 -][3-7]
+> tick 31
+= . W n1 t3,n6 - t3,n6 0 home n7:t3,n6:0;T t3 - - -  home 673 3759 0;T n6 - - -  home 2500 2900 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1
+> move t3 7
+= . W n1 n6,t3 - t3,n6 0 home n7:t3,n6:0;T n6 - - -  home 2500 2900 0;T t3 - - -  home 673 3759 0;W t1 t4,n4,t7 t5 t7 0 home n5:t4,n4:1;T t4 https://p.example/21 Title4 -  home 1054 2500 0;T n4 - - - e home 2200 2500 0;T t7 - - n6  home 3085 3631 0;T t5 https://e.example/5 - - x home 1780 3085 0;P home=Personal;A 0 6 0 1;session [W n1 n6,t3 t3,n6 0 home n7:t3,n6:0][1][3][2][4-7]
+# 90004
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 50
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> move t1 9
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 130
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 - 0 0 - home
+= t1 W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 180 0;P home=Personal;A 0 1 0 0;session [W n1 t1 t1 0 home ][T t1 https://e.example/1 - -  home 180 180 -][P home=Personal]
+> tick 50
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 180 0;P home=Personal;A 0 1 0 0
+> tick 179
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 180 0;P home=Personal;A 0 1 0 0
+> select t1 - 1
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 409 0;P home=Personal;A 0 1 0 0;session [0][T t1 https://e.example/1 - -  home 180 409 -][2]
+> tick 166
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 409 0;P home=Personal;A 0 1 0 0
+> thumb t1 1
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 409 1;P home=Personal;A 0 1 0 0;session [0][T t1 https://e.example/1 - -  home 180 409 x/1][2]
+> tick 110
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 180 409 1;P home=Personal;A 0 1 0 0
+> close t1
+= . W n1 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][C n2 685 t1 https://e.example/1 - -  home 180 409 x/1 in n1/0/-/0/1/-/-/0][2]
+> closePane 0 n1 0
+= . W n1 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> read n1 -
+= -  - 0 -  - 0 W n1 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 139
+= . W n1 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> open t2 https://e.example/2 - t1 0 0 1 -
+= t2 W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t2 t2 0 home ][T t2 https://e.example/2 - -  home 824 824 -][1-2]
+> tick 3
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> forgetOpener t2
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> tick 74
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> open t3 https://e.example/3 - t2 1 0 - -
+= t3 W n1 t2,t3 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t2,t3 t2 0 home ][1][T t3 https://e.example/3 - t2  home 901 901 -][2-3]
+> tick 140
+= . W n1 t2,t3 - t2 0 home ;T t2 https://e.example/2 - -  home 824 824 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 0
+> split n1 -
+= . W n1 t2,n3,t3 - t2,n3 1 home n4:t2,n3:1;T t2 https://e.example/2 - -  home 824 824 0;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 3 0 1;session [W n1 t2,n3,t3 t2,n3 1 home n4:t2,n3:1][1][T n3 - - -  home 1041 1041 -][2-4]
+> tick 195
+= . W n1 t2,n3,t3 - t2,n3 1 home n4:t2,n3:1;T t2 https://e.example/2 - -  home 824 824 0;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 3 0 1
+> moveAmong t3 3 n3,t3,t3,n3
+= . W n1 t2,n3,t3 - t2,n3 1 home n4:t2,n3:1;T t2 https://e.example/2 - -  home 824 824 0;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 3 0 1;session [0-5]
+> tick 53
+= . W n1 t2,n3,t3 - t2,n3 1 home n4:t2,n3:1;T t2 https://e.example/2 - -  home 824 824 0;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - t2  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;P home=Personal;A 0 3 0 1
+> close t2
+= . W n1 n3,t3 - n3 0 home ;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - -  home 901 901 0;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 1;session [W n1 n3,t3 n3 0 home ][2][T t3 https://e.example/3 - -  home 901 901 -][4][C n5 1289 t2 https://e.example/2 - -  home 824 824 - in n1/0/-/-/0/-/-/0][5]
+> addWindow w4
+= . W n1 n3,t3 - n3 0 home ;T n3 - - - e home 1041 1041 0;T t3 https://e.example/3 - -  home 901 901 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 1;session [0][W w4 - - 0 home ][1-5]
+> close n3,t3,n3,t3,n3,t3
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1][4-5][C n6 1289 t3 https://e.example/3 - -  home 901 901 - in n1/1/n3/-/0/-/-/0][6]
+> tick 191
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> restore 0 - - 0
+= none W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 19
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 -
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - -,- 1 home ][1-5]
+> tick 116
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> focus 2 w4
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 186
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 1
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 25
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> notice home
+= 0 W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 48
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 50
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 169
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> closeOthers t1 all
+= - W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 w4 0
+= false W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 70
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> split w4 -
+= . W n1 - - -,- 1 home ;W w4 - - -,- 1 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [0][W w4 - -,- 1 home ][2-5]
+> open t5 https://e.example/5 - - 1 0 - -
+= t5 W n1 t5 - -,- 1 home ;T t5 https://e.example/5 - -  home 2163 2163 0;W w4 - - -,- 1 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t5 -,- 1 home ][1][T t5 https://e.example/5 - -  home 2163 2163 -][2-5]
+> swapPanes w4
+= . W n1 t5 - -,- 1 home ;T t5 https://e.example/5 - -  home 2163 2163 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [0][W w4 - - 0 home ][2-6]
+> tick 171
+= . W n1 t5 - -,- 1 home ;T t5 https://e.example/5 - -  home 2163 2163 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> close t5
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1][3-5][C n7 2334 t5 https://e.example/5 - -  home 2163 2163 - in n1/0/-/-/0/-/-/0][6]
+> select t1 2 0
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> moveAmong t1 1 t1
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 187
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> closeOthers t1 all
+= - W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 94
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> split w4 t2
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 0
+= false W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 141
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> deleteArchived t1
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0;deleteArchived t1
+> open t6 https://e.example/6 - - 1 0 - -
+= t6 W n1 t6 - - 0 home ;T t6 https://e.example/6 - -  home 2756 2756 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 1 1 0 0;session [W n1 t6 - 0 home ][1][T t6 https://e.example/6 - -  home 2756 2756 -][2-6]
+> tick 47
+= . W n1 t6 - - 0 home ;T t6 https://e.example/6 - -  home 2756 2756 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;P home=Personal;A 1 1 0 0
+> close t6
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0;session [W n1 - - 0 home ][1][3-6][C n8 2803 t6 https://e.example/6 - -  home 2756 2756 - in n1/0/-/-/0/-/-/0][7]
+> tick 25
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> tick 40
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> tick 175
+= . W n1 - - - 0 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> split n1 -
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0;session [W n1 - -,- 1 home ][1-7]
+> tick 104
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> swapPanes w4
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> tick 144
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 0 0 0
+> open t7 https://e.example/7 n1 - 0 0 - -
+= t7 W n1 t7 - -,t7 1 home ;T t7 https://e.example/7 - -  home 3291 3291 0;W w4 - - - 0 home ;C 685 t1/n1/0/-/0/1/-/-/0;C 1289 t2/n1/0/-/-/0/-/-/0;C 1289 t3/n1/1/n3/-/0/-/-/0;C 2334 t5/n1/0/-/-/0/-/-/0;C 2803 t6/n1/0/-/-/0/-/-/0;P home=Personal;A 1 1 0 0;session [W n1 t7 -,t7 1 home ][1][T t7 https://e.example/7 - -  home 3291 3291 -][2-7]
+# 90005
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 175
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> fallback n1 1 home
+= n2 W n1 - n2 n2 0 home ;T n2 - - - xf home 175 175 0;P home=Personal;A 0 1 1 0;session [W n1 - - 0 home ][P home=Personal]
+> tick 40
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 175 175 0;P home=Personal;A 0 1 1 0
+> tick 48
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 175 175 0;P home=Personal;A 0 1 1 0
+> move n2 2
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 175 175 0;P home=Personal;A 0 1 1 0
+> tick 1
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 175 175 0;P home=Personal;A 0 1 1 0
+> close n2
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [0-1]
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 197
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pin t1 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 155
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> archive day 3
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> reopen 0 n1 home 0
+= none W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 194
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> move t1 9
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 52
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> focus 0 n1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 35
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 1
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 45
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> reopenLast home n1
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 42
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 - 1 1 - -
+= t1 W n1 - t1 - 0 home ;T t1 https://e.example/1 - - x home 984 984 0;P home=Personal;A 0 1 0 0
+> page t1 - -
+= . W n1 - t1 - 0 home ;T t1 - - - x home 984 984 0;P home=Personal;A 0 1 0 0
+> split n1 -
+= . W n1 - t1 -,- 1 home ;T t1 - - - x home 984 984 0;P home=Personal;A 0 1 0 0;session [W n1 - -,- 1 home ][1]
+> tick 38
+= . W n1 - t1 -,- 1 home ;T t1 - - - x home 984 984 0;P home=Personal;A 0 1 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1]
+> tick 81
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 1 n1 1
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 164
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> fallback n1 0 -
+= n3 W n1 n3 - n3 0 home ;T n3 - - - f home 1267 1267 0;P home=Personal;A 0 1 1 0;session [W n1 n3 n3 0 home ][T n3 - - -  home 1267 1267 -][1]
+> tick 46
+= . W n1 n3 - n3 0 home ;T n3 - - - f home 1267 1267 0;P home=Personal;A 0 1 1 0
+> forgetOpener n3
+= . W n1 n3 - n3 0 home ;T n3 - - - f home 1267 1267 0;P home=Personal;A 0 1 1 0
+> tick 149
+= . W n1 n3 - n3 0 home ;T n3 - - - f home 1267 1267 0;P home=Personal;A 0 1 1 0
+> close n3
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][2]
+> select t1 - 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t2 https://e.example/2 n1 - 1 0 - home
+= t2 W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1462 1462 0;P home=Personal;A 0 1 0 0;session [W n1 t2 - 0 home ][T t2 https://e.example/2 - -  home 1462 1462 -][1]
+> tick 154
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 1462 1462 0;P home=Personal;A 0 1 0 0
+> close t2
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][C n4 1616 t2 https://e.example/2 - -  home 1462 1462 - in n1/0/-/-/0/-/-/0][2]
+> tick 7
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 -
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - -,- 1 home ][1-2]
+> tick 25
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 t1
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 177
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 0
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 89
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 40
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> thumb t1 0
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 119
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> pin t1 1
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 128
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 128
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 1
+= . W n1 - - -,- 1 home ;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> open t3 https://e.example/3 n1 - 1 0 - home
+= t3 W n1 t3 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t3 -,- 1 home ][T t3 https://e.example/3 - -  home 2329 2329 -][1-2]
+> tick 3
+= . W n1 t3 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> open t4 - n1 - 1 0 - -
+= t4 W n1 t3,t4 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t3,t4 -,- 1 home ][1][T t4 - - -  home 2332 2332 -][2-3]
+> tick 75
+= . W n1 t3,t4 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0
+> tick 40
+= . W n1 t3,t4 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0
+> tick 87
+= . W n1 t3,t4 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0
+> open t5 https://e.example/5 n1 - 1 0 - home
+= t5 W n1 t3,t4,t5 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;T t5 https://e.example/5 - -  home 2534 2534 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [W n1 t3,t4,t5 -,- 1 home ][1-2][T t5 https://e.example/5 - -  home 2534 2534 -][3-4]
+> tick 94
+= . W n1 t3,t4,t5 - -,- 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;T t5 https://e.example/5 - -  home 2534 2534 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> open t6 https://e.example/6 n1 - 0 1 - -
+= t6 W n1 t3,t4,t5 t6 -,t6 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;T t5 https://e.example/5 - -  home 2534 2534 0;T t6 https://e.example/6 - - x home 2628 2628 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [0-5]
+> tick 40
+= . W n1 t3,t4,t5 t6 -,t6 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;T t5 https://e.example/5 - -  home 2534 2534 0;T t6 https://e.example/6 - - x home 2628 2628 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> tick 92
+= . W n1 t3,t4,t5 t6 -,t6 1 home ;T t3 https://e.example/3 - -  home 2329 2329 0;T t4 - - -  home 2332 2332 0;T t5 https://e.example/5 - -  home 2534 2534 0;T t6 https://e.example/6 - - x home 2628 2628 0;C 1616 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> close t6,t4,t4,t6,t5,t3
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][4][C n5 2760 t3 https://e.example/3 - -  home 2329 2329 - in n1/0/-/-/0/-/-/0 | t5 https://e.example/5 - -  home 2534 2534 - in n1/2/t4/-/0/-/-/0][5]
+> tick 35
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> moveAmong t1 1 t1
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 1
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> tick 104
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> flag busy t1 1
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;C 1616 t2/n1/0/-/-/0/-/-/0;C 2760 t3/n1/0/-/-/0/-/-/0 t5/n1/2/t4/-/0/-/-/0;P home=Personal;A 0 0 0 0
+# 90006
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 10
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 29
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 0
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 113
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 - - 0 0 - home
+= t1 W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 152 152 0;P home=Personal;A 0 1 0 0;session [W n1 t1 t1 0 home ][T t1 https://e.example/1 - -  home 152 152 -][P home=Personal]
+> tick 5
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 152 152 0;P home=Personal;A 0 1 0 0
+> pin t1 1
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;P home=Personal;A 0 1 0 0;session [0][T t1 https://e.example/1 - - p home 152 152 -][2]
+> open t2 - n1 - 1 0 - -
+= t2 W n1 t1,t2 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;T t2 - - -  home 157 157 0;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t1 0 home ][1][T t2 - - -  home 157 157 -][2]
+> tick 111
+= . W n1 t1,t2 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;T t2 - - -  home 157 157 0;P home=Personal;A 0 2 0 0
+> page t2 https://p.example/21 Title4
+= . W n1 t1,t2 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;T t2 https://p.example/21 Title4 -  home 157 157 0;P home=Personal;A 0 2 0 0;session [0-1][T t2 https://p.example/21 Title4 -  home 157 157 -][3]
+> open t3 - - t2 1 0 - home
+= t3 W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;P home=Personal;A 0 3 0 0;session [W n1 t1,t2,t3 t1 0 home ][1-2][T t3 - - t2  home 268 268 -][3]
+> tick 27
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 152 152 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;P home=Personal;A 0 3 0 0
+> open t4 https://e.example/4 n1 - 0 0 - home
+= t4 W n1 t1,t2,t3,t4 - t4 0 home ;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 4 0 0;session [W n1 t1,t2,t3,t4 t4 0 home ][T t1 https://e.example/1 - - p home 152 295 -][2-3][T t4 https://e.example/4 - -  home 295 295 -][4]
+> tick 177
+= . W n1 t1,t2,t3,t4 - t4 0 home ;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 4 0 0
+> split n1 -
+= . W n1 t1,t2,t3,t4,n2 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;T n2 - - - e home 472 472 0;P home=Personal;A 0 5 0 1;session [W n1 t1,t2,t3,t4,n2 t4,n2 1 home n3:t4,n2:1][1-4][T n2 - - -  home 472 472 -][5]
+> tick 105
+= . W n1 t1,t2,t3,t4,n2 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;T n2 - - - e home 472 472 0;P home=Personal;A 0 5 0 1
+> restore 0 - - 1
+= none W n1 t1,t2,t3,t4,n2 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;T n2 - - - e home 472 472 0;P home=Personal;A 0 5 0 1
+> tick 110
+= . W n1 t1,t2,t3,t4,n2 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T t4 https://e.example/4 - -  home 295 295 0;T n2 - - - e home 472 472 0;P home=Personal;A 0 5 0 1
+> move t4 7
+= . W n1 t1,t2,t3,n2,t4 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 472 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 5 0 1;session [W n1 t1,t2,t3,n2,t4 t4,n2 1 home n3:t4,n2:1][1-3][5][4][6]
+> tick 149
+= . W n1 t1,t2,t3,n2,t4 - t4,n2 1 home n3:t4,n2:1;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 472 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 5 0 1
+> closePane 1 n1 1
+= . W n1 t1,t2,t3,n2,t4 - t4 0 home ;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 5 0 1;session [W n1 t1,t2,t3,n2,t4 t4 0 home ][1-3][T n2 - - -  home 472 836 -][5-6]
+> tick 89
+= . W n1 t1,t2,t3,n2,t4 - t4 0 home ;T t1 https://e.example/1 - - p home 152 295 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 295 0;P home=Personal;A 0 5 0 1
+> select t1 - 0
+= . W n1 t1,t2,t3,n2,t4 - t1 0 home ;T t1 https://e.example/1 - - p home 152 925 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;P home=Personal;A 0 5 0 1;session [W n1 t1,t2,t3,n2,t4 t1 0 home ][T t1 https://e.example/1 - - p home 152 925 -][2-4][T t4 https://e.example/4 - -  home 295 925 -][6]
+> open t5 https://e.example/5 n1 - 0 0 - home
+= t5 W n1 t1,t2,t3,n2,t4,t5 - t5 0 home ;T t1 https://e.example/1 - - p home 152 925 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1;session [W n1 t1,t2,t3,n2,t4,t5 t5 0 home ][1-5][T t5 https://e.example/5 - -  home 925 925 -][6]
+> tick 82
+= . W n1 t1,t2,t3,n2,t4,t5 - t5 0 home ;T t1 https://e.example/1 - - p home 152 925 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1
+> split n1 t1
+= . W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1;session [W n1 t1,t2,t3,n2,t4,t5 t5,t1 1 home n4:t5,t1:1][T t1 https://e.example/1 - - p home 152 1007 -][2-7]
+> split n1 t5
+= . W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 -  home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1
+> pin t2 1
+= . W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1;session [0-1][T t2 https://p.example/21 Title4 - p home 157 157 -][3-7]
+> tick 7
+= . W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1
+> reopenLast home n1
+= - W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1
+> tick 148
+= . W n1 t1,t2,t3,n2,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1007 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 925 0;T t5 https://e.example/5 - -  home 925 925 0;P home=Personal;A 0 6 0 1
+> select t4 - 0
+= . W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1;session [W n1 t1,t2,t3,n2,t4,t5 t4 0 home n4:t5,t1:1][T t1 https://e.example/1 - - p home 152 1162 -][2-4][T t4 https://e.example/4 - -  home 295 1162 -][T t5 https://e.example/5 - -  home 925 1162 -][7]
+> tick 135
+= . W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1
+> pair n2 t2 2 n1 0
+= true W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1;session [W n1 t1,t2,t3,n2,t4,t5 t4 0 home n4:t5,t1:1+n5:n2,t2:0][1-7]
+> tick 16
+= . W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1
+> pair n2 n2 1 n1 0
+= false W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1
+> tick 28
+= . W n1 t1,t2,t3,n2,t4,t5 - t4 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1162 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 6 0 1
+> open t6 https://e.example/6 n1 t3 0 0 - home
+= t6 W n1 t1,t2,t3,t6,n2,t4,t5 - t6 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T t6 https://e.example/6 - t3  home 1341 1341 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 7 0 1;session [W n1 t1,t2,t3,t6,n2,t4,t5 t6 0 home n4:t5,t1:1+n5:n2,t2:0][1-3][T t6 https://e.example/6 - t3  home 1341 1341 -][4][T t4 https://e.example/4 - -  home 295 1341 -][6-7]
+> read n1 -
+= t1,t2,t3,t6,n2,t4,t5 t5,t1+n2,t2+t3+t6+t4 - 7 -  - 0 W n1 t1,t2,t3,t6,n2,t4,t5 - t6 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T t6 https://e.example/6 - t3  home 1341 1341 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 7 0 1
+> tick 72
+= . W n1 t1,t2,t3,t6,n2,t4,t5 - t6 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T t6 https://e.example/6 - t3  home 1341 1341 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 7 0 1
+> reopenLast home -
+= - W n1 t1,t2,t3,t6,n2,t4,t5 - t6 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T t6 https://e.example/6 - t3  home 1341 1341 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 7 0 1
+> tick 101
+= . W n1 t1,t2,t3,t6,n2,t4,t5 - t6 0 home n5:n2,t2:0+n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t2 https://p.example/21 Title4 - p home 157 157 0;T t3 - - t2  home 268 268 0;T t6 https://e.example/6 - t3  home 1341 1341 0;T n2 - - - e home 472 836 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;P home=Personal;A 0 7 0 1
+> close t6,t2,t6,n2,t2,n2
+= . W n1 t1,t3,t4,t5 - t3 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t3 - - -  home 268 268 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t1,t3,t4,t5 t3 0 home n4:t5,t1:1][1][T t3 - - -  home 268 268 -][6-7][C n6 1514 t2 https://p.example/21 Title4 - p home 157 157 - in n1/1/t1/-/0/-/-/0 | t6 https://e.example/6 - t3  home 1341 1341 - in n1/3/t3/0/1/-/-/0][8]
+> tick 33
+= . W n1 t1,t3,t4,t5 - t3 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t3 - - -  home 268 268 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 0 4 0 0
+> remote z1 Home
+= true W n1 t1,t3,t4,t5 - t3 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t3 - - -  home 268 268 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0;session [0-6][P z1=Home]
+> tick 89
+= . W n1 t1,t3,t4,t5 - t3 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t3 - - -  home 268 268 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0
+> archive half 1000
+= - W n1 t1,t3,t4,t5 - t3 0 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1162 0;T t3 - - -  home 268 268 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0
+> select t1 - 1
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1636 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0;session [W n1 t1,t3,t4,t5 t5,t1 1 home n4:t5,t1:1][T t1 https://e.example/1 - - p home 152 1636 -][T t3 - - -  home 268 1636 -][3-7]
+> tick 37
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1636 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0
+> focus 1 n1
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1636 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0
+> select t1 2 1
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0;session [0][T t1 https://e.example/1 - - p home 152 1673 -][2-7]
+> tick 5
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://e.example/1 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0
+> page t1 https://p.example/34 -
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal,z1=Home;A 0 4 0 0;session [0][T t1 https://p.example/34 - - p home 152 1673 -][2-7]
+> deleteProfile z1
+= - W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 4 0 0;deleteProfile z1;session [0-6]
+> tick 1
+= . W n1 t1,t3,t4,t5 - t5,t1 1 home n4:t5,t1:1;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 4 0 0
+> open t8 https://e.example/8 - - 1 0 - -
+= t8 W n1 t1,t3,t4,t5,t8 - t5,t1 1 home n4:t5,t1:1;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;T t8 https://e.example/8 - -  home 1679 1679 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 5 0 0;session [W n1 t1,t3,t4,t5,t8 t5,t1 1 home n4:t5,t1:1][1-4][T t8 https://e.example/8 - -  home 1679 1679 -][5-6]
+> tick 77
+= . W n1 t1,t3,t4,t5,t8 - t5,t1 1 home n4:t5,t1:1;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1162 0;T t8 https://e.example/8 - -  home 1679 1679 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 5 0 0
+> open t9 https://e.example/9 n1 t5 0 0 0 home
+= t9 W n1 t1,t3,t4,t5,t9,t8 - t9,t1 0 home n7:t9,t1:0;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1756 0;T t9 https://e.example/9 - t5  home 1756 1756 0;T t8 https://e.example/8 - -  home 1679 1679 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 6 0 0;session [W n1 t1,t3,t4,t5,t9,t8 t9,t1 0 home n7:t9,t1:0][1-3][T t5 https://e.example/5 - -  home 925 1756 -][T t9 https://e.example/9 - t5  home 1756 1756 -][5-7]
+> tick 59
+= . W n1 t1,t3,t4,t5,t9,t8 - t9,t1 0 home n7:t9,t1:0;T t1 https://p.example/34 - - p home 152 1673 0;T t3 - - -  home 268 1636 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1756 0;T t9 https://e.example/9 - t5  home 1756 1756 0;T t8 https://e.example/8 - -  home 1679 1679 0;C 1514 t2/n1/1/t1/-/0/-/-/0 t6/n1/3/t3/0/1/-/-/0;P home=Personal;A 1 6 0 0
+> reopenLast - -
+= t2,t6 W n1 t1,t2,t3,t6,t4,t5,t9,t8 - t6 0 home n7:t9,t1:0;T t1 https://p.example/34 - - p home 152 1815 0;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t3 - - -  home 268 1636 0;T t6 https://e.example/6 - t3  home 1341 1815 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1756 0;T t9 https://e.example/9 - t5  home 1756 1815 0;T t8 https://e.example/8 - -  home 1679 1679 0;P home=Personal;A 1 8 0 0;session [W n1 t1,t2,t3,t6,t4,t5,t9,t8 t6 0 home n7:t9,t1:0][T t1 https://p.example/34 - - p home 152 1815 -][T t2 https://p.example/21 Title4 - p home 157 1815 -][2][T t6 https://e.example/6 - t3  home 1341 1815 -][3-4][T t9 https://e.example/9 - t5  home 1756 1815 -][6][8]
+> tick 162
+= . W n1 t1,t2,t3,t6,t4,t5,t9,t8 - t6 0 home n7:t9,t1:0;T t1 https://p.example/34 - - p home 152 1815 0;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t3 - - -  home 268 1636 0;T t6 https://e.example/6 - t3  home 1341 1815 0;T t4 https://e.example/4 - -  home 295 1341 0;T t5 https://e.example/5 - -  home 925 1756 0;T t9 https://e.example/9 - t5  home 1756 1815 0;T t8 https://e.example/8 - -  home 1679 1679 0;P home=Personal;A 1 8 0 0
+> closeOthers t1 all
+= t3,t6,t4,t5,t8 W n1 t1,t2,t9 - t9,t1 1 home n7:t9,t1:1;T t1 https://p.example/34 - - p home 152 1977 0;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 1815 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;P home=Personal;A 1 3 0 0;session [W n1 t1,t2,t9 t9,t1 1 home n7:t9,t1:1][T t1 https://p.example/34 - - p home 152 1977 -][2][T t9 https://e.example/9 - -  home 1756 1815 -][C n8 1977 t6 https://e.example/6 - t3  home 1341 1815 - in n1/3/t3/0/1/-/-/0 | t4 https://e.example/4 - -  home 295 1341 - in n1/4/t6/-/0/-/-/0 | t5 https://e.example/5 - -  home 925 1756 - in n1/5/t4/-/0/-/-/0 | t8 https://e.example/8 - -  home 1679 1679 - in n1/7/t9/-/0/-/-/0][9]
+> tick 90
+= . W n1 t1,t2,t9 - t9,t1 1 home n7:t9,t1:1;T t1 https://p.example/34 - - p home 152 1977 0;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 1815 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;P home=Personal;A 1 3 0 0
+> close t1
+= . W n1 t2,t9 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 1815 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 2 0 0;session [W n1 t2,t9 t9 0 home ][2-4][C n9 2067 t1 https://p.example/34 - - p home 152 1977 - in n1/0/-/-/1/-/-/0][5]
+> tick 147
+= . W n1 t2,t9 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 1815 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 2 0 0
+> open t10 - - - 0 0 - -
+= t10 W n1 t2,t9,t10 - t10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2214 0;T t10 - - -  home 2214 2214 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0;session [W n1 t2,t9,t10 t10 0 home ][1][T t9 https://e.example/9 - -  home 1756 2214 -][T t10 - - -  home 2214 2214 -][3-5]
+> tick 49
+= . W n1 t2,t9,t10 - t10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2214 0;T t10 - - -  home 2214 2214 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0
+> select t9 - 1
+= . W n1 t2,t9,t10 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2263 0;T t10 - - -  home 2214 2263 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0;session [W n1 t2,t9,t10 t9 0 home ][1][T t9 https://e.example/9 - -  home 1756 2263 -][T t10 - - -  home 2214 2263 -][4-6]
+> tick 61
+= . W n1 t2,t9,t10 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2263 0;T t10 - - -  home 2214 2263 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0
+> tick 40
+= . W n1 t2,t9,t10 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2263 0;T t10 - - -  home 2214 2263 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0
+> pin t2 1
+= . W n1 t2,t9,t10 - t9 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2263 0;T t10 - - -  home 2214 2263 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 3 0 0
+> fallback n1 0 -
+= n10 W n1 t2,t9,t10,n10 - n10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T t10 - - -  home 2214 2263 0;T n10 - - - f home 2364 2364 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 4 1 0;session [W n1 t2,t9,t10,n10 n10 0 home ][1][T t9 https://e.example/9 - -  home 1756 2364 -][3][T n10 - - -  home 2364 2364 -][4-6]
+> tick 117
+= . W n1 t2,t9,t10,n10 - n10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T t10 - - -  home 2214 2263 0;T n10 - - - f home 2364 2364 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 4 1 0
+> open t11 - n1 - 1 0 - home
+= t11 W n1 t2,t9,t10,n10,t11 - n10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T t10 - - -  home 2214 2263 0;T n10 - - - f home 2364 2364 0;T t11 - - -  home 2481 2481 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 5 1 0;session [W n1 t2,t9,t10,n10,t11 n10 0 home ][1-4][T t11 - - -  home 2481 2481 -][5-7]
+> tick 31
+= . W n1 t2,t9,t10,n10,t11 - n10 0 home ;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T t10 - - -  home 2214 2263 0;T n10 - - - f home 2364 2364 0;T t11 - - -  home 2481 2481 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 5 1 0
+> split n1 t10
+= . W n1 t2,t9,n10,t10,t11 - n10,t10 1 home n11:n10,t10:1;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T n10 - - -  home 2364 2364 0;T t10 - - -  home 2214 2512 0;T t11 - - -  home 2481 2481 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 5 0 0;session [W n1 t2,t9,n10,t10,t11 n10,t10 1 home n11:n10,t10:1][1-2][4][T t10 - - -  home 2214 2512 -][5-8]
+> tick 81
+= . W n1 t2,t9,n10,t10,t11 - n10,t10 1 home n11:n10,t10:1;T t2 https://p.example/21 Title4 - p home 157 1815 0;T t9 https://e.example/9 - -  home 1756 2364 0;T n10 - - -  home 2364 2364 0;T t10 - - -  home 2214 2512 0;T t11 - - -  home 2481 2481 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;P home=Personal;A 1 5 0 0
+> close t2
+= . W n1 t9,n10,t10,t11 - n10,t10 1 home n11:n10,t10:1;T t9 https://e.example/9 - -  home 1756 2364 0;T n10 - - -  home 2364 2364 0;T t10 - - -  home 2214 2512 0;T t11 - - -  home 2481 2481 0;C 1977 t6/n1/3/t3/0/1/-/-/0 t4/n1/4/t6/-/0/-/-/0 t5/n1/5/t4/-/0/-/-/0 t8/n1/7/t9/-/0/-/-/0;C 2067 t1/n1/0/-/-/1/-/-/0;C 2593 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 1 4 0 0;session [W n1 t9,n10,t10,t11 n10,t10 1 home n11:n10,t10:1][2-7][C n12 2593 t2 https://p.example/21 Title4 - p home 157 1815 - in n1/0/-/-/0/-/-/0][8]
+# 90007
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 89
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 2 n1 0
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 37
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> select t1 - 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 134
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> discard t1 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 65
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 115
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> read n1 home
+= -  - 0 -  - 0 W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 1 n1 0
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> split n1 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 25
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 1
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> move t1 5
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> move t1 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 131
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> reopenLast - -
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 81
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 105
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> markFallback t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 17
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> closePane 1 n1 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 88
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 30
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 53
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> fallback n1 1 -
+= n2 W n1 - n2 n2 0 home ;T n2 - - - xf home 970 970 0;P home=Personal;A 0 1 1 0;session [W n1 - - 0 home ][P home=Personal]
+> select n2 2 0
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 970 970 0;P home=Personal;A 0 1 1 0;session [0-1]
+> tick 158
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 970 970 0;P home=Personal;A 0 1 1 0
+> deleteProfile home
+= - W n1 - n2 n2 0 home ;T n2 - - - xf home 970 970 0;P home=Personal;A 0 1 1 0
+> tick 53
+= . W n1 - n2 n2 0 home ;T n2 - - - xf home 970 970 0;P home=Personal;A 0 1 1 0
+> discard n2 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pin t1 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> moveAmong t1 7 t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 136
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 - 0 0 - home
+= t1 W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 1317 1317 0;P home=Personal;A 0 1 0 0;session [W n1 t1 t1 0 home ][T t1 https://e.example/1 - -  home 1317 1317 -][1]
+> tick 49
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - -  home 1317 1317 0;P home=Personal;A 0 1 0 0
+> pin t1 1
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 1317 0;P home=Personal;A 0 1 0 0;session [0][T t1 https://e.example/1 - - p home 1317 1317 -][2]
+> tick 38
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 1317 0;P home=Personal;A 0 1 0 0
+> closeOthers t1 all
+= - W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 1317 0;P home=Personal;A 0 1 0 0
+> tick 43
+= . W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 1317 0;P home=Personal;A 0 1 0 0
+> restore 0 3715200 n1 0
+= none W n1 t1 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 1317 0;P home=Personal;A 0 1 0 0
+> open t2 https://e.example/2 n1 - 0 0 - -
+= t2 W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][T t1 https://e.example/1 - - p home 1317 1447 -][T t2 https://e.example/2 - -  home 1447 1447 -][2]
+> fallback n1 0 home
+= n3 W n1 t1,t2,n3 - n3 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;T n3 - - - f home 1447 1447 0;P home=Personal;A 0 3 1 0;session [W n1 t1,t2,n3 n3 0 home ][1-2][T n3 - - -  home 1447 1447 -][3]
+> tick 25
+= . W n1 t1,t2,n3 - n3 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;T n3 - - - f home 1447 1447 0;P home=Personal;A 0 3 1 0
+> close n3
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;P home=Personal;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][1-2][4]
+> tick 104
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;P home=Personal;A 0 2 0 0
+> archive half 1000
+= - W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;P home=Personal;A 0 2 0 0
+> tick 39
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1447 0;P home=Personal;A 0 2 0 0
+> select t2 - 0
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1615 0;P home=Personal;A 0 2 0 0;session [0-1][T t2 https://e.example/2 - -  home 1447 1615 -][3]
+> tick 32
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1615 0;P home=Personal;A 0 2 0 0
+> select t2 - 0
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal;A 0 2 0 0;session [0-1][T t2 https://e.example/2 - -  home 1447 1647 -][3]
+> tick 118
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal;A 0 2 0 0
+> addProfile Wörk
+= n4 W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal,n4=Wörk;A 0 2 0 0;session [0-3][P n4=Wörk]
+> split n1 -
+= . W n1 t1,t2,n5 - t2,n5 1 home n6:t2,n5:1;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;T n5 - - - e home 1765 1765 0;P home=Personal,n4=Wörk;A 0 3 0 1;session [W n1 t1,t2,n5 t2,n5 1 home n6:t2,n5:1][1-2][T n5 - - -  home 1765 1765 -][3-4]
+> tick 139
+= . W n1 t1,t2,n5 - t2,n5 1 home n6:t2,n5:1;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;T n5 - - - e home 1765 1765 0;P home=Personal,n4=Wörk;A 0 3 0 1
+> split n1 t2
+= . W n1 t1,t2,n5 - t2,n5 1 home n6:t2,n5:1;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;T n5 - - - e home 1765 1765 0;P home=Personal,n4=Wörk;A 0 3 0 1
+> tick 39
+= . W n1 t1,t2,n5 - t2,n5 1 home n6:t2,n5:1;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;T n5 - - - e home 1765 1765 0;P home=Personal,n4=Wörk;A 0 3 0 1
+> close n5
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal,n4=Wörk;A 0 2 0 0;session [W n1 t1,t2 t2 0 home ][1-2][4-5]
+> tick 32
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal,n4=Wörk;A 0 2 0 0
+> reopenLast n4 n1
+= - W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal,n4=Wörk;A 0 2 0 0
+> tick 60
+= . W n1 t1,t2 - t2 0 home ;T t1 https://e.example/1 - - p home 1317 1447 0;T t2 https://e.example/2 - -  home 1447 1647 0;P home=Personal,n4=Wörk;A 0 2 0 0
+> select t1 1 0
+= . W n1 t1,t2 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2035 0;T t2 https://e.example/2 - -  home 1447 2035 0;P home=Personal,n4=Wörk;A 0 2 0 0;session [W n1 t1,t2 t1 0 home ][T t1 https://e.example/1 - - p home 1317 2035 -][T t2 https://e.example/2 - -  home 1447 2035 -][3-4]
+> tick 115
+= . W n1 t1,t2 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2035 0;T t2 https://e.example/2 - -  home 1447 2035 0;P home=Personal,n4=Wörk;A 0 2 0 0
+> open t3 https://e.example/3 n1 - 1 0 - -
+= t3 W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2035 0;T t2 https://e.example/2 - -  home 1447 2035 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0;session [W n1 t1,t2,t3 t1 0 home ][1-2][T t3 https://e.example/3 - -  home 2150 2150 -][3-4]
+> tick 90
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2035 0;T t2 https://e.example/2 - -  home 1447 2035 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> close t1
+= . W n1 t2,t3 - t2 0 home ;T t2 https://e.example/2 - -  home 1447 2035 0;T t3 https://e.example/3 - -  home 2150 2150 0;C 2240 t1/n1/0/-/0/1/-/-/0;P home=Personal,n4=Wörk;A 0 2 0 0;session [W n1 t2,t3 t2 0 home ][2-3][C n7 2240 t1 https://e.example/1 - - p home 1317 2035 - in n1/0/-/0/1/-/-/0][4-5]
+> tick 111
+= . W n1 t2,t3 - t2 0 home ;T t2 https://e.example/2 - -  home 1447 2035 0;T t3 https://e.example/3 - -  home 2150 2150 0;C 2240 t1/n1/0/-/0/1/-/-/0;P home=Personal,n4=Wörk;A 0 2 0 0
+> reopenLast home n1
+= t1 W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0;session [W n1 t1,t2,t3 t1 0 home ][T t1 https://e.example/1 - - p home 1317 2351 -][T t2 https://e.example/2 - -  home 1447 2351 -][2][4-5]
+> tick 145
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> pair t1 t1 1 n1 0
+= false W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> tick 25
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> pin t1 1
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> tick 150
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0
+> moveAmong t1 4 t1
+= . W n1 t1,t2,t3 - t1 0 home ;T t1 https://e.example/1 - - p home 1317 2351 0;T t2 https://e.example/2 - -  home 1447 2351 0;T t3 https://e.example/3 - -  home 2150 2150 0;P home=Personal,n4=Wörk;A 0 3 0 0;session [0-5]
+# 90008
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 104
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> archive half 1000
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 59
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 - 0 1 - -
+= t1 W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 163 163 0;P home=Personal;A 0 1 0 0;session [W n1 - - 0 home ][P home=Personal]
+> tick 62
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 163 163 0;P home=Personal;A 0 1 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [0-1]
+> restore 0 1987200 n1 0
+= none W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 36
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> move t1 10
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 92
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> flag busy t1 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 124
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 0 n1 1
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> discard t1 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 196
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pair t1 t1 2 n1 0
+= false W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 99
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 129
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t2 https://e.example/2 n1 - 0 0 - home
+= t2 W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0;session [W n1 t2 t2 0 home ][T t2 https://e.example/2 - -  home 901 901 -][1]
+> focus 1 n1
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0
+> tick 94
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0
+> closePane 2 n1 0
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0
+> tick 180
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0
+> read n1 home
+= t2 t2 - 1 -  - 0 W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 901 901 0;P home=Personal;A 0 1 0 0
+> pin t2 1
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 901 901 0;P home=Personal;A 0 1 0 0;session [0][T t2 https://e.example/2 - - p home 901 901 -][2]
+> open t3 https://e.example/3 n1 - 0 0 - home
+= t3 W n1 t2,t3 - t3 0 home ;T t2 https://e.example/2 - - p home 901 1175 0;T t3 https://e.example/3 - -  home 1175 1175 0;P home=Personal;A 0 2 0 0;session [W n1 t2,t3 t3 0 home ][T t2 https://e.example/2 - - p home 901 1175 -][T t3 https://e.example/3 - -  home 1175 1175 -][2]
+> archive never 1000
+= - W n1 t2,t3 - t3 0 home ;T t2 https://e.example/2 - - p home 901 1175 0;T t3 https://e.example/3 - -  home 1175 1175 0;P home=Personal;A 0 2 0 0
+> tick 193
+= . W n1 t2,t3 - t3 0 home ;T t2 https://e.example/2 - - p home 901 1175 0;T t3 https://e.example/3 - -  home 1175 1175 0;P home=Personal;A 0 2 0 0
+> close t2,t2
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 1175 1175 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t3 t3 0 home ][2][C n2 1368 t2 https://e.example/2 - - p home 901 1175 - in n1/0/-/-/0/-/-/0][3]
+> tick 85
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 1175 1175 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> select t3 - 0
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [0][T t3 https://e.example/3 - -  home 1175 1453 -][2-3]
+> tick 197
+= . W n1 t3 - t3 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> open t4 - n1 t3 1 0 - -
+= t4 W n1 t3,t4 - t3 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t3,t4 t3 0 home ][1][T t4 - - t3  home 1650 1650 -][2-3]
+> open t5 https://e.example/5 n1 - 1 1 - -
+= t5 W n1 t3,t4 t5 t3 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1650 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> tick 132
+= . W n1 t3,t4 t5 t3 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1650 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> split n1 t5
+= . W n1 t3,t4 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [W n1 t3,t4 - 0 home ][1-4]
+> tick 182
+= . W n1 t3,t4 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> tick 40
+= . W n1 t3,t4 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> tick 62
+= . W n1 t3,t4 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> open t6 https://e.example/6 - - 1 0 - home
+= t6 W n1 t3,t4,t6 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t6 https://e.example/6 - -  home 2066 2066 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t3,t4,t6 - 0 home ][1-2][T t6 https://e.example/6 - -  home 2066 2066 -][3-4]
+> tick 199
+= . W n1 t3,t4,t6 t5 t5 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t6 https://e.example/6 - -  home 2066 2066 0;T t5 https://e.example/5 - - x home 1650 1782 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> close t5
+= . W n1 t3,t4,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 - - t3  home 1650 1650 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [0-5]
+> page t4 https://p.example/13 -
+= . W n1 t3,t4,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 1650 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [0-1][T t4 https://p.example/13 - t3  home 1650 1650 -][3-5]
+> tick 9
+= . W n1 t3,t4,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 1650 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> open t7 https://e.example/7 - t3 1 0 - -
+= t7 W n1 t3,t4,t7,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 1650 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t3,t4,t7,t6 - 0 home ][1-2][T t7 https://e.example/7 - t3  home 2274 2274 -][3-5]
+> flag content t7 1
+= . W n1 t3,t4,t7,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 1650 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> tick 63
+= . W n1 t3,t4,t7,t6 - - 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 1650 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> split n1 t4
+= . W n1 t3,t4,t7,t6 - -,t4 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2337 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t3,t4,t7,t6 -,t4 1 home ][1][T t4 https://p.example/13 - t3  home 1650 2337 -][3-6]
+> tick 31
+= . W n1 t3,t4,t7,t6 - -,t4 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2337 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> idleEmpty day
+= - W n1 t3,t4,t7,t6 - -,t4 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2337 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> tick 105
+= . W n1 t3,t4,t7,t6 - -,t4 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2337 0;T t7 https://e.example/7 - t3  home 2274 2274 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> select t7 - 1
+= . W n1 t3,t4,t7,t6 - -,t7 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t3,t4,t7,t6 -,t7 1 home ][1][T t4 https://p.example/13 - t3  home 1650 2473 -][T t7 https://e.example/7 - t3  home 2274 2473 -][4-6]
+> select t7 - 1
+= . W n1 t3,t4,t7,t6 - -,t7 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [0-6]
+> tick 137
+= . W n1 t3,t4,t7,t6 - -,t7 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> markFallback t4
+= . W n1 t3,t4,t7,t6 - -,t7 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> tick 57
+= . W n1 t3,t4,t7,t6 - -,t7 1 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> swapPanes n1
+= . W n1 t3,t4,t7,t6 - t7,- 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0;session [W n1 t3,t4,t7,t6 t7,- 0 home ][1-6]
+> pair t4 t4 2 n1 0
+= false W n1 t3,t4,t7,t6 - t7,- 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> tick 90
+= . W n1 t3,t4,t7,t6 - t7,- 0 home ;T t3 https://e.example/3 - -  home 1175 1453 0;T t4 https://p.example/13 - t3  home 1650 2473 0;T t7 https://e.example/7 - t3  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;P home=Personal;A 0 4 0 0
+> close t3,t4,t3,t4
+= . W n1 t7,t6 - t7,- 0 home ;T t7 https://e.example/7 - -  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 2 0 0;session [W n1 t7,t6 t7,- 0 home ][T t7 https://e.example/7 - -  home 2274 2473 -][4-5][C n3 2757 t3 https://e.example/3 - -  home 1175 1453 - in n1/0/-/-/0/-/-/0 | t4 https://p.example/13 - t3  home 1650 2473 - in n1/1/t3/-/0/-/-/0][6]
+> moveAmong t6 5 t7
+= . W n1 t7,t6 - t7,- 0 home ;T t7 https://e.example/7 - -  home 2274 2473 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 1368 t2/n1/0/-/-/0/-/-/0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 2 0 0;session [0-5]
+> reopen 0 - home 0
+= t2 W n1 t2,t7,t6 - t2 0 home ;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [W n1 t2,t7,t6 t2 0 home ][T t2 https://e.example/2 - - p home 901 2757 -][T t7 https://e.example/7 - -  home 2274 2757 -][2][4-5]
+> tick 52
+= . W n1 t2,t7,t6 - t2 0 home ;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2066 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> split n1 t6
+= . W n1 t2,t7,t6 - t2,t6 1 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2809 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0;session [W n1 t2,t7,t6 t2,t6 1 home n4:t2,t6:1][1-2][T t6 https://e.example/6 - -  home 2066 2809 -][4-5]
+> tick 144
+= . W n1 t2,t7,t6 - t2,t6 1 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2809 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> focus 1 n1
+= . W n1 t2,t7,t6 - t2,t6 1 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2809 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> tick 101
+= . W n1 t2,t7,t6 - t2,t6 1 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 2757 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 2809 0;C 2757 t3/n1/0/-/-/0/-/-/0 t4/n1/1/t3/-/0/-/-/0;P home=Personal;A 0 3 0 0
+> reopenLast - -
+= t3,t4 W n1 t2,t3,t4,t7,t6 - t3 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3054 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;P home=Personal;A 0 5 0 0;session [W n1 t2,t3,t4,t7,t6 t3 0 home n4:t2,t6:1][T t2 https://e.example/2 - - p home 901 3054 -][T t3 https://e.example/3 - -  home 1175 3054 -][T t4 https://p.example/13 - t3  home 1650 3054 -][2][T t6 https://e.example/6 - -  home 2066 3054 -][5]
+> tick 19
+= . W n1 t2,t3,t4,t7,t6 - t3 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3054 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;P home=Personal;A 0 5 0 0
+> open t8 https://e.example/8 n1 - 0 0 - home
+= t8 W n1 t2,t3,t4,t7,t6,t8 - t8 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3073 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;T t8 https://e.example/8 - -  home 3073 3073 0;P home=Personal;A 0 6 0 0;session [W n1 t2,t3,t4,t7,t6,t8 t8 0 home n4:t2,t6:1][1][T t3 https://e.example/3 - -  home 1175 3073 -][3-5][T t8 https://e.example/8 - -  home 3073 3073 -][6]
+> tick 84
+= . W n1 t2,t3,t4,t7,t6,t8 - t8 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3073 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;T t8 https://e.example/8 - -  home 3073 3073 0;P home=Personal;A 0 6 0 0
+> open t9 - n1 - 1 1 - -
+= t9 W n1 t2,t3,t4,t7,t6,t8 t9 t8 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3073 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;T t8 https://e.example/8 - -  home 3073 3073 0;T t9 - - - x home 3157 3157 0;P home=Personal;A 0 7 0 0
+> tick 17
+= . W n1 t2,t3,t4,t7,t6,t8 t9 t8 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3073 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;T t8 https://e.example/8 - -  home 3073 3073 0;T t9 - - - x home 3157 3157 0;P home=Personal;A 0 7 0 0
+> split n1 t9
+= . W n1 t2,t3,t4,t7,t6,t8 t9 t9 0 home n4:t2,t6:1;T t2 https://e.example/2 - - p home 901 3054 0;T t3 https://e.example/3 - -  home 1175 3073 0;T t4 https://p.example/13 - t3  home 1650 3054 0;T t7 https://e.example/7 - -  home 2274 2757 0;T t6 https://e.example/6 - -  home 2066 3054 0;T t8 https://e.example/8 - -  home 3073 3073 0;T t9 - - - x home 3157 3174 0;P home=Personal;A 0 7 0 0;session [W n1 t2,t3,t4,t7,t6,t8 - 0 home n4:t2,t6:1][1-7]
+# 90009
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 150
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> reopenLast - n1
+= - W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 4
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t1 https://e.example/1 n1 t1 0 1 - home
+= t1 W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 154 154 0;P home=Personal;A 0 1 0 0;session [W n1 - - 0 home ][P home=Personal]
+> tick 94
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 154 154 0;P home=Personal;A 0 1 0 0
+> focus 1 n1
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 154 154 0;P home=Personal;A 0 1 0 0
+> tick 152
+= . W n1 - t1 t1 0 home ;T t1 https://e.example/1 - - x home 154 154 0;P home=Personal;A 0 1 0 0
+> close t1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0;session [0-1]
+> tick 14
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> discard t1 0
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 122
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> pin t1 1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 121
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> open t2 https://e.example/2 n1 - 1 0 2 home
+= t2 W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 657 657 0;P home=Personal;A 0 1 0 0;session [W n1 t2 - 0 home ][T t2 https://e.example/2 - -  home 657 657 -][1]
+> tick 5
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 657 657 0;P home=Personal;A 0 1 0 0
+> reopenLast - n1
+= - W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 84
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - -  home 657 657 0;P home=Personal;A 0 1 0 0
+> pin t2 1
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0;session [0][T t2 https://e.example/2 - - p home 657 657 -][2]
+> tick 51
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 30
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 128
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> moveAmong t2 0 t2,t2,t2,t2
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0;session [0-2]
+> tick 174
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> reopen 0 n1 home 0
+= none W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 50
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 165
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> reopen 0 n1 - 0
+= none W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 7
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> pin t2 1
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 167
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> reopen 0 - - 0
+= none W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> tick 186
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;P home=Personal;A 0 1 0 0
+> open t3 https://e.example/3 n1 - 1 0 - home
+= t3 W n1 t2,t3 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;T t3 https://e.example/3 - -  home 1704 1704 0;P home=Personal;A 0 2 0 0;session [W n1 t2,t3 - 0 home ][1][T t3 https://e.example/3 - -  home 1704 1704 -][2]
+> tick 189
+= . W n1 t2,t3 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;T t3 https://e.example/3 - -  home 1704 1704 0;P home=Personal;A 0 2 0 0
+> closeOthers t2 all
+= t3 W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t2 - 0 home ][1][C n2 1893 t3 https://e.example/3 - -  home 1704 1704 - in n1/1/t2/-/0/-/-/0][3]
+> tick 65
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> tick 388800
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> tick 114
+= . W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> pair t2 t2 2 n1 0
+= false W n1 t2 - - 0 home ;T t2 https://e.example/2 - - p home 657 657 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> select t2 - 1
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 657 390872 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t2 t2 0 home ][T t2 https://e.example/2 - - p home 657 390872 -][2-3]
+> tick 194
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 657 390872 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> select t2 - 0
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 657 391066 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [0][T t2 https://e.example/2 - - p home 657 391066 -][2-3]
+> select t2 - 1
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 657 391066 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0;session [0-3]
+> tick 93
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - - p home 657 391066 0;C 1893 t3/n1/1/t2/-/0/-/-/0;P home=Personal;A 0 1 0 0
+> close t2
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][2][C n3 391159 t2 https://e.example/2 - - p home 657 391066 - in n1/0/-/0/1/-/-/0][3]
+> tick 18
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 1
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> open t4 - n1 - 0 0 - -
+= t4 W n1 t4 - t4 0 home ;T t4 - - -  home 391177 391177 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t4 t4 0 home ][T t4 - - -  home 391177 391177 -][1-3]
+> tick 85
+= . W n1 t4 - t4 0 home ;T t4 - - -  home 391177 391177 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> split n1 -
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391262 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1;session [W n1 t4,n4 t4,n4 1 home n5:t4,n4:1][1][T n4 - - -  home 391262 391262 -][2-4]
+> tick 0
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391262 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> split n1 n4
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391262 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> tick 55
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391262 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> select n4 1 0
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1;session [0-1][T n4 - - -  home 391262 391317 -][3-5]
+> tick 23
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 - - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> page t4 https://p.example/6 -
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 https://p.example/6 - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1;session [0][T t4 https://p.example/6 - -  home 391177 391177 -][2-5]
+> tick 170
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 https://p.example/6 - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> pair n4 t4 2 n1 0
+= false W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 https://p.example/6 - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1
+> move n4 2
+= . W n1 t4,n4 - t4,n4 1 home n5:t4,n4:1;T t4 https://p.example/6 - -  home 391177 391177 0;T n4 - - - e home 391262 391317 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 2 0 1;session [0-5]
+> close n4
+= . W n1 t4 - t4 0 home ;T t4 https://p.example/6 - -  home 391177 391177 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t4 t4 0 home ][1][3-5]
+> tick 117
+= . W n1 t4 - t4 0 home ;T t4 https://p.example/6 - -  home 391177 391177 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> close t4,t4
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][2-3][C n6 391627 t4 https://p.example/6 - -  home 391177 391177 - in n1/0/-/0/1/-/-/0][4]
+> tick 100
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> page t1 https://p.example/3 Title7
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> tick 146
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> select t1 - 0
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> split n1 -
+= . W n1 - - -,- 1 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - -,- 1 home ][1-4]
+> tick 12
+= . W n1 - - -,- 1 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> close t1
+= . W n1 - - -,- 1 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> closePane 1 n1 0
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0;session [W n1 - - 0 home ][1-4]
+> tick 45
+= . W n1 - - - 0 home ;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 0 0 0
+> open t5 https://e.example/5 n1 t1 0 0 - -
+= t5 W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 391930 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [W n1 t5 t5 0 home ][T t5 https://e.example/5 - -  home 391930 391930 -][1-4]
+> tick 50
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 391930 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> tick 87
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 391930 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> select t5 - 0
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392067 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [0][T t5 https://e.example/5 - -  home 391930 392067 -][2-5]
+> select t5 - 0
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392067 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [0-5]
+> tick 197
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392067 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> closeOthers t5 all
+= - W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392067 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> tick 73
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392067 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0
+> select t5 - 1
+= . W n1 t5 - t5 0 home ;T t5 https://e.example/5 - -  home 391930 392337 0;C 1893 t3/n1/1/t2/-/0/-/-/0;C 391159 t2/n1/0/-/0/1/-/-/0;C 391627 t4/n1/0/-/0/1/-/-/0;P home=Personal;A 0 1 0 0;session [0][T t5 https://e.example/5 - -  home 391930 392337 -][2-5]
+# 90010
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> tick 182
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> merge n1 n1
+= . W n1 - - - 0 home ;P home=Personal;A 0 0 0 0
+> clearArchive
+= . W n1 - - - 0 home ;P home=Personal;A 1 0 0 0;deleteArchived all
+> open t1 - - t1 0 0 - home
+= t1 W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0;session [W n1 t1 t1 0 home ][T t1 - - -  home 182 182 -][P home=Personal]
+> tick 66
+= . W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0
+> reopenLast home n1
+= - W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0
+> closeOthers t1 all
+= - W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0
+> tick 164
+= . W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0
+> pair t1 t1 2 n1 0
+= false W n1 t1 - t1 0 home ;T t1 - - -  home 182 182 0;P home=Personal;A 1 1 0 0
+> split n1 -
+= . W n1 t1,n2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 182 0;T n2 - - - e home 412 412 0;P home=Personal;A 1 2 0 1;session [W n1 t1,n2 t1,n2 1 home n3:t1,n2:1][1][T n2 - - -  home 412 412 -][2]
+> deleteArchived t1,n2
+= . W n1 t1,n2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 182 0;T n2 - - - e home 412 412 0;P home=Personal;A 2 2 0 1;deleteArchived t1,n2
+> select n2 - 0
+= . W n1 t1,n2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 182 0;T n2 - - - e home 412 412 0;P home=Personal;A 2 2 0 1;session [0-3]
+> tick 22
+= . W n1 t1,n2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 182 0;T n2 - - - e home 412 412 0;P home=Personal;A 2 2 0 1
+> moveAmong n2 0 n2,t1
+= . W n1 n2,t1 - t1,n2 1 home n3:t1,n2:1;T n2 - - - e home 412 412 0;T t1 - - -  home 182 182 0;P home=Personal;A 2 2 0 1;session [W n1 n2,t1 t1,n2 1 home n3:t1,n2:1][2][1][3]
+> tick 94
+= . W n1 n2,t1 - t1,n2 1 home n3:t1,n2:1;T n2 - - - e home 412 412 0;T t1 - - -  home 182 182 0;P home=Personal;A 2 2 0 1
+> open t2 https://e.example/2 n1 t1 1 0 - -
+= t2 W n1 n2,t1,t2 - t1,n2 1 home n3:t1,n2:1;T n2 - - - e home 412 412 0;T t1 - - -  home 182 182 0;T t2 https://e.example/2 - t1  home 528 528 0;P home=Personal;A 2 3 0 1;session [W n1 n2,t1,t2 t1,n2 1 home n3:t1,n2:1][1-2][T t2 https://e.example/2 - t1  home 528 528 -][3]
+> tick 159
+= . W n1 n2,t1,t2 - t1,n2 1 home n3:t1,n2:1;T n2 - - - e home 412 412 0;T t1 - - -  home 182 182 0;T t2 https://e.example/2 - t1  home 528 528 0;P home=Personal;A 2 3 0 1
+> open t3 https://e.example/3 n1 - 0 1 - home
+= t3 W n1 n2,t1,t2 t3 t3 0 home n3:t1,n2:1;T n2 - - - e home 412 687 0;T t1 - - -  home 182 687 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 687 0;P home=Personal;A 2 4 0 1;session [W n1 n2,t1,t2 - 0 home n3:t1,n2:1][T n2 - - -  home 412 687 -][T t1 - - -  home 182 687 -][3-4]
+> tick 144
+= . W n1 n2,t1,t2 t3 t3 0 home n3:t1,n2:1;T n2 - - - e home 412 687 0;T t1 - - -  home 182 687 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 687 0;P home=Personal;A 2 4 0 1
+> rename home 가
+= true W n1 n2,t1,t2 t3 t3 0 home n3:t1,n2:1;T n2 - - - e home 412 687 0;T t1 - - -  home 182 687 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 687 0;P home=가;A 2 4 0 1;session [0-3][P home=가]
+> tick 19
+= . W n1 n2,t1,t2 t3 t3 0 home n3:t1,n2:1;T n2 - - - e home 412 687 0;T t1 - - -  home 182 687 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 687 0;P home=가;A 2 4 0 1
+> select n2 - 0
+= . W n1 t1,n2,t2 t3 t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 687 0;T n2 - - - e home 412 850 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 850 0;P home=가;A 2 4 0 1;session [W n1 t1,n2,t2 t1,n2 1 home n3:t1,n2:1][2][T n2 - - -  home 412 850 -][3-4]
+> tick 162
+= . W n1 t1,n2,t2 t3 t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 687 0;T n2 - - - e home 412 850 0;T t2 https://e.example/2 - t1  home 528 528 0;T t3 https://e.example/3 - - x home 687 850 0;P home=가;A 2 4 0 1
+> close t3
+= . W n1 t1,n2,t2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 687 0;T n2 - - - e home 412 850 0;T t2 https://e.example/2 - t1  home 528 528 0;P home=가;A 2 3 0 1;session [0-4]
+> tick 178
+= . W n1 t1,n2,t2 - t1,n2 1 home n3:t1,n2:1;T t1 - - -  home 182 687 0;T n2 - - - e home 412 850 0;T t2 https://e.example/2 - t1  home 528 528 0;P home=가;A 2 3 0 1
+> close t1,n2,t2
+= . W n1 - - - 0 home ;C 1190 t2/n1/2/n2/-/0/-/-/0;P home=가;A 2 0 0 0;session [W n1 - - 0 home ][C n4 1190 t2 https://e.example/2 - t1  home 528 528 - in n1/2/n2/-/0/-/-/0][4]
+> tick 14
+= . W n1 - - - 0 home ;C 1190 t2/n1/2/n2/-/0/-/-/0;P home=가;A 2 0 0 0
+> reopenLast home n1
+= t2 W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 528 1204 0;P home=가;A 2 1 0 0;session [W n1 t2 t2 0 home ][T t2 https://e.example/2 - -  home 528 1204 -][2]
+> tick 30
+= . W n1 t2 - t2 0 home ;T t2 https://e.example/2 - -  home 528 1204 0;P home=가;A 2 1 0 0
+> close t2
+= . W n1 - - - 0 home ;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 0 0 0;session [W n1 - - 0 home ][C n5 1234 t2 https://e.example/2 - -  home 528 1204 - in n1/0/-/0/1/-/-/0][2]
+> moveAmong t1 6 t1
+= . W n1 - - - 0 home ;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 0 0 0
+> open t5 https://e.example/5 n1 - 0 1 - -
+= t5 W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 1 0 0;session [0-2]
+> tick 0
+= . W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 1 0 0
+> others t5
+= - t5 t5 t5 W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 1 0 0
+> tick 164
+= . W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 2 1 0 0
+> deleteArchived t5,t5,t5,t5,t5
+= . W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 1 0 0;deleteArchived t5,t5,t5,t5,t5
+> tick 170
+= . W n1 - t5 t5 0 home ;T t5 https://e.example/5 - - x home 1234 1234 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 1 0 0
+> split n1 t5
+= . W n1 - n6,t5 n6,t5 1 home n7:n6,t5:1;T n6 - - - xe home 1568 1568 0;T t5 https://e.example/5 - - x home 1234 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1;session [W n1 - -,- 1 home ][1-2]
+> move n6 9
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> tick 152
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> move n6 6
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> tick 180
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> closeAll n1 0 -
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> tick 88
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> pair t5 t3 0 n1 0
+= false W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> tick 140
+= . W n1 - t5,n6 n6,t5 1 home n7:n6,t5:1;T t5 https://e.example/5 - - x home 1234 1568 0;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> close t5,t5
+= . W n1 - n6 n6 0 home ;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 1 0 1;session [W n1 - - 0 home ][1-2]
+> move n6 4
+= . W n1 - n6 n6 0 home ;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 1 0 1
+> tick 49
+= . W n1 - n6 n6 0 home ;T n6 - - - xe home 1568 1568 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 1 0 1
+> open t6 https://e.example/6 n1 - 0 0 2 home
+= t6 W n1 t6 n6 t6 0 home ;T t6 https://e.example/6 - -  home 2177 2177 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1;session [W n1 t6 t6 0 home ][T t6 https://e.example/6 - -  home 2177 2177 -][1-2]
+> tick 54
+= . W n1 t6 n6 t6 0 home ;T t6 https://e.example/6 - -  home 2177 2177 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 2 0 1
+> open t7 https://e.example/7 - - 1 0 - home
+= t7 W n1 t6,t7 n6 t6 0 home ;T t6 https://e.example/6 - -  home 2177 2177 0;T t7 https://e.example/7 - -  home 2231 2231 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 3 0 1;session [W n1 t6,t7 t6 0 home ][1][T t7 https://e.example/7 - -  home 2231 2231 -][2-3]
+> tick 46
+= . W n1 t6,t7 n6 t6 0 home ;T t6 https://e.example/6 - -  home 2177 2177 0;T t7 https://e.example/7 - -  home 2231 2231 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 3 0 1
+> open t8 https://e.example/8 - - 0 0 - -
+= t8 W n1 t6,t7,t8 n6 t8 0 home ;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://e.example/7 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 1;session [W n1 t6,t7,t8 t8 0 home ][T t6 https://e.example/6 - -  home 2177 2277 -][2][T t8 https://e.example/8 - -  home 2277 2277 -][3-4]
+> page t7 https://p.example/25 -
+= . W n1 t6,t7,t8 n6 t8 0 home ;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 1;session [0-1][T t7 https://p.example/25 - -  home 2231 2231 -][3-5]
+> tick 92
+= . W n1 t6,t7,t8 n6 t8 0 home ;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 1
+> split n1 -
+= . W n1 t6,t7,t8,n8 n6 t8,n8 1 home n9:t8,n8:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n8 - - - e home 2369 2369 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 5 0 2;session [W n1 t6,t7,t8,n8 t8,n8 1 home n9:t8,n8:1][1-3][T n8 - - -  home 2369 2369 -][4-5]
+> tick 125
+= . W n1 t6,t7,t8,n8 n6 t8,n8 1 home n9:t8,n8:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n8 - - - e home 2369 2369 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 5 0 2
+> forgetOpener t6
+= . W n1 t6,t7,t8,n8 n6 t8,n8 1 home n9:t8,n8:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T n8 - - - e home 2369 2369 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 5 0 2
+> open t9 https://e.example/9 - - 0 0 - home
+= t9 W n1 t6,t7,t8,t9 n6 t8,t9 1 home n10:t8,t9:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 5 0 1;session [W n1 t6,t7,t8,t9 t8,t9 1 home n10:t8,t9:1][1-3][T t9 https://e.example/9 - -  home 2494 2494 -][5-6]
+> tick 24
+= . W n1 t6,t7,t8,t9 n6 t8,t9 1 home n10:t8,t9:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;T n6 - - - xe home 1568 2177 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 5 0 1
+> closeAll n1 1 -
+= . W n1 t6,t7,t8,t9 - t8,t9 1 home n10:t8,t9:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 0;session [0-6]
+> tick 123
+= . W n1 t6,t7,t8,t9 - t8,t9 1 home n10:t8,t9:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 0
+> moveAmong t8 4 t7,t6,t9
+= . W n1 t6,t7,t9,t8 - t8,t9 1 home n10:t8,t9:1;T t6 https://e.example/6 - -  home 2177 2277 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t9 https://e.example/9 - -  home 2494 2494 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;P home=가;A 3 4 0 0;session [W n1 t6,t7,t9,t8 t8,t9 1 home n10:t8,t9:1][1-2][4][3][5-6]
+> close t6
+= . W n1 t7,t8,t9 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0;session [W n1 t7,t8,t9 t8,t9 1 home n10:t8,t9:1][2][4][3][5][C n11 2641 t6 https://e.example/6 - -  home 2177 2277 - in n1/0/-/-/0/-/-/0][6]
+> tick 95
+= . W n1 t7,t8,t9 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;T t9 https://e.example/9 - -  home 2494 2494 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> move t8 8
+= . W n1 t7,t9,t8 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t9 https://e.example/9 - -  home 2494 2494 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0;session [W n1 t7,t9,t8 t8,t9 1 home n10:t8,t9:1][1][3][2][4-6]
+> tick 91
+= . W n1 t7,t9,t8 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t9 https://e.example/9 - -  home 2494 2494 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> closePane 2 n1 1
+= . W n1 t7,t9,t8 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t9 https://e.example/9 - -  home 2494 2494 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> tick 88
+= . W n1 t7,t9,t8 - t8,t9 1 home n10:t8,t9:1;T t7 https://p.example/25 - -  home 2231 2231 0;T t9 https://e.example/9 - -  home 2494 2494 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> moveAmong t7 6 t9,t7,t8,t9
+= . W n1 t9,t7,t8 - t8,t9 1 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 2494 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0;session [W n1 t9,t7,t8 t8,t9 1 home n10:t8,t9:1][2][1][3-6]
+> tick 78
+= . W n1 t9,t7,t8 - t8,t9 1 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 2494 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> select t1 - 0
+= . W n1 t9,t7,t8 - t8,t9 1 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 2494 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> pair t6 t8 0 n1 1
+= false W n1 t9,t7,t8 - t8,t9 1 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 2494 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> tick 68
+= . W n1 t9,t7,t8 - t8,t9 1 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 2494 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 2277 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 3 0 0
+> open t10 https://e.example/10 n1 t9 0 0 - -
+= t10 W n1 t9,t10,t7,t8 - t10 0 home n10:t8,t9:1;T t9 https://e.example/9 - -  home 2494 3061 0;T t10 https://e.example/10 - t9  home 3061 3061 0;T t7 https://p.example/25 - -  home 2231 2231 0;T t8 https://e.example/8 - -  home 2277 3061 0;C 1234 t2/n1/0/-/0/1/-/-/0;C 2641 t6/n1/0/-/-/0/-/-/0;P home=가;A 3 4 0 0;session [W n1 t9,t10,t7,t8 t10 0 home n10:t8,t9:1][T t9 https://e.example/9 - -  home 2494 3061 -][T t10 https://e.example/10 - t9  home 3061 3061 -][2][T t8 https://e.example/8 - -  home 2277 3061 -][4-6]

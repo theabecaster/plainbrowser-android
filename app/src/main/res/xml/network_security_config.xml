@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pages may be plain HTTP, and Android cannot allow that to pages alone (docs/plan/01, AP-026). Plain's own requests are held to HTTPS by
+     :core:http, the one maker of clients. Who is trusted stays Android's own choice. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,73 @@
+{
+  "_note": "The commitment of a join code that has one field changed, as DeviceJoin.swift makes it: neither the secret nor the account is in it, so the server learns neither. 'events' is what the stream says of a code that another device shows. Test keys only (see device-join.json).",
+  "codes": [
+    {
+      "name": "the code",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "commit": "99e001e26e9c0f4255020f3422b5aeb3b8dc88350bc02ef8fb9f105a5e60bc85"
+    },
+    {
+      "name": "another secret",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhByNt3VqjlzznuTpGDIN1nTe-DmZYo8KapTRVC-uKwnvTgsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "commit": "99e001e26e9c0f4255020f3422b5aeb3b8dc88350bc02ef8fb9f105a5e60bc85"
+    },
+    {
+      "name": "another account",
+      "text": "plainjoin1:jbd1ao5c857k6RgyDdZ03oewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "commit": "99e001e26e9c0f4255020f3422b5aeb3b8dc88350bc02ef8fb9f105a5e60bc85"
+    },
+    {
+      "name": "another join id",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79so23dWqOXPOe5OkYMg3WdN5EqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "commit": "c96896933f7972972fb2cfc3304842dc0bae26f8c3381a537614c95daaf44931"
+    },
+    {
+      "name": "another recipient",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0423dWqOXPOe5OkYMg3WdN74OZlijwpqlNFUL64rCe9O4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "commit": "5248dd37697a5d53436fde42733d231c98d0f6208e60b581fde4725c7c583c9d"
+    },
+    {
+      "name": "another device key",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsTjbd1ao5c857k6RgyDdZ03vg5mWKPCmqU0VQvrisJ704C",
+      "commit": "5c6d5026364b7863ae80b110587c2c041a74126674283356e1ca1301bd4eb20d"
+    },
+    {
+      "name": "another kind",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UB",
+      "commit": "eee6f0ec0d0d1eb23f5579a8c07810823654d586ac32f06142077bfdf684ce28"
+    }
+  ],
+  "events": [
+    {
+      "text": "event: join\u000adata: {\"join_id\":\"BwcHBwcHBwcHBwcHBwcHBw\",\"kind\":2,\"expires_in_s\":600}\u000a\u000a",
+      "reads": {
+        "event": "join",
+        "join_id": "07070707070707070707070707070707",
+        "kind": 2,
+        "expires_in_s": 600
+      }
+    },
+    {
+      "text": "event: join_ended\u000adata: {\"join_id\":\"BwcHBwcHBwcHBwcHBwcHBw\",\"reason\":\"sent\"}\u000a\u000a",
+      "reads": {
+        "event": "join_ended",
+        "join_id": "07070707070707070707070707070707",
+        "reason": "sent"
+      }
+    },
+    {
+      "text": "event: join_ended\u000adata: {\"join_id\":\"short\",\"reason\":\"sent\"}\u000a\u000a",
+      "reads": {
+        "event": "malformed",
+        "name": "join_ended"
+      }
+    },
+    {
+      "text": "event: join\u000adata: {\"join_id\":\"short\",\"kind\":2,\"expires_in_s\":600}\u000a\u000a",
+      "reads": {
+        "event": "malformed",
+        "name": "join"
+      }
+    }
+  ]
+}

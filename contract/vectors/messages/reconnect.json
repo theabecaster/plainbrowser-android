@@ -1,0 +1,699 @@
+{
+  "_note": "MessagesEngine.reconnectDelay of iOS: the wait in seconds before the stream connects again after so many failures in a row, for a random number from 0 up to 1. 'outbox' is the wait of a message after so many tries. 'servers' is what FixedChoices.MessagesServer.resolve gives a build, 'server' the values of each.",
+  "waits": [
+    {
+      "failures": 0,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "3fd999999999999a",
+        "about": "0.4"
+      }
+    },
+    {
+      "failures": 0,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "3fdccccccccccccd",
+        "about": "0.45"
+      }
+    },
+    {
+      "failures": 0,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      }
+    },
+    {
+      "failures": 0,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "3fe199999999999a",
+        "about": "0.55"
+      }
+    },
+    {
+      "failures": 0,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "3fe3318fc504816f",
+        "about": "0.5998"
+      }
+    },
+    {
+      "failures": 1,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "3fd999999999999a",
+        "about": "0.4"
+      }
+    },
+    {
+      "failures": 1,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "3fdccccccccccccd",
+        "about": "0.45"
+      }
+    },
+    {
+      "failures": 1,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      }
+    },
+    {
+      "failures": 1,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "3fe199999999999a",
+        "about": "0.55"
+      }
+    },
+    {
+      "failures": 1,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "3fe3318fc504816f",
+        "about": "0.5998"
+      }
+    },
+    {
+      "failures": 2,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "3fe999999999999a",
+        "about": "0.8"
+      }
+    },
+    {
+      "failures": 2,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "3feccccccccccccd",
+        "about": "0.9"
+      }
+    },
+    {
+      "failures": 2,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "3ff0000000000000",
+        "about": "1.0"
+      }
+    },
+    {
+      "failures": 2,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "3ff199999999999a",
+        "about": "1.1"
+      }
+    },
+    {
+      "failures": 2,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "3ff3318fc504816f",
+        "about": "1.1996"
+      }
+    },
+    {
+      "failures": 3,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "3ff999999999999a",
+        "about": "1.6"
+      }
+    },
+    {
+      "failures": 3,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "3ffccccccccccccd",
+        "about": "1.8"
+      }
+    },
+    {
+      "failures": 3,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "4000000000000000",
+        "about": "2.0"
+      }
+    },
+    {
+      "failures": 3,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "400199999999999a",
+        "about": "2.2"
+      }
+    },
+    {
+      "failures": 3,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4003318fc504816f",
+        "about": "2.3992"
+      }
+    },
+    {
+      "failures": 4,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4010000000000000",
+        "about": "4.0"
+      }
+    },
+    {
+      "failures": 4,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "4012000000000000",
+        "about": "4.5"
+      }
+    },
+    {
+      "failures": 4,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "4014000000000000",
+        "about": "5.0"
+      }
+    },
+    {
+      "failures": 4,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4016000000000000",
+        "about": "5.5"
+      }
+    },
+    {
+      "failures": 4,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4017fdf3b645a1cb",
+        "about": "5.998"
+      }
+    },
+    {
+      "failures": 5,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4028000000000000",
+        "about": "12.0"
+      }
+    },
+    {
+      "failures": 5,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "402b000000000000",
+        "about": "13.5"
+      }
+    },
+    {
+      "failures": 5,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "402e000000000000",
+        "about": "15.0"
+      }
+    },
+    {
+      "failures": 5,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4030800000000000",
+        "about": "16.5"
+      }
+    },
+    {
+      "failures": 5,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4031fe76c8b43958",
+        "about": "17.994"
+      }
+    },
+    {
+      "failures": 6,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4038000000000000",
+        "about": "24.0"
+      }
+    },
+    {
+      "failures": 6,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "403b000000000000",
+        "about": "27.0"
+      }
+    },
+    {
+      "failures": 6,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "failures": 6,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4040800000000000",
+        "about": "33.0"
+      }
+    },
+    {
+      "failures": 6,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4041fe76c8b43958",
+        "about": "35.988"
+      }
+    },
+    {
+      "failures": 7,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4038000000000000",
+        "about": "24.0"
+      }
+    },
+    {
+      "failures": 7,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "403b000000000000",
+        "about": "27.0"
+      }
+    },
+    {
+      "failures": 7,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "failures": 7,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4040800000000000",
+        "about": "33.0"
+      }
+    },
+    {
+      "failures": 7,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4041fe76c8b43958",
+        "about": "35.988"
+      }
+    },
+    {
+      "failures": 8,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4038000000000000",
+        "about": "24.0"
+      }
+    },
+    {
+      "failures": 8,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "403b000000000000",
+        "about": "27.0"
+      }
+    },
+    {
+      "failures": 8,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "failures": 8,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4040800000000000",
+        "about": "33.0"
+      }
+    },
+    {
+      "failures": 8,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4041fe76c8b43958",
+        "about": "35.988"
+      }
+    },
+    {
+      "failures": 9,
+      "random": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "seconds": {
+        "bits": "4038000000000000",
+        "about": "24.0"
+      }
+    },
+    {
+      "failures": 9,
+      "random": {
+        "bits": "3fd0000000000000",
+        "about": "0.25"
+      },
+      "seconds": {
+        "bits": "403b000000000000",
+        "about": "27.0"
+      }
+    },
+    {
+      "failures": 9,
+      "random": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "failures": 9,
+      "random": {
+        "bits": "3fe8000000000000",
+        "about": "0.75"
+      },
+      "seconds": {
+        "bits": "4040800000000000",
+        "about": "33.0"
+      }
+    },
+    {
+      "failures": 9,
+      "random": {
+        "bits": "3feff7ced916872b",
+        "about": "0.999"
+      },
+      "seconds": {
+        "bits": "4041fe76c8b43958",
+        "about": "35.988"
+      }
+    }
+  ],
+  "outbox": [
+    {
+      "attempts": 0,
+      "seconds": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      }
+    },
+    {
+      "attempts": 1,
+      "seconds": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      }
+    },
+    {
+      "attempts": 2,
+      "seconds": {
+        "bits": "3ff0000000000000",
+        "about": "1.0"
+      }
+    },
+    {
+      "attempts": 3,
+      "seconds": {
+        "bits": "4000000000000000",
+        "about": "2.0"
+      }
+    },
+    {
+      "attempts": 4,
+      "seconds": {
+        "bits": "4014000000000000",
+        "about": "5.0"
+      }
+    },
+    {
+      "attempts": 5,
+      "seconds": {
+        "bits": "402e000000000000",
+        "about": "15.0"
+      }
+    },
+    {
+      "attempts": 6,
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "attempts": 7,
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "attempts": 8,
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    },
+    {
+      "attempts": 9,
+      "seconds": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      }
+    }
+  ],
+  "stable_after": {
+    "bits": "404e000000000000",
+    "about": "60.0"
+  },
+  "silence": {
+    "bits": "404e000000000000",
+    "about": "60.0"
+  },
+  "max_age": {
+    "bits": "408b300000000000",
+    "about": "870.0"
+  },
+  "request": {
+    "bits": "4034000000000000",
+    "about": "20.0"
+  },
+  "server": [
+    {
+      "name": "dev",
+      "api": "https://api.dev.plainbrowser.com",
+      "web_host": "dev.plainbrowser.com",
+      "store": "Messages.dev"
+    },
+    {
+      "name": "prod",
+      "api": "https://api.plainbrowser.com",
+      "web_host": "plainbrowser.com",
+      "store": "Messages"
+    }
+  ],
+  "servers": [
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser",
+      "debug": true,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser",
+      "debug": false,
+      "server": "prod"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.dev",
+      "debug": true,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.dev",
+      "debug": false,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.dev.share",
+      "debug": true,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.dev.share",
+      "debug": false,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.share",
+      "debug": true,
+      "server": "dev"
+    },
+    {
+      "bundle_id": "dev.abrahamgonzalez.plainbrowser.share",
+      "debug": false,
+      "server": "prod"
+    }
+  ]
+}

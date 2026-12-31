@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.Plain" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- Every window of Plain. The system draws the ground in the paper's colour before the app runs, so nothing flashes. -->
+    <style name="Theme.Plain" parent="Base.Theme.Plain">
+        <item name="android:windowBackground">@color/plain_background</item>
+        <item name="android:colorBackground">@color/plain_background</item>
+        <item name="android:windowSplashScreenBackground">@color/plain_background</item>
+        <item name="android:colorAccent">@color/plain_accent</item>
+        <!-- No field of Plain wears Android's line, and loading and drawing it takes 7 ms of the first frame (docs/perf-log.md, 2026-12-29). An overlay of Android's brings it back. -->
+        <item name="android:editTextBackground">@null</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <!-- A door shows nothing of its own: no starting window, and a clear one with clear bars. Android slides it over what is there, and any part of it that has a colour
+         would be seen on the way. What was on the screen stays until Plain's window comes. -->
+    <style name="Theme.Plain.Door">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <!-- The card over another app that shares: that app stays in sight behind it, so nothing of this window has a colour, and it does not move as a window. -->
+    <style name="Theme.Plain.Card">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Plain.Card</item>
+    </style>
+
+    <!-- Every one is named: for a style that is not there, or lacks one, Android moves a window that opens as its own task, and the dimming with it. -->
+    <style name="Animation.Plain.Card" parent="">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@null</item>
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+        <item name="android:taskOpenEnterAnimation">@null</item>
+        <item name="android:taskOpenExitAnimation">@null</item>
+        <item name="android:taskCloseEnterAnimation">@null</item>
+        <item name="android:taskCloseExitAnimation">@null</item>
+        <item name="android:wallpaperOpenEnterAnimation">@null</item>
+        <item name="android:wallpaperOpenExitAnimation">@null</item>
+        <item name="android:wallpaperCloseEnterAnimation">@null</item>
+        <item name="android:wallpaperCloseExitAnimation">@null</item>
+        <item name="android:wallpaperIntraOpenEnterAnimation">@null</item>
+        <item name="android:wallpaperIntraOpenExitAnimation">@null</item>
+        <item name="android:wallpaperIntraCloseEnterAnimation">@null</item>
+        <item name="android:wallpaperIntraCloseExitAnimation">@null</item>
+        <item name="android:taskToFrontEnterAnimation">@null</item>
+        <item name="android:taskToFrontExitAnimation">@null</item>
+        <item name="android:taskToBackEnterAnimation">@null</item>
+        <item name="android:taskToBackExitAnimation">@null</item>
+    </style>
+
+    <!-- Laid over the theme of everything private: Coal, the same in a light app and a dark one. No private surface picks a colour of its own. -->
+    <style name="ThemeOverlay.Plain.Private" parent="android:ThemeOverlay.Material.Dark">
+        <item name="plainPrivate">true</item>
+        <item name="android:windowBackground">@color/plain_coal</item>
+        <item name="android:colorBackground">@color/plain_coal</item>
+        <item name="android:colorAccent">@color/plain_coal_ink</item>
+        <item name="android:editTextBackground">@null</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- The way back, for a part of a private surface that is not private: only where it is asked for by name (Context.withPrivateLook). -->
+    <style name="Base.ThemeOverlay.Plain.Regular" parent="android:ThemeOverlay.Material.Light">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="ThemeOverlay.Plain.Regular" parent="Base.ThemeOverlay.Plain.Regular">
+        <item name="plainPrivate">false</item>
+        <item name="android:windowBackground">@color/plain_background</item>
+        <item name="android:colorBackground">@color/plain_background</item>
+        <item name="android:colorAccent">@color/plain_accent</item>
+        <item name="android:editTextBackground">@null</item>
+    </style>
+</resources>

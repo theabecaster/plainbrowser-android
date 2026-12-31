@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- True inside what is private. Context.isPrivateLook reads it, and the two overlays of Plain alone set it. -->
+    <attr name="plainPrivate" format="boolean" />
+</resources>

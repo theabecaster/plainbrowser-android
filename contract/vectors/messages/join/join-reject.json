@@ -1,0 +1,331 @@
+{
+  "_note": "What Use Another Device refuses. Written by the pinned Swift, which refused every case. Test keys only (see device-join.json). good is the answer the refused ones are made from; it opens.",
+  "texts": [
+    {
+      "name": "empty",
+      "text": ""
+    },
+    {
+      "name": "the prefix alone",
+      "text": "plainjoin1:"
+    },
+    {
+      "name": "no prefix",
+      "text": "dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC"
+    },
+    {
+      "name": "version 2",
+      "text": "plainjoin2:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC"
+    },
+    {
+      "name": "the prefix in capitals",
+      "text": "PLAINJOIN1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC"
+    },
+    {
+      "name": "a space before",
+      "text": " plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC"
+    },
+    {
+      "name": "a space after",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC "
+    },
+    {
+      "name": "a line end after",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC\u000a"
+    },
+    {
+      "name": "padded base64",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC="
+    },
+    {
+      "name": "four characters more",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UCAAAA"
+    },
+    {
+      "name": "one character more",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UCA"
+    },
+    {
+      "name": "two characters less",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0"
+    },
+    {
+      "name": "four characters less",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4P"
+    },
+    {
+      "name": "kind 0",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UA"
+    },
+    {
+      "name": "kind 3",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UD"
+    },
+    {
+      "name": "kind 255",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0X_"
+    },
+    {
+      "name": "+ for -",
+      "text": "plainjoin1:+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_v7+_sB"
+    },
+    {
+      "name": "/ for _",
+      "text": "plainjoin1://////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8B"
+    },
+    {
+      "name": "a letter outside ASCII",
+      "text": "plainjoin1:\u0410VzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC"
+    },
+    {
+      "name": "a friend's link",
+      "text": "https://plainbrowser.com/@ana"
+    }
+  ],
+  "good": {
+    "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+    "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+    "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+    "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+    "plaintext": "d941696b767d7a55b17cb775cc591eae1441063720305e7d8d6f58942b2041470102030405060708c82515e7c682e502df4396c26b4c50a734e794efc5a5657cf4ded02644064fb9"
+  },
+  "answers": [
+    {
+      "name": "another secret in the code",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhByNt3VqjlzznuTpGDIN1nTe-DmZYo8KapTRVC-uKwnvTgsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "another account in the code",
+      "code": "plainjoin1:jbd1ao5c857k6RgyDdZ03oewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "another join id in the code",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79so23dWqOXPOe5OkYMg3WdN5EqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "another device key in the code",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsTjbd1ao5c857k6RgyDdZ03vg5mWKPCmqU0VQvrisJ704C",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "another private key than the code's",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "8db7756a8e5cf39ee4e918320dd674def83999628f0a6a94d1542fae2b09ef4e",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "sealed to another key, with this code's info and secret: HPKE opens it, and only comparing the key with the code's refuses it",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "8db7756a8e5cf39ee4e918320dd674def83999628f0a6a94d1542fae2b09ef4e",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "f84e1b1ae8843ef07b1d795aa4b22c22e21dfddaa9b9655a2637b879d6be4ab734b4fac6373930b3753ed71307edd9817aa7e051a976883a3e7089f257470f0815de40d54c7ce3b6f21e0a1a4dc772b008ccce85ef43ae19",
+      "expect": "open"
+    },
+    {
+      "name": "the first byte of blob changed",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fb3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "the last byte of blob changed",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f9",
+      "expect": "open"
+    },
+    {
+      "name": "blob one byte short",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623",
+      "expect": "open"
+    },
+    {
+      "name": "blob one byte long",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f800",
+      "expect": "open"
+    },
+    {
+      "name": "blob empty",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "",
+      "expect": "open"
+    },
+    {
+      "name": "enc changed",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b9e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "sealed in base mode, by one who has no secret",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "5d5b74118e08a12b7681d581bdeb5f51252184fd5a8142845b393d27e7d6513d0c1bfd8893ba96887e43a812970d827ab429923badfc1d16951233461fc4c4dda94afba83136e8a5c3f84c38b54ab10961227ec9af230c1c",
+      "expect": "open"
+    },
+    {
+      "name": "sealed with a secret of zeros",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "92e1fbae323e279188c7a367e87a00142613115dabb8cb2bb61c2d6b8ec8657b718638c21b2b9956008d8227d3a0a41ba751b0b4585ddf1d5e131dc3c2a1fb9e96d5dee6e4e32d1fb6d85fe83e96c67d68684387ac9255cb",
+      "expect": "open"
+    },
+    {
+      "name": "sealed under another psk id",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "716d90c67527ffa70357b28d18f7d4522092128f1fe6cf01a1e7353520796386e2ee11fd281e9451821fd4b860fd5649b2e54ae5d48844458a78366a0c5906f24f80b76764746b167876f553b8226b720fc64193119fcfd8",
+      "expect": "open"
+    },
+    {
+      "name": "sealed with En before Dn in info",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "9c33e1f5cc5d48ec5ebc80a1c38083a20d3e14093dc0ba9686deae1b97819c002ac501e8c182d11e5215ba675914468aa19d982232709d5d7c896672cff5bf85eeaaa3759685616040dbdbfcae12f468ab1cb7dbf7b849a4",
+      "expect": "open"
+    },
+    {
+      "name": "a plaintext one byte short",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8523cfe75182678edd3a46522231d98c4",
+      "expect": "open"
+    },
+    {
+      "name": "a plaintext one byte long",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "b8e7354e37c9228f4c2b6a65ea6b1bd1f09686fb8268ddca83971616910f3245",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c3b20b973326f76f0d3cb5f16d3439e77312",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: 0",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "0000000000000000000000000000000000000000000000000000000000000000",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "0100000000000000000000000000000000000000000000000000000000000000",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: order 8, a",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: order 8, b",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: p - 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: p",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    },
+    {
+      "name": "enc is a point of low order: p + 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "blob": "fa3bd792e628439d1707e9ef95a2aa433f3adf1d99469c36416037c2282b6830b80e3a7dc19a31646c82f986d8ba4260e65320448e11c009dd359e96b0e359ff745ed1e7244fa8c35cbf774b20399810fb74177543f623f8",
+      "expect": "open"
+    }
+  ],
+  "recipients": [
+    {
+      "name": "a code whose recipient is a point of low order: 0",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: order 8, a",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0-Drenw7QbiuFlbj-vGfxGraCY3rnDKx_YZiBRZfSbgA4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: order 8, b",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk01-clbyjUIwksdCxVZyD71sERFzEWByOhtgiTt3QnxFX4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: p - 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0-z_______________________________________9_4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: p",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0-3_______________________________________9_4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    },
+    {
+      "name": "a code whose recipient is a point of low order: p + 1",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0-7_______________________________________9_4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "expect": "seal"
+    }
+  ]
+}

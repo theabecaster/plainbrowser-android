@@ -1,0 +1,228 @@
+{
+  "_note": "Attachments (docs/messages-protocol.md of iOS, 11). The key is a test key. Byte i of a plaintext is i mod 251. The nonces come from the chunk's index, so an object is the same each time. 'refused' says how each is made from the objects of 2 x 65536 (two), 65536 (one) and 100 bytes (small); length and SHA-256 given to open are right for the changed object.",
+  "key": "5c0c09b84c05df34b6373e75a977e45557074ba619107049d84db3f94e5fa698",
+  "made": [
+    {
+      "plaintext_length": 0,
+      "chunks": 1,
+      "object_length": 16,
+      "object_sha256": "70da1ad75e57aa7254aaab2b8715eb067a777db1422285511c0b5bf3166486e8",
+      "first_bytes": "73b933931ee4b5dab0bf8fea54d4a3bd",
+      "last_bytes": "73b933931ee4b5dab0bf8fea54d4a3bd"
+    },
+    {
+      "plaintext_length": 1,
+      "chunks": 1,
+      "object_length": 17,
+      "object_sha256": "8424855e0faa835a84d816b4fdc2c7ea0a21511239109484745db73d8de23ff0",
+      "first_bytes": "8d52c1af56da7e56f35ad2e2ecff2eb1ca",
+      "last_bytes": "8d52c1af56da7e56f35ad2e2ecff2eb1ca"
+    },
+    {
+      "plaintext_length": 15,
+      "chunks": 1,
+      "object_length": 31,
+      "object_sha256": "eb15f55a943860b423324e0470bb581adbfb75a1a7c762628ae474fc4043f66b",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455793fbf6c730a1548cbece98165f24ad6",
+      "last_bytes": "8dcdd3316107d9b5695a13d52e9455793fbf6c730a1548cbece98165f24ad6"
+    },
+    {
+      "plaintext_length": 16,
+      "chunks": 1,
+      "object_length": 32,
+      "object_sha256": "d42d4b02962317a389d70d0b6bea928b9fd130cf4d6a4a1b31e5c57265c4f486",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d3ec3f3ba06dc9d3d9eb392b3075ffb924",
+      "last_bytes": "8dcdd3316107d9b5695a13d52e9455d3ec3f3ba06dc9d3d9eb392b3075ffb924"
+    },
+    {
+      "plaintext_length": 65535,
+      "chunks": 1,
+      "object_length": 65551,
+      "object_sha256": "cad50fc1d088ec5593a8761063fd9817aa7c77c3b0fe0f6226bd5176d94f1eee",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d31e1a7a20fab0d5b4d4c17fe77c892b02",
+      "last_bytes": "fdc338c716b85c638b150d306fb63bcd61aa7bbb9a8872e3ee36d805bc3ef653"
+    },
+    {
+      "plaintext_length": 65536,
+      "chunks": 1,
+      "object_length": 65552,
+      "object_sha256": "13a69930eeacb2e4869b0790b1aecbbed7ee81ac00c43082958edf216a631010",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d31e1a7a20fab0d5b4d4c17fe77c892b02",
+      "last_bytes": "c338c716b85c638b150d306fb63bcdc3b1e91f7aaee52fb0cc024151b8e04782"
+    },
+    {
+      "plaintext_length": 65537,
+      "chunks": 2,
+      "object_length": 65569,
+      "object_sha256": "be63e32a20328b1e6f77bcf8cf4a2e72dfa7833da2e7770a9d9183a4f26b4640",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d31e1a7a20fab0d5b4d4c17fe77c892b02",
+      "last_bytes": "6a50e1ba887999bccf164306a61ce6c4d8a44942b090bca28a26bc79ee35333f"
+    },
+    {
+      "plaintext_length": 131072,
+      "chunks": 2,
+      "object_length": 131104,
+      "object_sha256": "8bcde14acd7665d460256032e45ee0377fe8efa0dd2c3d3f117c4b7bc5ec8b0d",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d31e1a7a20fab0d5b4d4c17fe77c892b02",
+      "last_bytes": "60ad00ddb673d7f47064dbcfdb4c8b3eae516fe8fb88b5053d547d4af169906b"
+    },
+    {
+      "plaintext_length": 131073,
+      "chunks": 3,
+      "object_length": 131121,
+      "object_sha256": "7538aaf1e22e2b534d5c148ee3375242de574086b7d3197e1447a351df120c04",
+      "first_bytes": "8dcdd3316107d9b5695a13d52e9455d31e1a7a20fab0d5b4d4c17fe77c892b02",
+      "last_bytes": "6f0a35be85698f52551ff4a311544d9ab85e5e9131aae40d2718e24c9ccc848b"
+    }
+  ],
+  "refused": [
+    {
+      "name": "cut at the end of the first chunk",
+      "object_length": 65552,
+      "object_sha256": "a8d152753903ee64ae606bf94adb0c1b68e6632ad5a7809fa678eea00782a6e4",
+      "error": "badChunk"
+    },
+    {
+      "name": "the two chunks swapped",
+      "object_length": 131104,
+      "object_sha256": "9230b6fb7106eff87ba93aa136f8de6a6656fc6cc8890b8e171a8adabf816098",
+      "error": "badChunk"
+    },
+    {
+      "name": "the last flag on the first of two chunks",
+      "object_length": 131104,
+      "object_sha256": "f7ed678cda4f7f8acf7c27c98e1e022b0aff468adaf800ba367d8905096ab604",
+      "error": "badChunk"
+    },
+    {
+      "name": "a chunk more than there were",
+      "object_length": 65568,
+      "object_sha256": "183255c49645a7cf8add523a2cea003921dfc6a193c221ea699f65fbc85e383a",
+      "error": "badChunk"
+    },
+    {
+      "name": "15 bytes",
+      "object_length": 15,
+      "object_sha256": "0fa7fa40c09093d04965684cba8600c17ca9c614705a09198faecd81c5907359",
+      "error": "badLength"
+    },
+    {
+      "name": "nothing",
+      "object_length": 0,
+      "object_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "error": "badLength"
+    },
+    {
+      "name": "a last chunk of 15 bytes",
+      "object_length": 65567,
+      "object_sha256": "177b1bb1310bbfa1c324c8c42c333b65a5dbe8da5899d1567b32d89af4d01e09",
+      "error": "badLength"
+    },
+    {
+      "name": "one bit changed",
+      "object_length": 116,
+      "object_sha256": "8a4321748145ea640de173a1152a5a00765dc56642e954a6e5f5cfab41c1bba0",
+      "error": "badChunk"
+    },
+    {
+      "name": "the last byte cut off",
+      "object_length": 115,
+      "object_sha256": "ca6decbb24b80c0ed9f4f3f066f5ae1a2d88388dcfb41b379c2f9d8edf7ba974",
+      "error": "badChunk"
+    }
+  ],
+  "refused_otherwise": [
+    {
+      "name": "another size than expected",
+      "error": "badLength"
+    },
+    {
+      "name": "another hash than expected",
+      "error": "badHash"
+    },
+    {
+      "name": "another key",
+      "error": "badChunk"
+    },
+    {
+      "name": "a key of 31 bytes",
+      "error": "badKey"
+    }
+  ],
+  "plaintext_lengths": [
+    {
+      "object_length": 0,
+      "plaintext_length": null
+    },
+    {
+      "object_length": 15,
+      "plaintext_length": null
+    },
+    {
+      "object_length": 16,
+      "plaintext_length": 0
+    },
+    {
+      "object_length": 17,
+      "plaintext_length": 1
+    },
+    {
+      "object_length": 65552,
+      "plaintext_length": 65536
+    },
+    {
+      "object_length": 65553,
+      "plaintext_length": null
+    },
+    {
+      "object_length": 65567,
+      "plaintext_length": null
+    },
+    {
+      "object_length": 65568,
+      "plaintext_length": 65536
+    },
+    {
+      "object_length": 131104,
+      "plaintext_length": 131072
+    }
+  ],
+  "chunks": [
+    {
+      "index": 0,
+      "final": false,
+      "nonce": "000000000000000000000000",
+      "aad": "13706c61696e2e6174746163686d656e742e7631000000000000000000"
+    },
+    {
+      "index": 0,
+      "final": true,
+      "nonce": "000000000000000000000000",
+      "aad": "13706c61696e2e6174746163686d656e742e7631000000000000000001"
+    },
+    {
+      "index": 1,
+      "final": false,
+      "nonce": "000000000000000000000001",
+      "aad": "13706c61696e2e6174746163686d656e742e7631000000000000000100"
+    },
+    {
+      "index": 1,
+      "final": true,
+      "nonce": "000000000000000000000001",
+      "aad": "13706c61696e2e6174746163686d656e742e7631000000000000000101"
+    },
+    {
+      "index": 4294967295,
+      "final": false,
+      "nonce": "0000000000000000ffffffff",
+      "aad": "13706c61696e2e6174746163686d656e742e763100000000ffffffff00"
+    },
+    {
+      "index": 4294967295,
+      "final": true,
+      "nonce": "0000000000000000ffffffff",
+      "aad": "13706c61696e2e6174746163686d656e742e763100000000ffffffff01"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+package com.plainbrowser.engine.webwebview
+
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.ViewGroup
+import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.PressedElement
+import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.engine.web.EngineView
+import com.plainbrowser.engine.web.EngineViewEvents
+import com.plainbrowser.engine.web.PageQuestion
+import com.plainbrowser.engine.web.PageRules
+import com.plainbrowser.engine.web.PageState
+import com.plainbrowser.engine.web.ProfileGate
+import com.plainbrowser.testing.webcontract.FramesServer
+import com.plainbrowser.testing.webcontract.Ground
+import com.plainbrowser.testing.webcontract.inWindow
+import java.io.File
+import kotlin.coroutines.resume
+import kotlin.io.path.createTempDirectory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertNull
+
+internal class Told : EngineViewEvents {
+    val states = mutableListOf<PageState>()
+    val parts = mutableListOf<Double>()
+    val refused = mutableListOf<Pair<String, Boolean>>()
+    var deaths = 0
+    val now get() = states.lastOrNull() ?: PageState()
+    override fun changed(state: PageState) { states += state }
+    override fun progressed(value: Double) { parts += value }
+    override fun refused(address: String, isThere: Boolean) { refused += address to isThere }
+    override fun died() { deaths++ }
+
+    /** What history would be told. */
+    val visits = mutableListOf<String>()
+    override fun visited(address: String, title: String) { visits += "$address [$title]" }
+    override fun named(address: String, title: String) { visits += "$address is now [$title]" }
+
+    /** How many pages have gone, the empty one of the beginning too. */
+    var pagesGone = 0
+    override fun pageHasGone() { pagesGone++ }
+
+    /** What the page asked, and what it gets for an answer. */
+    val asked = mutableListOf<String>()
+    var answer: (PageQuestion<*>) -> Any? = { it.unasked }
+
+    /** Set: the next question waits, and here is the way to answer it. */
+    var holds = false
+    var held: ((Any?) -> Unit)? = null
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <A> asks(question: PageQuestion<A>, answer: (A) -> Unit) {
+        asked += question.said
+        if (holds) held = { answer(it as A) } else answer(this.answer(question) as A)
+    }
+
+    /** What the page wants of the phone, in one line each, and what it gets. Null: it waits, and [wished] has the way to answer. */
+    val wishes = mutableListOf<String>()
+    var allows: Boolean? = false
+    val wished = mutableListOf<(Boolean) -> Unit>()
+    override fun wants(permissions: List<SitePermission>, site: String, answer: (Boolean) -> Unit): () -> Unit {
+        wishes += "$site wants ${permissions.joinToString()}"
+        allows?.let(answer) ?: wished.add(answer)
+        return {
+            wishes += "taken back"
+            wished -= answer
+            answer(false)
+        }
+    }
+
+    /** Makes the view of a window that the page opens. */
+    var window: () -> EngineView? = { null }
+    override fun opensWindow(): EngineView? {
+        moves += "window"
+        return window()
+    }
+    override fun closesWindow() { moves += "closes" }
+
+    /** What happened with links and fingers, in one line each. */
+    val moves = mutableListOf<String>()
+    override fun tapped() { moves += "tap" }
+    override fun followsLink() { moves += "link" }
+
+    /** Each address that an app might have, and what the view says of it. [takes]: an app has it. */
+    val offered = mutableListOf<String>()
+    var takes: (String) -> Boolean = { false }
+    override fun appTakes(address: String, hasGesture: Boolean, isRedirect: Boolean, isSameLoad: Boolean): Boolean {
+        offered += "$address${if (!isRedirect) ", a link" else if (isSameLoad) ", sent on" else ", of another load"}"
+        return takes(address)
+    }
+
+    val pressed = mutableListOf<PressedElement>()
+    override fun pressed(element: PressedElement) { pressed += element }
+    override fun leavesPlain(address: String, hasGesture: Boolean, isMainFrame: Boolean) {
+        moves += "$address${if (hasGesture) ", touched" else ""}${if (isMainFrame) "" else ", in a frame"}"
+    }
+}
+
+/** The site and the words of a question, in one line. */
+internal val PageQuestion<*>.said get() = when (this) {
+    is PageQuestion.Says -> "$site says $text"
+    is PageQuestion.Confirms -> "$site asks $text"
+    is PageQuestion.WantsText -> "$site wants $text, $given"
+    is PageQuestion.Allows -> error("the page asks through wants")
+    is PageQuestion.Files -> "wants ${ask.wants}, ${ask.accept}${if (ask.isCapture) " now" else ""}${ask.name?.let { ", $it" }.orEmpty()}"
+    is PageQuestion.SignIn -> "$host: who?${if (isInClear) " in clear" else ""}${if (hasFailed) " again" else ""}"
+}
+
+/** One for all tests here, apart from the gate: what they prove is not the profile's. */
+internal fun WebViewFactory.testProfile() = "stage".also { val _ = profiles.make(it) }
+
+/** The app's own way, with a store that begins empty. */
+internal fun WebViewFactory.testGate(folder: File = createTempDirectory("gate").toFile()) = ProfileGate(profiles, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { folder }, isIsolated = true)
+
+internal class Stage(val factory: WebViewFactory, val ground: Ground, val server: FramesServer, scope: CoroutineScope) : CoroutineScope by scope {
+    fun page(told: Told) = factory.view(told, factory.testProfile()).also {
+        it.hostIn(ground)
+        ground.add(it, 0, below = false)
+    }
+
+    fun end(page: WebViewPage) {
+        (page.view.parent as? ViewGroup)?.removeView(page.view)
+        page.hostIn(null)
+        page.close()
+    }
+}
+
+internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.None, secure: (String) -> String? = { null }, mayUseLocalNetwork: () -> Boolean = { true }, act: suspend Stage.() -> Unit) = InstrumentationRegistry.getInstrumentation().inWindow { activity ->
+    FramesServer { WebViewContractTests.asset("frames/$it") }.use { server ->
+        runBlocking {
+            withContext(Dispatchers.Main) {
+                withTimeout(limit) {
+                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), rules, secure, mayUseLocalNetwork = mayUseLocalNetwork)
+                    assertNull("this WebView has all that Plain needs", suspendCancellableCoroutine { on -> factory.prepare { on.resume(it) } })
+                    Stage(factory, Ground(activity), server, this).act()
+                }
+            }
+        }
+    }
+}
+
+internal suspend fun until(what: String, limit: Duration = 10.seconds, isTrue: () -> Boolean) {
+    repeat((limit / 50.milliseconds).toInt()) {
+        if (isTrue()) return
+        // The interval of a bounded wait: the engine's words come when they come.
+        delay(50.milliseconds)
+    }
+    throw AssertionError("never: $what")
+}
+
+/** For what must not happen: long enough for it to show. No event tells of nothing. */
+internal suspend fun still() = delay(800.milliseconds)
+
+/** A person's finger in the middle. Without one the engine takes a page for one that nobody used, and Back leads past it. */
+internal suspend fun WebViewPage.touch() {
+    var isDrawn = false
+    whenDrawn { isDrawn = true }
+    until("the page is drawn") { isDrawn }
+    still()
+    val end = SystemClock.uptimeMillis()
+    // It rested on the glass for 60 ms.
+    for ((action, at) in listOf(MotionEvent.ACTION_DOWN to end - 60, MotionEvent.ACTION_UP to end)) {
+        val event = MotionEvent.obtain(end - 60, at, action, view.width / 2f, view.height / 2f, 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        view.dispatchTouchEvent(event)
+        event.recycle()
+    }
+}

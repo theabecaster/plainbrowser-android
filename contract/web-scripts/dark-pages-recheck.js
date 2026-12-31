@@ -1,0 +1,1 @@
+globalThis.__plainDarkPages && globalThis.__plainDarkPages.recheck();

@@ -1,0 +1,1400 @@
+{
+  "_note": "When a friend's accept counts, by the pinned engine. mark: scripts on one phone; 'clock n' puts its own clock n ms from the date, 'folder gone' and 'folder back' take away and return the folder the mark is in, so that it cannot be written, 'restart' starts the app again. sign_out: the mark stays for the next account. answers: this phone asked, and the server says the friend accepted, with such a statement. stored: whether a chat waits, before and after the date. may_post: the question asked just before each post, true to send, for a direct chat in each state, a group, and a phone whose store is not open. The bytes of statements are in contract/messages-fixtures/accept-proof.json.",
+  "from_ms": "1805068800000",
+  "file": "accept-proof-required",
+  "mark": [
+    {
+      "name": "the date comes with no proof ever seen",
+      "steps": [
+        {
+          "do": "clock -1"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        },
+        {
+          "do": "clock 0"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    },
+    {
+      "name": "one millisecond before is before",
+      "steps": [
+        {
+          "do": "clock -1"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        }
+      ]
+    },
+    {
+      "name": "the clock is turned back after the mark",
+      "steps": [
+        {
+          "do": "clock 0"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        },
+        {
+          "do": "clock -100000"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    },
+    {
+      "name": "turned back before anyone asked",
+      "steps": [
+        {
+          "do": "clock 5000"
+        },
+        {
+          "do": "clock -5000"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        }
+      ]
+    },
+    {
+      "name": "restart after the date",
+      "steps": [
+        {
+          "do": "clock 5000"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    },
+    {
+      "name": "the file cannot be written, then can",
+      "steps": [
+        {
+          "do": "clock 0"
+        },
+        {
+          "do": "folder gone"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": false
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": false
+        },
+        {
+          "do": "folder back"
+        },
+        {
+          "do": "clock -5000"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    },
+    {
+      "name": "the file cannot be written, and the app starts again with its clock back",
+      "steps": [
+        {
+          "do": "clock 0"
+        },
+        {
+          "do": "folder gone"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": false
+        },
+        {
+          "do": "folder back"
+        },
+        {
+          "do": "clock -5000"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        }
+      ]
+    },
+    {
+      "name": "the file was there already",
+      "steps": [
+        {
+          "do": "clock -5000"
+        },
+        {
+          "do": "file put there"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    },
+    {
+      "name": "the file comes after the first question of a run",
+      "steps": [
+        {
+          "do": "clock -5000"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": false
+        },
+        {
+          "do": "file put there"
+        },
+        {
+          "do": "ask",
+          "needs_proof": false,
+          "file_is_there": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "ask",
+          "needs_proof": true,
+          "file_is_there": true
+        }
+      ]
+    }
+  ],
+  "sign_out": {
+    "before_the_date": false,
+    "after_the_date": true,
+    "file_after_sign_out": true,
+    "another_account_with_the_clock_back": true
+  },
+  "answers": [
+    {
+      "statement": "absent",
+      "phone_is_past_the_date": false,
+      "still_waits": false,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "unreadable",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "by the asker's own device",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "for another chat",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "for another request",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "names another asker",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "from an unknown device",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "a changed signature",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "from the time long before the request",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "from the far future",
+      "phone_is_past_the_date": false,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": false
+    },
+    {
+      "statement": "valid",
+      "phone_is_past_the_date": false,
+      "still_waits": false,
+      "proven": true,
+      "mark_set": false
+    },
+    {
+      "statement": "absent",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "unreadable",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "by the asker's own device",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "for another chat",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "for another request",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "names another asker",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "from an unknown device",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "a changed signature",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "from the time long before the request",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "from the far future",
+      "phone_is_past_the_date": true,
+      "still_waits": true,
+      "proven": false,
+      "mark_set": true
+    },
+    {
+      "statement": "valid",
+      "phone_is_past_the_date": true,
+      "still_waits": false,
+      "proven": true,
+      "mark_set": true
+    }
+  ],
+  "stored": [
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "nothing else",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend wrote a text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a photo",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a card",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a file",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a line of the system",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a text of the friend without a place",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "one's own text",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend made the chat",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "one made it oneself",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend changed it later",
+      "waits_before": false,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "nothing else",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend wrote a text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a photo",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a card",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a file",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a line of the system",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a text of the friend without a place",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "one's own text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend made the chat",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "one made it oneself",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend changed it later",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "nothing else",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend wrote a text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a photo",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a card",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a file",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a line of the system",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a text of the friend without a place",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "one's own text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend made the chat",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "one made it oneself",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend changed it later",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "nothing else",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend wrote a text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a photo",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a card",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a file",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a line of the system",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a text of the friend without a place",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "one's own text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend made the chat",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "one made it oneself",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": false,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend changed it later",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "nothing else",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend wrote a text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a photo",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a card",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a file",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a line of the system",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "a text of the friend without a place",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "one's own text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend made the chat",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "one made it oneself",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": false,
+      "holds": "the friend changed it later",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "nothing else",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend wrote a text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a photo",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a card",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a file",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a line of the system",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "a text of the friend without a place",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "one's own text",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend made the chat",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "one made it oneself",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": false,
+      "proven": true,
+      "holds": "the friend changed it later",
+      "waits_before": false,
+      "waits_after": false
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "nothing else",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend wrote a text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a photo",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a card",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a file",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a line of the system",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "a text of the friend without a place",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "one's own text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend made the chat",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "one made it oneself",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": false,
+      "holds": "the friend changed it later",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "nothing else",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend wrote a text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a photo",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a card",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a file",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend sent a kind this build does not know",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a line of the system",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a message of the friend that cannot be opened",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "a text of the friend without a place",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "one's own text",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend made the chat",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "one made it oneself",
+      "waits_before": true,
+      "waits_after": true
+    },
+    {
+      "group": true,
+      "server_says_waiting": true,
+      "proven": true,
+      "holds": "the friend changed it later",
+      "waits_before": true,
+      "waits_after": true
+    }
+  ],
+  "may_post": [
+    {
+      "body": "text",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "photo",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "file",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "card",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "reaction",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "unsend",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "name and photo by itself",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": false,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "name and photo, marked as by itself",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": false,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "name and photo with a message",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "a body that cannot be read",
+      "phone_is_past_the_date": false,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "text",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "photo",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": false,
+      "server_says_accepted": false,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "file",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": false,
+      "server_says_accepted": false,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "card",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "reaction",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "unsend",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "name and photo by itself",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": false,
+      "server_says_accepted": false,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "name and photo, marked as by itself",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": false,
+      "server_says_accepted": false,
+      "proven": true,
+      "group": true,
+      "no_store": false
+    },
+    {
+      "body": "name and photo with a message",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    },
+    {
+      "body": "a body that cannot be read",
+      "phone_is_past_the_date": true,
+      "server_says_waiting": true,
+      "server_says_accepted": true,
+      "proven": true,
+      "group": true,
+      "no_store": true
+    }
+  ]
+}

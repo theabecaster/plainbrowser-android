@@ -1,0 +1,1 @@
+return globalThis.__plainReaderDocument ? globalThis.__plainReaderDocument + '\n' + (globalThis.__plainReaderChanges ?? 0) : null

@@ -1,0 +1,1261 @@
+package com.plainbrowser.ui.shell
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.graphics.RectF
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowInsets
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import com.plainbrowser.core.browsercore.AddressBarSuggestion
+import com.plainbrowser.core.browsercore.BackPages
+import com.plainbrowser.core.browsercore.BackState
+import com.plainbrowser.core.browsercore.BarButtonKind
+import com.plainbrowser.core.browsercore.BottomInset
+import com.plainbrowser.core.browsercore.ChromeGeometry
+import com.plainbrowser.core.browsercore.ChromeState
+import com.plainbrowser.core.browsercore.ControlRules
+import com.plainbrowser.core.browsercore.ControlVisibility
+import com.plainbrowser.core.browsercore.DuoLayout
+import com.plainbrowser.core.browsercore.FieldText
+import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HistoryMenus
+import com.plainbrowser.core.browsercore.HistoryReach
+import com.plainbrowser.core.browsercore.HistoryRow
+import com.plainbrowser.core.browsercore.HostDisplay
+import com.plainbrowser.core.browsercore.InlineCompletion
+import com.plainbrowser.core.browsercore.KeyHandOff
+import com.plainbrowser.core.browsercore.LayoutFold
+import com.plainbrowser.core.browsercore.OpenSheet
+import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageGround
+import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PageSheetActions
+import com.plainbrowser.core.browsercore.PageSheetFacts
+import com.plainbrowser.core.browsercore.PageSheetItem
+import com.plainbrowser.core.browsercore.PageSheetModel
+import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.SearchSheetGeometry
+import com.plainbrowser.core.browsercore.SiteChoice
+import com.plainbrowser.core.browsercore.SiteFacts
+import com.plainbrowser.core.browsercore.WindowFacts
+import com.plainbrowser.core.browsercore.WindowValues
+import com.plainbrowser.core.browsercore.messagesButton
+import com.plainbrowser.core.signposts.Interval
+import com.plainbrowser.core.signposts.OpenIntervals
+import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Cover
+import com.plainbrowser.ui.designsystem.Glyph
+import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.designsystem.LargeLabelPopup
+import com.plainbrowser.ui.designsystem.Menu
+import com.plainbrowser.ui.designsystem.MenuItem
+import com.plainbrowser.ui.designsystem.MenuSection
+import com.plainbrowser.ui.designsystem.Motion
+import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.Paper
+import com.plainbrowser.ui.designsystem.PaperToastView
+import com.plainbrowser.ui.designsystem.PlainMenu
+import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetStop
+import com.plainbrowser.ui.designsystem.Spacing
+import com.plainbrowser.ui.designsystem.SpringDriver
+import com.plainbrowser.ui.designsystem.TextStyle
+import com.plainbrowser.ui.designsystem.Toast
+import com.plainbrowser.ui.designsystem.ToastQueue
+import com.plainbrowser.ui.designsystem.ViewStage
+import com.plainbrowser.ui.designsystem.followLook
+import com.plainbrowser.ui.designsystem.isPrivateLook
+import com.plainbrowser.ui.designsystem.moveOrCrossfade
+import com.plainbrowser.ui.designsystem.setTextStyle
+import java.util.UUID
+import kotlin.math.ceil
+import kotlin.math.hypot
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** What the person asks for in the bar. The window does it. */
+interface BrowserActions {
+    /** False: it is neither an address nor words to search for, and the field stays as it is. */
+    fun goTo(text: String): Boolean
+    fun back()
+    fun forward()
+    fun reload()
+    fun reloadFromOrigin()
+    fun stop()
+    fun previousTab()
+    fun nextTab()
+    fun newTab()
+
+    /** The page's address, for others: without what follows a person from site to site. */
+    fun copy(address: String)
+
+    /** Something was chosen in Site Settings. It is kept for [of], and never for the page that is on screen by the time it is written. */
+    fun site(choice: SiteChoice, of: PageOrigin)
+
+    /** The page on screen, to another app. */
+    fun share()
+
+    /** The pages that the one on screen can go back or forward to, nearest first. It may be fewer than there are, or none. */
+    fun history(forward: Boolean): List<PageStep>
+}
+
+/**
+ * A page of the history, as a long press on Back or Forward lists it.
+ *
+ * @param open goes there. It may open nothing, where the history has changed since; the bar says nothing of that.
+ */
+class PageStep(val title: String, val address: String, val offset: Int, val open: () -> Unit)
+
+/**
+ * What a browser window shows (docs/plan/03, 2.1): the page, over it the phone's bar, and what opens from that. It is made anew when the window changes its mode.
+ * [keep] writes what it shows into [values], and a new one begins with that.
+ *
+ * Until their steps: the page ends above the bar, which stays (P3-12); a wide window has the same bar (P3-25), and its search is
+ * the phone's.
+ *
+ * Android saves nothing of it: a view with an id would hand its text over without asking Plain (docs/plan/01, 2.3).
+ *
+ * @param context has the look of the window's mode
+ * @param folds what was last known of the window's folds; [folds] tells what changes
+ * @param more the sheet behind More
+ * @param features the sheets that [present] opens
+ */
+@SuppressLint("ViewConstructor")
+class BrowserScreen(
+    context: Context, private val values: WindowValues, private val firstFrame: FirstFrame, private val keys: KeyHandOff, private val actions: BrowserActions,
+    folds: List<LayoutFold> = emptyList(), private val more: MoreSheet, private val features: FeatureSheets = FeatureSheets { null },
+) : FrameLayout(context), ClearableScreen {
+    private val density = resources.displayMetrics.density
+    private val bar = PhoneBarView(context)
+    private val reader = WindowReader(density, folds, ::requestLayout)
+    private var room = Room(WindowFacts(), density)
+    private var insets = Edges()
+    /** What the keyboard takes of the window's end, in pixels. */
+    private var keyboard = 0
+    /** What the search's rows end over. */
+    private var underRows = 0
+
+    /** Where the engine puts the page. */
+    val pages = PageArea(context)
+
+    private var state = ChromeState(isPrivate = context.isPrivateLook)
+    private var page = PillPage(isPrivate = context.isPrivateLook)
+    private var reach = HistoryReach()
+    private var site = SiteFacts()
+
+    private data class Edges(val top: Int = 0, val left: Int = 0, val right: Int = 0, val bottom: BottomInset = BottomInset(0.0, 0.0, 0.0, 0.0))
+
+    private var isPageDark = false
+
+    /** The page's own ground, from which the bar's glass takes its light (docs/plan/03, SH-163). Null: it is not told yet, and the glass stays as it is. */
+    fun ground(color: Int?) {
+        val isDark = PageGround.isDark(color ?: return)
+        if (isDark == isPageDark) return
+        isPageDark = isDark
+        apply()
+    }
+
+    /** How much of the page is there, from 0 to 1. */
+    fun progress(value: Double) = bar.pill.progress(value)
+
+    /** Runs as the sheet, a menu, the large label or the field opens and once it is gone: the window's Back changes with it ([backState]). */
+    var coverChanged: ((isCovered: Boolean) -> Unit)? = null
+
+    private val lazySheet = lazy {
+        PlainSheet(context, more.content(context, SHEET, pageSheet, SheetTaps()), more.stops, context.getString(Words.string.s_more_d47d7cb0)).also {
+            // A sheet with stops of its own is a card there.
+            if (more.stops == listOf(SheetStop.Fitted)) it.anchor = ::placeOfMore
+            join(it) {
+                val act = afterSheet
+                afterSheet = null
+                act?.invoke()
+            }
+        }
+    }
+    private val sheet by lazySheet
+
+    /** A feature's sheet, from [present] until it is gone. */
+    private class Feature(val name: String, val sheet: PlainSheet)
+    private var feature: Feature? = null
+
+    /** The sheet that lies over the page, if one does: there is never a second one. */
+    private val sheetNow get() = feature?.sheet ?: if (lazySheet.isInitialized()) sheet else null
+
+    private fun join(sheet: PlainSheet, closed: () -> Unit) {
+        sheet.changed = { coversChanged() }
+        sheet.closed = {
+            // Not at once: the window may be going, and with it one child after the other.
+            if (feature?.sheet === sheet) {
+                feature = null
+                post { removeView(sheet) }
+            }
+            keys.passOn(::takeKeys)
+            gone()
+            nextToast()
+            closed()
+        }
+        sheet.clearPart = room.clear
+        addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    private val lazyMenu = lazy(LazyThreadSafetyMode.NONE) {
+        PlainMenu(context).also {
+            it.changed = { coversChanged() }
+            it.clearPart = room.clear
+            addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
+    }
+
+    /** Made at the first tap: a text field with its background is a good part of a frame. */
+    private var field: AddressField? = null
+    /** What the field stands on, made with it. */
+    private var search: SearchSheet? = null
+    private val lazyLabel = lazy(LazyThreadSafetyMode.NONE) {
+        LargeLabelPopup(context).also {
+            it.changed = {
+                if (it.isShowing) labelOpening = nextOpening()
+                isLabelOfSheet = it.isShowing && isSheetOpen
+                if (it.isShowing && !isBarHeld) {
+                    isBarHeld = true
+                    bar.gate.menuOpened()
+                }
+                coversChanged()
+            }
+            addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
+    }
+    private val largeLabel by lazyLabel
+    /** It shows what the sheet has under the finger, and not the bar. */
+    private var isLabelOfSheet = false
+
+    /** A sheet that was open and waits for the first frame. */
+    private var waiting: OpenSheet? = values.sheet?.takeIf { it.id == SHEET || features.of(it.id) != null }
+
+    private val assistive = context.getSystemService(AccessibilityManager::class.java)
+    private val assistiveChanged = AccessibilityManager.TouchExplorationStateChangeListener { apply() }
+
+    init {
+        isSaveFromParentEnabled = false
+        clipChildren = false
+        if (context.isPrivateLook) {
+            importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            // Else Android tells the phone's content capture what its views say, and goes on holding the last one with its text.
+            importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        }
+        // It holds the keys while nothing in it does, as the iPhone's browser.
+        isFocusableInTouchMode = true
+        defaultFocusHighlightEnabled = false
+        Paper.applyTo(this)
+        addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        bar.pressed = ::pressed
+        bar.pill.setOnClickListener { firstFrame.after { openField() } }
+        bar.pill.onReload = { firstFrame.after(actions::reload) }
+        bar.pill.onStop = { firstFrame.after(actions::stop) }
+        bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
+        bar.pill.onReloadMenu = { button -> firstFrame.after { openMenu(reloadMenu(), button) } }
+        bar.opensHistory = { kind, button -> firstFrame.after { openHistory(kind, button) } }
+        bar.pill.accessibilityDelegate = PillActions()
+        // Closed on its way out: what its content remembered then is no longer wanted.
+        if (waiting?.id != SHEET) values.forget(SHEET)
+    }
+
+    // --- What it shows ---
+
+    /**
+     * @param page what the pill says; its mode is the screen's own
+     * @param reach what the page has in its own history
+     * @param site what its site has in Site Settings
+     */
+    fun show(state: ChromeState, page: PillPage, reach: HistoryReach = HistoryReach(), site: SiteFacts = SiteFacts()) {
+        this.state = state
+        this.reach = reach
+        this.site = site
+        this.page = page.copy(isPrivate = context.isPrivateLook)
+        apply()
+        if (!isSameSite()) return
+        siteShown = site
+        if (siteOpening?.isOpen == true) lazyMenu.value.change(siteMenu())
+    }
+
+    /** The rules are asked here, once for each change, and nowhere else. */
+    private fun apply() {
+        val now = state.copy(
+            isPrivate = context.isPrivateLook,
+            // Under a finger the bar comes back below the search, in the shape that it has by now.
+            isEditing = isFieldOpen && !isHeld,
+            isNarrowWindow = width > 0 && (room.clear?.width() ?: width) / density < FixedChoices.phoneBarForwardMinWidth,
+            usesAssistiveTech = assistive.isTouchExplorationEnabled,
+        )
+        val rules = ControlRules(now)
+        this.rules = rules
+        val tabs = now.others + (if (rules.standsForNoTab) 0 else 1)
+        if (!rules.barShown) {
+            // It rides up with the pill first, as it was.
+            if (way.value == 1.0) bar.visibility = INVISIBLE
+            dropLabel()
+            return
+        }
+        bar.show(
+            PhoneBarModel(
+                back = rules.back,
+                forward = if (rules.forwardInPhoneBar) rules.forward else ControlVisibility.Hidden,
+                messages = rules.messagesButton,
+                more = if (more.isThere(sheetModel())) rules.more else ControlVisibility.Hidden,
+                isBesidePill = rules.barBesidePill,
+                pill = PillModel(
+                    page = page, reload = rules.pillReload,
+                    // With the switcher (P3-20): until then it would promise what a swipe does not do.
+                    hasGrabber = false,
+                    isLoading = now.condition == PageCondition.Loading,
+                    tabs = if (tabs == 0) null else resources.getQuantityString(Words.plurals.s_tabs_806d939b, tabs, tabs),
+                ),
+                history = HistoryMenus.of(reach, rules),
+                isOverDark = isPageDark,
+            ),
+        )
+        // Only now: what changed while nobody saw it is in its place, and nothing springs there.
+        bar.visibility = VISIBLE
+    }
+
+    private var rules = ControlRules(state)
+
+    private fun pressed(kind: BarButtonKind) = firstFrame.after {
+        when (kind) {
+            BarButtonKind.Back -> actions.back()
+            BarButtonKind.Forward -> actions.forward()
+            BarButtonKind.Messages -> Unit
+            BarButtonKind.More -> open(more.stops.first())
+        }
+    }
+
+    // --- The menus of a long press ---
+
+    /** Built as it opens, from the page on screen then. The bar is under its menus, so the nearest page is the lowest row, next to the finger. */
+    private fun openHistory(kind: BarButtonKind, button: BarButton) {
+        val menus = HistoryMenus.of(reach, rules)
+        val lists = if (kind == BarButtonKind.Back && menus.forwardInBack) HistoryLists.BackAndForward else if (kind == BarButtonKind.Back) HistoryLists.Back else HistoryLists.Forward
+        Signposter.event(Signposts.historyMenu, lists)
+        val near = MenuSection(actions.history(forward = kind == BarButtonKind.Forward).map { row(it) }.asReversed())
+        val ahead = if (lists != HistoryLists.BackAndForward) null else {
+            MenuSection(actions.history(forward = true).map { row(it, Glyph.Disclosure) }.asReversed(), context.getString(Words.string.s_forward_f1c65e14))
+        }
+        openMenu(Menu(listOfNotNull(ahead, near).filter { it.items.isNotEmpty() }), button)
+    }
+
+    private enum class HistoryLists { Back, Forward, BackAndForward }
+
+    private fun row(step: PageStep, glyph: Glyph? = null): MenuItem {
+        val row = HistoryRow.of(step.title, step.address)
+        return MenuItem.Action(row.title, row.site, glyph, "history.${step.offset}") {
+            Signposter.event(Signposts.historyJump)
+            step.open()
+        }
+    }
+
+    private fun reloadMenu() = Menu(
+        listOf(
+            MenuSection(
+                listOf(
+                    MenuItem.Action(
+                        context.getString(Words.string.s_reload_without_cache_82a443c1), context.getString(Words.string.s_fresh_from_the_site_0a0d2f19), Glyph.Retry, "pill.reloadFromOrigin",
+                        action = actions::reloadFromOrigin,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    /** A menu of the bar. While it is open nothing in the bar changes its place. Without a row there is nothing to open. */
+    private fun openMenu(menu: Menu, button: BarButton) {
+        if (menu.sections.isEmpty() || isCovered) return
+        val plain = lazyMenu.value
+        menuOpening = nextOpening()
+        button.handTo(plain::follow)
+        bar.gate.menuOpened()
+        val opening = plain.open(menu, button) {
+            bar.gate.menuClosed()
+            gone()
+        }
+        if (!opening.isOpen) bar.gate.menuClosed()
+    }
+
+    /** The tabs without a swipe, for TalkBack and Switch Access. */
+    private inner class PillActions : AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            fun offer(id: Int, name: Int) = info.addAction(AccessibilityNodeInfo.AccessibilityAction(id, context.getString(name)))
+            offer(AccessibilityNodeInfo.ACTION_CLICK, Words.string.s_search_or_enter_address_2384f43d)
+            if (offers(R.id.pillPreviousTab)) offer(R.id.pillPreviousTab, Words.string.s_previous_tab_80f06bdc)
+            if (offers(R.id.pillNextTab)) offer(R.id.pillNextTab, Words.string.s_next_tab_a9426fb3)
+            if (offers(R.id.pillNewTab)) offer(R.id.pillNewTab, Words.string.s_new_tab_b2f8fd63)
+        }
+
+        /** What the swipe along the bar would do, and no more (`updatePillAccessibilityActions`). Asked again when it is wanted: TalkBack may hold an older offer. */
+        private fun offers(action: Int) = rules.acceptsBarGestures && rules.barSwipeSwitchesTabs && when (action) {
+            R.id.pillPreviousTab -> rules.menuPreviousTab.isEnabled
+            R.id.pillNextTab -> rules.menuNextTab.isEnabled
+            else -> rules.offersNewTabCard
+        }
+
+        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+            val asked = when (action) {
+                R.id.pillPreviousTab -> actions::previousTab
+                R.id.pillNextTab -> actions::nextTab
+                R.id.pillNewTab -> actions::newTab
+                else -> return super.performAccessibilityAction(host, action, args)
+            }
+            return offers(action).also { if (it) firstFrame.after(asked) }
+        }
+    }
+
+    // --- Its place ---
+
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        fun dp(pixels: Int) = pixels / density.toDouble()
+        reader.insets(insets)
+        val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val sides = insets.getInsets(WindowInsets.Type.systemGestures())
+        keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+        // On its way out it keeps its room, or the rows would move under the eye.
+        underRows = maxOf(keyboard, insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
+        if (isFieldOpen) search?.underRows = underRows
+        if (keyboard > 0) intervals.arrived(Signposts.urlBarKeyboardStart, rising)
+        placeToast()
+        val was = this.insets
+        this.insets = Edges(
+            bars.top, bars.left, bars.right,
+            BottomInset(
+                mandatoryGestures = dp(insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom),
+                tappable = dp(insets.getInsets(WindowInsets.Type.tappableElement()).bottom),
+                navigationBar = dp(insets.getInsets(WindowInsets.Type.navigationBars()).bottom),
+                sideGestures = dp(maxOf(sides.left, sides.right)),
+            ),
+        )
+        // The keyboard tells of itself here too, and nothing may be laid out while the search moves.
+        if (this.insets != was) requestLayout()
+        // The sheet asks for itself.
+        return super.onApplyWindowInsets(insets)
+    }
+
+    private val barHeight get() = (ChromeGeometry.barHeight * density).roundToInt()
+    private fun barBottom(height: Int) = (ChromeGeometry(height / density.toDouble(), insets.bottom.safeBottom, hasButtonBar = false).restBottom * density).roundToInt()
+
+    /**
+     * The pages and the bar have their places before any child is laid out: a menu looks for its button in the same layout, and while the bar stood at the top for a
+     * moment the menu went there.
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        stand(reader.facts(MeasureSpec.getSize(widthMeasureSpec), height))
+        (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight(height))
+        (bar.layoutParams as LayoutParams).run {
+            gravity = Gravity.BOTTOM
+            bottomMargin = height - barBottom(height)
+        }
+        (field?.layoutParams as LayoutParams?)?.run {
+            val side = (Spacing.m * density).roundToInt()
+            setMargins(searchLeft + side, searchTop(height) + (SearchSheetGeometry.FIELD_INSET * density).roundToInt(), room.width - searchRight + side, 0)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        field?.let { search?.place(searchTop(height), it.bottom, searchLeft, searchRight) }
+        show(way.value)
+        placeToast()
+    }
+
+    /** The search keeps to the half beside a fold, as a sheet does. */
+    private val searchLeft get() = maxOf(insets.left, room.clear?.left ?: 0)
+    private val searchRight get() = minOf(room.width - insets.right, room.clear?.right ?: room.width)
+    private fun searchTop(height: Int): Int {
+        val from = room.clear?.top ?: 0
+        return from + (SearchSheetGeometry.sheetTop((height - from) / density.toDouble(), maxOf(0, insets.top - from) / density.toDouble()) * density).roundToInt()
+    }
+
+    /** Where the bar and what opens from it stand in a window, in pixels. */
+    private class Room(val facts: WindowFacts, density: Float) {
+        private val layout = DuoLayout(facts.input())
+        val width = facts.size.width.pixels(density)
+        /** What the bar and a toast leave free at the window's sides: the system's bars, a cutout and the other half beside a fold. */
+        val left = layout.chromeLane.start.pixels(density)
+        val right = width - layout.chromeLane.endInclusive.pixels(density)
+        /** The half that a sheet stands in. Null: no fold divides the window. */
+        val clear = facts.clearPart(layout)?.let { Rect(it.minX.pixels(density), it.minY.pixels(density), it.maxX.pixels(density), it.maxY.pixels(density)) }
+
+        private fun Double.pixels(density: Float) = (this * density).roundToInt()
+    }
+
+    private fun stand(facts: WindowFacts) {
+        if (facts == room.facts) return
+        val was = room.clear
+        room = Room(facts, density)
+        if (room.clear != was) {
+            if (lazySheet.isInitialized()) sheet.clearPart = room.clear
+            feature?.sheet?.clearPart = room.clear
+            if (lazyMenu.isInitialized()) lazyMenu.value.clearPart = room.clear
+            // Forward's place hangs on the half's width. Before the bar's sides, which put everything at rest.
+            apply()
+        }
+        bar.setSides(room.left, room.right)
+    }
+
+    /** The window's folds as the system tells them. What stands beside one goes to its place at once, and nothing glides. */
+    fun folds(folds: List<LayoutFold>) = reader.folds(folds)
+
+    private fun pagesHeight(height: Int) = maxOf(0, barBottom(height) - barHeight - (Spacing.s * density).roundToInt() - insets.top)
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // Forward's place hangs on the window's width.
+        if (w != oldw) apply()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        assistive.addTouchExplorationStateChangeListener(assistiveChanged)
+        firstFrame.after { post(::reopen) }
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        leftAlone(animates = false)
+        // Another screen of the window took its place, and asks anew.
+        if (isFieldOpen) source?.closed()
+        // The window knows its open covers, and would hold this screen with them.
+        val _ = fieldCover?.lift()
+        fieldCover = null
+        // Whoever still holds a private field holds no words. What comes back over a turn was kept before.
+        if (context.isPrivateLook) {
+            field?.clear()
+            search?.rows?.clear()
+        }
+        assistive.removeTouchExplorationStateChangeListener(assistiveChanged)
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) leftAlone()
+    }
+
+    /** A window beside another one may go without ever having had the focus. */
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) leftAlone(animates = false)
+    }
+
+    // --- The large label over a button that a finger rests on ---
+
+    /** The bar's own touch ends as the label takes the finger, and yet it still rests there: like a menu, the label holds the bar as it is until the lift. */
+    private var isBarHeld = false
+    private var isLabelHeld = false
+    /** Something came while it rested, and took its label away or kept it from coming: its lift presses nothing. */
+    private var isFingerSpent = false
+    private var isScrolling = false
+    private var downX = 0f
+    private var downY = 0f
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    /** The finger came down on a button that has a name to show. */
+    private var isFingerOnName = false
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        if (pull.intercepts(event)) return true
+        // At usual sizes nothing is shown large, and no finger pays for it.
+        if (resources.configuration.fontScale <= 1f) return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            isFingerSpent = false
+            isFingerOnName = nameAt(event.x, event.y) != null
+            isScrolling = false
+            downX = event.x
+            downY = event.y
+        }
+        // What is under a finger that scrolls the sheet goes with it: it is no hold.
+        if (isSheetOpen && !isScrolling && !isLabelShown && hypot(event.x - downX, event.y - downY) > slop) {
+            isScrolling = true
+            largeLabel.cancel()
+        }
+        isLabelHeld = isFingerSpent || !isScrolling && labels(event)
+        return isLabelHeld
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean = pull.isOn.also { if (it) pull.handles(event) } || isLabelHeld.also { if (it && !isFingerSpent) labels(event) } || super.onTouchEvent(event)
+
+    private fun labels(event: MotionEvent) = (isSheetOpen || isBarFree) && largeLabel.touch(event, ::nameAt)
+
+    private val isBarFree get() = bar.visibility == VISIBLE && !hasCover
+    private fun nameAt(x: Float, y: Float) = if (isMenuOpen) null else if (isSheetOpen) sheetNow?.labelled(x, y) else if (isBarFree) bar.labelled(x - bar.left, y - bar.top) else null
+
+    /** What shows goes, and the rest of the finger's way is nobody's. What waits for the end of a hold never comes. */
+    private fun dropLabel() {
+        if (!lazyLabel.isInitialized()) return
+        // Until the next touch. A finger in the field or a sheet goes on.
+        if (isFingerOnName) isFingerSpent = true
+        largeLabel.cancel()
+    }
+
+    // --- The field ---
+
+    private inner class FieldActions : AddressFieldActions {
+        override fun typed(text: String) = find(text)
+        override fun entered(text: String) {
+            if (actions.goTo(text)) closeField()
+        }
+
+        override fun completed(completion: InlineCompletion) = pick(SearchRow.Suggested(AddressBarSuggestion.Page(completion.url, null, isFavorite = false)), completion.typed)
+        override fun copied(address: String) = actions.copy(address)
+        override fun closed() = dismiss(SearchSheet.Dismissal.Escape)
+    }
+
+    // --- The rows under it ---
+
+    /** Null: the field finds nothing, and a completion is only an address. */
+    var source: SearchSource? = null
+    /** What stands there until something is typed. */
+    private var untyped = emptyList<SearchRow>()
+    private var finding = Interval.None
+
+    private val intervals = OpenIntervals { delay, act -> postDelayed(act, delay.inWholeMilliseconds) }
+    /** Until the keyboard begins to rise. When it rests only a listener for its motion would know, and with one Android moves it on the main thread. */
+    private var rising = Interval.None
+
+    /** The page's own address, untouched, is nothing that was typed. */
+    private fun typed(text: String) = text.takeIf { it.isNotBlank() && (page.query != null || it != page.address) }
+
+    private fun find(text: String) {
+        if (!isFieldOpen) return
+        Signposter.end(Signposts.suggestionsShown, finding, Finding.Cancelled)
+        finding = Interval.None
+        if (typed(text) == null) {
+            field?.text?.completions?.reset()
+            source?.stop()
+            search?.rows?.show(untyped)
+            return
+        }
+        finding = Signposter.begin(Signposts.suggestionsShown)
+        source?.find(text)
+    }
+
+    /** The answer to [SearchSource.find]. One for a text that is no longer there says nothing. */
+    fun found(found: FoundRows) {
+        val field = field?.takeIf { isFieldOpen && it.text.written == found.typed } ?: return
+        search?.rows?.show(found.rows(field.text.completions, state.isPrivate))
+        Signposter.end(Signposts.suggestionsShown, finding)
+        finding = Interval.None
+    }
+
+    private enum class Finding { Cancelled }
+
+    private fun pick(row: SearchRow, typed: String? = field?.text?.written?.let(::typed)) {
+        val source = source
+        if (isFieldOpen && if (source == null) row.address?.let(actions::goTo) == true else source.pick(row, typed)) closeField()
+    }
+
+    /** From the tap to the moment it is asked to close: on its way out it is seen, and no longer there. */
+    private var isFieldOpen = false
+
+    /** How far the search is open: 0 the resting pill, 1 the sheet. */
+    private val way = SpringDriver(Motion.searchSheet, restDistance = 0.001)
+    private val stage by lazy(LazyThreadSafetyMode.NONE) { ViewStage(this, bar, field!!, search!!.card) }
+    private var morph = Interval.None
+    private val rest = RectF()
+
+    /** A field on its way out is drawn under the bar, which has the site's name. They are neighbours. */
+    override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int): Int {
+        val bar = indexOfChild(bar)
+        return when (drawingPosition) {
+            bar -> bar + 1
+            bar + 1 -> bar
+            else -> drawingPosition
+        }
+    }
+
+    private enum class Morph { Open, Close, Turned, Grabbed }
+
+    /** Places everything for [progress]. The pill is read anew each time: its place changes when a button of the bar comes or goes meanwhile. */
+    private fun show(progress: Double) {
+        val field = field ?: return
+        if (field.visibility != VISIBLE) return
+        val pill = bar.pill
+        rest.set(pill.left.toFloat(), bar.top + pill.top.toFloat(), pill.right.toFloat(), bar.top + pill.bottom.toFloat())
+        val travel = maxOf(0f, rest.top - field.top)
+        search?.setProgress(progress, travel)
+        bar.ride(-travel * progress.toFloat().coerceIn(0f, 1f), SearchSheetGeometry.barAlpha(progress), SearchSheetGeometry.hostAlpha(progress), comesBack = field.isLeaving)
+        field.morph(progress, rest, isMoving = way.isRunning)
+    }
+
+    /** @param speed of the finger that let go, in ways a second, and [since] when it last moved ([SpringDriver.animate]) */
+    private fun go(to: Morph, animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
+        endMorph(Morph.Turned)
+        val field = field ?: return
+        if (to == Morph.Open) field.rim.comes() else field.rim.leaves(way.value)
+        bar.takesTouches = to == Morph.Close
+        val end = if (to == Morph.Open) 1.0 else 0.0
+        if (!animates) {
+            way.jump(end)
+            show(end)
+            return arrived(to)
+        }
+        morph = Signposter.begin(Signposts.searchSheetMorph)
+        moveOrCrossfade { way.animate(end, stage, velocity = speed, since = since, fromFirstFrame = !way.isRunning && speed.isNaN(), completion = { arrived(to) }) { show(it) } }
+    }
+
+    private fun arrived(at: Morph) {
+        endMorph(at)
+        if (at == Morph.Close) {
+            field?.visibility = GONE
+            search?.visibility = GONE
+            isChildrenDrawingOrderEnabled = false
+            // The view stays for the next time.
+            field?.clear()
+            search?.rows?.clear()
+            untyped = emptyList()
+        }
+        apply()
+        if (at == Morph.Close) nextToast()
+    }
+
+    private fun endMorph(with: Morph) {
+        Signposter.end(Signposts.searchSheetMorph, morph, with)
+        morph = Interval.None
+    }
+
+    // --- The search in a hand ---
+
+    /** A finger has it, or a Back that is held: what moves it is not the spring. */
+    private var isHeld = false
+    private var heldFrom = 1.0
+    private var drag = Interval.None
+
+    private enum class Drag { Collapsed, Kept, Closed }
+
+    private fun take() {
+        if (isHeld) return
+        endMorph(Morph.Grabbed)
+        heldFrom = way.stop()
+        field?.rim?.leaves(heldFrom, isHeld = true)
+        isHeld = true
+        stage.began()
+        apply()
+    }
+
+    private fun letGo(how: Drag) {
+        if (!isHeld) return
+        isHeld = false
+        stage.ended()
+        Signposter.end(Signposts.searchSheetDrag, drag, how)
+        drag = Interval.None
+    }
+
+    private fun move(to: Double) {
+        way.jump(to)
+        show(to)
+    }
+
+    /** From the resting pill to the open field, in pixels. */
+    private fun travel() = field?.let { maxOf(0f, bar.top + bar.pill.top.toFloat() - it.top) } ?: 0f
+
+    /** The end of the finger's way, or of the held Back, may never be told from here on. */
+    private fun leftAlone(animates: Boolean = true) {
+        pull.drop()
+        if (isHeld) stay(animates = animates)
+    }
+
+    /** The opening that the last finger came down on. */
+    private var pulled: UUID? = null
+
+    private val pull = SearchPull(context, object : SearchPullActions {
+        override fun isOnSearch(x: Float, y: Float) = (canPull && search?.run { holds(x, y) && !isOnScrolledRows(x, y) } == true).also { pulled = fieldOpening }
+        override fun mayBegin() = canPull && pulled == fieldOpening
+        private val canPull get() = isFieldOpen && !isHeld && !isSheetShown && !isMenuShown
+
+        override fun began() {
+            take()
+            drag = Signposter.begin(Signposts.searchSheetDrag)
+        }
+
+        override fun moved(way: Float) = move(SearchSheetGeometry.progress(heldFrom, way.toDouble(), travel().toDouble()))
+
+        override fun ended(speed: Float, at: Long) {
+            val travel = travel()
+            val own = if (travel > 0) -speed / travel.toDouble() else 0.0
+            if (travel > 0 && SearchSheetGeometry.collapses(way.value, speed / density.toDouble())) {
+                letGo(Drag.Collapsed)
+                return dismiss(SearchSheet.Dismissal.Swipe, own, at)
+            }
+            stay(own, at)
+        }
+
+        override fun cancelled() = stay()
+    })
+
+    private fun stay(speed: Double = Double.NaN, since: Long = Long.MIN_VALUE, animates: Boolean = true) {
+        letGo(Drag.Kept)
+        go(Morph.Open, animates, speed, since)
+    }
+
+    /** The search is asked to close without going anywhere. */
+    private fun dismiss(how: SearchSheet.Dismissal, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
+        if (!isFieldOpen) return
+        Signposter.event(Signposts.searchSheetDismiss, how)
+        closeField(speed = speed, since = since)
+    }
+
+    /** Asked for by the person or a launch: a menu gives way to it, a sheet does not. */
+    private fun openField(isHandedOver: Boolean = false) {
+        if (isSheetOpen) return
+        // What waits to come back is what they had typed: it would come over what they type now.
+        val before = values.address
+        values.address = null
+        val own = page.query ?: page.address.orEmpty()
+        openField(before ?: FieldText(own, 0, own.length), isHandedOver)
+    }
+
+    /** Under an open sheet too: it lies over the field, and has the keys until it goes. */
+    private fun openField(with: FieldText, isHandedOver: Boolean = false) {
+        // What still leaves would lie over the field, and Android gives the keys to no view under it.
+        if (lazyMenu.isInitialized()) lazyMenu.value.end()
+        if (!isSheetOpen && !isHandedOver) sheetNow?.end()
+        if (!isFieldOpen) fieldOpening = nextOpening()
+        dropLabel()
+        val field = field ?: AddressField(context, barHeight, FieldActions()).also {
+            field = it
+            it.text.setOnFocusChangeListener { _, _ -> fieldFocusChanged?.invoke() }
+            // The card is under the bar that rides up on it, and the field over both.
+            search = SearchSheet(context, ::dismiss) { row -> pick(row) }.also { sheet -> addView(sheet, indexOfChild(bar), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
+            addView(it, indexOfChild(bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        val opens = !isFieldOpen
+        isFieldOpen = true
+        if (opens && keyboard == 0) rising = intervals.begin(Signposts.urlBarKeyboardStart)
+        field.isLeaving = false
+        isChildrenDrawingOrderEnabled = false
+        field.visibility = VISIBLE
+        search?.run {
+            takesTouches = true
+            visibility = VISIBLE
+        }
+        if (opens) untyped = source?.opened().orEmpty()
+        field.open(with, page.address.takeIf { page.query == null }, bar.pill.takeTouched())
+        search?.underRows = underRows
+        find(with.text)
+        // They belong into the first frame of the motion.
+        search?.rows?.showNow()
+        val _ = fieldCover?.lift()
+        fieldCover = search?.let(::Cover)?.also { it.lay() }
+        apply()
+        coversChanged()
+        // It would lie over the rows. One that stays comes back at the close.
+        if (opens && lazyToast.isInitialized()) toast.hide(animated = true)
+        // Under a sheet nobody sees the way.
+        if (opens) go(Morph.Open, animates = !isSheetOpen)
+        if (isSheetOpen) return
+        field.text.requestFocus()
+        field.text.post { if (isFieldOpen && !isSheetOpen) field.windowInsetsController?.show(WindowInsets.Type.ime()) }
+    }
+
+    /** What the search lies over, though one sees it: a finger there only closes the search, so neither TalkBack nor the Tab key comes to the page. */
+    private var fieldCover: Cover? = null
+
+    private fun closeField(animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
+        val field = field?.takeIf { isFieldOpen } ?: return
+        // A finger that has not moved yet has nothing any more either.
+        pull.drop()
+        letGo(Drag.Closed)
+        field.windowInsetsController?.hide(WindowInsets.Type.ime())
+        // The keys come here and not to whatever stands first in the window: the page would answer to them.
+        if (field.hasFocus()) requestFocus()
+        isFieldOpen = false
+        field.isLeaving = true
+        isChildrenDrawingOrderEnabled = true
+        search?.takesTouches = false
+        Signposter.end(Signposts.suggestionsShown, finding, Finding.Cancelled)
+        finding = Interval.None
+        source?.closed()
+        val _ = fieldCover?.lift()
+        fieldCover = null
+        // Nor what was kept of it when the window was left with it open.
+        values.address = null
+        apply()
+        coversChanged()
+        go(Morph.Close, animates, speed, since)
+        keys.passOn(::takeKeys)
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val isTaken = super.dispatchTouchEvent(event)
+        // After the label has pressed what the finger lifted from.
+        if (isBarHeld && (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)) {
+            isBarHeld = false
+            bar.gate.menuClosed()
+        }
+        return isTaken
+    }
+
+    // --- The toast ---
+
+    private val lazyToast = lazy(LazyThreadSafetyMode.NONE) {
+        PaperToastView(context).also {
+            it.didLeave = ::nextToast
+            it.placementChanged = ::placeToast
+            addView(it, indexOfChild(field ?: bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
+    }
+    private val toast by lazyToast
+    private val toasts by lazy(LazyThreadSafetyMode.NONE) { ToastQueue(toast) }
+
+    /** Over the page and over the search; under a sheet it waits. */
+    fun say(toast: Toast, isFailure: Boolean = false) = toasts.show(isCovered = isSheetOpen, toast.id, isFailure) { this.toast.show(toast) }
+
+    private fun nextToast() { if (lazyToast.isInitialized()) toasts.goOn(isCovered = isSheetOpen, isSearchOpen = field?.visibility == VISIBLE) }
+
+    /** Over the place where the pill rests, and with the search open over the keyboard too: it speaks of the field, which nobody leaves to read it. */
+    private fun placeToast() {
+        if (!lazyToast.isInitialized() || height == 0) return
+        val side = (Spacing.m * density).roundToInt()
+        val pill = bar.top + bar.pill.top
+        toast.setRoom(room.left + side, width - room.right - side, if (field?.visibility == VISIBLE) minOf(pill, height - keyboard) else pill)
+    }
+
+    // --- The launch ---
+
+    /** Runs when the address field gets the keys and when it loses them. */
+    var fieldFocusChanged: (() -> Unit)? = null
+    val isFieldFocused get() = isFieldOpen && field?.text?.isFocused == true
+
+    /**
+     * A launch that opens to the search. Not over a sheet of theirs that waits to come back: the field would stand under it, asked for by nobody.
+     *
+     * @return whether the field is open
+     */
+    fun focusField(): Boolean {
+        if (!isFieldOpen && waiting == null) openField()
+        return isFieldOpen
+    }
+
+    private val picture = LaunchPicture(pages)
+
+    /** The page as it was when the window was left, over the pages until the live one is there. */
+    fun showPicture(picture: Bitmap, fades: Boolean) = this.picture.show(picture, fades)
+
+    fun hidePicture() = picture.hide()
+
+    // --- The sheet ---
+
+    val isSheetOpen get() = sheetNow?.isOpen == true
+    /** Also on its way out. */
+    private val isSheetShown get() = sheetNow?.visibility == VISIBLE
+    private val isMenuShown get() = lazyMenu.isInitialized() && lazyMenu.value.visibility == VISIBLE
+    private val isMenuOpen get() = lazyMenu.isInitialized() && lazyMenu.value.isOpen
+    private val isLabelShown get() = lazyLabel.isInitialized() && largeLabel.isShowing
+    /** What lies over the bar. */
+    private val hasCover get() = isSheetOpen || isFieldOpen || isMenuOpen
+    private val isCovered get() = hasCover || isLabelShown
+    private fun coversChanged() {
+        if (isLabelShown && (isMenuOpen || isFieldOpen && !isLabelOfSheet || isSheetOpen != isLabelOfSheet)) return dropLabel()
+        coverChanged?.invoke(isCovered)
+    }
+
+    // Each opening is another thing to Back, which never closes the next one of its kind.
+    private var sheetOpening: UUID? = null
+    private var menuOpening: UUID? = null
+    private var labelOpening: UUID? = null
+    private var fieldOpening: UUID? = null
+    private fun nextOpening() = UUID(0, ++openings)
+
+    private fun reopen() {
+        if (!isAttachedToWindow) return
+        // The field first: the sheet lies over it, and takes the keys from it.
+        values.address?.let {
+            values.address = null
+            // A field that is open has newer words.
+            if (!isFieldOpen) openField(it)
+        }
+        val was = waiting ?: return
+        val feature = features.of(was.id)
+        if (feature == null) open(SheetStop.entries.firstOrNull { it.name == was.stop } ?: more.stops.first()) else open(was.id, feature)
+    }
+
+    /** A sheet is on its way in. What ends for it may ask for another one, which does not come. */
+    private var isPlaceTaken = false
+
+    private inline fun takingThePlace(comes: () -> Unit) {
+        isPlaceTaken = true
+        try { comes() } finally { isPlaceTaken = false }
+    }
+
+    private fun open(stop: SheetStop) {
+        if (isPlaceTaken) return
+        waiting = null
+        val model = sheetModel()
+        if (!more.isThere(model)) return
+        pageSheet.value = model
+        siteOf = PageOrigin.of(page.address.orEmpty())
+        siteShown = site
+        takingThePlace {
+            // One that still leaves.
+            feature?.sheet?.end()
+            rise(sheet)
+        }
+        sheet.moveTo(stop)
+    }
+
+    /** The one way in for every sheet. */
+    private fun rise(sheet: PlainSheet) {
+        // Else it would lie over the sheet.
+        if (lazyMenu.isInitialized()) lazyMenu.value.end()
+        dropLabel()
+        if (!sheet.isOpen) sheetOpening = nextOpening()
+        sheet.open()
+        // Made before the sheet, it would lie under it.
+        if (lazyLabel.isInitialized()) Cover.bringToFront(largeLabel)
+    }
+
+    // --- The sheets of the features ---
+
+    /**
+     * Opens the feature's sheet [name] over all of the screen, a card where the window is wide. Under another sheet, also one that still leaves, it does not come: what a sheet leads to is asked for
+     * once that has gone.
+     *
+     * @param closed runs once it is gone, whatever closed it; not in a window that Android has made anew meanwhile
+     * @return whether it opens
+     */
+    fun present(name: String, closed: () -> Unit = {}): Boolean {
+        val feature = features.of(name) ?: return false
+        if (isPlaceTaken || isSheetShown || this.feature != null || !isAttachedToWindow) return false
+        Signposter.event(feature.signpost)
+        open(name, feature, closed)
+        return true
+    }
+
+    private fun open(name: String, feature: FeatureSheet, closed: () -> Unit = {}) = takingThePlace {
+        waiting = null
+        // On its first page, whatever an opening before remembered: also one that comes back.
+        values.forget(name)
+        lateinit var sheet: PlainSheet
+        val content = feature.content(context, name) { sheet.close() }
+        sheet = PlainSheet(context, content, listOf(SheetStop.Large), context.getString(feature.title))
+        this.feature = Feature(name, sheet)
+        // As a window goes, its sheet's content has left it before the sheet, and nobody closed anything.
+        join(sheet) { if (content.view.isAttachedToWindow) closed() }
+        rise(sheet)
+    }
+
+    private val inWindow = IntArray(2)
+
+    /** Where a wide window's sheet hangs from. False while the bar has no More. */
+    private fun placeOfMore(into: RectF): Boolean {
+        val more = bar.findViewById<View>(R.id.browserMore)?.takeIf { it.isShown && it.width > 0 } ?: return false
+        more.getLocationInWindow(inWindow)
+        into.set(inWindow[0].toFloat(), inWindow[1].toFloat(), inWindow[0] + more.width.toFloat(), inWindow[1] + more.height.toFloat())
+        return true
+    }
+
+    // --- The page sheet ---
+
+    private val pageSheet = MutableStateFlow(PageSheetModel())
+    /** What was chosen in the sheet, which goes first. */
+    private var afterSheet: (() -> Unit)? = null
+
+    /** Without storage behind it yet: marks, profiles and the site's choices come with their steps. */
+    private fun sheetModel() = PageSheetModel.of(rules, page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, site = site) } ?: PageSheetFacts(), isBuiltForSite = more::has)
+
+    private inner class SheetTaps : PageSheetActions {
+        /** What leads elsewhere waits until the sheet has gone. */
+        override fun chosen(item: PageSheetItem) {
+            if (!sheet.isOpen) return
+            when (item) {
+                PageSheetItem.SiteSettings -> openSiteMenu()
+                PageSheetItem.CopyLink -> page.address?.let(actions::copy)
+                PageSheetItem.Back -> close(actions::back)
+                PageSheetItem.Forward -> close(actions::forward)
+                PageSheetItem.Reload -> close(actions::reload)
+                PageSheetItem.Stop -> close(actions::stop)
+                PageSheetItem.Share -> close(actions::share)
+                else -> error("${item.name} waits for ${item.waitsFor}")
+            }
+        }
+
+        /** The field starts as the sheet begins to go, so the two pass in one motion. */
+        override fun editAddress() { if (sheet.handOver()) openField(isHandedOver = true) }
+    }
+
+    private fun close(then: () -> Unit) {
+        if (!sheet.isOpen) return
+        afterSheet = then
+        sheet.close()
+    }
+
+    // --- Site Settings ---
+
+    private var siteOpening: PlainMenu.Opening? = null
+    /** What the sheet was opened for, and what holds there. A page may go to another origin by itself while the menu is open or leaves: that one was not meant. */
+    private var siteOf = PageOrigin.unknown
+    private var siteShown = SiteFacts()
+    private val siteRows by lazy(LazyThreadSafetyMode.NONE) { SiteSettingsMenu(MenuWords.Of(context), ::siteChosen) }
+
+    /** Its rows are those of the sheet's opening, and none moves under a finger; what they say is what holds now. */
+    private fun siteMenu() = siteRows.of(pageSheet.value.siteSettings, rules, siteShown)
+
+    /** From its row, over the sheet, which stays under it. */
+    private fun openSiteMenu() {
+        val menu = lazyMenu.value
+        // Made before the sheet, it would lie under it.
+        Cover.bringToFront(menu)
+        menuOpening = nextOpening()
+        siteOpening = menu.open(siteMenu(), null, closed = ::gone) { sheet.place(PageSheetItem.SiteSettings.id, it) }
+    }
+
+    private fun isSameSite() = siteOf.address == PageOrigin.of(page.address.orEmpty()).address
+
+    /** A step of the zoom shows in the open menu. Everything else happens once the sheet has gone. */
+    private fun siteChosen(choice: SiteChoice) {
+        fun act() {
+            if (!isSameSite()) return
+            choice.haptic?.let(Haptics::play)
+            actions.site(choice, siteOf)
+        }
+        if (choice is SiteChoice.Zoom) act() else close(::act)
+    }
+
+    /** Before Android saves the window, and before this goes. */
+    fun keep() {
+        // Its page may be another one by the time the sheet has gone.
+        afterSheet = null
+        val text = field?.text?.takeIf { isFieldOpen }
+        // Without a field of ours, one that waits for the first frame is still wanted.
+        if (field != null) values.address = text?.let { FieldText("${it.text}", maxOf(it.selectionStart, 0), maxOf(it.selectionEnd, 0)) }
+        values.sheet = waiting ?: if (!isSheetOpen) null else feature?.let { OpenSheet(it.name) } ?: OpenSheet(SHEET, sheet.stop.name)
+    }
+
+    // --- A command from outside ---
+
+    private val whenClear = WhenClear()
+
+    /** Something else is opened: what the person had typed is thrown away, as on the iPhone, and what waits to come back with the first frame too. */
+    private fun leaveField() {
+        values.address = null
+        closeField(animates = false)
+        // One that was on its way out already.
+        if (field?.visibility == VISIBLE) go(Morph.Close, animates = false)
+    }
+
+    override fun clear(then: () -> Unit) {
+        waiting = null
+        afterSheet = null
+        dropLabel()
+        leaveField()
+        if (!isSheetShown && !isMenuShown) return then()
+        whenClear.add(then)
+        if (isMenuShown) lazyMenu.value.close()
+        if (isSheetShown) sheetNow?.close()
+    }
+
+    override fun replaced() = whenClear.answer()
+
+    /** A sheet or a menu has gone. Who waits is answered by the last of them. */
+    private fun gone() { if (!isSheetShown && !isMenuShown) whenClear.answer() }
+
+    // --- Back ---
+
+    /** [page] with what this screen has over it, also while that is leaving. */
+    fun backState(page: BackState) = page.copy(
+        menu = if (isLabelShown) labelOpening else menuOpening.takeIf { isMenuShown },
+        sheet = sheetOpening?.takeIf { isSheetShown }?.let(::BackPages),
+        search = fieldOpening.takeIf { isFieldOpen },
+    )
+
+    /** The finger holds Back, [progress] of the way. */
+    fun backHeld(progress: Float) {
+        if (isMenuOpen) return
+        if (isSheetOpen) sheetNow?.let { return it.backHeld(progress) }
+        if (!isFieldOpen || pull.isOn || isSheetShown) return
+        take()
+        move(heldFrom * (1 - SearchSheet.BACK * progress))
+    }
+
+    fun backCancelled() {
+        if (isSheetOpen) sheetNow?.let { return it.backCancelled() }
+        if (isFieldOpen && isHeld && !pull.isOn) stay()
+    }
+
+    /** @return whether something of the screen took it */
+    fun back(): Boolean = when {
+        isLabelShown -> true.also { dropLabel() }
+        isMenuOpen -> true.also { lazyMenu.value.close() }
+        // On its way out the sheet still holds the keys, and nobody types into it any more.
+        isSheetOpen -> true.also { if (sheetNow?.askToClose() == true) keys.passOn(::takeKeys) }
+        // One is on its way out, and was meant.
+        isMenuShown || isSheetShown -> true
+        isFieldOpen -> true.also { dismiss(SearchSheet.Dismissal.Back) }
+        else -> false
+    }
+
+    // --- The keys ---
+
+    /** Unless something that shows has them by now. */
+    private fun takeKeys() {
+        if (!isAttachedToWindow || isSheetOpen || isMenuOpen) return
+        if (isFieldOpen) {
+            val _ = field?.text?.requestFocus()
+            return
+        }
+        val holder = findFocus()
+        if (holder == null || !holder.isShown || sheetNow?.let { isIn(holder, it) } == true) requestFocus()
+    }
+
+    private fun isIn(view: View, group: View) = generateSequence(view) { it.parent as? View }.any { it === group }
+
+    /** What lies over the screen has the keys to itself. This view would take them from it, and nobody sees that. */
+    override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
+        val had = views.size
+        super.addFocusables(views, direction, focusableMode)
+        if (isSheetShown || isMenuShown || isFieldOpen) views.subList(had, views.size).remove(this)
+    }
+
+    /** A finger opened the label or the menu, so the keys are still where they were. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_ESCAPE) return super.dispatchKeyEvent(event)
+        val isUp = event.action == KeyEvent.ACTION_UP && !event.isCanceled
+        if (isLabelShown || isMenuOpen) {
+            if (isUp) back()
+            return true
+        }
+        if (super.dispatchKeyEvent(event)) return true
+        // The field answers for itself; the search's handle has nobody else.
+        if (!isFieldOpen || isSheetOpen) return false
+        if (isUp) dismiss(SearchSheet.Dismissal.Escape)
+        return true
+    }
+
+    /** Before the keyboard on the screen sees a key: it would write it into the field that has left. */
+    override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
+        keys.settle()
+        return super.dispatchKeyEventPreIme(event)
+    }
+
+    companion object {
+        /** The sheet behind More. The features' have names of their own ([FeatureSheets]). */
+        const val SHEET = "more"
+
+        /** Of all screens: the window's next one opens a sheet too, and a finger that holds Back since this one must not close that. Main thread. */
+        private var openings = 0L
+    }
+}

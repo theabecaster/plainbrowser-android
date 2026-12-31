@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Location</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="state">Asking</h1>
+<script>
+navigator.geolocation.getCurrentPosition(
+  () => { document.getElementById('state').textContent = 'Location allowed'; },
+  () => { document.getElementById('state').textContent = 'Location denied'; });
+</script></body></html>

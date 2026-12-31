@@ -1,0 +1,380 @@
+package com.plainbrowser.core.browsercore
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+// Messages' engine. Protocol limits (edit and unsend windows, sizes) are `MessagesRules`; these are the engine's own.
+
+/**
+ * How long a new phone shows only a spinner before it offers Start Fresh, when the account key is not on it. A key still on its way can
+ * take minutes and nothing says it is coming, so a long spinner only hides the way forward (it was 60 s; the owner read a minute as
+ * stuck). Ten seconds cover a key that lands just after sign-in, and the phone goes on looking while it asks.
+ */
+val FixedChoices.messagesAccountKeyWait get() = 10.seconds
+/**
+ * How long setup rests after the server could not be reached before it tries again by itself. Short enough that a network that just came
+ * back is used within a breath of the person noticing the spinner; long enough not to hammer a server that is down.
+ */
+val FixedChoices.messagesEnrollRetryDelay get() = 10.seconds
+/**
+ * How often the wait above looks for the key: a Keychain read is cheap and off the main thread, and two seconds is quicker than a person
+ * notices.
+ */
+val FixedChoices.messagesAccountKeyPoll get() = 2.seconds
+/**
+ * The background refresh asks iOS for a wake-up at most this often (review: prekeys only refreshed while Plain is open). A prekey window
+ * lasts 7 days and 5 are kept ahead, so a daily wake keeps a phone reachable through months unopened; iOS decides the real times.
+ */
+val FixedChoices.messagesBackgroundRefresh get() = 1.days
+
+/**
+ * One request's time limit. Long enough for a slow cellular link to finish a 4 MiB bundle, short enough that the outbox's own retry takes
+ * over instead of a hung request.
+ */
+val FixedChoices.messagesRequestTimeout get() = 20.seconds
+/**
+ * The most that one answer of Plain's server may hold. The largest it sends is a page of 500 queue rows (messages-api.md, §6), each under
+ * 64 KiB: that is 31.3 MiB. Android's own: the iPhone reads whatever comes.
+ */
+val FixedChoices.messagesAnswerMaxBytes get() = 32 shl 20
+/** The stream is dead after this long without a byte (docs/messages-api.md §6, client rule 6: the server writes a heartbeat every 25 s). */
+val FixedChoices.messagesStreamSilence get() = 1.minutes
+/**
+ * The server ends a stream at 14 minutes (`rollover`); this is the client's own stop in case the event never comes, inside Railway's
+ * 15-minute request limit.
+ */
+val FixedChoices.messagesStreamMaxAge get() = 14.minutes + 30.seconds
+/** Reconnect waits (api §6 rule 6), each with ±20 % jitter; the last one repeats. */
+val FixedChoices.messagesReconnectBackoff get() = messagesReconnectBackoffValue
+private val messagesReconnectBackoffValue = listOf(500.milliseconds, 1.seconds, 2.seconds, 5.seconds, 15.seconds, 30.seconds)
+val FixedChoices.messagesReconnectJitter get() = 0.2
+/** A stream that stayed up this long resets the backoff (api §6 rule 6). */
+val FixedChoices.messagesStreamStableAfter get() = 1.minutes
+/**
+ * Outbox waits after a failure with no answer (a timeout, no network, a 5xx): the same ladder as the stream, so one recovering server sees
+ * one retry rhythm.
+ */
+val FixedChoices.messagesOutboxBackoff get() = messagesOutboxBackoffValue
+private val messagesOutboxBackoffValue = listOf(500.milliseconds, 1.seconds, 2.seconds, 5.seconds, 15.seconds, 30.seconds)
+/**
+ * How long after its first try an operation with a key may be sent again. The server remembers a key for 24 h from the moment it did the work
+ * (docs/messages-api.md, "Idempotency keys"), and a try after that would do it twice. The hour less covers a last try that is on its way,
+ * and two clocks that do not run the same. Android's own: the iPhone tries once and tells.
+ */
+val FixedChoices.messagesOperationLife get() = 23.hours
+/**
+ * After a write that had to commit failed (a full disk, an I/O error, a lock held too long), the outbox or the transfers rest this long
+ * before they try again. Long enough not to spin on a disk that stays full, short enough that a send whose answer is already known is
+ * stored soon after space frees.
+ */
+val FixedChoices.messagesWriteRetryDelay get() = 15.seconds
+/**
+ * The waits before each new try of a history pass after one of its writes failed with an error that may pass. The first is
+ * `messagesWriteRetryDelay`; each doubles, so a disk that stays broken costs a few tries over about 15 minutes, not one every 15 s for
+ * ever. After the last, history waits until the app comes back to the foreground.
+ */
+val FixedChoices.messagesHistoryRetryBackoff get() = messagesHistoryRetryBackoffValue
+private val messagesHistoryRetryBackoffValue = listOf(15.seconds, 30.seconds, 1.minutes, 2.minutes, 4.minutes, 8.minutes)
+/**
+ * The waits before each new try of what Messages still owes the disk (`retryOwedWrites`: a draft, receipts, a new name's announcement):
+ * the history ladder, for the same reason, but its last wait repeats, since none of these may be given up.
+ */
+val FixedChoices.messagesOwedWriteBackoff get() = messagesHistoryRetryBackoff
+/**
+ * Checks, Accepts and holds of one friend's key kept in memory while the disk refuses them, in order. More than a person makes before the
+ * disk has room again; past it a further act fails with the error a full disk gives, and the friend's key stays as strict as it was.
+ */
+val FixedChoices.messagesKeptTrustEvents get() = 8
+/**
+ * The waits before each new try of a history read the server refused as too many (429), each at least the server's own `retry_after_s`: a
+ * few reads over about 15 minutes instead of one per connect and stream event. After the last, reads wait for one that gets through or for
+ * the foreground. Uploads are never held by it.
+ */
+val FixedChoices.messagesHistoryReadLimitBackoff get() = messagesHistoryReadLimitBackoffValue
+private val messagesHistoryReadLimitBackoffValue = listOf(30.seconds, 1.minutes, 2.minutes, 4.minutes, 8.minutes)
+/**
+ * Maximum encoded size of records sent in one history upload (`POST /v1/history/records`). The server takes at most 4 MiB per history
+ * upload (`historyBodyLimit`), and records are base64 in JSON; 3 MiB of encoded records leaves room for the JSON around them.
+ */
+val FixedChoices.messagesHistoryUploadBodyBytes get() = 3L shl 20
+/**
+ * An item the outbox could not deliver for this long shows "Not Delivered" with Retry instead of "Sending" forever. The server refuses a
+ * bundle older than 30 days anyway; a person wants to know within minutes.
+ */
+val FixedChoices.messagesOutboxGiveUpAfter get() = 10.minutes
+/**
+ * DMs still waiting for an accept that each connect asks the server about, since this phone may have missed the accept. A bound, so an
+ * account with many unanswered requests asks a few small questions per connect; the window moves on each time (newest first), so an older
+ * one is reached in turn.
+ */
+val FixedChoices.messagesRequestRecheckLimit get() = 20
+/**
+ * From this moment (Unix ms: 2027-03-15 00:00 UTC) an accept counts only with proof made by the accepting friend's phone
+ * (docs/messages-protocol.md §10A). Before it the server's word still counts, because builds from before 2026-12-08 sign nothing. The date
+ * is the day the last such TestFlight build has expired; it may move later, never earlier. A phone that has passed it once stays past it,
+ * whatever its clock says.
+ */
+val FixedChoices.messagesAcceptProofRequiredFromMs get() = 1_805_068_800_000L
+/**
+ * "Not Delivered" for want of an answer is tried again by itself when the connection comes back, for messages sent within this long: a
+ * message from this morning still goes once the phone is online; one from last week waits for the person's Retry (it may no longer fit).
+ */
+val FixedChoices.messagesOutboxAutoRetryWithin get() = 1.days
+/**
+ * A reply typed on a notification whose conversation this device could not find yet waits this long to become that conversation's draft:
+ * the queue row that would bring the conversation is gone after 30 days too (api §6 rule 4).
+ */
+val FixedChoices.messagesWaitingReplyKeep get() = 30.days
+/**
+ * Queue rows asked for per page (api §6: at most 500; 200 is the server's default and keeps one page's decrypt-and-store transaction
+ * short).
+ */
+val FixedChoices.messagesQueuePage get() = 200
+/** The "visible" signal's period while a conversation is on screen (api §7: a 15 s signal, repeated every 10 s). */
+val FixedChoices.messagesVisibleInterval get() = 10.seconds
+/**
+ * The "visible" signal's next try when the stream is not up yet (a return from the background): soon enough that a push in the first
+ * seconds back is held.
+ */
+val FixedChoices.messagesVisibleRetry get() = 1.seconds
+/**
+ * A card picture's inline stand-in: the protocol allows 2,048 bytes of JPEG; 32 px on the long side at low quality fits with room to spare
+ * and blurs well.
+ */
+val FixedChoices.messagesCardThumbPixels get() = 32
+
+/**
+ * A code's `n` is live this long from issue (share-profile §5.1): long enough to hold a phone out and be scanned, short enough that a
+ * photo of the code is useless later.
+ */
+val FixedChoices.messagesCodeLife get() = 10.minutes
+/** Live codes kept at once; a fifth drops the oldest (share-profile §5.1). */
+val FixedChoices.messagesCodesMax get() = 4
+
+/**
+ * How long a card waits for its picture's upload before it goes without it (the app quit or lost the network mid-upload): a card picture
+ * is a few hundred KB, a minute covers a slow link, and a person never waits longer to see their own message leave.
+ */
+val FixedChoices.messagesCardUploadWait get() = 1.minutes
+/**
+ * How long a share the extension already had accepted waits in the outbox before it may be posted again: the import settles the row in the
+ * next moment, and only if the app dies in between does the post happen (the server answers it as a duplicate). Seconds, not a minute: the
+ * bubble must never look stuck.
+ */
+val FixedChoices.messagesHandoffSettleWait get() = 10.seconds
+
+/**
+ * Commit rows one conversation may hold while they wait for their actor's key (review M2). A real group changes a few times between an
+ * identity change and its Accept; more than this is a server filling the device, and the conversation then says it can't be verified.
+ */
+val FixedChoices.messagesHeldCommitsPerConversation get() = 64
+/**
+ * How long a commit row waits for its actor's key: the 30 days a removal learned out of band takes to become final (protocol §5). Past it
+ * the conversation can't be verified.
+ */
+val FixedChoices.messagesHeldCommitMaxAge get() = 30.days
+
+/**
+ * Envelopes one conversation may hold behind a commit that waits for its actor's key. A busy group writes a few hundred messages in the
+ * days an Accept may take; past this the server is filling the device, and the rest show as messages that couldn't be opened.
+ */
+val FixedChoices.messagesHeldEnvelopesPerConversation get() = 1000
+
+/**
+ * How long an accepted batch waits before it goes up to the history log, so a burst of stream rows is one upload. The log only matters to
+ * other devices that missed a row and to a new phone, so seconds cost nothing; what waits is in the store and goes at the next start.
+ */
+val FixedChoices.messagesHistoryUploadDelay get() = 3.seconds
+/**
+ * A parked effect (an edit, reaction or receipt whose message is not here) is dropped this long after it was parked: past it its target
+ * can no longer arrive from the queue (30 days of accepted age, 30 in the queue, 1 of margin; storage S13.3), and a log read would have
+ * brought it long before.
+ */
+val FixedChoices.messagesParkedEffectLife get() = 61.days
+/**
+ * A phone that signs in again under a new device id (after a server restore or a removal) sends its messages from this long back to the
+ * history log once more: a restore goes back at most 34 days, so these cover every record it can have lost. Older ones are in the restored
+ * log already.
+ */
+val FixedChoices.messagesHistoryReseedWindow get() = 35.days
+/**
+ * The account's profile is read again at every connect, at most this often: a rename on another phone also arrives as a stream event, so
+ * this only covers a missed one, and quick app switching stays far inside the server's 120 reads an hour.
+ */
+val FixedChoices.messagesProfileRecheck get() = 30.seconds
+/**
+ * A profile photo already sent to a conversation is sent again under the same attachment while the server keeps it at least this long;
+ * past it a fresh copy goes up, so whoever reads the ref later still finds the file (the server deletes it 30 days after upload).
+ */
+val FixedChoices.messagesProfilePhotoMargin get() = 7.days
+/**
+ * How often a connect looks for photos to send again (one that expires within the margin, one a refusal held back) and friends' photos
+ * still to fetch: often enough that a photo is never a day late, rare enough to cost nothing on quick app switches.
+ */
+val FixedChoices.messagesProfilePhotoCheck get() = 6.hours
+/**
+ * A card's picture that failed for a passing reason is tried again after about 2 s, 15 s and 60 s, not at the next launch (owner,
+ * 2026-12-16): the first wait catches a blip, the last a longer outage, and then the next try comes when the network or Plain comes back.
+ * A 429's longer Retry-After is waited out.
+ */
+val FixedChoices.messagesCardPictureRetryDelays get() = messagesCardPictureRetryDelaysValue
+private val messagesCardPictureRetryDelaysValue = listOf(2.seconds, 15.seconds, 1.minutes)
+/** Each wait is moved by up to this share either way, so cards that failed together do not all ask again in the same instant. */
+val FixedChoices.messagesCardPictureRetryJitter get() = 0.2
+/**
+ * While a picked group photo goes up, Info shows it under this much black, so it reads as not there yet without hiding what was picked.
+ * Any member may set it, like the name (owner, 2026-12-09); it uses the profile photo's own values (`profilePhotoSide`,
+ * `messagesProfilePhotoMargin`, `messagesProfilePhotoCheck`).
+ */
+val FixedChoices.messagesGroupPhotoSendingDim get() = 0.35
+/**
+ * How long Info waits for a change to a group's photo to come back from the server before it says the photo changes once it is sent:
+ * longer than a slow post on a weak signal, shorter than a person waits at a spinner.
+ */
+val FixedChoices.messagesGroupPhotoWait get() = 20.seconds
+/**
+ * The days after an upload on which a phone uploads the group's photo again, each phone its own day for each picture: the server deletes a
+ * file after `messagesGroupPhotoServerDays`, the first phone to reach its day uploads, and the others wait. A week is left at the latest
+ * day.
+ */
+val FixedChoices.messagesGroupPhotoRefreshDays get() = messagesGroupPhotoRefreshDaysValue
+private val messagesGroupPhotoRefreshDaysValue = 16..23
+/** The server's life for an attachment, in days (docs/messages-api.md §9). */
+val FixedChoices.messagesGroupPhotoServerDays get() = 30
+/**
+ * No ref to a group's photo is believed to last longer than this from now (the server's 30 days and a day of clock difference): a ref that
+ * says "never expires" would otherwise be tried for good and keep a working one out.
+ */
+val FixedChoices.messagesGroupPhotoRefLife get() = 31.days
+/**
+ * Sign Out first sends what the account does not have yet (settings, history, a saved name), waiting at most this long: the erase never
+ * hangs on a slow network, and what did not go is kept with the pending sign-out and sent later. A few round trips fit.
+ */
+val FixedChoices.messagesSignOutFlushWait get() = 3.seconds
+/**
+ * A server's "try again after" is believed up to a day: no limit of Plain's is longer, and a value past it (or below zero, or not a
+ * number) is not a wait anyone meant.
+ */
+val FixedChoices.messagesRetryAfterRange get() = messagesRetryAfterRangeValue
+private val messagesRetryAfterRangeValue = Duration.ZERO..1.days
+
+// Photos, videos and files in Messages (media-send, owner 2026-12-07).
+
+/**
+ * The edit and unsend windows as the interface offers them (protocol §9; `MessagesRules`, which the engine enforces: a test keeps the two
+ * equal). As in iMessage: Undo Send for 2 minutes, Edit for 15 minutes, up to 5 times.
+ */
+val FixedChoices.messagesUnsendWindow get() = 2.minutes
+val FixedChoices.messagesEditWindow get() = 15.minutes
+val FixedChoices.messagesMaxEdits get() = 5
+/** Photos and videos one message carries (protocol §9 `media`: 1 to 10). */
+val FixedChoices.messagesMaxMediaItems get() = 10
+/**
+ * A photo's long side once sent: 2,048 px is sharp on every iPhone screen full width and in the viewer at 2x zoom, and keeps a photo near
+ * 0.5 MB (iMessage sends about the same).
+ */
+val FixedChoices.messagesPhotoMaxPixels get() = 2048
+/** JPEG quality of a sent photo: the visible-loss threshold for photos on a phone. */
+val FixedChoices.messagesPhotoQuality get() = 0.82
+/**
+ * The largest object the server takes (wire §9): photos 25 MiB, videos and files 100 MiB, encrypted. A file larger than this is refused at
+ * the pick with one line.
+ */
+val FixedChoices.messagesPhotoMaxBytes get() = 25L shl 20
+val FixedChoices.messagesVideoMaxBytes get() = 100L shl 20
+/**
+ * The largest video a pick from Files takes: it is made smaller before it goes, read as a stream, so its size costs time and the disk its
+ * copy takes, not memory.
+ */
+val FixedChoices.messagesVideoSourceMaxBytes get() = 4L shl 30
+/**
+ * Videos up to this size load by themselves on arrival; larger ones on a tap, with their size shown (plan §8, storage S12.3). Photos
+ * always load by themselves.
+ */
+val FixedChoices.messagesAutoLoadVideoBytes get() = 25L shl 20
+/**
+ * How often the app looks whether what was being sent when it left the screen has gone, to give iOS its background time back: the look is
+ * one small read, and half a second of background time is nothing against the 30 s iOS gives.
+ */
+val FixedChoices.messagesSendsEndLook get() = 500.milliseconds
+/**
+ * The larger videos that load by themselves while their chat is open on a free network: the newest ones only. They are what someone
+ * opening a chat came to see, at most 100 MB each, and a chat with years of videos must not fill the phone. Older ones load on a tap.
+ */
+val FixedChoices.messagesOpenChatVideos get() = 3
+/** Downloads at once (storage S12.3). */
+val FixedChoices.messagesMaxDownloads get() = 3
+/**
+ * An upload or download that fails for the network tries again on this ladder and on each reconnect; an upload past its last step marks
+ * the message Not Delivered.
+ */
+val FixedChoices.messagesTransferRetries get() = messagesTransferRetriesValue
+private val messagesTransferRetriesValue = listOf(2.seconds, 10.seconds, 30.seconds, 2.minutes, 10.minutes)
+
+/**
+ * One upload or download may run this long: a 100 MB video over a slow cellular link (about 2 Mbit/s) takes about 7 minutes; past an hour
+ * it is stuck, and its retry starts over.
+ */
+val FixedChoices.messagesTransferTimeout get() = 1.hours
+/**
+ * Minimum time between consecutive download progress callbacks when progress moved by at least `messagesDownloadProgressMinDelta` (~8 Hz
+ * max): smooth for a progress ring without spawning an actor hop per TCP chunk.
+ */
+val FixedChoices.messagesDownloadProgressMinInterval get() = 125.milliseconds
+/**
+ * Maximum silence between download progress callbacks while bytes are still arriving (4 Hz, matching upload polling): keeps a slow
+ * cellular transfer visibly moving.
+ */
+val FixedChoices.messagesDownloadProgressMaxSilence get() = 250.milliseconds
+/**
+ * Minimum fraction change (1%) required to emit a download progress callback before `messagesDownloadProgressMaxSilence` elapses; initial
+ * and completion updates always emit.
+ */
+val FixedChoices.messagesDownloadProgressMinDelta get() = 0.01
+/**
+ * Maximum unread SSE framed lines buffered in memory between `URLSession` and the engine's stream loop before failing the connection so
+ * the engine reconnects cleanly (never silently dropping event lines).
+ */
+val FixedChoices.messagesStreamMaxBufferedLines get() = 4096
+
+// Typing indicators (docs/decisions.md, "Messages: typing indicators").
+
+/**
+ * While the person keeps typing, "typing" is sent again at most this often: the first keystroke sends one, and a keystroke this long after
+ * the last one sent sends the next. Half the receiver's wait, so one lost signal never drops the bubble mid-sentence, and 12 small
+ * requests a minute at most.
+ */
+val FixedChoices.messagesTypingRefresh get() = 5.seconds
+/**
+ * The bubble leaves this long after the last "typing" when nothing else ends it (a "stopped" that never came: the app was closed, the
+ * network dropped). Two refreshes: a pause to think keeps the bubble no longer than a person would believe it.
+ */
+val FixedChoices.messagesTypingTimeout get() = 10.seconds
+/**
+ * Two typing signals of one conversation are never closer than this. The server takes one per 3 s per device per conversation (api §10);
+ * half a second more covers two requests that arrive closer together than they left. A "stopped" inside the gap waits for its end.
+ */
+val FixedChoices.messagesTypingMinGap get() = 3500.milliseconds
+
+// Batching, caching and cleanup bounds (Messages performance).
+
+/**
+ * Simultaneous `/v1/accounts/{id}/devices` fetches allowed when sealing to a group in the app or Share extension: 6 matches URLSession's
+ * per-host comfort zone, cutting a 30-member group from 30 sequential round trips to about 5 without spiking rate limits or memory in an
+ * extension.
+ */
+val FixedChoices.messagesDeviceFetchConcurrency get() = 6
+/**
+ * Maximum verified `TrustSnapshot` entries kept in `SnapshotCache` keyed by path and POSIX `stat`: normal operation holds one App Group
+ * snapshot file, and 4 leaves room for tests or container transitions without unbounded memory growth.
+ */
+val FixedChoices.messagesSnapshotCacheCapacity get() = 4
+/**
+ * The most attachment files removed inside one SQLite write: small cleanups finish in one, while clearing a large media conversation gives
+ * the writer up between chunks, so messages and sends never stall behind thousands of deletions.
+ */
+val FixedChoices.messagesAttachmentSweepChunkSize get() = 64

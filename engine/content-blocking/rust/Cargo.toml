@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["blocker", "jni", "../../../tools/blocklists"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.96"
+license = "AGPL-3.0-only"
+publish = false
+
+# build.sh takes this compiler and no other, so that the same sources give the same library. Not a rust-toolchain.toml: rustup would fetch one by itself.
+[workspace.metadata.plain]
+compiler = "1.96.0"
+
+[workspace.dependencies]
+# Without "single-thread" the engine is Send and Sync; engines.rs asks the compiler for that.
+adblock = { version = "=0.14.0", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+# Cargo.lock holds idna_adapter at 1.0.0, its form without Unicode tables: the engine hands over hosts in their ASCII form, and lists.rs writes the
+# lists' hosts so. Plain bundles no Unicode table (docs/plan/01, 2.8). An address with another host is a fault, and its load goes through.
+# In the tree through adblock already; the build tool and the tests use them too, at the same version.
+idna = "=1.1.0"
+regex = "=1.13.2"
+serde_json = "=1.0.157"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+# A panic is caught at the edge to the JVM, so it must unwind.
+panic = "unwind"
+strip = "symbols"
+
+# For the comparison with the iPhone's lists: fast enough to run, quick to build.
+[profile.quick]
+inherits = "release"
+lto = "off"
+codegen-units = 16

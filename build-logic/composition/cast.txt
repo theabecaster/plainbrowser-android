@@ -1,0 +1,16 @@
+# What plain.cast=true adds to any edition.
+# Written from the resolved graph (docs/decisions.md, F3.1). A line comes or goes with the library, and with a line there.
+:google:cast
+androidx.mediarouter:mediarouter
+com.google.android.datatransport:transport-api
+com.google.android.datatransport:transport-backend-cct
+com.google.android.datatransport:transport-runtime
+com.google.android.gms:play-services-base
+com.google.android.gms:play-services-basement
+com.google.android.gms:play-services-cast
+com.google.android.gms:play-services-cast-framework
+com.google.android.gms:play-services-flags
+com.google.android.gms:play-services-tasks
+com.google.firebase:firebase-encoders
+com.google.firebase:firebase-encoders-json
+com.google.firebase:firebase-encoders-proto

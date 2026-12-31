@@ -1,0 +1,6486 @@
+{
+  "_note": "Who gets a countdown's reminder, when, with which words, and what takes it away, by the pinned decision core. A pass does one step at a time: step is the next one of the serial pass, at_once what a running app does first, without waiting for it. Times are server ms; *_wall is this phone's clock. set: the reminder that the system holds; row: the one that rang and is still in the list. rule names are iOS's own, for reading only. A negative number is a string.",
+  "account": "acctA",
+  "key": "k1",
+  "chat": "c1",
+  "sender_id": "762a5488-25ce-6900-eca8-8b4ce9ecd73d",
+  "bounds": {
+    "least_lead_ms": 5000,
+    "late_grace_ms": 60000,
+    "due_window_ms": 2000,
+    "settle_after_ms": 900000,
+    "late_step_ms": 2000,
+    "most_reminders": 20
+  },
+  "cases": [
+    {
+      "name": "In",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "Late",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "late",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "Can't",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "out",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "no answer",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "the sender's own",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now \u00b7 Leo in",
+          "body": "You: I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "the sender's own, not taken by the server yet",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": true,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "the sender's own, nobody in",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": false,
+        "sender_left": false,
+        "going": [],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "You: I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "the sender's own, many in",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo",
+          "Mia",
+          "Tom",
+          "Zoe"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now \u00b7 Leo, Mia, Tom, Zoe in",
+          "body": "You: I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "the sender's own, the sender left",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": false,
+        "sender_left": true,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "in a group",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Game night",
+        "sender": "Ana",
+        "group": true,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Game night",
+          "subtitle": "Now",
+          "body": "Ana: I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "not held",
+      "countdown": {
+        "held": false,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notHeld",
+        "at_once": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "nothing known",
+      "countdown": null,
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notHeld",
+        "at_once": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "cancelled",
+      "countdown": {
+        "held": true,
+        "state": "cancelled",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "replaced",
+      "countdown": {
+        "held": true,
+        "state": "replaced",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "unsent",
+      "countdown": {
+        "held": true,
+        "state": "unsent",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "5 seconds left",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365476000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798365476000,
+          "in_seconds": "5.0",
+          "end": 1798365476000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "under 5 seconds left",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365475999,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "an hour left",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798369071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798369071000,
+          "in_seconds": "3600.0",
+          "end": 1798369071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "at the end",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365471000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "no clock yet",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": null,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "wait for the clock",
+        "redacted": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "notifications off",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": false,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "signed out",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": null,
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notSignedIn",
+        "at_once": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "signing out",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": "acctA",
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "signOut",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "left the group",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": false,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "sender blocked",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": true,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "message deleted",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": true,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "void",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": true,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "a gap in the history",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": true,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "answered before leaving or blocking",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": true,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "the chat was deleted",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": true,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "muted",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": true,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "a hidden message",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": true,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "previews only when unlocked",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": true,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "previews never",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Countdown",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "previews never, a group",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Game night",
+        "sender": "Ana",
+        "group": true,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Countdown",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "previews never, the sender's own",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": true,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "add",
+        "rule": "13.3.add",
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Countdown",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "stopped by Can't on this phone",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": true,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "stopMark",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "removed by a push",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": true,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "nseMark",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "rang already",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "over the budget",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "none",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": false,
+      "set": null,
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, nothing changed",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, fires 2 seconds off",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366070000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, fires more than 2 seconds off",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366070001,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, 5 minutes more",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366371000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366371000,
+          "in_seconds": "900.0",
+          "end": 1798366371000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "early",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, words changed",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on now",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on now",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, the title changed",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Anna",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": false,
+          "title": "Anna",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, hidden since",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": true,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, previews never since",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3#2",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798366071000,
+          "in_seconds": "600.0",
+          "end": 1798366071000,
+          "redacted": true,
+          "title": "Countdown",
+          "subtitle": "Now",
+          "body": "Countdown",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, previews never and due",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365472500,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": false,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365469500,
+        "end": 1798365472500,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": true,
+        "late": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3.hiddenDueRemoved",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, Can't",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "out",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "wantsEnded",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, no answer any more",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": null,
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "wantsEnded",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, cancelled",
+      "countdown": {
+        "held": true,
+        "state": "cancelled",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "wantsEnded",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, replaced",
+      "countdown": {
+        "held": true,
+        "state": "replaced",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "wantsEnded",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, unsent",
+      "countdown": {
+        "held": true,
+        "state": "unsent",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "wantsEnded",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, not held any more",
+      "countdown": {
+        "held": false,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notHeld",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, nothing known",
+      "countdown": null,
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notHeld",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#3",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, signed out",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": null,
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notSignedIn",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "signOut.lateAddRemoved",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, signing out",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": "acctA",
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "signOut",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "signOut.remove",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "signOut",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "set, another account's",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctB.k1",
+        "account": "acctB",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notSignedIn",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "signOut.lateAddRemoved",
+        "id": "countdown.acctB.k1",
+        "row_too": false,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, of a version without the account",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.k1",
+        "account": null,
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "notSignedIn",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "signOut.lateAddRemoved",
+        "id": "countdown.k1",
+        "row_too": false,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, no clock yet",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": null,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "wait for the clock",
+        "redacted": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, no clock yet and hidden",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": true,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": null,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "wait for the clock",
+        "redacted": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3.hiddenDueRemoved",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, over the budget",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": false,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3#4",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, over the budget but due",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365472500,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": false,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365469500,
+        "end": 1798365472500,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, late, fires in a minute",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365461000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365528000,
+        "end": 1798365461000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": true
+      },
+      "step": {
+        "do": "replace",
+        "rule": "13.3.graceReplace",
+        "id": "countdown.acctA.k1",
+        "row_too": false,
+        "reminder": {
+          "id": "countdown.acctA.k1",
+          "fires_at": 1798365473000,
+          "in_seconds": "2.0",
+          "end": 1798365461000,
+          "redacted": false,
+          "title": "Ana",
+          "subtitle": "Now",
+          "body": "I'm on",
+          "thread": "t1"
+        }
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, late, fires at once",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365461000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365469000,
+        "end": 1798365461000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, late, a second before the grace ends",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365412000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365499000,
+        "end": 1798365412000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3.pastGrace",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, a minute late",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365411000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798365498000,
+        "end": 1798365411000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "pastGrace",
+        "at_once": false
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3.pastGrace",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": null
+    },
+    {
+      "name": "set, notifications off since",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": false,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "ring",
+        "redacted": false,
+        "late": false
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "set, stopped on this phone",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798366071000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "armed",
+        "stopped": true,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "fires_at_wall": 1798366068000,
+        "end": 1798366071000,
+        "redacted": false,
+        "title": "Ana",
+        "subtitle": "Now",
+        "body": "I'm on"
+      },
+      "row": null,
+      "wanted": {
+        "reminder": "none",
+        "why": "stopMark",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove",
+        "rule": "13.3.stopMarkRemoves",
+        "id": "countdown.acctA.k1",
+        "row_too": true,
+        "reminder": null
+      },
+      "at_once": {
+        "do": "remove at once",
+        "why": "stopMark",
+        "request": true,
+        "row": false
+      }
+    },
+    {
+      "name": "rang, nothing since",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "rang, the chat is open",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": "c1"
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, the chat was opened",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": true,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, another chat is open",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": "c2"
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "rang, the words changed",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on now",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "edit.deliveredRowGoes",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, hidden since",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": true,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, hidden since, a row without words",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": true,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "redacted",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "rang, Can't",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "out",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, 5 minutes more",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365766000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, 15 minutes ago",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798364571000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798364571000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, a moment under 15 minutes ago",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798364571001,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798364571001,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": null,
+      "at_once": null
+    },
+    {
+      "name": "rang, another account's row",
+      "countdown": {
+        "held": true,
+        "state": "running",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctB.k1",
+        "account": "acctB",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "consumed",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "signOut.rowRemoved",
+        "id": "countdown.acctB.k1"
+      },
+      "at_once": null
+    },
+    {
+      "name": "rang, cancelled",
+      "countdown": {
+        "held": true,
+        "state": "cancelled",
+        "start": 1798365411000,
+        "end": 1798365466000,
+        "title": "Ana",
+        "sender": "Ana",
+        "group": false,
+        "label": "I'm on",
+        "short_label": null,
+        "mine": false,
+        "provisional": false,
+        "sender_left": false,
+        "going": [
+          "Leo"
+        ],
+        "hidden": false,
+        "muted": false,
+        "sender_blocked": false,
+        "void": false,
+        "member": true,
+        "deleted": false,
+        "history_incomplete": false,
+        "answer": "in",
+        "left_or_blocked_since": false,
+        "replaced_by": null,
+        "photo": null
+      },
+      "phone": {
+        "signed_in": "acctA",
+        "signing_out": null,
+        "server_now": 1798365471000,
+        "wall_now": 1798365468000,
+        "foreground": true,
+        "unlocked": true,
+        "notifications_allowed": true,
+        "cards_allowed": true,
+        "previews_always": true,
+        "previews_when_unlocked": false,
+        "start_refused": false,
+        "full_read": 0,
+        "open_chat": null
+      },
+      "here": {
+        "reminder": "consumed",
+        "stopped": false,
+        "removed_by_push": false,
+        "chat_opened": false,
+        "row_answered_nothing": false,
+        "card_gone_this_boot": false,
+        "verified_cards": []
+      },
+      "chat_deleted": false,
+      "in_budget": true,
+      "set": null,
+      "row": {
+        "id": "countdown.acctA.k1",
+        "account": "acctA",
+        "words": "full",
+        "end": 1798365466000,
+        "body": "I'm on"
+      },
+      "wanted": {
+        "reminder": "none",
+        "why": "wantsEnded",
+        "at_once": true
+      },
+      "step": {
+        "do": "remove the row",
+        "rule": "13.3.rowRemoved",
+        "id": "countdown.acctA.k1"
+      },
+      "at_once": null
+    }
+  ],
+  "many": {
+    "_note": "25 countdowns, answered In but for the one with Can't; one has a reminder that fires within the due window. armed: those that may hold a reminder.",
+    "countdowns": [
+      {
+        "key": "k00",
+        "end": 1798365531000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k07",
+        "end": 1798365531000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k14",
+        "end": 1798365591000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k21",
+        "end": 1798365591000,
+        "answer": "out",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k03",
+        "end": 1798365651000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k10",
+        "end": 1798365651000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k17",
+        "end": 1798365711000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k24",
+        "end": 1798365711000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k06",
+        "end": 1798365771000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k13",
+        "end": 1798365771000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k20",
+        "end": 1798365831000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k02",
+        "end": 1798365831000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k09",
+        "end": 1798365891000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k16",
+        "end": 1798365891000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k23",
+        "end": 1798365951000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k05",
+        "end": 1798365951000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k12",
+        "end": 1798366011000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k19",
+        "end": 1798366011000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k01",
+        "end": 1798366071000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k08",
+        "end": 1798366071000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k15",
+        "end": 1798366131000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k22",
+        "end": 1798366131000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k04",
+        "end": 1798366191000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k11",
+        "end": 1798366191000,
+        "answer": "in",
+        "fires_at_wall": null
+      },
+      {
+        "key": "k18",
+        "end": 1798366251000,
+        "answer": "in",
+        "fires_at_wall": 1798365469000
+      }
+    ],
+    "armed": [
+      "k00",
+      "k01",
+      "k02",
+      "k03",
+      "k05",
+      "k06",
+      "k07",
+      "k08",
+      "k09",
+      "k10",
+      "k12",
+      "k13",
+      "k14",
+      "k16",
+      "k17",
+      "k18",
+      "k19",
+      "k20",
+      "k23",
+      "k24"
+    ]
+  },
+  "ids": [
+    {
+      "id": "countdown.acctA.k1",
+      "account": "acctA",
+      "key": "k1"
+    },
+    {
+      "id": "countdown.k1",
+      "account": null,
+      "key": "k1"
+    },
+    {
+      "id": "countdown.",
+      "key": null
+    },
+    {
+      "id": "countdown.a.b.c",
+      "key": null
+    },
+    {
+      "id": "countdown..k1",
+      "key": null
+    },
+    {
+      "id": "countdown.a.",
+      "key": null
+    },
+    {
+      "id": "other.k1",
+      "key": null
+    },
+    {
+      "id": "",
+      "key": null
+    }
+  ]
+}

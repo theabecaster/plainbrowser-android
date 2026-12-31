@@ -1,0 +1,159 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.pagesBackstopWait
+
+/**
+ * Asks the [PageRules] of a view's pages (docs/plan/02, 2.4): before a load of the app, at a link and at a redirect, at the first request of any other, and once more when
+ * a page is there that came by a way nobody showed, as a form that was sent on. Main thread, but for [request] and [lineage].
+ *
+ * @param beside runs something away from the main thread, one after the other
+ * @param main brings something back to it
+ */
+class PageDecisions(private val rules: PageRules, private val later: Later, private val beside: (() -> Unit) -> Unit, private val main: (() -> Unit) -> Unit, private val page: Page) {
+    interface Page {
+        /** Something plain over the page, or no longer. */
+        fun cover(isOn: Boolean)
+        fun stopLoading()
+
+        /** The request of the page on its way is refused: what the page before holds goes to nobody. */
+        fun sendsNothing()
+
+        /** The rules let the page stay that is there. */
+        fun allowed() {}
+
+        /** Another navigation is on its way or asked for: what is said of the page that is there may not touch that one. */
+        val isLeaving: Boolean
+
+        /** @param isThere its page has come, and stands behind the cover. Else the page before is still there, if there was one. */
+        fun refused(address: String, isThere: Boolean)
+    }
+
+    val lineage = PageLineage()
+
+    /** Counts pages, for an answer that comes after one. */
+    private var number = 0
+
+    /** Counts what the app and the person ask for. */
+    private var command = 0
+    private var wait: Later.Cancel? = null
+
+    /** The page that is there was refused: its cover stays until another one comes. */
+    var isRefused = false
+        private set
+
+    /** The rules have not answered yet for the page that is there. */
+    var isAsking = false
+        private set
+
+    /** The page that is there was refused while another was on its way. It is told only if that one comes to nothing. */
+    private var untold: String? = null
+
+    fun load(address: String, go: () -> Unit) {
+        command()
+        if (!rules.hasAny) return begin(address, go)
+        val mine = command
+        beside {
+            val stops = asks(address)
+            main {
+                if (command != mine) return@main
+                if (stops) page.refused(address, isThere = false) else begin(address, go)
+            }
+        }
+    }
+
+    private fun begin(address: String, go: () -> Unit) {
+        lineage.began(address)
+        go()
+    }
+
+    /** A link or a redirect. True: it does not go there. */
+    fun link(address: String, isRedirect: Boolean): Boolean {
+        if (isRedirect) lineage.hop(address) else lineage.began(address)
+        if (!rules.hasAny || !asks(address)) return false
+        lineage.ended()
+        page.refused(address, isThere = false)
+        return true
+    }
+
+    /** The first request for a page, on a thread of the engine. True: it gets an empty answer. */
+    fun request(address: String): Boolean {
+        val navigation = lineage.requested(address) ?: return false
+        if (!rules.hasAny || !asks(address)) return false
+        if (lineage.refused(address, navigation)) main { page.sendsNothing() }
+        return true
+    }
+
+    /** @param isHistory one of the list. If it asked for nothing it was kept whole, and was asked about when it first came: it is asked again, since the rules may be others by now, but shows at once. */
+    fun committed(address: String, isHistory: Boolean = false) {
+        val arrival = lineage.committed(address)
+        forget()
+        isRefused = arrival == PageLineage.Arrival.Refused
+        page.cover(isRefused)
+        if (isRefused) return refuse(address)
+        if (arrival == PageLineage.Arrival.Known || !rules.hasAny) return
+        val asked = number
+        isAsking = true
+        if (!isHistory) {
+            page.cover(true)
+            wait = later.after(FixedChoices.pagesBackstopWait) { page.cover(false) }
+        }
+        beside {
+            val stops = asks(address)
+            main {
+                if (number != asked) return@main
+                forget()
+                isRefused = stops
+                page.cover(stops)
+                if (stops) refuse(address) else page.allowed()
+            }
+        }
+    }
+
+    /** The page that is there, behind its cover. */
+    private fun refuse(address: String) {
+        untold = address
+        if (page.isLeaving) return
+        untold = null
+        page.stopLoading()
+        page.refused(address, isThere = true)
+    }
+
+    /** A navigation came to nothing, or to a place in the page. If another one is on its way or waits for its answer, what is known belongs to that one. */
+    fun ended() {
+        if (page.isLeaving) return
+        lineage.ended()
+        untold?.let(::refuse)
+    }
+
+    /** The person wants something else: a load that waits for its answer is off. The page that is there may still wait for its own. */
+    fun command() {
+        command++
+        lineage.ended()
+    }
+
+    /** The person wants no more of it. */
+    fun stop() {
+        command()
+        val address = untold
+        forget()
+        if (!isRefused) page.cover(false)
+        if (address != null) page.refused(address, isThere = true)
+    }
+
+    fun close() {
+        command()
+        forget()
+    }
+
+    private fun forget() {
+        number++
+        isAsking = false
+        untold = null
+        wait?.cancel()
+        wait = null
+    }
+
+    /** Rules that fail stop nothing, as on the iPhone when a list is missing. */
+    private fun asks(address: String) = try { rules.stops(address) } catch (_: Exception) { false }
+}

@@ -1,0 +1,41 @@
+{
+  "iosCommit": "3c617c6c90ff8148c701e5174496b06161bc4ca3",
+  "sameAsIOS": false,
+  "why": "The iOS run of 2026-11-29 left its downloads in no cache, so this snapshot was fetched once by itself (docs/plan/02, 2.4, \"Refresh rule\"). It is newer than the lists the iPhone has.",
+  "fetched": "2026-12-28T05:29:33Z",
+  "sources": [
+    {
+      "name": "EasyList",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "file": "easylist.txt",
+      "sha256": "ab7a38838d29db43fb08246f0e6a50a8b82060a0f1a27b1d0dcd1ce1b5438a76",
+      "bytes": 2255410,
+      "version": "202612280521",
+      "ruleLines": 86220,
+      "iosVersion": "202611290020",
+      "iosRuleLines": 79429
+    },
+    {
+      "name": "EasyPrivacy",
+      "url": "https://easylist.to/easylist/easyprivacy.txt",
+      "file": "easyprivacy.txt",
+      "sha256": "32e829248cbf5e59fd5689695e9aea2608597b129000de3038964c59af476ca2",
+      "bytes": 1536412,
+      "version": "202612280521",
+      "ruleLines": 57264,
+      "iosVersion": "202611290033",
+      "iosRuleLines": 56906
+    },
+    {
+      "name": "EasyList Cookie List",
+      "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
+      "file": "fanboy-cookiemonster.txt",
+      "sha256": "61e4b8d380c62acf794f347f09dafde5a6ed05ed02dca1814f4f393e64baf3d8",
+      "bytes": 914852,
+      "version": "2026-12-27 11:00 UTC",
+      "ruleLines": 25451,
+      "iosVersion": "2026-11-28 21:35 UTC",
+      "iosRuleLines": 25383
+    }
+  ]
+}

@@ -1,0 +1,1576 @@
+{
+  "_note": "Browse for Me's rules without a web view or a model, by the pinned BrowseForMe: the results pages to read and what to look for on them, which links are results, and how the texts are cut to the room there is. Lengths count characters as people see them (grapheme clusters). fit: a room shared by several texts; condense: one long page.",
+  "sources": 5,
+  "most_results": 8,
+  "least_text": 400,
+  "skipped_sites": [
+    "facebook.com",
+    "instagram.com",
+    "linkedin.com",
+    "maps.google.com",
+    "pinterest.com",
+    "tiktok.com",
+    "twitter.com",
+    "x.com",
+    "youtu.be",
+    "youtube.com"
+  ],
+  "results_pages": [
+    {
+      "engine": "google",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "google",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "google",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "google",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "google",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "duckduckgo",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "duckduckgo",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "duckduckgo",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "duckduckgo",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "duckduckgo",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "bing",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "Bing",
+          "url": "https://www.bing.com/search?q=best%20e%20bikes",
+          "links": "#b_results > li.b_algo a:has(h2)",
+          "ads": ".b_ad, .b_adTop, .b_adBottom",
+          "javascript": true,
+          "own_hosts": [
+            "bing.com",
+            "microsoft.com"
+          ]
+        },
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "bing",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "Bing",
+          "url": "https://www.bing.com/search?q=caf%C3%A9%20%26%20bar",
+          "links": "#b_results > li.b_algo a:has(h2)",
+          "ads": ".b_ad, .b_adTop, .b_adBottom",
+          "javascript": true,
+          "own_hosts": [
+            "bing.com",
+            "microsoft.com"
+          ]
+        },
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "bing",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "Bing",
+          "url": "https://www.bing.com/search?q=a%2Bb%3Dc%3F",
+          "links": "#b_results > li.b_algo a:has(h2)",
+          "ads": ".b_ad, .b_adTop, .b_adBottom",
+          "javascript": true,
+          "own_hosts": [
+            "bing.com",
+            "microsoft.com"
+          ]
+        },
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "bing",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "Bing",
+          "url": "https://www.bing.com/search?q=%E6%97%A5%E6%9C%AC",
+          "links": "#b_results > li.b_algo a:has(h2)",
+          "ads": ".b_ad, .b_adTop, .b_adBottom",
+          "javascript": true,
+          "own_hosts": [
+            "bing.com",
+            "microsoft.com"
+          ]
+        },
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "bing",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "Bing",
+          "url": "https://www.bing.com/search?q=100%25",
+          "links": "#b_results > li.b_algo a:has(h2)",
+          "ads": ".b_ad, .b_adTop, .b_adBottom",
+          "javascript": true,
+          "own_hosts": [
+            "bing.com",
+            "microsoft.com"
+          ]
+        },
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "brave",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "brave",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "brave",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "brave",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "brave",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "kagi",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "kagi",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "kagi",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "kagi",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "kagi",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "ecosia",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "ecosia",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "ecosia",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "ecosia",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "ecosia",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "startpage",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "startpage",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "startpage",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "startpage",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "startpage",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "yahoo",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "yahoo",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "yahoo",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "yahoo",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "yahoo",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "perplexity",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "perplexity",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "perplexity",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "perplexity",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "perplexity",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chatgpt",
+      "search": "best e bikes",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=best%20e%20bikes",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chatgpt",
+      "search": "caf\u00e9 & bar",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=caf%C3%A9%20%26%20bar",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chatgpt",
+      "search": "a+b=c?",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=a%2Bb%3Dc%3F",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chatgpt",
+      "search": "\u65e5\u672c",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=%E6%97%A5%E6%9C%AC",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chatgpt",
+      "search": "100%",
+      "pages": [
+        {
+          "name": "DuckDuckGo",
+          "url": "https://lite.duckduckgo.com/lite/?q=100%25",
+          "links": "a.result-link",
+          "ads": ".result-sponsored",
+          "javascript": false,
+          "own_hosts": [
+            "duckduckgo.com"
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://example.com/a",
+      "goes_to": "https://example.com/a",
+      "ad": false
+    },
+    {
+      "url": "https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa%3Fb%3Dc&rut=1",
+      "goes_to": "https://example.com/a?b=c",
+      "ad": false
+    },
+    {
+      "url": "https://duckduckgo.com/l/?rut=1",
+      "goes_to": "https://duckduckgo.com/l/?rut=1",
+      "ad": false
+    },
+    {
+      "url": "https://duckduckgo.com/y.js?ad_domain=example.com",
+      "goes_to": "https://duckduckgo.com/y.js?ad_domain=example.com",
+      "ad": true
+    },
+    {
+      "url": "https://www.google.com/url?q=https://example.com/a&sa=U",
+      "goes_to": "https://example.com/a",
+      "ad": false
+    },
+    {
+      "url": "https://www.google.co.uk/url?url=https://example.com/b",
+      "goes_to": "https://example.com/b",
+      "ad": false
+    },
+    {
+      "url": "https://www.google.com/url?sa=U",
+      "goes_to": null,
+      "ad": false
+    },
+    {
+      "url": "https://www.google.com/aclk?x=1",
+      "goes_to": "https://www.google.com/aclk?x=1",
+      "ad": true
+    },
+    {
+      "url": "https://www.bing.com/ck/a?!&&p=1&u=a1aHR0cHM6Ly9leGFtcGxlLmNvbS9hP2I9Yw&ntb=1",
+      "goes_to": "https://example.com/a?b=c",
+      "ad": false
+    },
+    {
+      "url": "https://www.bing.com/ck/a?u=a2aaaa",
+      "goes_to": "https://www.bing.com/ck/a?u=a2aaaa",
+      "ad": false
+    },
+    {
+      "url": "https://www.bing.com/ck/a?u=a1***",
+      "goes_to": null,
+      "ad": false
+    },
+    {
+      "url": "https://www.bing.com/aclick?ld=1",
+      "goes_to": "https://www.bing.com/aclick?ld=1",
+      "ad": true
+    },
+    {
+      "url": "https://ad.doubleclick.net/x",
+      "goes_to": "https://ad.doubleclick.net/x",
+      "ad": true
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/aclk",
+      "goes_to": "https://www.googleadservices.com/pagead/aclk",
+      "ad": true
+    },
+    {
+      "url": "https://notduckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com",
+      "goes_to": "https://notduckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com",
+      "ad": false
+    },
+    {
+      "url": "ftp://example.com/a",
+      "goes_to": "ftp://example.com/a",
+      "ad": false
+    },
+    {
+      "url": "mailto:a@example.com",
+      "goes_to": "mailto:a@example.com",
+      "ad": false
+    }
+  ],
+  "results": [
+    {
+      "name": "nothing",
+      "own_hosts": [
+        "duckduckgo.com"
+      ],
+      "links": [],
+      "results": []
+    },
+    {
+      "name": "one page of each site",
+      "own_hosts": [],
+      "links": [
+        {
+          "href": "https://www.example.com/a",
+          "title": "A",
+          "ad": false
+        },
+        {
+          "href": "https://example.com/b",
+          "title": "B",
+          "ad": false
+        },
+        {
+          "href": "https://blog.example.com/c",
+          "title": "C",
+          "ad": false
+        },
+        {
+          "href": "https://EXAMPLE.com/d",
+          "title": "D",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://www.example.com/a",
+          "title": "A",
+          "site": "example.com"
+        },
+        {
+          "url": "https://blog.example.com/c",
+          "title": "C",
+          "site": "blog.example.com"
+        },
+        {
+          "url": "https://EXAMPLE.com/d",
+          "title": "D",
+          "site": "EXAMPLE.com"
+        }
+      ]
+    },
+    {
+      "name": "ads",
+      "own_hosts": [
+        "duckduckgo.com"
+      ],
+      "links": [
+        {
+          "href": "https://shop.example/a",
+          "title": "Ad",
+          "ad": true
+        },
+        {
+          "href": "https://duckduckgo.com/y.js?x=1",
+          "title": "Ad",
+          "ad": false
+        },
+        {
+          "href": "https://www.bing.com/aclick?x=1",
+          "title": "Ad",
+          "ad": false
+        },
+        {
+          "href": "https://example.com/a",
+          "title": "A",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://example.com/a",
+          "title": "A",
+          "site": "example.com"
+        }
+      ]
+    },
+    {
+      "name": "the engine's own",
+      "own_hosts": [
+        "duckduckgo.com"
+      ],
+      "links": [
+        {
+          "href": "https://duckduckgo.com/about",
+          "title": "About",
+          "ad": false
+        },
+        {
+          "href": "https://help.duckduckgo.com/",
+          "title": "Help",
+          "ad": false
+        },
+        {
+          "href": "https://example.com/",
+          "title": "A",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://example.com/",
+          "title": "A",
+          "site": "example.com"
+        }
+      ]
+    },
+    {
+      "name": "redirects",
+      "own_hosts": [
+        "duckduckgo.com",
+        "bing.com"
+      ],
+      "links": [
+        {
+          "href": "https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa",
+          "title": "A",
+          "ad": false
+        },
+        {
+          "href": "https://www.bing.com/ck/a?!&&p=1&u=a1aHR0cHM6Ly9leGFtcGxlLmNvbS9hP2I9Yw&ntb=1",
+          "title": "B",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://example.com/a",
+          "title": "A",
+          "site": "example.com"
+        }
+      ]
+    },
+    {
+      "name": "titles",
+      "own_hosts": [],
+      "links": [
+        {
+          "href": "https://a.example/",
+          "title": "  Two\u000a  words ",
+          "ad": false
+        },
+        {
+          "href": "https://www.b.example/",
+          "title": " ",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://a.example/",
+          "title": "Two words",
+          "site": "a.example"
+        },
+        {
+          "url": "https://www.b.example/",
+          "title": "b.example",
+          "site": "b.example"
+        }
+      ]
+    },
+    {
+      "name": "no addresses",
+      "own_hosts": [],
+      "links": [
+        {
+          "href": "",
+          "title": "A",
+          "ad": false
+        },
+        {
+          "href": "javascript:void(0)",
+          "title": "B",
+          "ad": false
+        },
+        {
+          "href": "/a",
+          "title": "C",
+          "ad": false
+        },
+        {
+          "href": "https://",
+          "title": "D",
+          "ad": false
+        },
+        {
+          "href": "http://plain.example/",
+          "title": "E",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "http://plain.example/",
+          "title": "E",
+          "site": "plain.example"
+        }
+      ]
+    },
+    {
+      "name": "sites without text",
+      "own_hosts": [],
+      "links": [
+        {
+          "href": "https://www.facebook.com/x",
+          "title": "facebook.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.instagram.com/x",
+          "title": "instagram.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.linkedin.com/x",
+          "title": "linkedin.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.maps.google.com/x",
+          "title": "maps.google.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.pinterest.com/x",
+          "title": "pinterest.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.tiktok.com/x",
+          "title": "tiktok.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.twitter.com/x",
+          "title": "twitter.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.x.com/x",
+          "title": "x.com",
+          "ad": false
+        },
+        {
+          "href": "https://www.youtu.be/x",
+          "title": "youtu.be",
+          "ad": false
+        },
+        {
+          "href": "https://www.youtube.com/x",
+          "title": "youtube.com",
+          "ad": false
+        },
+        {
+          "href": "https://example.com/",
+          "title": "A",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://example.com/",
+          "title": "A",
+          "site": "example.com"
+        }
+      ]
+    },
+    {
+      "name": "more than are kept",
+      "own_hosts": [],
+      "links": [
+        {
+          "href": "https://site1.example/a",
+          "title": "Site 1",
+          "ad": false
+        },
+        {
+          "href": "https://site2.example/a",
+          "title": "Site 2",
+          "ad": false
+        },
+        {
+          "href": "https://site3.example/a",
+          "title": "Site 3",
+          "ad": false
+        },
+        {
+          "href": "https://site4.example/a",
+          "title": "Site 4",
+          "ad": false
+        },
+        {
+          "href": "https://site5.example/a",
+          "title": "Site 5",
+          "ad": false
+        },
+        {
+          "href": "https://site6.example/a",
+          "title": "Site 6",
+          "ad": false
+        },
+        {
+          "href": "https://site7.example/a",
+          "title": "Site 7",
+          "ad": false
+        },
+        {
+          "href": "https://site8.example/a",
+          "title": "Site 8",
+          "ad": false
+        },
+        {
+          "href": "https://site9.example/a",
+          "title": "Site 9",
+          "ad": false
+        },
+        {
+          "href": "https://site10.example/a",
+          "title": "Site 10",
+          "ad": false
+        },
+        {
+          "href": "https://site11.example/a",
+          "title": "Site 11",
+          "ad": false
+        },
+        {
+          "href": "https://site12.example/a",
+          "title": "Site 12",
+          "ad": false
+        },
+        {
+          "href": "https://site13.example/a",
+          "title": "Site 13",
+          "ad": false
+        },
+        {
+          "href": "https://site14.example/a",
+          "title": "Site 14",
+          "ad": false
+        },
+        {
+          "href": "https://site15.example/a",
+          "title": "Site 15",
+          "ad": false
+        },
+        {
+          "href": "https://site16.example/a",
+          "title": "Site 16",
+          "ad": false
+        },
+        {
+          "href": "https://site17.example/a",
+          "title": "Site 17",
+          "ad": false
+        },
+        {
+          "href": "https://site18.example/a",
+          "title": "Site 18",
+          "ad": false
+        },
+        {
+          "href": "https://site19.example/a",
+          "title": "Site 19",
+          "ad": false
+        },
+        {
+          "href": "https://site20.example/a",
+          "title": "Site 20",
+          "ad": false
+        }
+      ],
+      "results": [
+        {
+          "url": "https://site1.example/a",
+          "title": "Site 1",
+          "site": "site1.example"
+        },
+        {
+          "url": "https://site2.example/a",
+          "title": "Site 2",
+          "site": "site2.example"
+        },
+        {
+          "url": "https://site3.example/a",
+          "title": "Site 3",
+          "site": "site3.example"
+        },
+        {
+          "url": "https://site4.example/a",
+          "title": "Site 4",
+          "site": "site4.example"
+        },
+        {
+          "url": "https://site5.example/a",
+          "title": "Site 5",
+          "site": "site5.example"
+        },
+        {
+          "url": "https://site6.example/a",
+          "title": "Site 6",
+          "site": "site6.example"
+        },
+        {
+          "url": "https://site7.example/a",
+          "title": "Site 7",
+          "site": "site7.example"
+        },
+        {
+          "url": "https://site8.example/a",
+          "title": "Site 8",
+          "site": "site8.example"
+        }
+      ]
+    }
+  ],
+  "room": [
+    {
+      "context_tokens": 0,
+      "characters": 0
+    },
+    {
+      "context_tokens": 1024,
+      "characters": 0
+    },
+    {
+      "context_tokens": 4096,
+      "characters": 7788
+    },
+    {
+      "context_tokens": 8192,
+      "characters": 20076
+    },
+    {
+      "context_tokens": 32768,
+      "characters": 93804
+    }
+  ],
+  "fit": [
+    {
+      "texts": [],
+      "room": 100,
+      "cut": []
+    },
+    {
+      "texts": [
+        "Short."
+      ],
+      "room": 100,
+      "cut": [
+        "Short."
+      ]
+    },
+    {
+      "texts": [
+        "Short.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ],
+      "room": 200,
+      "cut": [
+        "Short.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4."
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5."
+      ],
+      "room": 400,
+      "cut": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4."
+      ]
+    },
+    {
+      "texts": [
+        "Short.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5."
+      ],
+      "room": 600,
+      "cut": [
+        "Short.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5."
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5."
+      ],
+      "room": 301,
+      "cut": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4."
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4.",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ],
+      "room": 0,
+      "cut": [
+        "",
+        ""
+      ]
+    },
+    {
+      "texts": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ],
+      "room": 250,
+      "cut": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2."
+      ]
+    },
+    {
+      "texts": [
+        "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+      ],
+      "room": 40,
+      "cut": [
+        "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67"
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ],
+      "room": 241,
+      "cut": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4."
+      ],
+      "room": 240,
+      "cut": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3."
+      ]
+    },
+    {
+      "texts": [
+        "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4.",
+        "Short."
+      ],
+      "room": 1,
+      "cut": [
+        "",
+        ""
+      ]
+    }
+  ],
+  "condense": [
+    {
+      "text": "Short.",
+      "room": 100,
+      "cut": "Short."
+    },
+    {
+      "text": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+      "room": 1225,
+      "cut": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5."
+    },
+    {
+      "text": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+      "room": 900,
+      "cut": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5."
+    },
+    {
+      "text": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+      "room": 400,
+      "cut": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5."
+    },
+    {
+      "text": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+      "room": 150,
+      "cut": "Paragraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2."
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "room": 100,
+      "cut": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "text": "One.\u000a\u000a\u000a\u000aTwo.\u000a\u000a  \u000a\u000aThree is a longer one. It goes on.\u000a\u000aFour.",
+      "room": 40,
+      "cut": "One.\u000a\u000aTwo.\u000a\u000aFour."
+    },
+    {
+      "text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u000a\u000aParagraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 3 says 1. Paragraph 3 says 2. Paragraph 3 says 3. Paragraph 3 says 4. Paragraph 3 says 5.\u000a\u000aParagraph 4 says 1. Paragraph 4 says 2. Paragraph 4 says 3. Paragraph 4 says 4. Paragraph 4 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 6 says 1. Paragraph 6 says 2. Paragraph 6 says 3. Paragraph 6 says 4. Paragraph 6 says 5.\u000a\u000aParagraph 7 says 1. Paragraph 7 says 2. Paragraph 7 says 3. Paragraph 7 says 4. Paragraph 7 says 5.\u000a\u000aParagraph 8 says 1. Paragraph 8 says 2. Paragraph 8 says 3. Paragraph 8 says 4. Paragraph 8 says 5.\u000a\u000aParagraph 9 says 1. Paragraph 9 says 2. Paragraph 9 says 3. Paragraph 9 says 4. Paragraph 9 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5.\u000a\u000aParagraph 11 says 1. Paragraph 11 says 2. Paragraph 11 says 3. Paragraph 11 says 4. Paragraph 11 says 5.\u000a\u000aParagraph 12 says 1. Paragraph 12 says 2. Paragraph 12 says 3. Paragraph 12 says 4. Paragraph 12 says 5.",
+      "room": 500,
+      "cut": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u000a\u000aParagraph 1 says 1. Paragraph 1 says 2. Paragraph 1 says 3. Paragraph 1 says 4. Paragraph 1 says 5.\u000a\u000aParagraph 2 says 1. Paragraph 2 says 2. Paragraph 2 says 3. Paragraph 2 says 4. Paragraph 2 says 5.\u000a\u000aParagraph 5 says 1. Paragraph 5 says 2. Paragraph 5 says 3. Paragraph 5 says 4. Paragraph 5 says 5.\u000a\u000aParagraph 10 says 1. Paragraph 10 says 2. Paragraph 10 says 3. Paragraph 10 says 4. Paragraph 10 says 5."
+    }
+  ]
+}

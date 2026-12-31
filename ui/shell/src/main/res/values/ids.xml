@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="browserAddress" type="id" />
+    <item name="pillReloadFromOrigin" type="id" />
+    <item name="browserBack" type="id" />
+    <item name="browserField" type="id" />
+    <item name="browserFieldRow" type="id" />
+    <item name="browserForward" type="id" />
+    <item name="browserMessages" type="id" />
+    <item name="browserMore" type="id" />
+    <item name="browserReload" type="id" />
+    <item name="pageStateMessage" type="id" />
+    <item name="pageStateButton" type="id" />
+    <item name="pageStateSecond" type="id" />
+    <item name="fieldClear" type="id" />
+    <item name="fieldCopy" type="id" />
+    <item name="pillNewTab" type="id" />
+    <item name="pillNextTab" type="id" />
+    <item name="pillPreviousTab" type="id" />
+    <item name="searchClose" type="id" />
+    <item name="searchRows" type="id" />
+</resources>

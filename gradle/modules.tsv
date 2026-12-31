@@ -1,0 +1,59 @@
+# Every module of docs/plan/01, 2.5, and the layer rules that checkLayers enforces. settings.gradle.kts takes its list from here.
+# An edge needs both sides: the module's "may use" and the other one's "used by". - is nothing, * is any run of characters.
+# kind: jvm | android (Views, no Compose of our own) | compose | app | test (com.android.test).
+# used by: test:<module> allows any test configuration, androidTest:<module> the instrumented tests alone.
+# The test modules use :app because they test it: the Android plugin makes that edge.
+# builds: every, or listed (a build holds it only when its composition's list names it: Messages, accounts, Google; 2.4).
+# module	kind	may use	used by	builds
+:core:browser-core	jvm	-	*	every
+:core:signposts	jvm	-	*	every
+:core:sqlite-native	jvm	-	:core:sqlite,:platform:android	every
+:core:sqlite	jvm	:core:sqlite-native,:core:browser-core,:core:signposts	:core:storage,:engine:messages,:engine:import,:platform:android,:engine:system-sync,:app	every
+:core:storage	jvm	:core:sqlite,:core:browser-core,:core:signposts	*	every
+:core:shared	jvm	:core:browser-core,:core:signposts	*	every
+:core:http	jvm	:core:browser-core,:core:signposts	:engine:messages,:engine:messages-android,:engine:nearby,:engine:handoff,:engine:cloud-sync,:engine:web,:engine:intelligence-report,:app	every
+:core:messages-core	jvm	:core:browser-core,:core:signposts	:engine:*,:ui:feature:*,:app	listed
+:platform:strings	android	-	*	every
+:platform:android	android	:core:*,:platform:strings	*	every
+:engine:listen	jvm	:core:*	:engine:listen-android,:ui:shell,:app	every
+:engine:listen-android	android	:core:*,:platform:*,:engine:listen	:app	every
+:engine:messages	jvm	:core:*	:engine:messages-android,:engine:messages-model,:engine:nearby,:engine:handoff,:ui:feature:*,:google:push,:google:credentials,:app	listed
+:engine:messages-android	android	:core:*,:platform:*,:engine:messages	:app	listed
+:engine:messages-model	jvm	:core:*,:engine:messages	-	listed
+:engine:nearby	android	:core:*,:platform:*,:engine:messages	:ui:feature:*,:app	listed
+:engine:web	android	:core:*,:platform:*	*	every
+:engine:web-webview	android	:core:*,:platform:*,:engine:web,:engine:content-blocking	:app	every
+:engine:content-blocking	android	:core:*,:platform:*	*	every
+:engine:reader	android	:core:*,:platform:*	*	every
+:engine:intelligence	android	:core:*,:platform:*,:engine:web,:engine:reader	*	every
+:engine:intelligence-report	android	:core:*,:platform:*,:engine:intelligence	:app	listed
+:engine:import	jvm	:core:*	*	every
+:engine:handoff	jvm	:core:messages-core,:core:http,:core:browser-core,:core:signposts,:engine:messages	:app	listed
+:engine:system-sync	android	:core:*,:platform:*	*	every
+:engine:cloud-sync	jvm	:core:*	*	listed
+:engine:cloud-sync-android	android	:core:*,:platform:*,:engine:cloud-sync	:app	listed
+:ui:design-system	android	:core:*,:platform:*	:ui:*,:app	every
+:ui:design-system-compose	compose	:core:*,:platform:*,:ui:design-system	:ui:feature:*,:app	every
+:ui:soundtrack-rules	jvm	:core:*	:ui:soundtrack,:ui:feature:*,:app	every
+:ui:soundtrack	android	:core:*,:platform:*,:ui:soundtrack-rules	:ui:feature:*,:app	every
+:ui:tab-gallery	android	:core:*,:platform:*,:engine:*,:ui:design-system	:ui:shell,:app	every
+:ui:shell	android	:core:*,:platform:*,:engine:*,:ui:design-system,:ui:tab-gallery	:app	every
+:ui:scanner	android	:core:*,:platform:*,:ui:design-system	:ui:feature:passport,:ui:feature:messages,:ui:feature:sheets,:app	every
+:ui:feature:sheets	compose	:core:*,:platform:*,:engine:*,:ui:*	:ui:feature:*,:app	every
+:ui:feature:intro	compose	:core:*,:platform:*,:engine:*,:ui:*	:ui:feature:*,:app	every
+:ui:feature:passport	compose	:core:*,:platform:*,:engine:*,:ui:*	:ui:feature:*,:app	listed
+:ui:feature:messages	compose	:core:*,:platform:*,:engine:*,:ui:*	:ui:feature:*,:app	listed
+:ui:feature:comments	compose	:core:*,:platform:*,:engine:*,:ui:*	:ui:feature:*,:app	listed
+:ui:widget	android	:core:*,:platform:*,:ui:design-system	:app	every
+:google:push	android	:core:*,:platform:android,:engine:messages	:app	listed
+:google:credentials	android	:core:*,:platform:android,:engine:messages	:app	listed
+:google:referrer	android	:core:*,:platform:android	:app	listed
+:google:mlkit	android	:core:*,:platform:android,:engine:intelligence	:app	listed
+:google:cast	android	:core:*,:platform:android,:engine:web	:app	listed
+:testing:support	jvm	:core:*	test:*,:testing:*,:uitests,:benchmark,:baselineprofile	every
+:testing:phone	android	-	androidTest:*,:uitests,:benchmark,:baselineprofile	every
+:testing:web-contract	android	:core:browser-core,:engine:web,:testing:support	androidTest::engine:web-webview	every
+:app	app	*	:uitests,:benchmark,:baselineprofile	every
+:uitests	test	:testing:support,:testing:phone,:core:browser-core,:app	-	every
+:benchmark	test	:testing:support,:testing:phone,:core:browser-core,:app	-	every
+:baselineprofile	test	:testing:support,:testing:phone,:app	-	every

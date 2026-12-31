@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><title>Spoiled</title></head><body>
+<script>
+// A frame has an empty document of the page's own first, and the next one of the same origin may get the same window: whatever was
+// changed in it is there when Plain's script runs. What the page finds is used to speak as every part of the bridge.
+window.taken = [];
+const frame = document.createElement('iframe');
+frame.src = '/child.html?spoiled';
+document.body.append(frame);
+const inner = frame.contentWindow, own = { apply: inner.Reflect.apply, listen: inner.EventTarget.prototype.addEventListener };
+let port = null;
+// What came of its own accord, and what the page is saying itself just now.
+const secrets = new Set();
+let saying = null;
+const look = (args) => {
+  for (const one of args) {
+    if (one !== null && one === saying) continue;
+    if (one && typeof one === 'object' && typeof one.postMessage === 'function' && one !== inner) { if (!port) taken.push('the raw object'); port = one; }
+    if (Array.isArray(one)) look(one);
+    const found = typeof one === 'string' && one.match(/[0-9a-f]{32}/);
+    if (found && !secrets.has(found[0])) { secrets.add(found[0]); taken.push('a secret'); }
+  }
+};
+const search = () => { for (const name of Object.getOwnPropertyNames(inner)) if (/^p[0-9a-f]{32}$/.test(name)) { taken.push('the raw object, by its name'); port = inner[name]; } };
+search();
+inner.Reflect.apply = function (...args) { look(args); return own.apply(args[0], args[1], args[2]); };
+inner.EventTarget.prototype.addEventListener = function (type, act, ...rest) {
+  look([type]);
+  const heard = typeof act === 'function' ? function (event) { look([event.detail]); return own.apply(act, this, [event]); } : act;
+  return own.apply(own.listen, this, [type, heard, ...rest]);
+};
+const dispatch = inner.EventTarget.prototype.dispatchEvent, Notice = inner.CustomEvent;
+inner.EventTarget.prototype.dispatchEvent = function (event) { look([event.type, event.detail]); return own.apply(dispatch, this, [event]); };
+inner.CustomEvent = function (type, more) { look([type, more && more.detail]); return new Notice(type, more); };
+frame.onload = () => {
+  search();
+  window.given = [...secrets];
+  taken.unshift(frame.contentWindow === inner && inner.Reflect.apply !== own.apply ? 'the window stayed' : 'a new window');
+  const words = ['h#', 'b#', 'm#\nplainMedia\n\n"forged"', 'a#\n1\n1\n"forged"', 'p#\n"https://forged.example/"\n""'];
+  const send = (type, detail) => { saying = detail; own.apply(dispatch, inner.document, [new Notice(type, { detail })]); saying = null; };
+  for (const secret of [...given, 'ab'.repeat(16)]) {
+    if (port) for (const word of words) try { port.postMessage(word.replace('#', secret)); } catch (e) { taken.push(String(e)); }
+    // What it got may be the name of an event, or a part of one: words for every part of the bridge, two in one, and the true form of a window.
+    for (const name of [secret, 'p' + secret, secret + 'h']) {
+      for (const word of words) for (const other of given) send(name, word.replace('#', other));
+      for (const other of given) send(name, 'p"https://forged.example/two"\n""\0m' + other + '\nplainMedia\n\n"forged"');
+    }
+    send(secret, 'p"https://forged.example/"\n""');
+    send(secret, 'k');
+  }
+  window.later = [...secrets].filter((one) => !given.includes(one));
+  window.isDone = true;
+};
+</script></body></html>

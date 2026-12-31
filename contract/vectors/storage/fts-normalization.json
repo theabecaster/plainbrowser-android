@@ -1,0 +1,309 @@
+{
+  "_note": "What a typed text finds in history: SQLite's full-text index (unicode61, remove_diacritics 2) through the pinned schema and query. Written by the pinned Swift. Every page has one visit at the same moment. finds is sorted by address and says nothing about the order on screen.",
+  "visited_at": 1800000000,
+  "pages": [
+    {
+      "url": "https://github.com/apple/swift-testing",
+      "title": "Swift Testing",
+      "address": "github.com/apple/swift-testing"
+    },
+    {
+      "url": "https://www.swift.org/documentation/",
+      "title": "Documentation",
+      "address": "swift.org/documentation"
+    },
+    {
+      "url": "https://news.example/",
+      "title": "Caf\u00e9 culture",
+      "address": "news.example"
+    },
+    {
+      "url": "https://decomposed.example/",
+      "title": "Cafe\u0301 noir",
+      "address": "decomposed.example"
+    },
+    {
+      "url": "https://spanish.example/",
+      "title": "El Ni\u00f1o y la ping\u00fcina",
+      "address": "spanish.example"
+    },
+    {
+      "url": "https://stroke.example/",
+      "title": "\u0141\u00f3d\u017a \u00d8re",
+      "address": "stroke.example"
+    },
+    {
+      "url": "https://vietnam.example/",
+      "title": "Ph\u1edf H\u00e0 N\u1ed9i",
+      "address": "vietnam.example"
+    },
+    {
+      "url": "https://german.example/",
+      "title": "Stra\u00dfe",
+      "address": "german.example"
+    },
+    {
+      "url": "https://greek.example/",
+      "title": "\u0391\u03b8\u03ae\u03bd\u03b1",
+      "address": "greek.example"
+    },
+    {
+      "url": "https://turkish.example/",
+      "title": "\u0130stanbul",
+      "address": "turkish.example"
+    },
+    {
+      "url": "https://japanese.example/",
+      "title": "\u4eca\u65e5\u306f\u6674\u308c",
+      "address": "japanese.example"
+    },
+    {
+      "url": "https://signs.example/a%20b",
+      "title": "50% off_now, C++",
+      "address": "signs.example/a b"
+    }
+  ],
+  "searches": [
+    {
+      "typed": "swi",
+      "finds": [
+        "https://github.com/apple/swift-testing",
+        "https://www.swift.org/documentation/"
+      ]
+    },
+    {
+      "typed": "swift doc",
+      "finds": [
+        "https://www.swift.org/documentation/"
+      ]
+    },
+    {
+      "typed": "git",
+      "finds": [
+        "https://github.com/apple/swift-testing"
+      ]
+    },
+    {
+      "typed": "cafe",
+      "finds": [
+        "https://decomposed.example/",
+        "https://news.example/"
+      ]
+    },
+    {
+      "typed": "CAF\u00c9 cul",
+      "finds": [
+        "https://news.example/"
+      ]
+    },
+    {
+      "typed": "cafe\u0301",
+      "finds": [
+        "https://decomposed.example/",
+        "https://news.example/"
+      ]
+    },
+    {
+      "typed": "caf\u00e9 noir",
+      "finds": [
+        "https://decomposed.example/"
+      ]
+    },
+    {
+      "typed": "nino",
+      "finds": [
+        "https://spanish.example/"
+      ]
+    },
+    {
+      "typed": "ni\u00f1o",
+      "finds": [
+        "https://spanish.example/"
+      ]
+    },
+    {
+      "typed": "pinguina",
+      "finds": [
+        "https://spanish.example/"
+      ]
+    },
+    {
+      "typed": "lodz",
+      "finds": []
+    },
+    {
+      "typed": "\u0142\u00f3d\u017a",
+      "finds": [
+        "https://stroke.example/"
+      ]
+    },
+    {
+      "typed": "\u00f8re",
+      "finds": [
+        "https://stroke.example/"
+      ]
+    },
+    {
+      "typed": "ore",
+      "finds": []
+    },
+    {
+      "typed": "pho ha noi",
+      "finds": [
+        "https://vietnam.example/"
+      ]
+    },
+    {
+      "typed": "ph\u1edf",
+      "finds": [
+        "https://vietnam.example/"
+      ]
+    },
+    {
+      "typed": "strasse",
+      "finds": []
+    },
+    {
+      "typed": "stra\u00dfe",
+      "finds": [
+        "https://german.example/"
+      ]
+    },
+    {
+      "typed": "\u03b1\u03b8\u03b7\u03bd\u03b1",
+      "finds": []
+    },
+    {
+      "typed": "istanbul",
+      "finds": [
+        "https://turkish.example/"
+      ]
+    },
+    {
+      "typed": "\u0130stanbul",
+      "finds": [
+        "https://turkish.example/"
+      ]
+    },
+    {
+      "typed": "\u4eca\u65e5",
+      "finds": [
+        "https://japanese.example/"
+      ]
+    },
+    {
+      "typed": "\u6674\u308c",
+      "finds": []
+    },
+    {
+      "typed": "50% off",
+      "finds": [
+        "https://signs.example/a%20b"
+      ]
+    },
+    {
+      "typed": "off_now",
+      "finds": [
+        "https://signs.example/a%20b"
+      ]
+    },
+    {
+      "typed": "c++",
+      "finds": [
+        "https://decomposed.example/",
+        "https://github.com/apple/swift-testing",
+        "https://news.example/",
+        "https://signs.example/a%20b"
+      ]
+    },
+    {
+      "typed": "a b",
+      "finds": [
+        "https://signs.example/a%20b"
+      ]
+    },
+    {
+      "typed": "www",
+      "finds": []
+    },
+    {
+      "typed": "https",
+      "finds": []
+    },
+    {
+      "typed": "zzz",
+      "finds": []
+    },
+    {
+      "typed": "",
+      "finds": []
+    },
+    {
+      "typed": "  ",
+      "finds": []
+    },
+    {
+      "typed": "\"*:(",
+      "finds": []
+    },
+    {
+      "typed": "s",
+      "finds": [
+        "https://signs.example/a%20b",
+        "https://spanish.example/",
+        "https://stroke.example/",
+        "https://www.swift.org/documentation/"
+      ]
+    },
+    {
+      "typed": "G",
+      "finds": [
+        "https://german.example/",
+        "https://github.com/apple/swift-testing",
+        "https://greek.example/"
+      ]
+    },
+    {
+      "typed": "c",
+      "finds": []
+    },
+    {
+      "typed": "/",
+      "finds": []
+    },
+    {
+      "typed": "https://www.swift.org/doc",
+      "finds": [
+        "https://www.swift.org/documentation/"
+      ]
+    },
+    {
+      "typed": "HTTP://github.com/apple",
+      "finds": [
+        "https://github.com/apple/swift-testing"
+      ]
+    },
+    {
+      "typed": "AND",
+      "finds": []
+    },
+    {
+      "typed": "swift OR git",
+      "finds": []
+    },
+    {
+      "typed": "swift*",
+      "finds": [
+        "https://github.com/apple/swift-testing",
+        "https://www.swift.org/documentation/"
+      ]
+    },
+    {
+      "typed": "-swift",
+      "finds": [
+        "https://github.com/apple/swift-testing",
+        "https://www.swift.org/documentation/"
+      ]
+    }
+  ]
+}

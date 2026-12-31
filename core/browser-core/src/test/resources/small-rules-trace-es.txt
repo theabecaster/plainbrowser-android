@@ -1,0 +1,41 @@
+# What the pinned iPhone rules answered for made-up text, one call a line (SmallRulesTraceTests). Written by a Swift program beside them, with Spanish as the language of the app.
+S	Dr.	=Dr.
+S	\{1c5}. \{1f600}.	=\{1c5}.|=\{1f600}.
+S	U.\{a}\{4eca}\{65e5}\{3002} ; \{1f600}  St.\{a}D\{aa}. End.	=U.|=\{4eca}\{65e5}\{3002} ; \{1f600} St.|=D\{aa}. End.
+S	Hon.B.A.\{a}\{5e9}\{5dc}\{a}Lt.Cdr.	=Hon.B.A.|=\{5e9}\{5dc} Lt.Cdr.
+S	EE.and \{964} e\{202e}\{301} \{1f600}.	=EE.and \{964}|=e\{202e}\{301} \{1f600}.
+S	\{ab}No.\{bb}  \{10d0} J.K. \{bf}Qu\{e9}? D\{aa}. \{1f600}\{a0}(Yes.) yes!  x.Y	=\{ab}No.\{bb}|=\{10d0} J.K. \{bf}Qu\{e9}?|=D\{aa}. \{1f600} (Yes.) yes!|=x.Y
+S	D\{aa}.\{a0}3. a. e. c.  \{bf}Qu\{e9}? -\{a}x.Y\{a}What? J.K.\{a},	=D\{aa}. 3. a. e. c. \{bf}Qu\{e9}? - x.Y What?|=J.K. ,
+S	..\{202e}\{202e}. FF.	=..\{202e}\{202e}.|=FF.
+S	D\{aa}. \{1f600}a.m.J.K. S.p.\{1f600} p.m. Ph.D.\{a}\{1c5}. A.	=D\{aa}. \{1f600}a.m.J.K. S.p.\{1f600} p.m.|=Ph.D. \{1c5}.|=A.
+S	U\{301}.S.\{85}S.p.	=U\{301}.S.|=S.p.
+S	\{964} What?  Lt.Cdr. Foo.Bar \{964} FF.CC. Mr.  Sra.  \{964} End.\{a0}Dr.	=\{964}|=What?|=Lt.Cdr.|=Foo.Bar \{964}|=FF.CC. Mr. Sra. \{964}|=End.|=Dr.
+S	\{436}Inc. \{1f600}.Inc.What? FF.CC. p.m.	=\{436}Inc.|=\{1f600}.|=Inc.What?|=FF.CC. p.m.
+S	Lt.  \{24d0}. \{4eca}\{65e5}\{3002}\{a}- \{ab}No.\{bb}ande.g. FF.apple.com	=Lt. \{24d0}.|=\{4eca}\{65e5}\{3002} - \{ab}No.\{bb}ande.g.|=FF.apple.com
+S	a. e. c. Sra.\{5e9}\{5dc}\{a0}\{201c}Hi.\{201d}  a.\{a0}\{1c5}. D\{aa}.	=a. e. c. Sra.\{5e9}\{5dc} \{201c}Hi.\{201d} a.|=\{1c5}.|=D\{aa}.
+S	St.- A.U.S.A.\{a0}Then  Hon.B. Hon.B.EE.\{a0}...	=St.- A.U.S.A. Then Hon.B.|=Hon.B.EE. ...
+S	x.Y\{a0}D\{aa}.  \{bf}Qu\{e9}?\{a}Inc.Etc.\{a}Lt.Cdr.  Then C.\{a}\{3002} : world	=x.Y D\{aa}. \{bf}Qu\{e9}?|=Inc.Etc.|=Lt.Cdr.|=Then C. \{3002} : world
+S	\{10d0}\{a}e.g.\{a}, Inc.\{a}yes! U.Dr.	=\{10d0} e.g. , Inc. yes!|=U.Dr.
+S	worl\{661}d.\{a0}vs.  \{a0}Sra.	=worl\{661}d. vs. Sra.
+S	Hon.B.A. (Yes.) a. C.\{a0}\{24d0}.	=Hon.B.A.|=(Yes.) a.|=C. \{24d0}.
+S	Hello UU. yes!\{a0}a.m.  ; p.m. EE.  \{4eca}\{65e5}\{3002} \{964}\{a0}apple.com ... C.	=Hello UU. yes!|=a.m. ; p.m.|=EE.|=\{4eca}\{65e5}\{3002} \{964}|=apple.com ...|=C.
+S	Etc. \{2026} \{10d0}EE.	=Etc.|=\{2026} \{10d0}EE.
+S	5 \{1c5}.\{a0}x.Y St.\{a0}Foo.Bar , e.g. \{436} \{1f600} world\{a}No.\{a}and	=5 \{1c5}. x.Y St.|=Foo.Bar , e.g. \{436} \{1f600} world No. and
+S	5\{a0},\{436} p.ej.  U.S.  Foo.Bar \{10d0}	=5 ,\{436} p.ej. U.S. Foo.Bar \{10d0}
+S	\{2014} J.K.\{a}3.	=\{2014} J.K. 3.
+S	a.m.  J.K. FF.CC.\{416}\{2126}. D\{aa}.  \{4eca}\{65e5}\{3002}\{a0}\{5e9}\{5dc}\{a}A. \{1f600} \{4eca}\{65e5}\{4e09}\{3002} a.\{2026}	=a.m.|=J.K. FF.CC.\{416}\{2126}.|=D\{aa}. \{4eca}\{65e5}\{3002}|=\{5e9}\{5dc} A.|=\{1f600} \{4eca}\{65e5}\{4e09}\{3002}|=a.|=\{2026}
+S	D\{aa}. e.g.\{a0}x.Y \{1c5}.\{17f}\{a}apple.comFF.CC. \{24d0}.\{a0}vs\{bd}.	=D\{aa}. e.g. x.Y \{1c5}.\{17f} apple.comFF.CC. \{24d0}. vs\{bd}.
+S	J.K.	=J.K.
+S	Lt. \{964}	=Lt. \{964}
+S	Hello \{24d0}. U.S.A.\{a0}\{24d0}.  Hon.B.\{a}(Yes.) U.\{a0}\{1f600}.	=Hello \{24d0}.|=U.S.A. \{24d0}.|=Hon.B.|=(Yes.)|=U.|=\{1f600}.
+S	FF.\{2014}  FF. EE.  c/c. -	=FF.\{2014} FF.|=EE. c/c. -
+S	;\{a}U. Hello world\{a}e.g.  Lt.Cdr. 5\{a0}Sr.  \{645}\{61f} FF.CC.;	=; U.|=Hello world e.g. Lt.Cdr.|=5 Sr. \{645}\{61f}|=FF.CC.;
+S	\{3002} \{436}\{a0}Lt.Cdr. a.m.\{964} U.S. Ph.D. U. \{1f600}. \{4eca}\{65e5}\{3002} No.  p.	=\{3002}|=\{436} Lt.Cdr. a.m.\{964}|=U.S. Ph.D. U.|=\{1f600}.|=\{4eca}\{65e5}\{3002}|=No. p.
+S	\{24d0}. U. a. C.\{a}Mr.	=\{24d0}.|=U. a.|=C. Mr.
+S	a.m. \{1d7d9}\{2026}\{a0}\{201c}H\{df}i.\{201d} \{ab}No.\{bb}  \{2014} world.\{a0}\{2026} 3.14	=a.m.|=\{1d7d9}\{2026} \{201c}H\{df}i.\{201d}|=\{ab}No.\{bb} \{2014} world.|=\{2026} 3.14
+S	worldMr.\{a}vs.\{1f600}.5  \{1c5}.\{a}\{416}. vs. \{10d0}Ph.D. vs. 3.	=worldMr. vs.\{1f600}.5 \{1c5}.|=\{416}. vs. \{10d0}Ph.D. vs. 3.
+S	\{5e9}\{5dc}Lt.Cdr. Mr.	=\{5e9}\{5dc}Lt.Cdr.|=Mr.
+S	Mr. c/c.\{a0}UU. e.g.\{a0}Sra.Lt.\{a}UU. U.\{a0}Ph.D.  Lt.Cdr.	=Mr. c/c. UU. e.g. Sra.Lt.|=UU.|=U.|=Ph.D. Lt.Cdr.
+S	J.K.\{a}Ph.D.  Inc.p.ej. : \{10d0}  Then	=J.K. Ph.D. Inc.p.ej. : \{10d0} Then
+S	a. e. c. i.e	=a. e. c. i.e
+S	A.-  \{964}\{a}; \{964}  \{2026}\{a0}\{bf}Qu\{e9}? U. S.p.	=A.- \{964} ; \{964}|=\{2026} \{bf}Qu\{e9}?|=U.|=S.p.

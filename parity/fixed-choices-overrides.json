@@ -1,0 +1,502 @@
+{
+ "different": {
+  "privateTabsSaveDelay": {"iOS": {"seconds": 1.0}, "Android": {"seconds": 2.0}, "reason": "On iOS it starts again with each change. Here it starts with the first, so it is also the least time between two saves, and each is a sealed file and a record, both synced."}
+ },
+ "not on Android": {
+  "appStoreID": "The app's number in Apple's store. Google Play knows the app by its package name, which passportUpdateURLs holds.",
+  "debugPlainTeam(for:arguments:)": "iOS compiles it into debug builds only, and this module is in every build. It comes in the app's debug source set with step F4.1."
+ },
+ "Android only": {
+  "accountKeyBackups": "iCloud Keychain has no such limit; Block Store has 16 entries.",
+  "profileSearchMost": "On iOS a store has an id of its own and Plain never has to look for one.",
+  "profileSearchLimit": "On iOS a store has an id of its own and Plain never has to look for one.",
+  "profileSearchAtOnce": "On iOS a store has an id of its own and Plain never has to look for one.",
+  "profileWipeTimeout": "iOS removes a store as a whole and the system answers; Android's engine only empties one, and its answer may not come.",
+  "profileWipeTries": "iOS removes a store as a whole and the system answers; Android's engine only empties one, and its answer may not come.",
+  "profileWipeRetry": "iOS removes a store as a whole and the system answers; Android's engine only empties one, and its answer may not come.",
+  "profileMarkRenewal": "On iOS a store has an id of its own and needs no mark.",
+  "privateTidyLimit": "On iOS a private store is in memory and ends with the app; Android's engine writes it to the disk.",
+  "privateProfilesPerProcess": "iOS frees a private store with its last tab; Android's engine keeps each profile loaded until the process ends.",
+  "profileTidyRest": "iOS removes a store beside the app; Android's engine holds the main thread for it.",
+  "engineStartLimit": "iOS's engine is a part of the system and is there; Android's is an app of its own that has to start.",
+  "profileWaitLimit": "On iOS the system answers for its stores; Android's engine may not answer at all.",
+  "profileTidyDelay": "iOS removes a store at once; Android's engine deletes none that the process has loaded.",
+  "joinedAccountKeyReach": "On iOS the class of the Keychain item says it: this device only, and there it outlives a reinstall.",
+  "madeAccountKeyReach": "On iOS the class of the Keychain item says it: it syncs through iCloud Keychain.",
+  "regularWindowWidth": "iOS has size classes; Android's windows are told apart by their width in dp.",
+  "regularWindowHeight": "iOS has size classes; Android's windows are told apart by their height in dp.",
+  "launchFirstFrameLimit": "Android counts a launch from the start of the process, so a first run's wait has to end within the launch's budget.",
+  "commandsPerTurn": "On iOS each link is a call of its own from the system.",
+  "doorAddressLimit": "Android writes a link's address into its lists of tasks; iOS has none.",
+  "doorBurst": "On iOS a link has no Activity of its own that a window could cover.",
+  "doorLook": "On iOS a link has no Activity of its own that a window could cover.",
+  "doorQuiet": "On iOS a link has no Activity of its own that a window could cover.",
+  "doorTopWait": "iOS does not say that a link's app is in front before the person is at it.",
+  "recentsWordDoubt": "iOS tells a scene that it resigns; Android gives a word that may come to nothing.",
+  "recentsWordLate": "iOS tells a scene that it resigns; Android gives a word that may come to nothing.",
+  "doorWait": "On iOS a link has no Activity of its own that a window could cover.",
+  "importMaxKeptBytes": "An iPhone app may use far more memory than an Android app's heap has.",
+  "importMaxWorkBytes": "Android's own limit to the work that a made file may ask for.",
+  "knownDeliveries": "On iOS no window has a copy of a command.",
+  "windowGoneLook": "Android does not say that a task was closed; a window counts as closed only after two looks.",
+  "windowLaunchWait": "Android does not say that a window it was asked for never came.",
+  "pageSheetChipScale": "Many Android phones are narrower than the narrowest iPhone.",
+  "windowWakeWait": "Android may refuse to wake a task, and says nothing.",
+  "privateFilesAside": "Android's private tabs are in several files, and one that does not open is kept for a while (plan 04, D8).",
+  "hapticLatest": "On iOS a number private to HapticFigurePlayer. Here it also holds for a call that waited in the motor's own thread.",
+  "savedTextLimit": "iOS keeps a window's values itself. Android takes 1 MB from the whole app at once and ends an app that hands over more.",
+  "tabPostLimit": "The same 200 as on iOS, where the number is private to the two lists of the shell and in no table of choices.",
+  "historyRemovalsKept": "iOS keeps the last 8 clears, a number in its recorder and in no table of choices. Here single deletes are in the same list.",
+  "bridgeReplyTimeout": "WebKit carries the answer itself. Here it is a message of its own, which can get lost (2.3 of plan 02).",
+  "documentsPerView": "WebKit keeps the frames itself. The app's own list of them has an end.",
+  "durableCheckpointWait": "iOS does not wait there. Plan 04, D6 gives Android's durable checkpoint a bound.",
+  "idleDatabaseClose": "iOS keeps every profile's database open. Plan 04, D6 closes an idle one.",
+  "observerRetryWait": "Plan 04, D6 has a failed read tried again.",
+  "glassBlur": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
+  "glassSaturation": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
+  "glassRimInk": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
+  "glassRimInkByDay": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
+  "glassLightOverDark": "iOS's glass takes its light from what lies behind it. Plan 03, 2.5 has Android draw its own.",
+  "darkGroundWhite": "iOS's glass sees the page behind it. Android's is told the page's ground, and has one look for a bright one and one for a dark one.",
+  "glassGoldInk": "iOS's glass takes its light from what lies behind it. Plan 03, 2.5 has Android draw its own.",
+  "messagesAnswerMaxBytes": "Here nothing is read whole without a limit (C5.1).",
+  "suggestionAnswerMaxBytes": "Here nothing is read whole without a limit (C5.2).",
+  "replySettleWindow": "Android stores a reply until its work has sent it, so its one try needs an end.",
+  "replyReadLimit": "iOS gives a reply 15 s as a whole. Here a work reads the queue for it, and the read needs a limit of its own.",
+  "owedSendLimit": "iOS ends a send from a notification with the 15 s of its reply. Here a work sends, and one that hangs would hold up every later one.",
+  "owedQuickTries": "Android starts Plain again by itself for what is owed. iOS does not, so nothing there can end the process again and again.",
+  "notificationMemory": "iOS keeps no ledger of its notifications: the system tells which ones are on screen, and the extension is asked before a push is shown.",
+  "damagedStoreLife": "What is put aside here is the whole database, so it does not stay for good.",
+  "countdownAnswerLife": "iOS judges an answer in the app that is running. On Android it is stored until its countdown's message has come.",
+  "replyDraftLife": "On iOS such replies go after messagesWaitingReplyKeep, as the queue does. Here the words stay as a draft.",
+  "owedTimedWorkDelay": "iOS has no work that starts Plain again for a reply.",
+  "maxPages": "The same 8 as on iOS, where the number is in EngineChoices, which is not in the table of choices.",
+  "maxKeptPages": "WebKit shows a page at once when it comes back to its window. WebView shows nothing for a moment unless it stayed there.",
+  "pageDrawnWait": "WebKit's page is there with the view. Here a cover waits for the engine's word.",
+  "rewarmDelay": "The same second as on iOS, where the number is in EngineChoices, which is not in the table of choices.",
+  "rewarmRetry": "As on iOS, in EngineChoices there.",
+  "rewarmRetries": "As on iOS, in EngineChoices there.",
+  "historyStepWait": "WebKit goes to an entry that is given to it. Here a script goes there where WebView's own step would pass a page by, and a script may be stuck.",
+  "pagesBackstopWait": "WebKit asks its content rules at every hop. WebView shows no hop of a form that is sent on, so its page is asked about when it is there.",
+  "pageBlurWait": "WebKit keeps a page for Back whatever its scripts say as it goes. Chromium throws it out for a word that comes once the next page is there.",
+  "pageGroundWait": "WebKit tells the colour under the page by itself. Here a script reads it, and a page may change it at every frame.",
+  "freshStartWait": "iOS brings its engine. Here it is another app, and one that did not start gets a second try only in a new process.",
+  "tapWindow": "The same second as on iOS, where the number is in EngineChoices, which is not in the table of choices.",
+  "appLinkRedirectChecks": "As on iOS, in EngineChoices there.",
+  "appLinkReturnWindow": "As on iOS, in EngineChoices there.",
+  "pagePictureWait": "As on iOS, where the number stands at the request (LinkMenu.fetchImage).",
+  "pagePictureMaxBytes": "An Android app has far less memory of its own, and would end with a picture that is too large.",
+  "httpsTryWait": "WebKit tries https by itself, with a time limit of its own. WebView has no such try, so Plain makes it.",
+  "externalAppLimit": "As on iOS, in EngineChoices there.",
+  "externalAppWindow": "As on iOS, in EngineChoices there.",
+  "popupLimit": "As on iOS, in EngineChoices there.",
+  "popupWindow": "As on iOS, in EngineChoices there.",
+  "dialogLimit": "As on iOS, in EngineChoices there.",
+  "dialogWindow": "As on iOS, in EngineChoices there.",
+  "mediaStateGrace": "WebKit can be asked whether a page plays. WebView cannot, so what a page said last counts for a while.",
+  "hiddenGestureLineInset": "An iPhone always tells of its home indicator. An Android phone may hide its gesture line and tell of nothing there.",
+  "glassDrawingWait": "iOS draws its glass itself. Here Plain's own drawings are made by another thread while the window is made.",
+  "messagesOperationLife": "How long an operation with a key may be sent again. The iPhone tries once and tells.",
+  "searchAheadQuiet": "Android makes a GPU program when something is first drawn with it. Here the search's are made ahead, in a quiet window.",
+  "searchAheadPause": "Between two pieces of that drawing.",
+  "searchAheadNote": "From that drawing to the note that it was made."
+ },
+ "time": {
+  "contentModeCrossfade": {
+   "unit": "seconds",
+   "reason": "The length of the cross-fade."
+  },
+  "cookieBannerPrehideTimeout": {
+   "unit": "milliseconds",
+   "reason": "How long a likely banner stays hidden before it shows again."
+  },
+  "cookieBannerWatchMilliseconds": {
+   "unit": "milliseconds",
+   "reason": "How long a page is watched for a late banner."
+  },
+  "darkPagesCheckDelay": {
+   "unit": "milliseconds",
+   "reason": "The wait before a page's lightness is checked."
+  },
+  "darkPagesCheckSlice": {
+   "unit": "milliseconds",
+   "reason": "The script time of one slice of the check."
+  },
+  "darkPagesFirstFrameBudget": {
+   "unit": "milliseconds",
+   "reason": "The script time spent in the first frame."
+  },
+  "darkPagesLateComponentChecks": {
+   "unit": "milliseconds",
+   "reason": "When after the load late components are looked for."
+  },
+  "darkPagesSheetCheckInterval": {
+   "unit": "milliseconds",
+   "reason": "How often the style sheets are looked at."
+  },
+  "darkPagesSliceBudget": {
+   "unit": "milliseconds",
+   "reason": "The script time of one idle slice."
+  },
+  "darkPagesWatchDelay": {
+   "unit": "milliseconds",
+   "reason": "The wait that gathers a page's changes into one pass."
+  },
+  "framelessClockWait": {
+   "unit": "seconds",
+   "reason": "The wait before the clock."
+  },
+  "framelessColumnWait": {
+   "unit": "seconds",
+   "reason": "How long a new width is waited for."
+  },
+  "framelessDipDelay": {
+   "unit": "seconds",
+   "reason": "The wait before the dip."
+  },
+  "framelessEdgeSecondTap": {
+   "unit": "seconds",
+   "reason": "The longest wait for a second tap."
+  },
+  "framelessEdgeTapTime": {
+   "unit": "seconds",
+   "reason": "The longest touch that is a tap."
+  },
+  "framelessFieldTouch": {
+   "unit": "seconds",
+   "reason": "How long a touch counts as the cause of a field."
+  },
+  "framelessFieldWait": {
+   "unit": "seconds",
+   "reason": "How long a page may take to say whether a field has the keys."
+  },
+  "framelessFoldBack": {
+   "unit": "seconds",
+   "reason": "The length of the motion."
+  },
+  "framelessFoldIn": {
+   "unit": "seconds",
+   "reason": "The length of the motion."
+  },
+  "framelessFoldPress": {
+   "unit": "seconds",
+   "reason": "The length of the motion."
+  },
+  "framelessHintMinimum": {
+   "unit": "seconds",
+   "reason": "The least time the hint shows."
+  },
+  "framelessHintRead": {
+   "unit": "seconds",
+   "reason": "The time it takes to read the hint."
+  },
+  "framelessNewTabWait": {
+   "unit": "seconds",
+   "reason": "How long a new tab may be empty before it counts as a page."
+  },
+  "framelessPageWait": {
+   "unit": "seconds",
+   "reason": "The longest the page takes to show its new lines."
+  },
+  "framelessPaintWait": {
+   "unit": "seconds",
+   "reason": "The time until a page that has drawn nothing yet is asked again."
+  },
+  "framelessPauseWindow": {
+   "unit": "seconds",
+   "reason": "The time in which pauses are counted."
+  },
+  "framelessReturnPatience": {
+   "unit": "seconds",
+   "reason": "How long before a busy page is looked at less often."
+  },
+  "framelessReturnSlowLook": {
+   "unit": "seconds",
+   "reason": "How often a slow return is looked at."
+  },
+  "framelessReturnWait": {
+   "unit": "seconds",
+   "reason": "How long the page is quiet before it is alone again."
+  },
+  "framelessTipLook": {
+   "unit": "seconds",
+   "reason": "How often the tip looks again."
+  },
+  "framelessTipRead": {
+   "unit": "seconds",
+   "reason": "The time it takes to read the tip."
+  },
+  "framelessTipRest": {
+   "unit": "seconds",
+   "reason": "How long the page rests before the tip."
+  },
+  "framelessTipStay": {
+   "unit": "seconds",
+   "reason": "How long the tip stays."
+  },
+  "helpPlaceGivesUpAfter": {
+   "unit": "seconds",
+   "reason": "How long a mark's row is waited for."
+  },
+  "helpPlaceSettle": {
+   "unit": "seconds",
+   "reason": "The wait for a screen to settle before the mark."
+  },
+  "introHapticsBassDecay": {
+   "unit": "seconds",
+   "reason": "The length of a touch's decay."
+  },
+  "introHapticsBassDuration": {
+   "unit": "seconds",
+   "reason": "The length of the tail under a long bass note's tap."
+  },
+  "introHapticsBassPickupDuration": {
+   "unit": "seconds",
+   "reason": "The length of the tail under a short pickup note's tap."
+  },
+  "introHapticsDuckHold": {
+   "unit": "seconds",
+   "reason": "How long the haptic music is quiet after a haptic of the interface."
+  },
+  "introHapticsDutyWindow": {
+   "unit": "seconds",
+   "reason": "The time over which the share of touch is counted."
+  },
+  "introHapticsEndingWait": {
+   "unit": "seconds",
+   "reason": "The wait for the ending."
+  },
+  "introHapticsLead": {
+   "unit": "seconds",
+   "reason": "How far ahead a pattern is handed over."
+  },
+  "introHapticsMaxContinuous": {
+   "unit": "seconds",
+   "reason": "The longest continuous touch."
+  },
+  "introHapticsPatternLength": {
+   "unit": "seconds",
+   "reason": "How far ahead one pattern goes."
+  },
+  "introHapticsRefresh": {
+   "unit": "seconds",
+   "reason": "The longest before a new pattern."
+  },
+  "introHapticsSyncTarget": {
+   "unit": "seconds",
+   "reason": "The largest difference between sound and touch."
+  },
+  "introHapticsTapticLatency": {
+   "unit": "seconds",
+   "reason": "The delay of the motor."
+  },
+  "introHapticsTransientLength": {
+   "unit": "seconds",
+   "reason": "The time one tap counts as."
+  },
+  "introVolumeSliderLinger": {
+   "unit": "seconds",
+   "reason": "How long the slider stays after its last change."
+  },
+  "messagesCountdownAnswerFailedSeconds": {
+   "unit": "seconds",
+   "reason": "How long a failed answer shows."
+  },
+  "messagesCountdownAnswerPendingLimit": {
+   "unit": "seconds",
+   "reason": "The longest an answer waits."
+  },
+  "messagesCountdownAnswerPendingSeconds": {
+   "unit": "seconds",
+   "reason": "The time the bar takes to fill."
+  },
+  "messagesCountdownCardLife": {
+   "unit": "seconds",
+   "reason": "The longest a card lives."
+  },
+  "messagesCountdownCardPressSeconds": {
+   "unit": "seconds",
+   "reason": "How long a press takes to show on the card."
+  },
+  "messagesCountdownExtendStep": {
+   "unit": "seconds",
+   "reason": "The time one tap adds."
+  },
+  "messagesCountdownIntroSweepDelay": {
+   "unit": "seconds",
+   "reason": "The wait before the sweep."
+  },
+  "messagesCountdownIntroSweepSeconds": {
+   "unit": "seconds",
+   "reason": "The length of the sweep."
+  },
+  "messagesCountdownPresets": {
+   "unit": "seconds",
+   "reason": "The lengths of a countdown."
+  },
+  "messagesCountdownSettle": {
+   "unit": "seconds",
+   "reason": "How long a finished countdown stays."
+  },
+  "messagesGalleryMenuCloseWait": {
+   "unit": "seconds",
+   "reason": "The longest a pin's move waits for the hold menu to close."
+  },
+  "messagesGroupingSeconds": {
+   "unit": "seconds",
+   "reason": "The longest gap between messages of one group."
+  },
+  "messagesJoinLifeRange": {
+   "unit": "seconds",
+   "reason": "The shortest and the longest life of a join code."
+  },
+  "messagesPinMoveHold": {
+   "unit": "seconds",
+   "reason": "How long a drop's order is kept."
+  },
+  "messagesReactionHalfLife": {
+   "unit": "seconds",
+   "reason": "The time after which a use counts half."
+  },
+  "messagesRetrySettle": {
+   "unit": "seconds",
+   "reason": "The least time Sending shows."
+  },
+  "messagesShareCardWait": {
+   "unit": "seconds",
+   "reason": "How long a card is waited for."
+  },
+  "messagesTimeBreakSeconds": {
+   "unit": "seconds",
+   "reason": "The gap after which a time shows."
+  },
+  "messagesTypingHandoff": {
+   "unit": "seconds",
+   "reason": "How long a typing bubble holds its place."
+  },
+  "messagesVideoControlsStay": {
+   "unit": "seconds",
+   "reason": "How long the controls stay."
+  },
+  "messagesVideoSkip": {
+   "unit": "seconds",
+   "reason": "How far a skip goes in the video."
+  },
+  "pageTopEaseFrameGap": {
+   "unit": "seconds",
+   "reason": "The longest gap between two scroll callbacks of one move."
+  },
+  "paneFocusFade": {
+   "unit": "seconds",
+   "reason": "The length of the fade."
+  },
+  "passportSessionWait": {
+   "unit": "seconds",
+   "reason": "How long a sign-in waits for the engine's first read."
+  },
+  "pullSpinnerLongest": {
+   "unit": "seconds",
+   "reason": "The longest the pull's spinner stays."
+  },
+  "readerSwipeHoldLimit": {
+   "unit": "seconds",
+   "reason": "How long a finger may rest at Reader's edge before it is a press and the swipe steps aside."
+  },
+  "sidePaneProjection": {
+   "unit": "seconds",
+   "reason": "How far ahead in time a release is projected."
+  },
+  "sidePaneReleaseStillness": {
+   "unit": "seconds",
+   "reason": "How long a finger is still before its speed no longer counts."
+  },
+  "sidebarCombineDwell": {
+   "unit": "seconds",
+   "reason": "How long a drag rests on a row before it combines."
+  },
+  "soundtrackCutFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackDuckFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackEndFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackFadeIn": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackLevelStep": {
+   "unit": "seconds",
+   "reason": "The time between two steps of a level."
+  },
+  "soundtrackLook": {
+   "unit": "seconds",
+   "reason": "How often Plain looks whether the silence is over."
+  },
+  "soundtrackMuteFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackOtherAudioFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackReleasePadding": {
+   "unit": "seconds",
+   "reason": "The wait after a fade before the engine is released."
+  },
+  "soundtrackReturnFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade, the same as soundtrackFadeIn."
+  },
+  "soundtrackSceneFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackSchedulingMargin": {
+   "unit": "seconds",
+   "reason": "The margin before a scheduled event."
+  },
+  "soundtrackStartLead": {
+   "unit": "seconds",
+   "reason": "How far ahead the start is scheduled."
+  },
+  "soundtrackTakeoverFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "soundtrackVoiceOverFade": {
+   "unit": "seconds",
+   "reason": "The length of a fade."
+  },
+  "splashFirstRunWait": {
+   "unit": "seconds",
+   "reason": "The longest the first frame waits."
+  },
+  "startPictureIdleDelay": {
+   "unit": "seconds",
+   "reason": "The wait before the picture is drawn again."
+  },
+  "switcherHintRise": {
+   "unit": "seconds",
+   "reason": "The length of the hint's rise."
+  },
+  "switcherHintSettle": {
+   "unit": "seconds",
+   "reason": "The wait before the hint."
+  },
+  "switcherHintWindow": {
+   "unit": "seconds",
+   "reason": "The longest the menu may take to go; after that the hint is skipped."
+  },
+  "translateMutationDelay": {
+   "unit": "milliseconds",
+   "reason": "The wait that gathers new text into one request."
+  }
+ }
+}

@@ -1,0 +1,2 @@
+# UI tests that scripts/check.sh leaves out in tiers 1 and 2 (docs/testing.md, "Results"). Tier 3 runs them.
+# One per line: Class/test   # <date> <reason>; <who fixes it>. A test leaves the list when it is fixed. An empty list is the goal.

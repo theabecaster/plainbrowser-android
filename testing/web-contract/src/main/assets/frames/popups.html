@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><title>Pop-ups</title></head><body>
+<script>
+window.openMany = (count) => { let opened = 0; for (let i = 0; i < count; i++) if (window.open('/next?' + i, 'name', 'width=100,noopener')) opened++; return opened; };
+</script></body></html>

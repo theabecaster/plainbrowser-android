@@ -1,0 +1,35 @@
+# What each negative control must see: the fault, the tests that must fail, and how. Tests and messages are regular expressions that have to
+# match whole; a row may name several tests, and each of them must fail. The build stops at any other failure.
+# A fault without a row stops the build too.
+wrongSealLabel	EnvelopeTest: every envelope opens, and its signature is the sender's: .*	sp2\.EnvelopeException: undecryptable
+wrongSealLabel	EnvelopeTest: a signature is good for one key and one header only: (text|reply)	sp2\.EnvelopeException: undecryptable
+wrongSealLabel	EnvelopeTest: with its ephemeral key an envelope is made again byte for byte: .*	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongSealLabel	EnvelopeTest: the suite, the public keys, the prekey id and info	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongSealLabel	PublishedVectorsTest: envelope_text and envelope_reply open	sp2\.EnvelopeException: undecryptable
+wrongSealLabel	PublishedVectorsTest: the three changed ones are refused	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongSealLabel	WrittenForSwiftTest: writing again changes nothing	org\.opentest4j\.AssertionFailedError: expected: <\{
+wrongSealLabel	WrittenForSwiftTest: every envelope is Kotlin's own and opens	sp2\.EnvelopeException: undecryptable
+wrongSignatureLabel	EnvelopeTest: every envelope opens, and its signature is the sender's: .*	org\.opentest4j\.AssertionFailedError: expected: <true> but was: <false>
+wrongSignatureLabel	PublishedVectorsTest: envelope_text and envelope_reply open	org\.opentest4j\.AssertionFailedError: envelope_text ==> expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongSignatureLabel	WrittenForSwiftTest: writing again changes nothing	org\.opentest4j\.AssertionFailedError: expected: <\{
+wrongSignatureLabel	WrittenForSwiftTest: every envelope is Kotlin's own and opens	org\.opentest4j\.AssertionFailedError: expected: <true> but was: <false>
+wrongPskId	DeviceJoinTest: the encoded payload is cleared, and the secret is lent and not copied	sp2\.DeviceJoin\$JoinException: open
+wrongPskId	DeviceJoinTest: every answer opens: .*	sp2\.DeviceJoin\$JoinException: open
+wrongPskId	DeviceJoinTest: with its ephemeral key an answer is made again byte for byte: .*	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongPskId	DeviceJoinTest: the good answer opens	sp2\.DeviceJoin\$JoinException: open
+wrongPskId	DeviceJoinTest: the suite and the psk id	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+wrongPskId	WrittenForSwiftTest: writing again changes nothing	org\.opentest4j\.AssertionFailedError: expected: <\{
+wrongPskId	WrittenForSwiftTest: every code and answer is right	sp2\.DeviceJoin\$JoinException: open
+swappedSender	EnvelopeTest: an envelope that Kotlin seals opens in Kotlin, each time with other bytes: .*	org\.opentest4j\.AssertionFailedError: expected: <EnvelopeHeader\(.*senderAccount=([0-9a-f]+), .*recipientAccount=([0-9a-f]+), .*\)> but was: <EnvelopeHeader\(.*senderAccount=\2, .*recipientAccount=\1, .*\)>
+swappedSender	EnvelopeTest: every envelope opens, and its signature is the sender's: .*	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+swappedSender	EnvelopeTest: a signature is good for one key and one header only: (text|reply)	org\.opentest4j\.AssertionFailedError: sender and recipient swapped ==> expected: <false> but was: <true>
+swappedSender	EnvelopeTest: with its ephemeral key an envelope is made again byte for byte: .*	org\.opentest4j\.AssertionFailedError: expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+swappedSender	PaddingTest: every size gets its bucket or is refused: \{"body_length":[1-9].*	org\.opentest4j\.AssertionFailedError: array contents differ at index \[59\], .*
+swappedSender	PublishedVectorsTest: envelope_text and envelope_reply open	org\.opentest4j\.AssertionFailedError: envelope_text ==> expected: <[0-9a-f]+> but was: <[0-9a-f]+>
+swappedSender	WrittenForSwiftTest: writing again changes nothing	java\.lang\.IllegalStateException: text: Kotlin does not open its own envelope
+noRecipientKeyCheck	DeviceJoinTest: an answer sealed to another key under the code's info and secret is refused	org\.opentest4j\.AssertionFailedError: Expected sp2\.DeviceJoin\.JoinException to be thrown, but nothing was thrown\.
+noRecipientKeyCheck	DeviceJoinTest: every changed answer is refused: sealed to another key, with this code's info and secret: .*	org\.opentest4j\.AssertionFailedError: Expected sp2\.DeviceJoin\.JoinException to be thrown, but nothing was thrown\.
+noPaddingCheck	PaddingTest: every plaintext is parsed or malformed: the (first|last) byte of the padding is not zero	org\.opentest4j\.AssertionFailedError: expected: <malformed> but was: <parsed>
+noOddSignatures	SignaturesTest: the seam says what CryptoKit says: (speccheck [01]|(order [248]|order 8, the other sign): holds with k mod L only|the neutral point: holds)	org\.opentest4j\.AssertionFailedError: expected: <true> but was: <false>
+noOddSignatures	SignaturesTest: the seam says what CryptoKit says: speccheck [45]	org\.opentest4j\.AssertionFailedError: expected: <false> but was: <true>
+noClearing	DeviceJoinTest: the encoded payload is cleared, and the secret is lent and not copied	org\.opentest4j\.AssertionFailedError: the encoded payload is cleared ==> expected: <true> but was: <false>

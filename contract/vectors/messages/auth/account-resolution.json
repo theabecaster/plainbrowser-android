@@ -1,0 +1,397 @@
+{
+ "_note": "Which account a sign-in opens (plan 04 D1, cases 1 to 3 and 7), by the pinned Go server with a database. Before each case there are two accounts: one made by email, one made with Apple. allow_create null: the request leaves it out. then: what a banned account's new session may do; the delete comes after a reauth with the same method. The pin has no Google and no restore key (cases 5 and 6, G1 to G9). Case 4 is decided on the phone.",
+ "cases": [
+  {
+   "case": "known",
+   "sign_in": "email",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known",
+   "sign_in": "email",
+   "allow_create": true,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known",
+   "sign_in": "email",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known, typed in capitals and with spaces",
+   "sign_in": "email",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known, while an invite is needed",
+   "sign_in": "email",
+   "allow_create": null,
+   "invite_gate": true,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "email",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 201,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "a new account",
+   "accounts_made": 1,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "email",
+   "allow_create": true,
+   "invite_gate": false,
+   "status": 201,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "a new account",
+   "accounts_made": 1,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "email",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 404,
+   "error": "no_account",
+   "signup_ticket": false,
+   "opens": "none",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "unknown, while an invite is needed",
+   "sign_in": "email",
+   "allow_create": null,
+   "invite_gate": true,
+   "status": 403,
+   "error": "invite_required",
+   "signup_ticket": false,
+   "opens": "none",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known",
+   "sign_in": "apple",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known",
+   "sign_in": "apple",
+   "allow_create": true,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known",
+   "sign_in": "apple",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known, while an invite is needed",
+   "sign_in": "apple",
+   "allow_create": null,
+   "invite_gate": true,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "apple",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 201,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "a new account",
+   "accounts_made": 1,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "apple",
+   "allow_create": true,
+   "invite_gate": false,
+   "status": 201,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "a new account",
+   "accounts_made": 1,
+   "then": []
+  },
+  {
+   "case": "unknown",
+   "sign_in": "apple",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 404,
+   "error": "no_account",
+   "signup_ticket": false,
+   "opens": "none",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "unknown, while an invite is needed",
+   "sign_in": "apple",
+   "allow_create": null,
+   "invite_gate": true,
+   "status": 403,
+   "error": "invite_required",
+   "signup_ticket": true,
+   "opens": "none",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "unknown, no account wanted, while an invite is needed",
+   "sign_in": "apple",
+   "allow_create": false,
+   "invite_gate": true,
+   "status": 404,
+   "error": "no_account",
+   "signup_ticket": false,
+   "opens": "none",
+   "accounts_made": 0,
+   "then": []
+  },
+  {
+   "case": "known and banned",
+   "sign_in": "email",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": [
+    {
+     "method": "GET",
+     "path": "/v1/account",
+     "status": 200,
+     "error": ""
+    },
+    {
+     "method": "GET",
+     "path": "/v1/account/status",
+     "status": 200,
+     "error": "",
+     "state": "banned"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/auth/methods",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "PUT",
+     "path": "/v1/account/handle",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/account/delete",
+     "status": 200,
+     "error": ""
+    }
+   ]
+  },
+  {
+   "case": "known and banned",
+   "sign_in": "email",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made by email",
+   "accounts_made": 0,
+   "then": [
+    {
+     "method": "GET",
+     "path": "/v1/account",
+     "status": 200,
+     "error": ""
+    },
+    {
+     "method": "GET",
+     "path": "/v1/account/status",
+     "status": 200,
+     "error": "",
+     "state": "banned"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/auth/methods",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "PUT",
+     "path": "/v1/account/handle",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/account/delete",
+     "status": 200,
+     "error": ""
+    }
+   ]
+  },
+  {
+   "case": "known and banned",
+   "sign_in": "apple",
+   "allow_create": null,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": [
+    {
+     "method": "GET",
+     "path": "/v1/account",
+     "status": 200,
+     "error": ""
+    },
+    {
+     "method": "GET",
+     "path": "/v1/account/status",
+     "status": 200,
+     "error": "",
+     "state": "banned"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/auth/methods",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "PUT",
+     "path": "/v1/account/handle",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/account/delete",
+     "status": 200,
+     "error": ""
+    }
+   ]
+  },
+  {
+   "case": "known and banned",
+   "sign_in": "apple",
+   "allow_create": false,
+   "invite_gate": false,
+   "status": 200,
+   "error": "",
+   "signup_ticket": false,
+   "opens": "the account made with Apple",
+   "accounts_made": 0,
+   "then": [
+    {
+     "method": "GET",
+     "path": "/v1/account",
+     "status": 200,
+     "error": ""
+    },
+    {
+     "method": "GET",
+     "path": "/v1/account/status",
+     "status": 200,
+     "error": "",
+     "state": "banned"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/auth/methods",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "PUT",
+     "path": "/v1/account/handle",
+     "status": 403,
+     "error": "account_banned"
+    },
+    {
+     "method": "POST",
+     "path": "/v1/account/delete",
+     "status": 200,
+     "error": ""
+    }
+   ]
+  }
+ ]
+}

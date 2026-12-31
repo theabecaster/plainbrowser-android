@@ -1,0 +1,1 @@
+return !!document.querySelector('form#challenge-form, form[action*="anomaly"], #captcha-form, form[action*="captcha"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="challenges.cloudflare"]') || /\/sorry\/|captcha|anomaly/i.test(location.pathname)

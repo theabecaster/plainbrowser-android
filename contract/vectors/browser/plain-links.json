@@ -1,0 +1,491 @@
+{
+  "_note": "Plain's own links. written: the link the app makes for a command, and what it reads back. read: a link from outside and its command, null for none. A debug build of iOS also takes from=app on open, for its UI tests; that is not the product's and is left out here.",
+  "written": [
+    {
+      "command": {
+        "do": "focus_search"
+      },
+      "link": "plainbrowser://search",
+      "reads_back": {
+        "do": "focus_search"
+      }
+    },
+    {
+      "command": {
+        "do": "search",
+        "words": "plain browser"
+      },
+      "link": "plainbrowser://search?q=plain%20browser",
+      "reads_back": {
+        "do": "search",
+        "words": "plain browser"
+      }
+    },
+    {
+      "command": {
+        "do": "search",
+        "words": "a&b=c+d #\u00e9\ud83d\ude00%"
+      },
+      "link": "plainbrowser://search?q=a%26b%3Dc+d%20%23%C3%A9%F0%9F%98%80%25",
+      "reads_back": {
+        "do": "search",
+        "words": "a&b=c+d #\u00e9\ud83d\ude00%"
+      }
+    },
+    {
+      "command": {
+        "do": "open",
+        "url": "https://example.com/a?b=c&d=%26#e",
+        "from": "system"
+      },
+      "link": "plainbrowser://open?url=https://example.com/a?b%3Dc%26d%3D%2526%23e",
+      "reads_back": {
+        "do": "open",
+        "url": "https://example.com/a?b=c&d=%26#e",
+        "from": "system"
+      }
+    },
+    {
+      "command": {
+        "do": "open",
+        "url": "https://example.com/a?b=c&d=%26#e",
+        "from": "other_app"
+      },
+      "link": "plainbrowser://open?url=https://example.com/a?b%3Dc%26d%3D%2526%23e",
+      "reads_back": {
+        "do": "open",
+        "url": "https://example.com/a?b=c&d=%26#e",
+        "from": "system"
+      }
+    },
+    {
+      "command": {
+        "do": "new_tab"
+      },
+      "link": "plainbrowser://new-tab",
+      "reads_back": {
+        "do": "new_tab"
+      }
+    },
+    {
+      "command": {
+        "do": "new_private_tab"
+      },
+      "link": "plainbrowser://private-tab",
+      "reads_back": {
+        "do": "new_private_tab"
+      }
+    },
+    {
+      "command": {
+        "do": "show_tabs"
+      },
+      "link": "plainbrowser://tabs",
+      "reads_back": {
+        "do": "show_tabs"
+      }
+    },
+    {
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": null
+      },
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555",
+      "reads_back": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": null
+      }
+    },
+    {
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": "66666666-7777-4888-9999-AAAAAAAAAAAA",
+        "account_tag": null
+      },
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=66666666-7777-4888-9999-AAAAAAAAAAAA",
+      "reads_back": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": "66666666-7777-4888-9999-AAAAAAAAAAAA",
+        "account_tag": null
+      }
+    },
+    {
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": "66666666-7777-4888-9999-AAAAAAAAAAAA",
+        "account_tag": "Ab_-9"
+      },
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=66666666-7777-4888-9999-AAAAAAAAAAAA&a=Ab_-9",
+      "reads_back": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": "66666666-7777-4888-9999-AAAAAAAAAAAA",
+        "account_tag": "Ab_-9"
+      }
+    },
+    {
+      "command": {
+        "do": "open_messages"
+      },
+      "link": "plainbrowser://messages",
+      "reads_back": {
+        "do": "open_messages"
+      }
+    }
+  ],
+  "read": [
+    {
+      "link": "https://example.com/",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "https://example.com/",
+        "from": "other_app"
+      }
+    },
+    {
+      "link": "HTTP://Example.com",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "HTTP://Example.com",
+        "from": "other_app"
+      }
+    },
+    {
+      "link": "https:///x",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "https://",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "ftp://example.com/",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "PLAINBROWSER://Search?q=x",
+      "is_url": true,
+      "command": {
+        "do": "search",
+        "words": "x"
+      }
+    },
+    {
+      "link": "plainbrowser://search",
+      "is_url": true,
+      "command": {
+        "do": "focus_search"
+      }
+    },
+    {
+      "link": "plainbrowser://search?q=",
+      "is_url": true,
+      "command": {
+        "do": "focus_search"
+      }
+    },
+    {
+      "link": "plainbrowser://search?q=%20%0A",
+      "is_url": true,
+      "command": {
+        "do": "focus_search"
+      }
+    },
+    {
+      "link": "plainbrowser://search?q=%20a%20",
+      "is_url": true,
+      "command": {
+        "do": "search",
+        "words": "a"
+      }
+    },
+    {
+      "link": "plainbrowser://search?q=a+b",
+      "is_url": true,
+      "command": {
+        "do": "search",
+        "words": "a+b"
+      }
+    },
+    {
+      "link": "plainbrowser://search?Q=a",
+      "is_url": true,
+      "command": {
+        "do": "focus_search"
+      }
+    },
+    {
+      "link": "plainbrowser://search?q=a&q=b",
+      "is_url": true,
+      "command": {
+        "do": "search",
+        "words": "a"
+      }
+    },
+    {
+      "link": "plainbrowser://open",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=https%3A%2F%2Fexample.com%2F",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "https://example.com/",
+        "from": "system"
+      }
+    },
+    {
+      "link": "plainbrowser://open?url=https://example.com/",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "https://example.com/",
+        "from": "system"
+      }
+    },
+    {
+      "link": "plainbrowser://open?url=HTTPS://example.com/",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "HTTPS://example.com/",
+        "from": "system"
+      }
+    },
+    {
+      "link": "plainbrowser://open?url=example.com",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=https:///x",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=javascript:alert(1)",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=file:///etc/hosts",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open?url=plainbrowser://tabs",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://open/x?url=https://example.com/",
+      "is_url": true,
+      "command": {
+        "do": "open",
+        "url": "https://example.com/",
+        "from": "system"
+      }
+    },
+    {
+      "link": "plainbrowser://new-tab",
+      "is_url": true,
+      "command": {
+        "do": "new_tab"
+      }
+    },
+    {
+      "link": "plainbrowser://NEW-TAB",
+      "is_url": true,
+      "command": {
+        "do": "new_tab"
+      }
+    },
+    {
+      "link": "plainbrowser://new-tab?x=1",
+      "is_url": true,
+      "command": {
+        "do": "new_tab"
+      }
+    },
+    {
+      "link": "plainbrowser://private-tab",
+      "is_url": true,
+      "command": {
+        "do": "new_private_tab"
+      }
+    },
+    {
+      "link": "plainbrowser://tabs",
+      "is_url": true,
+      "command": {
+        "do": "show_tabs"
+      }
+    },
+    {
+      "link": "plainbrowser://tabs/",
+      "is_url": true,
+      "command": {
+        "do": "show_tabs"
+      }
+    },
+    {
+      "link": "plainbrowser:tabs",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser:/tabs",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser-dev://tabs",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "other://tabs",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://unknown",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://messages",
+      "is_url": true,
+      "command": {
+        "do": "open_messages"
+      }
+    },
+    {
+      "link": "plainbrowser://chat",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://chat?c=1",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555",
+      "is_url": true,
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": null
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=66666666-7777-4888-9999-aaaaaaaaaaaa",
+      "is_url": true,
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+        "account_tag": null
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=x",
+      "is_url": true,
+      "command": null
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a=",
+      "is_url": true,
+      "command": {
+        "do": "open_messages"
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a",
+      "is_url": true,
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": null
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a=a.b",
+      "is_url": true,
+      "command": {
+        "do": "open_messages"
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "is_url": true,
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "is_url": true,
+      "command": {
+        "do": "open_messages"
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&a=%C3%A9",
+      "is_url": true,
+      "command": {
+        "do": "open_chat",
+        "conversation": "11111111-2222-4333-8444-555555555555",
+        "message": null,
+        "account_tag": "\u00e9"
+      }
+    },
+    {
+      "link": "plainbrowser://chat?c=11111111-2222-4333-8444-555555555555&m=x&a=a.b",
+      "is_url": true,
+      "command": {
+        "do": "open_messages"
+      }
+    }
+  ]
+}

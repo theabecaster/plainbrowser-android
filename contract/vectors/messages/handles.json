@@ -1,0 +1,442 @@
+{
+  "_note": "Usernames. normalized is what the field makes of typed text, problem the first rule it breaks, and search what Return on Add a Friend's search does: search, nothing, or the problem it explains. reasons: the server's word for a refused one, and the problem shown. suggestions: the username offered for a name.",
+  "typed": [
+    {
+      "typed": "abe",
+      "normalized": "abe",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "abe"
+      }
+    },
+    {
+      "typed": "a.b_c9",
+      "normalized": "a.b_c9",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "a.b_c9"
+      }
+    },
+    {
+      "typed": "ab",
+      "normalized": "ab",
+      "problem": "tooShort",
+      "problem_as_typed": "tooShort",
+      "search": {
+        "explain": "tooShort"
+      }
+    },
+    {
+      "typed": "",
+      "normalized": "",
+      "problem": "tooShort",
+      "problem_as_typed": "tooShort",
+      "search": "nothing"
+    },
+    {
+      "typed": " ",
+      "normalized": "",
+      "problem": "tooShort",
+      "problem_as_typed": "characters",
+      "search": "nothing"
+    },
+    {
+      "typed": "@",
+      "normalized": "",
+      "problem": "tooShort",
+      "problem_as_typed": "characters",
+      "search": "nothing"
+    },
+    {
+      "typed": "@@Ben",
+      "normalized": "ben",
+      "problem": null,
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "ben"
+      }
+    },
+    {
+      "typed": " B e n ",
+      "normalized": "ben",
+      "problem": null,
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "ben"
+      }
+    },
+    {
+      "typed": "Ben\u000a",
+      "normalized": "ben",
+      "problem": null,
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "ben"
+      }
+    },
+    {
+      "typed": "a-b",
+      "normalized": "a-b",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "jos\u00e9",
+      "normalized": "jos\u00e9",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "JOS\u00c9",
+      "normalized": "jos\u00e9",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": ".abe",
+      "normalized": ".abe",
+      "problem": "start",
+      "problem_as_typed": "start",
+      "search": {
+        "explain": "start"
+      }
+    },
+    {
+      "typed": "_abe",
+      "normalized": "_abe",
+      "problem": "start",
+      "problem_as_typed": "start",
+      "search": {
+        "explain": "start"
+      }
+    },
+    {
+      "typed": "abe.",
+      "normalized": "abe.",
+      "problem": "endDot",
+      "problem_as_typed": "endDot",
+      "search": {
+        "explain": "endDot"
+      }
+    },
+    {
+      "typed": "abe_",
+      "normalized": "abe_",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "abe_"
+      }
+    },
+    {
+      "typed": "a..be",
+      "normalized": "a..be",
+      "problem": "doubleDot",
+      "problem_as_typed": "doubleDot",
+      "search": {
+        "explain": "doubleDot"
+      }
+    },
+    {
+      "typed": "..",
+      "normalized": "..",
+      "problem": "start",
+      "problem_as_typed": "start",
+      "search": {
+        "explain": "start"
+      }
+    },
+    {
+      "typed": ".a..b",
+      "normalized": ".a..b",
+      "problem": "start",
+      "problem_as_typed": "start",
+      "search": {
+        "explain": "start"
+      }
+    },
+    {
+      "typed": "12345",
+      "normalized": "12345",
+      "problem": "digitsOnly",
+      "problem_as_typed": "digitsOnly",
+      "search": {
+        "search": "12345"
+      }
+    },
+    {
+      "typed": "1.2",
+      "normalized": "1.2",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "1.2"
+      }
+    },
+    {
+      "typed": "1_2",
+      "normalized": "1_2",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "1_2"
+      }
+    },
+    {
+      "typed": "12a",
+      "normalized": "12a",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "12a"
+      }
+    },
+    {
+      "typed": "@12345",
+      "normalized": "12345",
+      "problem": "digitsOnly",
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "12345"
+      }
+    },
+    {
+      "typed": "\u0130zmir",
+      "normalized": "i\u0307zmir",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "\u212aelvin",
+      "normalized": "kelvin",
+      "problem": null,
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "kelvin"
+      }
+    },
+    {
+      "typed": "\uff41be",
+      "normalized": "\uff41be",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "a\u00a0be",
+      "normalized": "abe",
+      "problem": null,
+      "problem_as_typed": "characters",
+      "search": {
+        "search": "abe"
+      }
+    },
+    {
+      "typed": "be@n",
+      "normalized": "be@n",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "\ud83d\ude00abe",
+      "normalized": "\ud83d\ude00abe",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    },
+    {
+      "typed": "aaaaaaaaaaaaaaaaaaaa",
+      "normalized": "aaaaaaaaaaaaaaaaaaaa",
+      "problem": null,
+      "problem_as_typed": null,
+      "search": {
+        "search": "aaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "typed": "aaaaaaaaaaaaaaaaaaaaa",
+      "normalized": "aaaaaaaaaaaaaaaaaaaaa",
+      "problem": "tooLong",
+      "problem_as_typed": "tooLong",
+      "search": {
+        "explain": "tooLong"
+      }
+    },
+    {
+      "typed": "aaaaaaaaaaaaaaaaaaaaa..",
+      "normalized": "aaaaaaaaaaaaaaaaaaaaa..",
+      "problem": "doubleDot",
+      "problem_as_typed": "doubleDot",
+      "search": {
+        "explain": "doubleDot"
+      }
+    },
+    {
+      "typed": "111111111111111111111",
+      "normalized": "111111111111111111111",
+      "problem": "tooLong",
+      "problem_as_typed": "tooLong",
+      "search": {
+        "explain": "tooLong"
+      }
+    },
+    {
+      "typed": "a.",
+      "normalized": "a.",
+      "problem": "tooShort",
+      "problem_as_typed": "tooShort",
+      "search": {
+        "explain": "tooShort"
+      }
+    },
+    {
+      "typed": "1",
+      "normalized": "1",
+      "problem": "tooShort",
+      "problem_as_typed": "tooShort",
+      "search": {
+        "explain": "tooShort"
+      }
+    },
+    {
+      "typed": "a\u0301be",
+      "normalized": "a\u0301be",
+      "problem": "characters",
+      "problem_as_typed": "characters",
+      "search": {
+        "explain": "characters"
+      }
+    }
+  ],
+  "reasons": {
+    "taken": "unavailable",
+    "reserved": "unavailable",
+    "length": "tooShort",
+    "characters": "characters",
+    "dots": "doubleDot",
+    "digits": "digitsOnly"
+  },
+  "suggestions": [
+    {
+      "given": "Ana",
+      "family": "Lopez",
+      "suggests": "ana"
+    },
+    {
+      "given": "Jos\u00e9",
+      "family": null,
+      "suggests": "jose"
+    },
+    {
+      "given": "Al",
+      "family": "Smith",
+      "suggests": "al.smith"
+    },
+    {
+      "given": "A",
+      "family": null,
+      "suggests": null
+    },
+    {
+      "given": null,
+      "family": "Lopez",
+      "suggests": "lopez"
+    },
+    {
+      "given": null,
+      "family": null,
+      "suggests": null
+    },
+    {
+      "given": "",
+      "family": "",
+      "suggests": null
+    },
+    {
+      "given": "Bo",
+      "family": "",
+      "suggests": null
+    },
+    {
+      "given": "\u4e2d",
+      "family": "\u6587",
+      "suggests": null
+    },
+    {
+      "given": "\u4e2d",
+      "family": "Wang",
+      "suggests": "wang"
+    },
+    {
+      "given": "Anne-Marie",
+      "family": "X",
+      "suggests": "annemarie"
+    },
+    {
+      "given": "Alexandria",
+      "family": "Montgomery-Smythe",
+      "suggests": "alexandria"
+    },
+    {
+      "given": "Al",
+      "family": "Montgomery-Smythe-Longname",
+      "suggests": "al.montgomerysmythel"
+    },
+    {
+      "given": "Maximiliano Alejandro",
+      "family": null,
+      "suggests": "maximilianoalejandro"
+    },
+    {
+      "given": "12",
+      "family": "34",
+      "suggests": "12.34"
+    },
+    {
+      "given": "123",
+      "family": null,
+      "suggests": null
+    },
+    {
+      "given": "\u00d8yvind",
+      "family": null,
+      "suggests": "yvind"
+    },
+    {
+      "given": "Stra\u00dfe",
+      "family": null,
+      "suggests": "strasse"
+    },
+    {
+      "given": "\u0130lker",
+      "family": null,
+      "suggests": "ilker"
+    },
+    {
+      "given": "O'Neil",
+      "family": "B",
+      "suggests": "oneil"
+    }
+  ]
+}

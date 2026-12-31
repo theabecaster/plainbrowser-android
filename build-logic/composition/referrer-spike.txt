@@ -1,0 +1,4 @@
+# What plain.referrerSpike=true adds to the browser edition.
+# Written from the resolved graph (docs/decisions.md, F3.1). A line comes or goes with the library, and with a line there.
+:google:referrer
+com.android.installreferrer:installreferrer

@@ -1,0 +1,25 @@
+# The parts of the traffic session (docs/plan/01, 2.4), read by nativeTrafficCheck (build-logic) and by scripts/traffic-session.py.
+# part	the row of docs/plan/06, 5.3.2	whose call it is	builds	state	the step that turns it on
+# whose call: a client of PlainHttp; lookup, nearby, referrer, cast: Android's or Google's call for it; engine: a page that the engine loads because Plain tells it to.
+# builds: all, or a list of full, mlkit, cast, referrerSpike. It must say what the row says.
+# state: waits until that step brings the first caller. While it waits, a caller in an upload build or a line in the session's log fails. Then on: the
+# session has to play it and see it. The step's lane changes the word here, writes the piece of the session, and adds the caller to native-calls.txt.
+suggestions	1	suggestions	all	waits	P3-09
+favicon	2	favicon	all	waits	7.9
+webContent	3	webContent	all	waits	7.19
+mediaPicture	16	favicon	all	waits	7.15
+lookup	4	lookup	all	waits	P3-15
+reports	12	reports	mlkit	waits	7.23
+hiddenPages	6	engine	mlkit	waits	7.23
+linkPreviewComposer	13	linkPreview	full	waits	M9.2
+linkPreviewShare	13	linkPreview	full	waits	P3-57
+linkPreviewRedirect	13	linkPreview	full	waits	M9.2
+api	5	api	full	waits	M6.3
+transfer	14	transfer	full	waits	M9.4
+embedCheck	15	embedCheck	all	waits	7.20
+commentsRead	5	commentsRead	full	waits	P3-45
+nearby	9	nearby	full	waits	P3-60
+referrerSpike	10	referrer	referrerSpike	waits	O1.2
+referrer	10	referrer	full	waits	M11.5
+cast	11	cast	cast	waits	7.16
+page	17	engine	all	on	7.3

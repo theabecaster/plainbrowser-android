@@ -1,0 +1,482 @@
+{
+  "_note": "'met' says that its sender scanned a code of this phone. encoded: the body for n. bodies: what each body gives as n, null for none. cases: codes that this phone showed as its code or to people nearby, their age when the body comes, and whether the person is told; a code on show counts once. It is never shown as a message, and one from the account's history or from its own other phone tells nobody (MessagesEngine+Apply.swift).",
+  "n": "BckpETAyx2-Wc5IwrYNCdg",
+  "encoded": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\",\"t\":\"met\"}",
+  "code_life_s": 600,
+  "nearby_code_life_s": 600,
+  "codes_at_most": 4,
+  "bodies": [
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\",\"t\":\"met\"}",
+      "n": "BckpETAyx2-Wc5IwrYNCdg"
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\",\"t\":\"met\"}",
+      "n": "BckpETAyx2-Wc5IwrYNCdg"
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\",\"t\":\"met\",\"x\":1}",
+      "n": "BckpETAyx2-Wc5IwrYNCdg"
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCd\",\"t\":\"met\"}",
+      "n": null
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdgA\",\"t\":\"met\"}",
+      "n": null
+    },
+    {
+      "body": "{\"n\":\"!!!!!!!!!!!!!!!!!!!!!!\",\"t\":\"met\"}",
+      "n": "!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "body": "{\"n\":\"\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\",\"t\":\"met\"}",
+      "n": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+    },
+    {
+      "body": "{\"n\":5,\"t\":\"met\"}",
+      "n": null
+    },
+    {
+      "body": "{\"t\":\"met\"}",
+      "n": null
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\",\"t\":\"meet\"}",
+      "n": null
+    },
+    {
+      "body": "{\"n\":\"BckpETAyx2-Wc5IwrYNCdg\"}",
+      "n": null
+    },
+    {
+      "body": "[]",
+      "n": null
+    },
+    {
+      "body": "",
+      "n": null
+    }
+  ],
+  "cases": [
+    {
+      "name": "a code that is on show",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "the same code twice: once only",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": []
+        },
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "a nearby code twice: it stays",
+      "on_show": [],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "nearby",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        },
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "nearby",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "both: the code on show first",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        },
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "nearby",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one of two codes on show",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        },
+        {
+          "code": "b",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "b",
+          "told": {
+            "n": "iiXAaGUWGW8k1Mq85Wlqag",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [
+            "a"
+          ],
+          "still_nearby": []
+        },
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "a code from just before its end",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 595
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "a code past its end",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 601
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [
+            "a"
+          ],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "a nearby code just before its end",
+      "on_show": [],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 595
+        }
+      ],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "nearby",
+            "request": false
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a nearby code past its end",
+      "on_show": [],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 601
+        }
+      ],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a code nobody showed",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "b",
+          "told": null,
+          "still_on_show": [
+            "a"
+          ],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "in a group",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "group",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "a nearby code in a group",
+      "on_show": [],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "chat": "group",
+      "sender_blocked": false,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "from one who is blocked",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": true,
+      "chat_is_a_request": false,
+      "steps": [
+        {
+          "comes": "a",
+          "told": null,
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "from one who asks",
+      "on_show": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "nearby": [],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": true,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "code",
+            "request": true
+          },
+          "still_on_show": [],
+          "still_nearby": []
+        }
+      ]
+    },
+    {
+      "name": "from one who asks, nearby",
+      "on_show": [],
+      "nearby": [
+        {
+          "code": "a",
+          "age_s": 0
+        }
+      ],
+      "chat": "dm",
+      "sender_blocked": false,
+      "chat_is_a_request": true,
+      "steps": [
+        {
+          "comes": "a",
+          "told": {
+            "n": "BckpETAyx2-Wc5IwrYNCdg",
+            "by": "nearby",
+            "request": true
+          },
+          "still_on_show": [],
+          "still_nearby": [
+            "a"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,843 @@
+{
+  "_note": "Which pages the pinned lists keep from opening (\"Plain blocked this page.\"), decided as blocking-cases.json is. opens: typed or tapped, in a new tab. Open Anyway and Content Blocking off are for the page's site. loads_as_an_iframe: on a page of www.example.org with Content Blocking on. attached: which kinds of list a page gets.",
+  "attached": [
+    {
+      "content_blocking": true,
+      "opened_anyway": false,
+      "cookie_banners_blocked": true,
+      "lists": [
+        "blocking",
+        "pages",
+        "cookieBanners"
+      ]
+    },
+    {
+      "content_blocking": true,
+      "opened_anyway": false,
+      "cookie_banners_blocked": false,
+      "lists": [
+        "blocking",
+        "pages"
+      ]
+    },
+    {
+      "content_blocking": true,
+      "opened_anyway": true,
+      "cookie_banners_blocked": true,
+      "lists": [
+        "blocking",
+        "cookieBanners"
+      ]
+    },
+    {
+      "content_blocking": true,
+      "opened_anyway": true,
+      "cookie_banners_blocked": false,
+      "lists": [
+        "blocking"
+      ]
+    },
+    {
+      "content_blocking": false,
+      "opened_anyway": false,
+      "cookie_banners_blocked": true,
+      "lists": [
+        "cookieBanners"
+      ]
+    },
+    {
+      "content_blocking": false,
+      "opened_anyway": false,
+      "cookie_banners_blocked": false,
+      "lists": []
+    },
+    {
+      "content_blocking": false,
+      "opened_anyway": true,
+      "cookie_banners_blocked": true,
+      "lists": [
+        "cookieBanners"
+      ]
+    },
+    {
+      "content_blocking": false,
+      "opened_anyway": true,
+      "cookie_banners_blocked": false,
+      "lists": []
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://www.example.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": true
+    },
+    {
+      "url": "https://www.olive-verse.com/adv/christmas2?utm_source=ig",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://www.example.com/adv/x",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://0i0i0i0.com/",
+      "opens": false,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://www.zetaframes.com/a/b?c=d",
+      "opens": false,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://yhbcii.com/",
+      "opens": false,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://notyhbcii.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": true
+    },
+    {
+      "url": "https://entainpartners.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://adnium.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://actiondesk.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://www.amazon-adsystem.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://ad.doubleclick.net/ddm/clk/1",
+      "opens": false,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://00px.net/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://stats.sirdata.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://www.googletagmanager.com/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://b.link/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": true
+    },
+    {
+      "url": "https://www.example.com/?usid=1&utid=2",
+      "opens": false,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://www.example.com/AdServer/x",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": false
+    },
+    {
+      "url": "https://10.0.0.1/",
+      "opens": true,
+      "opens_after_open_anyway": true,
+      "opens_with_content_blocking_off": true,
+      "loads_as_an_iframe": true
+    }
+  ],
+  "choices": [
+    {
+      "do": "nothing chosen",
+      "host": "",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "open anyway",
+      "host": "www.example.com",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "open anyway",
+      "host": "example.org",
+      "private": true,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "open anyway",
+      "host": "m.example.org",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "forget",
+      "host": "example.com",
+      "private": true,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": true,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": true,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": true,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "end the private tabs",
+      "host": "",
+      "private": true,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": true,
+          "opened_private": true,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "forget",
+      "host": "m.example.com",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "content blocking off",
+      "host": "m.example.com",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": false,
+          "blocking_private": false
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "content blocking off",
+      "host": "WWW.Example.org.",
+      "private": true,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": false,
+          "blocking_private": false
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "content blocking off",
+      "host": "example.com",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": false,
+          "blocking_private": false
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": false,
+          "blocking_private": false
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": false,
+          "blocking_private": false
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "content blocking on",
+      "host": "m.example.com",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": false
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "end the private tabs",
+      "host": "",
+      "private": true,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    },
+    {
+      "do": "clear all",
+      "host": "",
+      "private": false,
+      "after": [
+        {
+          "host": "www.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "m.example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "www.example.org",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        },
+        {
+          "host": "notexample.com",
+          "opened": false,
+          "opened_private": false,
+          "blocking": true,
+          "blocking_private": true
+        }
+      ]
+    }
+  ]
+}

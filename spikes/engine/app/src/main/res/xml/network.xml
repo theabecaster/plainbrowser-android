@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP for the counting server alone (adb reverse). -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- The names below localhost are the sites of driver/blocker.py. -->
+        <domain includeSubdomains="true">localhost</domain>
+        <!-- /checkout-frame takes its card from here: another site to the browser. -->
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

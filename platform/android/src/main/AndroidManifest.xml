@@ -1,0 +1,10 @@
+<!-- What SystemAccess asks the phone for. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Without it Android hides the recognizer from us, and Dictate says that it cannot run. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+</manifest>

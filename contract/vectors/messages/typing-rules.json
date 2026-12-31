@@ -1,0 +1,372 @@
+{
+  "_note": "TypingRules.next of iOS. since_sent_ms is null when nothing was sent yet. 'forget': the other side has let the bubble go by itself, so nothing is sent.",
+  "min_gap_ms": 3500,
+  "refresh_ms": 5000,
+  "timeout_ms": 10000,
+  "steps": [
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": null,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 0,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 1000,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 3375,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 3500,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 3625,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 4875,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 5000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 5125,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 9875,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 10000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 10125,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": true,
+      "since_sent_ms": 3600000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": null,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 0,
+      "step": "wait",
+      "wait_ms": 3500
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 1000,
+      "step": "wait",
+      "wait_ms": 2500
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 3375,
+      "step": "wait",
+      "wait_ms": 125
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 3500,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 3625,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 4875,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 5000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 5125,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 9875,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 10000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 10125,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": true,
+      "sent_on": false,
+      "since_sent_ms": 3600000,
+      "step": "send on",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": null,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 0,
+      "step": "wait",
+      "wait_ms": 3500
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 1000,
+      "step": "wait",
+      "wait_ms": 2500
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 3375,
+      "step": "wait",
+      "wait_ms": 125
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 3500,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 3625,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 4875,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 5000,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 5125,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 9875,
+      "step": "send off",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 10000,
+      "step": "forget",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 10125,
+      "step": "forget",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": true,
+      "since_sent_ms": 3600000,
+      "step": "forget",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": null,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 0,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 1000,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 3375,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 3500,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 3625,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 4875,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 5000,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 5125,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 9875,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 10000,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 10125,
+      "step": "nothing",
+      "wait_ms": null
+    },
+    {
+      "wants_on": false,
+      "sent_on": false,
+      "since_sent_ms": 3600000,
+      "step": "nothing",
+      "wait_ms": null
+    }
+  ]
+}

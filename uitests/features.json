@@ -1,0 +1,107 @@
+{
+ "about": [
+  "Feature map for scripts/check.sh (docs/testing.md), the same form as the iPhone's PlainUITests/features.json.",
+  "A changed file selects the UI tests of every feature whose paths match it (* within a folder, ** across folders).",
+  "A class name means that class, Class/test one test, @Check the Check plan. A changed UI test file selects its own classes.",
+  "An app or UI file that no feature claims selects the Check plan. Add each new feature, source file and test class here.",
+  "inside: the scripts of plans/app-phone.tsv that the same paths select, for the tests that run inside the app."
+ ],
+ "features": {
+  "launch arguments": {
+   "about": "The door for tests, isolation, and the probes that UI tests read.",
+   "paths": ["app/src/measure/**", "app/src/debug/**", "app/src/benchmark/**", "app/src/traffic/**", "app/src/testServer/**", "testing/support/src/main/**",
+    "core/browser-core/src/main/**/LaunchOptions.kt", "core/browser-core/src/main/**/TestIsolation.kt"],
+   "classes": ["LaunchArgumentsTests", "PermissionTests"]
+  },
+  "launch arguments of the measured build": {
+   "about": "benchmark takes fewer names than debug and is built another way, so only its own tests prove it.",
+   "paths": ["app/src/measure/**", "app/src/benchmark/**", "app/src/ownServer/**", "testing/support/src/main/**",
+    "core/browser-core/src/main/**/LaunchOptions.kt", "core/browser-core/src/main/**/TestIsolation.kt"],
+   "classes": ["MeasuredLaunchTests"]
+  },
+  "a window and its state": {
+   "about": "What a window shows, remembers and hands to Android, and its Back.",
+   "paths": ["app/src/main/**/BrowserActivity.kt", "app/src/main/**/Window*.kt", "app/src/main/**/TabFlows.kt", "app/src/main/**/FreshStart.kt", "ui/shell/src/main/**/PageStateView.kt", "core/browser-core/src/main/**/WindowMemory.kt",
+    "core/browser-core/src/main/**/FirstFrame.kt", "core/browser-core/src/main/**/KeyHandOff.kt", "ui/shell/src/main/**/BrowserScreen.kt", "ui/feature/sheets/src/main/**/*.kt", "ui/shell/src/main/**/MoreSheet.kt", "app/src/main/**/PageSheet.kt",
+    "ui/design-system-compose/src/main/**/PlainComposeHost.kt", "platform/android/src/main/**/WhileStarted.kt"],
+   "classes": ["LifecycleTests", "Api35Tests"],
+   "inside": ["scripts/first-window-phone.sh"]
+  },
+  "the card in another app's share sheet": {
+   "about": "One link or text from another app: what is read of it, what is saved, and that Plain is not opened for it.",
+   "paths": ["app/src/main/**/ShareActivity.kt", "ui/feature/sheets/src/main/**/ShareCard.kt", "core/browser-core/src/main/**/SharedInput.kt", "core/browser-core/src/main/**/SharedPage.kt", "core/storage/src/main/**/ShareSaves.kt"],
+   "classes": ["ShareTests"],
+   "inside": ["scripts/first-window-phone.sh"]
+  },
+  "a window on a fold": {
+   "about": "When a window learns of its fold, and what a fold leaves alone.",
+   "paths": ["app/src/main/**/BrowserActivity.kt", "ui/shell/src/main/**/WindowReader.kt", "ui/shell/src/main/**/BrowserScreen.kt", "core/browser-core/src/main/**/WindowFacts.kt", "core/browser-core/src/main/**/WindowMemory.kt"],
+   "classes": ["LifecycleTests"],
+   "inside": ["scripts/folds-emulator.sh"]
+  },
+  "the launch and what is stored of the windows": {
+   "about": "The first frame of a process, and windows and tabs after it ended.",
+   "paths": ["app/src/main/**/LaunchScreen.kt", "ui/shell/src/main/**/LaunchPicture.kt", "ui/shell/src/main/**/ClearableScreen.kt", "core/storage/src/main/**/AppTabs.kt",
+    "core/storage/src/main/**/Launch*.kt", "core/storage/src/main/**/WindowTasks.kt", "core/browser-core/src/main/**/WindowTable.kt", "core/browser-core/src/main/**/RecentsPicture.kt",
+    "platform/android/src/main/**/PhoneStart.kt", "platform/android/src/main/**/OpenTasks.kt"],
+   "classes": ["LifecycleTests"],
+   "inside": ["scripts/first-window-phone.sh"]
+  },
+  "links from other apps": {
+   "about": "The two doors, the one queue behind them, and the window that a link goes to.",
+   "paths": ["app/src/main/**/Command*.kt", "app/src/main/**/Door*.kt", "app/src/main/**/SharedStart.kt", "app/src/main/**/WindowRegistry.kt", "app/src/main/**/BrowserActivity.kt"],
+   "classes": ["RouterTests", "ColdLinkTests"],
+   "inside": ["scripts/link-router-phone.sh"]
+  },
+  "pages in a window": {
+   "about": "Which page stands in which window, who has the fingers and the keys, and what goes on unseen.",
+   "paths": ["app/src/main/**/TabPages.kt", "app/src/main/**/FailureWords.kt", "ui/shell/src/main/**/PageStateView.kt", "app/src/main/**/BrowserActivity.kt", "ui/shell/src/main/**/PageArea.kt", "ui/shell/src/main/**/BrowserScreen.kt",
+    "ui/shell/src/main/**/PhoneBarView.kt", "ui/shell/src/main/**/PillView.kt", "engine/web-webview/src/main/**", "core/browser-core/src/main/**/KeyHandOff.kt"],
+   "classes": ["LifecycleTests"],
+   "inside": ["scripts/pages-phone.sh"]
+  },
+  "the pool of the page views": {
+   "about": "One pool in the process, and a page that goes to a new window or another one without a load.",
+   "paths": ["app/src/main/**/TabPages.kt", "app/src/main/**/PagesOfTheShell.kt", "engine/web/src/main/**/EnginePool.kt", "engine/web/src/main/**/WindowEngines.kt", "engine/web/src/main/**/ProfileGate.kt", "ui/shell/src/main/**/PageArea.kt",
+    "engine/web-webview/src/main/**"],
+   "classes": ["EnginePoolTests"],
+   "inside": ["scripts/first-window-phone.sh"]
+  },
+  "a network that is closed to Plain": {
+   "about": "What a page that failed says, and what Android tells of the network.",
+   "paths": ["app/src/*/**/NetworkOfBuild.kt", "app/src/main/**/BrowserActivity.kt", "app/src/main/**/FailureWords.kt", "platform/android/src/main/**/PhoneNetwork.kt", "platform/android/src/debug/**/ScriptedAccess.kt",
+    "ui/shell/src/main/**/PageStateView.kt", "engine/web-webview/src/main/**/WebViewFailures.kt"],
+   "classes": ["SystemAccessTests"]
+  },
+  "page scripts in a private tab and without optional features": {
+   "about": "The engine contract's cases of scripts and frames once more. In ordinary tabs they run with the tests of the engine's module.",
+   "paths": ["contract/web-scripts/**", "tools/web-scripts/**", "engine/web/src/main/**/scripts/**", "engine/web-webview/src/main/**/scripts/**", "testing/web-contract/src/main/**"],
+   "classes": [],
+   "inside": ["scripts/engine-pages-phone.sh"]
+  },
+  "the engine's profiles": {
+   "about": "Each person's profile is found again, and a private session leaves nothing.",
+   "paths": ["engine/web/src/main/**/ProfileGate.kt", "engine/web/src/main/**/ProfileNote.kt", "engine/web/src/main/**/EngineProfiles.kt", "engine/web/src/main/**/PrivateSession.kt",
+    "engine/web-webview/src/main/**/WebViewProfiles.kt", "engine/web-webview/src/main/**/EngineAccess.kt"],
+   "classes": [],
+   "inside": ["scripts/engine-profiles-phone.sh"]
+  },
+  "the address field and AutoFill": {
+   "about": "No AutoFill service is asked about the address field.",
+   "paths": ["ui/shell/src/main/**/BrowserScreen.kt"],
+   "classes": ["LifecycleTests"],
+   "inside": ["scripts/autofill-emulator.sh"]
+  },
+  "haptics": {
+   "about": "What Android says of Plain's vibrations. No UI test can feel them.",
+   "paths": ["core/browser-core/src/main/**/Haptic*.kt", "ui/design-system/src/main/**/Haptics.kt"],
+   "classes": ["LifecycleTests/recreateKeepsAWindow"],
+   "inside": ["scripts/haptics-phone.sh"]
+  },
+  "receivers and works": {
+   "about": "What Android starts without a window.",
+   "paths": ["platform/android/src/main/**/HoldProcess.kt", "engine/messages-android/src/main/**", "engine/messages/src/main/**/Owed*.kt", "app/src/fullDebug/**"],
+   "classes": ["KilledProcessTests"]
+  }
+ }
+}

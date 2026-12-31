@@ -1,0 +1,1013 @@
+# What the pinned iPhone rules answered for made-up text, one call a line (SmallRulesTraceTests). Written by a Swift program beside them.
+P	env\{ed}o TBA123456789012 PQ4F6P0715224160146101W 612909123\{1f600}45678901\{0}234 TBA123456789012 gu\{ed}a	true	false	6 15 TBA123456789012 amazon true|22 23 PQ4F6P0715224160146101W correos true|70 15 TBA123456789012 amazon true	6 15 TBA123456789012 amazon true|22 23 PQ4F6P0715224160146101W correos true|70 15 TBA123456789012 amazon true
+p	RR123456785US	0 13 RR123456785US usps true	RR12\{2026}85US
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/42454792988796459718%20	nil
+S	Dr.	=Dr.
+s	6	p.ej.\{2160}., yes!	=p.ej.\{2160}|=.,|=yes!
+T	by \{1d7d9}Jane Doe a, b, c, d \{e9}\{bb} x/y/z	co.uk	false	=by \{1d7d9}Jane Doe a, b, c, d \{e9}\{bb} x/y/z nil	
+t	"\{2019}s	by \{1d7d9}Jane Doe a, b, c, d \{e9}\{bb} x/y/z	=by \{1d7d9}Jane Doe a, b, c, d \{e9}\{bb} x/y/z nil	nil
+H	012.4294967306.192.168.192.168.256	false
+I	http://012.4294967306.192.168.192.168.256/	HTTP://10.0.0.1/	1x2x3	=012.4294967306.192.168.192.168.256	0	=http://012.4294967306.192.168.192.168.256/	true	=HTTP://10.0.0.1/favicon.ico
+R	https://a.com/4 false 60|https://a.com/4 true 32	https://a.com/4|HTTP://10.0.0.1/favicon.ico	HTTP://10.0.0.1/
+F	1	0 line1 true  - false -		nil			select|text|address-line1\{9}tel |HTMLParse\{915}\{94d}\{937}r_p\{4e09}hone||**** **** **** ****|4|30,30,30,29,12|true|true|true|Ada King Lovelace	input|hidden|name||billingZIPCode||||true|true|true|03	select|number|on off|state|phone||2|2030,2030|true|true|true|4242 4242 4242 4242
+W	cv\{85}c	 cv c 
+N	0\{200b}0000000\{200b}00000000	unknown	false	false	0000 0000 0000 0000
+E	x2029/99	nil
+C	11/2047|03/29/30-4242 4242 4242 4242-4242 4242 4242 4242|4Z4Z 42a203/29/30|03/29	nil
+L	osterre\{17f}ich	=osterre\{17f}ich	nil	=osterre\{17f}ich
+K	nb-a1-und	nb	=nb-a1-und
+P	JJD0099999999JD014600003\{e9}828392837	true	false		
+p	7489 9\{1f468}\{200d}\{1f469}\{200d}\{1f467}99\{4e09}9 8765	nil	7489\{2026}8765
+G	https://www.estafeta.com/herramientas/rastreo?guia=920559016491731275108%EF%BB%BF9+	nil
+S	\{1c5}. \{1f600}.	=\{1c5}.|=\{1f600}.
+s	21	S.A., Etc., End. UU.\{10d0}, \{4eca}\{65e5}\{3002} D\{aa}.\{2014}:, a.m.Lt.Cdr.vs. ; \{24d0}.3.Hon.B.A., ; ...	=S.A., Etc., End.|=UU.\{10d0}, \{4eca}\{65e5}\{3002} D\{aa}.\{2014}:,|=a.m.Lt.Cdr.vs. ;|=\{24d0}.3.Hon.B.A., ; ...
+T	Cake (Moist and Delicious!) \{bb} Tim Cook on X: r/apple	m.com	true	=Cake nil	=Cake
+t	Cake (Moist	Cake (Moist and Delicious!) \{bb} Tim Cook on X: r/apple	=Cake nil	nil
+H	100.64x	false
+I	HTTP://10.0.0.1/	https://www.www.a.com/	32x32	=10.0.0.1	32	nil	false	=https://www.www.a.com/favicon.ico
+R	https://a.com/5 false 32|https://a.com/2 true 32|https://a.com/5 false 16|https://a.com/2 false 61|https://a.com/4 false 61|https://a.com/2 false 0	https://a.com/2|https://a.com/4|https://a.com/5|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	4	0 cardCode true section- - false -|1 state true  - false -|2 cardExpiry true  isoMonth false -|4 cardType true  - false -|5 line2 true  - false -|6 organization false  - false -|7 country true  - false -	2 4	nil	4 Visa;VI;001		input|text|section-\{a0}cc-csc cc-type|card number[expYear||mm.yy|5||true|true|true|03/29	input|text|address-level1||Ort|yy|10||true|true|true|\{a0}Ada	input|month|CC-EXP\{9}|||0000 0000 0000 0000|2||true|true|true|03/29	input|hidden|section-a\{9}address-line2|billingZIPCode cvc|shippingnom|YYYY|||true|true|false|29	select|month|cc-type||shipping||6||true|true|true|	input|text|address-line2||Expiration|mm.yy|5||true|true|true|2029	input|text|billing|company[nom||CVC|2||true|true|true|2029	input|month|country\{9}\{a0}cc-name|bill\{1e9e}ingZIPCode|firs\{212a}t name exp mon\{130}th|mmyy|6||true|true|false|\{661}\{662}
+W	\{4f4f}\{6240}	 \{4f4f}\{6240} 
+N	\{130}424\{d}\{a}2424242424242	visa	false	false	4242 4242 4242 4242
+E	 3	nil
+C	03/2\{1e9e}9000	nil
+L	M\{e9}xico	=M\{e9}xico	=MX	=Mexico|=MX|=M\{e9}xico
+K	und_	und	nil
+P	GM605113511234567890 )-1234567890-Your package	true	false		
+p	\{1e9e}1Z999AA10123456785	nil	\{1e9e}1Z9\{2026}6785
+G	https://www.ups.com/track?loc=en_US&TrackNum=1Z999AA10123456785%20	1Z999AA10123456785 ups
+S	U.\{a}\{4eca}\{65e5}\{3002} ; \{1f600}  St.\{a}D\{aa}. End.	=U. \{4eca}\{65e5}\{3002} ; \{1f600} St.|=D\{aa}.|=End.
+s	22	\{2026}\{1c5}.Inc. \{436} 3.14 Then a.m., Mr. S.p. Hon.B. \{10d0}What?, \{2026}, Inc.\{645}\{61f}U.yes!, e.g., (Yes.), Foo.Bar	=\{2026}\{1c5}.Inc. \{436} 3.14 Then|=a.m., Mr. S.p. Hon.B.|=\{10d0}What?, \{2026},|=Inc.\{645}\{61f}U.yes!, e.g.,|=(Yes.), Foo.Bar
+T	Uber at Amazon.co.uk :: swift \{2022} Pull Request #9	news.yahoo.co.jp	false	=Uber at Amazon.co.uk nil	=Uber at Amazon.co.uk
+t	Title: Uber at.	Uber at Amazon.co.uk :: swift \{2022} Pull Request #9	=Uber at Amazon.co.uk nil	nil
+H	172.16.0x7f.09.100.128	false
+I	https://www./x	http://www.example.com:080/a?b#c	16X48 +7x+8	nil	48	=https://www./x	false	=http://www.example.com:80/favicon.ico
+R	https://a.com/4 false 59|https://a.com/4 false 192|https://a.com/1 true 96|https://a.com/3 false 16|https://a.com/3 false 59	https://a.com/1|https://a.com/4|https://a.com/3|http://www.example.com:80/favicon.ico	http://www.example.com:080/a?b#c
+F	1	1 cardNumber false  - false -|2 cardNumber true section-a - false -|3 line2 true  - false -|4 familyName false  - false -|5 cardExpiryMonth true  - false -|6 state true  - false -	1 5	nil	5 03		input|text||coupon|||10||true|true|true|London	input|text||||1234123412341234|2||true|true|true|Ada King Lovelace	input|number|section-a\{a0}cc-number||Ort (company|1234123412341234|||true|true|true|mar.	input|number|address-line2\{9}\{a0}cc-csc|billingZIPCode||MM-YYYY|19||true|true|true|94016	input|text| billing|Last_Name ccN\{e9}u\{131}mber|Security \{4e09}Code|**** **** **** ****|19||false|true|true|March	textarea|text|cc-exp-month\{9}one-time-code one-time-code|address|||7||true|true|true|Ada King Lovelace	textarea|email|address-level1 address-line1\{9}section-a|ZIP|\{df}\{4f4f}\{6240}|**** **** **** ****|10||true|true|true|29
+W	Expiration	 expiration 
+N	4242424242424242	visa	true	true	4242 4242 4242 4242
+E	x1329	nil
+C	5555-5555-5555-4444-SOLIDOS 05/19|\{661}\{662}/28BOSS4242|6O11 1111 1l11 1117|4242-\{1c}03/29\{bd}/30	5555555555554444 3 2029
+L	aland islands	=aland islands	=AX	=\{c5}land Islands|=AX
+K	x	x	nil
+P	gu\{ed}a1Z999AA10123456784FedEx-http://x.com/Kangaroo	true	false		
+p	1z999aa10123456784	0 18 1Z999AA10123456784 ups true	1z99\{2026}6784
+G	http://ups.com/track/CX123456785JP	nil
+S	Hon.B.A.\{a}\{5e9}\{5dc}\{a}Lt.Cdr.	=Hon.B.A. \{5e9}\{5dc} Lt.Cdr.
+s	13	vs., ...Ph.D., \{1c5}. and, What? FF., Sr.Hon.B.A., a., St.U. U.S., FF.CC., i.e vs.	=vs.,|=...Ph.D., \{1c5}.|=and, What?|=FF.,|=Sr.Hon.B.A.,|=a., St.U.|=U.S.,|=FF.CC., i.e|=vs.
+T	x/y/z	localhost	false	=x/y/z nil	
+t	"	x/y/z	=x/y/z nil	nil
+H	::7f00:fc00.	true
+I	https://[fe80::1%25en0]/i	https://xn--bcher-kva.de/x	any, 99999999999999999999x2, 1xax3	=fe80::1%25en0	3	=https://[fe80::1%25en0]/i	false	=https://xn--bcher-kva.de/favicon.ico
+R		https://xn--bcher-kva.de/favicon.ico	https://xn--bcher-kva.de/x
+F	4	1 cardCode true  - false -|3 line2 true  - false -|4 cardCode true  - false -		nil			input|tel|username||Stra\{df}eHTMLParser|mm.yy|19||true|false|true|\{bd}	textarea|text|cc-csc|||0000 0000 0000 0000|||true|false|true|4242 4242 4242 4242	input|search| section-a|ccNumber Expiration|name||2||true|true|true|March	input|month|address-line2 cc-name\{9}email|Stra\{df}e||MM-YYYY|19||true|true|false| Ada  Lovelace 	input|email|cc-csc|HTMLParser[a1B2||0000 0000 0000 0000|5||true|true|true|\{bd}
+W	full name_co\{661}untryCode	 full name co\{661}untry code 
+N	5555555555554444	mastercard	true	true	5555 5555 5555 4444
+E	x0320299	nil
+C	VALID THRU 08/2028\{df} 4242|\{7c} 4242 4242 4242 4242|BOSS-4242 4242 4242 4242 SOLIDOS|4242\{bd}/2\{a0}\{ad}8|03/29/30 4Z4Z 42a2	4242424242424242 3 2029
+L	Korea	=Korea	=KR	=South Korea|=KR|=Korea|=Republic of Korea
+K	41\{1f468}\{200d}\{1f469}\{200d}\{1f467}9_zh\{212a}	41\{1f468}\{200d}\{1f469}\{200d}\{1f467}9	nil
+P	1234567890\{a}your code is RR 123 456 785 MX DHL	true	false	24 17 RR123456785MX correosMX true	24 17 RR123456785MX correosMX true
+p	12\{4e09}\{2009}34567890	nil	12\{4e09}\{2009}34567890
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/7489%209999%208765%EF%AC%81?y	nil
+S	EE.and \{964} e\{202e}\{301} \{1f600}.	=EE.and \{964}|=e\{202e}\{301} \{1f600}.
+s	6	\{2014}, ..., e.g. EE. world What?, End. -\{4eca}\{65e5}\{3002}No.c/c. ;, FF.CC. What?, a., \{645}\{61f}, S.p., S.p.EE., S.p.A.	=\{2014},|=...,|=e.g.|=EE.|=world|=What?,|=End.|=-\{4eca}\{65e5}\{3002}No|=.c/c.|=;,|=FF.CC.|=What?,|=a.,|=\{645}\{61f},|=S.p.,|=S.p.EE|=.,|=S.p.A.
+T	New York Times // YouTube	192.168.1.1	false	=New York Times nil	=New York Times
+t	Tit\{d}\{a}le: York Time\{3c2}s's	New York Times // YouTube	=New York Times nil	nil
+H	\{661}.0x7f 	false
+I	data:image/png;base64,AA	https://[fe80::1%25en0]/i	1x2x3	nil	0	nil	false	=https://[fe80::1%25en0]/favicon.ico
+R	https://a.com/5 false 61|https://a.com/3 true 96|https://a.com/4 false 0|https://a.com/0 false 16	https://a.com/5|https://a.com/3|https://a.com/4|https://[fe80::1%25en0]/favicon.ico	https://[fe80::1%25en0]/i
+F	1	0 name true  - false -|2 city true  - false -|3 cardName true section-a - false -|4 name true  - false -		nil			input|text|name address-line2|cardnumber_cardnumber||MM / YY|6||true|true|true|ada@example.com	input|search|address-level1 cc-name\{a0}|ZIPfull na\{1d7d9}m\{ad}e||MM / YY|5||true|true|true|usa	input|month|address-level2\{a0}|coupon||1234123412341234|7||true|true|true|03/29	input|text|section-a cc-name billing|\{4f4f}\{6240}[full name|countryCodecard number|mm.yy|7||true|true|true|13/29	input|email|\{a0}\{a0}name|coupon street|||19||true|true|true|Ada
+W	\{4f4f}\{6240}-\{4f4f}\{6240}_HTMLParser	 \{4f4f}\{6240} \{4f4f}\{6240} htmlparser 
+N	378282246310005	amex	true	true	3782 822463 10005
+E	139	nil
+C	\{661}\{662}/28-03/290|SOLIDOS|11/204603/290	nil
+L	\{df}	=\{df}	=SS	=South Sudan|=SS
+K	yue-a1-en	yue	=yue-a1-en
+P	) EE123456785ES EE123456785ES	true	false	2 13 EE123456785ES correos true|16 13 EE123456785ES correos true	2 13 EE123456785ES correos true|16 13 EE123456785ES correos true
+p	81491875909620019660926	0 23 81491875909620019660926 other false	8149\{2026}0926
+G	http://ups.com/track/1234%0056789012	nil
+S	\{ab}No.\{bb}  \{10d0} J.K. \{bf}Qu\{e9}? D\{aa}. \{1f600}\{a0}(Yes.) yes!  x.Y	=\{ab}No.\{bb}|=\{10d0} J.K. \{bf}Qu\{e9}?|=D\{aa}.|=\{1f600} (Yes.) yes!|=x.Y
+s	24	D\{aa}., No.\{3002} ,apple.come.g., S.p., EE.UU., UU.\{201c}Hi.\{201d} ,, x.YS.p., ;,	=D\{aa}., No.\{3002}|=,apple.come.g., S.p.,|=EE.UU., UU.\{201c}Hi.\{201d} ,,|=x.YS.p., ;,
+T	a/b: one two three four five six seven eight nine ten eleven	www.amazon.com	true	=a/b nil	=a/b
+t	 The New York Times at X on Amazon.\{17f}om: YouTube	a/b: one two three four five six seven eight nine ten eleven	=a/b nil	nil
+H	a.localhost	true
+I	https://example.com/a.svg	about:blank	-5x3, 16X48 x9x9	=example.com	48	nil	true	nil
+R	https://a.com/2 false 0|https://a.com/0 true 16|https://a.com/0 false 59	https://a.com/0|https://a.com/2	about:blank
+F	3	1 cardCode true  - false -|3 cardGivenName true  - false -|4 cardExpiryYear true  - false -	1 3 4	1	4 2029		input|text|one-time-code \{9}CC-EXP|||MM-YYYY|2||true|false|false|03	input|tel|cc-given-name cc-exp-month|card numberstate||CVC|4||true|true|true|Ada King Lovelace	input|hidden|cc-number  postal-code|ZIPMM/YY||MM/YYYY|7||true|true|true|4242424242424242x	textarea|text|cc-given-name cc-csc\{a0}address-line1||||19||false|true|true|\{a0}Ada	textarea|email|\{a0}cc-exp-year||Stra\{df}ee-mail|**** **** **** ****|4||true|true|true|United Kingdom	input|search|section-a\{a0}on|billingZIPCode|||4||true|true|true|\{661}\{662}
+W	se\{301}tate_MM/YY\{1c} state	 setate mm yy state 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	03.9	3 2009
+C	\{7c}\{7c}|11/2046 \{661}\{662}/28	nil
+L	Ce\{301}ongo	=Ce\{301}ongo	nil	=Ce\{301}ongo
+K	iw_ee\{301}s	iw	=iw_ee\{301}s
+P	gu\{ed}a\{a}7489 9999 8765 EE123456785ES GM605113511234567\{1f600}890	true	false	20 13 EE123456785ES correos true	20 13 EE123456785ES correos true
+p	1Z99\{4e09}\{a0}9AA10123456784	nil	1Z99\{2026}6784
+G	https://www.estafeta.com/herramientas/rastreo?guia=9400%201118%209922%203197%204284%2090+	nil
+S	D\{aa}.\{a0}3. a. e. c.  \{bf}Qu\{e9}? -\{a}x.Y\{a}What? J.K.\{a},	=D\{aa}.|=3. a. e. c.|=\{bf}Qu\{e9}? - x.Y What?|=J.K. ,
+s	8	p.ej. yes! \{1c5}.\{645}\{61f}\{645}\{61f}, What? Hello	=p.ej.|=yes!|=\{1c5}.\{645}\{61f}\{645}\{61f},|=What?|=Hello
+T	Shop: one two three four five six seven eight nine ten eleven	www.reddit.com	true	=Shop: one two three four five six seven eight nine ten eleven nil	
+t	Title: three four five six seven\{2019}s	Shop: one two three four five six seven eight nine ten eleven	=Shop: one two three four five six seven eight nine ten eleven nil	=three four five six seven\{2019}s
+H	local	true
+I	https://a.com/%2Esvg	http://local/	-5x3 64	=a.com	3	=https://a.com/%2Esvg	true	=http://local/favicon.ico
+R		http://local/favicon.ico	http://local/
+F	1	0 street true billing - false -|1 cardType true  - false -|2 street true  - false -|3 cardGivenName true  - false -|5 line1 true  - false -|6 cardCode true  - false -|7 name true  - false -	1 3 6	6	1 Visa		select|text|shipping\{a0}billing\{9}street-address||card number||7|2030,30|true|true|true|03/29	input|email|cc-type  one-time-code|||MM/YYYY|||true|true|true|4242	input|tel|street-address address-level1\{9}|province name||yy|||true|true|false|29	input|text| cc-given-name\{9}address-level1|cardnumber coupon||1234123412341234|2||true|true|true|378282246310005	input|hidden|email|card type|C\{f3}digo postal no\{915}\{94d}\{937}m||10||true|true|true|Ada King Lovelace	textarea|text|address-line1 given-name||nom (C\{f3}digo postal|YYYY|||true|true|true|Espa\{f1}a	input|tel|street-address|exp month||CVC|||true|true|true|378282246310005	input|text|name|Or\{212a}tfull name|\{1c5}a|mm.yy|||true|true|false|378282246310005
+W	search \{1c5}a	 search \{1c6}a 
+N	4242 4242 4242 4242	visa	false	false	4242 4242 4242 4242
+E	x3.202\{1e9e}9\{212a}	nil
+C	05/19 6O11 1111 1l11 1117|\{bd}/28-\{661}\{662}/28	nil
+L	US	=US	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	fil	fil	=fil
+P	7489 9999 8765 RR 123 456 785 MX\{a}EE123456785ES TBA123456789012 #\{a}6129\{200d}0912345678901234	true	false	15 17 RR123456785MX correosMX true|33 13 EE123456785ES correos true|47 15 TBA123456789012 amazon true	15 17 RR123456785MX correosMX true|33 13 EE123456785ES correos true|47 15 TBA123456789012 amazon true
+p	207\{131}843354	0 10 207I843354 other false	207\{131}843354
+G	https://www.ups.com/track?loc=en_US&TrackNum=986578788855	986578788855 ups
+S	..\{202e}\{202e}. FF.	=..\{202e}\{202e}.|=FF.
+s	1	Sr., D\{aa}.Lt. U., \{4eca}\{65e5}\{3002}, \{10d0}, \{10d0}	=S|=r|=.|=,|=D|=\{aa}|=.|=L|=t|=.|=U|=.|=,|=\{4eca}|=\{65e5}|=\{3002}|=,|=\{10d0}|=,|=\{10d0}
+T	(Official Video)	caf\{e9}.fr	true	=(Official Video) nil	
+t	Title: (Official Video)	(Official Video)	=(Official Video) nil	nil
+H	:febf:fec0:08.8.8.8:8.8.8:08.8.8.8:127.0.0.1:10.0.0.1%en0	true
+I	file:///a	https://user@example.com/i	x9x9	nil	9	nil	false	=https://example.com/favicon.ico
+R	https://a.com/0 true 192|https://a.com/0 false 180|https://a.com/3 true 96|https://a.com/2 false 0|https://a.com/1 false 0	https://a.com/3|https://a.com/0|https://a.com/2|https://example.com/favicon.ico	https://user@example.com/i
+F	2	0 givenName true  - false -|1 name true  - false -|2 cardExpiryYear true  - false -|3 state true  - false -|5 cardExpiryYear true  - false -	2	nil	2 2029		input|month|\{9}given-name\{a0}cc-type|\{4f4f}\{6240}||**** **** **** ****|7||true|true|true|2029	select|text|name|billingZIPCode|coun\{4e09}tryCode Name on card|0000 0000 0000 0000|7|March,March,2029|true|true|true| Ada  Lovelace 	input|text|cc-exp-year\{9}on|||**** **** **** ****|19||true|true|true|4242 4242 4242 4242	input|email|address-level1 cc-number street-address|zipCode_\{4f4f}\{6240}||YYYY|6||true|true|true|378282246310005	input|hidden|email name|||CVC|5||true|true|false|29	input|month|cc-exp-year|G\{fc}ltig bis||0000 0000 0000 0000|||true|true|false|4242
+W	e-mail_G\{fc}ltig bis	 e mail gultig bis 
+N	1621	unknown	false	false	1621
+E	x0329//2100	nil
+C	4242 4242 4242 4242 4242 4242 4242 4242|/-1/27	nil
+L	california	=california|=CA|=California	nil	=california
+K	Hans_es	hans	nil
+P	t\{fb01}racking number http:/\{df}/x.com/(	false	false		
+p	JJD0099999999\{212a}	nil	JJD0\{2026}999\{212a}
+G	https://www.ups.com/track?loc=en_US&TrackNum=952201334#a	952201334 ups
+S	D\{aa}. \{1f600}a.m.J.K. S.p.\{1f600} p.m. Ph.D.\{a}\{1c5}. A.	=D\{aa}. \{1f600}a.m.J.K. S.p.\{1f600} p.m.|=Ph.D. \{1c5}.|=A.
+s	14	apple.com5 \{436}Hon.B., 5, FF.CC. \{4eca}\{65e5}\{3002} a. C. \{4eca}\{65e5}\{3002} 5	=apple.com5|=\{436}Hon.B., 5,|=FF.CC. \{4eca}\{65e5}\{3002} a.|=C. \{4eca}\{65e5}\{3002} 5
+T	Yahoo!\{5929}\{6c17} ~ 3M \{b7} One two three, four five six seven eight nine ten eleven for it r/swift on Reddit	en.wikipedia.org	false	=Yahoo!\{5929}\{6c17} nil	=Yahoo!\{5929}\{6c17}
+t	Title: for it r/se\{301}wif\{2009}t	Yahoo!\{5929}\{6c17} ~ 3M \{b7} One two three, four five six seven eight nine ten eleven for it r/swift on Reddit	=Yahoo!\{5929}\{6c17} nil	nil
+H	1.100.128.10.8.8.2130706433.	false
+F	3	2 cardCode true  - false -|4 line1 true billing - false -|5 cardName true  - false -|6 country true  - false -		nil			input|password|shipping cc-number\{a0}cc-number|card number|a1B2 lastName|yy|||true|true|true|ada@example.com	input|password|on\{9}|||MM/YYYY|||true|true|true|March	input|month|cc-csc|||yy|||true|false|true|mar.	input|password|cc-name cc-exp-month name|||yy|10||true|true|true| Ada  Lovelace 	input|text|billing\{a0}address-line1|exp monte\{301}h|province|1234123412341234|19||true|true|true|94016	select|month|cc-name section- given-name|shipping_zipCode|full name (\{212a}reditkarte|YYYY|10|March,13,2029,01,29|true|true|true|12 St James's Square\{a}Flat 3\{d}\{a}Left	select|number|country|MM/YY|Last_Name C\{f3}digo postal|mmyy||12,30,01,2029,01|true|true|true|13/29
+W	cvc_ccNumber	 cvc cc number 
+N	3\{85}78282\{301}246310005	amex	false	false	3782 82\{301}2463 10005
+E	12.0\{d}\{a}29\{200b}	nil
+C	05/19|BOSS|11/2047-\{7c}|\{bd}/28	nil
+L	Kor\{301}ea	=Kor\{301}ea	=KR	=South Korea|=KR|=Korea|=Republic of Korea
+K	x	x	nil
+P	\{17f}hipped	false	false		
+p	1z999aa10123456784	0 18 1Z999AA10123456784 ups true	1z99\{2026}6784
+G	https://evil.com/track?tracknum=3%E0%A4%95%E0%A5%8D%E0%A4%B76944%C5%BF73452&x=1	nil
+S	U\{301}.S.\{85}S.p.	=U\{301}.S. S.p.
+s	9	Lt.Cdr., Sra.\{bf}Qu\{e9}? a.- C.Sra. Mr.\{2014}, 3.14 S.p. U. C.	=Lt.Cdr.,|=Sra.\{bf}Qu\{e9}?|=a.-|=C.Sra.|=Mr.\{2014},|=3.14|=S.p. U.|=C.
+T	issue # 5\{301}: the x	github.com	false	=issue # 5\{301}: the x nil	
+t	\{bd}/b \{2014} (99+) Inbox: caf\{e9}'s	issue # 5\{301}: the x	=issue # 5\{301}: the x nil	nil
+H	192.168.100.64	true
+I	https://www./x	https://xn--bcher-kva.de/x	+7x+8 -5x3,16X48	nil	48	=https://www./x	false	=https://xn--bcher-kva.de/favicon.ico
+R	https://a.com/5 false 61|https://a.com/2 false 32|https://a.com/3 false 96	https://a.com/5|https://a.com/3|https://a.com/2|https://xn--bcher-kva.de/favicon.ico	https://xn--bcher-kva.de/x
+F	0	2 cardName true  - false -		nil			input|hidden|address-line1|countryCode||yy|6||true|true|true|usa	input|search|shipping\{9}cc-exp-month\{a0}|||yy|7||true|true|true|2029	input|email|cc-name address-line1|a1B2[\{1c5}a|||6||true|true|true|29
+W	street	 street 
+N	5555555555554444\{e9}	mastercard	false	false	5555 5555 5555 4444
+E	 2029.99	nil
+C	\{7c}-11/2047|12/\{a0}27|03/29/30-VALID THRU 08/2028 5555-5555-5555-4444|4242 03/29000 4242 4242 4242 4242|\{3a3}SOLIDOS	nil
+L	CALIF\{17f}OR\{bd}NIA	=CALIF\{17f}OR\{bd}NIA	nil	=CALIF\{17f}OR\{bd}NIA
+K	yue-und_TW	yue	=yue-und_TW
+P	RR123\{308}456785US	true	false		
+p	1Z999AA10123456784	0 18 1Z999AA10123456784 ups true	1Z99\{2026}6784
+G	https://www.fedex.com/fedextrack/?trknbr=1z999aa10123456784	1Z999AA10123456784 fedex
+S	\{964} What?  Lt.Cdr. Foo.Bar \{964} FF.CC. Mr.  Sra.  \{964} End.\{a0}Dr.	=\{964}|=What?|=Lt.Cdr. Foo.Bar \{964}|=FF.CC.|=Mr. Sra. \{964}|=End.|=Dr.
+s	11	and, \{1c5}., D\{aa}. p.ej.(Yes.), vs.Etc.	=and, \{1c5}.,|=D\{aa}.|=p.ej.(Yes.)|=, vs.Etc.
+T	1984 // Live updates :: home! ~ u/x/y	caf\{e9}.fr	true	=1984 nil	=1984
+t	Title: 1984	1984 // Live updates :: home! ~ u/x/y	=1984 nil	nil
+H	10.0.0.1 	true
+I	https://WWW.Example.com/i.PNG	http://10.0.0.1:8080/i.svgz	32x32,99999999999999999999x2,99999999999x1	=example.com	99999999999	=https://WWW.Example.com/i.PNG	true	=http://10.0.0.1:8080/favicon.ico
+R		http://10.0.0.1:8080/favicon.ico	http://10.0.0.1:8080/i.svgz
+F	0	3 cardExpiry true  monthSlashYear2 false -|4 cardCode true  - false -		nil			input|password|address-line2\{a0}\{9}billing|card number_country|||7||true|true|true| Ada  Lovelace 	input|search|address-level2||lastNameExpiration|YYYY|||true|true|true|	input|password|section-|a1B2[street|address|MM/YYYY|||true|true|true|usa	input|text|CC-EXP off|||MM / YY|6||true|true|true|United Kingdom	input|email|cc-csc|MM/YY|company (billingZIPCode|YYYY|4||true|true|false|ada@example.com
+W	ZIP	 zip 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	039\{9}	nil
+C	4Z4Z 42a2\{ad}03/29/30\{200b} 11/2046|BOSSVALID THRU 08/202803/29/30|4Z4Z 42a2|42\{1e9e}42|\{661}\{661}\{662}/28\{ff11}	nil
+L	Korea	=Korea	=KR	=South Korea|=KR|=Korea|=Republic of Korea
+K	x_zh_TW	x	nil
+P	40123456781Z 999 AA1 01 2345 678\{4e09}4	true	false		
+p	GM60511\{d}\{a}\{661}3511234567890	nil	GM60\{2026}7890
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/resultList?searchFor=58%C2%BD10576109223%23a	nil
+S	\{436}Inc. \{1f600}.Inc.What? FF.CC. p.m.	=\{436}Inc.|=\{1f600}.|=Inc.What?|=FF.CC. p.m.
+s	6	p. i.e S.A. \{416}.\{24d0}., \{1f600}., What? yes! p., and U.S. - \{24d0}., \{964}, \{1c5}.	=p.|=i.e|=S.A.|=\{416}.\{24d0}.,|=\{1f600}.,|=What?|=yes!|=p.,|=and|=U.S.|=- \{24d0}.,|=\{964}, \{1c5}.
+T	r/swift on Reddit	\{fc}ber.de	false	=r/swift on Reddit nil	
+t	 Reddit's	r/swift on Reddit	=r/swift on Reddit nil	=Reddit's
+H	10.0.0.1 	true
+I	http://10.0.0.1 /	http://www.example.com:080/a?b#c	+7x\{0}+8\{3c2} 64	nil	0	nil	nil	=http://www.example.com:80/favicon.ico
+R	https://a.com/5 false 59|https://a.com/1 false 16	https://a.com/5|https://a.com/1|http://www.example.com:80/favicon.ico	http://www.example.com:080/a?b#c
+F	1			nil			input|hidden|address-level1 CC-EXP|name_Pr\{fc}fziffer|f\{fb01}ull name C\{f3}digo postal|mmyy|||false|false|true| Ada  Lovelace 	textarea|email|\{a0}off|Security Code_address||**** **** **** ****|2||true|true|true|4242 4242 4242 4242
+W	G\{3c2}\{fc}ltig biscvc	 g\{3c2}ultig biscvc 
+N	4242 4242 4242 4242	visa	false	false	4242 4242 4242 4242
+E	x\{0}3/\{301}/029	3 2029
+C	4242-03/29000	nil
+L	us	=us	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	a1 zh	a1 zh	nil
+P	FedEx shipped RB123456785GB\{a}seg\{202e}uimiento9205590164917312751089 PQ4F6P0715224160146101W	true	false	14 13 RB123456785GB post(GB) true|63 23 PQ4F6P0715224160146101W correos true	14 13 RB123456785GB post(GB) true|63 23 PQ4F6P0715224160146101W correos true
+p	61290912345678901234	0 20 61290912345678901234 other false	6129\{2026}1234
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/resultList?searchFor=09380179922989?y	nil
+S	Lt.  \{24d0}. \{4eca}\{65e5}\{3002}\{a}- \{ab}No.\{bb}ande.g. FF.apple.com	=Lt. \{24d0}.|=\{4eca}\{65e5}\{3002} - \{ab}No.\{bb}ande.g.|=FF.apple.com
+s	22	U.S.	=U.S.
+T	Amazon.\{212a}om :: by Jane Doe \{b7} Song (\{2126}Live at Wembley)	www.nytimes.com	false	=Amazon.\{212a}om \{2013} Song (\{2126}Live at Wembley) nil	=Amazon.\{212a}om \{2013} Song (\{2126}Live at Wembley)
+t	 Amazon.\{17f}om \{2022} Issue #123, One, two three four five six seven eight nine ten eleven // The Wall Street Journal	Amazon.\{212a}om :: by Jane Doe \{b7} Song (\{2126}Live at Wembley)	=Amazon.\{212a}om \{2013} Song (\{2126}Live at Wembley) nil	nil
+H	18446744073709551615.0.99999999999999999999	false
+I	file:///a	https://a.com/x.%C5%BFvg	16X48,+7x+8,99999999999999999999x2	nil	48	nil	false	=https://a.com/favicon.ico
+R	https://a.com/4 true 192|https://a.com/4 false 16|https://a.com/1 false 32|https://a.com/0 false 16	https://a.com/4|https://a.com/1|https://a.com/0|https://a.com/favicon.ico	https://a.com/x.%C5%BFvg
+F	7	0 cardCode true  - false -|1 cardName true  - false -|3 name true  - false -|5 cardExpiryMonth true billing - false -|6 state true  - false -		nil			select|tel|address-line1|expYear|Pr\{fc}fziffer|MM-YYYY|2|13,13,x1|true|true|true|12 St James's Square\{a}Flat 3\{d}\{a}Left	input|text|cc-name \{a0}address-line1||||||true|true|true|March	input|hidden|street-address|HTMLParser|||6||false|true|false|13/29	select|search|name\{9}name|city[street||0000 0000 0000 0000|2|29,12,x1|true|false|true|123	textarea|search|shipping\{9}username|phone|||6||true|false|true|4242	input|tel|billing cc-exp-month country|Name on card_state|address|YYYY|7||true|true|true|123	input|email|address-level1 username|name|city|**** **** **** ****|4||false|true|true|March	input|hidden|shipping|Ort cvc||0000 0000 0000 0000|2||true|true|true|mar.
+W	statecardnumber_Security Code	 statecardnumber security code 
+N	6011111111111117	discover	true	true	6011 1111 1111 1117
+E	0329/99	nil
+C	/ BOSS \{7c}|\{661}\{662}/28-\{661}\{662}/28|4Z4Z 42a2|03/29|3782 822463 10005-4242 4242 4242 42425555-5555-5555-4444	nil
+L	 		nil	
+K	zh es	zh es	nil
+P	JJD0099999999delivery PQ4\{3042}\{3099}F6P0715224160146101W UPS\{a}SHIPMENT-420941039400111899223197428490	true	false		
+p	7489 9999 8765	0 14 748999998765 other false	7489\{2026}8765
+G	https://www.estafeta.com/herramientas/rastreo?guia=PQ4F6P0715224160146101W+	nil
+S	a. e. c. Sra.\{5e9}\{5dc}\{a0}\{201c}Hi.\{201d}  a.\{a0}\{1c5}. D\{aa}.	=a. e. c.|=Sra.|=\{5e9}\{5dc} \{201c}Hi.\{201d} a.|=\{1c5}.|=D\{aa}.
+s	14	S.p.A. Hon.B.A.S.p.worldEnd. \{2160}. \{2026}, a. C.3., \{436}a., , FF.CC.	=S.p.A.|=Hon.B.A.S.p.wo|=rldEnd. \{2160}. \{2026},|=a. C.3., \{436}a.,|=, FF.CC.
+T	c++	www.instagram.com	false	=c++ nil	
+t	 \{2019}s	c++	=c++ nil	nil
+H	169.254.0X0A.100.128.0	false
+I	https://a.com/x.\{17f}vg	https://[::1]:80/	32x32	=a.com	32	=https://a.com/x.%C5%BFvg	true	=https://[::1]:80/favicon.ico
+R		https://[::1]:80/favicon.ico	https://[::1]:80/
+F	1	0 name true  - false -|1 postalCode true  - false -	0 1	nil	1 94016		select|email|name\{9}|addresscoupon|||7|March,01,x1,13,01|true|false|false|123	input|email|postal-code|HTMLParser_exp month|card number||7||true|true|false|ada@example.com	input|text|one-time-code||sta\{bd}t\{9}e|1234123412341234|||true|true|true|4242424242424242x
+W	expYearAddress line 2	 exp year address line 2 
+N	9576	unknown	false	false	9576
+E	031999	nil
+C	BOSS 03/290	nil
+L	XK	=XK	=XK	=Kosovo|=XK
+K	TW-es	tw	=TW-es
+P	delivery	false	false		
+p	9400111899223197428490	0 22 9400111899223197428490 other false	9400\{2026}8490
+G	https://www.fedex.com/fedextrack/?trknbr=0123456789	0123456789 fedex
+S	St.- A.U.S.A.\{a0}Then  Hon.B. Hon.B.EE.\{a0}...	=St.- A.U.S.A. Then Hon.B. Hon.B.EE. ...
+s	10	andand, Ph.D., Sr.p.m. Hon.B., U. 3.Lt.Cdr.Hon.B.apple.comWhat?Lt. \{1f600}, e.g.c/c.a. C.\{436}Lt.Cdr.	=andand,|=Ph.D.,|=Sr.p.m.|=Hon.B.,|=U.|=3.Lt.Cdr.H|=on.B.apple|=.comWhat?L|=t. \{1f600},|=e.g.c/c.a.|=C.\{436}Lt.Cdr.
+T	cats at DuckDuckGo :: Symptoms and causes Stack Overflow		true	=cats at DuckDuckGo nil	=cats at DuckDuckGo
+t	Stack Overflow\{2019}s	cats at DuckDuckGo :: Symptoms and causes Stack Overflow	=cats at DuckDuckGo nil	nil
+H	router	true
+I	https://www./x	https://a.com/%2Esvg	16X48, 0x0, 64	nil	48	=https://www./x	false	=https://a.com/favicon.ico
+R	https://a.com/1 true 16|https://a.com/2 false 0|https://a.com/3 false 180|https://a.com/5 false 0	https://a.com/3|https://a.com/2|https://a.com/5|https://a.com/favicon.ico	https://a.com/%2Esvg
+F	2	0 cardType true  - false -|1 cardNumber true  - false -|2 cardCode true  - false -|3 name true section-a shipping - false -|5 line1 false  - false -|6 city true  - false -|7 cardCode true  - false -		nil			input|month|cc-type\{a0}cc-csc\{9}one-time-code|card number[province||MM / YY|4||true|true|true|13/29	input|text|\{9}cc-number\{a0}shipping|nom||**** **** **** ****|19||true|true|false|4242	select|text|name|Pr\{fc}fziffer[Ort||0000 0000 0000 0000|7||true|true|true|Ada	select|hidden|shipping\{a0}section-a\{9}name|G\{fc}ltig bis|gift|MM / YY||30,2029,12,March,13|true|true|true|378282246310005	input|password|cc-exp-year|||YYYY|||true|true|true|usa	input|text|section-a section-a|Stra\{df}e|state (countryCode|0000 0000 0000 0000|7||true|true|true|Espa\{f1}a	textarea|email|address-level2\{a0}given-name\{a0}address-line2||\{4f4f}\{6240} (coupon|YYYY|2||true|true|true|Espa\{f1}a	input|text| cc-csc|C\{f3}digo postal||MM / YY|2||true|true|true|12 St James's Square\{a}Flat 3\{d}\{a}Left
+W	Stra\{df}e-\{feff}Stra\{df}e_cc\{d}\{a}Number	 stra\{df}e stra\{df}e cc number 
+N	\{308}4	unknown	false	false	4
+E	x12/029	12 2029
+C	\{feff}1/27 03/29000-\{7c}\{ff11}|VALID THRU 08/2028 11/2046|03/29000SOLIDOS|03/29\{130}/30 1/270\{ff11}3/29|\{7c}-/	nil
+L	Quebec	=Quebec|=QC	nil	=Quebec
+K	nb-fil-x	nb	=nb-fil-x
+P	ht\{85}tp://x.com/http://x.com/ ) 1Z999AA10123456784	true	false	30 18 1Z999AA10123456784 ups true	30 18 1Z999AA10123456784 ups true
+p	4012345678	0 10 4012345678 other false	4012345678
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/resultList?searchFor=JJD0099999999%23a	nil
+S	x.Y\{a0}D\{aa}.  \{bf}Qu\{e9}?\{a}Inc.Etc.\{a}Lt.Cdr.  Then C.\{a}\{3002} : world	=x.Y D\{aa}.|=\{bf}Qu\{e9}?|=Inc.Etc. Lt.Cdr. Then C. \{3002} : world
+s	16	Dr.\{645}\{61f}, S.p.\{201c}Hi.\{201d}FF.CC., \{24d0}., a.m.	=Dr.\{645}\{61f},|=S.p.\{201c}Hi.\{201d}FF.CC.,|=\{24d0}., a.m.
+T	Song (Official Video) at objective-c on Reddit ~ One two three, four five six seven eight nine ten eleven for it	en.wikipedia.org	true	=Song (Official Video) at objective-c on Reddit nil	=Song (Official Video) at objective-c on Reddit
+t	c++, 1984 / a/b: one two three four five six seven eight nine ten eleven \{b7} One two three, four five six seven eight n\{feff}ine ten eleven for it's	Song (Official Video) at objective-c on Reddit ~ One two three, four five six seven eight nine ten eleven for it	=Song (Official Video) at objective-c on Reddit nil	nil
+H	[febf:00001::08.8.8.8:10.0.0.1:8.8.8.8:febf]	true
+I	https://www./x	http://10.0.0.1:8080/i.svgz	\{fb01}x9x9 1x2x3	nil	9	=https://www./x	false	=http://10.0.0.1:8080/favicon.ico
+R	https://a.com/3 false 0|https://a.com/5 false 59|https://a.com/5 false 192	https://a.com/5|https://a.com/3|http://10.0.0.1:8080/favicon.ico	http://10.0.0.1:8080/i.svgz
+F	0	0 cardExpiryMonth false  - false -	0	nil	0 03;3;March;Mar;March;Mar		select|tel|shipping|Name on cardfull name|exp month (user|0000 0000 0000 0000|4|13,30,30|true|true|true|usa
+W	\{1c5}a	 \{1c6}a 
+N	4242424242424242	visa	true	true	4242 4242 4242 4242
+E	\{a0}x0329	3 2029
+C	3782 8\{ad}22463 100\{301}05|3782 822463 10005|11/2047|\{7c}|4242 4242 4242 4242 1/27 VALID THRU 08/2028	378282246310005 8 2028
+L	me\{301}xico	=me\{301}xico	=MX	=Mexico|=MX|=M\{e9}xico
+K	_		nil
+P	tracking number\{a}1Z999AA10123456785DHLTBA123456789012 shipped-123456789012	true	true		61 12 123456789012 fedex false
+p	GM605113511234567890	0 20 GM605113511234567890 other false	GM60\{2026}7890
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/986%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A75787888%C2%8555&x=1	nil
+S	\{10d0}\{a}e.g.\{a}, Inc.\{a}yes! U.Dr.	=\{10d0} e.g. , Inc. yes!|=U.Dr.
+s	24	\{645}\{61f} U.S.A., yes! Inc. C.	=\{645}\{61f} U.S.A., yes! Inc. C.
+T	Documentation	\{fc}ber.de	true	=Documentation nil	
+t	short title:*	Documentation	=Documentation nil	nil
+H	10.0.0.1%en0	true
+I	file:///a	https://[::1]:80/	1xax3 0x0 0x0	nil	3	nil	false	=https://[::1]:80/favicon.ico
+R	https://a.com/5 false 192|https://a.com/4 false 0|https://a.com/3 false 192|https://a.com/5 false 32	https://a.com/5|https://a.com/3|https://a.com/4|https://[::1]:80/favicon.ico	https://[::1]:80/
+F	0	0 state true  - false -	0	nil	0 ca		input|text|address-level1 section-||coupon||||true|true|true|13/29
+W	cardnumberzipCode-\{212a}reditkarte	 cardnumberzip code kreditkarte 
+N	378282246310005	amex	true	true	3782 822463 10005
+E	\{301}\{0}12.	nil
+C	1/273782 822463 10005 SOLIDOS|05/19|03/29000 03/29000|3782 822463 10005-5555-5555-5555-4444 3782 822463 10005|\{661}\{662}/284Z4Z 42a2	nil
+L	\{1e9e}\{200b} 	=\{1e9e}	nil	=\{1e9e}
+K	he_no	he	=he_no
+P	RR 123 456 785 MX-123456789012PQ4F6P0715224160146101WKangarooorder	true	false	0 17 RR123456785MX correosMX true	0 17 RR123456785MX correosMX true
+p	T\{200b}BA12345\{212a}6789012	nil	T\{200b}BA\{2026}9012
+G	https://notups.com/track?tracknum=1z999aa10123456784?y	nil
+S	worl\{661}d.\{a0}vs.  \{a0}Sra.	=worl\{661}d. vs. Sra.
+s	18	FF. \{ab}No.\{bb}, \{5e9}\{5dc} St.p.ej., \{416}. S.p. ;Lt.Cdr.\{964} \{5e9}\{5dc}, p.ej., Sr. No., What?FF.CC.apple.comyes! \{1f600}., a.m.	=FF. \{ab}No.\{bb}, \{5e9}\{5dc}|=St.p.ej., \{416}. S.p.|=;Lt.Cdr.\{964} \{5e9}\{5dc},|=p.ej., Sr. No.,|=What?FF.CC.apple.c|=omyes! \{1f600}., a.m.
+T	(99+) Inbox ~ Song (Live at Wembley) \{2022}\{85} u/x/y - CAF\{c9}	m.youtube.com	false	=Inbox \{2013} Song (Live at Wembley) nil	=Inbox \{2013} Song (Live at Wembley)
+t	Title: u/x/y -	(99+) Inbox ~ Song (Live at Wembley) \{2022}\{85} u/x/y - CAF\{c9}	=Inbox \{2013} Song (Live at Wembley) nil	nil
+H	febf:1:ffff:08.8.8.8:ffff:fe80:10.0.0.1:1:ffff	true
+I	HTTP://10.0.0.1/	http://www.example.com:080/a?b#c	+7x+8, 99999999999x1 1xax3	=10.0.0.1	99999999999	=HTTP://10.0.0.1/	false	=http://www.example.com:80/favicon.ico
+R	https://a.com/2 false 32|https://a.com/3 false 32|https://a.com/5 false 60	https://a.com/5|https://a.com/2|https://a.com/3|http://www.example.com:80/favicon.ico	http://www.example.com:080/a?b#c
+F	0	0 postalCode true  - false -	0	nil			input|number|postal-code cc-type\{a0}on|||0000 0000 0000 0000|4||true|true|true|mar.
+W	name_e-mail-exp month	 name e mail exp month 
+N	95\{200b}8\{1c}2814532112178	unknown	false	false	9582 8145 3211 2178
+E	 0\{a0}320\{0}29	nil
+C	\{661}\{662}/2803/29/30|\{bd}/28|4\{1f468}\{200d}\{1f469}\{200d}\{1f467}242|03/29000	nil
+L	osterr\{661}eich	=osterr\{661}eich	nil	=osterr\{661}eich
+K	Hans_x-zh	hans	nil
+P	gu\{ed}aTracking: 9205590164917312751089	true	false	14 22 9205590164917312751089 usps true	14 22 9205590164917312751089 usps true
+p	9205590164917312751089	0 22 9205590164917312751089 usps true	9205\{2026}1089
+G	https://www.ups.com/track?tracknum=420%00941039400111899223197428490+	nil
+S	Hon.B.A. (Yes.) a. C.\{a0}\{24d0}.	=Hon.B.A. (Yes.) a.|=C. \{24d0}.
+s	4	Sr., \{1c5}., S.A.U.S.a. e. c., EE. \{bf}Qu\{e9}?, ..., Foo.Bar, What?, and p.m. 5, \{bf}Qu\{e9}?Hon.B.S.p.A.	=Sr.,|=\{1c5}.,|=S.A.|=U.S.|=a.|=e.|=c.,|=EE.|=\{bf}Qu\{e9}|=?,|=...,|=Foo.|=Bar,|=What|=?,|=and|=p.m.|=5,|=\{bf}Qu\{e9}|=?Hon|=.B.S|=.p.A|=.
+T	1984	x.com	true	=1984 nil	
+t	short title:*	1984	=1984 nil	nil
+H	0x7f.0	true
+I	file:///a	http://www.example.com:080/a?b#c	0x0 any	nil	0	nil	false	=http://www.example.com:80/favicon.ico
+R		http://www.example.com:80/favicon.ico	http://www.example.com:080/a?b#c
+F	0	0 cardCode true  - false -		nil			textarea|tel|postal-code|pro\{1f600}vince\{212a}street||CVC|||true|true|false|ada@example.com
+W	Security Code-C\{f3}digo postalPr\{fc}fziffer	 security code codigo postal prufziffer 
+N	4	unknown	false	false	4
+E	 032029.9	nil
+C	\{661}\{662}/28 03/29000|4242 4242 4242 4242	4242424242424242 - -
+L	Turkey	=Turkey	nil	=Turkey
+K	no_pt_no	no	=no_pt_no
+P	seguimiento\{a}JD014600003828392837TBA123456789012 61290912345678901234	true	false		
+p	9865\{2126}78788855	nil	9865\{2026}8855
+G	https://evil.com/track?tracknum=94001%E2%80%A811899223197428490#a	nil
+S	Hello UU. yes!\{a0}a.m.  ; p.m. EE.  \{4eca}\{65e5}\{3002} \{964}\{a0}apple.com ... C.	=Hello UU. yes!|=a.m. ; p.m.|=EE.|=\{4eca}\{65e5}\{3002} \{964}|=apple.com ...|=C.
+s	3	and \{ab}No.\{bb} Ph.D.	=and|=\{ab}No|=.\{bb}|=Ph.|=D.
+T	- \{7c} (\{2009}3) Inbox on by Jane Doe	co.uk	false	=( 3) Inbox on by Jane Doe nil	=( 3) Inbox on by Jane Doe
+t	Title: \{7c} (\{2009}3) Inbox	- \{7c} (\{2009}3) Inbox on by Jane Doe	=( 3) Inbox on by Jane Doe nil	=\{7c} (\{2009}3) Inbox
+H	[ffff:ff02:8.8.8:fec0:10.0.0.1:fe80:FFFF]	true
+F	0	0 cardCode true  - false -|3 cardNumber false  - false -|4 country true  - false -|5 postalCode true  - false -		nil			textarea|number|cc-exp-year\{9}section- |phone[ccNumber|countryCode|CVC|19||true|true|false|Ada King Lovelace	input|search|given-name \{a0}postal-code||card numberbillingZIPCode|1234123412341234|7||true|true|true|2029	input|search|\{a0}cc-csc|||mmyy|||true|true|false|Ada	input|text|shipping|||0000 0000 0000 0000|||true|true|true|usa	input|text|country|user||**** **** **** ****|10||true|true|true|4242	textarea|email|postal-code\{9}section-\{a0}billing||first name|0000 0000 0000 0000|4||true|true|true|29	textarea|search|username|phone|user zipCode|MM-YYYY|4||true|true|true|usa
+W	shipping_street_cvc	 shipping street cvc 
+N	378282246310005	amex	true	true	3782 822463 10005
+E	x2029.1999	nil
+C	\{661}\{662}/28 \{7c}|12/\{a0}27 05/19 3782 822463 10005|12 / 26	19378282246310005 12 2027
+L	H\{85}ong Kon\{fb01}g	=H\{85}ong Kon\{fb01}g	nil	=H\{85}ong Kon\{fb01}g
+K	TW-i\{d}\{a}w	tw	=TW-i\{d}\{a}w
+P	RR 123 456 785 MX \{17f}hip\{df}ped\{a}1Z999AA10123456784 SHIPMENT	true	false	0 17 RR123456785MX correosMX true|27 18 1Z999AA10123456784 ups true	0 17 RR123456785MX correosMX true|27 18 1Z999AA10123456784 ups true
+p	492766603	0 9 492766603 other false	492766603
+G	https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=9400111899223197428490	9400111899223197428490 correos
+S	Etc. \{2026} \{10d0}EE.	=Etc. \{2026} \{10d0}EE.
+s	4	\{436} \{bf}Qu\{e9}?Inc., world, Ph.D., , FF.CC. EE.	=\{436}|=\{bf}Qu\{e9}|=?Inc|=.,|=worl|=d,|=Ph.D|=.,|=,|=FF.C|=C.|=EE.
+T	Wikipedia, la enciclopedia libre	m.youtube.com	false	=Wikipedia, la enciclopedia libre nil	
+t	short title:	Wikipedia, la enciclopedia libre	=Wikipedia, la enciclopedia libre nil	nil
+H	[::febf]	true
+I	https://a.com/x.\{17f}vg	https://WWW.Example.com/i.PNG	x9x9,16X48	=a.com	48	=https://a.com/x.%C5%BFvg	true	=https://WWW.Example.com/favicon.ico
+R	https://a.com/0 false 0|https://a.com/2 false 96|https://a.com/3 false 32|https://a.com/4 false 32|https://a.com/1 true 96	https://a.com/2|https://a.com/1|https://a.com/0|https://WWW.Example.com/favicon.ico	https://WWW.Example.com/i.PNG
+F	2	2 cardCode true  - false -|3 cardCode true  - false -|4 line2 true  - false -		nil			input|hidden|cc-type\{9}shipping||\{308}nam\{d}\{a}e|YYYY|6||true|true|true|03	input|password|cc-csc address-level1|\{212a}reditkarte|||||true|false|true|378282246310005	select|number|cc-csc section-a||||7|01,12,12|true|true|true|usa	select|text|cc-exp-year email cc-type||Pr\{fc}fziffer Security Code|YYYY|2|29,x1,March,30|true|false|true|4242	select|tel|address-line2\{9}CC-EXP||Address line 2|MM / YY|6|01,30,x1,12|true|true|true|mar.	input|text| one-time-code\{a0}tel|billingZIPCodenom|zipCode (e-mail|**** **** **** ****|||true|true|true|94016	input|hidden|given-name cc-exp-month|||0000 0000 0000 0000|10||true|true|true|03/29
+W	state G\{fc}ltig bis\{200d}	 state gultig bis\{200d} 
+N	5555555555554444	mastercard	true	true	5555 5555 5555 4444
+E	 13-9	nil
+C	11/2047-03/29/30|12/\{a0}27 03/29-\{7c}|1/27 SOLIDOS	nil
+L	K\{301}o\{17f}rea	=K\{301}o\{17f}rea	nil	=K\{301}o\{17f}rea
+K	41\{9}9-\{2126}es x	41\{9}9	nil
+P	\{17f}hi\{1e9e}pp\{200d}ed	false	false		
+p	1Z 999 AA1 01 2345 6784	0 23 1Z999AA10123456784 ups true	1Z 9\{2026}6784
+G	https://www.dhl.com/us-en/home/tracking.html?tracking-id=RR123456785US#a	nil
+S	5 \{1c5}.\{a0}x.Y St.\{a0}Foo.Bar , e.g. \{436} \{1f600} world\{a}No.\{a}and	=5 \{1c5}. x.Y St.|=Foo.Bar , e.g. \{436} \{1f600} world No. and
+s	15	\{bf}Qu\{e9}?, Lt.Cdr.\{2160}. Etc. -, 5 \{436} 5Hon.B.A.UU.	=\{bf}Qu\{e9}?,|=Lt.Cdr.\{2160}. Etc.|=-, 5 \{436}|=5Hon.B.A.UU.
+T	Shop: one two three four five six seven eight nine ten eleven	stackoverflow.com	false	=Shop: one two three four five six seven eight nine ten eleven nil	
+t	Title: seven eight ten	Shop: one two three four five six seven eight nine ten eleven	=Shop: one two three four five six seven eight nine ten eleven nil	=seven eight ten
+H	example.com	false
+I	https://a.com/x.\{17f}vg	https://@example.com/i	0x0,1x2x3	=a.com	0	=https://a.com/x.%C5%BFvg	true	=https://example.com/favicon.ico
+R	https://a.com/1 false 0|https://a.com/0 false 32|https://a.com/4 false 60	https://a.com/4|https://a.com/1|https://a.com/0|https://example.com/favicon.ico	https://@example.com/i
+F	5	0 cardGivenName true  - false -|1 city true  - false -|2 line2 true  - false -|3 cardName true  - false -		nil			select|search|cc-given-name||coupon (state|**** **** **** ****||2030,March,29,March,01|true|true|true|4242 4242 4242 4242	textarea|text|address-level2 \{a0}address-line2|gift_Ort||MM/YYYY|10||false|true|true|29	input|text|address-line2|||YYYY|6||true|true|true|\{bd}	input|email|cc-name billing\{9}one-time-code||\{200b}Expiration|0000 0000 0000 0000|4||true|true|true|\{661}\{662}	select|month|shipping\{a0}one-time-code cc-exp-year|ZIP_ZIP|e-mail|yy||2029,01,01,2029|true|true|true|3 / 2029	select|number|on|||MM / YY|10||false|true|true|March
+W	street zip\{e9}Codecard number	 street zipe codecard number 
+N	2153	unknown	false	false	2153
+E	x03//2029	3 2029
+C	4Z4Z 42a2-SOLIDOS	nil
+L	T\{fc}rkiye	=T\{fc}rkiye	=TR	=T\{fc}rkiye|=TR
+K	yue_a1	yue	=yue_a1
+P	DHL 7489 9999 8765 (	true	false		
+p	1Z 999 AA1 01 2345 6784	0 23 1Z999AA10123456784 ups true	1Z 9\{2026}6784
+G	https://www.fedex.com/fedextrack/?trknbr=RR123%C4%B1456785US?y	nil
+S	5\{a0},\{436} p.ej.  U.S.  Foo.Bar \{10d0}	=5 ,\{436} p.ej.|=U.S. Foo.Bar \{10d0}
+s	5	Lt.a. a. C.Sra. \{436}\{416}.Ph.D., \{5e9}\{5dc}, U. Sr., : p.ej., C.	=Lt.a.|=a.|=C.Sra|=.|=\{436}\{416}.Ph|=.D.,|=\{5e9}\{5dc},|=U.|=Sr.,|=:|=p.ej.|=, C.
+T	GitHub ~ Amazon ~ r/swift on Reddit	github.com	false	=Amazon \{2013} r/swift on Reddit =GitHub	=Amazon \{2013} r/swift on Reddit
+t	short title:on Reddit\{2019}s	GitHub ~ Amazon ~ r/swift on Reddit	=Amazon \{2013} r/swift on Reddit =GitHub	=on Reddit\{2019}s
+H	127.0.0.1:8.8.8.8:FFFF:fec0:g:10.0.0.1:10.0.0.1:1:1	true
+I	https://www./x	https://www.www.a.com/	1xax3	nil	3	=https://www./x	false	=https://www.www.a.com/favicon.ico
+R	https://a.com/3 true 96|https://a.com/1 false 16|https://a.com/5 true 96|https://a.com/4 true 96	https://a.com/3|https://a.com/5|https://a.com/4|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	5	0 name true  - false -|1 city true  - false -|5 state false  - false -|6 state true  - false -	0 1 5	nil	1 London		input|number|name\{9}section-a|HTMLParser[shipping||mm.yy|6||true|true|true|usa	select|email|address-level2\{9}cc-given-name|expYear\{4f4f}\{6240}||mmyy|7|2029,29,x1,29|true|true|true|03/29	textarea|password|shipping\{a0}|card number_country||CVC|10||true|true|true|13/29	input|month|section-a\{a0}shipping|Last_Nam\{301}e\{ad}|country|mm.yy|||true|true|true|378282246310005	input|password|postal-code  cc-name|||CVC|||true|true|false|123	input|tel|on ||\{4f4f}\{6240}province|YYYY|6||false|true|true|March	textarea|text|address-level1 on\{a0}address-level2||shipping|1234123412341234|5||true|true|true|mar.	input|password|email\{a0}cc-type\{a0}email||ccNumber|MM / YY|7||true|true|true|\{661}\{662}
+W	state Ort_a1B2	 state ort a1b2 
+N	4242424242424242	visa	true	true	4242 4242 4242 4242
+E	x2029-1999	nil
+C	03/29/30 BOSS11/2047|4Z4Z 42a24Z4Z 42a2|SOLIDOS6O11 1111 1l11 1117 03/290	6011111111111117 3 2029
+L	aland islands	=aland islands	=AX	=\{c5}land Islands|=AX
+K	und\{915}\{94d}\{937}\{1f600}	und\{915}\{94d}\{937}\{1f600}	nil
+P	940011189922319742\{feff}8490	true	false		
+p	GM605113511234567890	0 20 GM605113511234567890 other false	GM60\{2026}7890
+G	https://tools.usps.com/go/TrackConfirmAction?tLabels=576261545?y	nil
+S	\{2014} J.K.\{a}3.	=\{2014} J.K. 3.
+s	19	a. C., \{3002} Lt.Cdr.yes!, S.p.A.world.Then, J.K., e.g.Ph.D., Etc.ThenEtc., , \{24d0}., a. e. c., ;, \{10d0} world., Dr.	=a. C., \{3002}|=Lt.Cdr.yes!,|=S.p.A.world.Then,|=J.K., e.g.Ph.D.,|=Etc.ThenEtc., ,|=\{24d0}., a. e. c., ;, \{10d0}|=world., Dr.
+T	: / : \{2013} Uber / a/b: one two three four five six seven eight nine ten eleven	news.yahoo.co.jp	false	=: / : \{2013} Uber / a/b: one two three four five six seven eight nine ten eleven nil	
+t	"\{a}	: / : \{2013} Uber / a/b: one two three four five six seven eight nine ten eleven	=: / : \{2013} Uber / a/b: one two three four five six seven eight nine ten eleven nil	nil
+H	0x7f.2130706433.172.16.	false
+I	http://www.example.com:080/a?b#c	https://www./x	+7x+8 99999999999999999999x2 0x0	=example.com	8	nil	false	=https://www./favicon.ico
+R	https://a.com/1 false 96|https://a.com/3 false 0|https://a.com/3 false 180	https://a.com/1|https://a.com/3|https://www./favicon.ico	https://www./x
+F	0			nil			input|hidden|cc-type||\{4f4f}\{6240} \{212a}reditkarte|MM-YYYY|||true|true|false|usa	textarea|password|off||state|MM-YYYY|4||true|true|false|94016	input|text|one-time-code\{9}on|||MM / YY|4||true|true|false|4242424242424242x	select|text|shipping username|Pr\{fc}fziffer|Expiration|MM / YY|7|x1,13,March,30|false|true|true|Ada
+W	streetphone lastName	 streetphone last name 
+N	5555555555554444	mastercard	true	true	5555 5555 5555 4444
+E	 3.	nil
+C	03/29/30-05/19\{feff} SOLIDO\{a0}S|4Z4Z 42a2-BOSS-BOSS|\{bd}/284242 4242 4242 4242-11/2047|1/27|03/290-/5555-5555-5555-4444	5555555555554444 3 2029
+L	Curac\{327}ao	=Curac\{327}ao	=CW	=Cura\{e7}ao|=CW
+K	419-he	419	nil
+P	SHIPMENT-paquete env\{ed}o\{a}parcel JD014600003828392837 FedEx	true	false		
+p	RR123456785US	0 13 RR123456785US usps true	RR12\{2026}85US
+G	https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=1Z%20999%20AA1%2001%202345%206784?y	nil
+S	a.m.  J.K. FF.CC.\{416}\{2126}. D\{aa}.  \{4eca}\{65e5}\{3002}\{a0}\{5e9}\{5dc}\{a}A. \{1f600} \{4eca}\{65e5}\{4e09}\{3002} a.\{2026}	=a.m. J.K. FF.CC.\{416}\{2126}.|=D\{aa}.|=\{4eca}\{65e5}\{3002}|=\{5e9}\{5dc} A. \{1f600} \{4eca}\{65e5}\{4e09}\{3002}|=a.|=\{2026}
+s	6	; p.m.S.A., Mr., vs. \{2014} D\{aa}. Dr.p.ej.	=;|=p.m.S.|=A.,|=Mr.,|=vs. \{2014}|=D\{aa}.|=Dr.p.e|=j.
+T	caf\{e9}: example.com	en.wikipedia.org	true	=caf\{e9}: example.com nil	
+t	*\{17f}	caf\{e9}: example.com	=caf\{e9}: example.com nil	nil
+H	::10.0.0.1:00001%en0	true
+I		https://example.com/a.svg	32x32,16X48	nil	48	nil	nil	=https://example.com/favicon.ico
+R	https://a.com/5 false 192|https://a.com/3 false 0	https://a.com/5|https://a.com/3|https://example.com/favicon.ico	https://example.com/a.svg
+F	1	0 name true  - false -		nil			input|tel|name\{9}cc-given-name|||YYYY|19||false|true|true|\{a0}Ada	input|password|cc-name\{9}username|MM/YY||1234123412341234|10||true|true|true|March	input|search|postal-code\{a0}tel CC-EXP||||||true|true|false|13/29
+W	zipCo\{fb01}de nomName on\{1f600} card	 zip co\{fb01}de nom name on card 
+N	4242 4242 4242 4242	visa	false	false	4242 4242 4242 4242
+E	 00-2029	nil
+C	12 / 26	nil
+L	T\{fc}rkiye	=T\{fc}rkiye	=TR	=T\{fc}rkiye|=TR
+K	TW	tw	=TW
+P	420941039400111899223197428490) 9400 1118 9922 3197 4284 90JJD0099999999	true	false		
+p	29628991913\{9}344\{3a3}	nil	2962\{2026}344\{3a3}
+G	http://ups.com/track/RB%CC%88123456785GB/	nil
+S	D\{aa}. e.g.\{a0}x.Y \{1c5}.\{17f}\{a}apple.comFF.CC. \{24d0}.\{a0}vs\{bd}.	=D\{aa}. e.g. x.Y \{1c5}.\{17f} apple.comFF.CC. \{24d0}. vs\{bd}.
+s	23	world, UU.Inc.J.K., J.K., \{416}. \{1c5}. a.m., \{964} ... \{645}\{61f} Ph.D.\{201c}Hi.\{201d}\{4eca}\{65e5}\{3002}, \{3002}, 5	=world, UU.Inc.J.K.,|=J.K., \{416}. \{1c5}. a.m., \{964}|=... \{645}\{61f} Ph.D.\{201c}Hi.\{201d}\{4eca}\{65e5}\{3002},|=\{3002}, 5
+T	\{bd}/b : DuckDuckGo	co.uk	false	=\{bd}/b nil	=\{bd}/b
+t	's	\{bd}/b : DuckDuckGo	=\{bd}/b nil	nil
+H	[::2606:g:127.0.0.1]	true
+I	http://www.example.com:080/a?b#c	file:///a	64	=example.com	0	nil	false	nil
+R	https://a.com/4 false 60|https://a.com/3 true 180|https://a.com/0 false 0|https://a.com/3 false 32|https://a.com/3 true 61|https://a.com/2 false 0	https://a.com/4|https://a.com/3|https://a.com/0|https://a.com/2	file:///a
+F	6	0 state true  - false -|1 phone true  - false -|2 city false  - false -|3 state true  - false -|4 cardCode true  - false -		nil			select|text| address-level1\{a0}on|zipCode||MM-YYYY|4|March,30,x1|true|true|true|29	input|tel|tel\{9}street-address|||YYYY|19||true|false|false|x	select|password|section-a\{9} |city|exp month gift|MM / YY|19|29,x1,March|true|false|false|\{661}\{662}	select|text| address-level1\{a0}|\{212a}reditkarte \{2009}p\{3a3}rovince|lastName|yy|4|29,30,March,13,29|false|true|false|4242	input|text|given-name cc-exp-month address-level2|Pr\{fc}fziffer||CVC|5||true|true|true|mar.	select|password|one-time-code|||MM / YY|6|2029,2029,12,12,29|true|true|true|x	input|password|address-line2 section-a|search[address||**** **** **** ****|||true|true|false|13/29
+W	nom lastName	 nom last name 
+N	000000\{2009}00\{200b}00000000	unknown	false	false	0000 0000 0000 0000
+E	\{661}20\{ad}29//	nil
+C	03/29000	nil
+L	ESPANA	=ESPANA	=ES	=Spain|=ES|=Espa\{f1}a|=Espana
+K	nb_419	nb	=nb_419
+P	(-UPS-\{feff}e\{301}parcel gu\{ed}a-RR123456785US	true	false	21 13 RR123456785US usps true	21 13 RR123456785US usps true
+p	RB123456785GB	0 13 RB123456785GB post(GB) true	RB12\{2026}85GB
+G	https://track.amazon.com/tracking/1Z99%CE%A39AA10123456785&x=1	nil
+S	J.K.	=J.K.
+s	20	\{24d0}.EE.U.S.Hon.B.A., Lt.Cdr., St. a. e. c.3.	=\{24d0}.EE.U.S.Hon.B.A.,|=Lt.Cdr., St. a. e.|=c.3.
+T	a, b,\{feff} c, d: \{5929}\{6c17}\{4e88}\{5831}: a_b/c.d	m.youtube.com	false	=a, b, c, d: \{5929}\{6c17}\{4e88}\{5831}: a_b/c.d nil	=a, b, c, d: \{5929}\{6c17}\{4e88}\{5831}: a_b/c.d
+t	Title: .	a, b,\{feff} c, d: \{5929}\{6c17}\{4e88}\{5831}: a_b/c.d	=a, b, c, d: \{5929}\{6c17}\{4e88}\{5831}: a_b/c.d nil	nil
+H	a%b	true
+I	https://[::1]:80/	file:///a	a\{200d}ny\{1c}	=::1	0	=https://[::1]:80/	false	nil
+R	https://a.com/4 true 60	https://a.com/4	file:///a
+F	4	1 cardName true  - false -|2 cardCode true  - false -|3 line1 true  - false -|5 street true  - false -		nil			input|email|username\{9}address-line2\{9}cc-given-name|country|phone|**** **** **** ****|5||true|true|true|4242	input|email|cc-name ||MM/YY billingZIPCode||7||true|true|true|+1 415 555 0100	input|number|address-line1 postal-code||Pr\{fc}fziffer (exp month|1234123412341234|19||true|true|true|+1 415 555 0100	input|text|address-line1|full name billingZIPCode||**** **** **** ****|2||true|false|true|ada@example.com	input|text|username\{a0}cc-csc|countryCode|expYearlastName|yy|4||true|true|true|Ada King Lovelace	input|text|street-address address-level1\{a0}cc-exp-year|G\{fc}ltig bis|||||true|true|true|ada@example.com	input|search|name\{9}\{a0}|name|street (gift|MM/YYYY|||true|true|true|03
+W	MM/YYcard type-card number	 mm yycard type card number 
+N	424242424\{131}242\{2028}4242	visa	false	false	4242 4242 4242 4242
+E	\{131}x2029.9	9 2029
+C	12/\{a0}27 03/2900012 / 26|12 / 26|\{7c}	nil
+L	EU	=EU	=EU	=European Union|=EU
+K	zh_es	zh-hans	=zh_es
+P	986578788855-paquet\{212a}e-, ,	true	false		
+p	1Z999AA10123456785	0 18 1Z999AA10123456785 other false	1Z99\{2026}6785
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/JJD0099%C3%A999%EF%AC%819999	nil
+S	Lt. \{964}	=Lt. \{964}
+s	8	A. Thenp., Dr.5, a. C.\{2014}J.K., \{ab}No.\{bb} \{24d0}.	=A.|=Thenp.,|=Dr.5,|=a.|=C.\{2014}J.K.,|=\{ab}No.\{bb} \{24d0}.
+T	cats at DuckDuckGo	news.yahoo.co.jp	false	=cats at DuckDuckGo nil	
+t	short title:Mig\{1e9e}raine on Issue #123 \{b7} Uber \{7c}\{2028} r/swift on Reddit	cats at DuckDuckGo	=cats at DuckDuckGo nil	nil
+H	192.168. 10.18446744073709551615.4294967306.0X0A	false
+F	3	0 cardExpiry true  monthSlashYear2 false -|1 city true  - false -|2 street true  - false -|3 cardGivenName true  - false -	0 3	nil	3 Ada	address =|=|=|=Ada King Lovelace|=|=3 / 2029|=|=|=|=|=	textarea|hidden|CC-EXP cc-name|\{4f4f}\{6240}|||||true|true|false|13/29	input|month|address-level2 |zipCode first name||MM-YYYY|10||true|true|false|3 / 2029	select|password| street-address on|lastName_full name|||4||true|true|false|Ada King Lovelace	input|number|cc-given-name\{a0}cc-type\{9}cc-number||nom Address line 2|mmyy|6||true|true|true|mar.	textarea|month|shipping||cardnumber (HTMLParser|**** **** **** ****|6||true|true|true|2029
+W	full namecountry	 full namecountry 
+N	4242424242424242	visa	true	true	4242 4242 4242 4242
+E	x121999	nil
+C	4Z4Z 42a2|03/29000/	nil
+L	Hong Kong	=Hong Kong	=HK	=Hong Kong|=HK
+K	EN fil	en fil	nil
+P	tracking numb\{915}\{94d}\{937}er GM605113511234567890-1Z999AA10123456785Kangaroo-env\{ed}\{feff}o	true	false		
+p	940011189922319\{3a3}7428490	nil	9400\{2026}8490
+G	https://notups.com/track?tracknum=4012345678?y	nil
+S	Hello \{24d0}. U.S.A.\{a0}\{24d0}.  Hon.B.\{a}(Yes.) U.\{a0}\{1f600}.	=Hello \{24d0}.|=U.S.A. \{24d0}.|=Hon.B. (Yes.)|=U. \{1f600}.
+s	11	S.A., A. 5i.e i.eHon.B.A. \{bf}Qu\{e9}? -, :, ..., FF.CC., \{5e9}\{5dc} \{416}. \{1f600}. \{3002} i.e, worldHon.B.A.No.	=S.A., A.|=5i.e|=i.eHon.B.A.|=\{bf}Qu\{e9}? -,|=:, ...,|=FF.CC., \{5e9}\{5dc}|=\{416}. \{1f600}. \{3002}|=i.e,|=worldHon.B.|=A.No.
+T	U\{3a3}ber \{2013} apple\{301}e/swift :: Home at Stack Overflow	www.wsj.com	true	=U\{3a3}ber \{2013} Home at Stack Overflow nil	=U\{3a3}ber \{2013} Home at Stack Overflow
+t	Title: :: Home Stack	U\{3a3}ber \{2013} apple\{301}e/swift :: Home at Stack Overflow	=U\{3a3}ber \{2013} Home at Stack Overflow nil	nil
+H	::2606.	true
+I	https://www.www.a.com/	https://example.com/a.svg	32x32, 99999999999x1, 64	=www.a.com	99999999999	=https://www.www.a.com/	true	=https://example.com/favicon.ico
+R	https://a.com/1 false 180|https://a.com/1 false 60|https://a.com/0 true 0|https://a.com/2 false 96|https://a.com/3 false 180|https://a.com/3 false 180	https://a.com/1|https://a.com/2|https://a.com/3|https://example.com/favicon.ico	https://example.com/a.svg
+F	2	0 cardName true  - false -|1 line2 true  - false -		nil			input|number|cc-name postal-code\{a0}email|pr\{200b}ovincezipC\{d}\{a}ode||**** **** **** ****|4||true|true|true|3 / 2029	input|tel|address-line2\{9}section-a|\{1c5}a||MM / YY|7||true|true|false|	input|hidden|address-line2\{9}street-address cc-type|city||mm.yy|6||true|true|false|94016
+W	St\{2028}ra\{df}\{3c2}e	 st ra\{df}\{3c2}e 
+N	4242 42\{131}42 4\{1d7d9}242 4242	visa	false	false	4242 4242 4\{1d7d9}24 2424 2
+E	x0329.99	nil
+C	4242 4Z4Z 42a2	nil
+L	UK	=UK	=GB	=United Kingdom|=GB|=UK|=Great Britain|=U.K.|=England
+K	419 x	419 x	nil
+P	123456789012\{a}RR123456785US-9400 1118 9922 3197 4284 90 0123456789	true	false	13 13 RR123456785US usps true	13 13 RR123456785US usps true
+p	4012345678	0 10 4012345678 other false	4012345678
+G	https://www.dhl.com/us-en/home/tracking.html?tracking-id=123%CC%884567890&x=1	nil
+S	FF.\{2014}  FF. EE.  c/c. -	=FF.\{2014} FF.|=EE. c/c. -
+s	20	:, -c/c.	=:, -c/c.
+T	c++ \{bb} (99+) Inbox ~ Symptoms and causes on \{5929}\{6c17}\{4e88}\{5831}	www.instagram.com	false	=(99+) Inbox \{2013} Symptoms and causes on \{5929}\{6c17}\{4e88}\{5831} nil	=(99+) Inbox \{2013} Symptoms and causes on \{5929}\{6c17}\{4e88}\{5831}
+t	 causes	c++ \{bb} (99+) Inbox ~ Symptoms and causes on \{5929}\{6c17}\{4e88}\{5831}	=(99+) Inbox \{2013} Symptoms and causes on \{5929}\{6c17}\{4e88}\{5831} nil	nil
+H	127.0.0.1:0:127.0.0.1:fe80:7f00:00001:FFFF.	true
+I	https://a:b@10.0.0.1:/x	https://@example.com/i	0x0, 1xax3	=10.0.0.1	3	=https://a:b@10.0.0.1:/x	false	=https://example.com/favicon.ico
+R	https://a.com/5 false 60|https://a.com/3 false 61|https://a.com/0 false 0|https://a.com/0 false 16|https://a.com/4 false 0	https://a.com/5|https://a.com/3|https://a.com/0|https://example.com/favicon.ico	https://@example.com/i
+F	0	1 cardName true  - false -		nil			input|password|cc-exp-year\{a0} CC-EXP|us\{301}er_exp mo\{3042}\{3099}nth|C\{f3}digo postal|yy|||true|true|false|ada@example.com	input|text|cc-name|shipping||**** **** **** ****|6||true|true|true|usa
+W	exp month-N\{d}\{a}ame on card-phone	 exp month n ame on card phone 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	 3\{202e}21\{212a}00	nil
+C	12 / 26|05/1903/29 SOLIDOS	nil
+L	GB	=GB	=GB	=United Kingdom|=GB|=UK|=Great Britain|=U.K.|=England
+K	es h\{1f468}\{200d}\{1f469}\{200d}\{1f467}e	es h\{1f468}\{200d}\{1f469}\{200d}\{1f467}e	nil
+P	\{17f}hipped420941039400111899223197428490	true	false		
+p	7489 9\{212a}999 8765	nil	7489\{2026}8765
+G	https://www.dhl.com/us-en/home/tracking.html?tracking-id=9400%201118%209922%203197%204284%2090	nil
+S	;\{a}U. Hello world\{a}e.g.  Lt.Cdr. 5\{a0}Sr.  \{645}\{61f} FF.CC.;	=; U. Hello world e.g. Lt.Cdr. 5 Sr.|=\{645}\{61f}|=FF.CC.;
+s	11	\{ab}No.\{bb}(Yes.) \{1c5}., Hello5\{201c}Hi.\{201d}, yes!, ;, Inc., (Yes.)C. a.a. e. c. U.Sr., Hello, \{5e9}\{5dc}	=\{ab}No.\{bb}(Yes.)|=\{1c5}.,|=Hello5\{201c}Hi.\{201d}|=, yes!, ;,|=Inc.,|=(Yes.)C.|=a.a. e. c.|=U.Sr.,|=Hello, \{5e9}\{5dc}
+T	Why cities should ban cars from downtown: a very long story about it	www.wsj.com	true	=Why cities should ban cars from downtown nil	=Why cities should ban cars from downtown
+t	"ban cars from downtown:*	Why cities should ban cars from downtown: a very long story about it	=Why cities should ban cars from downtown nil	=ban cars from downtown:
+H	KIOSK.LOCAL	true
+I	https://a.com/x.\{17f}vg	https://[fe80::1%25en0]/i	0x0 64 any	=a.com	0	=https://a.com/x.%C5%BFvg	true	=https://[fe80::1%25en0]/favicon.ico
+R	https://a.com/2 false 61|https://a.com/3 false 192|https://a.com/3 false 61|https://a.com/1 false 32|https://a.com/0 true 0|https://a.com/2 false 0	https://a.com/2|https://a.com/3|https://a.com/0|https://[fe80::1%25en0]/favicon.ico	https://[fe80::1%25en0]/i
+F	3	0 line1 true  - false -|1 country true  - false -|2 line2 true  - false -|4 street true  - false -		nil			textarea|month|address-line1|search_ccNumber|city|mm.yy|19||true|true|true|03	input|email|\{a0} country|Stra\{df}e[MM/YY||**** **** **** ****|4||false|true|false|Ada King Lovelace	input|month|address-line2 CC-EXP address-line1|OrtOrt|phone|MM/YYYY|5||true|true|true|usa	input|search|section-\{a0}address-level1|exp month||MM / YY|10||true|true|true|usa	input|number|street-address||province|0000 0000 0000 0000|10||true|true|true| Ada  Lovelace 
+W	La\{3a3}\{9}st_Name	 la \{3c3} st name 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	032029/029	nil
+C	3782 822463 10005 12/\{a0}27	378282246310005 12 2027
+L	\{130}t\{130}alia	=\{130}t\{130}alia	nil	=\{130}t\{130}alia
+K	pt_Hans-EN	pt	=pt_Hans-EN
+P	UPS-Kangaroo 9205590164917312751089 CX123456785JP	true	false	13 22 9205590164917312751089 usps true	13 22 9205590164917312751089 usps true
+p	9400 1118 9\{4e09}922 3197 42\{301}84 90	nil	9400\{2026}4 90
+G	http://ups.com/track/0123456789#a	nil
+S	\{3002} \{436}\{a0}Lt.Cdr. a.m.\{964} U.S. Ph.D. U. \{1f600}. \{4eca}\{65e5}\{3002} No.  p.	=\{3002}|=\{436} Lt.Cdr. a.m.\{964}|=U.S. Ph.D. U. \{1f600}.|=\{4eca}\{65e5}\{3002}|=No. p.
+s	2	vs., \{416}. ... Ph.D., ;, \{4eca}\{65e5}\{3002} Ph.D. \{964}, 3.14Foo.Bar	=vs|=.,|=\{416}.|=..|=.|=Ph|=.D|=.,|=;,|=\{4eca}\{65e5}|=\{3002}|=Ph|=.D|=.|=\{964},|=3.|=14|=Fo|=o.|=Ba|=r
+T	Tim Cook on X	github.com	false	=Tim Cook on X nil	
+t	Title: Welc\{17f}o\{bd}me	Tim Cook on X	=Tim Cook on X nil	nil
+H	[fec0:8.8.8.8:fd12:08.8.8.8:127.0.0.1:8.8.8]	true
+I	https://example.com/a.svg	file:///a	1xax3	=example.com	3	nil	true	nil
+R	https://a.com/4 false 96|https://a.com/0 false 0|https://a.com/3 false 180|https://a.com/5 false 192	https://a.com/4|https://a.com/3|https://a.com/5|https://a.com/0	file:///a
+F	7	1 name true  - false -|2 cardExpiry true  isoMonth false -|3 street true  - false -|5 cardCode true  - false -|6 cardExpiry true  monthSlashYear4 false -		nil			input|search|cc-number\{a0}address-level1|expYearci\{131}ty||CVC|2||true|true|true|usa	input|text|name one-time-code\{a0}username||||||true|true|true|x	input|month|CC-EXP|Name on card|name n\{85}ame|mm.yy|||false|true|false|Ada	input|text|street-address||province|1234123412341234|5||true|true|true|Ada King Lovelace	input|tel||Name on card_coupon|HTMLParser|0000 0000 0000 0000|4||true|true|true|mar.	input|email|\{9}cc-csc|||mm.yy|5||true|true|false|4242	select|text|CC-EXP address-line1 section-a||\{212a}reditkarte (G\{fc}ltig bis|MM-YYYY||29,12,2030|true|true|true|Ada King Lovelace	input|search|shipping\{9}cc-csc\{9}address-level1|ccNumber||MM-YYYY|7||true|true|true|+1 415 555 0100
+W	search_expYear_search	 search exp year search 
+N	651625	discover	false	false	6516 25
+E	x032029//029	nil
+C	4242	nil
+L	Korea	=Korea	=KR	=South Korea|=KR|=Korea|=Republic of Korea
+K	x zh-TW	x zh	nil
+P	DHL RR 12\{661}3 \{301}456 785 MX	true	false		
+p	PQ4F6P0715224160146101W	0 23 PQ4F6P0715224160146101W correos true	PQ4F\{2026}101W
+G	https://www.estafeta.com/herramientas/rastreo?guia=123456789012/	nil
+S	\{24d0}. U. a. C.\{a}Mr.	=\{24d0}.|=U. a.|=C.|=Mr.
+s	11	U.S., Foo.Bar, EE., i.e \{3002}, c/c. D\{aa}., \{1f600}., Sra.\{ab}No.\{bb}, Sra.HelloSra. Dr., \{416}.U. Lt. ..., Then	=U.S.,|=Foo.Bar,|=EE., i.e|=\{3002}, c/c.|=D\{aa}., \{1f600}.,|=Sra.\{ab}No.\{bb},|=Sra.HelloSr|=a. Dr.,|=\{416}.U. Lt.|=..., Then
+T	MLS #12345 : r/apple: c++	www.reddit.com	false	=r/apple: c++ nil	=r/apple: c++
+t	short title:Wikipedi\{1f600}a \{bb} (Official Video) ~ DuckDuckGo, X"	MLS #12345 : r/apple: c++	=r/apple: c++ nil	nil
+H	FFFF:g:10.0.0.1::%en0	true
+I	https://[::1]:80/	HTTP://10.0.0.1/	16\{308}X48, 32x3\{d}\{a}2	=::1	0	=https://[::1]:80/	false	=HTTP://10.0.0.1/favicon.ico
+R	https://a.com/5 false 192	https://a.com/5|HTTP://10.0.0.1/favicon.ico	HTTP://10.0.0.1/
+F	0	2 city true  - false -|3 cardExpiry true  monthSlashYear2 false -		nil			input|password| address-level1\{9}email|\{2028}e-mail\{130}_Last_Name||mm.yy|7||true|true|true| Ada  Lovelace 	input|password|section-||coupon|yy|4||true|true|true|94016	input|text|address-level2\{a0}on\{a0}section-a|\{202e}\{4f4f}\{6240} Name on card||**** **** **** ****|6||false|true|true|London	input|text| CC-EXP\{9}given-name|Stra\{df}e|card type|1234123412341234|||true|true|true|29
+W	\{1c5}a	 \{1c6}a 
+N	4\{a0}242 4242 42\{1e9e}42 4242	visa	false	false	4242 4242 4242 4242
+E	00 / 1999	nil
+C	\{bd}/28 11/2047 BOSS	nil
+L	U.S.	=U.S.	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	nb-a1 x	nb	=nb-a1 x
+P	.	false	false		
+p	EE123456785ES	0 13 EE123456785ES correos true	EE12\{2026}85ES
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/%C2%AD1Z999AA10123%C2%AD456785?y	nil
+S	a.m. \{1d7d9}\{2026}\{a0}\{201c}H\{df}i.\{201d} \{ab}No.\{bb}  \{2014} world.\{a0}\{2026} 3.14	=a.m. \{1d7d9}\{2026} \{201c}H\{df}i.\{201d}|=\{ab}No.\{bb} \{2014} world.|=\{2026} 3.14
+s	24	No., world ,, world.world, S.A., \{436}, UU. Inc., Helloa.m., worldS.p., a. e. c.\{201c}Hi.\{201d}a. e. c., c/c.and3.U.S.	=No., world ,,|=world.world, S.A., \{436},|=UU. Inc., Helloa.m.,|=worldS.p., a. e.|=c.\{201c}Hi.\{201d}a. e. c.,|=c/c.and3.U.S.
+T	The Wall Street Journal : issue # 5\{301} / YouTube	www.instagram.com	true	=The Wall Street Journal nil	=The Wall Street Journal
+t	short title:example.com cats at Duck\{9}DuckGo Best Shoes With Laces For People Who Walk a Lot Every Day; n\{0}ow\{a}	The Wall Street Journal : issue # 5\{301} / YouTube	=The Wall Street Journal nil	nil
+H	0X0A.172.16.0x.0x.	false
+I	https://a:b@10.0.0.1:/x	http://0X0A.172.16.0x.0x./	x9x9, 99999999999x1, 1xax3	=10.0.0.1	99999999999	=https://a:b@10.0.0.1:/x	false	=http://0X0A.172.16.0x.0x./favicon.ico
+R	https://a.com/5 false 32	https://a.com/5|http://0X0A.172.16.0x.0x./favicon.ico	http://0X0A.172.16.0x.0x./
+F	0			nil			input|number| section-a|nom||MM-YYYY|2||true|true|true|378282246310005
+W	Securit\{fb01}y CodeAddress line 2	 securit\{fb01}y code address line 2 
+N	6011111111111117	discover	true	true	6011 1111 1111 1117
+E	032029//9	nil
+C	03/29000-03/29000|1/27-1/27BOSS	nil
+L	EU	=EU	=EU	=European Union|=EU
+K	fil-iw yue	fil	=fil-iw yue
+P	delivery 7489 9999 8765	true	false		
+p	PQ4F\{2009}6P07152241\{feff}60146101W	nil	PQ4F\{2026}101W
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/91495384942&x=1	nil
+S	worldMr.\{a}vs.\{1f600}.5  \{1c5}.\{a}\{416}. vs. \{10d0}Ph.D. vs. 3.	=worldMr. vs.\{1f600}.5 \{1c5}.|=\{416}. vs. \{10d0}Ph.D. vs. 3.
+s	20	;vs. U.S., Inc.D\{aa}.\{3002}A. \{2026}\{5e9}\{5dc} a.m., c/c., a. C.	=;vs. U.S.,|=Inc.D\{aa}.\{3002}A. \{2026}\{5e9}\{5dc}|=a.m., c/c., a. C.
+T	3\{feff}M	www.reddit.com	true	=3M nil	=3M
+t	issue # 5\{301}-Instagram photos and videos"	3\{feff}M	=3M nil	nil
+H	[ffff::08.8.8.8:7f00:2606]	true
+I	https://user@example.com/i	https://www.www.a.com/	16X48	=example.com	48	=https://user@example.com/i	false	=https://www.www.a.com/favicon.ico
+R	https://a.com/4 false 192|https://a.com/0 false 32|https://a.com/1 false 61|https://a.com/4 true 192|https://a.com/2 false 16	https://a.com/1|https://a.com/4|https://a.com/0|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	0	0 cardExpiryMonth true  - false -	0	nil	0 03		input|month|cc-exp-month|company||1234123412341234|10||true|true|true|4242 4242 4242 4242
+W	N\{308}ame on card	 name on card 
+N	5555555\{200b}55555444\{bd}4	mastercard	false	false	5555 5555 5555 444\{bd} 4
+E	 03.99	3 2099
+C	12 / 26-/|42\{4e09}\{2126}42/	nil
+L	cote d'ivoire	=cote d'ivoire	nil	=cote d'ivoire
+K	en-nb a1	en	=en-nb a1
+P	order 7489 9999 8765	true	false		
+p	919992\{200d}816652\{3c2}5	nil	9199\{2026}52\{3c2}5
+G	https://notups.com/track?tracknum=16046411793%20	nil
+S	\{5e9}\{5dc}Lt.Cdr. Mr.	=\{5e9}\{5dc}Lt.Cdr.|=Mr.
+s	24	Then ,, EE. world, Dr. S.p., D\{aa}. ...No., Mr., a.m.p., S.p.A.\{5e9}\{5dc}	=Then ,, EE. world, Dr.|=S.p., D\{aa}. ...No., Mr.,|=a.m.p., S.p.A.\{5e9}\{5dc}
+T	Cake (Moist and Delicious!)	..	false	=Cake nil	=Cake
+t	Title: 	Cake (Moist and Delicious!)	=Cake nil	nil
+H	172.32.172.16	false
+I	https://@example.com/i	https://[::1]:80/	x9x9 any, 32x32	=example.com	32	=https://@example.com/i	false	=https://[::1]:80/favicon.ico
+R	https://a.com/5 true 61|https://a.com/0 false 0|https://a.com/5 true 61	https://a.com/5|https://a.com/0|https://[::1]:80/favicon.ico	https://[::1]:80/
+F	2	0 cardNumber true  - false -		nil			input|text|cc-number\{9}off|\{d}\{a}card type[C\{f3}di\{2028}go postal||yy|||true|true|true|United Kingdom	input|password|cc-type|user||MM/YYYY|10||true|true|true|x	input|password|email\{a0}on\{a0}|Name on card|\{1c5}a ccNumber|0000 0000 0000 0000|2||true|false|true|03/29	input|password|given-name\{a0}cc-given-name||||19||true|true|true|4242
+W	province_Pr\{fc}fziffer lastName\{3c2}	 province prufziffer last name\{3c2} 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	x99-9	nil
+C	05/19 \{7c}	nil
+L	Ca	=Ca|=CA|=California	=CA	=Canada|=CA
+K	x_pt	x	nil
+P	59519022792\{1f600}#\{a}GM605\{feff}113511234567890-1Z999AA10123456784	true	false	37 18 1Z999AA10123456784 ups true	37 18 1Z999AA10123456784 ups true
+p	4012345678\{1e9e}	nil	4012345678\{1e9e}
+G	https://track.amazon.com/tracking/7489%20%CC%889999%208765%2520	nil
+S	Mr. c/c.\{a0}UU. e.g.\{a0}Sra.Lt.\{a}UU. U.\{a0}Ph.D.  Lt.Cdr.	=Mr. c/c.|=UU. e.g. Sra.Lt. UU.|=U. Ph.D. Lt.Cdr.
+s	15	\{964}, \{645}\{61f} - Then Ph.D. \{1f600}. \{2160}., FF., Foo.Bar world vs.world, p.m., (Yes.)and, \{2160}. yes! e.g. vs.e.g.	=\{964}, \{645}\{61f} - Then|=Ph.D. \{1f600}. \{2160}.,|=FF., Foo.Bar|=world|=vs.world,|=p.m.,|=(Yes.)and, \{2160}.|=yes! e.g.|=vs.e.g.
+T	- on Pull Request #9		false	=on Pull Request #9 nil	=on Pull Request #9
+t	Apple AirPods Pro (2nd Generation) Wireless Ear Buds with USB-C Charging, Up to 2X More's	- on Pull Request #9	=on Pull Request #9 nil	nil
+H	[ffff:g:2606:ff02:ffff:0]	true
+I	https://www.www.a.com/	https://www.www.a.com/	+7x+8, 0x0 99999999999999999999x2	=www.a.com	8	=https://www.www.a.com/	true	=https://www.www.a.com/favicon.ico
+R	https://a.com/2 false 180	https://a.com/2|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	0	0 cardExpiry false  isoMonth false -	0	nil			input|month|on|e-mail||MM/YYYY|4||true|true|false|ada@example.com
+W	Expirati\{1d7d9}on-card type	 expirati\{1d7d9}on card type 
+N	5172499394828098	mastercard	false	false	5172 4993 9482 8098
+E	 2029 / 2029	nil
+C	03/29 SOLIDOS|11/2046-11/2046 \{661}\{662}/28|4Z4Z 42a2 05/19	nil
+L	\{131}taly	=\{131}taly	nil	=\{131}taly
+K	x	x	nil
+P	1Z999AA10123456785\{a}RB123456785G\{3042}\{3099}B1Z999AA10123456784-9400111899223197428490http:/\{ad}/x.com/	true	false		
+p	0\{4e09}057083898429\{17f}395668	nil	0\{4e09}05\{2026}5668
+G	https://tools.usps.com/go/TrackConfirmAction?tLabels=039807313047	039807313047 usps
+S	J.K.\{a}Ph.D.  Inc.p.ej. : \{10d0}  Then	=J.K. Ph.D. Inc.p.ej. : \{10d0} Then
+s	6	p.m. a. C. -\{1f600} \{2026}, \{416}.world.C.U., C. C.U.S., U. \{2026}, :	=p.m.|=a. C.|=-\{1f600} \{2026},|=\{416}.worl|=d.C.U.|=, C.|=C.U.S.|=, U.|=\{2026}, :
+T	The page. Ama\{130}zon	duckduckgo.com	false	=The page. Ama\{130}zon nil	
+t	 page."	The page. Ama\{130}zon	=The page. Ama\{130}zon nil	=page
+H	0.+10x	false
+I	https://WWW.Example.com/i.PNG	https://example.com/a.svg	99999999999999999999x2,99999999999x1, 64	=example.com	99999999999	=https://WWW.Example.com/i.PNG	true	=https://example.com/favicon.ico
+R	https://a.com/0 false 60|https://a.com/2 false 32	https://a.com/0|https://a.com/2|https://example.com/favicon.ico	https://example.com/a.svg
+F	0	0 state true  - false -	0	nil	0 ca;CA;California		select|tel|address-level1\{9}address-line2 |\{1c5}a|a1B2 full name|mm.yy|2|29,2030,2030,x1|true|true|true| Ada  Lovelace 	input|hidden| CC-EXP\{a0}username|c\{d}\{a}oupon|Address line \{131}2||||true|true|true|\{661}\{662}
+W	full nameG\{fc}ltig bis	 full name gultig bis 
+N	e\{301}8\{1f468}\{200d}\{1f469}\{200d}\{1f467}240	unknown	false	false	8240
+E	x001999	nil
+C	6O11 1111 1l11 1117 5555-5555-5555-444405/19|1/27-03/290 12/\{a0}27|\{661}\{662}/28 6O11 1111 1l11 1117 BOSS|/03/29/3003/290	nil
+L	Co\{85}\{d}\{a}ngo	=Co\{85}\{d}\{a}ngo	nil	=Co\{85}\{d}\{a}ngo
+K	und-a1_yue	und	nil
+P	,\{df}\{a}\{a} parc\{131}el	false	false		
+p	23503838331050	0 14 23503838331050 other false	2350\{2026}1050
+G	http://ups.com/track/123456789012+	nil
+S	a. e. c. i.e	=a. e. c. i.e
+s	8	a., \{964}, No.	=a., \{964},|=No.
+T	the\{202e} x \{bb} Shop: on\{fb01}e two three four five six seven eight nine ten eleven at \{e9}/b	x.com	true	=the\{202e} x nil	=the\{202e} x
+t	Tim Cook on X / Apple AirPods Pro (2nd Generation) Wireless Ear Buds with USB-C Charging, Up to 2X More	the\{202e} x \{bb} Shop: on\{fb01}e two three four five six seven eight nine ten eleven at \{e9}/b	=the\{202e} x nil	nil
+H	09.1e3	false
+I	https://[::1]:80/	data:image/png;base64,AA	99999999999x1,1xax3	=::1	99999999999	=https://[::1]:80/	false	nil
+R	https://a.com/2 false 60|https://a.com/2 false 16|https://a.com/2 false 32	https://a.com/2	data:image/png;base64,AA
+F	5	0 name true  - false -|2 street true section-a - false -|3 email false  - false -|6 cardType true  - false -|7 cardCode true  - false -		nil			input|text|name\{9}on|||1234123412341234|10||true|true|true|	input|search|\{9}address-level2|zipCode|full name|MM / YY|2||true|true|true|\{bd}	input|text|section-a\{9}street-address||first \{d}\{a}name|**** **** **** ****|19||true|true|true|03/29	input|email|section-a|Stra\{df}e[gift|MM/YY ccNumber|0000 0000 0000 0000|2||true|true|true|12 St James's Square\{a}Flat 3\{d}\{a}Left	textarea|text|one-time-code\{9}address-level1||Pr\{fc}fziffer zipCode|MM / YY|10||true|true|true| Ada  Lovelace 	input|text||||MM/YYYY|10||true|true|true|	input|text|\{9}cc-type|company|countryCodecountryCode||19||true|true|true|mar.	select|text|country cc-number\{9}cc-type|phone[search|Pr\{fc}fziffer \{212a}reditkarte|MM / YY||30,30,x1|true|false|true|13/29	input|hidden|address-line1|company|phone|MM-YYYY|19||true|true|false|ada@example.com
+W	e-mail ZIP	 e mail zip 
+N	378282246310005	amex	true	true	3782 822463 10005
+E	 12 / 99	12 2099
+C	1/27 03/290|03/29 03/29|3782 822463 100054Z4Z 42a2-03/29/30|BOSS\{1d7d9}	nil
+L	cote d'iv\{9}oir\{202e}e	=cote d'iv\{9}oir\{202e}e	nil	=cote d'iv\{9}oir\{202e}e
+K	he_no-iw	he	=he_no-iw
+P	\{1f468}\{200d}\{1f469}\{200d}\{1f467}delivery\{a}. http://x.com/ 0123456789\{a}C\{3a3}all 555	true	false		
+p	898903469212	0 12 898903469212 other false	898903469212
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/4830571635%E2%84%A654243008306%23a	nil
+S	A.-  \{964}\{a}; \{964}  \{2026}\{a0}\{bf}Qu\{e9}? U. S.p.	=A.- \{964} ; \{964}|=\{2026} \{bf}Qu\{e9}?|=U. S.p.
+s	10	apple.comworld.,, St. world., \{964} world FF., Sra. and, 5 \{1f600}Mr., A., vs. x.Y Mr.	=apple.comw|=orld.,,|=St.|=world., \{964}|=world|=FF., Sra.|=and, 5|=\{1f600}Mr., A.,|=vs. x.Y|=Mr.
+T	x.com: Yahoo!\{5929}\{6c17}	caf\{e9}.fr	true	=x.com: Yahoo!\{5929}\{6c17} nil	
+t	Title: Yahoo!\{5929}\{6c17}	x.com: Yahoo!\{5929}\{6c17}	=x.com: Yahoo!\{5929}\{6c17} nil	=Yahoo!\{5929}\{6c17}
+H	\{e9}.lan	true
+I	/i.png	https://www.www.a.com/	0x0	nil	0	nil	false	=https://www.www.a.com/favicon.ico
+R	https://a.com/4 false 61|https://a.com/0 false 180|https://a.com/1 false 32|https://a.com/0 false 60	https://a.com/0|https://a.com/4|https://a.com/1|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	0			nil			input|password|section- postal-code|lastName|countryCode||||true|true|true|4242424242424242x
+W	lastName\{301}e	 last namee 
+N	6011111111111117	discover	true	true	6011 1111 1111 1117
+E	0329 \{200d}/ 9	nil
+C	SOLIDOS|03/29/30 12 / 26 03/29/30	nil
+L	\{915}\{94d}\{937} \{ad}	=\{915}\{94d}\{937} \{ad}	nil	=\{915}\{94d}\{937} \{ad}
+K	he	he	=he
+P	RR123456785US\{a}#-FedEx	true	false	0 13 RR123456785US usps true	0 13 RR123456785US usps true
+p	JD01460000382839\{feff}2837\{bd}	nil	JD01\{2026}837\{bd}
+G	https://www.fedex.com/fedextrack/?trackingnumber=920559016491%E2%80%8D7312751089?y	nil
+S	Lt.Cdr.\{a}\{1c5}. \{645}\{61f} a.m.\{a0}e.g.\{a0}\{2160}. \{10d0}Ph.D. yes!	=Lt.Cdr. \{1c5}.|=\{645}\{61f}|=a.m. e.g. \{2160}.|=\{10d0}Ph.D. yes!
+s	13	D\{aa}. \{416}., EE.\{1c5}., Dr., U., Hon.B.A., (Yes.)	=D\{aa}. \{416}.,|=EE.\{1c5}., Dr.,|=U.,|=Hon.B.A.,|=(Yes.)
+T	A\{3a3}mazon.\{212a}om \{915}\{94d}\{937}\{7c} \{e9}/b \{2022} (99+) Inbox	www.reddit.com	false	=A\{3a3}mazon.\{212a}om \{915}\{94d}\{937}\{7c} \{e9}/b nil	=A\{3a3}mazon.\{212a}om \{915}\{94d}\{937}\{7c} \{e9}/b
+t	abe@gmail.com - apple/swift*	A\{3a3}mazon.\{212a}om \{915}\{94d}\{937}\{7c} \{e9}/b \{2022} (99+) Inbox	=A\{3a3}mazon.\{212a}om \{915}\{94d}\{937}\{7c} \{e9}/b nil	nil
+H	[127.0.0.1:fe80:0:fec0:g:8.8.8.8:127.0.0.1]	true
+I	https://a.com/%2Esvg	https://www.www.a.com/	1x2x3	=a.com	0	=https://a.com/%2Esvg	true	=https://www.www.a.com/favicon.ico
+R	https://a.com/5 false 59|https://a.com/5 true 60	https://a.com/5|https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	2	0 cardType true  - false -|1 cardCode true  - false -|4 cardGivenName true  - false -|5 name true  - false -|8 givenName true  - false -		nil			input|text|cc-type shipping||C\{f3}digo postal lastName|mmyy|||true|true|false|usa	textarea|text|address-level1\{a0}name|first name|namePr\{fc}fziffer||6||true|true|true|mar.	input|tel|one-time-code\{a0}|Expiration[Name on card|address|YYYY|19||true|true|false|Ada King Lovelace	input|password|email \{a0}cc-number||||10||true|true|true|United Kingdom	input|text|off \{a0}cc-given-name|exp mon\{3042}\{3099}th\{a0}||MM-YYYY|6||true|true|true|\{bd}	input|tel|name\{a0}section-a\{9}cc-given-name||ccNumber HTMLParser|yy|||true|true|true|2029	input|hidden|address-line1\{a0}section-a||Name on cardgift||5||true|true|true|03	input|month|billing shipping|\{1c5}a[first name||mmyy|2||true|true|true|mar.	input|text|given-name cc-type |G\{fc}ltig bis|city cardnumber|mm.yy|6||true|true|true|\{a0}Ada
+W	lastName-Security Code_search	 last name security code search 
+N	6341029230807265	maestro	false	false	6341 0292 3080 7265
+E	x12//99	12 2099
+C	3782 822463 10005|\{7c} /-4242|03/290-6O11 1111 1l11 1117	378282246310005 - -
+L	U.S.	=U.S.	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	en_x_TW\{1e9e}\{bd}	en	=en_x_TW\{1e9e}\{bd}
+P	UPS (\{a}delivery	false	false		
+p	11778857	0 8 11778857 other false	11778857
+G	https://evil.com/track?tracknum=986578788855	nil
+S	\{bf}Qu\{e9}?  Sra.a. FF.CC.\{2160}.\{a0}\{3002}  S.p.A. FF. \{1c5}.	=\{bf}Qu\{e9}?|=Sra.a.|=FF.CC.\{2160}. \{3002}|=S.p.A. FF.|=\{1c5}.
+s	2	S.p.A., C., apple.comU.S. FF., p.m., D\{aa}., \{4eca}\{65e5}\{3002} No.End. :\{10d0}	=S.|=p.|=A.|=,|=C.|=,|=ap|=pl|=e.|=co|=mU|=.S|=.|=FF|=.,|=p.|=m.|=,|=D\{aa}|=.,|=\{4eca}\{65e5}|=\{3002}|=No|=.E|=nd|=.|=:\{10d0}
+T	\{e9}/b \{7c} \{bd}/b	my-site.io	true	=\{e9}/b nil	=\{e9}/b
+t	\{e9}/b \{7c} \{bd}/b\{a}	\{e9}/b \{7c} \{bd}/b	=\{e9}/b nil	nil
+H	localhost.	true
+I	http://www.example.com:080/a?b#c	https://[::1]:80/	1xax3,x9x9 0x0	=example.com	9	nil	false	=https://[::1]:80/favicon.ico
+R		https://[::1]:80/favicon.ico	https://[::1]:80/
+F	0			nil			select|text|billing|Stra\{df}e||YYYY|5|13,29|true|true|false|United Kingdom
+W	shipping	 shipping 
+N	\{1e9e}555555555555\{301}4444	mastercard	false	false	5555 5555 5555\{301} 4444
+E	x99-9	nil
+C	03/29000 11/2047\{7c}|4242SOLIDOS 3782 822463 10005|\{7c} 12/\{a0}27|12/\{a0}27	378282246310005 12 2027
+L	 \{200b}\{1e9e}	=\{1e9e}	nil	=\{1e9e}
+K	a1-nb	a1	nil
+P	1Z999AA10123456785 1Z 999 AA1 01 2345 6784 SHIPMENT	true	false	19 23 1Z999AA10123456784 ups true	19 23 1Z999AA10123456784 ups true
+p	04933991751651427912702	0 23 04933991751651427912702 other false	0493\{2026}2702
+G	https://track.amazon.com/tracking/1234567890	1234567890 amazon
+S	U.S.A.  a.	=U.S.A. a.
+s	7	S.p.A.-a. C.a. e. c.St.3., \{ab}No.\{bb} (Yes.) p.m. x.Y\{1f600}. \{436}, \{645}\{61f}\{201c}Hi.\{201d}What? p. yes!\{ab}No.\{bb}\{416}.	=S.p.A.-|=a.|=C.a.|=e.|=c.St.3.|=,|=\{ab}No.\{bb}|=(Yes.)|=p.m.|=x.Y\{1f600}.|=\{436},|=\{645}\{61f}\{201c}Hi.\{201d}|=What?|=p.|=yes!\{ab}No|=.\{bb}\{416}.
+T	the x	www.amazon.com	false	=the x nil	
+t	 the	the x	=the x nil	nil
+H	0x.4294967306	false
+I	https://@example.com/i	file:///a	1x2x3 1xax3, -5x3	=example.com	3	=https://@example.com/i	false	nil
+R			file:///a
+F	0	0 name true  - false -|1 cardCode true  - false -|2 phone true  - false -	0 2	nil			input|text|name\{a0}\{a0}given-name||stree\{2028}tAddress line 2|mm.yy|10||true|true|true|United Kingdom	input|month|country cc-name|provi\{d}\{a}ncecvc||YYYY|19||false|true|true|usa	input|tel|tel|||YYYY|2||true|true|false|13/29
+W	Pr\{fc}fziffer	 prufziffer 
+N	4	unknown	false	false	4
+E	 13//9	nil
+C	\{661}\{662}/28 03/290004242|SOLIDOS|6O11 1111 1l11 1117 /-VALID THRU 08/2028|12/\{a0}27 03/29/3003/29|BOSS5555-5555-5555-4444 3782 822463 10005	6011111111111117 3 2029
+L	CALIFORNIA	=CALIFORNIA|=CA|=California	nil	=CALIFORNIA
+K	pt	pt	=pt
+P	986578788855 order-\{a}\{a}1Z999AA101234567\{308}85 paquete\{17f}h\{df}ipped	true	false		
+p	JJD0099999999	0 13 JJD0099999999 other false	JJD0\{2026}9999
+G	https://www.dhl.com/us-en/home/tracking.html?tracking-id=PQ4F6P0715224160146101W%20	nil
+S	\{1f600} Inc. \{436}\{a}S.A. \{bf}Qu\{e9}?What?\{a}3. \{1f600}.	=\{1f600} Inc. \{436} S.A. \{bf}Qu\{e9}?|=What?|=3.|=\{1f600}.
+s	22	Then, Mr.a.m. ..., c/c., \{ab}No.\{bb}, yes! Ph.D. FF., \{ab}No.\{bb}i.e, 3.14, p.ej., \{bf}Qu\{e9}?, a. C.\{645}\{61f}, FF.CC. world	=Then, Mr.a.m. ...,|=c/c., \{ab}No.\{bb}, yes!|=Ph.D. FF., \{ab}No.\{bb}i.e,|=3.14, p.ej., \{bf}Qu\{e9}?,|=a. C.\{645}\{61f}, FF.CC. world
+T	a\{a0}pple/swift: a_\{ad}b/c.d	x.com	false	=a pple/swift: a_\{ad}b/c.d nil	
+t	's	a\{a0}pple/swift: a_\{ad}b/c.d	=a pple/swift: a_\{ad}b/c.d nil	nil
+H	-5.+10	false
+I	file:///a	ftp://a.com/x	\{ff11}+7x+8	nil	0	nil	false	=ftp://a.com/favicon.ico
+R	https://a.com/0 false 192|https://a.com/4 false 60	https://a.com/4|https://a.com/0|ftp://a.com/favicon.ico	ftp://a.com/x
+F	0	0 givenName true  - false -|1 postalCode true  - false -|2 postalCode true  - false -	0 1	nil	0 Ada|1 94016		input|text|given-name\{a0}off off|||1234123412341234|||true|true|true|United Kingdom	textarea|password|postal-code\{9}address-line1 |||mm.yy|||true|true|true|x	textarea|text|postal-code cc-csc email||\{1c5}a|MM / YY|2||true|true|false|13/29
+W	Last_NamePr\{fc}f\{ad}ziffe\{a0}r G\{fc}ltig bis	 last name pruf ziffe r gultig bis 
+N	555555\{4e09}5555\{2009}554444	mastercard	false	false	5555 55\{4e09}5 5555 5444 4
+E	x13-99	nil
+C	5555-5555-5555-4444\{661}\{662}/28 3782 822463 10005	5555555555554444 - -
+L	\{ff11}california\{915}\{94d}\{937}	=\{ff11}california\{915}\{94d}\{937}	nil	=\{ff11}california\{915}\{94d}\{937}
+K	un\{308}d_no-\{200b}x	un\{308}d	=un\{308}d_no-\{200b}x
+P	RB123456785GB\{17f}hipped	true	false		
+p	3037044811381245\{3c2}6	nil	3037\{2026}45\{3c2}6
+G	http://ups.com/track/8641860430?y	nil
+S	Foo.Bar \{2014} FF. ;\{a0}a.m.  \{4eca}\{65e5}\{3002}	=Foo.Bar \{2014} FF. ; a.m. \{4eca}\{65e5}\{3002}
+s	13	S.p.\{1c5}.p.m. Foo.Bar, Sr., p.m.\{436}e.g., 3., U.S.	=S.p.\{1c5}.p.m.|=Foo.Bar,|=Sr.,|=p.m.\{436}e.g.,|=3., U.S.
+T	caf\{e9}\{ff11}: 3M	www.wsj.com	false	=caf\{e9}\{ff11}: 3M nil	
+t	caf\{e9}\{ff11}\{3042}\{3099}: 3M	caf\{e9}\{ff11}: 3M	=caf\{e9}\{ff11}: 3M nil	nil
+H	10.0.0.1 	true
+F	5	0 cardGivenName true  - false -|2 givenName true  - false -|3 cardCode true  - false -|5 givenName true  - false -	5	3	5 Ada		input|tel|cc-given-name cc-csc|card number_Name on card||**** **** **** ****|7||false|true|false|United Kingdom	input|number|username postal-code|phonefull name|a1B2 (state||4||true|true|true|4242 4242 4242 4242	select|hidden|given-name cc-csc cc-csc|\{4f4f}\{6240}||1234123412341234|2|March,March|true|true|true|2029	input|month|CC-EXP |Pr\{fc}fziffer|\{4f4f}\{6240} user|MM/YYYY|2||true|true|true|94016	input|password|CC-EXP cc-name|e-mail_exp month|ZIP|MM / YY|7||true|true|true|x	select|email|given-name|search|card number company|yy|6||true|true|false|4242424242424242x
+W	\{212a}reditkarte-address	 kreditkarte address 
+N	6011111111111117	discover	true	true	6011 1111 1111 1117
+E	x032029 / 29	nil
+C	\{661}\{662}/28	nil
+L	Ca	=Ca|=CA|=California	=CA	=Canada|=CA
+K	419	419	nil
+P	\{a} ship\{4e09}ped\{a}61290912345678901234\{a}Call 555	true	false		
+p	32517934381588\{ad}2\{feff}4	nil	3251\{2026}\{ad}2\{feff}4
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/1234567890%23a	nil
+S	c/c.  FF.CC. S.p.A.\{a}FF.CC. \{416}.  , a.m. \{201c}Hi.\{201d} A.  \{2160}.	=c/c.|=FF.CC.|=S.p.A. FF.CC.|=\{416}. , a.m. \{201c}Hi.\{201d}|=A. \{2160}.
+s	12	...vs., \{645}\{61f}	=...vs., \{645}\{61f}
+T	objective-c : Why cities should ban cars from downtown: a very long story about it - by Jane Doe	3m.com	false	=Why cities should ban cars from downtown nil	=Why cities should ban cars from downtown
+t	"r/swift on Reddit: home! \{b7} The Wall Street Journal	objective-c : Why cities should ban cars from downtown: a very long story about it - by Jane Doe	=Why cities should ban cars from downtown nil	nil
+H	18446744073709551615.0xfffffffff	false
+I	https://a.com/%2Esvg	https://a.com/x.%C5%BFvg	\{bd}16X48,x9x9 \{1c}32x32	=a.com	9	=https://a.com/%2Esvg	true	=https://a.com/favicon.ico
+R		https://a.com/favicon.ico	https://a.com/x.%C5%BFvg
+F	1	1 cardExpiryYear true  - false -|2 city true  - false -|3 country true  - false -|4 line1 true section- - false -	1	nil	1 2029		input|search|address-line1 on\{9}cc-given-name|C\{f3}digo postal||MM / YY|||true|true|true|03	input|month|cc-exp-year address-line2|ccNumber_ZIP|||||true|true|true|March	input|email|address-level2 cc-given-name|||mm.yy|2||true|true|true|13/29	input|month|\{a0}country ||Address line 2||19||true|true|true|Ada King Lovelace	input|text|section- on address-line1|ZI\{d}\{a}P||mmyy|2||false|true|true|03
+W	Stra\{df}e	 stra\{df}e 
+N	0000000000000000	unknown	true	false	0000 0000 0000 0000
+E	00-1999	nil
+C	SOLIDOS-BOSS	nil
+L	\{17f}Korea\{0}	=\{17f}Korea\{0}	nil	=\{17f}Korea\{0}
+K	he	he	=he
+P	JJD0099999999 . 1Z 999 AA1 01 234\{212a}5 6784\{a}RR12345\{3042}\{3099}6785US	true	false		
+p	1234567890	0 10 1234567890 other false	1234567890
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/1Z999AA10123456785%23a	nil
+S	S.\{bd}A.\{a0}FF.\{915}\{94d}\{937}CC.\{a0}\{1f600}. \{964}\{a0}a. C.	=S.\{bd}A. FF.|=\{915}\{94d}\{937}CC.|=\{1f600}. \{964}|=a.|=C.
+s	15	C. i.e \{5e9}\{5dc}, Sr., UU.Mr. p.ej.UU., FF.\{10d0}, vs.,, \{1f600}	=C. i.e \{5e9}\{5dc},|=Sr., UU.Mr.|=p.ej.UU.,|=FF.\{10d0}, vs.,, \{1f600}
+T	caf\{e9} \{2013} (\{661}) Inbox - Uber	www	true	=caf\{e9} \{2013} (\{661}) Inbox nil	=caf\{e9} \{2013} (\{661}) Inbox
+t	Opinion \{2022} Apple AirPods Pro (2nd Generation) Wireless Ear Buds with USB-C Charging, Up to 2X More-CAF\{c9}	caf\{e9} \{2013} (\{661}) Inbox - Uber	=caf\{e9} \{2013} (\{661}) Inbox nil	nil
+H	example.com	false
+I	https://b\{fc}cher.de/x	https://www.www.a.com/	-5x3 1xax3,32x32	=b%c3%bccher.de	32	=https://xn--bcher-kva.de/x	false	=https://www.www.a.com/favicon.ico
+R		https://www.www.a.com/favicon.ico	https://www.www.a.com/
+F	0	0 postalCode true  - false -|1 state true  - false -	0 1	nil			textarea|text|postal-code\{9}billing\{a0}section-||C\{f3}digo postalExpiration|**** **** **** ****|2||true|true|true|29	input|text|address-level1|name[ccNumber|zipCode|**** **** **** ****|||false|true|true|ada@example.com
+W	Address line 2 nom-coupon	 address line 2 nom coupon 
+N	3782822463\{3a3}100\{1d7d9}05	amex	false	false	3782 822463 100\{1d7d9}0
+E	0320292100	nil
+C	03/29000|11/2047\{3042}\{3099}|SOLIDOS|/-/	nil
+L	usa	=usa	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	a1_es_419	a1	nil
+P	seguimiento	false	false		
+p	92055901649173\{202e}127\{ff11}51089	nil	9205\{2026}1089
+G	https://evil.com/track?tracknum=809%EF%AC%8168979366%C3%9F84416482+	nil
+S	; St.\{a}\{10d0}\{a0}\{10d0} Hello	=; St.|=\{10d0} \{10d0} Hello
+s	4	\{4eca}\{65e5}\{3002} Sr., and, \{10d0}yes!U.p., EE. Lt.Cdr., a. e. c. \{10d0}...yes! S.p.A. worldapple.com\{24d0}.	=\{4eca}\{65e5}\{3002}|=Sr.,|=and,|=\{10d0}yes|=!U.p|=.,|=EE.|=Lt.C|=dr.,|=a.|=e.|=c.|=\{10d0}...|=yes!|=S.p.|=A.|=worl|=dapp|=le.c|=om\{24d0}.
+T	Amazon.co.uk on \{201c}Home\{201d} at \{201c}Home\{201d}	..	false	=Amazon.co.uk on \{201c}Home\{201d} at \{201c}Home\{201d} nil	
+t	"\{2019}s	Amazon.co.uk on \{201c}Home\{201d} at \{201c}Home\{201d}	=Amazon.co.uk on \{201c}Home\{201d} at \{201c}Home\{201d} nil	nil
+H	::08.8.8.8	true
+I	https://www./x	data:image/png;base64,AA	1xax3, +7x+8	nil	8	=https://www./x	false	nil
+R	https://a.com/3 true 59|https://a.com/5 true 16|https://a.com/1 true 59|https://a.com/5 true 96	https://a.com/5|https://a.com/3|https://a.com/1	data:image/png;base64,AA
+F	0	0 cardCode false  - false -		nil			input|number|||Pr\{fc}fziffer (card type|MM / YY|6||true|true|true| Ada  Lovelace 
+W	user_coupon	 user coupon 
+N	555555555555444\{1f600}4\{17f}	mastercard	false	false	5555 5555 5555 4444
+E	03-2029	3 2029
+C	12 / 26|VALID THRU 08/2028|4242|03/29 12/\{a0}27 11/2046|03/29000	nil
+L	\{130}t\{130}alia	=\{130}t\{130}alia	nil	=\{130}t\{130}alia
+K	iw_Hans	iw	=iw_Hans
+P	Your package\{a}Kangaroo delivery shipp\{0}ed-1z999aa10123456784	true	false	40 18 1Z999AA10123456784 ups true	40 18 1Z999AA10123456784 ups true
+p	9205590164917312751089	0 22 9205590164917312751089 usps true	9205\{2026}1089
+G	https://www.fedex.com/fedextrack/?trackingnumber=94%EF%AC%810011189922319%F0%9F%98%807428490%2520	nil
+S	world C\{fb01}.EE\{2009}. U.	=world C\{fb01}.EE .|=U.
+s	11	FF.	=FF.
+T	New Yo\{d}\{a}rk Time\{202e}s	www.instagram.com	false	=New Yo rk Time\{202e}s nil	
+t	Title: Yo\{d}\{a}rk Time\{202e}s"	New Yo\{d}\{a}rk Time\{202e}s	=New Yo rk Time\{202e}s nil	nil
+H	1e3.-5.\{661}x	false
+I	http://10.0.0.1:8080/i.svgz	http://www.example.com:080/a?b#c	16X48 32x32	=10.0.0.1	48	nil	false	=http://www.example.com:80/favicon.ico
+R	https://a.com/0 true 0|https://a.com/0 true 16	https://a.com/0|http://www.example.com:80/favicon.ico	http://www.example.com:080/a?b#c
+F	0	0 cardExpiry true  isoMonth false -	0	nil	0 2029-03		input|month|CC-EXP|\{212a}reditkarte|statenom||10||true|true|true|United Kingdom
+W	card \{2009}n\{200d}umber	 card n\{200d}umber 
+N	4242 4242 4242 4242	visa	false	false	4242 4242 4242 4242
+E	00 / 	nil
+C	VALID THRU 08/2028|11/2047|4Z4Z 42a2|5555-5555-5555-4444 4Z4Z 42a2|VALID THRU 08/2028	nil
+L	Espa\{f1}a	=Espa\{f1}a	=ES	=Spain|=ES|=Espa\{f1}a|=Espana
+K	Ha\{4e09}\{200d}ns	ha\{4e09}\{200d}ns	nil
+P	TBA123456789012 1z999aa10123456784 CX123456785JP \{a} 4012345678 FedEx	true	false	0 15 TBA123456789012 amazon true|16 18 1Z999AA10123456784 ups true	0 15 TBA123456789012 amazon true|16 18 1Z999AA10123456784 ups true
+p	\{9}\{308}0123456789	nil	\{9}\{308}0123456789
+G	https://www.estafeta.com/herramientas/rastreo?guia=9400%201118%209922%203197%204284%2090?y	nil
+S	Foo.Bar  \{201c}Hi.\{201d}\{a0}\{964}\{436}	=Foo.Bar \{201c}Hi.\{201d} \{964}|=\{436}
+s	24	\{201c}Hi.\{201d}, ;	=\{201c}Hi.\{201d}, ;
+T	apple/swift, MLS #12345	www.reddit.com	false	=apple/swift, MLS #12345 nil	
+t	short title:#12345*	apple/swift, MLS #12345	=apple/swift, MLS #12345 nil	=#12345
+H	[ffff:fec0:fc00:ffff:8.8.8.8::08.8.8.8:0]	true
+I	https://[fe80::1%25en0]/i	ftp://a.com/x	99999999999999999999x2,1x2x3, 64	=fe80::1%25en0	0	=https://[fe80::1%25en0]/i	false	=ftp://a.com/favicon.ico
+R		ftp://a.com/favicon.ico	ftp://a.com/x
+F	4	1 phone true  - false -|2 cardCode true  - false -|3 state true  - false -|4 cardExpiry true  monthSlashYear2 false -	2 4	2			input|search|\{9}street-address|||YYYY|4||true|true|true|4242424242424242x	select|number|tel on |||yy|6|2029,2029|true|true|true|	input|email|cc-type\{a0} cc-exp-year|HTMLParser province||CVC|10||true|true|true|\{661}\{662}	input|email|address-level1\{a0}off|name||MM / YY|4||false|true|true|usa	input|email|CC-EXP|searchuser||mm.yy|2||true|true|true|Ada King Lovelace
+W	las\{bd}tName Address line \{3c2}2	 las\{bd}t name address line \{3c2}2 
+N	4	unknown	false	false	4
+E	 2029//	nil
+C	\{7c}|12/\{a0}27-11/2046-4242 4242 4242 4242|1/27\{661}\{662}/28 03/29/30|\{661}\{662}/28-SOLIDOS\{bd}/28	nil
+L	Korea\{202e}\{0}	=Korea\{202e}\{0}	nil	=Korea\{202e}\{0}
+K	und_iw-nb	und	nil
+P	1Z 999 AA1 01 2345 6784\{a}1Z999AA10123456784\{a},\{a}(	true	false	0 23 1Z999AA10123456784 ups true|24 18 1Z999AA10123456784 ups true	0 23 1Z999AA10123456784 ups true|24 18 1Z999AA10123456784 ups true
+p	123456789012	0 12 123456789012 fedex false	123456789012
+G	https://www.fedex.com/fedextrack/?trackingnumber=4012345678#a	nil
+S	e.g.\{a0}Hello  \{5e9}\{5dc} 5\{a0}i.e  p.ej.\{a0}\{2014} FF.	=e.g. Hello \{5e9}\{5dc} 5 i.e p.ej. \{2014} FF.
+s	19	:	=:
+T	Pull Request #9, (Official Video)	..	false	=Pull Request #9, nil	=Pull Request #9,
+t	Video)'s	Pull Request #9, (Official Video)	=Pull Request #9, nil	nil
+H	10.1 	true
+I	http://10.1 /	HTTP://10.0.0.1/	6\{d}\{a}4,1x2x3 -5x3	nil	3	nil	nil	=HTTP://10.0.0.1/favicon.ico
+R	https://a.com/2 false 59	https://a.com/2|HTTP://10.0.0.1/favicon.ico	HTTP://10.0.0.1/
+F	0	4 cardExpiry false  isoMonth false -		nil			input|search|cc-csc|Security Code_province|billingZIPCode|MM/YYYY|||true|true|true|03/29	input|hidden|given-name on|||yy|||true|false|false| Ada  Lovelace 	input|hidden|\{a0}address-level1|cvc[gift\{e9}|Last_Name exp month||||true|true|true|+1 415 555 0100	input|password|address-line1 one-time-code address-line2|\{1c5}a \{1c5}a|province (shipping|MM-YYYY|||true|true|false|\{bd}	input|month|on||zipCode|YYYY|6||true|true|true|x
+W	street_street	 street street 
+N	5555555555554444	mastercard	true	true	5555 5555 5555 4444
+E	x12	nil
+C	/-11/2047-4242	nil
+L	Qu\{e9}bec	=Qu\{e9}bec	nil	=Qu\{e9}bec
+K	a1	a1	nil
+P	986578788855\{a}Call 555 UPS Tracking:	true	true		0 12 986578788855 fedex false
+p	RB123456785GB	0 13 RB123456785GB post(GB) true	RB12\{2026}85GB
+G	https://www.fedex.com/fedextrack/?trackingnumber=61290912345678901234	nil
+S	Dr.\{a0}\{fb01}\{1f600}a.m.	=Dr. \{fb01}\{1f600}a.m.
+s	9	What? vs.	=What? vs.
+T	Live updates // One, two three four five six seven eight nine ten eleven	m.youtube.com	false	=One, two three four five six seven eight nine ten eleven nil	=One, two three four five six seven eight nine ten eleven
+t	Title: Live updates //'s	Live updates // One, two three four five six seven eight nine ten eleven	=One, two three four five six seven eight nine ten eleven nil	nil
+H	192.168.172.16x	false
+I	https://example.com/a.svg	/i.png	99999999999x1 32x32, -5x3	=example.com	99999999999	nil	true	nil
+R	https://a.com/5 true 0	https://a.com/5	/i.png
+F	2	0 cardExpiry true  monthYear2 false -|1 cardExpiry true  isoMonth false -|2 email true  - false -|3 cardExpiryYear true  - false -|4 cardName true  - false -|5 phone true  - false -	2 5	nil	5 4155550100		textarea|password|CC-EXP  off|C\{f3}digo postal[expYear||YYYY|4||true|true|true|London	input|month|CC-EXP\{9}cc-name tel|exp month||YYYY|5||true|true|true|March	input|text|email off||e-mail|mmyy|7||true|true|true|Espa\{f1}a	input|tel|cc-exp-year|lastName[cardnumber|nameName on card|**** **** **** ****|4||true|true|true|03	input|text|cc-name cc-csc|city[e-mail|first n\{df}ame||4||true|true|true|usa	textarea|month|tel|nom||MM/YYYY|10||true|true|true|94016
+W	card type G\{fc}lt\{0}ig bis	 card type gult ig bis 
+N	7422214260621019	unknown	false	false	7422 2142 6062 1019
+E	 32100	nil
+C	4Z4Z 42a205/194Z4Z 42a2|e\{301}03/290\{a0}00-\{661}\{662}/28 12 / 26	nil
+L	deutschland	=deutschland	=DE	=Germany|=DE|=Deutschland
+K	pt	pt	=pt
+P	delivery GM605113511234567890 seguimiento	true	false		
+p	JJD0099999999	0 13 JJD0099999999 other false	JJD0\{2026}9999
+G	https://www.dhl.com/us-en/home/tracking.html?tracking-id=4209410%E0%A4%95%E0%A5%8D%E0%A4%B7394001118992%E0%A4%95%E0%A5%8D%E0%A4%B723197428490/	nil
+S	,\{85}  \{3002} No.	=, \{3002}|=No.
+s	8	U.S.	=U.S.
+T	Pull Request #9 \{b7} swift	duckduckgo.com	false	=swift nil	=swift
+t	#9 \{b7} swift"	Pull Request #9 \{b7} swift	=swift nil	nil
+H	0.+10.99999999999999999999.-5.\{661}x	false
+I	HTTP://10.0.0.1/	data:image/png;base64,AA	0x0	=10.0.0.1	0	nil	false	nil
+R	https://a.com/3 false 0|https://a.com/5 true 0|https://a.com/4 true 60|https://a.com/2 false 61	https://a.com/4|https://a.com/2|https://a.com/5|https://a.com/3	data:image/png;base64,AA
+F	1	1 name true  - false -|2 cardName true billing - false -	1	nil			input|search|address-line2|MM/YY gift|name HTMLParser|MM/YYYY|2||true|true|true|2029	input|text|\{9}name\{9}|countryCode|||6||true|true|false|123	input|text|billing\{9}cc-name |Address line 2_ccNumber|ccNumber||7||true|true|false|13/29
+W	bil\{85}lingZIPCode-street	 bil ling zipcode street 
+N	4242 4242 4242 4242	visa	false	false	4242 4242 4242 4242
+E	 032029.2100	nil
+C	\{661}\{662}/28 11/2046|12 / 26\{661}\{662}/28|/|SOLIDOS	nil
+L	u\{4e09}sa	=u\{4e09}sa	nil	=u\{4e09}sa
+K	Hans	hans	nil
+P	your code is )	false	false		
+p	9865787\{85}8\{1e9e}8855	nil	9865\{2026}8855
+G	https://tools.usps.com/go/TrackConfirmAction?tLabels=34%E2%84%A63038824%C3%A937#a	nil
+S	\{2026}\{a}Hon.B.A.  Dr. FF.CC.Foo.Bar  \{2026} \{5e9}\{5dc}	=\{2026} Hon.B.A. Dr. FF.CC.Foo.Bar \{2026} \{5e9}\{5dc}
+s	11	\{3002}p.m., Lt.Cdr., S.p. \{1f600}Etc.worldU.\{1f600}., Foo.Bar \{3002}, Lt. Hon.B., Dr., \{10d0} C. (Yes.)\{4eca}\{65e5}\{3002}	=\{3002}p.m.,|=Lt.Cdr.,|=S.p.|=\{1f600}Etc.worldU|=.\{1f600}.,|=Foo.Bar \{3002},|=Lt.|=Hon.B.,|=Dr., \{10d0} C.|=(Yes.)\{4eca}\{65e5}\{3002}
+T	a/b: one two three four five six seven eight nine ten eleven \{b7} Song (Official Video) \{7c} r/apple / issue # 5\{301}	www.wsj.com	false	=a/b nil	=a/b
+t	 5\{301}	a/b: one two three four five six seven eight nine ten eleven \{b7} Song (Official Video) \{7c} r/apple / issue # 5\{301}	=a/b nil	=5\{301}
+H	[2606:2606:8.8.8:ffff:7f00:fec0::0]	true
+I	https:///a	https://xn--bcher-kva.de/x	+7x+8, 32x32	nil	32	=https:///a	false	=https://xn--bcher-kva.de/favicon.ico
+R	https://a.com/5 true 59|https://a.com/5 false 96|https://a.com/5 false 0	https://a.com/5|https://xn--bcher-kva.de/favicon.ico	https://xn--bcher-kva.de/x
+F	3	0 cardExpiry false  monthSlashYear2 false -|2 cardNumber false  - false -|3 cardType true  - false -	0 2 3	nil	3 Visa;VI;001		input|text||n\{1e9e}om||MM/YYYY|5||true|true|false|United Kingdom	input|password|cc-type\{a0}country tel|phoneAddress\{9} line 2|Ort||2||true|true|false|+1 415 555 0100	input|text|\{a0}billing||search|**** **** **** ****|6||true|true|true|03	select|text|cc-type|shipping||mmyy||29,2030|true|true|true|4242 4242 4242 4242	input|hidden|cc-name off tel|ZIP|||2||true|true|false|2029
+W	Last_Name\{1f600}nom_addre\{0}ss	 last name nom addre ss 
+N	4\{202e}\{915}\{94d}\{937}	unknown	false	false	4
+E	 00-029	nil
+C	05/19 \{661}\{662}/28|03/290|03/29/30-\{7c}/|\{7c}	nil
+L	Ca	=Ca|=CA|=California	=CA	=Canada|=CA
+K	EN_TW-nb	en	=EN_TW-nb
+P	parc\{1f468}\{200d}\{1f469}\{200d}\{1f467}elshipped # Your package	false	false		
+p	420941039400111899223197428490	0 30 420941039400111899223197428490 other false	4209\{2026}8490
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/resultList?searchFor=7489%209999%208765	748999998765 canadaPost
+S	\{2026}\{a0}p.m.e.g. c/c. , Hon.B.A. \{1c5}.\{a}: End.\{964}\{a0}Sr. a. C.	=\{2026} p.m.e.g. c/c. , Hon.B.A. \{1c5}. : End.\{964}|=Sr. a.|=C.
+s	14	vs.	=vs.
+T	The New York Times	www.amazon.com	true	=The New York Times nil	
+t	The New	The New York Times	=The New York Times nil	nil
+H	[08.8.8.8:fc00:8.8.8:8.8.8.8::]	true
+I	https:///a	https://user@example.com/i	0x0	nil	0	=https:///a	false	=https://example.com/favicon.ico
+R	https://a.com/4 true 180|https://a.com/4 true 192|https://a.com/1 true 59	https://a.com/4|https://a.com/1|https://example.com/favicon.ico	https://user@example.com/i
+F	7	0 city true  - false -|1 cardCode true  - false -|4 cardCode true  - false -|5 email true  - false -|7 street true  - false -	0 5 7	4	5 ada@example.com|7 12 St James's Square\{a}Flat 3	address =|=|=|=usa|=|=94016|=|=|=|=|=	input|email|address-level2|street||yy|7||true|true|false|94016	textarea|text|street-address postal-code\{a0}billing|||CVC|||false|true|true|03/29	input|password|name |addr\{bd}e\{fb01}sscompany||MM/YYYY|5||true|true|true|March	textarea|text|on||full name (cardnumber||2||true|true|false|Ada	input|text|cc-csc\{9}|card type|user|YYYY|7||true|true|true| Ada  Lovelace 	select|text| email\{a0}address-level1|||YYYY|6|x1,2029,2029|true|true|true|378282246310005	input|password|address-line1\{a0}on country|address||mmyy|10||true|true|false|x	input|text|street-address\{9}email\{9}cc-exp-month||Address line 2 shipping|mm.yy|||true|true|false|usa
+W	\{4f4f}\{6240}user\{1f600}	 \{4f4f}\{6240}user 
+N	4	unknown	false	false	4
+E	x2029//029	nil
+C	\{7c}-12 / 26 12/\{a0}27|\{7c}|\{bd}/28 \{bd}/28-4242 4242 4242 4242|12 / 26-SOLIDOS|1\{2009}1/20\{85}46	nil
+L	US	=US	=US	=United States|=US|=USA|=United States of America|=U.S.|=U.S.A.|=America
+K	Hans	hans	nil
+P	9400111899223197428490 Your package-shipped 9400111899223197428490-seguimiento	true	false		
+p	JJD0099999999	0 13 JJD0099999999 other false	JJD0\{2026}9999
+G	https://www.canadapost-postescanada.ca/track-reperage/en#/details/58590214278991%20	nil
+S	U.Lt.Cdr. Sr. \{964}  No.	=U.Lt.Cdr. Sr. \{964}|=No.
+s	15	\{1f600}Lt.Cdr. \{bf}Qu\{e9}?p.ej.\{1f600}... a. C.End., vs., Ph.D., No., c/c.D\{aa}., No. p. \{201c}Hi.\{201d}, S.p.A., \{2026}\{201c}Hi.\{201d}\{2026}	=\{1f600}Lt.Cdr.|=\{bf}Qu\{e9}?p.ej.\{1f600}...|=a. C.End.,|=vs., Ph.D.,|=No., c/c.D\{aa}.,|=No. p. \{201c}Hi.\{201d},|=S.p.A., \{2026}\{201c}Hi.\{201d}\{2026}
+T	Tim Cook on X \{2013} (3) Inbox : Cake (Moist and Delicious!)	en.wikipedia.org	false	=Tim Cook on X nil	=Tim Cook on X
+t	"Home \{b7} issue # 5\{301}*	Tim Cook on X \{2013} (3) Inbox : Cake (Moist and Delicious!)	=Tim Cook on X nil	nil
+H	256.99999999999999999999.100.128x	false
+I	https://a.com/%2Esvg	https://a:b@10.0.0.1:/x	+7x+8 1x2x3	=a.com	8	=https://a.com/%2Esvg	true	=https://10.0.0.1/favicon.ico
+R		https://10.0.0.1/favicon.ico	https://a:b@10.0.0.1:/x
+F	3	1 email true  - false -|2 cardType true  - false -|3 line2 true  - false -|4 cardGivenName true  - false -	1 3	nil	3 Flat 3		input|tel|shipping\{9}||n\{d}\{a}ame|MM-YYYY|||true|true|true|	textarea|tel|\{9}email|phone[card type|HTML\{ff11}\{1f468}\{200d}\{1f469}\{200d}\{1f467}ParserZIP|MM / YY|7||true|false|true|13/29	textarea|text|cc-type cc-number\{9}given-name|shipping HTMLParser||MM/YYYY|6||true|true|true|03/29	input|text|address-line2\{9}cc-exp-year\{9}shipping|Expiration Address line 2||mmyy|10||true|true|true|4242	input|text|cc-given-name|Last_Name||MM-YYYY|4||true|true|true|2029
+W	coupo\{3042}\{3099}n user	 coupo\{3042}\{3099}n user 
+N	378282246310005	amex	true	true	3782 822463 10005
+E	12.9	12 2009
+C	4242 4242 4242 4242-11/2047|4242|03/290|12/\{a0}27-4242 4242 4242 4242	4242424242424242 12 2027
+L	C\{f4}te d\{2019}Ivoire	=C\{f4}te d\{2019}Ivoire	=CI	=C\{f4}te d\{2019}Ivoire|=CI
+K	fil\{85}	fil\{85}	nil
+P	http://x.com/ waybill-TBA123456789012\{a},	true	false	22 15 TBA123456789012 amazon true	22 15 TBA123456789012 amazon true
+p	9963324\{e9}9534347376\{131}914	nil	9963\{2026}\{131}914
+G	https://notups.com/track?tracknum=TBA123456789012	nil
+S	(Yes.) U.	=(Yes.)|=U.
+s	7	world.\{4eca}\{65e5}\{3002}, \{1f600}, , \{3002}	=world.\{4eca}|=\{65e5}\{3002}, \{1f600},|=, \{3002}
+T	Instagram photos and videos / a, b, c, d	duckduckgo.com	false	=Instagram photos and videos nil	=Instagram photos and videos
+t	and.	Instagram photos and videos / a, b, c, d	=Instagram photos and videos nil	nil
+H	[::ffff:g:fec0]	true
+I	https://a.com/%2Esvg	http://[::ffff:g:fec0]/	999999\{fb01}\{661}99999999999999x2	=a.com	0	=https://a.com/%2Esvg	true	=http://[::ffff:g:fec0]/favicon.ico
+R	https://a.com/5 false 0|https://a.com/5 false 180|https://a.com/0 false 0	https://a.com/5|https://a.com/0|http://[::ffff:g:fec0]/favicon.ico	http://[::ffff:g:fec0]/
+F	2	0 email true  - false -|2 cardExpiry true  monthSlashYear2 false -|3 givenName true  - false -|4 postalCode true  - false -	2	nil	2 03/29		input|text|email|cardnumber province||0000 0000 0000 0000|||true|true|true|4242	input|text|username|e-mail|||10||true|true|true|13/29	input|email|CC-EXP street-address||zipCodeOrt|1234123412341234|5||true|true|true|London	input|text|given-name|city[province|HTMLParser||7||true|true|false|Espa\{f1}a	input|number|postal-code section-\{9}country|||mmyy|4||true|true|true|123	input|search|billing|province|full namecvc||7||true|true|false|+1 415 555 0100
+W	G\{fc}ltig bis	 gultig bis 
+N	2078	unknown	false	false	2078
+E	 99/2029	nil
+C	11/2\{301}047\{a0} BOSS 05/19|\{7c} 4242 4242 4242 4242 05/19	4242424242424242 - -
+L	aland islan\{3042}\{3099}\{d}\{a}ds	=aland islan\{3042}\{3099}\{d}\{a}ds	nil	=aland islan\{3042}\{3099}\{d}\{a}ds
+K	a1--en	a1	nil
+P	1Z 999 AA1 01 2345 6784-shipped 420941039400111899223197428490\{a}http://x.com/ 1Z999AA10123456785	true	false	0 23 1Z999AA10123456784 ups true	0 23 1Z999AA10123456784 ups true
+p	986578788855	0 12 986578788855 fedex false	986578788855
+G	https://www.estafeta.com/herramientas/rastreo?guia=PQ4F6P07%C4%B01522416014610%CC%811W&x=1	nil
+S	,	=,
+s	7	C. :\{1c5}. \{10d0}	=C. :\{1c5}.|=\{10d0}
+T	Documentation : New York Times	en.wikipedia.org	false	=Documentation \{2013} New York Times nil	
+t	"	Documentation : New York Times	=Documentation \{2013} New York Times nil	nil
+H	x.corp	true
+I	data:image/png;base64,AA	http://x.corp/	+7x+\{661}8	nil	0	nil	false	=http://x.corp/favicon.ico
+R	https://a.com/1 false 0	https://a.com/1|http://x.corp/favicon.ico	http://x.corp/
+F	0	0 cardExpiryMonth true  - false -|1 cardCode true  - false -|3 name true  - false -|4 cardExpiryMonth true  - false -|7 cardType true  - false -	0 1	1	0 03		input|email|cc-exp-month|||mmyy|||true|true|true|\{a0}Ada	input|email|postal-code one-time-code cc-given-name|phoneC\{f3}digo postal|Name on card|CVC|2||true|true|true|94016	input|tel|shipping|||YYYY|6||true|true|true|03/29	input|month|name|||MM-YYYY|4||true|true|true|+1 415 555 0100	input|tel|cc-exp-month|gift|city (exp\{2009}Year||||true|true|true|\{a0}Ada	input|text|on\{a0}off||||||true|true|true|4242424242424242x	input|search|given-name|||mmyy|2||true|true|true|London	select|text|cc-type\{a0}address-level1 |ZIP||||March,12|true|true|true|03/29
+W	exp month	 exp month 
+N	6011\{df}11111111111\{1c}7	discover	false	false	6011 1111 1111 1117
+E	x13.029	nil
+C	\{2028}\{661}\{662}/28 03/29/30 VALI\{202e}D THRU 08/2028|11/2047	nil
+L	Curac\{327}ao	=Curac\{327}ao	=CW	=Cura\{e7}ao|=CW
+K	419-iw-es	419	nil
+P	GM605113511234567890 ) 4012345678\{1c} 1234\{661}56789012\{a}RB123456785GB\{a}PQ4F6P0715224160146101W	true	false	49 13 RB123456785GB post(GB) true|63 23 PQ4F6P0715224160146101W correos true	49 13 RB123456785GB post(GB) true|63 23 PQ4F6P0715224160146101W correos true
+p	RB123456785GB	0 13 RB123456785GB post(GB) true	RB12\{2026}85GB
+G	https://www.fedex.com/fedextrack/?trackingnumber=%E2%80%A8RB%E2%80%8D123456785GB/	nil
+S	\{1c5}.\{a}Inc. No.	=\{1c5}.|=Inc.|=No.
+s	14	x.Y 5, EE., \{4eca}\{65e5}\{3002} Hon.B., \{1c5}., \{2014} Lt.UU., :	=x.Y 5, EE.,|=\{4eca}\{65e5}\{3002} Hon.B.,|=\{1c5}., \{2014} Lt.UU.,|=:
+T	(\{661}) Inbox on Why cities sh\{ff11}ou\{e9}ld ban cars from downtown: a very long story about it	duckduckgo.com	true	=Inbox on Why cities sh\{ff11}ou\{e9}ld ban cars from downtown nil	=Inbox on Why cities sh\{ff11}ou\{e9}ld ban cars from downtown
+t	\{301}short ti\{915}\{94d}\{937}tle:downtown: a*	(\{661}) Inbox on Why cities sh\{ff11}ou\{e9}ld ban cars from downtown: a very long story about it	=Inbox on Why cities sh\{ff11}ou\{e9}ld ban cars from downtown nil	nil
+H	a%b	true
+I	https://WWW.Example.com/i.PNG	https://a.com/%2Esvg	99999\{212a}999999x1	=example.com	0	=https://WWW.Example.com/i.PNG	true	=https://a.com/favicon.ico
+R	https://a.com/3 true 59|https://a.com/3 false 180	https://a.com/3|https://a.com/favicon.ico	https://a.com/%2Esvg
+F	0			nil			input|number|one-time-code|exp month|country (street|MM/YYYY|5||true|true|true|\{a0}Ada	input|password|billing tel\{a0}cc-exp-month|MM/YY||**** **** **** ****|10||true|true|true|\{661}\{662}
+W	G\{fc}ltig bis-G\{fc}ltig \{e9}bis	 gultig bis gultig ebis 
+N	0\{1c}162\{3a3}	unknown	false	false	0162
+E	 131999	nil
+C	1/\{3a3}27\{301}03/29/30|03/29000|4242 /	nil
+L	Congo	=Congo	nil	=Congo
+K	Hans-a1-419	hans	nil
+P	GM605\{fb01}11351123456789040123\{200d}45678 parcel\{a}waybill PQ4F6P0715224160146101W 986578788855	true	true	48 23 PQ4F6P0715224160146101W correos true	48 23 PQ4F6P0715224160146101W correos true|72 12 986578788855 fedex false
+p	PQ4F6P0715224160146101W	0 23 PQ4F6P0715224160146101W correos true	PQ4F\{2026}101W
+G	https://www.fedex.com/fedextrack/?trknbr=1z999aa10123456784/	nil
+S	\{ab}No.\{bb}\{a}Hon.B.\{a}Dr. Hon.B.A. EE.\{a0}i.e \{2160}.\{a0}a.\{9} U.	=\{ab}No.\{bb}|=Hon.B. Dr. Hon.B.A. EE. i.e \{2160}. a.|=U.
+s	12	a.m.\{10d0}\{201c}Hi.\{201d}, world. U.S. 3., Lt.Cdr., S.A. S.p.Mr....Sra.\{3002}Hello p.End. Ph.D.No. a. C.	=a.m.\{10d0}\{201c}Hi.\{201d},|=world. U.S.|=3.,|=Lt.Cdr.,|=S.A.|=S.p.Mr....Sr|=a.\{3002}Hello|=p.End.|=Ph.D.No. a.|=C.
+T	(\{661}) Inbox	www.reddit.com	false	=Inbox nil	=Inbox
+t	a, b, c, d \{2014} (99+) Inbox \{bb} r/a/b\{2019}s	(\{661}) Inbox	=Inbox nil	nil
+H	::7f00	true
+I	https://www.www.a.com/	/i.png	32x32\{0}\{1f600}	=www.a.com	0	=https://www.www.a.com/	true	nil
+R	https://a.com/1 true 180|https://a.com/2 true 0|https://a.com/2 false 59|https://a.com/3 false 192|https://a.com/3 false 0	https://a.com/1|https://a.com/2|https://a.com/3	/i.png
+F	0	0 cardName true section-a - false -|1 cardExpiry false  isoMonth false -	0	nil	0 Ada King Lovelace		input|email|section-a cc-name\{a0}off|||YYYY|19||true|true|true|mar.	input|month||\{1c5}a[province|HTMLParser|YYYY|4||true|true|true|13/29
+W	\{1e9e}Expiration-name	 \{df}expiration name 
+N	4	unknown	false	false	4
+E	x99\{d}\{a}21\{3c2}00	nil
+C	6O11 1111 1l11 11174242 3782 822463 10005	nil
+L	me\{301}xico	=me\{301}xico	=MX	=Mexico|=MX|=M\{e9}xico
+K	TW	tw	=TW

@@ -1,0 +1,93 @@
+# The special suites (docs/plan/01, 2.10): one row per case. suite, test, the step that builds what it needs, on or waits; tabs between.
+# The suite Contract is of module tests, in words: the modules run them, no emulator does.
+# The step that builds a feature turns its cases on. Tiers 1 and 2 run what is on and count what waits; tier 3 fails while one waits.
+# nativeTrafficCheck and verifyComposition are checks of a finished build, not tests: they run before every upload (2.4).
+Lifecycle	PageLifecycleTests/aPageFromTheServerAndARelaunch	F4.6	on
+Lifecycle	PageLifecycleTests/oneLongScroll	F4.6	on
+Lifecycle	PermissionTests/aPermissionRefusedAndGranted	F4.6	on
+Lifecycle	LifecycleTests/recreateKeepsAWindow	A1.3	on
+Lifecycle	LifecycleTests/recreateWithASheetOpenOnEachCaptureScreen	P3-40	waits
+Lifecycle	LifecycleTests/recreateInPlace	F4.4	on
+Lifecycle	LifecycleTests/theDoorOfTheTestsIsShutForOtherApps	F4.4	on
+Lifecycle	LifecycleTests/processDeathKeepsWindows	F4.4	on
+# processDeathKeepsTabs does not prove the write at the moment of leaving: the writer writes by itself after a short delay, and that saves the tabs as well.
+Lifecycle	LifecycleTests/processDeathKeepsTabs	F4.4	on
+Lifecycle	LifecycleTests/processDeathKeepsBackAndForward	7.6	waits
+Lifecycle	LifecycleTests/processDeathKeepsSheets	P3-40	waits
+Lifecycle	LifecycleTests/processDeathKeepsDrafts	M9.2	waits
+Lifecycle	RouterTests/aLinkAfterTheProcessDied	A1.5	on
+Lifecycle	LifecycleTests/processDeathLeavesNothingPrivate	F4.4	on
+Lifecycle	LifecycleTests/processDeathMakesEveryWindowOrdinary	F4.4	on
+Lifecycle	LifecycleTests/aFreshStartKeepsTheWindow	7.5	on
+Lifecycle	LifecycleTests/aFreshStartLeavesNothingPrivate	7.5	on
+Lifecycle	LifecycleTests/anEngineThatAnswersLateTakesTheWordsAway	7.6	on
+Lifecycle	LifecycleTests/anEngineThatIsTooOldNamesWhatHelps	7.5	on
+Lifecycle	KilledProcessTests/aReceiverInAKilledProcess	F4.4	on
+Lifecycle	KilledProcessTests/aWorkerInAKilledProcess	F4.4	on
+Lifecycle	LifecycleTests/aPushInAKilledProcess	M7.2	waits
+Lifecycle	LifecycleTests/anInlineReplyInAKilledProcess	M7.2	waits
+Lifecycle	LifecycleTests/aCountdownAnswerInAKilledProcess	M19.3	waits
+Lifecycle	LifecycleTests/forcedPeriodicWorkInAKilledProcess	M7.2	waits
+Lifecycle	LifecycleTests/oneRunUnderTheMemoryLimiter	F5.5	waits
+API 35	Api35Tests/runtimePermissionsWithoutLocalNetwork	P3-15	waits
+API 35	Api35Tests/predictiveBack	A1.3	on
+API 35	Api35Tests/haptics	P3-07	on
+API 35	Api35Tests/passkeys	O1.1	waits
+API 35	Api35Tests/signInWithGoogle	O1.1	waits
+API 35	Api35Tests/restoreCredentials	E16	waits
+API 35	Api35Tests/backgroundWork	M7.2	waits
+API 35	Api35Tests/pushDelivery	M7.2	waits
+API 35	Api35Tests/anOrdinaryCountdownCard	P3-54	waits
+API 35	Api35Tests/frostedGlass	P3-07	on
+API 35	Api35Tests/engineFeatureChecks	F4.5	on
+# On phone 37.2 alone: phone:35 has WebView 124, and no page opens below 147. WebViewContractTests is every case of the page scripts and frames
+# (docs/plan/02, 2.3; F1 to F8 of docs/research/engine-frames-2026-12-28.md), a round trip of the script host among them; app-phone.tsv runs them in a private tab, and with
+# the engine's optional features missing. No case for a header added to a request: the iPhone adds none to a page's.
+Engine contract, part 1	WebViewContractTests/holds	F4.5	on
+Engine contract, part 1	EngineContractTests/loadAndCommit	F4.5	on
+Engine contract, part 1	EngineContractTests/backAndForward	F4.5	on
+Engine contract, part 1	EngineContractTests/titleAndAddress	F4.5	on
+Engine contract, part 1	EngineContractTests/stopLoading	F4.5	on
+Engine contract, part 1	EngineContractTests/aBlockedRequest	F4.5	on
+Engine contract, part 1	EngineContractTests/aBlockedSubrequest	7.8	waits
+Engine contract, part 1	EngineContractTests/aDownloadHandedOver	7.19	waits
+Engine contract, part 1	EngineContractTests/aPopupOnlyFromATap	7.5	on
+Engine contract, part 1	EngineContractTests/aVisitForEachPage	7.5	on
+Engine contract, part 1	EngineContractTests/whyThereIsNoPage	7.5	on
+Engine contract, part 1	EngineContractTests/aQuestionHasItsAnswer	7.5	on
+Engine contract, part 1	EngineContractTests/aHeldPopupOpensWhenAsked	7.21	waits
+Engine contract, part 1	EngineContractTests/profilesApart	7.6	waits
+Engine contract, part 1	EngineContractTests/savedStateInANewView	7.6	waits
+Engine contract, part 1	EngineContractTests/firstPaint	F4.5	on
+Engine contract, part 1	EngineContractTests/insetsWithoutAReload	7.9	waits
+Engine contract, part 1	EngineContractTests/aViewBetweenTwoHosts	F4.5	on
+Engine contract, part 1	EngineContractTests/teardownLeaksNoActivity	F4.5	on
+Engine contract, part 2	EnginePoolTests/aPageThroughThePool	F4.6	on
+Engine contract, part 2	EnginePoolTests/reattachAfterRecreateWithoutAReload	F4.6	on
+Engine contract, part 2	EnginePoolTests/aViewFromOneHostToAnother	F4.6	on
+Engine contract, part 2	EnginePoolTests/onePoolPerProcess	F4.6	on
+Engine contract, part 2	EnginePoolTests/restoredProfiles	7.6	waits
+Engine contract, part 2	EnginePoolTests/privateWipeAlsoAtTheNextLaunch	7.6	on
+Engine contract, part 2	EnginePoolTests/closingPlainBringsPrivateTabsBack	7.6	on
+Engine contract, part 2	EnginePoolTests/aFormPageAsksAndIsNeverSentTwice	7.7	waits
+Engine contract, part 2	EnginePoolTests/eviction	7.10	waits
+Engine contract, part 2	EnginePoolTests/twoWindows	P3-29	waits
+Engine contract, part 2	EnginePoolTests/thePostViewersHandOver	P3-52	waits
+Contract	AcceptStatementTests/each recorded statement answers or not	M2.6	on
+Contract	AcceptStatementTests/each recorded proof reads as on the iPhone	M2.6	on
+Contract	AcceptRulesTests/each recorded script of the mark	M2.6	on
+Contract	AcceptRulesTests/each recorded answer, stored chat and post	M2.6	on
+Contract	MembershipVectorTests/each recorded script of a group	M2.5	on
+Contract	LedgerVectorTests/each recorded script of the ledger	M2.5	on
+Contract	BundleVectorTests/each recorded bundle has its hash	M2.5	on
+Contract	AttachmentVectorTests/each recorded object and refusal	M2.5	on
+Contract	DeviceJoinVectorTests/each recorded code, answer and commitment	M2.7	on
+Contract	DeviceJoinVectorTests/each recorded refusal	M2.7	on
+Contract	CountdownFoldTests/each recorded fold in any order	M2.8	on
+Contract	CountdownFoldTests/each recorded chat has its void ones	M2.8	on
+Contract	ServerClockTests/each recorded clock and header	M2.8	on
+Contract	CoverRuleTests/the recorded table	M2.8	on
+Contract	ReactionUsesTests/each recorded set, merge and record	M2.8	on
+Contract	JoinRelayTests/each recorded script of the relay	M4.1	waits
+Contract	AccountLifecycleVectorTests/each recorded plan	E15	on
+Contract	AccountLifecycleVectorTests/each recorded run	E15	on

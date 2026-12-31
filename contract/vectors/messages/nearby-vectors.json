@@ -1,0 +1,431 @@
+{
+  "_note": "People Nearby (docs/research/nearby.md of iOS). Bytes are hex. Tokens are made up. heard: a broadcast name and the token it carries, null when it is none. opened: a card sealed with a fixed nonce, its text, and what the pinned iOS reads with the first token, null when it refuses. written: the text the app seals; the nonce is random there. A name is cut to 64 scalars when it is sealed and once more when it is opened. lan: a subnet and what the server is told. The first 8 bytes of an IPv6 address stand there without colons, because iOS writes them so (BonjourStack.swift, subnet).",
+  "nonce": "dad9f1a5bbab01f022863cb0",
+  "tokens": [
+    {
+      "token": "50eab0a4690e992209d85a578eed398b",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05iw",
+      "id": "526af306ec5aed51b065a98e1b8773ae7c12c95388b6d8b342a7db2c022a59c5",
+      "card_key": "52f297b03cd5fd56f02417c7ab9f003f4b59528bd7c542d19294b36d87976cd7",
+      "meet_code": "B4Zf5P5165jd-iXZ4XxLQQ"
+    },
+    {
+      "token": "bb3a460e3860b31441ca0ad569597990",
+      "broadcast": "uzpGDjhgsxRBygrVaVl5kA",
+      "id": "d714189e1ebb7096d0e3a4648cb7a95c86b2017c89969fb66bca8e4312e68df7",
+      "card_key": "af98ceeefbd8728c80b49f52ecd31d97f234263ca8b6dc78736b8cae5ec775e7",
+      "meet_code": "zz3ooDAMBOfMWTQHL3puQg"
+    },
+    {
+      "token": "00000000000000000000000000000000",
+      "broadcast": "AAAAAAAAAAAAAAAAAAAAAA",
+      "id": "4237cf7d0da32e4840c0f7926e4780bf8509884098c2a69cc53c2267637cf041",
+      "card_key": "27bc0110a5ff5bf8760638712680a7e7d56e8f26b36243053acdd0396aed9e3e",
+      "meet_code": "xRzsOsqkWdm-gn5yc9f10Q"
+    },
+    {
+      "token": "ffffffffffffffffffffffffffffffff",
+      "broadcast": "_____________________w",
+      "id": "d3c36029521991af91dea2e57ead3cbdaec9c644f6430fcf26ac34ba2628e6d8",
+      "card_key": "12568d62393dec63544f125e46e1c2f78da37a148e6865f29b6807adad4c1cb1",
+      "meet_code": "CuXO3tOrDpibK-_0vnjz4w"
+    }
+  ],
+  "heard": [
+    {
+      "name": "right",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05iw",
+      "token": "50eab0a4690e992209d85a578eed398b"
+    },
+    {
+      "name": "21 characters",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05i",
+      "token": null
+    },
+    {
+      "name": "23 characters",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05iwA",
+      "token": null
+    },
+    {
+      "name": "padded",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05iw==",
+      "token": null
+    },
+    {
+      "name": "padded, 22 long",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05==",
+      "token": null
+    },
+    {
+      "name": "other last bits",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05iB",
+      "token": null
+    },
+    {
+      "name": "all zero",
+      "broadcast": "AAAAAAAAAAAAAAAAAAAAAA",
+      "token": "00000000000000000000000000000000"
+    },
+    {
+      "name": "all zero, other last bits",
+      "broadcast": "AAAAAAAAAAAAAAAAAAAAAB",
+      "token": null
+    },
+    {
+      "name": "with +",
+      "broadcast": "+OqwpGkOmSIJ2FpXju05iw",
+      "token": null
+    },
+    {
+      "name": "with /",
+      "broadcast": "/OqwpGkOmSIJ2FpXju05iw",
+      "token": null
+    },
+    {
+      "name": "a space",
+      "broadcast": " OqwpGkOmSIJ2FpXju05iw",
+      "token": null
+    },
+    {
+      "name": "empty",
+      "broadcast": "",
+      "token": null
+    },
+    {
+      "name": "another app",
+      "broadcast": "Ana's MacBook Pro 14 in",
+      "token": null
+    },
+    {
+      "name": "22 bytes, not ASCII",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05\u00e9",
+      "token": null
+    },
+    {
+      "name": "22 characters, not ASCII",
+      "broadcast": "UOqwpGkOmSIJ2FpXju05i\u00e9",
+      "token": null
+    }
+  ],
+  "opened": [
+    {
+      "name": "right",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d6642be73bc5408418d6116d5479fd2c6088ccc2",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "no k",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697fc86dd018d4b9485674f5e822cd0c9e7fc9801b242e946562f060f66",
+      "json": "{\"handle\":\"ben.o\",\"name\":\"Ben\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": null
+      }
+    },
+    {
+      "name": "k null",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a0ada1ddaeb204f1d92ab9c3c25bdc2fda87e1049d6e52682b9716881e7428e9caaee",
+      "json": "{\"handle\":\"ben.o\",\"k\":null,\"name\":\"Ben\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": null
+      }
+    },
+    {
+      "name": "a member nobody knows",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697fc86dd018d4b9485674f5ed3ecc6243dcedab27498fc50c62ac4c32081048420be1a",
+      "json": "{\"handle\":\"ben.o\",\"name\":\"Ben\",\"x\":1}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": null
+      }
+    },
+    {
+      "name": "members in another order",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedd11ecc8579d3adb8254402ecc6ee544d1fe82925e8d13d3a92c4e5e82e39a493181525b35e5b5fdedc2398409",
+      "json": "{\"name\":\"Ben\",\"handle\":\"ben.o\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": null
+      }
+    },
+    {
+      "name": "capitals in the handle",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c578076cc049a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d6642be795880747a0052dc7bad110477aa25de5",
+      "json": "{\"handle\":\"Ben.O\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "an empty handle",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c5184e208524be08c4aad4c621c523e1a248620e85ab865549b9fda7e1425b1c53898f45e8bc068c3cafe1fb8bc1b1725918c2fae54a6b01a9a0b4e10c",
+      "json": "{\"handle\":\"\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": null
+    },
+    {
+      "name": "a handle of a space",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c51a402ecc6da61097e3df8312ea1be490676b3f8db4db3e54b1e1c9be6838125dc58049e0fb1e945c88eab7d4293415c66db8ef2c4160cb2bef554941c7",
+      "json": "{\"handle\":\" \",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": " ",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "no handle",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedd11ecc8579d3adb8254407f28bddcc9493676d243ef01b67953ca1c",
+      "json": "{\"name\":\"Ben\"}",
+      "opens": null
+    },
+    {
+      "name": "no name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a65776678b99d4676a948ac4fd1be476e134",
+      "json": "{\"handle\":\"ben.o\"}",
+      "opens": null
+    },
+    {
+      "name": "an empty name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d476cea7266437dc6c98a64ee436c2b117b39e",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"\"}",
+      "opens": {
+        "name": "",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a name that is a number",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697fc86dd018d4b81ba6577062d14b64650a2c38b76b0ded2cc",
+      "json": "{\"handle\":\"ben.o\",\"name\":7}",
+      "opens": null
+    },
+    {
+      "name": "control characters in the name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416ef7f39aaa3538527d8626e726d9916f2313e093bcaf227bfd2798666de77ac3a0ead1623f29158fd5ef77539",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"B\\u0000e\\u001fn\\u007f\\u0085\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "direction marks in the name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d4b633a44bfffd8161dd4fd2d1acb04868fa5c2b279c40143b4a12a7dd1d4d8424ab",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"\u202eBen\u2066\u200f\ufeff\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "joiners in the name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d4a42c9ba17813ee10e43cfb7e22e977c6e523736e2042576b6586426132a73055f4c459",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"\ud83d\udc68\u200d\ud83d\udc69 a\u200cb\"}",
+      "opens": {
+        "name": "\ud83d\udc68\ud83d\udc69 ab",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a line break in the name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d66455f4dc419d45da3d381c3ef0fde5d97b2380193d43",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\\nO\"}",
+      "opens": {
+        "name": "BenO",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "white space around the name",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d47471aa4bfffd8060fb8d7023bfd8dd877958002b80c25251452ce5a4",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\" \u00a0Ben\u3000 \"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a name of 64",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d435d26b68fbf202811acc333f226a962be6606f5f3cf7e676ee8b2dc57a8c6309fee0d6186603f58c1aaa3884d0f5aeb8dcf5dd41c546de071eb99c63ad1357f05cd2ddada80c896ec330020e6bf9b562a3af",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "opens": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a name of 65",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d435d26b68fbf202811acc333f226a962be6606f5f3cf7e676ee8b2dc57a8c6309fee0d6186603f58c1aaa3884d0f5aeb8dcf5dd41c546de071eb99c63ad1357f01f8dbbb2ccfb8c9e5d903a27db531111d2b785",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "opens": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a name of 65 with a mark before",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d4b6338568fbf202811acc333f226a962be6606f5f3cf7e676ee8b2dc57a8c6309fee0d6186603f58c1aaa3884d0f5aeb8dcf5dd41c546de071eb99c63ad1357f01fcea7b7310b981c34bfbf54ebfb558e518f4584ffcb",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"\u200faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\"}",
+      "opens": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "a cut that leaves a space",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d435d26b68fbf202811acc333f226a962be6606f5f3cf7e676ee8b2dc57a8c6309fee0d6186603f58c1aaa3884d0f5aeb8dcf5dd41c546de071eb99c63ad1357b11c8dbb596e4ba0b5fe704c843ae172f7b961a9",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b\"}",
+      "opens": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "ben.o",
+        "k": "q83vEjRWeJCrze8SNFZ4kA"
+      }
+    },
+    {
+      "name": "not JSON",
+      "sealed": "dad9f1a5bbab01f022863cb0e8a9df1ceeafc8ddd5c5797f6d618f1a9056811ce5",
+      "json": "hello",
+      "opens": null
+    },
+    {
+      "name": "a list",
+      "sealed": "dad9f1a5bbab01f022863cb0db91038b18bb63900ba945d8fa071ecc4559",
+      "json": "[]",
+      "opens": null
+    },
+    {
+      "name": "empty",
+      "sealed": "dad9f1a5bbab01f022863cb0aafcd6ea6b16c2de7f26463bee14fa52",
+      "json": "",
+      "opens": null
+    },
+    {
+      "name": "sealed for another token",
+      "sealed": "dad9f1a5bbab01f022863cb046528da1cc7e5b5aec434c7659d15e4fa1e554385f70e1461b507174f4436a75a2218ee0b37cb6356f29a138a33649907789182858b893b4705aa4bb47e1f565067bffe8caee2bab66575fe6",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": null
+    },
+    {
+      "name": "another token's key",
+      "sealed": "dad9f1a5bbab01f022863cb046528da1cc7e5b5aec434c7659d15e4fa1e554385f70e1461b507174f4436a75a2218ee0b37cb6356f29a138a33649907789182858b893b4705aa4bba6dd0da8eb60b299895cacabfd7405b8",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": null
+    },
+    {
+      "name": "another token's id",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d6642be7bae81acb849dba17cb2523caa88cbf1e",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "opens": null
+    },
+    {
+      "name": "one bit of the tag",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d6642be73bc5408418d6116d5479fd2c6088ccc3",
+      "json": null,
+      "opens": null
+    },
+    {
+      "name": "cut",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697f9c58a46de4985b1474b2ea8abf4457585c2abd94d3f6a458caf0aa1bc52cf13afade3d416d6642be73bc5408418d6116d5479fd2c6088cc",
+      "json": null,
+      "opens": null
+    },
+    {
+      "name": "27 bytes",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc0",
+      "json": null,
+      "opens": null
+    },
+    {
+      "name": "no bytes",
+      "sealed": "",
+      "json": null,
+      "opens": null
+    },
+    {
+      "name": "512 bytes",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697fc86dd018d4b9485674f5ed3ecc6243ddddfebf27b0148099f9650f5e644d606b2f7a18e2ccb7271e2eb1b9803d52a263b738f32ff79764625eeff6ff79234dc63957a10e7f9cf017f1aec9503b3219dc9ecb7a1c5ecc458dc5fc71e07a0857ab40a4ee906d7bead6b0ed459f659e7562ba89bd5287af2ec886d0f64f99616a85af20132c5ca79f4f43aacbbd1ed9f7dc430f4914af8d5ed96bcd5729e15c2deacb1d2a8eea36a7da626745af07f9284b97b715ac22b95857d302c7d917897dd28a7de077fa5e7ced620ddeb3cbdadb2a523afd420ac45853746ba7d8d7494f0e07327fa1d0c76ac3beffd7f8170a441faf0b90ea9754429bb9b990c07fb5bbe5df915584732ab5a0bab2d8c520780307997bea9f52343812e19483fdb83fbe022c44b46f54b88a2ebcbe0ddb409c2898ad09691dc87fbea6fb0c1369cd4fa6d0b5d4e827e83b1e618a2c2b48437493ad2b15168699916d6ea0f6e818dbd12d2c193f5f132ea8adc801e2b9014ef78e2e69b2e0448c412b68117dba402813c1af51b90803528c87038b775c1a8aa1c4a1c8a94e6d917bed661e86dc7e38af9c247ff9e415adae13d775840156aba2a6dafda233ecc2beb0da86aa43636067901010af0ddb72232c39bcfb9f5931d0c9a2f9ce63623fa3a0bda07d2a9a8ef49f90d",
+      "json": "{\"handle\":\"ben.o\",\"name\":\"Ben\",\"x\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "opens": {
+        "name": "Ben",
+        "handle": "ben.o",
+        "k": null
+      }
+    },
+    {
+      "name": "513 bytes",
+      "sealed": "dad9f1a5bbab01f022863cb0fbeedb11efc919c23aa3c558076cc069a60697fc86dd018d4b9485674f5ed3ecc6243ddddfebf27b0148099f9650f5e644d606b2f7a18e2ccb7271e2eb1b9803d52a263b738f32ff79764625eeff6ff79234dc63957a10e7f9cf017f1aec9503b3219dc9ecb7a1c5ecc458dc5fc71e07a0857ab40a4ee906d7bead6b0ed459f659e7562ba89bd5287af2ec886d0f64f99616a85af20132c5ca79f4f43aacbbd1ed9f7dc430f4914af8d5ed96bcd5729e15c2deacb1d2a8eea36a7da626745af07f9284b97b715ac22b95857d302c7d917897dd28a7de077fa5e7ced620ddeb3cbdadb2a523afd420ac45853746ba7d8d7494f0e07327fa1d0c76ac3beffd7f8170a441faf0b90ea9754429bb9b990c07fb5bbe5df915584732ab5a0bab2d8c520780307997bea9f52343812e19483fdb83fbe022c44b46f54b88a2ebcbe0ddb409c2898ad09691dc87fbea6fb0c1369cd4fa6d0b5d4e827e83b1e618a2c2b48437493ad2b15168699916d6ea0f6e818dbd12d2c193f5f132ea8adc801e2b9014ef78e2e69b2e0448c412b68117dba402813c1af51b90803528c87038b775c1a8aa1c4a1c8a94e6d917bed661e86dc7e38af9c247ff9e415adae13d775840156aba2a6dafda233ecc2beb0da86aa43636067901010af0ddb72232c39bcfb9f5931d0cc07016be5b60d24b897facb89bedacf08404dc",
+      "json": "{\"handle\":\"ben.o\",\"name\":\"Ben\",\"x\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "opens": null
+    }
+  ],
+  "written": [
+    {
+      "name": "Ben",
+      "handle": "ben.o",
+      "k": "q83vEjRWeJCrze8SNFZ4kA",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"q83vEjRWeJCrze8SNFZ4kA\",\"name\":\"Ben\"}",
+      "sealed_bytes": 88
+    },
+    {
+      "name": "Ben / \u00e9 \ud83d\ude00 \"x\"",
+      "handle": "ben.o",
+      "k": null,
+      "json": "{\"handle\":\"ben.o\",\"name\":\"Ben \\/ \u00e9 \ud83d\ude00 \\\"x\\\"\"}",
+      "sealed_bytes": 76
+    },
+    {
+      "name": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "handle": "ben.o",
+      "k": null,
+      "json": "{\"handle\":\"ben.o\",\"name\":\"\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\"}",
+      "sealed_bytes": 312
+    },
+    {
+      "name": "e\u0301",
+      "handle": "ben.o",
+      "k": "",
+      "json": "{\"handle\":\"ben.o\",\"k\":\"\",\"name\":\"e\u0301\"}",
+      "sealed_bytes": 66
+    }
+  ],
+  "lan": [
+    {
+      "subnet": "192.168.1.0/24",
+      "key": "ReNsdmiWyeDXPmWGRto6ZA"
+    },
+    {
+      "subnet": "10.0.0.0/8",
+      "key": "6BRMejwXioENBZzz4qGSVQ"
+    },
+    {
+      "subnet": "20010db800010002::/64",
+      "key": "7mlGRFhK5CVXQx1G2Q6KdA"
+    },
+    {
+      "subnet": "",
+      "key": "LkOCX6ZLzS1_446HnXf95w"
+    }
+  ]
+}

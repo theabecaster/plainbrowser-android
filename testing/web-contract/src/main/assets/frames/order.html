@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head data-own-first-script><title>Order</title><script>
+// The page's first script (the server puts none before it: see the head). It looks at what is there and then holds the page for a while, so that
+// a script which ran after it has a later time, whatever the clock's step is.
+window.order = (() => {
+  const at = Date.now(), root = document.documentElement;
+  const isHidden = (id) => {
+    const element = root.appendChild(Object.assign(document.createElement('div'), { id }));
+    const is = getComputedStyle(element).opacity === '0';
+    element.remove();
+    return is;
+  };
+  const text = (own) => (own ? Function.prototype.toString.call(own) : 'none');
+  const seen = {
+    banner: isHidden('onetrust-banner-sdk'), start: isHidden('stand-in-start'), end: isHidden('stand-in-end'), nothing: isHidden('nobody-hides-this'),
+    zoom: Number(getComputedStyle(root).zoom), storedAtStart: sessionStorage.getItem('stand-in-start'), storedAtEnd: sessionStorage.getItem('stand-in-end'),
+    window: !/\[native code\]/.test(text(window.open)),
+    // A proxy has no name in its text, the engine's own function has.
+    passkey: window.PublicKeyCredential ? !text(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable).includes('isUserVerifying') : null,
+  };
+  while (Date.now() < at + 25);
+  return { at, seen };
+})();
+</script></head><body><h1>A page with words</h1><p>They are on the screen before the page has ended.</p>
+<script src="/held.js"></script></body></html>

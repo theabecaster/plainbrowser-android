@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Breaks the rules of the secrets of Messages one by one, in a copy, and checks that the tests of their module notice each.
+
+scripts/custody-mutants.py [part of a name ...]
+
+Runs in the job queue. It takes about half a minute for each rule. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
+"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+import mutants  # noqa: E402
+
+FILES, LOSSES, CUSTODY, BACKUP, ITEMS, STORE = "SealedSecrets.kt", "KeyLosses.kt", "KeyCustody.kt", "KeyBackup.kt", "SecretItem.kt", "BlockStoreBackup.kt"
+
+# Name, file, the line as it is, the line broken.
+SECRETS = [
+    ("answer: before the first unlock the folder counts", FILES, "if (!keys.wasPhoneUnlocked) throw SecretsUnavailable(ErrorDomain.keystore)", ""),
+    ("answer: a missing file is none", FILES, "return if (isExpected) missing(name, kind) else SecretRead.Absent", "return SecretRead.Absent"),
+    ("answer: none is always missing", FILES, "return if (isExpected) missing(name, kind) else SecretRead.Absent", "return missing(name, kind)"),
+    ("answer: what a phone says as it locks counts", FILES, "loss || !works(kind)) return SecretRead.Unavailable", "loss) return SecretRead.Unavailable"),
+    ("answer: a loss counts while nothing works", FILES, "if (!wasUnlocked || !works(kind)) return SecretRead.Unavailable", ""),
+    ("answer: lost at the first start", FILES, "if (!losses.wasSeenBefore(item(name), loss)) return SecretRead.Unavailable", ""),
+    ("answer: missing is lost at the first start", FILES, 'lost.isNotEmpty() || losses.wasSeenBefore(item(name), "missing")', "true"),
+    ("answer: missing while nothing works", FILES, "        if (!works(kind)) return SecretRead.Unavailable\n        return if (lost", "        return if (lost"),
+    ("answer: no reason is a loss", FILES, "refusal.reason.takeIf { it != Reason.NotNow }?.name", "refusal.reason.name"),
+    ("answer: what opened is not forgotten", FILES, "    private fun found(name: String, look: Look.Holds): SecretRead<ByteArray> {\n        losses.forget(item(name))\n", "    private fun found(name: String, look: Look.Holds): SecretRead<ByteArray> {\n"),
+    ("answer: another name opens", FILES, "value.size == SIZE && header.name == name", "value.size == SIZE"),
+    ("answer: another length opens", FILES, "value.size == SIZE && header.name == name", "header.name == name"),
+    ("answer: another class opens", FILES, " && header.kind == kind) return Look.Holds", ") return Look.Holds"),
+    ("answer: a wrong name is a loss", FILES, "            value.fill(0)\n            Look.Fails(null)", '            value.fill(0)\n            Look.Fails("name")'),
+    ("answer: a later form is damage", FILES, "if (form > FORM) throw NewerFormException()", "if (form > FORM) return null"),
+    ("lost: the file goes", FILES, "        losses.forget(item(name))\n        return SecretRead.Lost", '        files().filter { LOST_NAME.matches(it.name) }.forEach { it.deleteForGood() }\n        return SecretRead.Lost'),
+    ("lost: a second one takes the place of the first", FILES, "(lostOnes(name).firstOrNull()?.let(::placeOf) ?: 0) + 1", "1"),
+    ("write: over what cannot be read", FILES, "SecretRead.Unavailable -> throw SecretsUnavailable(ErrorDomain.keystore)", "SecretRead.Unavailable -> {}"),
+    ("write: nothing over what cannot be read", FILES, "if (!replacesUnread) when", "when"),
+    ("write: the same again", FILES, "if (isSame) return@inTurn", ""),
+    ("write: another one does not count", FILES, "if (isSame) return@inTurn", "return@inTurn"),
+    ("seal: the header is not bound", FILES, "keys.open(keyName(header.kind, header.number), bytes.copyOfRange(header.size, bytes.size), bytes.copyOf(header.size))", "keys.open(keyName(header.kind, header.number), bytes.copyOfRange(header.size, bytes.size), MARK)"),
+    ("class: the device's key needs an unlocked phone", FILES, "keys.make(keyName(kind, next), worksWhileLocked = kind == SecretClass.Device)", "keys.make(keyName(kind, next), worksWhileLocked = false)"),
+    ("class: the account's key works while locked", FILES, "keys.make(keyName(kind, next), worksWhileLocked = kind == SecretClass.Device)", "keys.make(keyName(kind, next), worksWhileLocked = true)"),
+    ("key: a new one has the number of a file", FILES, "        while (next in named) next += 1\n", ""),
+    ("key: goes beside a header nobody can read", FILES, "if (headers.any { it == null }) return", ""),
+    ("key: goes while a file names it", FILES, "if (number !in used) keys.delete", "keys.delete"),
+    ("key: stays without a file", FILES, "if (number !in used) keys.delete", "if (false) keys.delete"),
+    ("delete: the first failure ends it", FILES, "catch (error: IOException) { first = first ?: error }", "catch (error: IOException) { throw error }"),
+    ("delete: a failure is not said", FILES, "first?.let { throw it }", ""),
+    ("drop: all lost ones", FILES, "LOST_NAME.matches(it.name) && isOver(nameOf(it)!!)", "LOST_NAME.matches(it.name)"),
+    ("answer: a phone that was locked at the question counts", FILES, "if (!wasUnlocked || !works(kind)) return", "if (!works(kind)) return"),
+    ("answer: a good read on a full disk leaves the note", LOSSES, "try { write(left) } catch (_: IOException) { folder().resolve(FILE).deleteForGood() }", "write(left)"),
+    ("answer: a note that could not go counts in this start", LOSSES, "if (!forget { it == item }) good += item", "val _ = forget { it == item }"),
+    ("delete: the lost ones stay", FILES, "for (lost in lostOnes(name)) tries.attempt { lost.deleteForGood() }", "val _ = name"),
+    ("delete: the first lost one that stays ends it", FILES, "for (lost in lostOnes(name)) tries.attempt { lost.deleteForGood() }", "for (lost in lostOnes(name)) lost.deleteForGood()"),
+    ("drop: the first one that stays ends it", FILES, "for (file in lost) tries.attempt { file.deleteForGood() }", "for (file in lost) file.deleteForGood()"),
+    ("delete: an unfinished one stays", FILES, "        tries.attempt { deleteUnfinished() }\n        for (name", "        for (name"),
+    ("delete: an unfinished one stays at a start", FILES, "        tries.attempt { deleteUnfinished() }\n        tries.attempt(::deleteUnusedKeys)", "        tries.attempt(::deleteUnusedKeys)"),
+    ("key: one that says not now is replaced", FILES, "refusal.reason == Reason.NotNow || !works(kind)", "!works(kind)"),
+    ("answer: a lost one is never asked again", FILES, "for (file in lost) when (val look", "for (file in lost.filter { false }) when (val look"),
+    ("gone: a secret for nobody stays open", FILES, "            opened?.fill(0)\n            throw error", "            throw error"),
+    ("lost: one that opens and cannot come back stays open", FILES, "                    look.value.fill(0)\n", ""),
+]
+RULES = [
+    ("name: only what we write is ours", ITEMS, "item?.takeIf { it.name == name }", "item"),
+    ("key: one that does not open hides the other", CUSTODY, ".also { if (it is SecretRead.Present) return it }", ""),
+    ("key: a scan makes a made key a joined one", CUSTODY, " || there.origin == Origin.Made && item.origin == Origin.Joined", ""),
+    ("key: a lost one counts as here", CUSTODY, "if (answer is SecretRead.Present) return answer.value.close()", "return"),
+    # Not here: a pending key that is not the head. The key that is opened next has to be the head as well, so nobody could tell.
+    ("enrolled: without the account's key", CUSTODY, "        if (serving !is SecretRead.Present) return@withLock\n        serving.value.close()", "        if (serving is SecretRead.Present) serving.value.close()"),
+    ("copy: a key of a scan goes as a made one", CUSTODY, "Origin.Joined -> joinedReach", "Origin.Joined -> FixedChoices.madeAccountKeyReach"),
+    ("copy: a pending one goes", CUSTODY, "Origin.Pending -> KeyReach.ThisPhone", "Origin.Pending -> FixedChoices.madeAccountKeyReach"),
+    ("copy: the cloud without its encryption", CUSTODY, " && asking { isCloudEncrypted() }", ""),
+    ("copy: the cloud for a key that only goes by cable", CUSTODY, "reach(item.origin) == KeyReach.AlsoEncryptedCloud && asking", "asking"),
+    ("copy: stored each time", CUSTODY, "if (there[name]?.contentEquals(content) == true) return Backup.Kept", ""),
+    ("copy: never brought up to date", CUSTODY, "if (there[name]?.contentEquals(content) == true) return Backup.Kept", "if (name in there) return Backup.Kept"),
+    ("recover: another account's", CUSTODY, "it.account == account && it.key == head && reach", "it.key == head && reach"),
+    ("recover: an earlier key", CUSTODY, "it.account == account && it.key == head && reach", "it.account == account && reach"),
+    # Not here: an entry of a pending key. Its reach is this phone only, so it would not come back either.
+    ("entry: a later form", BACKUP, "content.size != SIZE || content[0] != FORM", "content.size != SIZE"),
+    ("out: Block Store ends it", CUSTODY, "catch (error: IOException) { first = first ?: error }", "catch (error: IOException) { throw error }"),
+    ("out: a failure is not said", CUSTODY, "        first?.let { throw it }\n", ""),
+    ("key: another one than its name says", CUSTODY, "if (fits(it)) SecretRead.Present(it)", "if (true) SecretRead.Present(it)"),
+    ("key: a promotion takes it away between name and file", CUSTODY, "SecretRead<AccountKey> = turn.withLock { keyOf(", "SecretRead<AccountKey> = run { keyOf("),
+    ("pending: the first word about what it replaces counts", CUSTODY, "if (earlier.isNotEmpty()) secrets.delete(earlier.map { it.name })", "if (false) secrets.delete(earlier.map { it.name })"),
+    ("pending: the old one goes first", CUSTODY, "        storeKey(item, key)\n        // The new", "        if (earlier.isNotEmpty()) secrets.delete(earlier.map { it.name })\n        storeKey(item, key)\n        // The new"),
+    ("pending: one that replaces itself says so", CUSTODY, "replaces.takeIf { it != key.publicKey }", "replaces"),
+    ("promote: it stays pending too", CUSTODY, "        secrets.delete(waiting.map { it.name })\n", "        val _ = waiting\n"),
+    ("promote: it goes before it is stored", CUSTODY, "        // Between the two both are there, and they are the same key.\n", "        secrets.delete(waiting.map { it.name })\n"),
+    ("retire: by a key that does not open", CUSTODY, "if (answer is SecretRead.Present) made.replaces.also { answer.value.close() } else null", "made.replaces.also { if (answer is SecretRead.Present) answer.value.close() }"),
+    ("retire: itself", CUSTODY, "if (replaced == null || replaced == key)", "if (replaced == null)"),
+    ("copy: of an earlier list", CUSTODY, "if (current != item.key) return Backup.StaysHere", "if (current != item.key) { val _ = current }"),
+    ("copy: the first file, and not the one that opens", CUSTODY, "if (answer is SecretRead.Present) return item to answer.value\n", "return if (answer is SecretRead.Present) item to answer.value else null\n"),
+    ("copy: a made one becomes one of a scan", CUSTODY, "if (item.origin == Origin.Joined && ours.any", "if (false && ours.any"),
+    ("copy: an array is cleared under Google's hands", CUSTODY, "        } finally {\n            if (!isHandedOver) content.fill(0)", "        } finally {\n            content.fill(0)"),
+    ("recover: a seed of another key", CUSTODY, "if (key.publicKey != entry.key) return SecretRead.Absent", "if (entry.name.isEmpty()) return SecretRead.Absent"),
+    ("recover: Play services down is none", CUSTODY, "        } catch (_: IOException) {\n            return SecretRead.Unavailable", "        } catch (_: IOException) {\n            return SecretRead.Absent"),
+    ("entry: any cloud flag", BACKUP, " || content[2] !in 0..1", ""),
+    ("out: the lease is asked before the turn", CUSTODY, "): T = turn.withLock {\n        lease.check()\n        work()\n    }", "): T {\n        lease.check()\n        return turn.withLock { work() }\n    }"),
+    ("out: a write does not take the turn", CUSTODY, "): T = turn.withLock {\n        lease.check()", "): T = run {\n        lease.check()"),
+    ("out: a made key goes", CUSTODY, "filterIsInstance<SecretItem.Account>().filter { it.origin == Origin.Joined }", "filterIsInstance<SecretItem.Account>().filter { it.origin != Origin.Pending }"),
+    ("out: a pending key goes", CUSTODY, "filterIsInstance<SecretItem.Account>().filter { it.origin == Origin.Joined }", "filterIsInstance<SecretItem.Account>().filter { it.origin != Origin.Made }"),
+    ("out: an owed token goes", CUSTODY, "is SecretItem.SignOutToken, is SecretItem.ResetProof, is SecretItem.OwedRemoval, is SecretItem.OwedJoinedRemoval -> false", "is SecretItem.SignOutToken, is SecretItem.ResetProof, is SecretItem.OwedRemoval, is SecretItem.OwedJoinedRemoval -> true"),
+    ("room: looked at before the account's own list", CUSTODY, "        val toCloud = reach(item.origin)", "        val first = head\n        val early = ours.map { it.account }.filter { it != item.account }.associateWith { first(it) }\n        @Suppress(\"NAME_SHADOWING\") val head: suspend (ID16) -> Bytes32? = { early[it] ?: first(it) }\n        val toCloud = reach(item.origin)"),
+    ("gone: a copy leaves the key open", CUSTODY, "live.use {", "live.let {"),
+    ("gone: a key that is being written stays open", CUSTODY, "if (!isHandedOver) key.close()", "val _ = isHandedOver"),
+    ("retire: by a pending one", CUSTODY, "filter { it.origin == Origin.Made && it.key == key }", "filter { it.key == key }"),
+    ("deleted: a proof stays", CUSTODY, "{ secrets.delete(items().filter { it is SecretItem.ResetProof && it.account == account }.map { it.name }) },", ""),
+    ("copy: the server does not answer", CUSTODY, "val current = head(item.account) ?: return Backup.Waits", "val current = head(item.account) ?: item.key"),
+    ("recover: a joined one is a made one", CUSTODY, "if (it) storeKey(entry.item, key)", "if (it) storeKey(SecretItem.Account(Origin.Made, entry.account, entry.key), key)"),
+    ("promote: what it replaced is forgotten", CUSTODY, ".map { it.replaces }.distinct().singleOrNull()\n", ".map { it.replaces }.distinct().singleOrNull().takeIf { false }\n"),
+    ("promote: of two the first is right", CUSTODY, ".map { it.replaces }.distinct().singleOrNull()\n", ".map { it.replaces }.distinct().firstNotNullOfOrNull { it }\n"),
+    ("retire: of two the first is right", CUSTODY, ".distinctBy { it.replaces }.singleOrNull()", ".firstOrNull { it.replaces != null }"),
+    ("retire: the one that waited stays", CUSTODY, "leave(SecretItem.OwedRemoval(account, replaced), keysOf(account).filter { it.key == replaced })", "leave(SecretItem.OwedRemoval(account, replaced), keysOf(account).filter { it.key == replaced && it.origin != Origin.Pending })"),
+    ("scan: what is owed of it stays owed", CUSTODY, "if (debt in items()) secrets.delete", "if (false) secrets.delete"),
+    ("copy: one that is owed goes there", CUSTODY, "if (isOwed(item, live)) return Backup.Waits", "if (false) return Backup.Waits"),
+    ("copy: what is on its way is not waited for", CUSTODY, "                    awaitChanges { it.account == account && it.key == key }\n", ""),
+    ("copy: the server is asked before the turn", CUSTODY, "            return copies.withLock {\n                // First what", "            val first = head\n            val early = keysOf(account).map { it.account }.distinct().associateWith { first(it) }\n            @Suppress(\"NAME_SHADOWING\") val head: suspend (ID16) -> Bytes32? = { early[it] ?: first(it) }\n            return copies.withLock {\n                // First what"),
+    ("room: the server is asked before the turn", CUSTODY, "            return copies.withLock {\n                // First what", "            val first = head\n            val early = items().filterIsInstance<SecretItem.Account>().map { it.account }.filter { it != account }.distinct().associateWith { first(it) }\n            @Suppress(\"NAME_SHADOWING\") val head: suspend (ID16) -> Bytes32? = { early[it] ?: first(it) }\n            return copies.withLock {\n                // First what"),
+    ("room: the one that comes is not asked again", CUSTODY, "if (now != item.key) return Backup.StaysHere", "val _ = now"),
+    ("room: the one that goes is not asked again", CUSTODY, "if (!isSpent(spent)) return Backup.Waits", ""),
+    ("room: any goes", CUSTODY, "let { it != null && it != entry.key }\n", "let { it != null }\n"),
+    ("room: the key of a list nobody can read goes", CUSTODY, "let { it != null && it != entry.key }\n", "let { it != entry.key }\n"),
+    ("room: there is always some", CUSTODY, "if (name !in there && (there.keys", "if (false && (there.keys"),
+    ("room: what is on its way needs none", CUSTODY, "(there.keys + underWay.keys.filter(::isUnderWay)).size", "there.size"),
+    ("recover: one of a scan that stays here", CUSTODY, " && reach(it.origin) != KeyReach.ThisPhone && owed", " && owed"),
+    ("recover: one that is owed", CUSTODY, " && owed.none { debt -> debt.isOwed(it.item) } }", " }"),
+    ("recover: a deleted account's while it was read", CUSTODY, "owed().none { it.isOwed(entry.item) }.also { if (it)", "true.also { if (it)"),
+    ("recover: what is on its way is not waited for", CUSTODY, "                awaitChanges { it.account == account && it.key == head }\n", ""),
+    ("owed: what is on its way is not waited for", CUSTODY, "try { awaitChanges { debt.isAbout(it) }; true } catch (_: BackupUnavailable) { false }", "debt in owed"),
+    ("owed: one on its way is forgotten", CUSTODY, "if (open.size < owed.size) throw BackupUnavailable()", ""),
+    ("owed: paid when Google said no", CUSTODY, "{ { changing(it.item) { name -> delete(name) } } }", "{ { val _ = runCatching { changing(it.item) { name -> delete(name) } } } }"),
+    ("owed: the first that does not go ends it", CUSTODY, "all(*left.map<BackupEntry, suspend () -> Unit> { { changing(it.item) { name -> delete(name) } } }.toTypedArray())", "for (entry in left) changing(entry.item) { delete(it) }"),
+    ("deleted: another account's copy goes", CUSTODY, "is SecretItem.OwedRemoval -> account == item.account && (key == null", "is SecretItem.OwedRemoval -> (key == null"),
+    ("out: the key of a scan stays", CUSTODY, "leave(SecretItem.OwedJoinedRemoval(it.account, it.key), listOf(it))", "leave(SecretItem.OwedJoinedRemoval(it.account, it.key), emptyList())"),
+    ("out: one record that cannot be written holds the others", CUSTODY, "all(*joined.map<SecretItem.Account, suspend () -> Unit> { { leave(SecretItem.OwedJoinedRemoval(it.account, it.key), listOf(it)) } }.toTypedArray())", "for (item in joined) leave(SecretItem.OwedJoinedRemoval(item.account, item.key), listOf(item))"),
+    ("gone: a key that came back stays open", CUSTODY, "            made?.close()\n            throw error\n        }\n    }\n\n    private suspend fun recovered", "            val _ = made\n            throw error\n        }\n    }\n\n    private suspend fun recovered"),
+    ("gone: what was read is not cleared", CUSTODY, "            there.values.forEach { it.fill(0) }\n", ""),
+    ("entry: any name", BACKUP, "            if (name != name(account, key)) return null\n", ""),
+]
+# With the cure of each fault of the second review taken out, the walk alone has to find it.
+WALKED = [
+    ("walk: the key is opened before what is owed is paid", CUSTODY, "                // First what is owed, then the key: a debt that is written while the key is in our hands stays for the next time, and takes this copy away too.\n                try { payOwed() } catch (_: IOException) { /* What concerns this key is looked at below. */ }\n                val (item, live) = turn.withLock {\n                    // Of several files of this key one may be lost. One that was made here says more than one of a scan.\n                    firstLive(keysOf(account).filter { it.key == key })?.also { (item, live) -> if (isOwed(item, live)) return Backup.Waits }\n                } ?: return Backup.Waits\n                live.use {\n                    if (reach(item.origin) == KeyReach.ThisPhone) return Backup.StaysHere\n", "                val (item, live) = turn.withLock {\n                    // Of several files of this key one may be lost. One that was made here says more than one of a scan.\n                    firstLive(keysOf(account).filter { it.key == key })?.also { (item, live) -> if (isOwed(item, live)) return Backup.Waits }\n                } ?: return Backup.Waits\n                live.use {\n                    if (reach(item.origin) == KeyReach.ThisPhone) return Backup.StaysHere\n                    try { payOwed(); ownDebts.clear(); payOwed() } catch (_: IOException) {}\n"),
+    ("walk: a key goes though its debt could not be written", CUSTODY, "        secrets.write(debt.name, debt.kind, ByteArray(Secret.SIZE), replacesUnread = true)\n", "        try { secrets.write(debt.name, debt.kind, ByteArray(Secret.SIZE), replacesUnread = true) } catch (_: IOException) {}\n"),
+    ("walk: a promotion that was cut short names a predecessor again", CUSTODY, "        val replaces = keysOf(account).filter { it.origin == Origin.Made && it.key == head }.ifEmpty { waiting }.map { it.replaces }.distinct().singleOrNull()\n        // Between the two both are there, and they are the same key.\n        live.second.use { key -> store(SecretItem.Account(Origin.Made, account, head, replaces), key.readSeed { it.clone() }) }\n        secrets.delete(waiting.map { it.name })\n", "        val replaces = keysOf(account).filter { false }.ifEmpty { waiting }.map { it.replaces }.distinct().singleOrNull()\n        // Between the two both are there, and they are the same key.\n        live.second.use { key -> store(SecretItem.Account(Origin.Made, account, head, replaces), key.readSeed { it.clone() }) }\n        secrets.delete((waiting + keysOf(account).filter { it.origin == Origin.Made && it.key == head && it.replaces != replaces }).map { it.name })\n"),
+    ("walk: another one's debt holds a recovery up", CUSTODY, "                val owed = owed()\n                awaitChanges", "                copies.withLock { payOwed() }\n                val owed = owed()\n                awaitChanges"),
+    ("walk: room is made on an old word", CUSTODY, "                // The search may have taken long. Both are asked again, and last the one that goes.\n                val now = head(item.account) ?: return Backup.Waits\n                if (now != item.key) return Backup.StaysHere\n                if (!isSpent(spent)) return Backup.Waits\n", ""),
+    ("walk: a debt is over when this start sees nothing", CUSTODY, "if (debt !in ownDebts) secrets.delete", "secrets.delete"),
+    ("walk: a debt is over with its delete", CUSTODY, "if (left.isEmpty()) turn.withLock { if (debt !in ownDebts) secrets.delete(listOf(debt.name)) }", "turn.withLock { secrets.delete(listOf(debt.name)) }"),
+    ("walk: a debt takes a made copy too", CUSTODY, "private fun SecretItem.isOwed(item: SecretItem.Account) = isAbout(item) && (this !is SecretItem.OwedJoinedRemoval || item.origin == Origin.Joined)", "private fun SecretItem.isOwed(item: SecretItem.Account) = isAbout(item)"),
+    ("walk: a scanned key goes as a made one", CUSTODY, "Origin.Joined -> joinedReach", "Origin.Joined -> KeyReach.AlsoEncryptedCloud"),
+]
+GOOGLE = [
+    ("google: on the thread that asks", STORE, "withContext(Dispatchers.IO) { if (canBeUsed())", "run { if (canBeUsed())"),
+    ("google: only the first question elsewhere", STORE, "withContext(Dispatchers.IO) { if (canBeUsed()) client.question().answer() else throw BackupUnavailable() }", "if (withContext(Dispatchers.IO) { canBeUsed() }) client.question().answer() else throw BackupUnavailable()"),
+    ("google: our own array", STORE, "val own = content.clone()", "val own = content"),
+    ("google: its array is not cleared", STORE, "{ own.fill(0) }", "{}"),
+    ("google: a part is enough", STORE, "if (stored != content.size) throw BackupUnavailable()", "val _ = stored"),
+    ("google: its words go on", STORE, "waiting.resumeWithException(BackupUnavailable())", "waiting.resumeWithException(task.exception!!)"),
+    ("google: what could not be handed over stays", STORE, "if (!isTheirs) own.fill(0)", "val _ = isTheirs"),
+]
+SETS = [
+    (SECRETS, {FILES: ["SealedSecretsTests"], LOSSES: ["SealedSecretsTests"]}, "core/storage", "test", ["SealedSecretsTests"]),
+    (RULES, {name: ["KeyCustodyTests"] for name in (CUSTODY, BACKUP, ITEMS)}, "engine/messages", "test", ["KeyCustodyTests"]),
+    (WALKED, {CUSTODY: ["KeyCustodyWalkTests"]}, "engine/messages", "test", ["KeyCustodyWalkTests"]),
+    (GOOGLE, {STORE: ["BlockStoreBackupTests"]}, "google/credentials", "testDebugUnitTest", ["BlockStoreBackupTests"]),
+]
+if __name__ == "__main__":
+    chosen = [s for s in SETS if not sys.argv[1:] or any(word in rule[0] for rule in s[0] for word in sys.argv[1:])]
+    sys.exit(max([mutants.main("custody-mutants", rules, tests, module=module, task=task, only=[f"*{name}" for name in only]) for rules, tests, module, task, only in chosen], default=1))

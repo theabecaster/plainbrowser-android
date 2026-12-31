@@ -1,0 +1,2968 @@
+{
+  "_note": "Which rows go, and what one becomes, by the pinned NotificationRows and NotificationComposer. rows and asks: the rows on screen (seq null: it says none), those that go when the message at seq is unsent, and when the chat is read up to it. rebuilt: the row made from the message before the unsent one, null when the row only goes. hiding: whether a row goes because of what its chat hides now; row null is one that says nothing of itself. requests: whether the row of a friend request goes, by who still waits.",
+  "rows": [
+    {
+      "id": "a",
+      "thread": "t1",
+      "seq": 5
+    },
+    {
+      "id": "b",
+      "thread": "t1",
+      "seq": 7
+    },
+    {
+      "id": "c",
+      "thread": "t2",
+      "seq": 7
+    },
+    {
+      "id": "d",
+      "thread": "t1",
+      "seq": null
+    },
+    {
+      "id": "e",
+      "thread": "t1",
+      "seq": 7
+    },
+    {
+      "id": "f",
+      "thread": "t1",
+      "seq": 8
+    }
+  ],
+  "asks": [
+    {
+      "thread": "t1",
+      "seq": 7,
+      "unsent": [
+        "b",
+        "e"
+      ],
+      "read": [
+        "a",
+        "b",
+        "e"
+      ]
+    },
+    {
+      "thread": "t1",
+      "seq": 6,
+      "unsent": [],
+      "read": [
+        "a"
+      ]
+    },
+    {
+      "thread": "t1",
+      "seq": 0,
+      "unsent": [],
+      "read": []
+    },
+    {
+      "thread": "t2",
+      "seq": 7,
+      "unsent": [
+        "c"
+      ],
+      "read": [
+        "c"
+      ]
+    },
+    {
+      "thread": "t3",
+      "seq": 7,
+      "unsent": [],
+      "read": []
+    },
+    {
+      "thread": "t1",
+      "seq": 18446744073709551615,
+      "unsent": [],
+      "read": [
+        "a",
+        "b",
+        "e",
+        "f"
+      ]
+    }
+  ],
+  "rebuilt": [
+    {
+      "name": "a text",
+      "text": "before",
+      "chat": "dm",
+      "is": {
+        "title": "Ana",
+        "body": "Ana: before",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "a text",
+      "text": "before",
+      "chat": "group",
+      "is": {
+        "title": "Trip",
+        "body": "Ana: before",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "a text",
+      "text": "before",
+      "chat": "dm that hides media",
+      "is": null
+    },
+    {
+      "name": "a text",
+      "text": "before",
+      "chat": "dm with a hidden message",
+      "is": null
+    },
+    {
+      "name": "a text",
+      "text": "before",
+      "chat": "dm of a person nobody knows",
+      "is": null
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "chat": "dm",
+      "is": {
+        "title": "Ana",
+        "body": "Ana: ",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "chat": "group",
+      "is": {
+        "title": "Trip",
+        "body": "Ana: ",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "chat": "dm that hides media",
+      "is": null
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "chat": "dm with a hidden message",
+      "is": null
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "chat": "dm of a person nobody knows",
+      "is": null
+    },
+    {
+      "name": "lines",
+      "text": "a\u000ab",
+      "chat": "dm",
+      "is": {
+        "title": "Ana",
+        "body": "Ana: a\u000ab",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "lines",
+      "text": "a\u000ab",
+      "chat": "group",
+      "is": {
+        "title": "Trip",
+        "body": "Ana: a\u000ab",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "lines",
+      "text": "a\u000ab",
+      "chat": "dm that hides media",
+      "is": null
+    },
+    {
+      "name": "lines",
+      "text": "a\u000ab",
+      "chat": "dm with a hidden message",
+      "is": null
+    },
+    {
+      "name": "lines",
+      "text": "a\u000ab",
+      "chat": "dm of a person nobody knows",
+      "is": null
+    },
+    {
+      "name": "301",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chat": "dm",
+      "is": {
+        "title": "Ana",
+        "body": "Ana: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u2026",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "301",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chat": "group",
+      "is": {
+        "title": "Trip",
+        "body": "Ana: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u2026",
+        "sound": false,
+        "passive": true,
+        "seq": 8
+      }
+    },
+    {
+      "name": "301",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chat": "dm that hides media",
+      "is": null
+    },
+    {
+      "name": "301",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chat": "dm with a hidden message",
+      "is": null
+    },
+    {
+      "name": "301",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chat": "dm of a person nobody knows",
+      "is": null
+    }
+  ],
+  "hiding": [
+    {
+      "chat_hides": "nothing",
+      "row": null,
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "nothing",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": null,
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": null,
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": null,
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "a message it cannot name",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": null,
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "one",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "two",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": false
+      },
+      "goes": false
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": false,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": false,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": false,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    },
+    {
+      "chat_hides": "media and message one",
+      "row": {
+        "message": "none",
+        "carries_media": true,
+        "made_hiding_media": true,
+        "made_hidden": true,
+        "rebuilt": true
+      },
+      "goes": true
+    }
+  ],
+  "requests": [
+    {
+      "asker": null,
+      "waiting": [],
+      "goes": true
+    },
+    {
+      "asker": null,
+      "waiting": [
+        "b"
+      ],
+      "goes": false
+    },
+    {
+      "asker": "a",
+      "waiting": [],
+      "goes": true
+    },
+    {
+      "asker": "a",
+      "waiting": [
+        "a"
+      ],
+      "goes": false
+    },
+    {
+      "asker": "A",
+      "waiting": [
+        "a"
+      ],
+      "goes": false
+    },
+    {
+      "asker": "a",
+      "waiting": [
+        "b"
+      ],
+      "goes": true
+    }
+  ]
+}

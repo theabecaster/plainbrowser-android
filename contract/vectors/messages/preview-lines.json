@@ -1,0 +1,211 @@
+{
+  "_note": "The line of a message in the list of chats and in a quote, by the pinned MessagesEngine. kind is the number the store keeps, 999 one of a later version. media_kinds: 0 a photo, 1 a video. Plain's own words are keys of the string catalog with their numbers, in English before the plural rules.",
+  "lines": [
+    {
+      "name": "text",
+      "kind": 0,
+      "unsent": false,
+      "body": "Hola",
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Hola"
+    },
+    {
+      "name": "text without words",
+      "kind": 0,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": ""
+    },
+    {
+      "name": "unsent",
+      "kind": 0,
+      "unsent": true,
+      "body": "Hola",
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Message unsent"
+    },
+    {
+      "name": "card, all",
+      "kind": 2,
+      "unsent": false,
+      "body": "note",
+      "title": "title",
+      "caption": "caption",
+      "url": "https://example.com/a",
+      "media_kinds": [],
+      "is": "note"
+    },
+    {
+      "name": "card, no note",
+      "kind": 2,
+      "unsent": false,
+      "body": null,
+      "title": "title",
+      "caption": "caption",
+      "url": "https://example.com/a",
+      "media_kinds": [],
+      "is": "title"
+    },
+    {
+      "name": "card, only a caption",
+      "kind": 2,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": "caption",
+      "url": "https://example.com/a",
+      "media_kinds": [],
+      "is": "caption"
+    },
+    {
+      "name": "card, only its address",
+      "kind": 2,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": "https://example.com/a",
+      "media_kinds": [],
+      "is": "example.com"
+    },
+    {
+      "name": "card, nothing",
+      "kind": 2,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Link"
+    },
+    {
+      "name": "media, a caption",
+      "kind": 1,
+      "unsent": false,
+      "body": "caption",
+      "title": "2 Photos",
+      "caption": null,
+      "url": null,
+      "media_kinds": [
+        "0",
+        "0"
+      ],
+      "is": "caption"
+    },
+    {
+      "name": "media, two photos",
+      "kind": 1,
+      "unsent": false,
+      "body": null,
+      "title": "stored",
+      "caption": null,
+      "url": null,
+      "media_kinds": [
+        "0",
+        "0"
+      ],
+      "is": "2 Photos"
+    },
+    {
+      "name": "media, a video",
+      "kind": 1,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [
+        "1"
+      ],
+      "is": "Video"
+    },
+    {
+      "name": "media, kinds not known",
+      "kind": 1,
+      "unsent": false,
+      "body": null,
+      "title": "stored",
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "stored"
+    },
+    {
+      "name": "media, nothing known",
+      "kind": 1,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Photo"
+    },
+    {
+      "name": "file, a caption",
+      "kind": 6,
+      "unsent": false,
+      "body": "caption",
+      "title": "Plan.pdf",
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "caption"
+    },
+    {
+      "name": "file",
+      "kind": 6,
+      "unsent": false,
+      "body": null,
+      "title": "Plan.pdf",
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "\ud83d\udcce Plan.pdf"
+    },
+    {
+      "name": "file, nothing",
+      "kind": 6,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "File"
+    },
+    {
+      "name": "undecryptable",
+      "kind": 4,
+      "unsent": false,
+      "body": null,
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Message could not be decrypted"
+    },
+    {
+      "name": "a kind of a later version",
+      "kind": 999,
+      "unsent": false,
+      "body": "x",
+      "title": null,
+      "caption": null,
+      "url": null,
+      "media_kinds": [],
+      "is": "Update Plain to see this message."
+    }
+  ]
+}

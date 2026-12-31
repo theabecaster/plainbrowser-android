@@ -1,0 +1,1 @@
+globalThis.__plainTranslate && globalThis.__plainTranslate.restore();

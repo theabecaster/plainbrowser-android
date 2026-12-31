@@ -1,0 +1,421 @@
+# The pinned iPhone rules on what the first review found (Driver.swift review 9000001 60).
+N	\{1c44}24242\{1243e}24242\{aa54}241	unknown	false	false	\{1c44}242 42\{1243e}2 4242 \{aa54}241
+A	\{1c44}24242\{1243e}24242\{aa54}241	address =|=|=|=\{1c44}24242\{1243e}24242\{aa54}241|=|=Boston|=|=|=|=|=
+Q	\{304b}\{308}\{304b}\{903}	\{304b}\{304b}	=\{304b}\{308}\{304b}\{903}|=\{304b}\{304b}
+D	Site.com\{301}.c.co.	Site.com\{301}.c.co.
+V	https://b\{fc}cher.de/x	http://x.caf\{e9}.local/\{e9}	false
+J	0.05	-inf	0.051	tile
+Y	\{1e69} \{e9}	s\{323}\{307} e\{301}	true
+N	424242424242\{aa54}242	visa	true	true	4242 4242 4242 \{aa54}242
+A	424242424242\{aa54}242	
+Q	\{304b}\{304b}	\{304b}\{304b}	=\{304b}\{304b}
+D	X.info.museum.c	X.info.museum.c
+V	http://8.8.8.\{e9}/x?xn--bcher-kva.de	https://10.0.\{e9}.1/\{e9}	false
+J	-0.0	-inf	0.5	tile
+Y	\{1e69}	\{1e69}	true
+N	37828224631\{5146}005	amex	false	false	3782 822463 1\{5146}005
+A	37828224631\{5146}005	address =|=|=|=37828224631\{5146}005|=|=Boston|=|=|=|=|=
+Q	1\{3099}	\{3099}	=1\{3099}|=\{3099}
+D	Amazon. .\{17f}om	Amazon. 
+V	https://10.0.\{e9}.1/x	https://10.0.\{e9}.1/	true
+J	0.051	0.5	0.04	glyph
+Y	Cafe	CAFE	false
+N	6\{16a60}111\{10e60}1111\{1e141}11117	unknown	true	true	6\{16a60}11 1\{10e60}11 11\{1e141}1 1117
+A	6\{16a60}111\{10e60}1111\{1e141}11117	
+Q	\{df}\{903}\{df}\{20dd}	\{903}\{df}\{20dd}	=\{df}\{903}\{df}\{20dd}|=\{903}\{df}\{20dd}
+D	BBC. info. uk.c0	BBC. info. uk.c0
+V	http://\{ff11}0.0.0.1/x/\{e9}	http://\{ff11}0.0.0.1/\{e9}	true
+J	0.0	0.04	0.05	tile
+Y	Cafe	Cafe	true
+N	305693\{1f100}90\{17e2}5904	diners	true	true	3056 93\{1f100}9 0\{17e2}59 04
+A	305693\{1f100}90\{17e2}5904	
+Q	\{327}\{308}\{df}e\{903}a\{20dd}	a\{903}\{304b}\{5b7}e	=\{327}\{308}\{df}e\{903}a\{20dd}|=a\{903}\{304b}\{5b7}e
+D	X.c0.\{e9}s..	X.c0.\{e9}s..
+V	https://fa\{df}.de/x?xn--bcher-kva.de	https://fa\{df}.de/	true
+J	1.0	-inf	0.04	glyph
+Y	Caf\{e9}	Caf\{e9}	true
+N	3056\{6f9}\{1011a}0902590\{3223}	diners	false	false	3056 \{6f9}\{1011a}09 0259 0\{3223}
+A	3056\{6f9}\{1011a}0902590\{3223}	address =|=|=|=3056\{6f9}\{1011a}0902590\{3223}|=|=Boston|=|=|=|=|=
+Q	\{301}\{e9}\{3099}aA	\{e9}\{3099}aA	=\{301}\{e9}\{3099}aA|=\{e9}\{3099}aA
+D	Site	Site
+V	https://10.0.0.1/x/\{e9}	https://b%C3%BCcher.de/\{e9}	false
+J	-0.0	0.8	0.79	tile
+Y	\{1e69}	\{1e69}	true
+N	000000000000000\{d66}	unknown	true	true	0000 0000 0000 000\{d66}
+A	000000000000000\{d66}	
+Q	\{5b7}\{5b7}\{e9}\{e9}\{5b7}\{416}\{3099}	\{5b7}\{200c}\{df}\{903}	=\{5b7}\{5b7}\{e9}\{e9}\{5b7}\{416}\{3099}|=\{5b7}\{200c}\{df}\{903}
+D	Uber..c0.c0. c0. com\{301}	Uber..c0.c0. c0. com\{301}
+V	https://8.8.8.\{e9}/x?xn--bcher-kva.de	http://printer.local/	true
+J	0.5	-0.0	-0.0	glyph
+Y	\{ac00} \{e9}	\{1100}\{1161} e\{301}	true
+N	42\{102f5}2424242\{cea}24242	visa	false	false	42\{102f5}2 4242 42\{cea}2 4242
+A	42\{102f5}2424242\{cea}24242	address =|=|=|=42\{102f5}2424242\{cea}24242|=|=Boston|=|=|=|=|=
+Q	\{3099}\{903}A\{200c}\{e9}	\{20dd}\{308}11\{903}\{416}	=\{3099}\{903}A\{200c}\{e9}|=\{20dd}\{308}11\{903}\{416}
+D	BBC. \{e9}s..\{17f}om.com..uk	BBC. \{e9}s..\{17f}om.com.
+V	https://printer.local/x	http://printer.local/\{e9}	true
+J	-0.0	0.9	0.79	tile
+Y	Cafe	Cafe	true
+N	4111111111\{a901}11111	visa	true	true	4111 1111 11\{a901}1 1111
+A	4111111111\{a901}11111	
+Q	\{3099}A\{301}	\{304b}\{df}\{903}	=\{3099}A\{301}|=\{304b}\{df}\{903}
+D	Uber.co.c0	Uber.co.c0
+V	http://B\{dc}CHER.de/x?xn--bcher-kva.de	http://www.b\{fc}cher.de/\{e9}	false
+J	0.0	1.0	-inf	tile
+Y	\{212b} \{e9}	\{212b} \{e9}\{301}	false
+N	0000000000\{ce6}\{a66}0000	unknown	true	true	0000 0000 00\{ce6}\{a66} 0000
+A	0000000000\{ce6}\{a66}0000	
+Q	\{308}\{327}a\{200c}A	e	=\{308}\{327}a\{200c}A|=e
+D	X	X
+V	https://B\{dc}CHER.de/x/\{e9}	http://\{ff11}0.0.0.1/	false
+J	0.9	0.05	0.05	glyph
+Y	\{1e69} \{e9}	\{1e68} \{c9}	false
+N	3782822463\{11067}0\{17e0}05	amex	true	true	3782 822463 \{11067}0\{17e0}05
+A	3782822463\{11067}0\{17e0}05	
+Q	\{416}		=\{416}
+D	News.com	News
+V	http://cafe\{301}.de/x	https://cafe\{301}.de/	false
+J	0.04	0.05	0.05	tile
+Y	\{1e69}	\{1e69}	true
+N	601111111111\{58f1}\{11067}\{1bb1}7	discover	true	true	6011 1111 1111 \{58f1}\{11067}\{1bb1}7
+A	601111111111\{58f1}\{11067}\{1bb1}7	
+Q	\{416}	\{308}	=\{416}|=\{308}
+D	Site.\{212a}r..\{212a}r.com\{301}	Site.\{212a}r..\{212a}r.com\{301}
+V	http://\{ff11}0.0.0.1/x	https://www.xn--bcher-kva.de/	false
+J	0.8	0.051	0.5	glyph
+Y	\{1e69}	\{1e69}	true
+N	411111111\{10b58}11111\{be7}	visa	true	true	4111 1111 1\{10b58}11 111\{be7}
+A	411111111\{10b58}11111\{be7}	
+Q	\{200c}\{304b}	\{200c}\{304b}	=\{200c}\{304b}
+D	BBC.uk. \{e9}s	BBC.uk. \{e9}s
+V	https://www.xn--bcher-kva.de/x?xn--bcher-kva.de	https://www.xn--bcher-kva.de/\{e9}	true
+J	0.5	nan	0.79	glyph
+Y	Cafe \{e9}	CAFE \{c9}	false
+N	4\{16b60}4\{16b60}424242424242	visa	false	false	4\{16b60}4\{16b60} 4242 4242 4242
+A	4\{16b60}4\{16b60}424242424242	address =|=|=|=4\{16b60}4\{16b60}424242424242|=|=Boston|=|=|=|=|=
+Q	\{416}\{304b}\{327}\{304b}\{3099}	\{200c}e\{5b7}e\{903}\{e9}\{200c}	=\{416}\{304b}\{327}\{304b}\{3099}|=\{200c}e\{5b7}e\{903}\{e9}\{200c}
+D	BBC	BBC
+V	https://caf\{e9}.local/x	http://caf\{e9}.local/\{e9}	true
+J	0.79	0.05	0.0	glyph
+Y	\{1e69}	\{1e68}	false
+N	555555\{2478}555554444	mastercard	true	true	5555 55\{2478}5 5555 4444
+A	555555\{2478}555554444	
+Q	\{200c}\{304b}\{20dd}\{df}	\{200c}\{304b}\{20dd}SS	=\{200c}\{304b}\{20dd}SS
+D	Site.com\{301}.museum. c. c0	Site.com\{301}.museum. c. c0
+V	https://caf\{e9}.local/x/\{e9}	https://\{65e5}\{672c}.jp/\{e9}	false
+J	0.9	0.05	0.79	glyph
+Y	\{ac00} \{e9}	\{ac00} \{e9}	true
+N	4242\{10d34}24242424242	visa	true	true	4242 \{10d34}242 4242 4242
+A	4242\{10d34}24242424242	
+Q	1\{416}	\{327}\{df}\{301}1\{308}\{e9}	=1\{416}|=\{327}\{df}\{301}1\{308}\{e9}
+D	X. \{17f}om.\{e9}s. uk	X. \{17f}om.\{e9}s. uk
+V	http://\{65e5}\{672c}.jp/x	https://\{65e5}\{672c}.jp/	false
+J	-0.0	0.9	0.051	tile
+Y	\{1e69} \{e9}	s\{323}\{307} e\{301}	true
+N	\{118e5}555555555554\{1106a}44	unknown	true	true	\{118e5}555 5555 5555 4\{1106a}44
+A	\{118e5}555555555554\{1106a}44	
+Q	\{3099}\{200c}eaa	\{3099}\{200c}EAA	=\{3099}\{200c}EAA
+D	Uber. c. 	Uber. c. 
+V	https://caf\{e9}.local/x?xn--bcher-kva.de	http://router/	false
+J	-inf	0.8	0.04	tile
+Y	\{212b} \{e9}	\{c5} \{e9}	true
+N	6011111111\{c7c}111\{5e7a}7	discover	true	true	6011 1111 11\{c7c}1 11\{5e7a}7
+A	6011111111\{c7c}111\{5e7a}7	
+Q	\{301}\{308}e\{327}	\{e9}\{e9}\{20dd}	=\{301}\{308}e\{327}|=\{e9}\{e9}\{20dd}
+D	Amazon..uk	Amazon.
+V	https://\{ff11}0.0.0.1/x/\{e9}	https://example.com/	false
+J	0.5	0.0	0.8	lightGlyph
+Y	\{f9b2}	\{96f6}	true
+N	3\{a907}8282246\{11c53}1\{a900}005	unknown	true	true	3\{a907}82 8224 6\{11c53}1\{a900} 005
+A	3\{a907}8282246\{11c53}1\{a900}005	
+Q	\{5b7}\{327}1\{304b}\{20dd}\{416}	\{327}1\{304b}\{20dd}\{416}	=\{5b7}\{327}1\{304b}\{20dd}\{416}|=\{327}1\{304b}\{20dd}\{416}
+D	News..uk.museum.com\{301}..info	News..uk.museum.com\{301}.
+V	https://B\{dc}CHER.de/x/\{e9}	https://caf\{e9}/	false
+J	0.8	0.05	0.051	glyph
+Y	\{1e69} \{e9}	\{1e69} \{e9}\{301}	false
+N	30569309\{16d70}25904	diners	true	true	3056 9309 \{16d70}259 04
+A	30569309\{16d70}25904	
+Q	\{308}\{308}e\{416}1	\{308}\{308}E\{416}1	=\{308}\{308}E\{416}1
+D	Amazon. info.\{17f}om..museum. com	Amazon. info.\{17f}om..museum. com
+V	https://\{65e5}\{672c}.jp/x/\{e9}	https://\{65e5}\{672c}.jp/	true
+J	-inf	0.9	inf	tile
+Y	\{1e69}	s\{323}\{307}	true
+N	41\{10858}1111111\{6f1}11111	visa	true	true	41\{10858}1 1111 11\{6f1}1 1111
+A	41\{10858}1111111\{6f1}11111	
+Q	\{304b}\{301}\{e9}\{20dd}A	\{327}\{301}\{e9}\{20dd}A	=\{304b}\{301}\{e9}\{20dd}A|=\{327}\{301}\{e9}\{20dd}A
+D	Amazon.	Amazon.
+V	https://10.0.\{e9}.1/x/\{e9}	http://www.\{e9}\{e9}/	true
+J	inf	inf	0.5	darkGlyph
+Y	\{ac00} \{e9}	\{ac00} \{c9}	false
+N	41111\{10e60}11111\{10f1d}111\{11651}	visa	true	true	4111 1\{10e60}11 111\{10f1d} 111\{11651}
+A	41111\{10e60}11111\{10f1d}111\{11651}	
+Q	\{df}\{308}	a\{5b7}A\{3099}	=\{df}\{308}|=a\{5b7}A\{3099}
+D	News.info.\{212a}r	News
+V	https://caf\{e9}/x	http://caf\{e9}/	true
+J	1.0	nan	0.04	glyph
+Y	\{1e69} \{e9}	\{1e69} \{e9}	true
+N	3\{11058}82822\{1d375}63\{16b60}0005	unknown	false	false	3\{11058}82 822\{1d375} 63\{16b60}0 005
+A	3\{11058}82822\{1d375}63\{16b60}0005	address =|=|=|=3\{11058}82822\{1d375}63\{16b60}0005|=|=Boston|=|=|=|=|=
+Q	\{3099}\{416}\{301}\{e9}\{903}	A	=\{3099}\{416}\{301}\{e9}\{903}|=A
+D	Site	Site
+V	https://8.8.8.8/x/\{e9}	http://\{ff45}xample.com/	true
+J	0.0	0.0	0.04	tile
+Y	\{f9b2} \{e9}	\{f9b2} \{c9}	false
+N	\{79ed}242424242424242	unknown	false	false	\{79ed}242 4242 4242 4242
+A	\{79ed}242424242424242	address =|=|=|=\{79ed}242424242424242|=|=Boston|=|=|=|=|=
+Q	\{df}\{416}\{df}	SS\{416}SS	=SS\{416}SS
+D	Uber.museum.\{e9}s	Uber.museum.\{e9}s
+V	https://caf\{e9}.local/x/\{e9}	https://b%C3%BCcher.de/	false
+J	0.05	0.79	-inf	tile
+Y	\{1e69}	\{1e68}	false
+N	42424242\{9ea}24242\{24f8}2	visa	true	true	4242 4242 \{9ea}242 42\{24f8}2
+A	42424242\{9ea}24242\{24f8}2	
+Q	\{200c}a\{903}1a\{3099}	\{200c}A\{903}1A\{3099}	=\{200c}A\{903}1A\{3099}
+D	caf\{e9}. \{212a}r.COM	caf\{e9}. \{212a}r
+V	http://www.b\{fc}cher.de/x	http://b\{fc}cher.de/\{e9}	true
+J	-0.0	-0.0	-0.0	tile
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	378282\{1d2e2}46\{1fbf3}10005	amex	true	true	3782 82\{1d2e2}46\{1fbf3} 10005
+A	378282\{1d2e2}46\{1fbf3}10005	
+Q	\{3099}\{327}1	\{327}1	=\{3099}\{327}1|=\{327}1
+D	Site. uk.COM.co	Site. uk
+V	http://a.b\{fc}cher.de/x?xn--bcher-kva.de	http://a.b\{fc}cher.de/	true
+J	-inf	0.5	-inf	tile
+Y	\{f9b2}	\{96f6}	true
+N	5555\{1d7fc}55\{1ed32}555544\{278d}4	mastercard	false	false	5555 \{1d7fc}55\{1ed32} 5555 44\{278d}4
+A	5555\{1d7fc}55\{1ed32}555544\{278d}4	address =|=|=|=5555\{1d7fc}55\{1ed32}555544\{278d}4|=|=Boston|=|=|=|=|=
+Q	\{200c}A	\{20dd}\{416}\{e9}\{5b7}	=\{200c}A|=\{20dd}\{416}\{e9}\{5b7}
+D	a.b.c. c	a.b.c. c
+V	http://b%C3%BCcher.de/x	https://8.8.8.\{e9}/\{e9}	false
+J	0.051	0.9	-inf	darkGlyph
+Y	\{ac00}	\{ac00}	true
+N	378\{1242d}8224631000\{10172}	amex	false	false	378\{1242d} 822463 1000\{10172}
+A	378\{1242d}8224631000\{10172}	address =|=|=|=378\{1242d}8224631000\{10172}|=|=Boston|=|=|=|=|=
+Q	A\{304b}\{903}e	\{20dd}\{df}\{20dd}\{416}	=A\{304b}\{903}e|=\{20dd}\{df}\{20dd}\{416}
+D	BBC.\{e9}s.\{17f}om.\{17f}om.com	BBC.\{e9}s.\{17f}om.\{17f}om
+V	https://\{e9}.lan/x	http://www.b\{fc}cher.de/	false
+J	0.051	1.0	0.0	darkGlyph
+Y	Caf\{e9}	Caf\{e9}\{301}	false
+N	424242424242424\{8cae}	visa	true	true	4242 4242 4242 424\{8cae}
+A	424242424242424\{8cae}	
+Q	\{903}\{416}\{3099}\{df}\{903}	\{327}a\{5b7}e\{301}	=\{903}\{416}\{3099}\{df}\{903}|=\{327}a\{5b7}e\{301}
+D	X.museum.\{212a}r	X.museum
+V	https://caf\{e9}.local/x	http://www.xn--bcher-kva.de/\{e9}	false
+J	0.79	0.0	0.9	lightGlyph
+Y	\{212b}	\{212b}\{301}	false
+N	0\{10d30}000000000000\{966}0	unknown	true	true	0\{10d30}00 0000 0000 00\{966}0
+A	0\{10d30}000000000000\{966}0	
+Q	\{327}e\{e9}	\{308}a\{304b}	=\{327}e\{e9}|=\{308}a\{304b}
+D	caf\{e9}.co	caf\{e9}
+V	http://B\{dc}CHER.de/x	https://a.\{e9}.lan/	false
+J	1.0	0.0	0.04	glyph
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	00000\{24ff}000\{1f101}000000	unknown	true	true	0000 0\{24ff}00 0\{1f101}00 0000
+A	00000\{24ff}000\{1f101}000000	
+Q	\{df}e\{416}	\{308}\{301}\{416}\{5b7}\{304b}	=\{df}e\{416}|=\{308}\{301}\{416}\{5b7}\{304b}
+D	a.b.c.\{e9}s	a.b.c.\{e9}s
+V	http://x.caf\{e9}.local/x	http://cafe\{301}.de/\{e9}	true
+J	0.79	0.05	inf	lightGlyph
+Y	\{1e69} \{e9}	\{1e69} \{e9}	true
+N	305\{2165}9309\{17f0}2\{10321}904	diners	true	true	305\{2165} 9309 \{17f0}2\{10321}9 04
+A	305\{2165}9309\{17f0}2\{10321}904	
+Q	\{e9}\{3099}e	\{5b7}\{3099}\{e9}\{327}e	=\{e9}\{3099}e|=\{5b7}\{3099}\{e9}\{327}e
+D	Uber.info.com\{301}.com\{301}.co	Uber.info.com\{301}.com\{301}
+V	https://xn--bcher-kva.de/x	https://10.0.0.1/\{e9}	true
+J	inf	0.04	0.05	glyph
+Y	\{212b} \{e9}	\{c5} \{e9}	true
+N	41\{d67}11\{1d7ed}1111111111	visa	true	true	41\{d67}1 1\{1d7ed}11 1111 1111
+A	41\{d67}11\{1d7ed}1111111111	
+Q	1\{327}\{304b}	1\{327}\{304b}	=1\{327}\{304b}
+D	Site.\{212a}r.com	Site.\{212a}r
+V	https://caf\{e9}/x	http://caf\{e9}/	true
+J	0.79	0.051	0.04	glyph
+Y	\{ac00} \{e9}	\{ac00} \{e9}	true
+N	42\{3257}2424242424241	visa	false	false	42\{3257}2 4242 4242 4241
+A	42\{3257}2424242424241	address =|=|=|=42\{3257}2424242424241|=|=Boston|=|=|=|=|=
+Q	\{5b7}11\{304b}	\{304b}\{df}\{200c}1	=\{5b7}11\{304b}|=\{304b}\{df}\{200c}1
+D	News. COM.\{e9}s	News. COM.\{e9}s
+V	https://caf\{e9}.local/x?xn--bcher-kva.de	https://caf\{e9}.local/\{e9}	true
+J	0.051	-inf	-0.0	glyph
+Y	\{212b} \{e9}	\{212b} \{c9}	false
+N	41111111\{16b61}1111111	visa	false	false	4111 1111 \{16b61}111 1111
+A	41111111\{16b61}1111111	address =|=|=|=41111111\{16b61}1111111|=|=Boston|=|=|=|=|=
+Q	\{304b}\{5b7}e	\{5b7}e	=\{304b}\{5b7}e|=\{5b7}e
+D	Amazon.uk. co. museum.\{17f}om	Amazon.uk. co. museum
+V	https://a.\{e9}.lan/x/\{e9}	https://a.b%C3%BCcher.de/	true
+J	0.79	0.5	nan	glyph
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	55555\{3405}5555554444	mastercard	true	true	5555 5\{3405}55 5555 4444
+A	55555\{3405}5555554444	
+Q	1\{3099}\{df}\{304b}	1\{3099}SS\{304b}	=1\{3099}SS\{304b}
+D	Site. uk..info.com\{301}	Site. uk..info.com\{301}
+V	https://xn--bcher-kva.de/x	http://B\{dc}CHER.de/\{e9}	true
+J	0.051	0.05	0.04	glyph
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	4\{1c41}11111\{16131}111111\{c7c}1	visa	true	true	4\{1c41}11 111\{16131} 1111 11\{c7c}1
+A	4\{1c41}11111\{16131}111111\{c7c}1	
+Q	\{327}\{200c}eA\{200c}	\{304b}\{df}\{3099}	=\{327}\{200c}eA\{200c}|=\{304b}\{df}\{3099}
+D	caf\{e9}.	caf\{e9}.
+V	https://printer.local/x?xn--bcher-kva.de	http://a.\{e9}.lan/	false
+J	nan	0.9	1.0	tile
+Y	\{f9b2} \{e9}	\{96f6} \{e9}	true
+N	6011\{109f0}11111111117	discover	false	false	6011 \{109f0}111 1111 1117
+A	6011\{109f0}11111111117	address =|=|=|=6011\{109f0}11111111117|=|=Boston|=|=|=|=|=
+Q	\{3099}\{327}A\{301}	\{3099}\{327}A\{301}	=\{3099}\{327}A\{301}
+D	caf\{e9}.co	caf\{e9}
+V	https://8.8.8.8/x/\{e9}	https://a.b\{fc}cher.de/\{e9}	true
+J	0.79	0.0	0.9	lightGlyph
+Y	\{f9b2} \{e9}	\{96f6} \{e9}	true
+N	\{12426}24\{1e2f2}424242424242	unknown	true	true	\{12426}24\{1e2f2} 4242 4242 4242
+A	\{12426}24\{1e2f2}424242424242	
+Q	\{200c}\{301}1a\{20dd}\{e9}\{5b7}	\{200c}\{200c}aee	=\{200c}\{301}1a\{20dd}\{e9}\{5b7}|=\{200c}\{200c}aee
+D	caf\{e9}..uk.c0.co	caf\{e9}..uk.c0
+V	http://\{ff45}xample.com/x	http://x.caf\{e9}.local/\{e9}	true
+J	1.0	0.0	0.5	glyph
+Y	\{ac00} \{e9}	\{ac00} \{e9}	true
+N	\{1bb4}242424242424241	unknown	false	false	\{1bb4}242 4242 4242 4241
+A	\{1bb4}242424242424241	address =|=|=|=\{1bb4}242424242424241|=|=Boston|=|=|=|=|=
+Q	\{200c}\{903}\{df}\{903}\{416}\{3099}	1\{df}e\{903}	=\{200c}\{903}\{df}\{903}\{416}\{3099}|=1\{df}e\{903}
+D	Site. co. COM.COM	Site. co. COM
+V	https://10.0.0.1/x/\{e9}	http://10.0.0.1/	true
+J	1.0	1.0	-inf	darkGlyph
+Y	\{ac00} \{e9}	\{ac00} \{e9}	true
+N	3782822463\{109ef}00\{abf0}5	amex	false	false	3782 822463 \{109ef}00\{abf0}5
+A	3782822463\{109ef}00\{abf0}5	address =|=|=|=3782822463\{109ef}00\{abf0}5|=|=Boston|=|=|=|=|=
+Q	\{20dd}\{416}	\{3099}\{416}	=\{20dd}\{416}|=\{3099}\{416}
+D	News..info.. com. com	News..info.. com. com
+V	https://B\{dc}CHER.de/x/\{e9}	https://cafe\{301}.de/\{e9}	false
+J	0.5	0.04	0.8	lightGlyph
+Y	Cafe	Cafe\{301}	false
+N	60111111111\{4e00}1117	discover	true	true	6011 1111 111\{4e00} 1117
+A	60111111111\{4e00}1117	
+Q	\{301}\{e9}1\{3099}e	\{416}\{903}\{e9}\{304b}	=\{301}\{e9}1\{3099}e|=\{416}\{903}\{e9}\{304b}
+D	Uber	Uber
+V	https://\{65e5}\{672c}.jp/x	http://x.caf\{e9}.local/	false
+J	-0.0	0.8	0.04	tile
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	424242424\{1eca2}424241	visa	false	false	4242 4242 4\{1eca2}42 4241
+A	424242424\{1eca2}424241	address =|=|=|=424242424\{1eca2}424241|=|=Boston|=|=|=|=|=
+Q	\{5b7}A\{304b}\{5b7}1	\{903}e\{903}	=\{5b7}A\{304b}\{5b7}1|=\{903}e\{903}
+D	caf\{e9}.uk	caf\{e9}
+V	https://caf\{e9}/x/\{e9}	http://caf\{e9}/	true
+J	-0.0	0.9	0.051	tile
+Y	\{ac00}	\{1100}\{1161}	true
+N	000000000000000\{1e5f1}	unknown	true	true	0000 0000 0000 000\{1e5f1}
+A	000000000000000\{1e5f1}	
+Q	\{5b7}\{301}e	\{200c}\{301}e	=\{5b7}\{301}e|=\{200c}\{301}e
+D	BBC	BBC
+V	https://router/x/\{e9}	http://router/\{e9}	true
+J	nan	0.051	nan	tile
+Y	\{f9b2} \{e9}	\{96f6} \{e9}	true
+N	4\{a6e7}424242\{10bac}2\{11da4}24242	visa	true	true	4\{a6e7}42 4242 \{10bac}2\{11da4}2 4242
+A	4\{a6e7}424242\{10bac}2\{11da4}24242	
+Q	\{3099}\{20dd}\{df}\{308}a\{903}e	\{20dd}\{df}\{308}a\{903}e	=\{3099}\{20dd}\{df}\{308}a\{903}e|=\{20dd}\{df}\{308}a\{903}e
+D	Uber	Uber
+V	https://\{e9}.lan/x?xn--bcher-kva.de	https://b%C3%BCcher.de/\{e9}	false
+J	-inf	0.05	0.5	tile
+Y	\{212b}	\{212b}	true
+N	42424\{109f5}4242424242	visa	false	false	4242 4\{109f5}42 4242 4242
+A	42424\{109f5}4242424242	address =|=|=|=42424\{109f5}4242424242|=|=Boston|=|=|=|=|=
+Q	A\{5b7}\{df}	\{301}\{301}1e	=A\{5b7}\{df}|=\{301}\{301}1e
+D	caf\{e9}.c.uk..\{e9}s	caf\{e9}.c.uk..\{e9}s
+V	https://www.\{e9}\{e9}/x	http://printer.local/\{e9}	true
+J	0.79	0.0	inf	lightGlyph
+Y	\{f9b2} \{e9}	\{f9b2} \{e9}\{301}	false
+N	3782\{1ed08}22\{1243c}6310005	amex	true	true	3782 \{1ed08}22\{1243c}63 10005
+A	3782\{1ed08}22\{1243c}6310005	
+Q	\{3099}\{304b}\{903}	\{3099}\{304b}\{903}	=\{3099}\{304b}\{903}
+D	Uber..com\{301}	Uber..com\{301}
+V	https://a.b\{fc}cher.de/x	http://\{65e5}\{672c}.jp/	true
+J	0.5	-inf	0.9	lightGlyph
+Y	\{ac00} \{e9}	\{ac00} \{e9}	true
+N	555\{3255}555555\{10d35}54\{3255}44	mastercard	false	false	555\{3255} 5555 55\{10d35}5 4\{3255}44
+A	555\{3255}555555\{10d35}54\{3255}44	address =|=|=|=555\{3255}555555\{10d35}54\{3255}44|=|=Boston|=|=|=|=|=
+Q	\{308}\{df}	\{5b7}\{e9}	=\{308}\{df}|=\{5b7}\{e9}
+D	caf\{e9}. \{e9}s.museum	caf\{e9}. \{e9}s.museum
+V	http://\{ff45}xample.com/x?xn--bcher-kva.de	http://\{ff45}xample.com/	true
+J	0.051	0.051	0.8	lightGlyph
+Y	\{212b}	\{c5}	true
+N	3\{1a80}\{665}6\{11da9}309025904	unknown	true	true	3\{1a80}\{665}6 \{11da9}309 0259 04
+A	3\{1a80}\{665}6\{11da9}309025904	
+Q	\{327}aa\{3099}	\{308}a\{301}A	=\{327}aa\{3099}|=\{308}a\{301}A
+D	X..\{212a}r.museum. uk	X..\{212a}r.museum. uk
+V	http://8.8.8.8/x	http://8.8.8.8/	true
+J	0.04	-0.0	nan	tile
+Y	Cafe	Cafe	true
+N	5555555\{1d364}\{10b5e}5554444	mastercard	true	true	5555 555\{1d364} \{10b5e}555 4444
+A	5555555\{1d364}\{10b5e}5554444	
+Q	a\{301}e\{20dd}	\{301}\{200c}\{416}\{304b}\{df}\{20dd}	=a\{301}e\{20dd}|=\{301}\{200c}\{416}\{304b}\{df}\{20dd}
+D	News.\{212a}r	News
+V	https://a.b\{fc}cher.de/x?xn--bcher-kva.de	https://a.b\{fc}cher.de/\{e9}	true
+J	0.79	0.9	-inf	darkGlyph
+Y	Caf\{e9} \{e9}	Caf\{e9} \{e9}	true
+N	5\{1045}55555555554444	unknown	true	true	5\{1045}55 5555 5555 4444
+A	5\{1045}55555555554444	
+Q	\{e9}\{e9}	\{c9}\{c9}	=\{c9}\{c9}
+D	X.info	X.info
+V	http://www.\{e9}\{e9}/x	http://www.\{e9}\{e9}/\{e9}	true
+J	0.0	0.8	inf	tile
+Y	Caf\{e9}	Caf\{e9}	true
+N	60\{e51}1111111\{12458}11117	unknown	true	true	60\{e51}1 1111 11\{12458}1 1117
+A	60\{e51}1111111\{12458}11117	
+Q	1\{200c}\{416}e\{327}	\{200c}\{416}e\{327}	=1\{200c}\{416}e\{327}|=\{200c}\{416}e\{327}
+D	a.b.c.\{e9}s.info..c.uk	a.b.c.\{e9}s.info..c
+V	https://10.0.0.1/x	http://B\{dc}CHER.de/\{e9}	false
+J	0.04	0.0	nan	tile
+Y	\{ac00}	\{ac00}	true
+N	378282\{2461}\{246b}\{1ed33}310005	amex	false	false	3782 82\{2461}\{246b}\{1ed33}3 10005
+A	378282\{2461}\{246b}\{1ed33}310005	address =|=|=|=378282\{2461}\{246b}\{1ed33}310005|=|=Boston|=|=|=|=|=
+Q	\{200c}a\{308}\{304b}\{5b7}a\{3099}	\{200c}A\{308}\{304b}\{5b7}A\{3099}	=\{200c}A\{308}\{304b}\{5b7}A\{3099}
+D	a.b.c	a.b.c
+V	http://example.com/x	https://example.com/	false
+J	0.5	0.79	-inf	glyph
+Y	\{212b} \{e9}	\{c5} \{e9}	true
+N	\{12418}1\{be7}\{f21}111111111111	unknown	true	true	\{12418}1\{be7}\{f21} 1111 1111 1111
+A	\{12418}1\{be7}\{f21}111111111111	
+Q	\{3099}e\{327}\{e9}1	e\{327}\{e9}1	=\{3099}e\{327}\{e9}1|=e\{327}\{e9}1
+D	a.b.c.	a.b.c.
+V	https://\{65e5}\{672c}.jp/x/\{e9}	http://\{ff45}xample.com/\{e9}	false
+J	inf	0.9	0.5	darkGlyph
+Y	Cafe	CAFE	false
+N	30569309025\{277e}04	diners	true	true	3056 9309 025\{277e} 04
+A	30569309025\{277e}04	
+Q	\{df}a\{308}	SSA\{308}	=SSA\{308}
+D	Site.com\{301}	Site.com\{301}
+V	https://a.\{e9}.lan/x?xn--bcher-kva.de	https://a.\{e9}.lan/\{e9}	true
+J	nan	0.051	-inf	tile
+Y	\{1e69} \{e9}	\{1e69} \{e9}	true
+N	60\{3220}11\{b9}1111111117	unknown	true	true	60\{3220}1 1\{b9}11 1111 1117
+A	60\{3220}11\{b9}1111111117	
+Q	\{200c}e\{df}	\{308}\{308}\{304b}11	=\{200c}e\{df}|=\{308}\{308}\{304b}11
+D	caf\{e9}.\{212a}r..museum	caf\{e9}.\{212a}r..museum
+V	https://router/x?xn--bcher-kva.de	http://b%C3%BCcher.de/\{e9}	false
+J	0.79	0.04	-inf	glyph
+Y	\{212b} \{e9}	\{212b} \{c9}	false
+N	3056930902\{aeb}904	diners	true	true	3056 9309 02\{aeb}9 04
+A	3056930902\{aeb}904	
+Q	\{5b7}\{416}\{20dd}\{416}	a\{903}\{df}\{308}	=\{5b7}\{416}\{20dd}\{416}|=a\{903}\{df}\{308}
+D	caf\{e9}. com\{301}. museum..	caf\{e9}. com\{301}. museum..
+V	http://b\{fc}cher.de/x	https://b\{fc}cher.de/\{e9}	false
+J	nan	0.8	inf	tile
+Y	\{212b} \{e9}	\{212b} \{c9}	false
+N	30569309\{a620}25904	diners	true	true	3056 9309 \{a620}259 04
+A	30569309\{a620}25904	
+Q	\{903}1\{3099}a\{20dd}	\{903}1\{3099}A\{20dd}	=\{903}1\{3099}A\{20dd}
+D	BBC..com\{301}.museum.\{e9}s	BBC..com\{301}.museum.\{e9}s
+V	https://www.xn--bcher-kva.de/x?xn--bcher-kva.de	http://www.b\{fc}cher.de/	true
+J	0.79	0.051	0.04	glyph
+Y	\{f9b2} \{e9}	\{96f6} \{e9}	true
+N	55555\{12439}5555554444	mastercard	true	true	5555 5\{12439}55 5555 4444
+A	55555\{12439}5555554444	
+Q	\{200c}\{e9}\{301}\{416}\{3099}	\{200c}\{c9}\{301}\{416}\{3099}	=\{200c}\{c9}\{301}\{416}\{3099}
+D	News	News
+V	https://8.8.8.8/x	https://8.8.8.8/	true
+J	-0.0	0.79	0.5	tile
+Y	\{212b} \{e9}	\{c5} \{e9}	true
+N	4242424242\{1fbf4}24242	visa	true	true	4242 4242 42\{1fbf4}2 4242
+A	4242424242\{1fbf4}24242	
+Q	\{5b7}a\{200c}ea	\{20dd}e	=\{5b7}a\{200c}ea|=\{20dd}e
+D	X.co..\{17f}om.museum	X.co..\{17f}om.museum
+V	https://10.0.0.1/x	http://x.caf\{e9}.local/\{e9}	false
+J	nan	0.05	0.051	tile
+Y	\{f9b2} \{e9}	\{96f6} \{e9}	true

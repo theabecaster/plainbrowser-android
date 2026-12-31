@@ -1,0 +1,2724 @@
+{
+  "_note": "What the pinned lists do to a page, decided by WebKit on a Mac with the lists that the app ships (contract/blocklists), through the app's own ContentBlocker. kind: document is an iframe. hidden: the element with that id or class is display: none. report: the tracker that the Privacy Report would name for the load if it was blocked, by the pinned TrackerIndex; null when it names none, which says nothing about blocked. Every load and name was first seen to work without the lists. The pages were served from a scheme of the test's own, so a rule that asks for http or https in so many words could not match; page and loads are on the same scheme.",
+  "lists": [
+    {
+      "name": "blocklist-01",
+      "kind": "blocking",
+      "sha256": "8d5b532aa66d5f14fdd5faf23c57f98f1fd20d203b61f9dcc6ee09e622572fff"
+    },
+    {
+      "name": "blocklist-02",
+      "kind": "blocking",
+      "sha256": "01780d703678a0d09cbbfd538e80e38da701e019733de3935528f10e8d885937"
+    },
+    {
+      "name": "blocklist-03",
+      "kind": "blocking",
+      "sha256": "1ab43198df26f1794ebf68ccad023edc1197c2b9ad5d4a833f3a92b1065c2f5e"
+    },
+    {
+      "name": "blocklist-04",
+      "kind": "blocking",
+      "sha256": "b0186bee455cfe5732f7d7f925380fe450f37ba461dd5304d4edc18eaad83c4c"
+    },
+    {
+      "name": "blocklist-05",
+      "kind": "blocking",
+      "sha256": "5f8f39e7a8f2e3c04ce6183663a4ba86228e12d0c8db6fb97b02e1d83412d516"
+    },
+    {
+      "name": "blocklist-pages",
+      "kind": "pages",
+      "sha256": "1846cb9281f4f7572c36984cffc691a3d3ef2f9c2af662186cdfda6c99f9e165"
+    },
+    {
+      "name": "blocklist-cookies-01",
+      "kind": "cookieBanners",
+      "sha256": "dcec20488f8168ae3c4007c28d509235fc84440e09dbd1a74af3585867d5bab9"
+    }
+  ],
+  "pages": [
+    {
+      "page": "https://www.example.com/story",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://00px.net/a.gif",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": true,
+          "report": "stats.sirdata.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://123date.me/a.js",
+          "blocked": true,
+          "report": "123date.me"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.googletagmanager.com/gtm.js?id=GTM-X",
+          "blocked": true,
+          "report": "googletagmanager.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.google-analytics.com/analytics.js",
+          "blocked": true,
+          "report": "google-analytics.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+          "blocked": true,
+          "report": "googlesyndication.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://securepubads.g.doubleclick.net/x.gif",
+          "blocked": true,
+          "report": "g.doubleclick.net"
+        },
+        {
+          "kind": "document",
+          "url": "https://ad.doubleclick.net/frame",
+          "blocked": true,
+          "report": "ad.doubleclick.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://awfonts.com/a.js",
+          "blocked": true,
+          "report": "awfonts.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://awfonts.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://urldefense.com/a.gif",
+          "blocked": true,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://urldefense.com/a.js",
+          "blocked": true,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://msg-intl.qy.net/a.gif",
+          "blocked": true,
+          "report": "msg-intl.qy.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://msg-intl.qy.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://blip.bizrate.com/a.js",
+          "blocked": true,
+          "report": "blip.bizrate.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://blip.bizrate.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://adobedtm.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://piwik.pro/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://firecrux.com/track/a",
+          "blocked": true,
+          "report": "firecrux.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://firecrux.com/track/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://shopee.com/__t__",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://swiftypecdn.com/cc.js",
+          "blocked": true,
+          "report": "swiftypecdn.com"
+        },
+        {
+          "kind": "document",
+          "url": "https://s1.wp.com/a",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://s1.wp.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://onetrust.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "style-sheet",
+          "url": "https://00px.net/a.css",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "fetch",
+          "url": "https://00px.net/a",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.eu/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.net/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://7gra.us/lgpd-consent.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://7gra.us/lgpd-consent.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookies.leadplace.fr/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.example.net/photo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cdn.jsdelivr.net/npm/x.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://www.google.com/logo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.net/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.com/adv/banner.png",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://static.example.net/js/ads.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://static.example.net/ads/banner-300x250.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://not00px.net/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.00px.net/a.gif",
+          "blocked": true,
+          "report": "00px.net"
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": true
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": true
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": true
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": true
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": true
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": true
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.example.com/story",
+      "content_blocking": false,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://00px.net/a.gif",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": false,
+          "report": "stats.sirdata.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://123date.me/a.js",
+          "blocked": false,
+          "report": "123date.me"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.googletagmanager.com/gtm.js?id=GTM-X",
+          "blocked": false,
+          "report": "googletagmanager.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.google-analytics.com/analytics.js",
+          "blocked": false,
+          "report": "google-analytics.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+          "blocked": false,
+          "report": "googlesyndication.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://securepubads.g.doubleclick.net/x.gif",
+          "blocked": false,
+          "report": "g.doubleclick.net"
+        },
+        {
+          "kind": "document",
+          "url": "https://ad.doubleclick.net/frame",
+          "blocked": false,
+          "report": "ad.doubleclick.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://awfonts.com/a.js",
+          "blocked": false,
+          "report": "awfonts.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://awfonts.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://urldefense.com/a.gif",
+          "blocked": false,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://urldefense.com/a.js",
+          "blocked": false,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://msg-intl.qy.net/a.gif",
+          "blocked": false,
+          "report": "msg-intl.qy.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://msg-intl.qy.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://blip.bizrate.com/a.js",
+          "blocked": false,
+          "report": "blip.bizrate.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://blip.bizrate.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://adobedtm.com/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://piwik.pro/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://firecrux.com/track/a",
+          "blocked": false,
+          "report": "firecrux.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://firecrux.com/track/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://shopee.com/__t__",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://swiftypecdn.com/cc.js",
+          "blocked": false,
+          "report": "swiftypecdn.com"
+        },
+        {
+          "kind": "document",
+          "url": "https://s1.wp.com/a",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://s1.wp.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://onetrust.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "style-sheet",
+          "url": "https://00px.net/a.css",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "fetch",
+          "url": "https://00px.net/a",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.eu/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.net/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://7gra.us/lgpd-consent.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://7gra.us/lgpd-consent.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookies.leadplace.fr/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.example.net/photo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cdn.jsdelivr.net/npm/x.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://www.google.com/logo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.net/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.com/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://static.example.net/js/ads.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://static.example.net/ads/banner-300x250.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://not00px.net/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.00px.net/a.gif",
+          "blocked": false,
+          "report": "00px.net"
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": false
+        },
+        {
+          "name": ".ad-137",
+          "hidden": false
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": false
+        },
+        {
+          "name": ".con_ads",
+          "hidden": false
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": false
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": false
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": false
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": true
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": true
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": true
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": true
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": true
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": true
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.example.com/story",
+      "content_blocking": true,
+      "cookie_banners_blocked": false,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://00px.net/a.gif",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": true,
+          "report": "stats.sirdata.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://123date.me/a.js",
+          "blocked": true,
+          "report": "123date.me"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.googletagmanager.com/gtm.js?id=GTM-X",
+          "blocked": true,
+          "report": "googletagmanager.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.google-analytics.com/analytics.js",
+          "blocked": true,
+          "report": "google-analytics.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+          "blocked": true,
+          "report": "googlesyndication.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://securepubads.g.doubleclick.net/x.gif",
+          "blocked": true,
+          "report": "g.doubleclick.net"
+        },
+        {
+          "kind": "document",
+          "url": "https://ad.doubleclick.net/frame",
+          "blocked": true,
+          "report": "ad.doubleclick.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://awfonts.com/a.js",
+          "blocked": true,
+          "report": "awfonts.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://awfonts.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://urldefense.com/a.gif",
+          "blocked": true,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://urldefense.com/a.js",
+          "blocked": true,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://msg-intl.qy.net/a.gif",
+          "blocked": true,
+          "report": "msg-intl.qy.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://msg-intl.qy.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://blip.bizrate.com/a.js",
+          "blocked": true,
+          "report": "blip.bizrate.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://blip.bizrate.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://adobedtm.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://piwik.pro/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://firecrux.com/track/a",
+          "blocked": true,
+          "report": "firecrux.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://firecrux.com/track/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://shopee.com/__t__",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://swiftypecdn.com/cc.js",
+          "blocked": true,
+          "report": "swiftypecdn.com"
+        },
+        {
+          "kind": "document",
+          "url": "https://s1.wp.com/a",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://s1.wp.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://onetrust.com/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "style-sheet",
+          "url": "https://00px.net/a.css",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "fetch",
+          "url": "https://00px.net/a",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.eu/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://7gra.us/lgpd-consent.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://7gra.us/lgpd-consent.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookies.leadplace.fr/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.example.net/photo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cdn.jsdelivr.net/npm/x.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://www.google.com/logo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.net/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.com/adv/banner.png",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://static.example.net/js/ads.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://static.example.net/ads/banner-300x250.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://not00px.net/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.00px.net/a.gif",
+          "blocked": true,
+          "report": "00px.net"
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.example.com/story",
+      "content_blocking": false,
+      "cookie_banners_blocked": false,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://00px.net/a.gif",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": false,
+          "report": "stats.sirdata.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://123date.me/a.js",
+          "blocked": false,
+          "report": "123date.me"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.googletagmanager.com/gtm.js?id=GTM-X",
+          "blocked": false,
+          "report": "googletagmanager.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.google-analytics.com/analytics.js",
+          "blocked": false,
+          "report": "google-analytics.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+          "blocked": false,
+          "report": "googlesyndication.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://securepubads.g.doubleclick.net/x.gif",
+          "blocked": false,
+          "report": "g.doubleclick.net"
+        },
+        {
+          "kind": "document",
+          "url": "https://ad.doubleclick.net/frame",
+          "blocked": false,
+          "report": "ad.doubleclick.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://awfonts.com/a.js",
+          "blocked": false,
+          "report": "awfonts.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://awfonts.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://urldefense.com/a.gif",
+          "blocked": false,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "script",
+          "url": "https://urldefense.com/a.js",
+          "blocked": false,
+          "report": "urldefense.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://msg-intl.qy.net/a.gif",
+          "blocked": false,
+          "report": "msg-intl.qy.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://msg-intl.qy.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://blip.bizrate.com/a.js",
+          "blocked": false,
+          "report": "blip.bizrate.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://blip.bizrate.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://adobedtm.com/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://piwik.pro/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://firecrux.com/track/a",
+          "blocked": false,
+          "report": "firecrux.com"
+        },
+        {
+          "kind": "image",
+          "url": "https://firecrux.com/track/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://shopee.com/__t__",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://swiftypecdn.com/cc.js",
+          "blocked": false,
+          "report": "swiftypecdn.com"
+        },
+        {
+          "kind": "document",
+          "url": "https://s1.wp.com/a",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://s1.wp.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://onetrust.com/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "style-sheet",
+          "url": "https://00px.net/a.css",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "fetch",
+          "url": "https://00px.net/a",
+          "blocked": false,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.eu/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookiehub.net/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://7gra.us/lgpd-consent.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://7gra.us/lgpd-consent.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cookies.leadplace.fr/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.example.net/photo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://cdn.jsdelivr.net/npm/x.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://www.google.com/logo.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.net/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://shop.example.com/adv/banner.png",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://static.example.net/js/ads.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://static.example.net/ads/banner-300x250.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://not00px.net/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://cdn.00px.net/a.gif",
+          "blocked": false,
+          "report": "00px.net"
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": false
+        },
+        {
+          "name": ".ad-137",
+          "hidden": false
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": false
+        },
+        {
+          "name": ".con_ads",
+          "hidden": false
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": false
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": false
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": false
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.123date.me/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://123date.me/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://img.123date.me/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://aqtracker.com/a.js",
+          "blocked": true,
+          "report": "aqtracker.com"
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.00px.net/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://00px.net/a.gif",
+          "blocked": true,
+          "report": "00px.net"
+        },
+        {
+          "kind": "script",
+          "url": "https://www.00px.net/a.js",
+          "blocked": true,
+          "report": "00px.net"
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.adobe.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://adobedtm.com/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://piwik.pro/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://music.youtube.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "fetch",
+          "url": "https://www.youtube.com/get_video_info?a=1",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://www.youtube.com/get_video_info?a=1",
+          "blocked": false,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.abcnews.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://abcnews.com/assets/js/prebid.min.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://abcnews.com/assets/player/a.js",
+          "blocked": false,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://news.example.org/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://abcnews.com/assets/js/prebid.min.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://static.accuweather.com/bundles/prebid.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://static.accuweather.com/bundles/prebid.gif",
+          "blocked": false,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.earthtv.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://s0.2mdn.net/instream/html5/ima3.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://s0.2mdn.net/instream/html5/ima3.gif",
+          "blocked": true,
+          "report": "2mdn.net"
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.extrarebates.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "image",
+          "url": "https://ad.linksynergy.com/a.gif",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://ad.linksynergy.com/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.newsweek.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://api-location-prd.pelcro.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://www.googletagmanager.com/gtm.js?id=1",
+          "blocked": true,
+          "report": "googletagmanager.com"
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.alibaba.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://aeis.alicdn.com/awsc/fireyejs/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://chatgpt.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "fetch",
+          "url": "https://api.oaistatsig.com/v1/sdk_exception",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "fetch",
+          "url": "https://chatgpt.com/ces/v1/telemetry/intake",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.authy.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://consent.trustarc.com/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.urbandictionary.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://cookiepro.com/a.js",
+          "blocked": true,
+          "report": null
+        },
+        {
+          "kind": "script",
+          "url": "https://consent.trustarc.com/a.js",
+          "blocked": false,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://www.mail.ru/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://ad.mail.ru/a.js",
+          "blocked": false,
+          "report": null
+        },
+        {
+          "kind": "image",
+          "url": "https://ad.mail.ru/x.gif?rnd=1",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": []
+    },
+    {
+      "page": "https://code.tutsplus.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": true
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.airplaydirect.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.aruba.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.crazy-factory.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.amazon.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": false
+        },
+        {
+          "name": ".ad-137",
+          "hidden": false
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": false
+        },
+        {
+          "name": ".con_ads",
+          "hidden": false
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": false
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": false
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": false
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.amazon.co.uk/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": false
+        },
+        {
+          "name": ".ad-137",
+          "hidden": false
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": false
+        },
+        {
+          "name": ".con_ads",
+          "hidden": false
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": false
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": false
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": false
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": true
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.flashscore.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": true
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://amazon.example.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": true
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.jetzt.de/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": false
+        },
+        {
+          "name": ".ad-137",
+          "hidden": false
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": false
+        },
+        {
+          "name": ".con_ads",
+          "hidden": false
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": false
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": false
+        },
+        {
+          "name": "#header_ad",
+          "hidden": false
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": false
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": true
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": false
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": false
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": false
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": false
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": false
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": false
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "page": "https://www.androidpolice.com/",
+      "content_blocking": true,
+      "cookie_banners_blocked": true,
+      "loads": [
+        {
+          "kind": "script",
+          "url": "https://stats.sirdata.com/a.js",
+          "blocked": true,
+          "report": null
+        }
+      ],
+      "shows": [
+        {
+          "name": "#AC_ad",
+          "hidden": true
+        },
+        {
+          "name": "#dfp-ad-container",
+          "hidden": true
+        },
+        {
+          "name": ".ad-137",
+          "hidden": true
+        },
+        {
+          "name": ".adrotate_top_banner",
+          "hidden": true
+        },
+        {
+          "name": ".con_ads",
+          "hidden": true
+        },
+        {
+          "name": ".rightAd2",
+          "hidden": true
+        },
+        {
+          "name": ".ad-popup",
+          "hidden": true
+        },
+        {
+          "name": "#header_ad",
+          "hidden": true
+        },
+        {
+          "name": ".vertical-ads",
+          "hidden": true
+        },
+        {
+          "name": "#Ads",
+          "hidden": false
+        },
+        {
+          "name": ".avert",
+          "hidden": false
+        },
+        {
+          "name": ".zone",
+          "hidden": false
+        },
+        {
+          "name": "#nav-swmslot",
+          "hidden": false
+        },
+        {
+          "name": "#app_gdpr",
+          "hidden": true
+        },
+        {
+          "name": "#cookiealert",
+          "hidden": true
+        },
+        {
+          "name": ".js-gdpr-cookie-box",
+          "hidden": true
+        },
+        {
+          "name": ".cookie_banner",
+          "hidden": true
+        },
+        {
+          "name": ".CookiePopup",
+          "hidden": true
+        },
+        {
+          "name": "#cookieLayer",
+          "hidden": true
+        },
+        {
+          "name": "#content",
+          "hidden": false
+        },
+        {
+          "name": ".article",
+          "hidden": false
+        },
+        {
+          "name": ".AC_ad",
+          "hidden": false
+        },
+        {
+          "name": "#ad-137",
+          "hidden": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# The iPhone's Check plan, as far as its tests are ported: Class or Class/test, one per line. tools/parity/ui-tests.py compares it with
+# contract/generated/ui-tests.json. The tests of the test tools stand here too: they are Android's own and prove the ground of all others.
+LaunchArgumentsTests
+PageLifecycleTests
+PermissionTests

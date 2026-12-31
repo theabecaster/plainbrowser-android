@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Photo Decoy</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="title">Photo Decoy</h1>
+<a href="/a"><img src="/sunset.svg" alt="Decoy sunset" style="width:100%;height:260px;border-radius:8px"></a>
+<script>
+addEventListener('pointerdown', (event) => {
+  if (!event.isTrusted) return;
+  setTimeout(() => document.getElementById('title')
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), 50);
+}, true);
+</script></body></html>

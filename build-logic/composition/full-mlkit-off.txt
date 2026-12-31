@@ -1,0 +1,51 @@
+# What the full edition without ML Kit may hold of Google's closed groups and of the listed modules (gradle/modules.tsv).
+# Written from the resolved graph (docs/decisions.md, F3.1). A line comes or goes with the library, and with a line there.
+# Messages and the account:
+:core:messages-core
+:engine:cloud-sync
+:engine:cloud-sync-android
+:engine:handoff
+:engine:messages
+:engine:messages-android
+:engine:nearby
+:google:credentials
+:google:push
+:ui:feature:comments
+:ui:feature:messages
+:ui:feature:passport
+# Firebase Messaging, the Play provider of Credential Manager with Google ID, and Block Store, with what they bring:
+androidx.credentials:credentials
+androidx.credentials:credentials-play-services-auth
+com.google.android.datatransport:transport-api
+com.google.android.datatransport:transport-backend-cct
+com.google.android.datatransport:transport-runtime
+com.google.android.gms:play-services-auth
+com.google.android.gms:play-services-auth-api-phone
+com.google.android.gms:play-services-auth-base
+com.google.android.gms:play-services-auth-blockstore
+com.google.android.gms:play-services-base
+com.google.android.gms:play-services-basement
+com.google.android.gms:play-services-cloud-messaging
+com.google.android.gms:play-services-fido
+com.google.android.gms:play-services-identity-credentials
+com.google.android.gms:play-services-stats
+com.google.android.gms:play-services-tasks
+com.google.android.libraries.identity.googleid:googleid
+com.google.firebase:firebase-annotations
+com.google.firebase:firebase-bom
+com.google.firebase:firebase-common
+com.google.firebase:firebase-components
+com.google.firebase:firebase-datatransport
+com.google.firebase:firebase-encoders
+com.google.firebase:firebase-encoders-json
+com.google.firebase:firebase-encoders-proto
+com.google.firebase:firebase-iid-interop
+com.google.firebase:firebase-installations
+com.google.firebase:firebase-installations-interop
+com.google.firebase:firebase-measurement-connector
+com.google.firebase:firebase-messaging
+native:libdatastore_shared_counter.so
+# Native code of ours, as in the browser edition: SQLite, and Compose's own for the outlines of shapes (androidx.graphics:graphics-path, Apache-2.0).
+native:libandroidx.graphics.path.so
+native:libplainblocker.so
+native:libplainsqlite.so

@@ -1,0 +1,502 @@
+{
+  "_note": "A Site Comments answer that is no success: what it means to the app, and the sentence that it says, by the pinned Swift. An empty sentence: the place of the composer shows the new state (change). read_says is for the list, post_says for a post, like_or_delete for a like, a delete and a report. others: the same for what no answer names. waits: a limit's sentence; line: the same while it counts down, by the milliseconds that are left. The words are iOS's English.",
+  "answers": [
+    {
+      "status": 400,
+      "body": "{\"error\":\"comments_off\",\"message\":\"\"}",
+      "means": "off(Messages.CommentsMode.off)",
+      "change": "off",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Comments are off for this site.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.off)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"read_only\",\"message\":\"\"}",
+      "means": "readOnly",
+      "change": "readOnly",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.readOnly)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"blocked_text\",\"message\":\"\"}",
+      "means": "blockedText",
+      "change": null,
+      "post_says": "This comment can't be posted. Change it and try again.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"malformed\",\"message\":\"\"}",
+      "means": "blockedText",
+      "change": null,
+      "post_says": "This comment can't be posted. Change it and try again.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"too_large\",\"message\":\"\"}",
+      "means": "blockedText",
+      "change": null,
+      "post_says": "This comment can't be posted. Change it and try again.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"links_not_allowed\",\"message\":\"\"}",
+      "means": "linksNotAllowed",
+      "change": null,
+      "post_says": "New accounts can post links after a week. Remove the link to post now.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"too_many_links\",\"message\":\"\"}",
+      "means": "tooManyLinks",
+      "change": null,
+      "post_says": "A comment can have 2 links. Remove the others to post.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"blocked_link\",\"message\":\"\"}",
+      "means": "blockedLink",
+      "change": null,
+      "post_says": "This link can't be posted. Remove it to post.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"duplicate\",\"message\":\"\"}",
+      "means": "duplicate",
+      "change": null,
+      "post_says": "You already posted this.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"\"}",
+      "means": "limited(seconds: 60)",
+      "change": null,
+      "post_says": "You can post again in 1 min.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"host_busy\",\"message\":\"\"}",
+      "means": "limited(seconds: 60)",
+      "change": null,
+      "post_says": "You can post again in 1 min.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"account_banned\",\"message\":\"\"}",
+      "means": "banned",
+      "change": "banned",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.banned)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"not_found\",\"message\":\"\"}",
+      "means": "notFound",
+      "change": "gone",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.gone)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"\"}",
+      "means": "notSignedIn",
+      "change": "signedOut",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.signedOut)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"device_required\",\"message\":\"\"}",
+      "means": "notSignedIn",
+      "change": "signedOut",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.signedOut)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"handle_required\",\"message\":\"\"}",
+      "means": "notSignedIn",
+      "change": "signedOut",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.signedOut)"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"internal\",\"message\":\"\"}",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"something_new\",\"message\":\"\"}",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"retry_after_s\":90}",
+      "means": "limited(seconds: 90)",
+      "change": null,
+      "post_says": "You can post again in 2 min.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"retry_after_s\":0}",
+      "means": "limited(seconds: 1)",
+      "change": null,
+      "post_says": "You can post again in 1 s.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"retry_after_s\":-5}",
+      "means": "limited(seconds: 1)",
+      "change": null,
+      "post_says": "You can post again in 1 s.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"retry_after_s\":\"90\"}",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"retry_after_s\":null}",
+      "means": "limited(seconds: 60)",
+      "change": null,
+      "post_says": "You can post again in 1 min.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"host_busy\",\"retry_after_s\":3}",
+      "means": "limited(seconds: 3)",
+      "change": null,
+      "post_says": "You can post again in 3 s.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 404,
+      "body": "",
+      "means": "notFound",
+      "change": "gone",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.gone)"
+    },
+    {
+      "status": 404,
+      "body": "<html>",
+      "means": "notFound",
+      "change": "gone",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.gone)"
+    },
+    {
+      "status": 404,
+      "body": "{\"error\":\"something_new\"}",
+      "means": "notFound",
+      "change": "gone",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.gone)"
+    },
+    {
+      "status": 404,
+      "body": "{\"error\":\"duplicate\"}",
+      "means": "duplicate",
+      "change": null,
+      "post_says": "You already posted this.",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 500,
+      "body": "",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 500,
+      "body": "{}",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 401,
+      "body": "",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 429,
+      "body": "",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 200,
+      "body": "{\"error\":5}",
+      "means": "server",
+      "change": null,
+      "post_says": "Couldn't post.",
+      "post_can_retry": true,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "server"
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"read_only\",\"mode\":\"read_only\"}",
+      "means": "readOnly",
+      "change": "readOnly",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments couldn't load.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.readOnly)"
+    }
+  ],
+  "others": [
+    {
+      "means": "offline",
+      "change": null,
+      "post_says": "You're offline.",
+      "post_can_retry": true,
+      "read_says": "You're offline.",
+      "like_or_delete": "offline"
+    },
+    {
+      "means": "off(Messages.CommentsMode.off)",
+      "change": "off",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Comments are off for this site.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.off)"
+    },
+    {
+      "means": "off(Messages.CommentsMode.optedOut)",
+      "change": "off",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "This site's owner turned off Site Comments.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.off)"
+    },
+    {
+      "means": "off(Messages.CommentsMode.globalOff)",
+      "change": "off",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Site Comments are off right now.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.off)"
+    },
+    {
+      "means": "off(Messages.CommentsMode.readOnly)",
+      "change": "off",
+      "post_says": "",
+      "post_can_retry": false,
+      "read_says": "Comments are off for this site.",
+      "like_or_delete": "changed(FeatureUI.SiteCommentsChange.off)"
+    }
+  ],
+  "waits": [
+    {
+      "seconds": "-1",
+      "wait": "1 s",
+      "says": "You can post again in 1 s."
+    },
+    {
+      "seconds": 0,
+      "wait": "1 s",
+      "says": "You can post again in 1 s."
+    },
+    {
+      "seconds": 1,
+      "wait": "1 s",
+      "says": "You can post again in 1 s."
+    },
+    {
+      "seconds": 59,
+      "wait": "59 s",
+      "says": "You can post again in 59 s."
+    },
+    {
+      "seconds": 60,
+      "wait": "1 min",
+      "says": "You can post again in 1 min."
+    },
+    {
+      "seconds": 61,
+      "wait": "2 min",
+      "says": "You can post again in 2 min."
+    },
+    {
+      "seconds": 119,
+      "wait": "2 min",
+      "says": "You can post again in 2 min."
+    },
+    {
+      "seconds": 120,
+      "wait": "2 min",
+      "says": "You can post again in 2 min."
+    },
+    {
+      "seconds": 121,
+      "wait": "3 min",
+      "says": "You can post again in 3 min."
+    },
+    {
+      "seconds": 3599,
+      "wait": "60 min",
+      "says": "You can post again in 60 min."
+    },
+    {
+      "seconds": 3600,
+      "wait": "1 h",
+      "says": "You can post again in 1 h."
+    },
+    {
+      "seconds": 3601,
+      "wait": "2 h",
+      "says": "You can post again in 2 h."
+    },
+    {
+      "seconds": 7200,
+      "wait": "2 h",
+      "says": "You can post again in 2 h."
+    },
+    {
+      "seconds": 7201,
+      "wait": "3 h",
+      "says": "You can post again in 3 h."
+    },
+    {
+      "seconds": 86400,
+      "wait": "24 h",
+      "says": "You can post again in 24 h."
+    }
+  ],
+  "line": [
+    {
+      "left_ms": 0,
+      "says": "You can post again in 1 s."
+    },
+    {
+      "left_ms": 1,
+      "says": "You can post again in 1 s."
+    },
+    {
+      "left_ms": 999,
+      "says": "You can post again in 1 s."
+    },
+    {
+      "left_ms": 1000,
+      "says": "You can post again in 1 s."
+    },
+    {
+      "left_ms": 1001,
+      "says": "You can post again in 2 s."
+    },
+    {
+      "left_ms": 59000,
+      "says": "You can post again in 59 s."
+    },
+    {
+      "left_ms": 59001,
+      "says": "You can post again in 1 min."
+    },
+    {
+      "left_ms": 60000,
+      "says": "You can post again in 1 min."
+    },
+    {
+      "left_ms": 60001,
+      "says": "You can post again in 2 min."
+    }
+  ]
+}

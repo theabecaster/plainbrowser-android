@@ -1,0 +1,7710 @@
+{
+ "code": {
+  "MessagesServer": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "kind": "enum",
+   "sha256": "ab1c7015a0589f7bcf87c754641b085b322f58505be326a128aaa61222351df6"
+  },
+  "PlainTeamAnchor": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "kind": "struct",
+   "sha256": "04660052f1fd61938c2e442655b82ebf6e6bcdd1f41cfda4ef78dfd3bae30367"
+  },
+  "appLanguage": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "var",
+   "sha256": "6336990937514a6b7c6c4555ee8d2c7b1083637bf5fbb07617e8a5aee3f3beca"
+  },
+  "debugPlainTeam(for:arguments:)": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "kind": "func",
+   "only in": "DEBUG",
+   "sha256": "d77a862ede8be0486533216a39215f0b5173a1ba6868105a1a81bf37efd9b951"
+  },
+  "isWellFormed(_:)": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "kind": "func",
+   "sha256": "9f2b6a522bd3374752fc087d1dd9b6a4fd68420968d6bfb191c82d23053467c5"
+  },
+  "legalURL(_:language:)": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "func",
+   "sha256": "f70d3153aa8598c4f43190b67dcd8dcaec1820d4154d9fb12a33391b424895c8"
+  },
+  "messagesMenuReactionCount(width:)": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "kind": "func",
+   "sha256": "a35838184a1f0cef61449c06d6ca21206b6199d251c60a3582afae15471db6d1"
+  },
+  "messagesSupportURL(webHost:)": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "func",
+   "sha256": "88d00b247ccd59f2fa4713e83513d72308905bc98700e2889b5cc7cd15d1e45e"
+  },
+  "passportUpdateURLs": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "kind": "var",
+   "sha256": "b704234f2b961ac51dde4bc4c1f8f30905ac60648536798aa5919149a2cd6e76"
+  },
+  "plainTeam(for:)": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "kind": "func",
+   "sha256": "260b50232cb9ef2fa809bcd1a6b32f7c1c64467a2412c3b552ff7b57d64e3513"
+  },
+  "privacyPolicyURL(webHost:language:)": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "func",
+   "sha256": "f41131fc00f3c73c23c1b1968af03e72c6bd2452f37edf2f1a60d85be8194192"
+  },
+  "prodPlainTeam": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "kind": "var",
+   "sha256": "cffa9316647f186b18c1d42ae2db7476a7dc6fa68c9902e293d5b2a7b587d64a"
+  },
+  "sharePlainURL(webHost:)": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "kind": "func",
+   "sha256": "10ab9f266519c9f8b6c956e58d6e24d184814af5bca6fbe0e84c933e4c603159"
+  },
+  "sitePageURL(language:)": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "func",
+   "sha256": "1f1ea39bf27231b844e80785754b6870b956f3f47cdc20c1be3d654f5d01828e"
+  },
+  "termsURL(webHost:language:)": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "kind": "func",
+   "sha256": "304d40838eea41aabec0fcd13c809b44d0de321ca1d881b2386dc7e5b0b40cde"
+  }
+ },
+ "count": 1225,
+ "files": [
+  "BrowserCore/FixedChoices+AIReports.swift",
+  "BrowserCore/FixedChoices+AddFriends.swift",
+  "BrowserCore/FixedChoices+AutoFill.swift",
+  "BrowserCore/FixedChoices+ChatGallery.swift",
+  "BrowserCore/FixedChoices+Countdown.swift",
+  "BrowserCore/FixedChoices+DidYouMean.swift",
+  "BrowserCore/FixedChoices+Frameless.swift",
+  "BrowserCore/FixedChoices+FramelessMotion.swift",
+  "BrowserCore/FixedChoices+GroupSeen.swift",
+  "BrowserCore/FixedChoices+HiddenMessages.swift",
+  "BrowserCore/FixedChoices+InAppNotices.swift",
+  "BrowserCore/FixedChoices+Join.swift",
+  "BrowserCore/FixedChoices+LaunchHold.swift",
+  "BrowserCore/FixedChoices+LedgerRecovery.swift",
+  "BrowserCore/FixedChoices+LinkTracking.swift",
+  "BrowserCore/FixedChoices+Listen.swift",
+  "BrowserCore/FixedChoices+Mentions.swift",
+  "BrowserCore/FixedChoices+MessagesEngine.swift",
+  "BrowserCore/FixedChoices+MessagesEntry.swift",
+  "BrowserCore/FixedChoices+MessagesProgress.swift",
+  "BrowserCore/FixedChoices+MessagesSafety.swift",
+  "BrowserCore/FixedChoices+MessagesUI.swift",
+  "BrowserCore/FixedChoices+Nearby.swift",
+  "BrowserCore/FixedChoices+Notices.swift",
+  "BrowserCore/FixedChoices+NotificationsAsk.swift",
+  "BrowserCore/FixedChoices+Packages.swift",
+  "BrowserCore/FixedChoices+Passport.swift",
+  "BrowserCore/FixedChoices+PlainTeam.swift",
+  "BrowserCore/FixedChoices+Popups.swift",
+  "BrowserCore/FixedChoices+PostFrame.swift",
+  "BrowserCore/FixedChoices+PostViewer.swift",
+  "BrowserCore/FixedChoices+ShareGrid.swift",
+  "BrowserCore/FixedChoices+ShareSaves.swift",
+  "BrowserCore/FixedChoices+ShortTitles.swift",
+  "BrowserCore/FixedChoices+SidePanePicker.swift",
+  "BrowserCore/FixedChoices+SystemFiles.swift",
+  "BrowserCore/FixedChoices+UpdateIntro.swift",
+  "BrowserCore/FixedChoices+Wallet.swift",
+  "BrowserCore/FixedChoices.swift",
+  "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+  "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+  "BrowserCore/VideoFit.swift"
+ ],
+ "values": {
+  "addFriendsAutoLookups": {
+   "file": "BrowserCore/FixedChoices+AddFriends.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "addFriendsLookupMinLength": {
+   "file": "BrowserCore/FixedChoices+AddFriends.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "addFriendsLookupPause": {
+   "file": "BrowserCore/FixedChoices+AddFriends.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "addFriendsRequestsShown": {
+   "file": "BrowserCore/FixedChoices+AddFriends.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "addFriendsSpinnerDelay": {
+   "file": "BrowserCore/FixedChoices+AddFriends.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "addressHandoffHostWhole": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "addressHandoffPillFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 0.39,
+    "through": 0.4
+   }
+  },
+  "addressWalkScan": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "aiNotReadyRecheck": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 30.0
+   }
+  },
+  "aiReportAnswerBytes": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "Int",
+   "value": 8192
+  },
+  "aiReportQueryBytes": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "Int",
+   "value": 512
+  },
+  "aiReportQueryCutBytes": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "Int",
+   "value": 509
+  },
+  "aiReportSendTimeout": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "TimeInterval",
+   "value": 15.0
+  },
+  "aiReportSources": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "aiReportURLBytes": {
+   "file": "BrowserCore/FixedChoices+AIReports.swift",
+   "type": "Int",
+   "value": 2048
+  },
+  "appStoreID": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "String",
+   "value": "6839659861"
+  },
+  "arModelMaxBytes": {
+   "file": "BrowserCore/FixedChoices+SystemFiles.swift",
+   "type": "Int",
+   "value": 209715200
+  },
+  "archiveSearchLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "archivedTabLifetime": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "archivedTabLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "autoFillAddressLimit": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "autoFillAddressesSyncWithKeychain": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillCardFrameFields": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "autoFillCardLimit": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "autoFillCardsNeedHTTPS": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillCardsNeedUserPresence": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillCardsStayOnDevice": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillContactFieldsNeeded": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "autoFillFieldsRead": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 80
+  },
+  "autoFillHasNoSwitch": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillHold": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 90.0
+   }
+  },
+  "autoFillKeyboardWait": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.6
+   }
+  },
+  "autoFillNeverStoresSecurityCode": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillOptionsRead": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "autoFillOtherSiteFramesGetCardsOnly": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "autoFillSaveOfferDuration": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "autoFillSaveOfferWait": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 30.0
+   }
+  },
+  "autoFillSaveOffersBeforeQuiet": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "autoFillSavesInPrivate": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "autoFillSubmitWait": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 20.0
+   }
+  },
+  "autoFillTextLimit": {
+   "file": "BrowserCore/FixedChoices+AutoFill.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "barChangeHoldLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 8.0
+  },
+  "barMenuLiftGrace": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "barPreLiftStart": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "blockedLoadAddressLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4096
+  },
+  "blockedLoadBatchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "blockedLoadsPerPage": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "bookmarkFolders": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "browseCandidates": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "browseFirstSourceGrace": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "browseMinimumText": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 400
+  },
+  "browseReadBudget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 7.0
+   }
+  },
+  "browseReplacementCutoff": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "browseResultTitleLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "browseResultsLinksRead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "browseResultsScriptWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "browseResultsTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 4.0
+   }
+  },
+  "browseSkippedSites": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "[String]",
+   "value": [
+    "youtube.com",
+    "youtu.be",
+    "tiktok.com",
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "twitter.com",
+    "pinterest.com",
+    "linkedin.com",
+    "maps.google.com"
+   ]
+  },
+  "browseSources": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "browseSourcesWithoutJavaScript": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "calendarAlarmRepeatsMax": {
+   "file": "BrowserCore/FixedChoices+SystemFiles.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "calendarAlarmsMax": {
+   "file": "BrowserCore/FixedChoices+SystemFiles.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "calendarFileMaxBytes": {
+   "file": "BrowserCore/FixedChoices+SystemFiles.swift",
+   "type": "Int",
+   "value": 1048576
+  },
+  "cardFaceMaxHold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "childTabsOpenNextToOpener": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "chromeCollapseDistance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 56.0
+  },
+  "chromeCreaseClearance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "chromeGlassMergeSpacing": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "chromeGlowFeather": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "chromeGlowInset": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "chromeGlowOpacity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(light: Double, dark: Double)",
+   "value": {
+    "tuple": [
+     [
+      "light",
+      0.92
+     ],
+     [
+      "dark",
+      0.95
+     ]
+    ]
+   }
+  },
+  "chromeHideDistance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 120.0
+  },
+  "chromeRevealDistance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "chromeRevealMinimumTravel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "chromeRevealVelocity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "chromeSnapClearVelocity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "chromeSnapMaxVelocity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "closeAllKeepsPinnedTabs": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "closeOthersAsksFrom": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "closeOthersKeepsSplitPartner": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "closingAHalfEndsTheSplit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "closingChildSelectsOpener": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "cloudSyncLaunchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "commentBodyLimit": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "commentComposerLines": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "commentComposerShare": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "commentCounterFrom": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 450
+  },
+  "commentFriendRankShift": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "commentFriendsLookup": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "commentIndexLimit": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "commentLikeRankCap": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 172800.0
+  },
+  "commentLikeRankStep": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 21600.0
+  },
+  "commentLinkPathLength": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "commentLinkSpokenWords": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "commentMentionDeleteSettleAfter": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "commentMentionDeleteWindow": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "TimeInterval",
+   "value": 120.0
+  },
+  "commentMentionNameScalars": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "commentMentionPageBytes": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 2048
+  },
+  "commentMentionPageLines": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "commentMentionRelookups": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "commentMentionUnknownAfter": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "commentMentionWindow": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "commentMentionsPerComment": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "commentMentionsPerFriendPerDay": {
+   "file": "BrowserCore/SiteComments/FixedChoices+CommentMentions.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "commentNamesSpinnerDelay": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.3
+   }
+  },
+  "commentNoteLimit": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 280
+  },
+  "commentPendingOpacity": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "commentReadingWidth": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 680.0
+  },
+  "commentRepliesPageSize": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "commentReplyIndent": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "commentRestoreRetryCap": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 60.0
+   }
+  },
+  "commentRestoreRetryFirst": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "commentSharedTintHold": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "commentSharedTintOpacity": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 0.12
+  },
+  "commentsLikesLaunchDelay": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "commentsLikesRefresh": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "commentsLoadingDelay": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "commentsPageSize": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "commentsReadTimeout": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 15.0
+  },
+  "commentsShortWindow": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Double",
+   "value": 700.0
+  },
+  "compactHeightSheetFraction": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "compactPillEndInset": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "compactPillHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 36.0
+  },
+  "compactPillScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.75
+  },
+  "compactionDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "contactFileMaxBytes": {
+   "file": "BrowserCore/FixedChoices+SystemFiles.swift",
+   "type": "Int",
+   "value": 5242880
+  },
+  "contentBlockingAlwaysOn": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "contentModeAttachDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.15
+   }
+  },
+  "contentModeCoverLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.5
+   }
+  },
+  "contentModeCrossfade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "contentModeFollowsFold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "contentModeProbeTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "contentModeSettleDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.45
+   }
+  },
+  "contentModeSkipsResponsivePages": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "cookieBannerDetectRetries": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "cookieBannerDetectionBatchSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "cookieBannerLoopLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "cookieBannerLoopWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 60.0
+   }
+  },
+  "cookieBannerPrehideTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "cookieBannerWatchMilliseconds": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 5000
+  },
+  "cookieBannersHandled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "copiedConfirmation": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1.2
+  },
+  "copiedLinkFreshness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "correctionHistoryPages": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "Int",
+   "value": 3000
+  },
+  "correctionLookupTimeout": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.5
+   }
+  },
+  "correctionMinimumLength": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "cosmeticBlocklist": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": "blocklist-02"
+  },
+  "damagedLedgerRecoveryAttempts": {
+   "file": "BrowserCore/FixedChoices+LedgerRecovery.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "darkPagesAsMadeContrast": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "darkPagesBackgroundLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.21
+  },
+  "darkPagesBackgroundThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.62
+  },
+  "darkPagesBorderLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "darkPagesBorderThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.55
+  },
+  "darkPagesCheckDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 250
+  },
+  "darkPagesCheckSlice": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "darkPagesColoredSVGChroma": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "darkPagesCrossfade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.25
+  },
+  "darkPagesCrossfadeTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.6
+   }
+  },
+  "darkPagesFirstFrameBudget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "darkPagesLateComponentChecks": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "[Int]",
+   "value": [
+    300,
+    1500,
+    4000
+   ]
+  },
+  "darkPagesLift": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.05
+  },
+  "darkPagesLiftBelowContrast": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.15
+  },
+  "darkPagesLightBackground": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "darkPagesLightSamplesNeeded": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "darkPagesLogoClearShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.15
+  },
+  "darkPagesLogoColoredShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.04
+  },
+  "darkPagesLogoInvert": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.92
+  },
+  "darkPagesLogoMaxHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 240
+  },
+  "darkPagesLogoMaxWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 640
+  },
+  "darkPagesLogoSample": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "darkPagesLogoVanishingContrast": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "darkPagesLogoWhiteShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.15
+  },
+  "darkPagesLogosRead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "darkPagesMaxRulesRead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 20000
+  },
+  "darkPagesMinimumContrast": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.5
+  },
+  "darkPagesSVGShapesChecked": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "darkPagesScanCacheLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 20000
+  },
+  "darkPagesSheetCheckInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "darkPagesSliceBudget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 5.0
+  },
+  "darkPagesSuggestionDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "darkPagesSuggestionDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "darkPagesTextLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.94
+  },
+  "darkPagesTextThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.66
+  },
+  "darkPagesVarScanCacheMaxLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 512
+  },
+  "darkPagesVarScanCacheMaxUnknowns": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "darkPagesWatchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "defaultAppearance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Appearance",
+   "value": {
+    "case": "system"
+   }
+  },
+  "defaultArchiveAfter": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "ArchiveAfter",
+   "value": {
+    "case": "oneWeek"
+   }
+  },
+  "defaultBrowserAskDaysSeen": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "defaultBrowserAskInSight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "defaultBrowserFirstAskDays": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "defaultBrowserIntroAnswers": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "defaultBrowserIntroTrips": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "defaultBrowserLastAskDays": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 14
+  },
+  "defaultBrowserPromptsEnabled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "defaultBrowserProofLasts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 432000.0
+  },
+  "defaultBrowserQuietAnswers": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "defaultBrowserQuietProofLasts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "defaultBrowserRecheckInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "defaultBrowserRetryFallback": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "defaultBrowserScheduledAnswers": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "defaultBrowserSwitchRounds": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "defaultBrowserYearlyAnswers": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "defaultPageAppearance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "PageAppearance?",
+   "value": null
+  },
+  "defaultSearchEngine": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "SearchEngine",
+   "value": {
+    "case": "google"
+   }
+  },
+  "defaultTabLayout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TabLayout",
+   "value": {
+    "case": "above"
+   }
+  },
+  "deviceTabsLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "deviceTabsPublishInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "dictationHapticWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.4
+   }
+  },
+  "dictationNudge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "dictationPause": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "dictationQuietEnd": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 30.0
+   }
+  },
+  "dictationReleaseLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "dictationShortRun": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "didYouMeanMaxSuggestions": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "emailCodeLife": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "emailResendDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "exportFileNameLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "exportImageWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.8
+   }
+  },
+  "exportMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 36.0
+  },
+  "exportProgressPages": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "extraLiveTabs": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "faviconAttempts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "faviconHostQueryChunkSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "faviconMaxAge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 7776000.0
+  },
+  "faviconMaxBytes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 786432
+  },
+  "faviconMemoryBytes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4194304
+  },
+  "faviconPixelSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 60
+  },
+  "faviconPrivateSites": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "faviconRefreshAge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1209600.0
+  },
+  "faviconRetryAge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "faviconStoredPixelSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 96
+  },
+  "faviconTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 8.0
+  },
+  "favoriteIconFetchConcurrency": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "favoriteIconSaveBatchSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "favoriteMatchLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "favoriteSearchCachedWordLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "favoritesEdgeFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "findBarCloseCheck": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.25
+   }
+  },
+  "findBarShowWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "findChunkNodes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "findDebounce": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.15
+   }
+  },
+  "findResultContext": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "findResultLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "fittedSheetTopGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "floatingSheetInset": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "focusClosedTabs": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "focusReadingList": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "focusRecentPages": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "forwardSwipeBeforeSidePane": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "framelessBandClearance": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 32.0
+  },
+  "framelessClockWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "framelessColumnWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessDip": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "framelessDipDelay": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "framelessEdgeHeight": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 44.0
+  },
+  "framelessEdgeSecondTap": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "framelessEdgeTapReach": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "framelessEdgeTapTime": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "framelessFieldTouch": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessFieldWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessFoldArrives": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 0.04,
+    "through": 0.2
+   }
+  },
+  "framelessFoldBack": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "framelessFoldClears": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.86
+  },
+  "framelessFoldIn": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.45
+  },
+  "framelessFoldLifts": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.13
+  },
+  "framelessFoldPress": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "framelessFoldPressed": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "framelessFoldStagger": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.04
+  },
+  "framelessFoldWidth": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.028
+  },
+  "framelessFoldWidths": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 10.0,
+    "through": 16.0
+   }
+  },
+  "framelessHapticClear": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "framelessHapticLand": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessHapticLift": {
+   "file": "BrowserCore/FixedChoices+FramelessMotion.swift",
+   "type": "Double",
+   "value": 0.85
+  },
+  "framelessHintMinimum": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "framelessHintRead": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "framelessKeyboardLeast": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 120.0
+  },
+  "framelessNewTabWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessPageWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "framelessPaintWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "framelessPauseLimit": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "framelessPauseWindow": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 30.0
+  },
+  "framelessPushDistance": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "framelessPushFlick": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "framelessPushLeast": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "framelessPushRoomShare": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.7
+  },
+  "framelessReturnPatience": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "framelessReturnSlowLook": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "framelessReturnWait": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "framelessTipLook": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "framelessTipPage": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "framelessTipRead": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "framelessTipRest": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "framelessTipShows": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "framelessTipStay": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 5.0
+  },
+  "framelessTipTries": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "frecencyHalfLife": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "freshSearchAfter": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 14400.0
+  },
+  "galleryCascadeDeceleration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.99
+  },
+  "galleryFlickSpeed": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "galleryIconStyleLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4096
+  },
+  "gallerySwipeCommit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "handleCheckDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.35
+  },
+  "handleLength": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "ClosedRange<Int>",
+   "value": {
+    "from": 3,
+    "through": 20
+   }
+  },
+  "handoffInPrivateTabs": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "hapticDownloadStartDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.15
+   }
+  },
+  "hapticMinimumGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.06
+  },
+  "hapticNothingThereGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "hapticProgressHysteresis": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.03
+  },
+  "hapticThresholdHysteresis": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 10.0
+  },
+  "hapticsFollowSystem": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "helpAbsentRatio": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.85
+  },
+  "helpAnswerMinWords": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "helpAnswerShare": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.7
+  },
+  "helpAskBonus": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "helpAskBoost": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "helpAskFloor": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "helpAskStopWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "helpBM25B": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.75
+  },
+  "helpBM25K1": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 1.2
+  },
+  "helpBodyWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "helpClearLead": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.15
+  },
+  "helpClearScore": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 6.0
+  },
+  "helpCloseRatio": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.85
+  },
+  "helpFixWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "helpHowKinds": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Set<HelpArticle.Kind>",
+   "value": {
+    "set": [
+     {
+      "case": "problem"
+     },
+     {
+      "case": "fix"
+     }
+    ]
+   }
+  },
+  "helpHowPhrases": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "[String]",
+   "value": [
+    "how do i",
+    "how can i",
+    "how to",
+    "how do you",
+    "where is",
+    "where are",
+    "where do i",
+    "como",
+    "donde"
+   ]
+  },
+  "helpHowWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 0.65
+  },
+  "helpKeysWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "helpLikelyScore": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Double",
+   "value": 3.5
+  },
+  "helpNegations": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "not",
+     "no",
+     "cant",
+     "wont",
+     "dont",
+     "doesnt",
+     "didnt",
+     "isnt",
+     "nunca",
+     "never"
+    ]
+   }
+  },
+  "helpOtherDataWords": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "email",
+     "mail",
+     "correo",
+     "phone",
+     "number",
+     "numero",
+     "telefono",
+     "address",
+     "direccion",
+     "password",
+     "contrasena",
+     "location",
+     "ubicacion",
+     "live",
+     "vive",
+     "ip",
+     "real",
+     "birthday"
+    ]
+   }
+  },
+  "helpPlaceGivesUpAfter": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "helpPlaceMarkScalesBelow": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "helpPlaceSettle": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 0.45
+  },
+  "helpPluralMinLength": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "helpProblemKinds": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Set<HelpArticle.Kind>",
+   "value": {
+    "set": [
+     {
+      "case": "problem"
+     },
+     {
+      "case": "absent"
+     },
+     {
+      "case": "fix"
+     }
+    ]
+   }
+  },
+  "helpSmalltalkExtraWords": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "helpSmalltalkFiller": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "app",
+     "much",
+     "lot",
+     "again",
+     "ok",
+     "okay",
+     "great",
+     "cool",
+     "man",
+     "guy",
+     "bro",
+     "there",
+     "anyway",
+     "mucha",
+     "mucho",
+     "otra",
+     "vez",
+     "vale",
+     "bueno"
+    ]
+   }
+  },
+  "helpSpanishEndings": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "[String]",
+   "value": [
+    "ar",
+    "ir",
+    "as",
+    "os",
+    "o",
+    "a"
+   ]
+  },
+  "helpStemKeep": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "helpStemMinLength": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "helpTitleWeight": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "hiddenItemMaxViewportShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "hiddenItemPathSteps": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "hiddenItemRefusalNote": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.6
+   }
+  },
+  "hiddenItemSelectorLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "hiddenItemsPerSite": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "hiddenItemsTotalLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 16384
+  },
+  "hiddenPageReadyPoll": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.05
+   }
+  },
+  "historyFlushBatchSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "historyFlushInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "historyMaxAge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 31536000.0
+  },
+  "historyMaxPlaces": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 100000
+  },
+  "historyMenuLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 15
+  },
+  "historyPageSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "historySearchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.15
+   }
+  },
+  "historySyncVisitsPerPage": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 50
+  },
+  "historySyncWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "hostDisplayCacheLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 512
+  },
+  "httpsUpgradeAlwaysOn": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "importBatchSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "importMaxEntryBytes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 268435456
+  },
+  "importMaxFavorites": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 5000
+  },
+  "importMaxRecords": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1000000
+  },
+  "importMaxTitleLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "importMaxTotalBytes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 536870912
+  },
+  "importMaxURLLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 8192
+  },
+  "importMaxVisitCount": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1000000
+  },
+  "importMaxZipEntries": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "importProgressDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "importVisitWeightCap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "imprintHapticLight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "imprintHapticSoft": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.45
+  },
+  "inAppNoticeCheck": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 0.25
+  },
+  "inAppNoticeDuration": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 4.0
+  },
+  "inAppNoticeFollowed": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 40.0
+  },
+  "inAppNoticeKitWait": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "inAppNoticeLongDuration": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 6.0
+  },
+  "inAppNoticeLongText": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "inAppNoticeMaxWidth": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "Double",
+   "value": 420.0
+  },
+  "inAppNoticeMessageWait": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "inAppNoticeMinimum": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 2.5
+  },
+  "inAppNoticeNextWait": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 0.7
+  },
+  "inAppNoticePictureWait": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "inAppNoticeStickerEdge": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "Double",
+   "value": 0.45
+  },
+  "inAppNoticeStickerTouch": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "inAppNoticeTypingWait": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 20.0
+  },
+  "inAppNoticeVoiceOverDuration": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "TimeInterval",
+   "value": 12.0
+  },
+  "inAppNoticeWaiting": {
+   "file": "BrowserCore/FixedChoices+InAppNotices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "inlineCompletionEdgeSlack": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "inlineCompletionHighlightAlpha": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "inlineCompletionMinLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "inputHistoryDailyDecay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.975
+  },
+  "inputHistoryMatches": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "inputHistoryMinimumUse": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.01
+  },
+  "inputHistoryPickRetention": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "intentsUseSettingsEngine": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "introButtonMaxWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 320.0
+  },
+  "introColumnGutter": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 48.0
+  },
+  "introCornerFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.03333333333333333
+  },
+  "introHapticsBassDecay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.06
+  },
+  "introHapticsBassDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.06
+  },
+  "introHapticsBassIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(base: Double, span: Double)",
+   "value": {
+    "tuple": [
+     [
+      "base",
+      0.75
+     ],
+     [
+      "span",
+      0.25
+     ]
+    ]
+   }
+  },
+  "introHapticsBassPickupDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.04
+  },
+  "introHapticsBassSharpness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(low: Double, high: Double, lowPitch: Int, octave: Int)",
+   "value": {
+    "tuple": [
+     [
+      "low",
+      0.25
+     ],
+     [
+      "high",
+      0.55
+     ],
+     [
+      "lowPitch",
+      38
+     ],
+     [
+      "octave",
+      12
+     ]
+    ]
+   }
+  },
+  "introHapticsBassTailLevel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "introHapticsDownbeat": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(intensity: Double, sharpness: Double)",
+   "value": {
+    "tuple": [
+     [
+      "intensity",
+      1.0
+     ],
+     [
+      "sharpness",
+      0.15
+     ]
+    ]
+   }
+  },
+  "introHapticsDuckHold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.18
+  },
+  "introHapticsDutyWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 20.0
+  },
+  "introHapticsEnabled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "introHapticsEnding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(duration: Double, intensity: Double, sharpness: Double, decay: Double)",
+   "value": {
+    "tuple": [
+     [
+      "duration",
+      0.2
+     ],
+     [
+      "intensity",
+      1.0
+     ],
+     [
+      "sharpness",
+      0.1
+     ],
+     [
+      "decay",
+      0.8
+     ]
+    ]
+   }
+  },
+  "introHapticsEndingWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "introHapticsEngineRestarts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "introHapticsFollowSilentSwitch": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "introHapticsGuitarStrumBeats": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "introHapticsLead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.025
+  },
+  "introHapticsLoopIntensityCap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.95
+  },
+  "introHapticsMaxContinuous": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "introHapticsMaxDuty": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "introHapticsMinimumGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.06
+  },
+  "introHapticsOffAtSeriousThermal": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "introHapticsOffInLowPower": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "introHapticsPatternLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 50.0
+  },
+  "introHapticsPeakIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "introHapticsQuietScenes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "passportHandle",
+     "splash"
+    ]
+   }
+  },
+  "introHapticsRefresh": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 45.0
+  },
+  "introHapticsRhythmDrum": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": "sideStick"
+  },
+  "introHapticsRhythmIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(base: Double, span: Double)",
+   "value": {
+    "tuple": [
+     [
+      "base",
+      0.6
+     ],
+     [
+      "span",
+      0.2
+     ]
+    ]
+   }
+  },
+  "introHapticsRhythmSharpness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "introHapticsSilentVolume": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Float",
+   "value": 0.0
+  },
+  "introHapticsStingerIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "introHapticsStingerNotes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "introHapticsStingerSharpness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(first: Double, step: Double)",
+   "value": {
+    "tuple": [
+     [
+      "first",
+      0.6
+     ],
+     [
+      "step",
+      0.1
+     ]
+    ]
+   }
+  },
+  "introHapticsSyncTarget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.02
+  },
+  "introHapticsTapticLatency": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.0
+  },
+  "introHapticsTransientLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.03
+  },
+  "introMarkChange": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.4
+  },
+  "introSheetHapticIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(from: Double, to: Double)",
+   "value": {
+    "tuple": [
+     [
+      "from",
+      0.45
+     ],
+     [
+      "to",
+      1.0
+     ]
+    ]
+   }
+  },
+  "introSheetHapticSharpness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(from: Double, to: Double)",
+   "value": {
+    "tuple": [
+     [
+      "from",
+      0.3
+     ],
+     [
+      "to",
+      0.8
+     ]
+    ]
+   }
+  },
+  "introSheetHapticTaps": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "introSheetLead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.16
+  },
+  "introSheetOpening": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.62
+  },
+  "introShownOnce": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "introVolumeSliderLinger": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.2
+  },
+  "introWideMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "introWideMaxHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 760.0
+  },
+  "introWideMaxWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1000.0
+  },
+  "launchHoldAfterLoad": {
+   "file": "BrowserCore/FixedChoices+LaunchHold.swift",
+   "type": "TimeInterval",
+   "value": 1.5
+  },
+  "launchHoldNeverStarted": {
+   "file": "BrowserCore/FixedChoices+LaunchHold.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "launchHoldStartAfter": {
+   "file": "BrowserCore/FixedChoices+LaunchHold.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "launchPictureMaxHold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "launchPictureWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.04
+   }
+  },
+  "launchReliefDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1.3
+  },
+  "launchSplashEnabled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "legacyOtherDeviceLifetime": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 172800.0
+  },
+  "legalTranslations": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "es"
+    ]
+   }
+  },
+  "letterPaperRegions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "US",
+     "CA",
+     "MX",
+     "PH",
+     "CL",
+     "CO",
+     "VE",
+     "GT",
+     "CR",
+     "PR"
+    ]
+   }
+  },
+  "liftedTabRingRoom": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "lightPagesBackgroundLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.955
+  },
+  "lightPagesBackgroundThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "lightPagesBorderLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "lightPagesBorderThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "lightPagesContentRead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "lightPagesContentShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3333333333333333
+  },
+  "lightPagesCurvePower": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "lightPagesDarkBackground": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.08
+  },
+  "lightPagesGalleryGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "lightPagesPicturePoints": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "lightPagesRaisedAt": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.34
+  },
+  "lightPagesRaisedLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.995
+  },
+  "lightPagesScrimAlpha": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.75
+  },
+  "lightPagesShadowAlpha": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "lightPagesTextLightness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.22
+  },
+  "lightPagesTextThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "linkAdClickIdentifiers": {
+   "file": "BrowserCore/FixedChoices+LinkTracking.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "gclid",
+     "gclsrc",
+     "dclid",
+     "gbraid",
+     "wbraid",
+     "fbclid",
+     "igshid",
+     "msclkid",
+     "twclid",
+     "ttclid",
+     "li_fat_id",
+     "yclid",
+     "ysclid"
+    ]
+   }
+  },
+  "linkCampaignParameters": {
+   "file": "BrowserCore/FixedChoices+LinkTracking.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "utm_source",
+     "utm_medium",
+     "utm_campaign",
+     "utm_term",
+     "utm_content",
+     "utm_id",
+     "utm_name",
+     "utm_cid",
+     "utm_reader",
+     "utm_referrer",
+     "utm_social",
+     "utm_social-type",
+     "mc_cid",
+     "mtm_campaign",
+     "mtm_source",
+     "mtm_medium",
+     "mtm_cid",
+     "pk_campaign",
+     "pk_source",
+     "pk_medium",
+     "pk_cid",
+     "s_cid",
+     "_gl"
+    ]
+   }
+  },
+  "linkMessageIdentifiers": {
+   "file": "BrowserCore/FixedChoices+LinkTracking.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "mc_eid",
+     "_hsenc",
+     "_hsmi",
+     "__hssc",
+     "__hstc",
+     "__hsfp",
+     "hsCtaTracking",
+     "ml_subscriber",
+     "ml_subscriber_hash",
+     "vero_conv",
+     "vero_id",
+     "bsft_clkid",
+     "bsft_uid",
+     "oly_anon_id",
+     "oly_enc_id",
+     "irclickid",
+     "rb_clickid",
+     "wickedid",
+     "_branch_match_id",
+     "_openstat"
+    ]
+   }
+  },
+  "linkPreviewMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "linkPreviewMaximumAspect": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.3
+  },
+  "linkPreviewMinimumHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 120.0
+  },
+  "linkShareIdentifiers": {
+   "file": "BrowserCore/FixedChoices+LinkTracking.swift",
+   "type": "[String: Set<String>]",
+   "value": {
+    "map": [
+     [
+      "youtube.com",
+      {
+       "set": [
+        "si"
+       ]
+      }
+     ],
+     [
+      "youtu.be",
+      {
+       "set": [
+        "si"
+       ]
+      }
+     ],
+     [
+      "music.youtube.com",
+      {
+       "set": [
+        "si"
+       ]
+      }
+     ],
+     [
+      "open.spotify.com",
+      {
+       "set": [
+        "si"
+       ]
+      }
+     ],
+     [
+      "instagram.com",
+      {
+       "set": [
+        "igsh"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  "linkSignatureParameters": {
+   "file": "BrowserCore/FixedChoices+LinkTracking.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "signature",
+     "sig",
+     "x-amz-signature",
+     "x-goog-signature",
+     "oauth_signature",
+     "hmac",
+     "token",
+     "key-pair-id"
+    ]
+   }
+  },
+  "listenCharactersPerSecond": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Double",
+   "value": 14.5
+  },
+  "listenDefaultSpeed": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "listenLanguageConfidence": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "listenLanguageSample": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "listenMaxPageText": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Int",
+   "value": 120000
+  },
+  "listenMaxSentenceLength": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Int",
+   "value": 400
+  },
+  "listenPrivateTitle": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "String",
+   "value": {
+    "localized": "Private Page"
+   }
+  },
+  "listenRates": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "[Double: Float]",
+   "value": {
+    "map": [
+     [
+      0.75,
+      0.43
+     ],
+     [
+      1.0,
+      0.5
+     ],
+     [
+      1.25,
+      0.54
+     ],
+     [
+      1.5,
+      0.59
+     ],
+     [
+      2.0,
+      0.67
+     ]
+    ]
+   }
+  },
+  "listenRememberedPages": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "listenSkipsByParagraph": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "listenSpeeds": {
+   "file": "BrowserCore/FixedChoices+Listen.swift",
+   "type": "[Double]",
+   "value": [
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+   ]
+  },
+  "mainThreadQuietAfterTouch": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "mainThreadQuietLongestWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "maintenanceInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "maintenanceLaunchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 20.0
+   }
+  },
+  "maxAddressBarSuggestions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "maxPageSuggestions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "maxPanesPerWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "maxProfiles": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "maxSearchSuggestions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "maxTabSuggestions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "maybeMistypedEndings": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "[String: String]",
+   "value": {
+    "map": [
+     [
+      "co",
+      "com"
+     ],
+     [
+      "cm",
+      "com"
+     ],
+     [
+      "om",
+      "com"
+     ],
+     [
+      "ne",
+      "net"
+     ]
+    ]
+   }
+  },
+  "messagesAcceptProofRequiredFromMs": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "UInt64",
+   "value": 1805068800000
+  },
+  "messagesAccountKeyPoll": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "messagesAccountKeyWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesAttachmentSweepChunkSize": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "messagesAutoLoadVideoBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 26214400
+  },
+  "messagesAvatarCacheCount": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 120
+  },
+  "messagesBackgroundRefresh": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "messagesBadgeCap": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Int",
+   "value": 99
+  },
+  "messagesBubbleMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 420.0
+  },
+  "messagesBubbleRadius": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 18.0
+  },
+  "messagesBubbleWidthShare": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.76
+  },
+  "messagesCardMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 300.0
+  },
+  "messagesCardPictureMaxHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 340.0
+  },
+  "messagesCardPictureRetryDelays": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    2.0,
+    15.0,
+    60.0
+   ]
+  },
+  "messagesCardPictureRetryJitter": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "messagesCardProfilePictureSide": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 64.0
+  },
+  "messagesCardSendWait": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.5
+   }
+  },
+  "messagesCardThumbPixels": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 32
+  },
+  "messagesCardUploadWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "messagesCodeLife": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "messagesCodesMax": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesColumnMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 680.0
+  },
+  "messagesComposerCountdownFrom": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "messagesComposerMaxLines": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesCountdownAnswerFailedSeconds": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 2.5
+  },
+  "messagesCountdownAnswerPendingLimit": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "messagesCountdownAnswerPendingSeconds": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 6.0
+  },
+  "messagesCountdownCardCompactRingLine": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "messagesCountdownCardCompactRingSide": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "messagesCountdownCardGroupLineChars": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "messagesCountdownCardIslandGroupLineChars": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 22
+  },
+  "messagesCountdownCardIslandRingSide": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 44.0
+  },
+  "messagesCountdownCardLabelMax": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 32
+  },
+  "messagesCountdownCardLife": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 28800
+  },
+  "messagesCountdownCardOutlineLine": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "messagesCountdownCardPhotoGap": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 1.5
+  },
+  "messagesCountdownCardPhotoPixels": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 120
+  },
+  "messagesCountdownCardPhotoQuality": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "messagesCountdownCardPressScale": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.94
+  },
+  "messagesCountdownCardPressSeconds": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.15
+  },
+  "messagesCountdownCardRingLine": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "messagesCountdownCardRingSide": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 48.0
+  },
+  "messagesCountdownExtendStep": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "messagesCountdownIntroRecheck": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "messagesCountdownIntroSweepDelay": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "messagesCountdownIntroSweepSeconds": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "messagesCountdownIntroTopic": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "String",
+   "value": "countdown-answers"
+  },
+  "messagesCountdownMaxExtensions": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesCountdownPresets": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "[Int]",
+   "value": [
+    300,
+    600,
+    1200,
+    1800,
+    3600
+   ]
+  },
+  "messagesCountdownRingLine": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Double",
+   "value": 0.14
+  },
+  "messagesCountdownRingRate": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "(minimum: Int, maximum: Int)",
+   "value": {
+    "tuple": [
+     [
+      "minimum",
+      8
+     ],
+     [
+      "maximum",
+      15
+     ]
+    ]
+   }
+  },
+  "messagesCountdownSettle": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 900
+  },
+  "messagesCountdownShortenTokens": {
+   "file": "BrowserCore/FixedChoices+Countdown.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "messagesDevScheme": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "String",
+   "value": "plainbrowser.dev"
+  },
+  "messagesDevWebHost": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "String",
+   "value": "dev.plainbrowser.com"
+  },
+  "messagesDeviceFetchConcurrency": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "messagesDotDiameter": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "messagesDownloadProgressMaxSilence": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.25
+   }
+  },
+  "messagesDownloadProgressMinDelta": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 0.01
+  },
+  "messagesDownloadProgressMinInterval": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.125
+   }
+  },
+  "messagesDraftSaveDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.4
+   }
+  },
+  "messagesDragSlop": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "messagesEditWindow": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 900.0
+  },
+  "messagesEnrollRetryDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesFileIcon": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 40.0
+  },
+  "messagesFileMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 280.0
+  },
+  "messagesFollowDistance": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 60.0
+  },
+  "messagesFooterGlyphGap": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "messagesGalleryCoveredReads": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "messagesGalleryDecodes": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesGalleryFoldNextRow": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "messagesGalleryGateReads": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesGalleryHeightCacheLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 256
+  },
+  "messagesGalleryMenuCloseWait": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "messagesGalleryMinColumns": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesGalleryPageAhead": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "messagesGalleryPinsSynced": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "messagesGalleryRevealWaits": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 50
+  },
+  "messagesGalleryTileGap": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "messagesGalleryTileMaxWidth": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 132.0
+  },
+  "messagesGalleryViewerPageTries": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesGridColumns": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "messagesGridGap": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "messagesGroupPhotoRefLife": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 2678400.0
+  },
+  "messagesGroupPhotoRefreshDays": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "ClosedRange<Int>",
+   "value": {
+    "from": 16,
+    "through": 23
+   }
+  },
+  "messagesGroupPhotoSendingDim": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "messagesGroupPhotoServerDays": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "messagesGroupPhotoWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 20.0
+  },
+  "messagesGroupingSeconds": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 120.0
+  },
+  "messagesHandoffSettleWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesHeldCommitMaxAge": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "messagesHeldCommitsPerConversation": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "messagesHeldEnvelopesPerConversation": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "messagesHiddenAheadSeconds": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "messagesHiddenCoverAspect": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Double",
+   "value": 2.2
+  },
+  "messagesHiddenCoverInSwitcher": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesHiddenCoverOnLeave": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesHiddenGraceSeconds": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "TimeInterval",
+   "value": 0.0
+  },
+  "messagesHiddenSyncedMarks": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "messagesHiddenTapShowsAll": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "messagesHiddenUnhideWaits": {
+   "file": "BrowserCore/FixedChoices+HiddenMessages.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "messagesHistoryReadLimitBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    30.0,
+    60.0,
+    120.0,
+    240.0,
+    480.0
+   ]
+  },
+  "messagesHistoryReseedWindow": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3024000.0
+  },
+  "messagesHistoryRetryBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    15.0,
+    30.0,
+    60.0,
+    120.0,
+    240.0,
+    480.0
+   ]
+  },
+  "messagesHistoryUploadBodyBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 3145728
+  },
+  "messagesHistoryUploadDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3.0
+  },
+  "messagesInfoCompactHeaderBelowHeight": {
+   "file": "BrowserCore/FixedChoices+ChatGallery.swift",
+   "type": "Double",
+   "value": 700.0
+  },
+  "messagesInfoTallBelowHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 800.0
+  },
+  "messagesItemLeastShare": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 0.05
+  },
+  "messagesJoinAllowWait": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "TimeInterval",
+   "value": 120.0
+  },
+  "messagesJoinEnrollTries": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesJoinLifeRange": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "ClosedRange<Int>",
+   "value": {
+    "from": 60,
+    "through": 600
+   }
+  },
+  "messagesJoinPoll": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "messagesJoinRenewEarly": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "messagesJumpThreshold": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 320.0
+  },
+  "messagesKeptTrustEvents": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "messagesKeyChangeMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 360.0
+  },
+  "messagesKeyChangeSearchPages": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "messagesLeaseRereads": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "messagesLinkNarrowsPane": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesLinkSettle": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.35
+   }
+  },
+  "messagesLoadEarlierDistance": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 800.0
+  },
+  "messagesMaxDownloads": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesMaxEdits": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesMaxMediaItems": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "messagesMaxPinned": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 9
+  },
+  "messagesMeasureOnMainLimit": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 0
+  },
+  "messagesMeasureWindow": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "messagesMediaAspects": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 0.5,
+    "through": 2.0
+   }
+  },
+  "messagesMediaBubblePixels": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 800
+  },
+  "messagesMediaCacheBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 67108864
+  },
+  "messagesMediaMaxHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 320.0
+  },
+  "messagesMediaMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 260.0
+  },
+  "messagesMediaMinWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 140.0
+  },
+  "messagesMentionAvatar": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "messagesMentionListShare": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "messagesMentionQueryMax": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Int",
+   "value": 32
+  },
+  "messagesMentionRecentMessages": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 120
+  },
+  "messagesMentionRows": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesMentionTrigger": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Character",
+   "value": "@"
+  },
+  "messagesMentionsBreakGroupMute": {
+   "file": "BrowserCore/FixedChoices+Mentions.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesMenuMaxWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 250.0
+  },
+  "messagesMenuPaletteInset": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "messagesMenuPaletteSlot": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 38.0
+  },
+  "messagesMenuPressWait": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "TimeInterval",
+   "value": 1.5
+  },
+  "messagesMenuQuickReactions": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesMenuRowsHold": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "TimeInterval",
+   "value": 3.0
+  },
+  "messagesMenuSideMargin": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "messagesOpenChatVideos": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesOutboxAutoRetryWithin": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "messagesOutboxBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    15.0,
+    30.0
+   ]
+  },
+  "messagesOutboxGiveUpAfter": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "messagesOwedWriteBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    15.0,
+    30.0,
+    60.0,
+    120.0,
+    240.0,
+    480.0
+   ]
+  },
+  "messagesPageArrivalDim": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "messagesPageArrivalTravel": {
+   "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "messagesParkedEffectLife": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 5270400.0
+  },
+  "messagesPhotoMaxBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 26214400
+  },
+  "messagesPhotoMaxPixels": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 2048
+  },
+  "messagesPhotoPreparingShare": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "messagesPhotoQuality": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 0.82
+  },
+  "messagesPictureCacheBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 50331648
+  },
+  "messagesPinCarryScale": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "CGFloat",
+   "value": 1.1
+  },
+  "messagesPinCarryShadowOffset": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "CGFloat",
+   "value": 6.0
+  },
+  "messagesPinCarryShadowOpacity": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Float",
+   "value": 0.22
+  },
+  "messagesPinCarryShadowRadius": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "CGFloat",
+   "value": 10.0
+  },
+  "messagesPinMoveHold": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "messagesPinnedPressAlpha": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "CGFloat",
+   "value": 0.55
+  },
+  "messagesProdWebHost": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "String",
+   "value": "plainbrowser.com"
+  },
+  "messagesProfilePhotoCheck": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 21600.0
+  },
+  "messagesProfilePhotoMargin": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 604800.0
+  },
+  "messagesProfileRecheck": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "messagesQueuePage": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "messagesQuickReactions": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "[String]",
+   "value": [
+    "❤️",
+    "👍",
+    "👎",
+    "😂",
+    "‼️",
+    "❓"
+   ]
+  },
+  "messagesQuoteSearchPages": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "messagesReactionDefaultStep": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.01
+  },
+  "messagesReactionDefaultWeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "messagesReactionEmojiKept": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "messagesReactionHalfLife": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 1209600.0
+  },
+  "messagesReactionUsesPerEmoji": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "messagesReadingLookDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.25
+   }
+  },
+  "messagesReconnectBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    15.0,
+    30.0
+   ]
+  },
+  "messagesReconnectJitter": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "messagesReorderRecheck": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "TimeInterval",
+   "value": 0.33
+  },
+  "messagesReplySwipeArm": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 56.0
+  },
+  "messagesReplySwipeSlop": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "messagesReportAccountsMax": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesReportChosenMax": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "messagesReportContextEachSide": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "messagesReportContextMax": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "messagesReportDoneHold": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.9
+   }
+  },
+  "messagesReportNoteBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 1120
+  },
+  "messagesReportNoteScalars": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Int",
+   "value": 280
+  },
+  "messagesRequestCardPictureMaxHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 220.0
+  },
+  "messagesRequestRecheckLimit": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "messagesRequestTimeout": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 20.0
+  },
+  "messagesRequestsFromAnyone": {
+   "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesResetProofLimit": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "messagesResetProofSendLimit": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "messagesRetireDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.25
+   }
+  },
+  "messagesRetryAfterRange": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "ClosedRange<TimeInterval>",
+   "value": {
+    "from": 0.0,
+    "through": 86400.0
+   }
+  },
+  "messagesRetrySettle": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 1.2
+  },
+  "messagesRowAvatarMaxSide": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "CGFloat",
+   "value": 48.0
+  },
+  "messagesRowAvatarPixels": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 144
+  },
+  "messagesSealingRoom": {
+   "file": "BrowserCore/VideoFit.swift",
+   "type": "Int64",
+   "value": 25600
+  },
+  "messagesSealingShare": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 0.05
+  },
+  "messagesSearchWaitStep": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.05
+   }
+  },
+  "messagesSeenFaceOverlap": {
+   "file": "BrowserCore/FixedChoices+GroupSeen.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "messagesSeenFaceSide": {
+   "file": "BrowserCore/FixedChoices+GroupSeen.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "messagesSeenFaces": {
+   "file": "BrowserCore/FixedChoices+GroupSeen.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesSeenFollowsReadReceipts": {
+   "file": "BrowserCore/FixedChoices+GroupSeen.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "messagesSendConfirmWait": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 4.0
+   }
+  },
+  "messagesSendRowPeople": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesSendTailLimit": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 12
+  },
+  "messagesSendingBarHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "messagesSendingCancel": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "messagesSendingCancelShade": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.55
+  },
+  "messagesSendsEndLook": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "messagesSetupMinColumn": {
+   "file": "BrowserCore/FixedChoices+Join.swift",
+   "type": "CGFloat",
+   "value": 200.0
+  },
+  "messagesShareCardWait": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "messagesSignOutFlushWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3.0
+  },
+  "messagesSnapshotCacheCapacity": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "messagesStackFlick": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 400.0
+  },
+  "messagesStackHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 250.0
+  },
+  "messagesStackSwipe": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 60.0
+  },
+  "messagesStackTurn": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "messagesStackWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 220.0
+  },
+  "messagesStreamMaxAge": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 870.0
+  },
+  "messagesStreamMaxBufferedLines": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 4096
+  },
+  "messagesStreamSilence": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "messagesStreamStableAfter": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "messagesThreadCap": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 6000
+  },
+  "messagesTimeBreakSeconds": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 3600.0
+  },
+  "messagesTimestampReveal": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 64.0
+  },
+  "messagesTransferRetries": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    2.0,
+    10.0,
+    30.0,
+    120.0,
+    600.0
+   ]
+  },
+  "messagesTransferTimeout": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "messagesTrayFile": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 64.0
+  },
+  "messagesTrayHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 112.0
+  },
+  "messagesTrayLeast": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 40.0
+  },
+  "messagesTrayLeaves": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 96.0
+  },
+  "messagesTrayLeavesLines": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 2.5
+  },
+  "messagesTrayLowFace": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 56.0
+  },
+  "messagesTrayLowPlay": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "messagesTrayLowWidths": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 96.0,
+    "through": 112.0
+   }
+  },
+  "messagesTrayPixels": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 450
+  },
+  "messagesTrayPlay": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 34.0
+  },
+  "messagesTrayShortHeight": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 72.0
+  },
+  "messagesTrayShortWidths": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 76.0,
+    "through": 112.0
+   }
+  },
+  "messagesTrayWidths": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 84.0,
+    "through": 150.0
+   }
+  },
+  "messagesTypingFaces": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "messagesTypingHandoff": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "messagesTypingMinGap": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3.5
+  },
+  "messagesTypingRefresh": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 5.0
+  },
+  "messagesTypingTimeout": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesUnsendWindow": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 120.0
+  },
+  "messagesUploadedShare": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 0.96
+  },
+  "messagesVideoControlsStay": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "messagesVideoFill": {
+   "file": "BrowserCore/VideoFit.swift",
+   "type": "Double",
+   "value": 0.92
+  },
+  "messagesVideoMaxBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 104857600
+  },
+  "messagesVideoPreparingShare": {
+   "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "messagesVideoRowWidth": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 520.0
+  },
+  "messagesVideoSkip": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "messagesVideoSoundBitrate": {
+   "file": "BrowserCore/VideoFit.swift",
+   "type": "Int",
+   "value": 96000
+  },
+  "messagesVideoSourceMaxBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int64",
+   "value": 4294967296
+  },
+  "messagesVideoSteps": {
+   "file": "BrowserCore/VideoFit.swift",
+   "type": "[(longSide: Int, least: Int, most: Int)]",
+   "value": [
+    {
+     "tuple": [
+      [
+       "longSide",
+       1280
+      ],
+      [
+       "least",
+       2400000
+      ],
+      [
+       "most",
+       8000000
+      ]
+     ]
+    },
+    {
+     "tuple": [
+      [
+       "longSide",
+       960
+      ],
+      [
+       "least",
+       1400000
+      ],
+      [
+       "most",
+       5000000
+      ]
+     ]
+    },
+    {
+     "tuple": [
+      [
+       "longSide",
+       640
+      ],
+      [
+       "least",
+       850000
+      ],
+      [
+       "most",
+       2500000
+      ]
+     ]
+    }
+   ]
+  },
+  "messagesViewerDismissFlick": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 500.0
+  },
+  "messagesViewerDismissShare": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.28
+  },
+  "messagesViewerDoubleTapZoom": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 2.5
+  },
+  "messagesViewerFileTries": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "messagesViewerMaxZoom": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "messagesViewerMinScale": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "messagesViewerWarmUpSliceBudget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.002
+   }
+  },
+  "messagesViewerWarmUpSlices": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesVisibleInterval": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesVisibleRetry": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "messagesWaitingReplyKeep": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "messagesWriteRetryDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 15.0
+  },
+  "metCodeLife": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "metCodesMax": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "minTitleSearchLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "mistypedEndings": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "[String: String]",
+   "value": {
+    "map": [
+     [
+      "clm",
+      "com"
+     ],
+     [
+      "con",
+      "com"
+     ],
+     [
+      "cpm",
+      "com"
+     ],
+     [
+      "xom",
+      "com"
+     ],
+     [
+      "vom",
+      "com"
+     ],
+     [
+      "cim",
+      "com"
+     ],
+     [
+      "cmo",
+      "com"
+     ],
+     [
+      "ocm",
+      "com"
+     ],
+     [
+      "comm",
+      "com"
+     ],
+     [
+      "coom",
+      "com"
+     ],
+     [
+      "ccom",
+      "com"
+     ],
+     [
+      "comn",
+      "com"
+     ],
+     [
+      "conm",
+      "com"
+     ],
+     [
+      "cokm",
+      "com"
+     ],
+     [
+      "coim",
+      "com"
+     ],
+     [
+      "ogr",
+      "org"
+     ],
+     [
+      "rog",
+      "org"
+     ],
+     [
+      "prg",
+      "org"
+     ],
+     [
+      "irg",
+      "org"
+     ],
+     [
+      "otg",
+      "org"
+     ],
+     [
+      "orh",
+      "org"
+     ],
+     [
+      "orgg",
+      "org"
+     ],
+     [
+      "oorg",
+      "org"
+     ],
+     [
+      "or",
+      "org"
+     ],
+     [
+      "nte",
+      "net"
+     ],
+     [
+      "ent",
+      "net"
+     ],
+     [
+      "ner",
+      "net"
+     ],
+     [
+      "nwt",
+      "net"
+     ],
+     [
+      "nrt",
+      "net"
+     ],
+     [
+      "nett",
+      "net"
+     ],
+     [
+      "neet",
+      "net"
+     ],
+     [
+      "eud",
+      "edu"
+     ],
+     [
+      "edy",
+      "edu"
+     ],
+     [
+      "deu",
+      "edu"
+     ]
+    ]
+   }
+  },
+  "moderationAppealCounterFrom": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 900
+  },
+  "moderationAppealCounterOverLimit": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "moderationAppealMaxBytes": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 4000
+  },
+  "moderationAppealMaxCharacters": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "moderationAppealMinCharacters": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "motionFollowsReduceMotion": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "nearbyAdvertiseMax": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 540.0
+  },
+  "nearbyAroundFastFor": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "nearbyAroundForget": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 8.0
+  },
+  "nearbyAroundInterval": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "nearbyAroundSlowInterval": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 5.0
+  },
+  "nearbyCodeLife": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "nearbyConnectionsPerSecond": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "nearbyDeniedRetry": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "nearbyForget": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "nearbyNamingLife": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 300.0
+  },
+  "nearbyOwnNamesKept": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "nearbyPeersAtMost": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "nearbyProbeBackoff": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "nearbyProbeInterval": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "nearbyProbeMisses": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "nearbyProbeTimeout": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 5.0
+  },
+  "nearbyProbesAtOnce": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "nearbyQuietAfter": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 20.0
+  },
+  "nearbyRegisterTimeout": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 5.0
+  },
+  "nearbyResolveBatch": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "Int",
+   "value": 16
+  },
+  "nearbyResolveInterval": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "nearbyRestartDelay": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 3.0
+  },
+  "nearbyRetryInterval": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "nearbyTokenRotation": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 240.0
+  },
+  "nearbyUnknownRetry": {
+   "file": "BrowserCore/FixedChoices+Nearby.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "newTabSheetDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "newTabSwipeThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 80.0
+  },
+  "newTabsOpenAtEnd": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "nothingThereBumpTravel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "noticesAnswerBytes": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 2097152
+  },
+  "noticesBarrenPages": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "noticesDraftKeptCharacters": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 10000
+  },
+  "noticesDraftSaveDelay": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "noticesDraftSaveMaxInterval": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
+  "noticesIDMaxLength": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "noticesLimitWaitMax": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "noticesNoteScalars": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 280
+  },
+  "noticesPlacePages": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "noticesRefreshInterval": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "noticesSeenBatch": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 50
+  },
+  "noticesSeenRounds": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "noticesTextLines": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 6
+  },
+  "noticesTextScalars": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "noticesToastPages": {
+   "file": "BrowserCore/FixedChoices+Notices.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "notificationsBannerDelay": {
+   "file": "BrowserCore/FixedChoices+NotificationsAsk.swift",
+   "type": "TimeInterval",
+   "value": 0.35
+  },
+  "notificationsLineOffers": {
+   "file": "BrowserCore/FixedChoices+NotificationsAsk.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "notificationsProvisional": {
+   "file": "BrowserCore/FixedChoices+NotificationsAsk.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "notificationsStepOffers": {
+   "file": "BrowserCore/FixedChoices+NotificationsAsk.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "openerSwipeCommit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3333333333333333
+  },
+  "openerSwipeFlickSpeed": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "otherDeviceClockMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 172800.0
+  },
+  "otherDeviceLifetime": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1209600.0
+  },
+  "otherDeviceRefreshInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "packageAgreementsKept": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 512
+  },
+  "packageChipsPerMessage": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 8
+  },
+  "packageCueWords": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "[String]",
+   "value": [
+    "tracking",
+    "track",
+    "shipment",
+    "shipping",
+    "package",
+    "parcel",
+    "delivery",
+    "guia",
+    "rastreo",
+    "rastrear",
+    "seguimiento",
+    "envio",
+    "paquete",
+    "pedido",
+    "entrega"
+   ]
+  },
+  "packageMinimumDigits": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 9
+  },
+  "packagePagePieces": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "packagePageReadLength": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 200000
+  },
+  "packagePageValueLimit": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "packageReceivedKeep": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "TimeInterval",
+   "value": 2592000.0
+  },
+  "packageTypedInputLimit": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "packageTypedLength": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "ClosedRange<Int>",
+   "value": {
+    "from": 8,
+    "through": 40
+   }
+  },
+  "packageTypedMinimumDigits": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "packagesLimit": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "pagePinchArmScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.7
+  },
+  "pagePinchDisarmScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.78
+  },
+  "pageSheetHostScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "pageSheetPopoverArrow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(height: Double, base: Double, shoulder: Double, tip: Double)",
+   "value": {
+    "tuple": [
+     [
+      "height",
+      13.0
+     ],
+     [
+      "base",
+      30.0
+     ],
+     [
+      "shoulder",
+      4.0
+     ],
+     [
+      "tip",
+      3.0
+     ]
+    ]
+   }
+  },
+  "pageSheetTightSpacing": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(top: Double, bottom: Double, minimumRows: Double)",
+   "value": {
+    "tuple": [
+     [
+      "top",
+      16.0
+     ],
+     [
+      "bottom",
+      12.0
+     ],
+     [
+      "minimumRows",
+      4.0
+     ]
+    ]
+   }
+  },
+  "pageTopEaseFrameGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "pageTopEaseReach": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 120.0
+  },
+  "pageTopHoldLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "pageZoomSteps": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "[Double]",
+   "value": [
+    0.5,
+    0.75,
+    0.85,
+    1.0,
+    1.15,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.5,
+    3.0
+   ]
+  },
+  "paneDropEdge": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "paneDropTint": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.12
+  },
+  "paneFocusFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.15
+  },
+  "paneFocusHairline": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "paneUnfocusedDim": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "paneUnfocusedDimDark": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.14
+  },
+  "paneUnfocusedDimHighContrast": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "paperHapticCrisp": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "paperHapticSoft": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "paperHapticsMinimumWay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.1
+  },
+  "passkeysEnabled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "passportCardAspect": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Double",
+   "value": 1.586
+  },
+  "passportCardMaxWidth": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Double",
+   "value": 400.0
+  },
+  "passportCardSettle": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.45
+  },
+  "passportCodeAskAgainAfter": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.45
+   }
+  },
+  "passportKeyboardSettle": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.3
+  },
+  "passportKeyboardWait": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.6
+  },
+  "passportPrintHold": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.9
+  },
+  "passportPrintLetter": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.07
+  },
+  "passportPrintRise": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "passportPrintStampDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.25
+  },
+  "passportSessionWait": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "passportStartFreshAskDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.6
+  },
+  "passwordsFromSystemAutoFill": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "perSiteChoicesRemembered": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "phoneBarForwardMinWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 390.0
+  },
+  "pillGrabberClearance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "pillGrabberHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "pillGrabberInset": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "pillGrabberWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 36.0
+  },
+  "pillHostFadeWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 18.0
+  },
+  "pillHostMinimumScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "pillHostRevealStrip": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "pinchTipMenuSummaries": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "placesChipsPerRow": {
+   "file": "BrowserCore/FixedChoices+Packages.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "plainTeamAvatarCornerShare": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Double",
+   "value": 0.22916666666666666
+  },
+  "popupMaxURLLength": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Int",
+   "value": 8192
+  },
+  "popupRetellAfterTap": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "popupsCountedPerPage": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Int",
+   "value": 100
+  },
+  "popupsNeedATap": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "popupsOpenedPerPage": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "popupsOpenedPerTab": {
+   "file": "BrowserCore/FixedChoices+Popups.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "postFrameLoadWait": {
+   "file": "BrowserCore/FixedChoices+PostFrame.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 15.0
+   }
+  },
+  "postFrameMaxLiveEmbeds": {
+   "file": "BrowserCore/FixedChoices+PostFrame.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "postFrameMeasureWait": {
+   "file": "BrowserCore/FixedChoices+PostFrame.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "postFramePlatforms": {
+   "file": "BrowserCore/FixedChoices+PostFrame.swift",
+   "type": "Set<SocialLink.Platform>",
+   "value": {
+    "set": [
+     {
+      "case": "instagram"
+     },
+     {
+      "case": "tiktok"
+     },
+     {
+      "case": "x"
+     },
+     {
+      "case": "youtube"
+     },
+     {
+      "case": "reddit"
+     },
+     {
+      "case": "facebook"
+     },
+     {
+      "case": "threads"
+     },
+     {
+      "case": "spotify"
+     }
+    ]
+   }
+  },
+  "postViewRevealProgress": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "postViewRevealWait": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "postViewerHeaderHeight": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Double",
+   "value": 52.0
+  },
+  "postViewerLoadsBeforeTap": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "postViewerSwipeCommit": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Double",
+   "value": 0.3333333333333333
+  },
+  "postViewerSwipeFlickSpeed": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "postViewerSwipeTravel": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "postViewerWarmSeconds": {
+   "file": "BrowserCore/FixedChoices+PostViewer.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "priorityBlocklist": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": "blocklist-01"
+  },
+  "privacyReportDays": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 30
+  },
+  "privateCoverInSwitcher": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "privateLockColumnWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 360.0
+  },
+  "privateLockMarkHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.36
+  },
+  "privateLockWaitsForMedia": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "privateNameEndings": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "[String]",
+   "value": [
+    "local",
+    "localhost",
+    "localdomain",
+    "internal",
+    "intranet",
+    "corp",
+    "lan",
+    "home",
+    "home.arpa",
+    "arpa",
+    "test",
+    "example",
+    "invalid",
+    "onion",
+    "ts.net"
+   ]
+  },
+  "privatePillKeepsHostCharacters": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "privateTabsLock": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "privateTabsSaveDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "privateTabsSkipRecentlyClosed": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "privateTabsSurviveRelaunch": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "privateUnlockAsksByItself": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "prodPlainTeamAccountID": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "String",
+   "value": "ea0eb3ad-3552-4607-8a0c-bb7ae0433c0e"
+  },
+  "prodPlainTeamAccountKey": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "String",
+   "value": "YwKC1ivrXtcWPMjZ-tYjfyfkRn2mFRGcsNoob-3l8_g"
+  },
+  "profileNameLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "profileNameMax": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "profilePhotoCoverSettle": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.45
+  },
+  "profilePhotoMaxZoom": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "CGFloat",
+   "value": 4.0
+  },
+  "profilePhotoQuality": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "profilePhotoSide": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 320
+  },
+  "profilePhotoSourceMax": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 2048
+  },
+  "profilePhotoToFriends": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "progressCreep": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(interval: Double, quiet: Double, ceiling: Double, step: Double)",
+   "value": {
+    "tuple": [
+     [
+      "interval",
+      0.25
+     ],
+     [
+      "quiet",
+      0.5
+     ],
+     [
+      "ceiling",
+      0.35
+     ],
+     [
+      "step",
+      0.12
+     ]
+    ]
+   }
+  },
+  "publicEndings": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "com",
+     "org",
+     "net",
+     "edu",
+     "gov",
+     "mil",
+     "int",
+     "info",
+     "biz",
+     "name",
+     "pro",
+     "app",
+     "dev",
+     "page",
+     "xyz",
+     "online",
+     "site",
+     "store",
+     "shop",
+     "tech",
+     "blog",
+     "news",
+     "cloud",
+     "design",
+     "art",
+     "games",
+     "media",
+     "live",
+     "life",
+     "world",
+     "today",
+     "space",
+     "website",
+     "agency",
+     "studio",
+     "digital",
+     "email",
+     "social",
+     "club",
+     "fun",
+     "wiki",
+     "link",
+     "one",
+     "top",
+     "nyc",
+     "london",
+     "berlin",
+     "paris",
+     "tokyo",
+     "travel",
+     "museum",
+     "aero",
+     "coop",
+     "jobs",
+     "mobi",
+     "tel",
+     "asia",
+     "cat",
+     "post",
+     "google",
+     "apple",
+     "amazon",
+     "microsoft",
+     "gay",
+     "bank",
+     "insurance",
+     "health",
+     "law",
+     "music",
+     "film",
+     "photo",
+     "photography",
+     "codes",
+     "software",
+     "systems",
+     "network",
+     "education",
+     "academy",
+     "school",
+     "university",
+     "church",
+     "city",
+     "community",
+     "company",
+     "group",
+     "inc",
+     "llc",
+     "ltd",
+     "solutions",
+     "services",
+     "support"
+    ]
+   }
+  },
+  "pullSpinnerLongest": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.5
+  },
+  "pullTintTurns": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "pullToRefreshThreshold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 80.0
+  },
+  "qrCorrectionLevel": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "String",
+   "value": "Q"
+  },
+  "qrQuietZoneModules": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "quantumTailScan": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "readerSwipeEdgeZone": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 24.0
+  },
+  "readerSwipeHoldLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "readingCharactersPerMinute": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1250
+  },
+  "readingListKeepsReaderCopy": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "readingListLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "readingListMarksReadOnOpen": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "readingListOpensCopyWhenOffline": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "readingListRanksInSuggestions": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "recentPagesScan": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "recentlyClosedLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 25
+  },
+  "remoteSuggestionsInPrivateTabs": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": false
+  },
+  "scanCheckTimeout": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "scanLineDuration": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 2.0
+  },
+  "scanRearmDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 0.5
+  },
+  "scanRetryMax": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "searchIndexBatch": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "searchIndexInlineLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "searchSheetCollapseProgress": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.72
+  },
+  "searchSheetFlickVelocity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 500.0
+  },
+  "searchSheetShortScreen": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 560.0
+  },
+  "searchSheetTopShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.187
+  },
+  "sendInPlainSheetShare": {
+   "file": "BrowserCore/FixedChoices+ShareGrid.swift",
+   "type": "Double",
+   "value": 0.72
+  },
+  "shareSaveImportDelay": {
+   "file": "BrowserCore/FixedChoices+ShareSaves.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.0
+   }
+  },
+  "shareSaveTempLife": {
+   "file": "BrowserCore/FixedChoices+ShareSaves.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "shortTitleBoilerplate": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "home",
+     "homepage",
+     "home page",
+     "official site",
+     "official website",
+     "the official site",
+     "welcome",
+     "start",
+     "startseite",
+     "inicio",
+     "accueil",
+     "index",
+     "main page",
+     "untitled"
+    ]
+   }
+  },
+  "shortTitleCacheLimit": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 512
+  },
+  "shortTitleFillerWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "official",
+     "video",
+     "audio",
+     "lyrics",
+     "lyric",
+     "visualizer",
+     "pictures",
+     "photos",
+     "updated",
+     "prices",
+     "free",
+     "hd",
+     "4k",
+     "remastered",
+     "easy",
+     "best",
+     "delicious",
+     "new"
+    ]
+   }
+  },
+  "shortTitleKeyWordLength": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "shortTitleLabels": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "opinion",
+     "analysis",
+     "live",
+     "live updates",
+     "markets live",
+     "breaking",
+     "breaking news",
+     "watch",
+     "video",
+     "exclusive",
+     "review",
+     "explainer",
+     "podcast",
+     "newsletter",
+     "sponsored"
+    ]
+   }
+  },
+  "shortTitleLongWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "shortTitleMinimumWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "shortTitleModelMaximumLength": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 48
+  },
+  "shortTitleModelMinimumWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "shortTitleModelRuns": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "shortTitleModelSkipsLowPower": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "shortTitleResponseTokens": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 32
+  },
+  "shortTitleSiteSeparator": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "String",
+   "value": "–"
+  },
+  "shortTitleSiteWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "shortTitleSmallWords": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Set<String>",
+   "value": {
+    "set": [
+     "a",
+     "an",
+     "the",
+     "of",
+     "to",
+     "in",
+     "on",
+     "at",
+     "for",
+     "from",
+     "by",
+     "with",
+     "and",
+     "or",
+     "as",
+     "that",
+     "is",
+     "are",
+     "be",
+     "this",
+     "it",
+     "its",
+     "into",
+     "how",
+     "what",
+     "why",
+     "el",
+     "la",
+     "los",
+     "las",
+     "de",
+     "del",
+     "y",
+     "en",
+     "un",
+     "una",
+     "para",
+     "por",
+     "con",
+     "le",
+     "les",
+     "des",
+     "du",
+     "et",
+     "une",
+     "pour",
+     "der",
+     "die",
+     "das",
+     "und",
+     "für",
+     "mit",
+     "von",
+     "im"
+    ]
+   }
+  },
+  "shortTitlesOnDeviceOnly": {
+   "file": "BrowserCore/FixedChoices+ShortTitles.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "sidePaneDismissShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "sidePaneDividerDismissFlick": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "sidePaneDividerFlick": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 500.0
+  },
+  "sidePaneDividerTarget": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 44.0
+  },
+  "sidePaneFieldHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 36.0
+  },
+  "sidePaneFieldPadding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "sidePaneFieldSymbolGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 6.0
+  },
+  "sidePaneFlickVelocity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 500.0
+  },
+  "sidePaneFraction": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "sidePaneHalfFraction": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "sidePaneHeaderButtonOverlap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "sidePaneHeaderTrailing": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "sidePaneMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "sidePaneMinimumWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 250.0
+  },
+  "sidePaneOpenFraction": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3333333333333333
+  },
+  "sidePaneOverdragFactor": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "sidePanePageMinimumWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 375.0
+  },
+  "sidePanePickerGlyphClearance": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "sidePanePickerGlyphPadding": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "sidePanePickerInset": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "sidePanePickerLabelGap": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 5.0
+  },
+  "sidePanePickerLabelPadding": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "sidePanePickerOverlap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "sidePanePickerTarget": {
+   "file": "BrowserCore/FixedChoices+SidePanePicker.swift",
+   "type": "Double",
+   "value": 44.0
+  },
+  "sidePaneProjection": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.18
+  },
+  "sidePaneReleaseStillness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.06
+  },
+  "sidePaneSnapSpacing": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 64.0
+  },
+  "sidePaneSnapTickHysteresis": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "sidePaneStatusItemsGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 16.0
+  },
+  "sidePaneWideFraction": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6666666666666666
+  },
+  "sideTabsMinimumPageWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 640.0
+  },
+  "sidebarCombineBand": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "sidebarCombineDwell": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.2
+  },
+  "sidebarExpandedWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 260.0
+  },
+  "sidebarRailMinimumPageWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 600.0
+  },
+  "sidebarRailWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 52.0
+  },
+  "sidebarSeparateTrackpadScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.35
+  },
+  "sidebarSeparateTravel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 28.0
+  },
+  "sidebarShowsWithOneTab": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "sidebarTitlesTick": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(on: Double, off: Double)",
+   "value": {
+    "tuple": [
+     [
+      "on",
+      0.6
+     ],
+     [
+      "off",
+      0.4
+     ]
+    ]
+   }
+  },
+  "siteClaimFirstLook": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 120.0
+   }
+  },
+  "siteClaimLife": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 604800.0
+  },
+  "siteClaimLookGap": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 30.0
+   }
+  },
+  "siteClaimQuickLooks": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "siteClaimSlowLookGap": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 360.0
+   }
+  },
+  "siteClaimStillWaiting": {
+   "file": "BrowserCore/SiteComments/FixedChoices+SiteComments.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "siteIconCornerShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.22
+  },
+  "siteIconPlateMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.125
+  },
+  "slowLineDelay": {
+   "file": "BrowserCore/FixedChoices+Passport.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
+  "soundtrackCutFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.06
+  },
+  "soundtrackDuckFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.5
+  },
+  "soundtrackEnabled": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "soundtrackEndFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.7
+  },
+  "soundtrackFadeIn": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.6
+  },
+  "soundtrackLevelStep": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.005
+  },
+  "soundtrackLook": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "soundtrackMuteFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.2
+  },
+  "soundtrackOtherAudioFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "soundtrackReleasePadding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.03
+  },
+  "soundtrackReturnFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.6
+  },
+  "soundtrackSceneFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "soundtrackSchedulingMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.01
+  },
+  "soundtrackStartLead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.05
+  },
+  "soundtrackStingerGapBeats": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "soundtrackTakeoverFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "soundtrackVoiceOverFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.8
+  },
+  "soundtrackVoiceOverLevel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "splashBurstHaptic": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(intensity: Double, sharpness: Double, body: Double)",
+   "value": {
+    "tuple": [
+     [
+      "intensity",
+      1.0
+     ],
+     [
+      "sharpness",
+      0.45
+     ],
+     [
+      "body",
+      0.06
+     ]
+    ]
+   }
+  },
+  "splashContentZoom": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.08
+  },
+  "splashCrackleHapticIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(from: Double, to: Double)",
+   "value": {
+    "tuple": [
+     [
+      "from",
+      0.55
+     ],
+     [
+      "to",
+      0.8
+     ]
+    ]
+   }
+  },
+  "splashDive": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.66
+  },
+  "splashDiveHapticIntensity": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(from: Double, to: Double)",
+   "value": {
+    "tuple": [
+     [
+      "from",
+      0.5
+     ],
+     [
+      "to",
+      1.0
+     ]
+    ]
+   }
+  },
+  "splashDiveHapticSharpness": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(from: Double, to: Double)",
+   "value": {
+    "tuple": [
+     [
+      "from",
+      0.3
+     ],
+     [
+      "to",
+      0.9
+     ]
+    ]
+   }
+  },
+  "splashDiveHapticSpacing": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.75
+  },
+  "splashDiveHapticTaps": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 7
+  },
+  "splashFirstRunWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.35
+  },
+  "splashFoldDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.36
+  },
+  "splashFoldHandoff": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.2
+  },
+  "splashFoldHaptic": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(intensity: Double, sharpness: Double)",
+   "value": {
+    "tuple": [
+     [
+      "intensity",
+      0.95
+     ],
+     [
+      "sharpness",
+      0.7
+     ]
+    ]
+   }
+  },
+  "splashFoldSettle": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.1
+  },
+  "splashFolds": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "splashHandoff": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.3
+  },
+  "splashHaptics": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "splashHapticsEngineRestarts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "splashHapticsRestartDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.05
+  },
+  "splashKeyboardAt": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.45
+  },
+  "splashMarkWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 152.0
+  },
+  "splashMinimumTime": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.55
+  },
+  "splashRendererLead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.08
+  },
+  "splashRiseHandoff": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.2
+  },
+  "splashSettleHaptic": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(intensity: Double, sharpness: Double)",
+   "value": {
+    "tuple": [
+     [
+      "intensity",
+      0.65
+     ],
+     [
+      "sharpness",
+      0.35
+     ]
+    ]
+   }
+  },
+  "splashSkipFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.12
+  },
+  "splashStatusBarAt": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.45
+  },
+  "splitEntryMenuTitleLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 24
+  },
+  "splitEntryUnfocusedAlpha": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.55
+  },
+  "splitEntryUnfocusedAlphaDark": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.78
+  },
+  "splitIsOneTabEntry": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "splitMinimumPaneWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 375.0
+  },
+  "splitTipDrags": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "spotlightGetsNoPages": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "startMakingRest": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "startPictureIdleDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "statusItemsGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "statusItemsReach": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 57.0
+  },
+  "statusRegionAssumedWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 144.0
+  },
+  "statusRegionBottomPadding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "statusRegionPadding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 20.0
+  },
+  "statusZoneAssumedMinimumTop": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 64.0
+  },
+  "statusZoneRounding": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 2.0
+  },
+  "storeReadRetryDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "storeWriteRetryDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 15.0
+   }
+  },
+  "stripRevealDragTravel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 8.0
+  },
+  "stripTuckFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 0.16666666666666666,
+    "through": 0.6
+   }
+  },
+  "subframeImageSourceLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 65536
+  },
+  "subframesKept": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 32
+  },
+  "suggestionCacheLifetime": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 600.0
+   }
+  },
+  "suggestionCacheSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "suggestionHoldWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.12
+   }
+  },
+  "suggestionPreconnectInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 45.0
+   }
+  },
+  "suggestionTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "summariesLeaveNoTrace": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "summariesOnDeviceOnly": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "summaryCharactersPerToken": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 3.0
+  },
+  "summaryContextRetryScales": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "[Double]",
+   "value": [
+    0.5,
+    0.25
+   ]
+  },
+  "summaryDeclineMark": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": "[[NO SUMMARY]]"
+  },
+  "summaryLoadWait": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "summaryMaxPageText": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 24000
+  },
+  "summaryMaxPoints": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "summaryMaxSections": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "summaryModelSilence": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 12.0
+   }
+  },
+  "summaryOpeningShare": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "summaryPageReadTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "summaryRecoveryWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 20.0
+   }
+  },
+  "summaryRedrawInterval": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.066
+   }
+  },
+  "summaryRefitMargin": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "summaryReservedTokens": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 700
+  },
+  "summaryResponseTokens": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 800
+  },
+  "summaryRetryBackoff": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "switchedOffToastButton": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": {
+    "localized": "Settings"
+   }
+  },
+  "switcherHintMaxShows": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "switcherHintProgress": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.16
+  },
+  "switcherHintRise": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.32
+  },
+  "switcherHintSettle": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "switcherHintWindow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.5
+  },
+  "switcherSplitIsOneCard": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "switcherSplitSeam": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "switcherStandAsideClearance": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.3333333333333333
+  },
+  "syncBatchSize": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "systemSyncLaunchDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 5.0
+   }
+  },
+  "tabGalleryColumns": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(narrow: Int, wide: Int)",
+   "value": {
+    "tuple": [
+     [
+      "narrow",
+      2
+     ],
+     [
+      "wide",
+      4
+     ]
+    ]
+   }
+  },
+  "tabGalleryGridAspect": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(min: Double, max: Double)",
+   "value": {
+    "tuple": [
+     [
+      "min",
+      0.55
+     ],
+     [
+      "max",
+      1.1
+     ]
+    ]
+   }
+  },
+  "tabGalleryMinGridCardWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 300.0
+  },
+  "tabGalleryPreviewCacheBytes": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 67108864
+  },
+  "tabGallerySparseCardWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 390.0
+  },
+  "tabGallerySparseCount": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 4
+  },
+  "tabGalleryWideWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 640.0
+  },
+  "tabListHairlineInk": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(light: CGFloat, dark: CGFloat)",
+   "value": {
+    "tuple": [
+     [
+      "light",
+      0.2
+     ],
+     [
+      "dark",
+      0.24
+     ]
+    ]
+   }
+  },
+  "tabListStaysOnceShown": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "tabRowShowsWithOneTab": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "tabSaveDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "tabSearchOpenLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 50
+  },
+  "tabStripCloseHold": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 1.5
+  },
+  "tabStripDividers": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "tabStripFlatTitleInk": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(light: CGFloat, dark: CGFloat)",
+   "value": {
+    "tuple": [
+     [
+      "light",
+      0.62
+     ],
+     [
+      "dark",
+      0.78
+     ]
+    ]
+   }
+  },
+  "tabStripHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 34.0
+  },
+  "tabStripItemWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 140.0
+  },
+  "tabStripPlateSolid": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "tabStripStatusGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 10.0
+  },
+  "tabStripTitlesCentered": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "tabWriteAttempts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "tabWriteRetryDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.1
+   }
+  },
+  "tabsTipDisplays": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1
+  },
+  "tabsTipOpens": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "teamAssistCheckInterval": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "teamCloudAnswerWait": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 9.0
+   }
+  },
+  "teamCloudFailingWindow": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "TimeInterval",
+   "value": 600.0
+  },
+  "teamCloudFailuresToSkip": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "teamConsentAskWait": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 3.0
+   }
+  },
+  "teamConsentCardVersion": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "teamForgetUnsureAfter": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
+  },
+  "teamHelpEraseSeenLimit": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 64
+  },
+  "teamHelpLogLimit": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 200
+  },
+  "teamLogAnswerMaxScalars": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "teamQuestionLifetime": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "TimeInterval",
+   "value": 8.0
+  },
+  "teamQuestionMaxScalars": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 500
+  },
+  "teamReportSubjectMaxScalars": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 80
+  },
+  "teamReportWordsMaxScalars": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "teamWelcomeWait": {
+   "file": "BrowserCore/FixedChoices+PlainTeam.swift",
+   "type": "TimeInterval",
+   "value": 15.0
+  },
+  "textFollowsDynamicType": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "thumbnailWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 260.0
+  },
+  "timedRowOneLineWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 320.0
+  },
+  "toastDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 4.0
+   }
+  },
+  "toastInstructionDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "toastStaleAfter": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 120.0
+   }
+  },
+  "toastUnaskedDuration": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 8.0
+   }
+  },
+  "toastWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 420.0
+  },
+  "topBandCollapsedWithoutStatus": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 45.0
+  },
+  "topBandHostRow": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 30.0
+  },
+  "topBarCollapsedScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.7647058823529411
+  },
+  "topBarFieldCenteredMinWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 280.0
+  },
+  "topBarHeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 44.0
+  },
+  "topBarHidesStatusItemsWhileReading": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "topBarMinimumLane": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 520.0
+  },
+  "topBarPairGap": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 12.0
+  },
+  "topBarPairLead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 20.0
+  },
+  "topBarPillCenteredMinWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 200.0
+  },
+  "topBarPillMaxWidth": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 560.0
+  },
+  "topBarPlaceholderMinScale": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.9
+  },
+  "topBarStatusItemsHideAt": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.06
+  },
+  "trackerPagesKept": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 20
+  },
+  "trackerRuleRegexCacheLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 256
+  },
+  "translateBatchCharacters": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 1500
+  },
+  "translateBatchCount": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 40
+  },
+  "translateBatchesInFlight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "translateDetectionConfidence": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.6
+  },
+  "translateFirstPassTimeout": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 20.0
+   }
+  },
+  "translateHintShownOnce": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "translateLookahead": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "String",
+   "value": "150%"
+  },
+  "translateMutationDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 250
+  },
+  "translateSampleLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 2000
+  },
+  "translationFollowsTab": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "translationOnDevice": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "typedVisitWeight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "undoReopensClosedTab": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "unsendableHistoryRowSealAttempts": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 3
+  },
+  "updateIntroCheckWait": {
+   "file": "BrowserCore/FixedChoices+UpdateIntro.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "updateIntroMessagesShips": {
+   "file": "BrowserCore/FixedChoices+UpdateIntro.swift",
+   "type": "Bool",
+   "value": true
+  },
+  "updateIntroTouchSettle": {
+   "file": "BrowserCore/FixedChoices+UpdateIntro.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.3
+   }
+  },
+  "verticalBarSeam": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(width: Double, bleed: Double)",
+   "value": {
+    "tuple": [
+     [
+      "width",
+      16.0
+     ],
+     [
+      "bleed",
+      0.12
+     ]
+    ]
+   }
+  },
+  "verticalBarStartSeamBleed": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 1.0
+  },
+  "verticalBarVeil": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(light: Double, dark: Double, coal: Double)",
+   "value": {
+    "tuple": [
+     [
+      "light",
+      0.86
+     ],
+     [
+      "dark",
+      0.86
+     ],
+     [
+      "coal",
+      0.96
+     ]
+    ]
+   }
+  },
+  "walletMaxBytes": {
+   "file": "BrowserCore/FixedChoices+Wallet.swift",
+   "type": "Int",
+   "value": 52428800
+  },
+  "walletMaxPassesPerBundle": {
+   "file": "BrowserCore/FixedChoices+Wallet.swift",
+   "type": "Int",
+   "value": 10
+  },
+  "wellKnownSites": {
+   "file": "BrowserCore/FixedChoices+DidYouMean.swift",
+   "type": "[String]",
+   "value": [
+    "google.com",
+    "youtube.com",
+    "facebook.com",
+    "instagram.com",
+    "wikipedia.org",
+    "amazon.com",
+    "apple.com",
+    "icloud.com",
+    "twitter.com",
+    "reddit.com",
+    "netflix.com",
+    "linkedin.com",
+    "microsoft.com",
+    "github.com",
+    "yahoo.com",
+    "duckduckgo.com",
+    "whatsapp.com",
+    "tiktok.com",
+    "pinterest.com",
+    "ebay.com",
+    "nytimes.com",
+    "theguardian.com",
+    "twitch.tv",
+    "spotify.com",
+    "paypal.com",
+    "dropbox.com",
+    "outlook.com",
+    "office.com",
+    "imdb.com",
+    "etsy.com",
+    "walmart.com",
+    "target.com",
+    "stackoverflow.com",
+    "medium.com",
+    "quora.com",
+    "craigslist.org",
+    "weather.com",
+    "booking.com",
+    "airbnb.com",
+    "openai.com",
+    "chatgpt.com",
+    "mozilla.org",
+    "espn.com",
+    "bbc.co.uk",
+    "bbc.com",
+    "cnn.com",
+    "discord.com",
+    "notion.so",
+    "figma.com",
+    "shopify.com",
+    "wordpress.com",
+    "tumblr.com",
+    "vimeo.com",
+    "zillow.com"
+   ]
+  },
+  "windowControlsInsetLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 60.0
+  }
+ }
+}

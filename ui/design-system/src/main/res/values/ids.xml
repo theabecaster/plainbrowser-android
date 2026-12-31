@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a view keeps for the motions that run on it. -->
+    <item name="plain_frame_rate_vote" type="id" />
+    <item name="plain_pulse" type="id" />
+    <!-- What the layers of a window cover, on its root. -->
+    <item name="plain_covers" type="id" />
+    <!-- For a test. -->
+    <item name="privateCover" type="id" />
+    <!-- The choices of a toast's menu, as TalkBack's actions on its button. -->
+    <item name="plain_toast_choice_1" type="id" />
+    <item name="plain_toast_choice_2" type="id" />
+    <item name="plain_toast_choice_3" type="id" />
+    <item name="plain_toast_choice_4" type="id" />
+</resources>

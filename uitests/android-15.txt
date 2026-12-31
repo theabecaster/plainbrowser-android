@@ -1,0 +1,8 @@
+# What each lane with a change that reaches the app runs once on phone:35, with its head (docs/testing.md). Beside it scripts/first-window-phone.sh runs there.
+# No page opens there, so this is what Android 15 does in its own way with windows, processes, sheets and questions.
+LifecycleTests/aFreshStartKeepsTheWindow
+LifecycleTests/recreateInPlace
+LifecycleTests/processDeathKeepsWindows
+Api35Tests/predictiveBack
+Api35Tests/frostedGlass
+PermissionTests

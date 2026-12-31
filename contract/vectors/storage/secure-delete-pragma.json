@@ -1,0 +1,22 @@
+{
+  "_note": "What PRAGMA secure_delete answers on a connection of each store, opened on a file by the pinned code on a simulator: 0 off, 1 on, 2 fast. Only the store of Messages sets it. The browser's store has what the system's SQLite is built with, and compile_options are its options with SECURE_DELETE in the name. The simulator has a build of its own of that library, so a phone may differ there.",
+  "connections": [
+    {
+      "connection": "the browser's store, the connection that writes",
+      "secure_delete": 2
+    },
+    {
+      "connection": "the browser's store, a connection that reads",
+      "secure_delete": 2
+    },
+    {
+      "connection": "the store of Messages, the connection that writes",
+      "secure_delete": 1
+    },
+    {
+      "connection": "the store of Messages, a connection that reads",
+      "secure_delete": 1
+    }
+  ],
+  "compile_options": ""
+}

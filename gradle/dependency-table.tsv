@@ -1,0 +1,111 @@
+# The dependency table of docs/plan/01 section 2.8, for the licenseCheck task. Tab-separated.
+# verdict: allow | closed (not open source, quarantined) | reject. Only a rejected coordinate may have a *.
+# modules: where it may be declared, tests included; * is any.
+# scope: main | debug (never in release) | test | processor (KSP, annotation processors) | build (build-logic).
+#        Debug builds may use main rows too, tests main and debug rows, each in the row's modules.
+# What a library brings along needs no row. It must not be rejected or closed, unless brought-along.tsv names it, and its
+# licence must be in licenses.tsv.
+# verdict	group:artifact	modules	scope	why
+reject	com.squareup.okhttp3:okhttp-sse	-	-	Hides comment lines and framing; Plain parses events itself
+reject	io.coil-kt*:*	-	-	ImageDecoder and the thumbnail pipeline do this
+reject	com.github.bumptech.glide:*	-	-	ImageDecoder and the thumbnail pipeline do this
+reject	androidx.datastore:*	-	-	Settings live in Storage tables
+reject	com.google.code.gson:*	-	-	kotlinx.serialization is the one JSON library
+reject	com.squareup.moshi:*	-	-	kotlinx.serialization is the one JSON library
+reject	org.json:*	-	-	kotlinx.serialization is the one JSON library
+reject	org.robolectric:*	-	-	A real emulator or a JVM module
+reject	androidx.sqlite:*	-	-	Only if SP-3 fails the JNI binding
+reject	org.conscrypt:*	-	-	Only if SP-2 fails Bouncy Castle
+reject	com.google.crypto.tink:*	-	-	No raw HPKE with a separate info
+reject	com.goterl:*	-	-	libsodium has no HPKE
+reject	androidx.security:*	-	-	Deprecated; Keystore directly
+reject	com.google.dagger:*	-	-	No DI framework
+reject	androidx.hilt:*	-	-	No DI framework
+reject	io.insert-koin:*	-	-	No DI framework
+reject	io.reactivex*:*	-	-	No reactive library
+reject	androidx.navigation:*	-	-	No navigation library
+reject	androidx.navigation3:*	-	-	No navigation library
+reject	org.mockito*:*	-	-	Fakes are hand-written
+reject	io.mockk:*	-	-	Fakes are hand-written
+reject	com.squareup.leakcanary:*	-	-	Not in shipped builds
+reject	androidx.core:core-splashscreen	-	-	The platform SplashScreen API
+reject	com.google.android.material:*	-	-	Platform AlertDialog with a Plain theme
+reject	dev.chrisbanes.haze:*	-	-	Blur over a web view flickers
+reject	com.google.oboe:*	-	-	One AudioTrack is enough
+reject	io.github.takahirom.roborazzi:*	-	-	The matrix captures
+reject	app.cash.paparazzi:*	-	-	The matrix captures
+reject	com.google.android.play:*	-	-	Update Plain opens the Play listing
+reject	org.unifiedpush.android:*	-	-	Not at v1
+reject	androidx.media3:media3-cast	-	-	CastRemotePlayer instead
+reject	androidx.camera:camera-mlkit-vision	-	-	The QrDecoder seam instead
+reject	androidx.pdf:pdf-viewer-fragment	-	-	Keeps the file's address in saved state
+allow	org.jetbrains.kotlin:kotlin-stdlib	*	main	The Kotlin language runtime; the Kotlin plugin adds it
+allow	com.squareup.okhttp3:okhttp	:core:http	main	The one HTTP client
+allow	org.jetbrains.kotlinx:kotlinx-coroutines-core	*	main	Concurrency and StateFlow
+allow	org.jetbrains.kotlinx:kotlinx-coroutines-android	*	main	Dispatchers.Main
+allow	org.jetbrains.kotlinx:kotlinx-serialization-json	:core:messages-core,:engine:messages,:engine:cloud-sync,:core:storage,:engine:handoff,:engine:import	main	Unsigned JSON only
+allow	androidx.work:work-runtime	:engine:messages-android,:engine:cloud-sync-android,:app	main	Deferrable work that survives process death
+allow	com.google.zxing:core	:ui:feature:passport	main	Draws QR codes
+allow	org.bouncycastle:bcprov-jdk18on	:core:messages-core	main	Messages: Ed25519, X25519 and HPKE (SP-2)
+allow	androidx.webkit:webkit	:engine:web-webview	main	WebView features beyond the platform's own
+allow	androidx.pdf:pdf-viewer	:engine:web	main	PDF tabs
+allow	androidx.pdf:pdf-document-service	:engine:web	main	PDF tabs
+allow	androidx.window:window	:platform:android,:ui:shell	main	Folding features and window metrics
+allow	androidx.camera:camera-core	:ui:scanner	main	The one scanner
+allow	androidx.camera:camera-camera2	:ui:scanner	main	The one scanner
+allow	androidx.camera:camera-lifecycle	:ui:scanner	main	The one scanner
+allow	androidx.camera:camera-view	:ui:scanner	main	The one scanner
+allow	androidx.core:core	*	main	Platform backport or small widget
+allow	androidx.activity:activity	*	main	Platform backport or small widget
+allow	androidx.activity:activity-compose	:ui:feature:*,:ui:design-system-compose	main	setContent, for Compose screens only
+allow	androidx.profileinstaller:profileinstaller	*	main	Platform backport or small widget
+allow	androidx.tracing:tracing	*	main	Platform backport or small widget
+allow	androidx.biometric:biometric	*	main	Platform backport or small widget
+allow	androidx.recyclerview:recyclerview	*	main	Platform backport or small widget
+allow	androidx.viewpager2:viewpager2	*	main	Platform backport or small widget
+allow	androidx.autofill:autofill	*	main	Platform backport or small widget
+allow	androidx.compose:compose-bom	:ui:feature:*,:ui:design-system-compose	main	Low-frequency screens
+allow	androidx.compose.ui:ui	:ui:feature:*,:ui:design-system-compose	main	Low-frequency screens
+allow	androidx.compose.foundation:foundation	:ui:feature:*,:ui:design-system-compose	main	Low-frequency screens
+allow	androidx.compose.material3:material3	:ui:feature:*,:ui:design-system-compose	main	Low-frequency screens
+allow	androidx.emoji2:emoji2	:ui:design-system-compose,:ui:feature:messages	main	Newer emoji
+allow	androidx.lifecycle:lifecycle-process	:platform:android	main	AppForeground
+allow	androidx.glance:glance-appwidget	:ui:widget	main	Widgets
+allow	androidx.media3:media3-session	:platform:android,:engine:web,:engine:listen-android	main	Background audio
+allow	androidx.media3:media3-exoplayer	:engine:listen-android,:ui:feature:messages	main	Listen, Messages video
+allow	androidx.media3:media3-ui	:ui:feature:messages	main	Messages video
+allow	androidx.media3:media3-transformer	:engine:messages-android	main	Video transcode
+allow	androidx.browser:browser	:ui:feature:passport	main	Auth Tab for Continue with Apple
+allow	androidx.dynamicanimation:dynamicanimation	:ui:*	main	SpringAnimation, narrow
+allow	androidx.metrics:metrics-performance	:app	debug	JankStats; never in release
+closed	com.google.firebase:firebase-bom	:google:push	main	Versions of Firebase Messaging
+closed	com.google.firebase:firebase-messaging	:google:push	main	Push
+closed	androidx.credentials:credentials	:google:credentials	main	Passkeys, Google sign-in, Restore Credentials, Block Store
+closed	androidx.credentials:credentials-play-services-auth	:google:credentials	main	Passkeys, Google sign-in, Restore Credentials, Block Store
+closed	com.google.android.libraries.identity.googleid:googleid	:google:credentials	main	Passkeys, Google sign-in, Restore Credentials, Block Store
+closed	com.google.android.gms:play-services-auth-blockstore	:google:credentials	main	Passkeys, Google sign-in, Restore Credentials, Block Store
+closed	com.android.installreferrer:installreferrer	:google:referrer	main	Play install referrer
+closed	com.google.android.gms:play-services-cast-framework	:google:cast	main	Google Cast
+closed	androidx.mediarouter:mediarouter	:google:cast	main	Named by Plain's own Cast code; Apache-2.0
+closed	com.google.mlkit:barcode-scanning	:google:mlkit	main	ML Kit
+closed	com.google.mlkit:translate	:google:mlkit	main	ML Kit
+closed	com.google.mlkit:language-id	:google:mlkit	main	ML Kit
+closed	com.google.mlkit:text-recognition	:google:mlkit	main	ML Kit
+closed	com.google.mlkit:genai-prompt	:google:mlkit	main	ML Kit
+closed	com.google.mlkit:genai-summarization	:google:mlkit	main	ML Kit
+allow	junit:junit	*	test	Tests
+allow	org.junit.jupiter:junit-jupiter	*	test	Tests
+allow	org.junit.platform:junit-platform-launcher	*	test	Tests
+allow	androidx.test:runner	*	test	Tests
+allow	androidx.test:orchestrator	*	test	Tests
+allow	androidx.test.ext:junit	*	test	Tests
+allow	androidx.test.espresso:espresso-core	*	test	Tests
+allow	androidx.test.uiautomator:uiautomator	*	test	Tests
+allow	androidx.window:window-testing	:platform:android,:ui:shell	test	Folds made up in tests
+allow	androidx.benchmark:benchmark-junit4	:benchmark	test	Small benchmarks
+allow	androidx.benchmark:benchmark-macro-junit4	:benchmark,:baselineprofile	test	The perf gate and the profile
+allow	androidx.compose:compose-bom	:ui:feature:*,:ui:design-system-compose	test	Tests
+allow	androidx.compose.ui:ui-test-junit4	:ui:feature:*,:ui:design-system-compose	test	White-box tests of Compose screens
+allow	com.android.tools.build:gradle	build-logic	build	Build tool; build-logic only
+allow	org.jetbrains.kotlin:kotlin-gradle-plugin	build-logic	build	Build tool; build-logic only
+allow	org.jetbrains.kotlin:compose-compiler-gradle-plugin	build-logic	build	Build tool; build-logic only

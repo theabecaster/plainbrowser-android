@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- The app of the phone that owns a link: AppLinksOnThePhoneTest. A bare window of Android's own, since nothing of Plain or Kotlin runs in this process. -->
+        <activity android:name="android.app.Activity" android:exported="true" android:label="Song" tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="sent.example" />
+                <data android:host="tapped.example" />
+                <data android:host="behind.example" />
+                <data android:host="gone.example" />
+                <data android:host="two.example" />
+            </intent-filter>
+        </activity>
+        <!-- Another entry that takes the same link. -->
+        <activity-alias android:name="com.plainbrowser.app.OtherTaker" android:targetActivity="android.app.Activity" android:exported="true" android:label="Other">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="two.example" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

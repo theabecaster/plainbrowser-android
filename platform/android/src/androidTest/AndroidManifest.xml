@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A call into the network must reach Android's own check, not fail for want of the permission. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- For SystemAccess alone: the app itself asks for each with the step that uses it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- For the prompt of the cards' key. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <application>
+        <!-- A process each: Android makes a process that just crashed wait before it runs again. -->
+        <service android:name="com.plainbrowser.platform.android.ReadDisk" android:exported="false" android:process=":ReadDisk" />
+        <!-- One part of it that may run before the first unlock, and Android starts the test app then: SecretsAcrossARestartTests looks at the phone. Plain has none. -->
+        <activity android:name="com.plainbrowser.platform.android.BareActivity" android:exported="false" android:directBootAware="true" />
+        <service android:name="com.plainbrowser.platform.android.WriteDisk" android:exported="false" android:process=":WriteDisk" />
+        <service android:name="com.plainbrowser.platform.android.UseNetwork" android:exported="false" android:process=":UseNetwork" />
+        <service android:name="com.plainbrowser.platform.android.PassBoundary" android:exported="false" android:process=":PassBoundary" />
+        <service android:name="com.plainbrowser.platform.android.ReadDiskElsewhere" android:exported="false" android:process=":ReadDiskElsewhere" />
+        <service android:name="com.plainbrowser.platform.android.ReadDiskUnguarded" android:exported="false" android:process=":ReadDiskUnguarded" />
+        <service android:name="com.plainbrowser.platform.android.PhoneStartService" android:exported="false" android:process=":PhoneStart" />
+        <activity android:name="com.plainbrowser.platform.android.AccessScreen" android:exported="false" />
+        <!-- As the app has it. -->
+        <provider android:name="com.plainbrowser.platform.android.HandedFiles" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
+        <!-- Manages an emulator for as long as one test runs, never a phone. -->
+        <receiver android:name="com.plainbrowser.platform.android.CameraPolicy" android:exported="true" android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/camera_policy" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,17 @@
+<!-- For the builds with Messages alone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- WorkManager brings it for long work in the foreground, which from Android 12 on is no longer how urgent work runs, and Plain has none. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+
+    <application>
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
+        <!-- WorkManager starts when somebody asks for it (PlainApplication), not with every process. -->
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
+        </provider>
+
+        <!-- Firebase makes no push address of its own accord: signing in to Messages asks for it (docs/plan/01, 2.3 and 2.8). -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+    </application>
+</manifest>

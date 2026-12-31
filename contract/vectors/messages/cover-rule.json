@@ -1,0 +1,961 @@
+{
+  "_note": "HiddenCoverRule and HiddenMessages of iOS. 'table' is the whole rule for one message: 'mark' is this visit's own Hide (true) or Unhide (false), null when there was none. 'others' is a hidden message for which only another one was marked, unmarked, shown or sent in this visit. 'kinds' is what a message is by what it holds: whether a person can hide it, whether it carries media, and whether it is hidden in a chat that does not hide media and in one that does; 'by_the_chat' is hidden by the chat alone, so that Unhide has nothing to take away.",
+  "table": [
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": null,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": true,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": false,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": false,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": false,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": true
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": false,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": false,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    },
+    {
+      "mark": false,
+      "shown": true,
+      "sent_here": true,
+      "chat_hides_media": true,
+      "is_hidden": true,
+      "carries_media": true,
+      "covered": false
+    }
+  ],
+  "others": [
+    {
+      "other_was": "marked",
+      "covered": true
+    },
+    {
+      "other_was": "unmarked",
+      "covered": true
+    },
+    {
+      "other_was": "shown",
+      "covered": true
+    },
+    {
+      "other_was": "sent here",
+      "covered": true
+    }
+  ],
+  "kinds": [
+    {
+      "holds": "text",
+      "marked": false,
+      "can_hide": true,
+      "carries_media": false,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": false,
+      "by_the_chat": false
+    },
+    {
+      "holds": "media",
+      "marked": false,
+      "can_hide": true,
+      "carries_media": true,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": true,
+      "by_the_chat": true
+    },
+    {
+      "holds": "file",
+      "marked": false,
+      "can_hide": true,
+      "carries_media": true,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": true,
+      "by_the_chat": true
+    },
+    {
+      "holds": "card",
+      "marked": false,
+      "can_hide": true,
+      "carries_media": true,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": true,
+      "by_the_chat": true
+    },
+    {
+      "holds": "notice",
+      "marked": false,
+      "can_hide": false,
+      "carries_media": false,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": false,
+      "by_the_chat": false
+    },
+    {
+      "holds": "notice that is marked",
+      "marked": true,
+      "can_hide": false,
+      "carries_media": false,
+      "hidden": false,
+      "hidden_where_the_chat_hides_media": false,
+      "by_the_chat": false
+    },
+    {
+      "holds": "text that is marked",
+      "marked": true,
+      "can_hide": true,
+      "carries_media": false,
+      "hidden": true,
+      "hidden_where_the_chat_hides_media": true,
+      "by_the_chat": false
+    },
+    {
+      "holds": "media that is marked",
+      "marked": true,
+      "can_hide": true,
+      "carries_media": true,
+      "hidden": true,
+      "hidden_where_the_chat_hides_media": true,
+      "by_the_chat": true
+    }
+  ]
+}

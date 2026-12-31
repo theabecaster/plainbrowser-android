@@ -1,0 +1,3293 @@
+{
+  "_note": "Device lists (docs/messages-protocol.md of iOS, 5 and 6). dl and sig are hex; sig is random, so verify it and never make your own to compare. The scripts start with a first contact and name lists by their short name. 'holds' is what the pin holds after the step. Devices are a to f. A place is 'row q' (it left at that row of the queue) or 'pending since ms'. now is 1798365471000. 'k' is the fingerprint in a Passport link.",
+  "account": "0aa199bcd7da6da39dabe60970f117b5",
+  "devices": {
+    "a": "e9b69214b44fb9396851046cd663d536",
+    "b": "96db87331b086228ebf0894e5fdb571f",
+    "c": "513f84f840b52b07930d59118fa8fee3",
+    "d": "8185d61854b7625a5347aaf29d9821d3",
+    "e": "8372c49c09a1e75e325c5afe739faef7",
+    "f": "d5eeb3f51ae4f50964943df1f5e1c590"
+  },
+  "lists": {
+    "1": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000010000000000000000000000000000000000000000000000000000000000000000000001a2b6ef611901e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "2636165f97c42a0654ef774200093c9f9f79ed44192ba1d5384a0796880904fcdce38656ff045082c446b464037b0dcb33031a65b8e98afb6e4372267134aa0a",
+      "list_hash": "7a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1"
+    },
+    "2 adds b": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "59e5987735c01a5648cd9b6277280e3463bda6d41c755c6cc673c72660fa4ac3d36206ea249b7868af9bb4383c3508c7de139fc5941cbb3b3b730ca39ee96701",
+      "list_hash": "f277a0dfb4bdaffd8f614e0f8601a06c96167e4770773b0aa6ef4e9da50c4f08"
+    },
+    "3 adds c, drops b": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b0000000000000003f277a0dfb4bdaffd8f614e0f8601a06c96167e4770773b0aa6ef4e9da50c4f08000001a2b6ef611b02513f84f840b52b07930d59118fa8fee3c0e3737006473b3e5e1eeda2cfb63e6c3152c695cb3cfed273c7618a27e57f090000000000000003e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "5a801ad8f2122e4cc7a9123f2c5d6a90fb643e5fba777135a148e4ef0da66edae3da0c74fb41a3a452a57d998b2820b5a8386b53edb56c13f21ee7a11fd1ef07",
+      "list_hash": "e22b908695e1541edd552cd120cd1a2d714e501b77be212073b1d4249d4e7883"
+    },
+    "4 brings b back": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b0000000000000004e22b908695e1541edd552cd120cd1a2d714e501b77be212073b1d4249d4e7883000001a2b6ef611c03513f84f840b52b07930d59118fa8fee3c0e3737006473b3e5e1eeda2cfb63e6c3152c695cb3cfed273c7618a27e57f09000000000000000396db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000004e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "db91c483f422547272bb4ef1ec5f45d888fd6bc982e00ac9371b46ad835c5eb4685c4fe494e672b45dd3a6e8e6da16b722e84376df6a7f66c090c3d5f6281e07",
+      "list_hash": "6e51d955d80772990a03b21e5f4dbf53690916eaf4a39ecbb88253e6a7fe8a54"
+    },
+    "4 drops c": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b0000000000000004e22b908695e1541edd552cd120cd1a2d714e501b77be212073b1d4249d4e7883000001a2b6ef611c01e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "67b6fcad7f476dd52190c4f9c857fb8ea0c32abf0e9ecc451a3c349c2bdb0aee1c372af5a358c900a15445e8ff3be3f19ab510afc58e9b8a66d90b5e12d71d02",
+      "list_hash": "3427b876e3caa260b7b3abebfbaf39146cb818d753270b78d32eee50cef5919e"
+    },
+    "2 another": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a028185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd6910000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "f2cbbaa2f6085df13d2a8e4badd9aceb379235f5a290f060a1ce7d534daf5d7d4fb3983cca4b626e8cdce1b7f557969186ea8d750bad15a0bb25823d3fe37d0b",
+      "list_hash": "cb749cd63e336e92573e671ea8c00eefbc6a4d94ffb1eabc0a8bfc09a2389f1e"
+    },
+    "3 after 2 another": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b0000000000000003cb749cd63e336e92573e671ea8c00eefbc6a4d94ffb1eabc0a8bfc09a2389f1e000001a2b6ef611b038185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd69100000000000000028372c49c09a1e75e325c5afe739faef76bbcbd6cf776da74883813ce37424a5781aa1b2cce44a0f2be267657a8fba56d0000000000000003e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "e3d044fd6ed98c42a3f497e6ad83e4c6f06fbc3fbc4101166175c738ca195a4c63571cfcd133b6f6f172615d48b0a9659dd32b9ab93452efd415b26a0abb3b0c",
+      "list_hash": "4408c4ca7754dd9210c3b685d6c7b72ec3a9bb297db8fefdebdd2b6fa4dd6cf2"
+    },
+    "3 brings b, after 2 another": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b0000000000000003cb749cd63e336e92573e671ea8c00eefbc6a4d94ffb1eabc0a8bfc09a2389f1e000001a2b6ef611b038185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd691000000000000000296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000003e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "2479975df39f048e72f6d86b05a11220c30ca2952526e3fcc10bdee152aaf4df4898ca28467d2878f79abf36e4723e04c29a08775c33ce62645dd428d2d4e209",
+      "list_hash": "b1b848e62d00cf8fd1205ba244eaf41ff61fcf7385fdf3c91283d4041fd9368d"
+    },
+    "2 with another key for a": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a01e9b69214b44fb9396851046cd663d536c38b1f7048ddd47d7b5a68a5d0338ab571963ba993b46363b1584bd5a71c8f2a0000000000000001",
+      "sig": "8cb7fb0104bcd7047c16476167d02acaa365ebe608c70c5a1ba038b988940a003b603783b553e606610fbce3fffdff0176afd3db80af7ac30b2ec016c269c005",
+      "list_hash": "3b4abed5e87594e1046f5a1f675a9485545fe047e060a7806c9343672ae8f327"
+    },
+    "2 with a added in 2": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a01e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000002",
+      "sig": "1ce95e709ac8247c83bb882ad6d8e0daad6c1e2fb9792c835f487738b1df7baa595a72ee814fceee28bb9e1ce8a01e8e172f6f5f0c064099357fdbc54b7c1c00",
+      "list_hash": "85d812ec92f10a6793fa9d97f88baf1474b5081e3bb3ebfe29a4272cb3fc02b9"
+    },
+    "2 with b added in 1": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000001e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "9326727c54c7833dd874d684ca59db43c8ff85fa4c2ec5e15171a23f34f570c258b67bb5fb00829e8a811c9dfd8d461d290c1efab76809c894b0e30dd1aa8003",
+      "list_hash": "e4d6787a5d363d2d343f3c1e0ca234dcabb6137e147b9e09cf17938546caf519"
+    },
+    "2 with a wrong previous hash": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000022b6fab57e20dae91cd9342a007f469ab862ea466deed184717a53a03a81d212d000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "c3422909d1d2f3435dc5384c4ee482b02e8f3ed3d8a57cc975c4b63338d3e83efc9662393b6b61d569f066eb0adaea01ba48b47c449d1f9c773d5c389189a104",
+      "list_hash": "645b8270d391b976c3f84e2b3fa8e2f2d5d74ed8bc4cfbab389d917216047b38"
+    },
+    "2 with a wrong signature": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a02513f84f840b52b07930d59118fa8fee3c0e3737006473b3e5e1eeda2cfb63e6c3152c695cb3cfed273c7618a27e57f090000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "96d8457e18e0e4033556fbf7edd127428b1c7c383651bbaec9b99b3f2f3032da1dc6491d4ec07343dcc2a8f7600f99b284611849b04cdb6d15a6ad07d8e2770b",
+      "list_hash": "3bd2b7375147ba19ec90865ad5c2deb73dfdd39dd81b0575f1225fd57c418cb0"
+    },
+    "2 of another account": {
+      "dl": "13706c61696e2e6465766963656c6973742e76312306d600939e89d6d20dd4ccb8bf4f5665364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "sig": "b64a6b0775934097e0eb9003d7b7377f14a3b2d79d8d7ce3f43f35cfd1e7d2eeabcc2c1020fb7c5d908d0a648faee22c588e6cc9a96f1c8f54433e0ee07c7f0d",
+      "list_hash": "7d2e8efc0dd2de9b902cab0141bcc819301730f12ca50cbe9ffdd7f703df79a1"
+    },
+    "2 replaces": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a018185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd6910000000000000002",
+      "sig": "082c65840e53036c1a2535fc7b490f1a172bea7fc8551c2db50e36992421f55aef42a217bb65d9aabe51f0a45ea98951c325111921979b65652b3dae9921d90d",
+      "list_hash": "8d22d03aae0dfe063a64ede5a5f4b1a89f82029a4801f23ea3c1926bba55ff9b"
+    },
+    "3 after 2 replaces": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca00000000000000038d22d03aae0dfe063a64ede5a5f4b1a89f82029a4801f23ea3c1926bba55ff9b000001a2b6ef611b028185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd69100000000000000028372c49c09a1e75e325c5afe739faef76bbcbd6cf776da74883813ce37424a5781aa1b2cce44a0f2be267657a8fba56d0000000000000003",
+      "sig": "8fe6e4c48258475b41565aacdcc60e5c16f9d021f8bb9a64c75a9257bf9a75034525f1e8e846ac9dada14619baa9e6c08b36bc1de5e480c86d432431a8096209",
+      "list_hash": "0f174c0cb6e05736f5fd2e776d215bf3cd51b39339e0a6261adfac71eb654824"
+    },
+    "3 replaces again": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5cf8a6a807e06935d87231f9494fc6b5ee60988fdb66e1c040a3c8c8ba82b3d2800000000000000038d22d03aae0dfe063a64ede5a5f4b1a89f82029a4801f23ea3c1926bba55ff9b000001a2b6ef611b01d5eeb3f51ae4f50964943df1f5e1c5902b3d83b1bc9aabaa516b7bf74fe6233a996b0dbf84bd63c8dca43438bb94c2a10000000000000003",
+      "sig": "85b39a525a45ce8727f0ef5bedd4a52b540dc838fc71581c4aa77fd2e0829b5558a900f18fc38401093a533e935ad3cabffc528c6d0a44c07d72bd2d73d6820d",
+      "list_hash": "43bd9f6ba4cb46ec5b83134928fc3323ac2d80008378be5b47dec8ac5c72df2b"
+    },
+    "3 replaces with the first key": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000038d22d03aae0dfe063a64ede5a5f4b1a89f82029a4801f23ea3c1926bba55ff9b000001a2b6ef611b01d5eeb3f51ae4f50964943df1f5e1c5902b3d83b1bc9aabaa516b7bf74fe6233a996b0dbf84bd63c8dca43438bb94c2a10000000000000003",
+      "sig": "cf71b692edbeb7da8e86915c1395cd8d1ae3b7a29281b995c620928e403147af5afad62e70063790a0c5b61cf6857c5949ca932fb4fa83df34f95c72d10b1c04",
+      "list_hash": "e206ae1f8b3ee843b6e0fee508202ad8e7ff8fddd8a934f9821a46dce29afbd3"
+    },
+    "2 replaces with two devices": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a028185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd69100000000000000028372c49c09a1e75e325c5afe739faef76bbcbd6cf776da74883813ce37424a5781aa1b2cce44a0f2be267657a8fba56d0000000000000002",
+      "sig": "b213ac3e8f233ac40fdafd392af1fb6cafa3c7cce6b6e83f16e41bee2acc23a678c3d91c6f6008825eabe263d7e487a14a9e83b5e801501bc4142f09dd594304",
+      "list_hash": "d9c33594cc5407f387638514bda85461ebb1b73ec5b610946c26d8eb905887f1"
+    },
+    "2 replaces with the old device": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a01e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000002",
+      "sig": "89d092eddd799f186520d68ca9398c9cf9f0dd0b8cd05199e6d81f83c193457de2a229acf97856bd1e5188bf96dbaa328d5808f4a640b075a44b276ee8c2f804",
+      "list_hash": "d037ced4527a2e010be506d8af7dd3134fe26e3521dd5735cf95bfaeafc587cb"
+    },
+    "1 of another key": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b5e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca00000000000000010000000000000000000000000000000000000000000000000000000000000000000001a2b6ef6119018185d61854b7625a5347aaf29d9821d3c6775e7cc86809ae2fb1cd2a21a835167ee3c47ccd2d27b9475c4365dc3bd6910000000000000001",
+      "sig": "a2b21dbeed9920b70842756caae1be70d1ec977c1c91c1bc2362927f31cf098db398d32f086903fb7c8d8c2b8b8a3d99aa93abbf18aae063c0ca1973813f830d",
+      "list_hash": "6db6a3e49be8eb4b9cddd3d0734f8d466cfd59819448f3219281ab695ca13e54"
+    },
+    "1 wrong signature": {
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000010000000000000000000000000000000000000000000000000000000000000000000001a2b6ef61190196db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000001",
+      "sig": "2a0e79311d5e560a6b83fb4b80e08a65628281807b2fe3176809fb99f69f336db25b49a0be0598fc292c9e2d601e25faf569222946b1f54416afdff6aa5e8109",
+      "list_hash": "009feb30fadeb7dd30e71f4de8b8a589b453dd1bf9f8c3c8ebe2767f87f896bc"
+    }
+  },
+  "first_contact": [
+    {
+      "do": "first contact",
+      "list": "1",
+      "k": null,
+      "is": "pinned",
+      "holds": {
+        "state": "tofu",
+        "chain": [
+          "1"
+        ],
+        "history": [],
+        "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+        "removed": [],
+        "known": [
+          "a"
+        ],
+        "retired_keys": [],
+        "sends_to": [
+          "a"
+        ],
+        "candidate": null
+      }
+    },
+    {
+      "do": "first contact",
+      "list": "1",
+      "k": "FPBU0FIMiNZpFKYmRMGpgQ",
+      "is": "pinned",
+      "holds": {
+        "state": "verified",
+        "chain": [
+          "1"
+        ],
+        "history": [],
+        "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+        "removed": [],
+        "known": [
+          "a"
+        ],
+        "retired_keys": [],
+        "sends_to": [
+          "a"
+        ],
+        "candidate": null
+      }
+    },
+    {
+      "do": "first contact",
+      "list": "1",
+      "k": "VTHV5AXm9O6J2TuHAmubxA",
+      "is": "refused, fingerprintMismatch",
+      "holds": null
+    },
+    {
+      "do": "first contact",
+      "list": "1",
+      "k": "",
+      "is": "refused, fingerprintMismatch",
+      "holds": null
+    },
+    {
+      "do": "first contact",
+      "list": "1 wrong signature",
+      "k": null,
+      "is": "refused, badSignature",
+      "holds": null
+    }
+  ],
+  "scripts": [
+    {
+      "name": "add, then add and remove in one",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "row 5",
+          "is": "accepted, added [b], removed []",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 adds c, drops b"
+          ],
+          "from": "row 9",
+          "is": "accepted, added [c], removed [b]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 9"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 8,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 9"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 9,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 9"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "c",
+          "queue": 1,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 9"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": null,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 9"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "two versions at once",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 adds c, drops b",
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [c], removed [b]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a version is missing",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 adds c, drops b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, versions missing after 1",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a removed device comes back",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b",
+            "3 adds c, drops b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [c], removed [b]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "4 brings b back"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, removedDeviceReturned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same list, and an older one",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [b], removed []",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "1"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, serverBehind",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "1"
+          ],
+          "from": "row 3",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [],
+          "from": "asked at 1798365471000",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "another list of a version it has",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [b], removed []",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 another"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, fork",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a version below its first",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "2 adds b",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "1"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, rollback",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "add history",
+          "lists": [
+            "1"
+          ],
+          "is": "added",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "2 adds b"
+            ],
+            "history": [
+              "1"
+            ],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "1"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, serverBehind",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "2 adds b"
+            ],
+            "history": [
+              "1"
+            ],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "history that does not fit",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "3 after 2 another",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "3 after 2 another"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "add history",
+          "lists": [
+            "2 adds b"
+          ],
+          "is": "refused",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "3 after 2 another"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "add history",
+          "lists": [
+            "1",
+            "2 another"
+          ],
+          "is": "added",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "3 after 2 another"
+            ],
+            "history": [
+              "1",
+              "2 another"
+            ],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 with another key for a",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 with another key for a"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, keptDeviceChanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 with a added in 2",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 with a added in 2"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, keptDeviceChanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 with b added in 1",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 with b added in 1"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badAddedIn",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 with a wrong previous hash",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 with a wrong previous hash"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, fork",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 with a wrong signature",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 with a wrong signature"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badSignature",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 of another account",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 of another account"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, wrongAccount",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 replaces with two devices",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces with two devices"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badReplacement",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 replaces with the old device",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces with the old device"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badReplacement",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a pending removal, before and after 30 days",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b",
+            "3 adds c, drops b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [c], removed [b]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 100,
+          "now": 1800957470999,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 100,
+          "now": 1800957471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 adds c, drops b"
+          ],
+          "from": "row 50",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 50"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 49,
+          "now": 1800957471000,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 50"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 50,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 50"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 adds c, drops b"
+          ],
+          "from": "row 40",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 50"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a new account key, accepted as verified",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "mark verified",
+          "is": "done",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "row 7",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "row 7",
+              "places": [
+                "2: row 7"
+              ],
+              "base_version": 2,
+              "was_verified": true,
+              "pin_was_verified": true
+            }
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "a",
+          "queue": 6,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "row 7",
+              "places": [
+                "2: row 7"
+              ],
+              "base_version": 2,
+              "was_verified": true,
+              "pin_was_verified": true
+            }
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "d",
+          "queue": 8,
+          "now": 1798365471000,
+          "is": "candidate",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "row 7",
+              "places": [
+                "2: row 7"
+              ],
+              "base_version": 2,
+              "was_verified": true,
+              "pin_was_verified": true
+            }
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 after 2 replaces"
+          ],
+          "from": "row 9",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces",
+                "3 after 2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "row 7",
+              "places": [
+                "2: row 7",
+                "3: row 9"
+              ],
+              "base_version": 2,
+              "was_verified": true,
+              "pin_was_verified": true
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": true,
+          "is": "done",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 after 2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 7"
+            ],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d",
+              "e"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "a",
+          "queue": 6,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 after 2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 7"
+            ],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d",
+              "e"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "a",
+          "queue": 7,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 after 2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 7"
+            ],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d",
+              "e"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "d",
+          "queue": 8,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 after 2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 7"
+            ],
+            "known": [
+              "a",
+              "d",
+              "e"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d",
+              "e"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a new account key, then another",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: asked at 1798365471000"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 replaces again"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces",
+                "3 replaces again"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: asked at 1798365471000",
+                "3: asked at 1798365471000"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": false,
+          "is": "done",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 replaces again"
+            ],
+            "history": [],
+            "pinned_key": "cf8a6a807e06935d87231f9494fc6b5ee60988fdb66e1c040a3c8c8ba82b3d28",
+            "removed": [
+              "a: pending since 1798365471000",
+              "d: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "d",
+              "f"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+              "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca"
+            ],
+            "sends_to": [
+              "f"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "row 4",
+          "is": "unchanged",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces",
+              "3 replaces again"
+            ],
+            "history": [],
+            "pinned_key": "cf8a6a807e06935d87231f9494fc6b5ee60988fdb66e1c040a3c8c8ba82b3d28",
+            "removed": [
+              "a: row 4",
+              "d: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "d",
+              "f"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+              "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca"
+            ],
+            "sends_to": [
+              "f"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the first key comes back",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: asked at 1798365471000"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 replaces with the first key"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, retiredKey",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: asked at 1798365471000"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": false,
+          "is": "done",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "3 replaces with the first key"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, retiredKey",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a new key and a list learned later from its row",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: asked at 1798365471000"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "row 12",
+          "is": "unchanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: row 12"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 replaces"
+          ],
+          "from": "row 14",
+          "is": "unchanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 replaces"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "2: row 12"
+              ],
+              "base_version": 2,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": false,
+          "is": "done",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 12"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "a",
+          "queue": 11,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 12"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "a",
+          "queue": 12,
+          "now": 1798365471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 replaces"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: row 12"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's chain is another",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "row 3",
+          "is": "accepted, added [b], removed []",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "b",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1",
+            "2 another",
+            "3 after 2 another"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, devicesChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 another",
+                "3 after 2 another"
+              ],
+              "asks": "devicesChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "3: asked at 1798365471000"
+              ],
+              "base_version": 3,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "e",
+          "queue": 9,
+          "now": 1798365471000,
+          "is": "candidate",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1",
+              "2 adds b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a",
+              "b"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1",
+                "2 another",
+                "3 after 2 another"
+              ],
+              "asks": "devicesChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "3: asked at 1798365471000"
+              ],
+              "base_version": 3,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": false,
+          "is": "done",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 another",
+              "3 after 2 another"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 9,
+          "now": 1800957471000,
+          "is": "unknown",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 another",
+              "3 after 2 another"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "look up the sender's device",
+          "device": "b",
+          "queue": 9,
+          "now": 1798365471000,
+          "is": "trusted",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 another",
+              "3 after 2 another"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "d",
+              "e"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "d",
+              "e",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's chain holds a removed device",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer",
+          "lists": [
+            "2 adds b",
+            "3 adds c, drops b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "accepted, added [c], removed [b]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1",
+            "2 another",
+            "3 brings b, after 2 another"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, removedDeviceReturned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "c",
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's chain goes on",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1",
+            "2 adds b",
+            "3 adds c, drops b",
+            "4 drops c"
+          ],
+          "from": "row 30",
+          "is": "accepted, added [], removed [b c]",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b",
+              "4 drops c"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 30",
+              "c: row 30"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1",
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, serverBehind",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1",
+              "2 adds b",
+              "3 adds c, drops b",
+              "4 drops c"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [
+              "b: row 30",
+              "c: row 30"
+            ],
+            "known": [
+              "a",
+              "b",
+              "c"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's chain is broken",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1",
+            "3 adds c, drops b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badChain",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "2 adds b"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "refused, badChain",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the server's chain has another key from the start",
+      "steps": [
+        {
+          "do": "first contact",
+          "list": "1",
+          "k": null,
+          "is": "pinned",
+          "holds": {
+            "state": "tofu",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": [
+              "a"
+            ],
+            "candidate": null
+          }
+        },
+        {
+          "do": "offer the server's whole chain",
+          "lists": [
+            "1 of another key"
+          ],
+          "from": "asked at 1798365471000",
+          "is": "changed, identityChanged",
+          "holds": {
+            "state": "changed",
+            "chain": [
+              "1"
+            ],
+            "history": [],
+            "pinned_key": "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b",
+            "removed": [],
+            "known": [
+              "a"
+            ],
+            "retired_keys": [],
+            "sends_to": null,
+            "candidate": {
+              "chain": [
+                "1 of another key"
+              ],
+              "asks": "identityChanged",
+              "source": "asked at 1798365471000",
+              "places": [
+                "1: asked at 1798365471000"
+              ],
+              "base_version": 1,
+              "was_verified": false,
+              "pin_was_verified": false
+            }
+          }
+        },
+        {
+          "do": "accept",
+          "verified": true,
+          "is": "done",
+          "holds": {
+            "state": "verified",
+            "chain": [
+              "1 of another key"
+            ],
+            "history": [],
+            "pinned_key": "e81324f7c40b0a2703666d97a073aebabed5d64bc08d2f662806d3cee366fbca",
+            "removed": [
+              "a: pending since 1798365471000"
+            ],
+            "known": [
+              "a",
+              "d"
+            ],
+            "retired_keys": [
+              "65364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b"
+            ],
+            "sends_to": [
+              "d"
+            ],
+            "candidate": null
+          }
+        }
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "name": "no device",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a00",
+      "error": "badCount"
+    },
+    {
+      "name": "6 devices",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0696db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "error": "badCount"
+    },
+    {
+      "name": "entries in the other order",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a02e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e000000000000000196db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002",
+      "error": "unsorted"
+    },
+    {
+      "name": "one device twice",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd2000000000000000296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002",
+      "error": "unsorted"
+    },
+    {
+      "name": "a device added in a later version",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000003",
+      "error": "badValue"
+    },
+    {
+      "name": "a device added in version 0",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000000",
+      "error": "badValue"
+    },
+    {
+      "name": "version 0",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000007a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "error": "badValue"
+    },
+    {
+      "name": "version 1 with a previous hash",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000010100000000000000000000000000000000000000000000000000000000000000000001a2b6ef611901e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "error": "badValue"
+    },
+    {
+      "name": "a byte after the end",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e000000000000000100",
+      "error": "trailingBytes"
+    },
+    {
+      "name": "the last byte is missing",
+      "dl": "13706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e00000000000000",
+      "error": "truncated"
+    },
+    {
+      "name": "another label",
+      "dl": "12706c61696e2e6465766963656c6973742e76310aa199bcd7da6da39dabe60970f117b565364132dbe6d2fa4a9cc18ffaf51716428aa7ac43ac2c5a156cd77e114a002b00000000000000027a5cdf4c54b2addbee11ff4f0d2e544ab9988ef725d260413c58bb7b0d901fd1000001a2b6ef611a0296db87331b086228ebf0894e5fdb571f56b950fd7cd668407e425bbc52279bc686f6af5576aa5735f29190c09d1f7dd20000000000000002e9b69214b44fb9396851046cd663d53651e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e0000000000000001",
+      "error": "badLabel"
+    }
+  ],
+  "signatures": {
+    "1d1770445837788c9bdb4fe47371e0b1b95c50a4bc2ecdf6d19923ada5714108": "2b0e79311d5e560a6b83fb4b80e08a65628281807b2fe3176809fb99f69f336db25b49a0be0598fc292c9e2d601e25faf569222946b1f54416afdff6aa5e8109",
+    "1d2c4d6253cbc771e53453b494fde162dfe08c9c854b24db0d0f539054a60462": "db91c483f422547272bb4ef1ec5f45d888fd6bc982e00ac9371b46ad835c5eb4685c4fe494e672b45dd3a6e8e6da16b722e84376df6a7f66c090c3d5f6281e07",
+    "1d6f03d0bab3782e479f2343203ef7b57d1534b839793b2b792253c03d69e050": "97d8457e18e0e4033556fbf7edd127428b1c7c383651bbaec9b99b3f2f3032da1dc6491d4ec07343dcc2a8f7600f99b284611849b04cdb6d15a6ad07d8e2770b",
+    "203486a5da3d48877aef01de900e4514f04431c28b0e9472a2ef44bb091bfa49": "c3422909d1d2f3435dc5384c4ee482b02e8f3ed3d8a57cc975c4b63338d3e83efc9662393b6b61d569f066eb0adaea01ba48b47c449d1f9c773d5c389189a104",
+    "34ec0d768715b5e574d4c147e13a2f0c5ef1bdd55a8c19f2f6876b9a490ff859": "cf71b692edbeb7da8e86915c1395cd8d1ae3b7a29281b995c620928e403147af5afad62e70063790a0c5b61cf6857c5949ca932fb4fa83df34f95c72d10b1c04",
+    "452402962363453015f74df46bb95f1cfcf529c5edcdbb376d26aceb10f41e07": "67b6fcad7f476dd52190c4f9c857fb8ea0c32abf0e9ecc451a3c349c2bdb0aee1c372af5a358c900a15445e8ff3be3f19ab510afc58e9b8a66d90b5e12d71d02",
+    "4786b3c486ae3dcf081f7cf1c3f0f0803653e2fde625daaf89037e33933c1c8c": "85b39a525a45ce8727f0ef5bedd4a52b540dc838fc71581c4aa77fd2e0829b5558a900f18fc38401093a533e935ad3cabffc528c6d0a44c07d72bd2d73d6820d",
+    "4d2854da74efd2fb2fa081edd179b24f126b3b1b986534d1863bdeebb2fec83c": "2479975df39f048e72f6d86b05a11220c30ca2952526e3fcc10bdee152aaf4df4898ca28467d2878f79abf36e4723e04c29a08775c33ce62645dd428d2d4e209",
+    "51113220429a6deb1ac7741abcb66cbb1a7dc783095e0e7fda9dcfa0129486bf": "8fe6e4c48258475b41565aacdcc60e5c16f9d021f8bb9a64c75a9257bf9a75034525f1e8e846ac9dada14619baa9e6c08b36bc1de5e480c86d432431a8096209",
+    "51fec5e8cb50561456db4bd85876ee4a476ef58be82ee9b675b66f9924637c88": "b213ac3e8f233ac40fdafd392af1fb6cafa3c7cce6b6e83f16e41bee2acc23a678c3d91c6f6008825eabe263d7e487a14a9e83b5e801501bc4142f09dd594304",
+    "531b539893f1557f66f8090db1ae8b3714eff4db9e127e61dfacbe160e4e35a0": "2636165f97c42a0654ef774200093c9f9f79ed44192ba1d5384a0796880904fcdce38656ff045082c446b464037b0dcb33031a65b8e98afb6e4372267134aa0a",
+    "62f9a3858cc0c420d068b89b7579c3028b649d1e262d681452e24c17f76ae820": "e3d044fd6ed98c42a3f497e6ad83e4c6f06fbc3fbc4101166175c738ca195a4c63571cfcd133b6f6f172615d48b0a9659dd32b9ab93452efd415b26a0abb3b0c",
+    "7b9f102ce88d4e1d58f3eec346e8ec623fa40882559ca29e0ee81f515c78ab56": "1ce95e709ac8247c83bb882ad6d8e0daad6c1e2fb9792c835f487738b1df7baa595a72ee814fceee28bb9e1ce8a01e8e172f6f5f0c064099357fdbc54b7c1c00",
+    "93a823964a4deeebf91550078ebe0838733d57c090231598af444d3b6dfffabe": "b64a6b0775934097e0eb9003d7b7377f14a3b2d79d8d7ce3f43f35cfd1e7d2eeabcc2c1020fb7c5d908d0a648faee22c588e6cc9a96f1c8f54433e0ee07c7f0d",
+    "9535f320a6f1253acfd037f06f4d7c826d57ff53614a1f36e2f6d7540c7c4bfb": "9326727c54c7833dd874d684ca59db43c8ff85fa4c2ec5e15171a23f34f570c258b67bb5fb00829e8a811c9dfd8d461d290c1efab76809c894b0e30dd1aa8003",
+    "96976f74a557d6ae526e6cddc0e3b5fb76bfabf4e463cc37fb8b4e905098ff50": "082c65840e53036c1a2535fc7b490f1a172bea7fc8551c2db50e36992421f55aef42a217bb65d9aabe51f0a45ea98951c325111921979b65652b3dae9921d90d",
+    "9804c3264259e6b503f2149d892dc025012dbedda37d43ec11f8a15d456892a8": "f2cbbaa2f6085df13d2a8e4badd9aceb379235f5a290f060a1ce7d534daf5d7d4fb3983cca4b626e8cdce1b7f557969186ea8d750bad15a0bb25823d3fe37d0b",
+    "a5756036d1a9e5da7a6dd9aab1a29cb80d8f5feef557b443a6ec3fe1604fa1a4": "a2b21dbeed9920b70842756caae1be70d1ec977c1c91c1bc2362927f31cf098db398d32f086903fb7c8d8c2b8b8a3d99aa93abbf18aae063c0ca1973813f830d",
+    "b44ef6e1c769a4d602146d028eb15a12fb7fcdbc9013244a36e85835bc239743": "89d092eddd799f186520d68ca9398c9cf9f0dd0b8cd05199e6d81f83c193457de2a229acf97856bd1e5188bf96dbaa328d5808f4a640b075a44b276ee8c2f804",
+    "b911cd3836613b171c5d041662547aa79aa13ee4f369771020a4f81f73832026": "5a801ad8f2122e4cc7a9123f2c5d6a90fb643e5fba777135a148e4ef0da66edae3da0c74fb41a3a452a57d998b2820b5a8386b53edb56c13f21ee7a11fd1ef07",
+    "dc56d30526017a4bd10c29c99ba9e5870604762d241c564d9d8497df5eb6f700": "59e5987735c01a5648cd9b6277280e3463bda6d41c755c6cc673c72660fa4ac3d36206ea249b7868af9bb4383c3508c7de139fc5941cbb3b3b730ca39ee96701",
+    "f41cd11191996ece9b14f470eecc01f291225843c7568912edb1887a7699dd14": "8cb7fb0104bcd7047c16476167d02acaa365ebe608c70c5a1ba038b988940a003b603783b553e606610fbce3fffdff0176afd3db80af7ac30b2ec016c269c005"
+  }
+}

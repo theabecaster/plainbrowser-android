@@ -1,0 +1,374 @@
+{
+  "_note": "Prekeys (docs/messages-protocol.md of iOS, 7). pk and sig are hex; sig is random. A selection is asked for the device at its accepted list, version 2: it names the prekey, or why there is none.",
+  "account": "0aa199bcd7da6da39dabe60970f117b5",
+  "device": "e9b69214b44fb9396851046cd663d536",
+  "device_key": "51e6cd9b0287029d21ee41f808ebf6c58d9c3c1f57eaf41c3f000434b4e4075e",
+  "prekeys": {
+    "this week": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713000001a2b6ef6118000001a2dafbe518",
+      "sig": "89ea176e304c280986c336aa8f3859d1d20c30e60ebe79cc7cc13d1844a384e534e0502df66fe37b3226f17332eb1853dbb240afd3f334871fb8d0a383821207",
+      "prekey_id": "a70ac60ff09ee82ae06177b5a03bf511",
+      "not_before": 1798365471000,
+      "not_after": 1798970271000,
+      "list_version": 2
+    },
+    "next week": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d536000000000000000278f5834b527ff7e06969b413a9de5da1b284eaa337e8235d594a6dd7ae150bd7000001a2dafbe518000001a2ff086918",
+      "sig": "d5e70f55348beb7c999e4f4847a1f43dc907017bb961c466cdcf8871c0476fcc5edc1e7c6c91078a0cabb4dd74b8730d85137210d6c959b37443988b6030ba05",
+      "prekey_id": "9f64fb3cf88802d08c8f2714d33d7ec5",
+      "not_before": 1798970271000,
+      "not_after": 1799575071000,
+      "list_version": 2
+    },
+    "the week after": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000023f8e6f6869bfa73fa88e6d0b278d2f1b7ce93bbca576154d9206f13883f1016b000001a2ff086918000001a32314ed18",
+      "sig": "293b192c79985a175a1e0daeedc186c3297ef590b5f5bd04a880ef3f8eca504d503f9adcedf2af614e74a12c2b3acb4a6059c5705777cfb46aa9928f5f416b0f",
+      "prekey_id": "506a139f205f8b8287023fc735f325fc",
+      "not_before": 1799575071000,
+      "not_after": 1800179871000,
+      "list_version": 2
+    },
+    "of list 3": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000034887eb1dc3891824ebff13301b8c23867af002ab9fbbde0368ede18b380c132f000001a2b6ef6118000001a2dafbe518",
+      "sig": "ee8393ff609b809da38815627dea04ccc598ec7bd047cdd6579abe1e52b93156018ec8701ab6f76de571d0006f9303a5c57f251a93d52c0aeb211d0c47f12d0e",
+      "prekey_id": "54f37632cf54cbbca5cc4fa7d7873bb9",
+      "not_before": 1798365471000,
+      "not_after": 1798970271000,
+      "list_version": 3
+    },
+    "signed by another device": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000020f02138ef182d4f95a828673269d8d5ddce6e1cafefe48f358b5e080d51024ec000001a2b6ef6118000001a2dafbe518",
+      "sig": "09a6904ea670ad927d2f31541e83d3ff2df2c31da69f3adae7ef9e1486d82e4c5bc4711e8e48c51a0bdebeddbbbbe57429394ec348e16773e471d37b0174c000",
+      "prekey_id": "4084d8697c78672337d9aa71ca7f34f4",
+      "not_before": 1798365471000,
+      "not_after": 1798970271000,
+      "list_version": 2
+    },
+    "of another account": {
+      "pk": "0f706c61696e2e7072656b65792e76312306d600939e89d6d20dd4ccb8bf4f56e9b69214b44fb9396851046cd663d536000000000000000253fb397cc257308328a9e45bbaf188ecf3200ed88a67e7e9693c0212b1e3907d000001a2b6ef6118000001a2dafbe518",
+      "sig": "329735971a27dbfbe97ae36f639bdfbbef9275beed3bc0d5ae02a5949b6a511f3f63de852dc47fe7f5713d6b087cde98a814d460cd41358a37133df853e2b502",
+      "prekey_id": "7c50ee64c63d8ebe233fa2ce1799ee2b",
+      "not_before": 1798365471000,
+      "not_after": 1798970271000,
+      "list_version": 2
+    },
+    "of another device": {
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b596db87331b086228ebf0894e5fdb571f0000000000000002679b32af38f34c2196896810fc6edc7e68c568175e8be530d17cdc2cb7127b36000001a2b6ef6118000001a2dafbe518",
+      "sig": "71684cb81c907f9adee08f2a3d5e2f3d4330ae2479fa6042ec8e1f08465762657451a9cdf44855470b87ea0a23c6a171e634fe00f67f1854f422d733e055c00a",
+      "prekey_id": "91d274f584222882d9f5c88ca65df400",
+      "not_before": 1798365471000,
+      "not_after": 1798970271000,
+      "list_version": 2
+    }
+  },
+  "selections": [
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798365470999,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798970270999,
+      "ahead_allowance": 0,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798970271000,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "this week",
+        "next week"
+      ],
+      "now": 1798970271000,
+      "ahead_allowance": 0,
+      "is": "next week"
+    },
+    {
+      "offered": [
+        "next week",
+        "this week"
+      ],
+      "now": 1798365471005,
+      "ahead_allowance": 0,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "of list 3"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "none, needNewerList"
+    },
+    {
+      "offered": [
+        "of list 3",
+        "this week"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "signed by another device"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "of another account"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "of another device"
+      ],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [],
+      "now": 1798365471000,
+      "ahead_allowance": 0,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798364871000,
+      "ahead_allowance": 600000,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "this week"
+      ],
+      "now": 1798364870999,
+      "ahead_allowance": 600000,
+      "is": "none, noCurrentPrekey"
+    },
+    {
+      "offered": [
+        "next week",
+        "this week"
+      ],
+      "now": 1798365470999,
+      "ahead_allowance": 600000,
+      "is": "this week"
+    },
+    {
+      "offered": [
+        "the week after",
+        "next week"
+      ],
+      "now": 1798970270999,
+      "ahead_allowance": 1209600000,
+      "is": "next week"
+    }
+  ],
+  "refused": [
+    {
+      "name": "not_after 1 ms more",
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713000001a2b6ef6118000001a2dafbe519",
+      "error": "badValue"
+    },
+    {
+      "name": "not_after 1 ms less",
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713000001a2b6ef6118000001a2dafbe517",
+      "error": "badValue"
+    },
+    {
+      "name": "a byte after the end",
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713000001a2b6ef6118000001a2dafbe51800",
+      "error": "trailingBytes"
+    },
+    {
+      "name": "another label",
+      "pk": "0e706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713000001a2b6ef6118000001a2dafbe518",
+      "error": "badLabel"
+    },
+    {
+      "name": "a window that ends above 2^64",
+      "pk": "0f706c61696e2e7072656b65792e76310aa199bcd7da6da39dabe60970f117b5e9b69214b44fb9396851046cd663d53600000000000000027b01423de2aa4870558cc9e409e0e2ae3466648cdf42c46e802703752ca98713ffffffffffffffff000001a2dafbe518",
+      "error": "badValue"
+    }
+  ],
+  "windows": [
+    {
+      "name": "nothing yet",
+      "has": [],
+      "now": 1798365471000,
+      "is": [
+        1798365471000,
+        1798970271000,
+        1799575071000,
+        1800179871000,
+        1800784671000
+      ]
+    },
+    {
+      "name": "one",
+      "has": [
+        1798365470995
+      ],
+      "now": 1798365471000,
+      "is": [
+        1798970270995,
+        1799575070995,
+        1800179870995,
+        1800784670995
+      ]
+    },
+    {
+      "name": "all",
+      "has": [
+        1798365471000,
+        1798970271000,
+        1799575071000,
+        1800179871000,
+        1800784671000
+      ],
+      "now": 1798365471000,
+      "is": []
+    },
+    {
+      "name": "one is over",
+      "has": [
+        1797760671000,
+        1798365471000
+      ],
+      "now": 1798365471000,
+      "is": [
+        1798970271000,
+        1799575071000,
+        1800179871000,
+        1800784671000
+      ]
+    },
+    {
+      "name": "the last ends now",
+      "has": [
+        1797760671000
+      ],
+      "now": 1798365471000,
+      "is": [
+        1798365471000,
+        1798970271000,
+        1799575071000,
+        1800179871000,
+        1800784671000
+      ]
+    },
+    {
+      "name": "a gap",
+      "has": [
+        1798365471000,
+        1799575071000
+      ],
+      "now": 1798365471000,
+      "is": [
+        1800179871000,
+        1800784671000,
+        1801389471000
+      ]
+    }
+  ],
+  "held": [
+    {
+      "id": "f1841e6ab40db07faaf5cb6b92775a1f",
+      "not_after": 1798365471000
+    },
+    {
+      "id": "98115540a7ca3a3f7fa56d1ed1fb1cbf",
+      "not_after": 1798365471001
+    },
+    {
+      "id": "f9ab245912e2432c06c60466edfc594a",
+      "not_after": 1798970271000
+    }
+  ],
+  "deletable": [
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 9,
+      "now": 1798365471005,
+      "is": []
+    },
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 10,
+      "now": 1798365471005,
+      "is": [
+        "f9ab245912e2432c06c60466edfc594a"
+      ]
+    },
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 11,
+      "now": 1798365471005,
+      "is": [
+        "f9ab245912e2432c06c60466edfc594a"
+      ]
+    },
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 0,
+      "now": 1800961070999,
+      "is": []
+    },
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 0,
+      "now": 1800961071000,
+      "is": [
+        "f1841e6ab40db07faaf5cb6b92775a1f"
+      ]
+    },
+    {
+      "retired": "the third, at row 10",
+      "queue_committed": 0,
+      "now": 1800961071001,
+      "is": [
+        "f1841e6ab40db07faaf5cb6b92775a1f",
+        "98115540a7ca3a3f7fa56d1ed1fb1cbf"
+      ]
+    }
+  ],
+  "signatures": {
+    "3bbd9a8391dd04b350bb1e36da661e24962159eb91b0c442266ae5ac4c98b3c9": "329735971a27dbfbe97ae36f639bdfbbef9275beed3bc0d5ae02a5949b6a511f3f63de852dc47fe7f5713d6b087cde98a814d460cd41358a37133df853e2b502",
+    "9c5ca791e4aed085c84213dea9b9736bb42dc1781bbdd279d94f8eb9d6e96cec": "293b192c79985a175a1e0daeedc186c3297ef590b5f5bd04a880ef3f8eca504d503f9adcedf2af614e74a12c2b3acb4a6059c5705777cfb46aa9928f5f416b0f",
+    "c16cf32adad31da8b33ed7ea3e1d4c0d88f605037e2a22af7cb8d0d0f417ae01": "ee8393ff609b809da38815627dea04ccc598ec7bd047cdd6579abe1e52b93156018ec8701ab6f76de571d0006f9303a5c57f251a93d52c0aeb211d0c47f12d0e",
+    "c3d556bfe833cf2ec8e2188e887ffe9c0d2cd05562976a6cce5ce56f6631a4af": "d5e70f55348beb7c999e4f4847a1f43dc907017bb961c466cdcf8871c0476fcc5edc1e7c6c91078a0cabb4dd74b8730d85137210d6c959b37443988b6030ba05",
+    "cd9b4e7d632fa3a4a9a11b4a12773a3a98ece3f423e025e45855f6cab85fa149": "09a6904ea670ad927d2f31541e83d3ff2df2c31da69f3adae7ef9e1486d82e4c5bc4711e8e48c51a0bdebeddbbbbe57429394ec348e16773e471d37b0174c000",
+    "fb2a533ec552092bed9284b4513bfef0bc5c246d82677a3491fee85e7732783d": "89ea176e304c280986c336aa8f3859d1d20c30e60ebe79cc7cc13d1844a384e534e0502df66fe37b3226f17332eb1853dbb240afd3f334871fb8d0a383821207",
+    "fee7f7423ef5db3c2ca9ff973c42f7638c1d15fd141c64820b4dc0be777be604": "71684cb81c907f9adee08f2a3d5e2f3d4330ae2479fa6042ec8e1f08465762657451a9cdf44855470b87ea0a23c6a171e634fe00f67f1854f422d733e055c00a"
+  }
+}

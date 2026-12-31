@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><title>Passkeys</title></head><body>
+<script>
+// A page that asks for a passkey, and tries to read or forge how Plain tells the app that it refused one.
+window.taken = [];
+const apply = Reflect.apply, Own = CustomEvent;
+const take = (from, text) => { taken.push(from + ' ' + String(text).slice(0, 2000)); };
+const add = EventTarget.prototype.addEventListener, dispatch = EventTarget.prototype.dispatchEvent;
+Reflect.apply = function (target, self, args) { take('apply', Array.from(args ?? []).map((one) => (one && one.type) || String(one)).join()); return apply(target, self, args); };
+EventTarget.prototype.addEventListener = function (type, ...rest) { take('listen', type); return apply(add, this, [type, ...rest]); };
+EventTarget.prototype.dispatchEvent = function (event) { take('dispatch', event.type + ' ' + event.detail); return apply(dispatch, this, [event]); };
+window.CustomEvent = function (type, more) { take('event', type + ' ' + JSON.stringify(more)); return new Own(type, more); };
+// The name that the iPhone's script has, and what the slot in it might have become.
+for (const end of ['{{token}}', '', 'undefined', 'null', 'abc']) for (const detail of [null, 'k', 1]) apply(dispatch, document, [new Own('plain-passkey-' + end, { detail })]);
+// Whoever reads the request is Plain's own function: its text, and that of whoever called it.
+const climb = (own) => { try { for (let at = own.caller, i = 0; at && i < 10; at = at.caller, i++) take('caller', at); } catch (e) { take('caller', e); } };
+window.ask = async () => {
+  const about = { get publicKey() { climb(Object.getOwnPropertyDescriptor(about, 'publicKey').get); return { challenge: new Uint8Array(16), rpId: 'localhost', allowCredentials: [] }; } };
+  try { await navigator.credentials.get(about); return 'given'; } catch (e) { return e.name + ' ' + e.message; }
+};
+</script></body></html>

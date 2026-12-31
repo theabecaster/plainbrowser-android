@@ -1,0 +1,662 @@
+{
+  "_note": "Frecency keys and the search order made of them. Times are seconds since 2001-01-01 UTC. Doubles are texts that read back to the same Double; exp and log may differ in the last places between platforms, so compare keys and scores to a relative 1e-12. order is exact: the first place of the key's quantum, as SQLite works it out. 'stores' is one history, visit by visit: its pages in the order of their search_order, which is exact too.",
+  "half_life_seconds": "2592000.0",
+  "weights": {
+    "link": "1.0",
+    "typed": "4.0"
+  },
+  "key_limit": "4096.0",
+  "quantum_scale": "67108864.0",
+  "slots": "16777216",
+  "cases": [
+    {
+      "name": "one link",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "link",
+          "key": "213.93431498763744",
+          "score_30_days_after_base": "0.49999999999999906"
+        }
+      ]
+    },
+    {
+      "name": "one typed",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "typed",
+          "key": "215.32060934875733",
+          "score_30_days_after_base": "2.0000000000000036"
+        }
+      ]
+    },
+    {
+      "name": "two at once",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "link",
+          "key": "213.93431498763744",
+          "score_30_days_after_base": "0.49999999999999906"
+        },
+        {
+          "at": "800000000.0",
+          "kind": "link",
+          "key": "214.62746216819738",
+          "score_30_days_after_base": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "a half-life apart",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "link",
+          "key": "213.93431498763744",
+          "score_30_days_after_base": "0.49999999999999906"
+        },
+        {
+          "at": "802592000.0",
+          "kind": "link",
+          "key": "215.03292727630554",
+          "score_30_days_after_base": "1.4999999999999938"
+        }
+      ]
+    },
+    {
+      "name": "typed, then links",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "typed",
+          "key": "215.32060934875733",
+          "score_30_days_after_base": "2.0000000000000036"
+        },
+        {
+          "at": "800000060.0",
+          "kind": "link",
+          "key": "215.54375610910685",
+          "score_30_days_after_base": "2.500008022601157"
+        },
+        {
+          "at": "800086400.0",
+          "kind": "link",
+          "key": "215.72996520096137",
+          "score_30_days_after_base": "3.0116949685995675"
+        }
+      ]
+    },
+    {
+      "name": "out of order",
+      "visits": [
+        {
+          "at": "800086400.0",
+          "kind": "link",
+          "key": "213.9574198936561",
+          "score_30_days_after_base": "0.5116869459983836"
+        },
+        {
+          "at": "800000000.0",
+          "kind": "typed",
+          "key": "215.54841678562892",
+          "score_30_days_after_base": "2.5116869459984095"
+        }
+      ]
+    },
+    {
+      "name": "a year apart",
+      "visits": [
+        {
+          "at": "800000000.0",
+          "kind": "link",
+          "key": "213.93431498763744",
+          "score_30_days_after_base": "0.49999999999999906"
+        },
+        {
+          "at": "831536000.0",
+          "kind": "link",
+          "key": "222.36782316536926",
+          "score_30_days_after_base": "2299.3022749375614"
+        }
+      ]
+    },
+    {
+      "name": "before 2001",
+      "visits": [
+        {
+          "at": "-100000000.0",
+          "kind": "link",
+          "key": "-26.74178937345468",
+          "score_30_days_after_base": "1.495085241170754e-105"
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "key": "0.0",
+      "order": "0",
+      "quantum_end": "16777215"
+    },
+    {
+      "key": "1.0",
+      "order": "-1125899906842624",
+      "quantum_end": "-1125899890065409"
+    },
+    {
+      "key": "-1.0",
+      "order": "1125899906842624",
+      "quantum_end": "1125899923619839"
+    },
+    {
+      "key": "230.5",
+      "order": "-259519928527224832",
+      "quantum_end": "-259519928510447617"
+    },
+    {
+      "key": "230.50000001490116",
+      "order": "-259519928544002048",
+      "quantum_end": "-259519928527224833"
+    },
+    {
+      "key": "230.50000000596046",
+      "order": "-259519928527224832",
+      "quantum_end": "-259519928510447617"
+    },
+    {
+      "key": "-230.123456789",
+      "order": "259095978546561024",
+      "quantum_end": "259095978563338239"
+    },
+    {
+      "key": "4096.0",
+      "order": "-4611686018427387904",
+      "quantum_end": "-4611686018410610689"
+    },
+    {
+      "key": "5000.0",
+      "order": "-4611686018427387904",
+      "quantum_end": "-4611686018410610689"
+    },
+    {
+      "key": "-5000.0",
+      "order": "4611686018427387904",
+      "quantum_end": "4611686018444165119"
+    },
+    {
+      "key": "1e-09",
+      "order": "0",
+      "quantum_end": "16777215"
+    },
+    {
+      "key": "-1e-09",
+      "order": "0",
+      "quantum_end": "16777215"
+    }
+  ],
+  "stores": [
+    {
+      "visit": "a",
+      "at": "800000000",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "a",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664384"
+        }
+      ]
+    },
+    {
+      "visit": "b",
+      "at": "800000000",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "a",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664384"
+        },
+        {
+          "page": "b",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664383"
+        }
+      ]
+    },
+    {
+      "visit": "c",
+      "at": "800000000",
+      "kind": 1,
+      "pages": [
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664384"
+        },
+        {
+          "page": "b",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664383"
+        }
+      ]
+    },
+    {
+      "visit": "a",
+      "at": "800086400",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406ad4735abad855",
+            "about": "214.63908134930776"
+          },
+          "search_order": "-241662121690005504"
+        },
+        {
+          "page": "b",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664383"
+        }
+      ]
+    },
+    {
+      "visit": "d",
+      "at": "800086400",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406ad4735abad855",
+            "about": "214.63908134930776"
+          },
+          "search_order": "-241662121690005504"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "b",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664383"
+        }
+      ]
+    },
+    {
+      "visit": "e",
+      "at": "800086400",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406ad4735abad855",
+            "about": "214.63908134930776"
+          },
+          "search_order": "-241662121690005504"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        },
+        {
+          "page": "b",
+          "key": {
+            "bits": "406abde5e88b8218",
+            "about": "213.93431498763744"
+          },
+          "search_order": "-240868625307664383"
+        }
+      ]
+    },
+    {
+      "visit": "b",
+      "at": "803456000",
+      "kind": 1,
+      "pages": [
+        {
+          "page": "b",
+          "key": {
+            "bits": "406b0adc5caef43a",
+            "about": "216.3393996636458"
+          },
+          "search_order": "-243576509913104384"
+        },
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406ad4735abad855",
+            "about": "214.63908134930776"
+          },
+          "search_order": "-241662121690005504"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        }
+      ]
+    },
+    {
+      "visit": "f",
+      "at": "765440000",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "b",
+          "key": {
+            "bits": "406b0adc5caef43a",
+            "about": "216.3393996636458"
+          },
+          "search_order": "-243576509913104384"
+        },
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406ad4735abad855",
+            "about": "214.63908134930776"
+          },
+          "search_order": "-241662121690005504"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        },
+        {
+          "page": "f",
+          "key": {
+            "bits": "40699627c0992469",
+            "about": "204.6923525801715"
+          },
+          "search_order": "-230463100699017216"
+        }
+      ]
+    },
+    {
+      "visit": "a",
+      "at": "803456000",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "b",
+          "key": {
+            "bits": "406b0adc5caef43a",
+            "about": "216.3393996636458"
+          },
+          "search_order": "-243576509913104384"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406aee559b7becee",
+            "about": "215.44795011715127"
+          },
+          "search_order": "-242572826958102528"
+        },
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        },
+        {
+          "page": "f",
+          "key": {
+            "bits": "40699627c0992469",
+            "about": "204.6923525801715"
+          },
+          "search_order": "-230463100699017216"
+        }
+      ]
+    },
+    {
+      "visit": "a",
+      "at": "803456000",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "b",
+          "key": {
+            "bits": "406b0adc5caef43a",
+            "about": "216.3393996636458"
+          },
+          "search_order": "-243576509913104384"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406afc7445180be9",
+            "about": "215.88919310280406"
+          },
+          "search_order": "-243069622402678784"
+        },
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        },
+        {
+          "page": "f",
+          "key": {
+            "bits": "40699627c0992469",
+            "about": "204.6923525801715"
+          },
+          "search_order": "-230463100699017216"
+        }
+      ]
+    },
+    {
+      "visit": "g",
+      "at": "803499200",
+      "kind": 0,
+      "pages": [
+        {
+          "page": "b",
+          "key": {
+            "bits": "406b0adc5caef43a",
+            "about": "216.3393996636458"
+          },
+          "search_order": "-243576509913104384"
+        },
+        {
+          "page": "a",
+          "key": {
+            "bits": "406afc7445180be9",
+            "about": "215.88919310280406"
+          },
+          "search_order": "-243069622402678784"
+        },
+        {
+          "page": "c",
+          "key": {
+            "bits": "406aea426e89768c",
+            "about": "215.32060934875733"
+          },
+          "search_order": "-242429454003994624"
+        },
+        {
+          "page": "g",
+          "key": {
+            "bits": "406adbd78fca20b3",
+            "about": "214.87006368139336"
+          },
+          "search_order": "-241922184677687296"
+        },
+        {
+          "page": "d",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269888"
+        },
+        {
+          "page": "e",
+          "key": {
+            "bits": "406abea32f0b795e",
+            "about": "213.9574198936561"
+          },
+          "search_order": "-240894639119269887"
+        },
+        {
+          "page": "f",
+          "key": {
+            "bits": "40699627c0992469",
+            "about": "204.6923525801715"
+          },
+          "search_order": "-230463100699017216"
+        }
+      ]
+    }
+  ]
+}

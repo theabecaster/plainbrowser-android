@@ -1,0 +1,1274 @@
+{
+ "_note": "The relay of Use Another Device: what the pinned Go server with a database answers, step by step (joins.go). new phone: a sign-in with no device yet; old phone: a device in the list. wait_s: the clock goes on before the step. times: asked so often, the last answer stands. answer null: no body. old_phone_hears: the events of its open stream. In an error only error and retry_after_s count; message is for people who read logs. Ids and sealed bytes are made up; device-join.json has real ones.",
+ "scripts": [
+  {
+   "case": "a code, its answer, and the answer read twice",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "can_join": "update"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/devices/me/joins",
+     "body": null,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "can_join": "ready"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": []
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      ]
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "at_cap": false,
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "kind": 1
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "sent"
+       }
+      }
+     ]
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "lpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq-wsbKztLW2t7i5uru8vb6_wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7Q",
+      "enc": "lpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq-wsbKztLU"
+     },
+     "status": 409,
+     "answer": {
+      "error": "join_used",
+      "message": "this code was already used"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": []
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA"
+     }
+    }
+   ]
+  },
+  {
+   "case": "a tablet's code",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 2
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 2
+       }
+      }
+     ]
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 2
+       }
+      ]
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "at_cap": false,
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "kind": 2
+     }
+    }
+   ]
+  },
+  {
+   "case": "a code that is taken back",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA?reason=bogus",
+     "body": null,
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA?reason=cancelled",
+     "body": null,
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "cancelled"
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA?reason=cancelled",
+     "body": null,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE",
+      "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AgMEBQYHCAkKCwwNDg8QEQ?reason=failed",
+     "body": null,
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "reason": "failed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "a third code ends the first",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "wait_s": 1,
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE",
+      "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "wait_s": 1,
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 598,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       },
+       {
+        "expires_in_s": 599,
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "kind": 1
+       }
+      ]
+     }
+    },
+    {
+     "wait_s": 1,
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISI",
+      "join_id": "AwQFBgcICQoLDA0ODxAREg",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "replaced"
+       }
+      },
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AwQFBgcICQoLDA0ODxAREg",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 598,
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "kind": 1
+       },
+       {
+        "expires_in_s": 600,
+        "join_id": "AwQFBgcICQoLDA0ODxAREg",
+        "kind": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "the code before the one on screen is answered",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "wait_s": 570,
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE",
+      "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "sent"
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA"
+     }
+    },
+    {
+     "wait_s": 31,
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 204,
+     "answer": null
+    }
+   ]
+  },
+  {
+   "case": "ten minutes",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "wait_s": 599,
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 1,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      ]
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "at_cap": false,
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "kind": 1
+     }
+    },
+    {
+     "wait_s": 1,
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": []
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    }
+   ]
+  },
+  {
+   "case": "who may ask",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "old phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE",
+      "join_id": "AgMEBQYHCAkKCwwNDg8QEQ",
+      "kind": 1
+     },
+     "status": 403,
+     "answer": {
+      "error": "forbidden",
+      "message": "not allowed for this caller"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "can_join": "update"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 403,
+     "answer": {
+      "error": "forbidden",
+      "message": "not allowed for this caller"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA?reason=cancelled",
+     "body": null,
+     "status": 403,
+     "answer": {
+      "error": "forbidden",
+      "message": "not allowed for this caller"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 403,
+     "answer": {
+      "error": "device_required",
+      "message": "device_required"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 403,
+     "answer": {
+      "error": "device_required",
+      "message": "device_required"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 403,
+     "answer": {
+      "error": "device_required",
+      "message": "device_required"
+     }
+    },
+    {
+     "who": "another account's phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": []
+     }
+    },
+    {
+     "who": "another account's phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "another account's phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "another sign-in",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA?reason=cancelled",
+     "body": null,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/live",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "joins": [
+       {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      ]
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "sent"
+       }
+      }
+     ]
+    },
+    {
+     "who": "another sign-in",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "nobody",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 401,
+     "answer": {
+      "error": "session_invalid",
+      "message": "missing, unknown or expired session"
+     }
+    }
+   ]
+  },
+  {
+   "case": "what is not in its form",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4P",
+      "kind": 1
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 0
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 3
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 409,
+     "answer": {
+      "error": "join_exists",
+      "message": "this join id is taken"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWA",
+      "enc": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw"
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWA",
+      "enc": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAh"
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "AQIDBAUGBwgJCgsMDQ4P",
+      "enc": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3-Dh4uPk5ebn6Onq6-zt7u_w8fLz9PX29_j5-vv8_f7_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn-AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq-wsbKztLW2t7i5uru8vb6_wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v8PHy8_T19vf4-fr7_P3-_wAB",
+      "enc": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"
+     },
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "GET",
+     "path": "/v1/account/joins/short",
+     "body": null,
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/short?reason=cancelled",
+     "body": null,
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "DELETE",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 400,
+     "answer": {
+      "error": "malformed",
+      "message": "malformed request"
+     }
+    }
+   ]
+  },
+  {
+   "case": "the sign-in that shows the code ends",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     },
+     "old_phone_hears": [
+      {
+       "name": "join",
+       "data": {
+        "expires_in_s": 600,
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "kind": 1
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/auth/sign-out",
+     "body": null,
+     "status": 204,
+     "answer": null,
+     "old_phone_hears": [
+      {
+       "name": "join_ended",
+       "data": {
+        "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+        "reason": "cancelled"
+       }
+      }
+     ]
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 401,
+     "answer": {
+      "error": "session_invalid",
+      "message": "missing, unknown or expired session"
+     }
+    },
+    {
+     "who": "old phone",
+     "method": "PUT",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": {
+      "blob": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uw",
+      "enc": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM"
+     },
+     "status": 404,
+     "answer": {
+      "error": "not_found",
+      "message": "not found"
+     }
+    }
+   ]
+  },
+  {
+   "case": "the old phone signed out",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "can_join": "none"
+     }
+    }
+   ]
+  },
+  {
+   "case": "a review account",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/status",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "can_join": "none"
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 403,
+     "answer": {
+      "error": "join_unavailable",
+      "message": "this account cannot let devices in by a code"
+     }
+    }
+   ]
+  },
+  {
+   "case": "five phones already",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "join_id": "AQIDBAUGBwgJCgsMDQ4PEA",
+      "kind": 1
+     },
+     "status": 201,
+     "answer": {
+      "expires_in_s": 600
+     }
+    },
+    {
+     "who": "the fifth phone",
+     "method": "GET",
+     "path": "/v1/account/joins/AQIDBAUGBwgJCgsMDQ4PEA",
+     "body": null,
+     "status": 200,
+     "answer": {
+      "at_cap": true,
+      "commit": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "kind": 1
+     }
+    }
+   ]
+  },
+  {
+   "case": "too often",
+   "steps": [
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "times": 40,
+     "status": 204,
+     "answer": null
+    },
+    {
+     "who": "new phone",
+     "method": "GET",
+     "path": "/v1/account/joins/mine/blob",
+     "body": null,
+     "status": 429,
+     "answer": {
+      "error": "rate_limited",
+      "message": "rate limited",
+      "retry_after_s": 29
+     }
+    },
+    {
+     "who": "new phone",
+     "method": "POST",
+     "path": "/v1/account/joins",
+     "body": {
+      "commit": "MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFE",
+      "join_id": "MjM0NTY3ODk6Ozw9Pj9AQQ",
+      "kind": 1
+     },
+     "status": 429,
+     "answer": {
+      "error": "rate_limited",
+      "message": "rate limited",
+      "retry_after_s": 3569
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+# Tests whose result on the Linux test box does not count, red or green; each emulator job there names them. <Class#test><tab><why>
+# A test is here only for a cause that was seen, and leaves with its cure. A red one without a cause is open: it counts, and the lead hears of it.
+BrowserScreenTest#theGlassIsWholeAfterACloseWithoutMotion	its control looked before the first frame; cured in the branch linux-box, still so in a branch without that
+SplashArtTest#aPictureThatComesOutOtherwiseHasAnotherRecipe	wants equal bytes; the x86_64 image paints the same pictures up to 3 of 255 off in a channel, along edges and in the fold's shade (one APK on both, 48 pictures compared)
+PaperPosesTest#everyEdgeLiesWithinOneDpOfTheIPhones	the software renderer there rounds depth otherwise: dashes along the fold in f01 to f05, specks in g04 to g06; Metal draws none of them from the same code
+PaperPosesTest#everyPoseHasTheIPhonesColours	the software renderer there rounds depth otherwise: dashes along the fold in f01 to f05, specks in g04 to g06; Metal draws none of them from the same code

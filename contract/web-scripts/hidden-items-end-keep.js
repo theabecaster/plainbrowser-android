@@ -1,0 +1,1 @@
+globalThis.__plainHidden && globalThis.__plainHidden.picker ? globalThis.__plainHidden.picker.end(true) : []

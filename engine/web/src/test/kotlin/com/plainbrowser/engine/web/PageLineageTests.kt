@@ -1,0 +1,77 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.engine.web.PageLineage.Arrival
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class PageLineageTests {
+    private val pages = PageLineage()
+    private val a = "https://a.example/story"
+    private val b = "https://b.example/listed"
+    private fun source(vararg headers: Pair<String, String>) = pages.sourceOf(headers.toMap()).address
+
+    private fun commit(address: String): Arrival {
+        pages.began(address)
+        return pages.committed(address)
+    }
+
+    @Test fun loadsBelongToThePageOnScreenUntilTheNextOneIsThere() {
+        commit(a)
+        pages.began(b)
+        assertEquals("https://a.example/", source())
+        assertEquals("https://a.example/", source("Referer" to "https://a.example/"))
+        pages.ended()
+        assertEquals("https://a.example/", source("Referer" to "https://b.example/"), "B never came")
+        commit(b)
+        assertEquals("https://b.example/", source())
+    }
+
+    /** Seen on a phone: the first loads of a page may come before WebView tells of its commit. */
+    @Test fun aLoadThatNamesThePageOnItsWayBelongsToThatOne() {
+        commit(a)
+        pages.began(b)
+        assertEquals("https://b.example/", source("referer" to "https://b.example/listed"))
+        assertEquals("https://b.example/", source("Origin" to "https://b.example"))
+        assertEquals("https://a.example/", source("Referer" to "https://c.example/"), "a frame's own loads")
+    }
+
+    @Test fun whatWasAskedCountsForItsOwnNavigationAlone() {
+        commit(a)
+        pages.began(b)
+        pages.ended()
+        assertNotNull(pages.requested("https://a.example/form"))
+        assertEquals(Arrival.New, pages.committed(b), "nobody asked about this hop")
+        assertEquals(Arrival.Known, commit(b))
+        pages.began(b)
+        pages.requested("https://a.example/form")
+        assertEquals(Arrival.New, pages.committed(b), "another navigation took its place")
+    }
+
+    @Test fun aHopThatWasAskedIsNotAskedAgain() {
+        pages.began(a)
+        assertNull(pages.requested(a))
+        pages.hop(b)
+        assertEquals(Arrival.Known, pages.committed(b))
+        assertEquals(Arrival.New, pages.committed(b), "the record ends with the commit")
+    }
+
+    /** The engine's thread asks about a form while the main thread goes on to something else. */
+    @Test fun aRefusalCountsForItsOwnNavigationAlone() {
+        fun asked(address: String) = checkNotNull(pages.requested(address))
+        pages.refused(a, asked(a))
+        assertEquals(Arrival.Refused, pages.committed(a))
+        assertEquals(Arrival.New, pages.committed(a), "it is over with its page")
+
+        val late = asked(a)
+        pages.began(a)
+        pages.refused(a, late)
+        assertEquals(Arrival.Known, pages.committed(a), "the same address, asked for anew")
+
+        val older = asked(a)
+        pages.refused(b, asked(b))
+        pages.refused(a, older)
+        assertEquals(Arrival.Refused, pages.committed(b), "the newer refusal stands")
+    }
+}

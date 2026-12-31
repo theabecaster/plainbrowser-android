@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Bakery</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1 id="state">Cookies not answered</h1><p>Fresh bread, every morning.</p>
+<div id="onetrust-consent-sdk"><div id="onetrust-banner-sdk" style="position:fixed;left:0;right:0;bottom:0;
+  padding:20px;background:#fff;border-top:1px solid #ccc;font-size:17px">
+  <p>We use cookies to improve your experience and for marketing.</p>
+  <button id="onetrust-accept-btn-handler">Accept All</button>
+  <button id="onetrust-reject-all-handler">Reject All</button>
+</div></div>
+<script>
+  const answer = (text) => { document.getElementById('state').textContent = 'Cookies ' + text;
+    document.getElementById('onetrust-banner-sdk').style.display = 'none'; };
+  document.getElementById('onetrust-reject-all-handler').onclick = () => answer('rejected');
+  document.getElementById('onetrust-accept-btn-handler').onclick = () => answer('accepted');
+</script></body></html>

@@ -1,0 +1,2592 @@
+{
+  "_note": "MessagesAPI.error and APIError of iOS. A status, a body and a Retry-After header, null when there is none. code, wait in seconds and what follows is what the pinned client reads in them; ends_because is the reason that a session ended, where the body names one the phone knows. a_person_sees is the error that a screen gets. 'without' are the errors that no refusal made.",
+  "answers": [
+    {
+      "status": 400,
+      "body": "",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "",
+      "retry_after": null,
+      "code": "http_401",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_401"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "",
+      "retry_after": null,
+      "code": "http_403",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_403"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 404,
+      "body": "",
+      "retry_after": null,
+      "code": "http_404",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_404"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 404,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 408,
+      "body": "",
+      "retry_after": null,
+      "code": "http_408",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_408"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 408,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 409,
+      "body": "",
+      "retry_after": null,
+      "code": "http_409",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_409"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 409,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 410,
+      "body": "",
+      "retry_after": null,
+      "code": "http_410",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_410"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 410,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 413,
+      "body": "",
+      "retry_after": null,
+      "code": "http_413",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_413"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 413,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 418,
+      "body": "",
+      "retry_after": null,
+      "code": "http_418",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_418"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 418,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 422,
+      "body": "",
+      "retry_after": null,
+      "code": "http_422",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_422"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 422,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 426,
+      "body": "",
+      "retry_after": null,
+      "code": "http_426",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_426"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 426,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "",
+      "retry_after": null,
+      "code": "http_429",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_429"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 499,
+      "body": "",
+      "retry_after": null,
+      "code": "http_499",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_499"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 499,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 500,
+      "body": "",
+      "retry_after": null,
+      "code": "http_500",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 500,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 502,
+      "body": "",
+      "retry_after": null,
+      "code": "http_502",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 502,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": null,
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 504,
+      "body": "",
+      "retry_after": null,
+      "code": "http_504",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 504,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 599,
+      "body": "",
+      "retry_after": null,
+      "code": "http_599",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 599,
+      "body": "{\"error\":\"party\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 404,
+      "body": "{\"error\":\"no_account\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "no_account",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "noAccount"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 404,
+      "body": "{\"error\":\"not_found\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "not_found",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notFound"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"forbidden\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "forbidden",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notAllowed"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"not_allowed\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "not_allowed",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notAllowed"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"not_member\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "not_member",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notAllowed"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"quota\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "quota",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"quota\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "quota",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 426,
+      "body": "{\"error\":\"upgrade_required\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "upgrade_required",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "updateRequired"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"account_banned\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "account_banned",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "banned"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"invite_required\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "invite_required",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "inviteRequired"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"invite_invalid\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "invite_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "inviteInvalid"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"reauth_required\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "reauth_required",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "reauthRequired"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 502,
+      "body": "{\"error\":\"email_send_failed\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "email_send_failed",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "email_send_failed"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"email_unavailable\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "email_unavailable",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "email_unavailable"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "unavailable",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 500,
+      "body": "{\"error\":\"not_found\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "not_found",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notFound"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"ack_ahead\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "ack_ahead",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "ack_ahead"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"clock_ahead\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "clock_ahead",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "clock_ahead"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 409,
+      "body": "{\"error\":\"idempotency_in_progress\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "idempotency_in_progress",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "idempotency_in_progress"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 409,
+      "body": "{\"error\":\"idempotency_conflict\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "idempotency_conflict",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "idempotency_conflict"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 403,
+      "body": "{\"error\":\"device_required\",\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "device_required",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "device_required"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"device_replaced\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": "device_replaced"
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"device_removed\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": "device_removed"
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"account_deleted\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": "account_deleted"
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"expired\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":\"revoked\"}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":null}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 401,
+      "body": "{\"error\":\"session_invalid\",\"message\":\"m\",\"reason\":7}",
+      "retry_after": null,
+      "code": "session_invalid",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "not json",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "not json",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "[]",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "[]",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "null",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "null",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{}",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{}",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":null}",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":null}",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":7}",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":7}",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"\"}",
+      "retry_after": null,
+      "code": "",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": ""
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"\"}",
+      "retry_after": "7",
+      "code": "",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"message\":\"m\"}",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"message\":\"m\"}",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"a\",\"error\":\"b\"}",
+      "retry_after": null,
+      "code": "a",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "a"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"a\",\"error\":\"b\"}",
+      "retry_after": "7",
+      "code": "a",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"party\"} ",
+      "retry_after": null,
+      "code": "party",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "party"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"party\"} ",
+      "retry_after": "7",
+      "code": "party",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"party\"}x",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"party\"}x",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 400,
+      "body": "{\"error\":\"party\",\"retry_after_s\":\"5\"}",
+      "retry_after": null,
+      "code": "http_400",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_400"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"party\",\"retry_after_s\":\"5\"}",
+      "retry_after": "7",
+      "code": "http_503",
+      "wait": {
+        "bits": "401c000000000000",
+        "about": "7.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":0}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":0}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":1}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "3ff0000000000000",
+        "about": "1.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "3ff0000000000000",
+          "about": "1.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":1}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "3ff0000000000000",
+        "about": "1.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":1.5}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "3ff8000000000000",
+        "about": "1.5"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "3ff8000000000000",
+          "about": "1.5"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":1.5}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "3ff8000000000000",
+        "about": "1.5"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":12}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "4028000000000000",
+        "about": "12.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "4028000000000000",
+          "about": "12.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":12}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "4028000000000000",
+        "about": "12.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":86400}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":86400}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":86400.5}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":86400.5}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":86401}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":86401}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":1e9}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":1e9}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":1e300}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":1e300}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":-1}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":-1}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":-0}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":-0}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":-0.5}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":-0.5}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":null}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":null}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":true}",
+      "retry_after": null,
+      "code": "http_429",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "http_429"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":true}",
+      "retry_after": "30",
+      "code": "http_503",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\",\"retry_after_s\":9007199254740993}",
+      "retry_after": null,
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "{\"error\":\"unavailable\",\"message\":\"m\",\"retry_after_s\":9007199254740993}",
+      "retry_after": "30",
+      "code": "unavailable",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "0",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "0",
+      "code": "http_503",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "30",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "403e000000000000",
+          "about": "30.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "30",
+      "code": "http_503",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": " 30",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": " 30",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "30 ",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "30 ",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "+30",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "403e000000000000",
+          "about": "30.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "+30",
+      "code": "http_503",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "030",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "403e000000000000",
+          "about": "30.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "030",
+      "code": "http_503",
+      "wait": {
+        "bits": "403e000000000000",
+        "about": "30.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "1.5",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "3ff8000000000000",
+        "about": "1.5"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "3ff8000000000000",
+          "about": "1.5"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "1.5",
+      "code": "http_503",
+      "wait": {
+        "bits": "3ff8000000000000",
+        "about": "1.5"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": ".5",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "3fe0000000000000",
+          "about": "0.5"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": ".5",
+      "code": "http_503",
+      "wait": {
+        "bits": "3fe0000000000000",
+        "about": "0.5"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "5.",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "4014000000000000",
+        "about": "5.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "4014000000000000",
+          "about": "5.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "5.",
+      "code": "http_503",
+      "wait": {
+        "bits": "4014000000000000",
+        "about": "5.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "1e2",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "4059000000000000",
+        "about": "100.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "4059000000000000",
+          "about": "100.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "1e2",
+      "code": "http_503",
+      "wait": {
+        "bits": "4059000000000000",
+        "about": "100.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "0x10",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "4030000000000000",
+        "about": "16.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "4030000000000000",
+          "about": "16.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "0x10",
+      "code": "http_503",
+      "wait": {
+        "bits": "4030000000000000",
+        "about": "16.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "-5",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "0000000000000000",
+          "about": "0.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "-5",
+      "code": "http_503",
+      "wait": {
+        "bits": "0000000000000000",
+        "about": "0.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "86400",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "86400",
+      "code": "http_503",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "86401",
+      "code": "rate_limited",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "40f5180000000000",
+          "about": "86400.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "86401",
+      "code": "http_503",
+      "wait": {
+        "bits": "40f5180000000000",
+        "about": "86400.0"
+      },
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "1e400",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "1e400",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "inf",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "inf",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "-inf",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "-inf",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "nan",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "nan",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "Wed, 09 Dec 2026 21:43:37 GMT",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "Wed, 09 Dec 2026 21:43:37 GMT",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "30, 40",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "30, 40",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\",\"message\":\"m\"}",
+      "retry_after": "\u0663",
+      "code": "rate_limited",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "rateLimited",
+        "wait": {
+          "bits": "404e000000000000",
+          "about": "60.0"
+        }
+      },
+      "ends_because": null
+    },
+    {
+      "status": 503,
+      "body": "",
+      "retry_after": "\u0663",
+      "code": "http_503",
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    }
+  ],
+  "without": [
+    {
+      "name": "no answer",
+      "code": null,
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "offline"
+      },
+      "ends_because": null
+    },
+    {
+      "name": "no token here",
+      "code": null,
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "notSignedIn"
+      },
+      "ends_because": null
+    },
+    {
+      "name": "not stored here",
+      "code": null,
+      "wait": null,
+      "outcome_unknown": true,
+      "must_wait": true,
+      "a_person_sees": {
+        "is": "server",
+        "code": "internal"
+      },
+      "ends_because": null
+    },
+    {
+      "name": "an answer nobody can read",
+      "code": "decode",
+      "wait": null,
+      "outcome_unknown": false,
+      "must_wait": false,
+      "a_person_sees": {
+        "is": "server",
+        "code": "decode"
+      },
+      "ends_because": null
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "_note": "What the wait of a 429 answer reads as, in English. seconds is retry_after_s.",
+  "when": [
+    {
+      "seconds": "-5.0",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "0.0",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "0.5",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "1.0",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "59.0",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "60.0",
+      "text": "in a minute"
+    },
+    {
+      "seconds": "60.5",
+      "text": "in 2 minutes"
+    },
+    {
+      "seconds": "61.0",
+      "text": "in 2 minutes"
+    },
+    {
+      "seconds": "120.0",
+      "text": "in 2 minutes"
+    },
+    {
+      "seconds": "121.0",
+      "text": "in 3 minutes"
+    },
+    {
+      "seconds": "3540.0",
+      "text": "in 59 minutes"
+    },
+    {
+      "seconds": "3541.0",
+      "text": "in an hour"
+    },
+    {
+      "seconds": "3599.0",
+      "text": "in an hour"
+    },
+    {
+      "seconds": "3600.0",
+      "text": "in an hour"
+    },
+    {
+      "seconds": "3601.0",
+      "text": "in 2 hours"
+    },
+    {
+      "seconds": "5400.0",
+      "text": "in 2 hours"
+    },
+    {
+      "seconds": "7200.0",
+      "text": "in 2 hours"
+    },
+    {
+      "seconds": "7201.0",
+      "text": "in 3 hours"
+    },
+    {
+      "seconds": "86400.0",
+      "text": "in 24 hours"
+    },
+    {
+      "seconds": "90000.0",
+      "text": "in 25 hours"
+    }
+  ],
+  "messages": {
+    "reports": "You can send more reports tomorrow. You can still block.",
+    "requests": "You can message more new people in 10 minutes.",
+    "groups": "You can create more groups in 10 minutes.",
+    "group_adds": "You can add more people in 10 minutes.",
+    "lookups": "Too many searches. Try again in 10 minutes."
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "_note": "The sealed part of a push about a request. The server makes it; these are made here with a fixed nonce, and opens is what the pinned iOS reads in each, null when it refuses. Bytes are hex: the nonce, the sealed text, the tag.",
+  "label": "plain.pushreq.v1",
+  "nonce": "2fc51f24c9673e2165bf6178",
+  "cases": [
+    {
+      "name": "good",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2506d5e72c91710df391c7b2728ca6c5404c4b3498c03e1",
+      "opens": {
+        "account": "11111111-2222-4333-8444-555555555555",
+        "conversation": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+        "handle": "ben.o"
+      }
+    },
+    {
+      "name": "another secret",
+      "push_secret": "d80531bdc8feff702c4debbdb620fea66655b80e5c1a08bea516fedd9402b760",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2506d5e72c91710df391c7b2728ca6c5404c4b3498c03e1",
+      "opens": null
+    },
+    {
+      "name": "a changed tag",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2506d5e72c91710df391c7b2728ca6c5404c4b3498c03e0",
+      "opens": null
+    },
+    {
+      "name": "empty",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "",
+      "opens": null
+    },
+    {
+      "name": "28 bytes",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abd",
+      "opens": null
+    },
+    {
+      "name": "the length byte in the added data",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2506d5e72c91710baced41e8fbb1b09f979e6e578f1138c",
+      "opens": null
+    },
+    {
+      "name": "four members",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2506d5e72c91741b5882497d8ac46ae43ca3442cace2020618f864345f8",
+      "opens": null
+    },
+    {
+      "name": "two members",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a54283f81a7ebbaec38ef015edf1fda36534c1",
+      "opens": null
+    },
+    {
+      "name": "a capital in the handle",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff2706d5e7edb9d8b74a8a553b9014bf83c8702d4034d",
+      "opens": null
+    },
+    {
+      "name": "an empty handle",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff21075930c7351e287737fd4b0115566cd5187",
+      "opens": null
+    },
+    {
+      "name": "a handle of 64",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff25369513dc7540cf69167cc88b0f44cb83c6709217ba3baab06ae89ce0a64585570e65706ded7af85623c0c746c463e1cf8f80ee06e8cdda0f05816bef84c5b59c02f67e8f522d73ebbb78ddb37fc79b0f2c4",
+      "opens": {
+        "account": "11111111-2222-4333-8444-555555555555",
+        "conversation": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "a handle of 65",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff25369513dc7540cf69167cc88b0f44cb83c6709217ba3baab06ae89ce0a64585570e65706ded7af85623c0c746c463e1cf8f80ee06e8cdda0f05816bef84c5b5983709839b40b3806ab6874fcd42cdb0340798e",
+      "opens": null
+    },
+    {
+      "name": "a handle with a hyphen",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff25325527edbad4279e7fae0a311238016cd225d6f01",
+      "opens": null
+    },
+    {
+      "name": "digits, a period, an underscore",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bff202570972dc171065f023ddcbe81cd8702d1f785f6bc3a5",
+      "opens": {
+        "account": "11111111-2222-4333-8444-555555555555",
+        "conversation": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+        "handle": "0_9.z"
+      }
+    },
+    {
+      "name": "the chat in capitals",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0888d7f170815a886d516208542d2614e57bff2506d5e72c917108c985d1f3f17221012e020a569ada647",
+      "opens": null
+    },
+    {
+      "name": "an account that is no id",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adba77534fbb762e5951b9e5c27f9a02d637850cbd35e021829de6f28181d034d97b0be5172ec15881688ee48661e22653279d1d9267e5008c39b737a911bc0edb03ffa65404b602d8101a",
+      "opens": null
+    },
+    {
+      "name": "a handle that is a number",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b35859d6d1adf3644e5ce965254a4abde1c67b8100d3298116b236f9219790ebea8d8ddc38c12f5fb1436d8c1b832bd5a7d175f8320d339109dd35bc19d436fe52962130d0cec586b0a8ad5f37283588a6f53600a542d2614e57bfe74f927b26667cdf194adfb668befdfbb9ca",
+      "opens": null
+    },
+    {
+      "name": "not json",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf6178b00159caa7176e85f88c40d54f3e310320",
+      "opens": null
+    },
+    {
+      "name": "a list",
+      "push_secret": "7d7c7339ccefa3d07fc08a8d3abec7a2daa0e379550b19eb151498d2cee367bb",
+      "sealed": "2fc51f24c9673e2165bf61789327c60d5fe1cb5a3b04b2baa429d53c58e1",
+      "opens": null
+    }
+  ]
+}

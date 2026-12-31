@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spike ruler that scrolls</title><link rel="icon" href="data:,"><style>html{background:#fff}body{margin:0}i{display:block;height:40px}</style></head><body>
+<!-- Words, away from the two columns that the eye reads: an engine may tell of a first painting only for text or a picture, and only once some is on the screen: so there are some at every place (run 1 waited for them). -->
+<script>
+// Six colours of 40 px each, over and over: how far the page went can be read from one column of the screen, up to 120 px between two pictures.
+document.write('<i style="background:#C82828"></i><i style="background:#C87828"></i><i style="background:#C8C828"></i><i style="background:#28A028"></i><i style="background:#28A0C8"></i><i style="background:#283CC8"></i>'.repeat(200));
+for (let i = 0; i < 200; i++) document.write('<p style="position:absolute;left:70%;top:' + (240 * i + 48) + 'px;margin:0;font:12px sans-serif">Ruler</p>');
+addEventListener('load', () => { const from = performance.now(); const on = now => { scrollTo(0, Math.max(0, now - from) * 0.6 % 40000); requestAnimationFrame(on); }; requestAnimationFrame(on); });
+</script></body></html>

@@ -1,0 +1,93 @@
+<!-- What stands here, and which step brings the rest: gradle/manifest.tsv, held by verifyManifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- What a page may ask for (docs/plan/02, WE-025). Android asks the person at the first page that wants it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Nobody is asked for this one. Without it WebView cannot choose a microphone, and the page that was allowed one waits for ever. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Pages of a router or a printer (docs/plan/02, 2.11). -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- A phone or a tablet without one is welcome. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+
+    <!-- Is there a store? Without this Android says no to everybody, and the button for a newer WebView would have to go or do nothing. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
+
+    <application android:name="com.plainbrowser.app.PlainApplication" android:label="${appLabel}" android:icon="@mipmap/ic_launcher" android:supportsRtl="true"
+        android:theme="@style/Theme.Plain" android:allowBackup="false" android:dataExtractionRules="@xml/nothing_leaves"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <!-- One task is one window (docs/plan/03, 2.3). It takes these changes in its stride: Android would make it anew for each, and does so for others.
+             The last two are what a higher contrast changes. An alias inherits persistableMode only from Android 17 on. -->
+        <activity android:name="com.plainbrowser.app.BrowserActivity" android:exported="false" android:launchMode="singleInstancePerTask"
+            android:persistableMode="persistAcrossReboots" android:enableOnBackInvokedCallback="true" android:windowSoftInputMode="adjustResize"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|locale|layoutDirection|assetsPaths|colorMode" />
+        <!-- The launcher's entry. Its name is for good: a home screen keeps it. The other icons will stand beside it (docs/plan/03, 2.8 item 12). -->
+        <activity-alias android:name="com.plainbrowser.app.IconDawn" android:targetActivity="com.plainbrowser.app.BrowserActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- The two doors for commands from outside (docs/plan/01, 2.3). One instance of each: links that come faster than Android makes an Activity queue up at
+             it. As Activities of their own each would cover the one before, and Android never makes one that is covered. Neither shows anything, has a task that stays or stands in Recents. The first makes
+             Plain a browser that a person can choose. The second is for Plain's own rows, tiles, widgets and shortcuts. They take each change in
+             their stride: one that is made anew would leave the front while links come. -->
+        <activity android:name="com.plainbrowser.app.RouterActivity" android:theme="@style/Theme.Plain.Door" android:exported="true" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|locale|layoutDirection|assetsPaths|colorMode">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${linkScheme}" />
+            </intent-filter>
+        </activity>
+        <activity android:name="com.plainbrowser.app.RowRouterActivity" android:theme="@style/Theme.Plain.Door" android:exported="false" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|locale|layoutDirection|assetsPaths|colorMode" />
+
+        <!-- Plain in the share sheet of other apps: one link or text (docs/plan/03, 2.8 item 11). One instance, in a task of its own that Recents does not show: in
+             the other app's task it would stand there as a picture of that app. -->
+        <activity android:name="com.plainbrowser.app.ShareActivity" android:theme="@style/Theme.Plain.Card" android:exported="true" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:enableOnBackInvokedCallback="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|locale|layoutDirection|assetsPaths|colorMode">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Stands over the windows while Plain's process ends and begins anew. That is why it has one of its own. -->
+        <activity android:name="com.plainbrowser.app.CoverActivity" android:process=":cover" android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation|locale|layoutDirection|assetsPaths|colorMode" />
+
+        <!-- A picture that the camera takes for a page, and one that somebody copied. -->
+        <provider android:name="com.plainbrowser.platform.android.HandedFiles" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
+
+        <!-- Each library's own start would run at every launch. The one that stays tells whether Plain is on the screen.
+             OkHttp's class comes with the libraries that run, not with those our code is compiled with, so lint misses it. -->
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"
+            tools:ignore="MissingClass">
+            <meta-data android:name="okhttp3.internal.platform.PlatformInitializer" tools:node="remove" />
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" tools:node="remove" />
+        </provider>
+    </application>
+</manifest>

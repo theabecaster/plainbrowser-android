@@ -1,0 +1,738 @@
+"""tools/web-scripts/: every rule of the build check broken once in a copy, and the two bridges with a stand-in for the engine's listener."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tools/web-scripts"))
+tool = __import__("web-scripts")
+READS = ["contract/web-scripts", "contract/blocklists/autoconsent.js", "contract/generated/fixed-choices.json",
+         "core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesAndroid.kt", "engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/HeldPopup.kt"]
+
+
+def copied(folder):
+    for name in READS:
+        target = Path(folder, name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (shutil.copytree if (ROOT / name).is_dir() else shutil.copy)(ROOT / name, target)
+    return Path(folder)
+
+
+class TheCheck(unittest.TestCase):
+    """What a new copy from the iPhone may bring. Its digest is given anew each time: that one is a rule of its own."""
+
+    def broken(self, file, old, new, said, sign=True):
+        with tempfile.TemporaryDirectory() as folder:
+            root = copied(folder)
+            path = root / "contract/web-scripts" / file
+            text = path.read_text()
+            self.assertIn(old, text)
+            path.write_text(text.replace(old, new, 1))
+            if sign and file.endswith(".js"):
+                for name in ("scripts.json", "cookie-banners.json"):
+                    listed = path.parent / name
+                    listed.write_text(listed.read_text().replace(tool.digest(text), tool.digest(path.read_text())))
+            try:
+                faults = tool.check(root)[1]
+            except tool.Fault as fault:
+                faults = [str(fault)]
+            self.assertTrue(any(re.search(said, fault) for fault in faults), f"{said!r} is not in {faults}")
+
+    def test_the_contract_as_it_is(self):
+        self.assertEqual(tool.check(ROOT)[1], [])
+
+    def test_a_text_that_is_not_the_listed_one(self):
+        self.broken("dark-pages.js", "\n", "\n\n", "^dark-pages.js: another file than the list names", sign=False)
+
+    def test_a_change_that_has_lost_its_place(self):
+        self.broken("media.js", "  addEventListener('webkitpresentationmodechanged', (e) => {", "  addEventListener('webkitpresentationmodechanged', e => {", "media.js, WebKit's own event: its place is there 0 times")
+
+    def test_a_handler_of_another_world(self):
+        self.broken("readerable.js", "plainReaderAvailability", "plainMedia", "has no handler plainMedia")
+
+    def test_webkit_in_the_pages_world(self):
+        self.broken("popup-watch.js", "let posts = 0;", "let posts = 0, other = window.webkit;", "says webkit")
+
+    def test_a_script_that_does_not_parse(self):
+        self.broken("favicon-report.js", "(", "((", "favicon-report.js .*: it does not run")
+
+    def test_a_script_that_says_nothing(self):
+        self.broken("readerable.js", ".postMessage(", ".postMessage && (", "readerable.js .*: it (said nothing|does not run)")
+
+    def test_a_watch_without_its_limit(self):
+        self.broken("popup-watch.js", "if (++posts > 100) return;", "", "130 of 130 windows were told, not 100")
+
+    def test_a_row_that_moved(self):
+        self.broken("scripts.json", '"PlainTranslate"', '"PlainEngine"', "its world on the iPhone is PlainEngine")
+
+    def test_a_row_that_nobody_knows(self):
+        self.broken("scripts.json", '"row": 7,', '"row": 77,', "row 77 is not in the table")
+
+    def test_a_file_in_no_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = copied(folder)
+            (root / "contract/web-scripts/new.js").write_text("1")
+            self.assertIn("new.js is in no list", tool.check(root)[1])
+
+    def test_a_build_runs_every_script_it_ships(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = copied(folder)
+            path = root / "contract/web-scripts/favicon-report.js"
+            before = path.read_text()
+            path.write_text(before.replace("(", "((", 1))
+            listed = path.parent / "scripts.json"
+            listed.write_text(listed.read_text().replace(tool.digest(before), tool.digest(path.read_text())))
+            self.assertTrue(any("favicon-report.js" in fault for fault in tool.build(root, root / "out")))
+
+    def test_what_runs_in_the_check_is_what_is_shipped(self):
+        ran, own = [], tool.run_script
+        try:
+            tool.run_script = lambda command, script, text, folder, *more: ran.append((script.file, text)) or []
+            tool.check(ROOT)
+        finally:
+            tool.run_script = own
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(tool.build(ROOT, Path(folder)), [])
+            for file in Path(folder, "scripts").iterdir():
+                self.assertIn((file.name, file.read_text()), ran)
+
+    def test_a_private_tab_that_tells_of_parcels(self):
+        self.broken("language-private.js", "if (!false)", "if (false)", "language-private.js .*its first message is")
+
+    def test_a_call_finds_the_changed_text_of_the_tree_that_is_checked(self):
+        ran, own = [], tool.run_script
+        try:
+            tool.run_script = lambda command, script, text, folder, before="": ran.append((script.file, before)) or []
+            with tempfile.TemporaryDirectory() as folder:
+                root = copied(folder)
+                path = root / "contract/web-scripts/hidden-items.js"
+                path.write_text(path.read_text() + "\n// another tree")
+                tool.check(root)
+        finally:
+            tool.run_script = own
+        needed = {before for file, before in ran if "// another tree" in before}
+        self.assertEqual(1, len(needed), "what row 14 finds")
+        for file, before in ran:
+            if before:
+                self.assertEqual(1, before.count(max(before.splitlines(), key=len)), f"{file} finds a text twice")
+        self.assertTrue(any("somebody may be in it already" in before for _, before in ran), "AutoFill's calls find the shipped text, not the iPhone's")
+
+    def test_our_own_scripts_parse(self):
+        with tempfile.TemporaryDirectory() as folder:
+            own = Path(folder, "tools")
+            shutil.copytree(tool.HERE, own)
+            for name in ("bridge.js", "page.js", "fields.js", "ground.js"):
+                path = own / name
+                before = path.read_text()
+                path.write_text(before + "\n(")
+                here, tool.HERE = tool.HERE, own
+                try:
+                    faults = tool.check(ROOT)[1]
+                finally:
+                    tool.HERE = here
+                    path.write_text(before)
+                self.assertTrue(any("it does not parse" in fault or "ground.js (document start): it does not run" in fault for fault in faults), (name, faults))
+
+    def test_a_check_that_fails_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = copied(folder)
+            (root / "contract/web-scripts/new.js").write_text("1")
+            self.assertTrue(tool.build(root, root / "out"))
+            self.assertFalse((root / "out").exists())
+
+
+class TheOutput(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        assert tool.build(ROOT, Path(cls.folder.name)) == []
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def read(self, name):
+        return Path(self.folder.name, name).read_text()
+
+    def test_every_order_has_its_files(self):
+        lines = [line.split("\t") for line in self.read("index.tsv").splitlines()]
+        for name, *_, sha256 in lines:
+            self.assertEqual(tool.digest(self.read(f"scripts/{name}.js")), sha256)
+        self.assertNotIn("PlainPopups", {line[1] for line in lines}, "row 37 is in no app")
+        self.assertNotIn("passkey-relay", {line[0] for line in lines}, "nor is row 9")
+        document = [line[0] for line in lines if line[2] in (tool.DS, tool.DE)]
+        self.assertEqual(len(document), len(set(document)), "the app looks a document script up by its name")
+        for line in self.read("orders.tsv").splitlines():
+            for name in line.split("\t")[1].split(","):
+                self.assertIn(name, document)
+
+    def test_a_private_tab_gets_the_forms_that_tell_nothing(self):
+        orders = {kind: names.split(",") for kind, names in (line.split("\t") for line in self.read("orders.tsv").splitlines())}
+        for name in ("autofill", "language"):
+            for kind, form in (("regular tab", name), ("private tab", f"{name}-private")):
+                self.assertEqual([one for one in orders[kind] if one.startswith(name)], [form], kind)
+        for form, captures in (("autofill", "true"), ("autofill-private", "false")):
+            self.assertIn(f"CAPTURES = {captures},", self.read(f"scripts/{form}.js"))
+
+    def test_our_own_document_script_is_the_last_in_every_tab(self):
+        for line in self.read("orders.tsv").splitlines():
+            self.assertTrue(line.endswith(",ground"), line)
+        self.assertIn("PlainEngine\tplainGround\t-", self.read("handlers.tsv").splitlines())
+        self.assertIn(["ground", "PlainEngine", "document start", "main", "plainGround"], [line.split("\t")[:5] for line in self.read("index.tsv").splitlines()])
+
+    def test_no_slot_is_left(self):
+        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js"))
+        left = set(re.findall(r"\{\{\w+\}\}", self.read("bridge.js") + self.read("page.js")))
+        self.assertEqual(left, {"{{object}}", "{{asks}}", "{{offers}}", "{{handlers}}", "{{scripts}}", "{{token_asks}}", "{{token_offers}}", "{{others}}", "{{wake}}"})
+
+    def test_the_kinds_of_field_are_those_of_autofill(self):
+        skipped = json.loads(re.search(r"const kinds = (\[.*?\])", self.read("fields.js"))[1])
+        self.assertIn("password", skipped)
+        self.assertEqual(len(skipped), 17)
+
+    # The bridge of the engine's world, in a page with a clock of its own. What it says goes into `said`, without the token.
+    BRIDGE = r"""
+    const print_ = globalThis.print || ((text) => console.log(text));
+    const checks = [], check = (what, is, right) => { if (String(is) !== String(right)) checks.push(`${what}: ${is}, not ${right}`); };
+    let now = 0, waits = [], number = 0;
+    const heard = {}, said = [];
+    const hear = (type, act) => { (heard[type] ??= []).push(act); };
+    const fire = (type, event = {}) => { for (const act of heard[type] ?? []) act({ isTrusted: true, ...event }); };
+    const pass = (ms) => {
+      for (const end = now + ms; ;) {
+        waits.sort((a, b) => a.at - b.at);
+        if (!waits.length || waits[0].at > end) { now = end; return; }
+        const next = waits.shift();
+        now = Math.max(now, next.at);
+        next.act();
+      }
+    };
+    const port = { postMessage: (text) => { for (const word of text.split('\0')) { const [first, name, , json] = word.split('\n'); said.push(first[0] === 'm' ? JSON.parse(json) : first[0]); } } };
+    const document = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+    const world = {
+      globalThis: { port }, document, navigation: { addEventListener: hear }, addEventListener: hear, CustomEvent: class {}, crypto: { getRandomValues: (bytes) => bytes },
+      setTimeout: (act, ms) => { waits.push({ id: ++number, at: now + ms, act }); return number; }, clearTimeout: (id) => { waits = waits.filter((wait) => wait.id !== id); },
+    };
+    world.globalThis.navigation = world.navigation;
+    new Function(...Object.keys(world), SCRIPT)(...Object.values(world));
+    const say = (word) => world.globalThis.webkit.messageHandlers.plainPress.postMessage(word);
+    const since = (act) => { said.length = 0; act(); return said.join(); };
+    """
+
+    def bridge(self, steps):
+        text = self.read("bridge.js")
+        for slot, value in {"object": '"port"', "asks": '""', "offers": '""', "token_asks": '"a"', "token_offers": '"o"', "others": "{}", "wake": '""', "handlers": '{"plainPress":false}'}.items():
+            text = text.replace("{{%s}}" % slot, value)
+        path = Path(self.folder.name, "bridge-case.js")
+        path.write_text(f"const SCRIPT = {json.dumps(text)};\n{self.BRIDGE}\nPromise.resolve().then(() => {{ {steps} }}).then(() => print_(JSON.stringify(checks)));")
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_a_page_that_loses_the_keys_as_it_goes_says_nothing(self):
+        # The browser has the next page already when it takes the keys: a word now is lost, and the page is thrown out of the cache for Back.
+        self.bridge("""
+        check('it speaks', since(() => say('field')), 'field');
+        check('it goes to sleep', since(() => { fire('blur'); say('noField'); pass(20); fire('pagehide', { persisted: true }); pass(1000); }), '');
+        check('it comes back', since(() => { fire('pageshow', { persisted: true }); pass(1000); }), 'h');
+        check('and speaks at once', since(() => say('field')), 'field');
+        """)
+
+    def test_a_page_that_loses_the_keys_and_stays_tells_all_in_its_order(self):
+        self.bridge("""
+        const words = () => { fire('blur'); say('noField'); say('more'); };
+        check('at first nothing', since(words), '');
+        check('then all', since(() => pass(100)), 'noField,more');
+        check('and at once again', since(() => say('field')), 'field');
+        check('the next field does not wait', since(() => { words(); fire('focusin'); say('field'); }), 'noField,more,field');
+        check('nothing comes twice', since(() => pass(1000)), '');
+        check('nor does a page that sets out: the next one is not there yet', since(() => { words(); fire('navigate'); say('setsOut'); }), 'noField,more,setsOut');
+        check('a page that the browser does not keep ends with all of it', since(() => { words(); fire('pagehide', { persisted: false }); }), 'noField,more,b');
+        """)
+
+    def test_what_waited_as_a_page_went_never_comes_after_its_return(self):
+        # A finger may be in the next field at once: a late "no field" would take it away from the person.
+        self.bridge("""
+        check('it goes', since(() => { fire('blur'); say('noField'); pass(5); fire('pagehide', { persisted: true }); }), '');
+        check('it is back, and a finger is in the next field', since(() => { fire('pageshow', { persisted: true }); fire('focusin'); say('field'); pass(1000); }), 'h,field');
+        check('a loss after the return is told before the next field', since(() => { fire('blur'); say('noField'); pass(99); fire('focusin'); say('field'); pass(1000); }), 'noField,field');
+        """)
+
+    def test_a_page_cannot_hold_its_words_back(self):
+        self.bridge("""
+        check('its own event', since(() => { fire('blur', { isTrusted: false }); say('noField'); }), 'noField');
+        fire('blur');
+        check('or let them go', since(() => { say('noField'); fire('focusin', { isTrusted: false }); fire('navigate', { isTrusted: false }); }), '');
+        check('one wait for two losses', since(() => { pass(60); fire('blur'); pass(40); }), 'noField');
+        """)
+
+    # A page with a clock of its own: timers and idle moments come when the time is moved on, and each look at a style is counted.
+    GROUND = r"""
+    const print_ = globalThis.print || ((text) => console.log(text));
+    const checks = [], check = (what, is, right) => { if (String(is) !== String(right)) checks.push(`${what}: ${is}, not ${right}`); };
+    let now = 0, waits = [], looks = 0, told = 0, meta = null, pens = 0;
+    const heard = {}, said = [], watched = [], observers = [];
+    const hear = (type, act) => { (heard[type] ??= []).push(act); };
+    const fire = (type, event = {}) => { for (const act of heard[type] ?? []) act(event); };
+    const later = (act, ms) => { waits.push([now + ms, act]); };
+    const pass = (ms) => {
+      for (const end = now + ms; ;) {
+        waits.sort((a, b) => a[0] - b[0]);
+        if (!waits.length || waits[0][0] > end) { now = end; return; }
+        const [at, act] = waits.shift();
+        now = Math.max(now, at);
+        act();
+      }
+    };
+    const element = (backgroundColor, colorScheme = 'normal') => ({ style: { backgroundColor, colorScheme } });
+    const CLEAR = 'rgba(0, 0, 0, 0)', html = element(CLEAR), body = element(CLEAR), night = { matches: false, addEventListener: (_, act) => hear('night', act) };
+    const document = { documentElement: html, body, querySelector: () => meta && { content: meta }, addEventListener: hear };
+    const world = {
+      document, matchMedia: () => night, addEventListener: hear, performance: { now: () => now }, setTimeout: later, requestIdleCallback: (act) => later(act, 5),
+      getComputedStyle: (of) => { looks++; return of.style; },
+      webkit: { messageHandlers: { plainGround: { postMessage: (color) => { said.push(color); } } } },
+      MutationObserver: class { constructor(act) { this.act = act; observers.push(this); } disconnect() { watched.length = 0; } observe(target) { watched.push(target); } },
+      PerformanceObserver: class { constructor(act) { hear('paint', act); } observe() {} },
+      OffscreenCanvas: class { getContext() { pens++; const fills = []; return { fillRect() { fills.push(this.fillStyle); }, getImageData: () => ({ data: fills.at(-1) === 'oklch(0.2 0 0)' ? [22, 22, 22, 255] : [1, 1, 1, 255] }) }; } },
+    };
+    const changed = (target) => { if (watched.includes(target)) { told++; observers[0].act(); } };
+    new Function(...Object.keys(world), SCRIPT)(...Object.values(world));
+    const shows = (root, own, more = {}) => {
+      html.style = { backgroundColor: root, colorScheme: more.scheme ?? 'normal' };
+      body.style = { backgroundColor: own };
+      meta = more.meta ?? null;
+      night.matches = more.night ?? false;
+      changed(html);
+      pass(1000);
+      return said.at(-1);
+    };
+    """
+
+    def ground(self, steps):
+        path = Path(self.folder.name, "ground-case.js")
+        path.write_text(f"const SCRIPT = {json.dumps(self.read('scripts/ground.js'))};\n{self.GROUND}\n{steps}\nprint_(JSON.stringify(checks));")
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_the_ground_is_what_is_drawn(self):
+        self.ground("""
+        fire('DOMContentLoaded');
+        pass(5);
+        check('an empty page', said, '#ffffff');
+        check('the body', shows(CLEAR, 'rgb(17, 24, 39)'), '#111827');
+        check('the body lies on the root', shows('rgb(255, 255, 255)', 'rgb(1, 2, 3)'), '#010203');
+        check('the root alone', shows('rgb(4, 5, 6)', CLEAR), '#040506');
+        check('half clear on white', shows(CLEAR, 'rgba(0, 0, 0, 0.5)'), '#808080');
+        check('half clear on the root', shows('rgb(0, 0, 0)', 'rgba(255, 255, 255, 0.2)'), '#333333');
+        check('hardly there', shows(CLEAR, 'rgba(0, 0, 0, 1e-7)'), '#ffffff');
+        check('no pen for these', pens, 0);
+        check('a colour written another way', shows(CLEAR, 'oklch(0.2 0 0)'), '#161616');
+        shows(CLEAR, CLEAR);
+        check('and again', shows(CLEAR, 'oklch(0.2 0 0)'), '#161616');
+        check('one pen', pens, 1);
+        """)
+
+    def test_a_page_without_a_colour_has_that_of_its_scheme(self):
+        self.ground("""
+        fire('DOMContentLoaded');
+        check('dark', shows(CLEAR, CLEAR, { scheme: 'dark' }), '#121212');
+        check('both by day', shows(CLEAR, CLEAR, { scheme: 'light dark' }), '#ffffff');
+        check('both by night', shows(CLEAR, CLEAR, { scheme: 'light dark', night: true }), '#121212');
+        check('neither by night', shows(CLEAR, CLEAR, { night: true }), '#ffffff');
+        check('by its head', shows(CLEAR, CLEAR, { meta: 'Dark' }), '#121212');
+        check('the style wins', shows(CLEAR, CLEAR, { meta: 'dark', scheme: 'light' }), '#ffffff');
+        """)
+
+    def test_a_page_that_changes_at_every_frame_is_read_four_times_a_second(self):
+        self.ground("""
+        fire('DOMContentLoaded');
+        pass(100);
+        looks = said.length = told = 0;
+        const began = now;
+        for (let at = 0; at < 600; at++) {
+          html.style.backgroundColor = `rgb(${at % 256}, 0, ${at >> 8})`;
+          changed(html);
+          pass(16);
+        }
+        // Ten seconds: the root is looked at twice each time, for its scheme and its colour, and the body once.
+        check('looks', looks / 3 <= 1 + (now - began) / 250 && looks / 3 >= 30, true);
+        check('words', said.length <= looks / 3, true);
+        check('and hears one change for each look', told <= looks / 3 + 1, true);
+        pass(300);
+        check('the last one', said.at(-1), '#570002');
+        const before = looks;
+        pass(10000);
+        check('then nothing', looks, before);
+        """)
+
+    def test_what_brings_another_look(self):
+        self.ground("""
+        fire('paint');
+        pass(5);
+        check('the first paint is enough', said, '#ffffff');
+        const next = (what, act) => { html.style.backgroundColor = `rgb(0, 0, ${said.length})`; act(); pass(1000); check(what, said.at(-1), '#0000' + (said.length - 1).toString(16).padStart(2, '0')); };
+        next('a change of the root', () => changed(html));
+        next('a change of the body', () => changed(body));
+        next('the end of the load', () => fire('load'));
+        next('the night', () => fire('night'));
+        next('a transition of the root', () => fire('transitionend', { target: html }));
+        next('an animation of the body', () => fire('animationend', { target: body }));
+        const other = element('rgb(9, 9, 9)');
+        document.body = other;
+        changed(html);
+        pass(1000);
+        check('another body', said.at(-1), '#090909');
+        other.style.backgroundColor = 'rgb(8, 8, 8)';
+        changed(other);
+        pass(1000);
+        check('is watched', said.at(-1), '#080808');
+        const count = said.length, before = looks;
+        fire('transitionend', { target: element(CLEAR) });
+        pass(1000);
+        check('others are none of its business', looks, before);
+        changed(html);
+        pass(1000);
+        check('the same is not told twice', said.length, count);
+        fire('pageshow', { persisted: false });
+        pass(1000);
+        check('nor when it is shown first', said.length, count);
+        fire('pageshow', { persisted: true });
+        pass(1000);
+        check('but when it comes back', said.length, count + 1);
+        """)
+
+    # What the engine does for a listener: an object for each world, and a document that all of them share.
+    BRIDGES = r"""
+    const print_ = globalThis.print || ((text) => console.log(text));
+    const checks = [], check = (what, isSo) => { if (!isSo) checks.push(what); };
+    class CustomEvent { constructor(type, more = {}) { this.type = type; this.detail = more.detail; this.isTrusted = false; } }
+    class PageTransitionEvent { constructor(type, persisted, isTrusted) { this.type = type; this.persisted_ = persisted; this.isTrusted = isTrusted; } get persisted() { return this.persisted_; } }
+    class EventTarget {
+      addEventListener(type, act, more) { (this.heard ??= []).push([type, act, more && more.once]); }
+      removeEventListener(type, act) { this.heard = (this.heard ?? []).filter((one) => one[0] !== type || one[1] !== act); }
+      dispatchEvent(event) { for (const [type, act, isOnce] of [...(this.heard ?? [])]) if (type === event.type) { if (isOnce) this.removeEventListener(type, act); act(event); } return true; }
+    }
+    let made = 0;
+    const crypto = { getRandomValues: (array) => { made += 1; return array.map((_, at) => at + 144 + 16 * made); } };
+    // The page's script makes its key first, then the bridge its token.
+    const key = 'a0a1a2a3a4a5a6a7a8a9aaabacadaeaf', token = 'b0b1b2b3b4b5b6b7b8b9babbbcbdbebf', timers = [], clock = { time: 5000, now: () => clock.time };
+    const setTimeout = (act) => timers.push(act), clearTimeout = () => {};
+    const document = new EventTarget(), said = {};
+    const port = (name) => { said[name] = []; return { postMessage(text) { if (this !== ports[name]) throw new Error('this'); said[name].push(text); } }; };
+    const ports = {}, open = (name) => (ports[name] = port(name));
+    // The page's script runs first, as in the app.
+    const isolated = (handlers, window = new EventTarget(), { name = 'engine', others = {}, wake = '' } = {}) => {
+      window['p' + name] = open(name);
+      new Function('globalThis', 'document', 'addEventListener', 'CustomEvent', 'crypto', 'setTimeout', 'clearTimeout', 'Date',
+        BRIDGE.replace('{{object}}', JSON.stringify('p' + name)).replace('{{token_asks}}', '"token asks"').replace('{{token_offers}}', '"token offers"')
+          .replace('{{others}}', JSON.stringify(others)).replace('{{wake}}', JSON.stringify(wake)).replace('{{asks}}', '"asks"').replace('{{offers}}', '"offers"').replace('{{handlers}}', JSON.stringify(handlers)))(
+        window, document, window.addEventListener.bind(window), CustomEvent, crypto, setTimeout, clearTimeout, clock);
+      return window;
+    };
+    class Navigator { vibrate() { return true; } }
+    const inPage = (scripts) => {
+      const window = Object.assign(new EventTarget(), { ppage: open('page') });
+      new Function('window', 'addEventListener', 'document', 'CustomEvent', 'EventTarget', 'crypto', 'Navigator',
+        PAGE.replace('{{object}}', '"ppage"').replace('{{asks}}', '"asks"').replace('{{offers}}', '"offers"').replace('/*{{scripts}}*/', () => scripts))(window, window.addEventListener.bind(window), document, CustomEvent, EventTarget, crypto, Navigator);
+      return window;
+    };
+    const turns = async () => { for (let i = 0; i < 20; i++) await null; };
+    """
+
+    def bridges(self, steps):
+        text = f"const BRIDGE = {json.dumps(self.read('bridge.js'))}, PAGE = {json.dumps(self.read('page.js'))};\n{self.BRIDGES}\n(async () => {{\n{steps}\n}})()" \
+               ".then(() => print_(JSON.stringify(checks)), (error) => print_(JSON.stringify(['threw ' + error])));"
+        path = Path(self.folder.name, "case.js")
+        path.write_text(text)
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_a_page_has_no_vibrate_as_in_webkit(self):
+        self.bridges("""
+        const navigator = new Navigator();
+        check('it was there', 'vibrate' in navigator);
+        inPage('');
+        check('gone, not empty', !('vibrate' in navigator));""")
+
+    def test_a_document_says_hello_once_with_what_its_scripts_say_first(self):
+        self.bridges("""
+        const page = inPage('');
+        check('the page keeps no object', !('ppage' in page) && Object.keys(page).filter((name) => name !== 'heard').length === 0);
+        const engine = isolated({ plainMedia: false });
+        engine.webkit.messageHandlers.plainMedia.postMessage({ a: '\\0' });
+        check('nothing yet', said.engine.length === 0);
+        await turns();
+        check('one trip ' + said.engine, said.engine.join() === 'h' + token + '\\n' + key + '\\0m' + token + '\\nplainMedia\\n\\n{"a":"\\\\u0000"}');
+        engine.webkit.messageHandlers.plainMedia.postMessage(1);
+        check('the next at once', said.engine[1] === 'm' + token + '\\nplainMedia\\n\\n1');
+        check('nothing for a stranger', !engine.webkit.messageHandlers.plainTranslate);
+        check('the page is silent until it is asked', said.page.length === 0);
+        engine.__plain.ask('page');
+        check('and says one thing', said.page.join() === 'h' + key);
+        """)
+
+    def test_a_view_without_a_script_in_the_pages_world(self):
+        self.bridges("""
+        const engine = isolated({});
+        await turns();
+        engine.__plain.ask('page');
+        check('a hello without a key', said.engine.length === 1 && /^h[0-9a-f]{32}$/.test(said.engine[0]));
+        """)
+
+    def test_nobody_is_told_the_key_twice_and_no_page_gives_one_later(self):
+        self.bridges("""
+        inPage('');
+        const engine = isolated({});
+        let heard = null;
+        document.addEventListener('offers', (event) => { heard = event.detail; });
+        document.dispatchEvent(new CustomEvent('asks'));
+        check('told again', heard === null);
+        document.dispatchEvent(new CustomEvent('offers', { detail: 'f'.repeat(32) }));
+        document.dispatchEvent(new CustomEvent('f'.repeat(32), { detail: 'p"https://forged.example/"\\n""' }));
+        await turns();
+        check('another key ' + said.engine, said.engine.join() === 'h' + token + '\\n' + key);
+        """)
+
+    def test_an_answer_of_the_app(self):
+        self.bridges("""
+        const engine = isolated({ plainTranslate: true }), handler = engine.webkit.messageHandlers.plainTranslate;
+        const good = handler.postMessage('a'), bad = handler.postMessage('b'), late = handler.postMessage('c'), gone = handler.postMessage('d');
+        await turns();
+        ports.engine.onmessage({ data: '1\\n1\\n{"a":"\\\\n"}' });
+        ports.engine.onmessage({ data: '2\\n0\\nno' });
+        ports.engine.onmessage({ data: '77\\n1\\n1' });
+        check('a value', (await good).a === '\\n');
+        check('a refusal', await bad.then(() => false, (error) => error.message === 'no'));
+        timers[2]();
+        check('no answer', await late.then(() => false, (error) => error.message === 'no answer'));
+        engine.dispatchEvent(new PageTransitionEvent('pagehide', false, true));
+        check('the page went', await gone.then(() => false, () => true));
+        """)
+
+    def test_a_call(self):
+        self.bridges("""
+        inPage('');
+        const engine = isolated({});
+        const run = engine.__plain.run;
+        await turns();
+        check('a stale token', run('f'.repeat(32), 1, () => 1, []) === false);
+        check('taken', run(token, 2, async (a, b) => a + b, [1, 2]) === true);
+        run(token, 3, () => { throw new Error('no'); }, []);
+        run(token, 4, () => undefined, []);
+        run(token, 5, () => { const a = {}; a.a = a; return a; }, []);
+        await turns();
+        const answers = said.engine.slice(1).sort();
+        check('a sum ' + answers, answers[0] === 'a' + token + '\\n2\\n1\\n3');
+        check('a throw', answers[1] === 'a' + token + '\\n3\\n0\\n"no"');
+        check('nothing', answers[2] === 'a' + token + '\\n4\\n1\\nnull');
+        check('no JSON', answers[3].startsWith('a' + token + '\\n5\\n0\\n'));
+        """)
+
+    def test_only_the_browser_ends_and_brings_back_a_document(self):
+        self.bridges("""
+        const page = inPage(''), engine = isolated({});
+        await turns();
+        for (const [type, persisted] of [['pagehide', true], ['pageshow', true]]) engine.dispatchEvent(new PageTransitionEvent(type, persisted, false));
+        check('a false event', said.engine.length === 1);
+        engine.dispatchEvent(new PageTransitionEvent('pageshow', false, true));
+        check('a first show', said.engine.length === 1);
+        engine.dispatchEvent(new PageTransitionEvent('pagehide', true, true));
+        engine.dispatchEvent(new PageTransitionEvent('pageshow', true, true));
+        check('no word as it goes to sleep, and hello', said.engine.slice(1).join() === 'h' + token + '\\n' + key);
+        engine.__plain.ask('page');
+        engine.__plain.ask('page');
+        check('the page answers each time', said.page.join() === 'h' + key + ',h' + key);
+        engine.dispatchEvent(new PageTransitionEvent('pagehide', false, true));
+        check('bye, when it ends', said.engine.length === 3 && said.engine[2] === 'b' + token);
+        """)
+
+    def test_no_other_script_of_a_world_finds_the_raw_object(self):
+        self.bridges("""
+        const window = isolated({ plainMedia: false });
+        check('it is gone ' + Object.keys(window), !('pengine' in window));
+        await turns();
+        window.webkit.messageHandlers.plainMedia.postMessage(1);
+        check('and still speaks', said.engine.length === 2);
+        """)
+
+    def test_a_script_twice_in_one_world(self):
+        self.bridges("""
+        const window = isolated({}), first = window.__plain;
+        await turns();
+        isolated({}, window);
+        await turns();
+        check('it runs once', window.__plain === first && said.engine.length === 0);
+        """)
+
+    def test_what_the_pages_world_sends(self):
+        self.bridges("""
+        globalThis.spoiled = [];
+        const { stringify } = JSON, { apply } = Reflect;
+        globalThis.later = globalThis.passkey = null;
+        inPage(`later = () => {
+          Object.prototype.toJSON = String.prototype.toJSON = function () { spoiled.push(String(this)); return 'forged'; };
+          JSON.stringify = (value) => { spoiled.push(value); return '"forged"'; };
+          const own = Reflect.apply; Reflect.apply = (...all) => { spoiled.push('apply'); return own(...all); };
+          plainPage({ type: 'popup', url: 'https://example.com/', features: 'a"b' });
+          plainPage({ type: 'other', url: 'https://example.com/', features: '' });
+          plainPage({ type: 'popup', url: 'a'.repeat(8193), features: '' });
+          plainPage({ type: 'popup', url: { toString: () => 'x' }, features: '' });
+          plainPage({ type: 'popup', url: 'b', features: 'c'.repeat(16385) });
+          delete Object.prototype.toJSON; delete String.prototype.toJSON; };
+          passkey = () => plainPage({ type: 'passkey' });`);
+        isolated({ plainPasskey: false });
+        await turns();
+        later();
+        Object.assign(JSON, { stringify });
+        Object.assign(Reflect, { apply });
+        // The bridge has a JSON of its own on an engine, and here it shares the page's.
+        passkey();
+        const told = said.engine.slice(1);
+        check('two windows and a passkey ' + told.length, told.length === 3);
+        check('the first', told[0] === 'p' + token + '\\n"https://example.com/"\\n"a\\\\"b"');
+        check('long features', told[1] === 'p' + token + '\\n"b"\\n"noopener,noreferrer"');
+        check('a refused passkey', told[2] === 'm' + token + '\\nplainPasskey\\n\\n1');
+        check('the page itself says nothing', said.page.length === 0);
+        check('nothing was asked of the page ' + spoiled, spoiled.length === 0);
+        """)
+
+    def test_a_page_with_its_key_may_only_tell_of_windows_and_passkeys(self):
+        self.bridges("""
+        inPage('');
+        isolated({ plainMedia: false, plainPasskey: false });
+        await turns();
+        const tell = (detail) => document.dispatchEvent(new CustomEvent(key, { detail }));
+        for (const word of [{ a: 1 }, 'p' + 'a'.repeat(200000), 'p"a"\\n""\\0b' + token, 'x', 'm' + token + '\\nplainMedia\\n\\n1', 'b' + token, 'kk', '']) tell(word);
+        check('no other word ' + said.engine.slice(1), said.engine.length === 1);
+        for (let i = 0; i < 130; i++) tell('p' + token + '\\nplainMedia\\n\\n1');
+        check('a hundred ' + said.engine.length, said.engine.length === 101);
+        check('all as windows', said.engine.slice(1).every((text) => text.startsWith('p' + token + '\\n')));
+        for (let i = 0; i < 50; i++) { clock.time += 100; tell('k'); }
+        check('one passkey in a second ' + (said.engine.length - 101), said.engine.length === 106 && said.engine.slice(101).every((text) => text === 'm' + token + '\\nplainPasskey\\n\\n1'));
+        """)
+
+    def test_a_tab_with_passkeys_hears_of_none(self):
+        self.bridges("""
+        inPage('');
+        isolated({ plainMedia: false });
+        await turns();
+        document.dispatchEvent(new CustomEvent(key, { detail: 'k' }));
+        check('no handler, no word', said.engine.length === 1);
+        """)
+
+    def test_a_page_that_changed_the_window_first_gets_no_object(self):
+        self.bridges("""
+        const seen = [], own = { apply: Reflect.apply, listen: EventTarget.prototype.addEventListener, dispatch: EventTarget.prototype.dispatchEvent, stringify: JSON.stringify };
+        const look = (...all) => { for (const one of all) if (Array.isArray(one)) look(...one); else seen.push(one); };
+        Reflect.apply = (...all) => { look(...all); return own.apply(...all); };
+        JSON.stringify = (...all) => { look(...all); return own.stringify(...all); };
+        EventTarget.prototype.addEventListener = function (...all) { look(this, ...all); return own.listen.call(this, ...all); };
+        EventTarget.prototype.dispatchEvent = function (...all) { look(this, ...all); return own.dispatch.call(this, ...all); };
+        globalThis.later = null;
+        inPage("later = () => plainPage({ type: 'popup', url: 'https://example.com/', features: '' });");
+        const engine = isolated({});
+        await turns();
+        later();
+        engine.__plain.ask('page');
+        Object.assign(Reflect, { apply: own.apply }); Object.assign(JSON, { stringify: own.stringify });
+        check('it looked', seen.length > 3);
+        check('both spoke', said.page.length === 1 && said.engine.length === 2);
+        check('the raw object', !seen.includes(ports.page));
+        check('the token', !seen.some((one) => String(one && one.detail || one).includes(token)));
+        """)
+
+    def test_a_world_that_stands_apart_is_silent_until_it_is_needed(self):
+        self.bridges("""
+        inPage('');
+        const heard = [];
+        for (const name of ['token asks', 'token offers']) document.addEventListener(name, (event) => heard.push(event.detail));
+        const engine = isolated({ plainMedia: false }, undefined, { others: { Fill: 'wake fill', Consent: 'wake consent' } });
+        const fill = isolated({ plainAutoFill: false }, undefined, { name: 'fill', wake: 'wake fill' });
+        const consent = isolated({ plainCookieBanners: true }, undefined, { name: 'consent', wake: 'wake consent' });
+        await turns();
+        check('silent', said.fill.length === 0 && said.consent.length === 0 && said.engine.length === 1);
+        check('its own handlers', Object.keys(fill.webkit.messageHandlers).join() === 'plainAutoFill');
+        const given = heard.length;
+        document.dispatchEvent(new CustomEvent('token asks'));
+        check('the token is given once to each', heard.length === given + 1);
+        fill.webkit.messageHandlers.plainAutoFill.postMessage(1);
+        check('hello with the first word ' + said.fill, said.fill.join() === 'h' + token + ',m' + token + '\\nplainAutoFill\\n\\n1');
+        engine.__plain.ask('Consent');
+        check('hello when it is wanted ' + said.consent, said.consent.join() === 'h' + token);
+        check('the other stays', said.fill.length === 2);
+        engine.__plain.ask('Nobody');
+        const speak = () => fill.webkit.messageHandlers.plainAutoFill.postMessage('too late');
+        fill.addEventListener('pagehide', speak);
+        for (const one of [engine, fill, consent]) one.dispatchEvent(new PageTransitionEvent('pagehide', true, true));
+        fill.removeEventListener('pagehide', speak);
+        speak();
+        check('no word before the cache nor in it', said.engine.length === 1 && said.fill.length === 2 && said.consent.length === 1);
+        for (const one of [engine, fill, consent]) one.dispatchEvent(new PageTransitionEvent('pageshow', true, true));
+        check('silent after the cache', said.fill.length === 2 && said.consent.length === 1);
+        fill.webkit.messageHandlers.plainAutoFill.postMessage(2);
+        check('hello again', said.fill[2] === 'h' + token && said.fill.length === 4);
+        """)
+
+    def test_a_world_without_an_anchor_has_no_bridge(self):
+        self.bridges("""
+        const fill = isolated({ plainAutoFill: false }, undefined, { name: 'fill', wake: 'wake fill' });
+        await turns();
+        check('nothing', !fill.webkit && !fill.__plain && said.fill.length === 0);
+        """)
+
+    def fields(self, steps):
+        self.bridges(f"const FIELDS = {json.dumps(self.read('fields.js'))};" + """
+        let told = 0, found = false;
+        const start = (state, isFrame = false) => {
+          const window = new EventTarget(), page = Object.assign(new EventTarget(), { readyState: state, querySelector: () => found });
+          window.top = isFrame ? {} : window;
+          new Function('window', 'document', 'addEventListener', 'removeEventListener', 'setTimeout', '__plain', FIELDS)(
+            window, page, window.addEventListener.bind(window), window.removeEventListener.bind(window), setTimeout, { tellField() { told += 1; } });
+          return { window, page };
+        };
+        const into = (isField, isTrusted = true) => ({ type: 'focusin', isTrusted, composedPath: () => [{ matches: () => isField }] });
+        """ + steps)
+
+    def test_a_field_is_told_once(self):
+        self.fields("""
+        found = true;
+        const { window, page } = start('loading');
+        check('not before the page is read', told === 0);
+        page.dispatchEvent(new CustomEvent('DOMContentLoaded'));
+        window.dispatchEvent(into(true));
+        check('once ' + told, told === 1);
+        start('complete');
+        check('a page that was read already', told === 2);
+        """)
+
+    def test_a_field_that_comes_later(self):
+        self.fields("""
+        const { window } = start('complete');
+        window.dispatchEvent(into(false));
+        window.dispatchEvent(into(true, false));
+        check('no field, or no person', told === 0 && timers.length === 0);
+        window.dispatchEvent(into(true));
+        check('somebody is in it', told === 1);
+        start('complete', true);
+        found = true;
+        timers[0]();
+        check('a frame is looked at again', timers.length === 1 && told === 2);
+        """)
+
+    def test_whether_a_script_ran_to_its_end(self):
+        self.bridges("""
+        const { __plain } = isolated({});
+        __plain.ran(1);
+        check('it ran', __plain.hasRun(1) === true && __plain.hasRun(1) === false && __plain.hasRun(2) === false);
+        for (let i = 0; i < 150; i++) __plain.ran(i);
+        check('a hundred are kept', !__plain.hasRun(49) && __plain.hasRun(50));
+        """)
+
+
+if __name__ == "__main__":
+    unittest.main()

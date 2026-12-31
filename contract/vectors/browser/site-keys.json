@@ -1,0 +1,2499 @@
+{
+  "_note": "engine: Desktop Site, page zoom, page appearance, hidden items and pop-ups (NavigationRules.siteKey), equal or not at all. icon: site icons (FaviconRules.siteKey). blocking: Content Blocking, Open Anyway and Cookie Banner Blocking (SiteKey.site), whose entry covers its subdomains. origin: permissions (WebViewPool.site). 'choices' asks each store itself: the choice is made on the page 'on', and 'at' is the page it is asked for. A page's address has a host in ASCII (xn--), as a web engine gives it: Foundation would percent-encode another one, which is no rule of Plain's.",
+  "pages": [
+    {
+      "url": "https://example.com/",
+      "host": "example.com",
+      "engine": "example.com",
+      "icon": "example.com",
+      "blocking": "example.com",
+      "origin": "https://example.com"
+    },
+    {
+      "url": "https://www.example.com./",
+      "host": "www.example.com.",
+      "engine": "example.com.",
+      "icon": "example.com.",
+      "blocking": "example.com",
+      "origin": "https://www.example.com."
+    },
+    {
+      "url": "https://example.com./",
+      "host": "example.com.",
+      "engine": "example.com.",
+      "icon": "example.com.",
+      "blocking": "example.com",
+      "origin": "https://example.com."
+    },
+    {
+      "url": "https://m.example.com/",
+      "host": "m.example.com",
+      "engine": "m.example.com",
+      "icon": "m.example.com",
+      "blocking": "m.example.com",
+      "origin": "https://m.example.com"
+    },
+    {
+      "url": "https://www.m.example.com/",
+      "host": "www.m.example.com",
+      "engine": "m.example.com",
+      "icon": "m.example.com",
+      "blocking": "m.example.com",
+      "origin": "https://www.m.example.com"
+    },
+    {
+      "url": "https://m.example.com./",
+      "host": "m.example.com.",
+      "engine": "m.example.com.",
+      "icon": "m.example.com.",
+      "blocking": "m.example.com",
+      "origin": "https://m.example.com."
+    },
+    {
+      "url": "https://www.Example.com/a?b=c#d",
+      "host": "www.Example.com",
+      "engine": "example.com",
+      "icon": "example.com",
+      "blocking": "example.com",
+      "origin": "https://www.Example.com"
+    },
+    {
+      "url": "http://EXAMPLE.com:8080/",
+      "host": "EXAMPLE.com",
+      "engine": "example.com",
+      "icon": "example.com",
+      "blocking": "example.com",
+      "origin": "http://EXAMPLE.com:8080"
+    },
+    {
+      "url": "https://example.com:443/",
+      "host": "example.com",
+      "engine": "example.com",
+      "icon": "example.com",
+      "blocking": "example.com",
+      "origin": "https://example.com:443"
+    },
+    {
+      "url": "http://example.com:80/",
+      "host": "example.com",
+      "engine": "example.com",
+      "icon": "example.com",
+      "blocking": "example.com",
+      "origin": "http://example.com:80"
+    },
+    {
+      "url": "https://wwwexample.com/",
+      "host": "wwwexample.com",
+      "engine": "wwwexample.com",
+      "icon": "wwwexample.com",
+      "blocking": "wwwexample.com",
+      "origin": "https://wwwexample.com"
+    },
+    {
+      "url": "https://www.www.example.com/",
+      "host": "www.www.example.com",
+      "engine": "www.example.com",
+      "icon": "www.example.com",
+      "blocking": "www.example.com",
+      "origin": "https://www.www.example.com"
+    },
+    {
+      "url": "https://user@www.example.org/",
+      "host": "www.example.org",
+      "engine": "example.org",
+      "icon": "example.org",
+      "blocking": "example.org",
+      "origin": "https://www.example.org"
+    },
+    {
+      "url": "https://www./",
+      "host": "www.",
+      "engine": "",
+      "icon": null,
+      "blocking": "www",
+      "origin": "https://www."
+    },
+    {
+      "url": "https://www.com/",
+      "host": "www.com",
+      "engine": "com",
+      "icon": "com",
+      "blocking": "com",
+      "origin": "https://www.com"
+    },
+    {
+      "url": "https://example.com../",
+      "host": "example.com..",
+      "engine": "example.com..",
+      "icon": "example.com..",
+      "blocking": "example.com.",
+      "origin": "https://example.com.."
+    },
+    {
+      "url": "http://192.168.1.1/admin",
+      "host": "192.168.1.1",
+      "engine": "192.168.1.1",
+      "icon": "192.168.1.1",
+      "blocking": "192.168.1.1",
+      "origin": "http://192.168.1.1"
+    },
+    {
+      "url": "http://192.168.1.1./",
+      "host": "192.168.1.1.",
+      "engine": "192.168.1.1.",
+      "icon": "192.168.1.1.",
+      "blocking": "192.168.1.1",
+      "origin": "http://192.168.1.1."
+    },
+    {
+      "url": "http://[2001:DB8::1]/",
+      "host": "2001:DB8::1",
+      "engine": "2001:db8::1",
+      "icon": "2001:db8::1",
+      "blocking": "2001:db8::1",
+      "origin": "http://2001:DB8::1"
+    },
+    {
+      "url": "http://[2001:db8::1]:8080/",
+      "host": "2001:db8::1",
+      "engine": "2001:db8::1",
+      "icon": "2001:db8::1",
+      "blocking": "2001:db8::1",
+      "origin": "http://2001:db8::1:8080"
+    },
+    {
+      "url": "http://localhost:3000/",
+      "host": "localhost",
+      "engine": "localhost",
+      "icon": "localhost",
+      "blocking": "localhost",
+      "origin": "http://localhost:3000"
+    },
+    {
+      "url": "https://xn--bcher-kva.example/",
+      "host": "xn--bcher-kva.example",
+      "engine": "xn--bcher-kva.example",
+      "icon": "xn--bcher-kva.example",
+      "blocking": "xn--bcher-kva.example",
+      "origin": "https://xn--bcher-kva.example"
+    },
+    {
+      "url": "https://www.XN--BCHER-KVA.example/",
+      "host": "www.XN--BCHER-KVA.example",
+      "engine": "xn--bcher-kva.example",
+      "icon": "xn--bcher-kva.example",
+      "blocking": "xn--bcher-kva.example",
+      "origin": "https://www.XN--BCHER-KVA.example"
+    },
+    {
+      "url": "about:blank",
+      "host": null,
+      "engine": null,
+      "icon": null,
+      "blocking": null,
+      "origin": null
+    },
+    {
+      "url": "file:///tmp/a.html",
+      "host": null,
+      "engine": null,
+      "icon": null,
+      "blocking": null,
+      "origin": null
+    },
+    {
+      "url": "data:text/html,hi",
+      "host": null,
+      "engine": null,
+      "icon": null,
+      "blocking": null,
+      "origin": null
+    },
+    {
+      "url": "ftp://www.example.com/",
+      "host": "www.example.com",
+      "engine": "example.com",
+      "icon": null,
+      "blocking": "example.com",
+      "origin": "ftp://www.example.com"
+    },
+    {
+      "url": "blob:https://example.com/1",
+      "host": null,
+      "engine": null,
+      "icon": null,
+      "blocking": null,
+      "origin": null
+    }
+  ],
+  "hosts": [
+    {
+      "host": null,
+      "blocking": null
+    },
+    {
+      "host": "",
+      "blocking": null
+    },
+    {
+      "host": ".",
+      "blocking": null
+    },
+    {
+      "host": "..",
+      "blocking": "."
+    },
+    {
+      "host": "www.",
+      "blocking": "www"
+    },
+    {
+      "host": "www..",
+      "blocking": null
+    },
+    {
+      "host": "WWW.Example.COM",
+      "blocking": "example.com"
+    },
+    {
+      "host": "example.com.",
+      "blocking": "example.com"
+    },
+    {
+      "host": "example.com..",
+      "blocking": "example.com."
+    },
+    {
+      "host": "m.example.com",
+      "blocking": "m.example.com"
+    },
+    {
+      "host": "www.m.example.com.",
+      "blocking": "m.example.com"
+    }
+  ],
+  "covered": [
+    {
+      "host": "example.com",
+      "entries": [
+        "example.com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "www.example.com",
+      "entries": [
+        "example.com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "m.example.com",
+      "entries": [
+        "example.com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "a.b.example.com",
+      "entries": [
+        "example.com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "example.com",
+      "entries": [
+        "m.example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "m.example.com.",
+      "entries": [
+        "example.com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "example.com.",
+      "entries": [
+        "m.example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "m.example.com",
+      "entries": [
+        "example.com."
+      ],
+      "covered": false
+    },
+    {
+      "host": "notexample.com",
+      "entries": [
+        "example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "example.com.evil.net",
+      "entries": [
+        "example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "example.com",
+      "entries": [
+        "com"
+      ],
+      "covered": true
+    },
+    {
+      "host": "example.com",
+      "entries": [
+        "www.example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "192.168.1.1",
+      "entries": [
+        "1.1"
+      ],
+      "covered": true
+    },
+    {
+      "host": "192.168.1.1",
+      "entries": [
+        "192.168.1.1"
+      ],
+      "covered": true
+    },
+    {
+      "host": null,
+      "entries": [
+        "example.com"
+      ],
+      "covered": false
+    },
+    {
+      "host": "example.com",
+      "entries": [],
+      "covered": false
+    },
+    {
+      "host": "other.org",
+      "entries": [
+        "example.com",
+        "org"
+      ],
+      "covered": true
+    }
+  ],
+  "choices": [
+    {
+      "on": "https://example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.com/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://www.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com./",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://www.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com./",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.m.example.com/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://www.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://m.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://m.example.com./",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://www.m.example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://xn--bcher-kva.example/",
+      "at": "https://xn--bcher-kva.example/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "http://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "http://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://example.com:8080/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com/",
+      "at": "http://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "http://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:443/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "http://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "https://example.com/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.com:8443/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "http://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "http://example.com:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "https://example.com/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "https://example.com:443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "https://example.com:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://m.example.com:8443/",
+      "at": "https://m.example.com:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:DB8::1]/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::1]:8443/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "http://[2001:db8::1]:8080/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8:0:0:0:0:0:1]/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[2001:db8::2]/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://[::ffff:192.168.1.1]/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://192.168.1.1/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[2001:db8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[2001:DB8::1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[2001:db8::1]:8443/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "http://[2001:db8::1]:8080/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[2001:db8:0:0:0:0:0:1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[2001:db8::2]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://[::ffff:192.168.1.1]/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://192.168.1.1/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://192.168.1.1:8443/",
+      "at": "https://192.168.1.1:8443/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://co.uk/",
+      "at": "https://co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://co.uk/",
+      "at": "https://example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://co.uk/",
+      "at": "https://www.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://co.uk/",
+      "at": "https://shop.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://co.uk/",
+      "at": "https://other.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.co.uk/",
+      "at": "https://co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.co.uk/",
+      "at": "https://example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.co.uk/",
+      "at": "https://www.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.co.uk/",
+      "at": "https://shop.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.co.uk/",
+      "at": "https://other.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.co.uk/",
+      "at": "https://co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.co.uk/",
+      "at": "https://example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.co.uk/",
+      "at": "https://www.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.co.uk/",
+      "at": "https://shop.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.co.uk/",
+      "at": "https://other.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://shop.example.co.uk/",
+      "at": "https://co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://shop.example.co.uk/",
+      "at": "https://example.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://shop.example.co.uk/",
+      "at": "https://www.example.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://shop.example.co.uk/",
+      "at": "https://shop.example.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://shop.example.co.uk/",
+      "at": "https://other.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.co.uk/",
+      "at": "https://co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.co.uk/",
+      "at": "https://example.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.co.uk/",
+      "at": "https://www.example.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.co.uk/",
+      "at": "https://shop.example.co.uk/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.co.uk/",
+      "at": "https://other.co.uk/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://github.io/",
+      "at": "https://github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://github.io/",
+      "at": "https://example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://github.io/",
+      "at": "https://www.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://github.io/",
+      "at": "https://docs.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://github.io/",
+      "at": "https://other.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.github.io/",
+      "at": "https://github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.github.io/",
+      "at": "https://example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.github.io/",
+      "at": "https://www.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://example.github.io/",
+      "at": "https://docs.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://example.github.io/",
+      "at": "https://other.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.github.io/",
+      "at": "https://github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.github.io/",
+      "at": "https://example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.github.io/",
+      "at": "https://www.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://www.example.github.io/",
+      "at": "https://docs.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://www.example.github.io/",
+      "at": "https://other.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://docs.example.github.io/",
+      "at": "https://github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://docs.example.github.io/",
+      "at": "https://example.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://docs.example.github.io/",
+      "at": "https://www.example.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://docs.example.github.io/",
+      "at": "https://docs.example.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://docs.example.github.io/",
+      "at": "https://other.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.github.io/",
+      "at": "https://github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.github.io/",
+      "at": "https://example.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.github.io/",
+      "at": "https://www.example.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.github.io/",
+      "at": "https://docs.example.github.io/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://other.github.io/",
+      "at": "https://other.github.io/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://localhost/",
+      "at": "https://localhost/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://localhost/",
+      "at": "https://localhost:3000/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://localhost/",
+      "at": "https://app.localhost:3000/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://localhost:3000/",
+      "at": "https://localhost/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://localhost:3000/",
+      "at": "https://localhost:3000/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    },
+    {
+      "on": "https://localhost:3000/",
+      "at": "https://app.localhost:3000/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://app.localhost:3000/",
+      "at": "https://localhost/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://app.localhost:3000/",
+      "at": "https://localhost:3000/",
+      "content_blocking_off": false,
+      "opened_anyway": false,
+      "cookie_banners_off": false,
+      "popups_allowed": false
+    },
+    {
+      "on": "https://app.localhost:3000/",
+      "at": "https://app.localhost:3000/",
+      "content_blocking_off": true,
+      "opened_anyway": true,
+      "cookie_banners_off": true,
+      "popups_allowed": true
+    }
+  ],
+  "removals": [
+    {
+      "entries": [
+        "example.com",
+        "m.example.com",
+        "a.m.example.com",
+        "other.com",
+        "com"
+      ],
+      "site": "m.example.com",
+      "left": [
+        "a.m.example.com",
+        "other.com"
+      ]
+    },
+    {
+      "entries": [
+        "example.com",
+        "m.example.com",
+        "a.m.example.com",
+        "other.com",
+        "com"
+      ],
+      "site": "example.com",
+      "left": [
+        "a.m.example.com",
+        "m.example.com",
+        "other.com"
+      ]
+    },
+    {
+      "entries": [
+        "example.com",
+        "m.example.com",
+        "a.m.example.com",
+        "other.com",
+        "com"
+      ],
+      "site": "x.other.com",
+      "left": [
+        "a.m.example.com",
+        "example.com",
+        "m.example.com"
+      ]
+    },
+    {
+      "entries": [
+        "example.com",
+        "m.example.com",
+        "a.m.example.com",
+        "other.com",
+        "com"
+      ],
+      "site": "none.org",
+      "left": [
+        "a.m.example.com",
+        "com",
+        "example.com",
+        "m.example.com",
+        "other.com"
+      ]
+    },
+    {
+      "entries": [
+        "example.com",
+        "m.example.com",
+        "a.m.example.com",
+        "other.com",
+        "com"
+      ],
+      "site": "a.m.example.com",
+      "left": [
+        "other.com"
+      ]
+    }
+  ],
+  "private_sessions": [
+    {
+      "regular": [
+        "example.com"
+      ],
+      "steps": [
+        {
+          "do": "off",
+          "site": "m.example.com",
+          "sites_in_private": [
+            "example.com",
+            "m.example.com"
+          ]
+        },
+        {
+          "do": "on",
+          "site": "m.example.com",
+          "sites_in_private": []
+        },
+        {
+          "do": "regular",
+          "sites": [
+            "example.com",
+            "example.org"
+          ],
+          "sites_in_private": [
+            "example.org"
+          ]
+        }
+      ]
+    },
+    {
+      "regular": [],
+      "steps": [
+        {
+          "do": "off",
+          "site": "example.com",
+          "sites_in_private": [
+            "example.com"
+          ]
+        },
+        {
+          "do": "regular",
+          "sites": [
+            "m.example.com"
+          ],
+          "sites_in_private": [
+            "example.com",
+            "m.example.com"
+          ]
+        },
+        {
+          "do": "on",
+          "site": "m.example.com",
+          "sites_in_private": []
+        },
+        {
+          "do": "off",
+          "site": "example.org",
+          "sites_in_private": [
+            "example.org"
+          ]
+        }
+      ]
+    },
+    {
+      "regular": [
+        "com",
+        "example.org"
+      ],
+      "steps": [
+        {
+          "do": "on",
+          "site": "a.example.org",
+          "sites_in_private": [
+            "com"
+          ]
+        },
+        {
+          "do": "regular",
+          "sites": [],
+          "sites_in_private": []
+        },
+        {
+          "do": "off",
+          "site": "example.org",
+          "sites_in_private": [
+            "example.org"
+          ]
+        },
+        {
+          "do": "end",
+          "sites_in_private": []
+        },
+        {
+          "do": "regular",
+          "sites": [
+            "example.com"
+          ],
+          "sites_in_private": [
+            "example.com"
+          ]
+        }
+      ]
+    }
+  ]
+}

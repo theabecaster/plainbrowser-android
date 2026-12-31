@@ -1,0 +1,662 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.ProfileID
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.engineStartLimit
+import com.plainbrowser.core.browsercore.maxKeptPages
+import com.plainbrowser.core.browsercore.maxPages
+import com.plainbrowser.core.browsercore.privateTidyLimit
+import com.plainbrowser.core.browsercore.profileTidyDelay
+import com.plainbrowser.core.browsercore.profileTidyRest
+import com.plainbrowser.core.browsercore.rewarmRetry
+import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.engine.web.scripts.ScriptView
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Owns every page view of the process: the twin of the iPhone's `WebViewPool`, which there is one for each window. The shell says which tabs each window shows
+ * ([WindowEngines.show]); which tabs keep a view, and where it stands meanwhile, is decided here, over all windows. Main thread only.
+ *
+ * @param profiles settled before any view is there, a warm one or a page's own window too
+ * @param mostKept none on a phone with little memory
+ */
+class EnginePool(
+    private val factory: EngineFactory, private val later: Later, internal val shell: TabShell, private val profiles: ProfileGate, private val mostPages: Int = FixedChoices.maxPages, private val mostKept: Int = FixedChoices.maxKeptPages,
+    internal val clock: TimeSource = TimeSource.Monotonic,
+) {
+    private val slots = LinkedHashMap<TabID, PageSlot>()
+    private val windows = mutableListOf<WindowEngines>()
+    private val timers = PageTimers(factory::pauseTimers)
+    private val warm = WarmPage(later, isFront = { windows.any { it.isSeen } }, isMoving = { moves(FixedChoices.rewarmRetry) }) { PageSlot(factory, names.getValue(Profile.defaultID), isPrivate = false, later, this) }
+    private var isReady = false
+
+    /** The engine's name for each regular profile. */
+    private var names = emptyMap<ProfileID, String>()
+    private val privates = PrivateSession(profiles, ::settle)
+
+    /** Private tabs have no page, until the last of them is closed and a new one asks again. Regular ones go on. */
+    val hasNoPrivateProfile get() = privates.hasNone
+
+    /** Private tabs work again in the next process. It stays when the last of them is closed. */
+    val needsNewStart get() = privates.needsNewStart
+
+    /** For whoever ends the process by itself: the engine writes a cookie up to half a minute after it came. False: not in time. */
+    suspend fun write(): Boolean = profiles.write(names.values)
+    private val found = MutableStateFlow<EngineTrouble?>(null)
+
+    /** Not null: no tab gets a view, and the shell says so. It can go again: an engine that did not answer in time may still come ([awaits]). */
+    val trouble: StateFlow<EngineTrouble?> = found.asStateFlow()
+
+    /** Loads that were asked for before the engine was there. */
+    private val waiting = LinkedHashMap<TabID, Waiting>()
+
+    private class Waiting(val address: String, val isFromOrigin: Boolean, val isReturn: Boolean)
+
+    /** Tabs without a view that were told to load. */
+    private val asked = LinkedHashSet<EngineTab>()
+    private var uses = 0L
+    private var isSettling = false
+    private var isUnsettled = false
+
+    val pageCount get() = slots.size
+
+    init {
+        check(isTaken.compareAndSet(false, true)) { "there is one EnginePool in the process" }
+    }
+
+    /** For tests, which make one after the other. */
+    internal fun end() {
+        slots.values.toList().forEach(::remove)
+        auxiliary.keys.toList().forEach(::release)
+        warm.drop()
+        isTaken.set(false)
+    }
+
+    private var isAsked = false
+    private val whenReady = mutableListOf<() -> Unit>()
+
+    /** After the first frame, and once: whoever asks again waits for the same answer. What was asked for before happens once the engine is there, and [then] after it, if the engine is usable. */
+    fun prepare(then: () -> Unit = {}) {
+        if (isReady) return then()
+        whenReady += then
+        if (isAsked) return
+        isAsked = true
+        awaits(FixedChoices.engineStartLimit)
+        profiles.open {
+            factory.prepare { trouble ->
+                silence?.cancel()
+                if (trouble != null) begin(trouble)
+                else profiles.settle(listOf(Profile.defaultID)) { settled ->
+                    names = settled.orEmpty()
+                    // A page in a profile that is not known to be the person's could show somebody else's sign-ins, or lose theirs.
+                    begin(if (settled == null) EngineTrouble.DoesNotStart else null)
+                }
+            }
+        }
+    }
+
+    private var silence: Later.Cancel? = null
+
+    /**
+     * An engine that never answers would leave every tab loading for good. This only says so: what waits for the engine goes on waiting, and a late answer counts like any other. Second by second, and only
+     * those in which Plain is seen: Android may stop a process that nobody sees, and a main thread that is held up holds this up as well.
+     */
+    private fun awaits(left: Duration) {
+        silence = later.after(1.seconds) {
+            val rest = if (windows.any { it.isSeen }) left - 1.seconds else left
+            if (rest > Duration.ZERO) awaits(rest) else found.value = EngineTrouble.DoesNotStart
+        }
+    }
+
+    private fun begin(trouble: EngineTrouble?) {
+        found.value = trouble
+        isReady = trouble == null
+        settle()
+        if (!isReady) return whenReady.clear()
+        whenReady.toList().also { whenReady.clear() }.forEach { it() }
+        began = clock.markNow()
+        tidyLater()
+    }
+
+    private var lastFrame: TimeMark? = null
+
+    /** A window of ours draws a frame. Whatever moves in it asks for frames: the shell, the keyboard's way through it, a page that scrolls. */
+    internal fun draws() { lastFrame = clock.markNow() }
+
+    /** A finger is on a window, also one that rests, or a frame was drawn less than [rest] ago. */
+    private fun moves(rest: Duration) = windows.any { it.hasFinger } || lastFrame?.let { it.elapsedNow() < rest } == true
+
+    private var lastSeen: TimeMark? = null
+
+    /** A window is seen no more. Perhaps for a moment only: Android makes the Activity anew when the phone is turned. */
+    internal fun goes() { lastSeen = clock.markNow() }
+
+    /**
+     * Each old profile that goes holds the main thread, so it goes only when nobody sees it: nobody waits for a page, its picture or a profile, and nothing has moved and no window has gone for a
+     * while.
+     */
+    private val isQuiet get() = !profiles.isBusy && windows.none { it.isSeen && it.isAwaited } && !moves(FixedChoices.profileTidyRest) && lastSeen?.let { it.elapsedNow() < FixedChoices.profileTidyRest } != true
+
+    /** They go one after the other, each in an idle turn of its own and without a rest: each is done within a frame, and one that has to be emptied first waits beside the main thread. */
+    private fun deletePrivate(isFirst: Boolean) {
+        val _ = profiles.deleteNext()
+        tidyOnceFree(isFirst)
+    }
+
+    private fun tidyOnceFree(isFirst: Boolean) = profiles.whenFree { tidyLater(if (profiles.hasOldPrivate) Duration.ZERO else FixedChoices.profileTidyRest, isFirst) }
+
+    private var began = clock.markNow()
+
+    /** What a private session of before left waits for a quiet moment as well, but not for long. */
+    private val isPressing get() = !profiles.isBusy && began.elapsedNow() >= FixedChoices.privateTidyLimit && profiles.hasOldPrivate
+
+    /** Not later than the moment from which on it is [isPressing]. */
+    private fun soonEnough(wait: Duration) = if (profiles.hasOldPrivate) minOf(wait, (FixedChoices.privateTidyLimit - began.elapsedNow()).coerceAtLeast(Duration.ZERO)) else wait
+
+    /** It was not quiet. Past the limit only somebody who is at work with the profiles is in the way. */
+    private fun tidyAgain(isFirst: Boolean) {
+        val wait = soonEnough(FixedChoices.profileTidyDelay)
+        if (wait > Duration.ZERO) tidyLater(wait, isFirst) else tidyOnceFree(isFirst)
+    }
+
+    /** The marks first, then one old profile at a time. Each has an idle turn of its own and asks anew: between two frames of a scroll the main thread is idle as well. */
+    private fun tidyLater(wait: Duration = FixedChoices.profileTidyDelay, isFirst: Boolean = true) {
+        val _ = later.after(wait) {
+            if (!isQuiet && !isPressing) return@after tidyAgain(isFirst)
+            val _ = later.whenIdle {
+                if (!isQuiet) return@whenIdle if (isPressing) deletePrivate(isFirst) else tidyAgain(isFirst)
+                if (!isFirst && profiles.hasOldPrivate) return@whenIdle deletePrivate(isFirst)
+                if (isFirst) { val _ = profiles.renewMarks() }
+                if (isFirst || profiles.deleteNext()) tidyLater(soonEnough(if (windows.any { it.isSeen }) FixedChoices.profileTidyRest else Duration.ZERO), isFirst = false)
+            }
+        }
+    }
+
+    /** Makes the next new tab's view ahead. */
+    fun warmUp() {
+        if (isReady) warm.warmUp()
+    }
+
+    // --- Tabs and windows ---
+
+    /**
+     * A tab, without a view until it is shown or loads something.
+     *
+     * @param address the page comes when the tab is first shown
+     * @param isNew nobody has seen that page yet: it is a visit when it comes. Not that of a tab from before
+     */
+    fun makeTab(id: TabID = UUID.randomUUID(), address: String? = null, title: String = "", isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, isListed: Boolean = true, isNew: Boolean = false): EngineTab {
+        require(profile == Profile.defaultID) { "other profiles come with their own step" }
+        return EngineTab(id, this, address, title, isListed, isKnown = !isNew, profile, isPrivate)
+    }
+
+    /** The app has no private tab any more. Whatever the session left goes, and nobody waits for it. */
+    fun endPrivateSession() {
+        slots.values.filter { it.tab?.isPrivate == true }.forEach(::remove)
+        ofPrivate.toList().forEach(::release)
+        privates.end(fading.toList())
+        fading.clear()
+        shell.permissions.privateSessionEnded()
+    }
+
+    /** A page has the file picker or the camera open: another app's window, which gives back to this process alone. */
+    val hasPicker get() = slots.values.any { it.hasPicker }
+
+    /** The view of a window that the page of [from] opens. Null: the shell has no place for it. */
+    internal fun openChild(from: PageSlot): EngineView? {
+        val opener = from.tab ?: return null
+        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, opener.profile, opener.isPrivate, opener = opener.id)
+        val slot = slotFor(child) ?: return null
+        slot.opens(child, from)
+        slot.lastUse = ++uses
+        slots[child.id] = slot
+        if (!shell.opened(child, opener)) close(child)
+        settle()
+        return slot.page.takeUnless { child.isClosed }
+    }
+
+    fun window(parent: PageParent): WindowEngines = WindowEngines(this, parent, later).also { windows += it }
+
+    /** The tab is closed for good. */
+    fun close(tab: EngineTab) {
+        if (tab.isClosed) return
+        tab.isClosed = true
+        windows.forEach { it.take(tab) }
+        waiting -= tab.id
+        asked -= tab
+        slotOf(tab)?.let(::remove)
+        settle()
+    }
+
+    // --- Pages that are no tab's ---
+
+    private val auxiliary = HashMap<AuxiliarySlot, AuxiliaryView>()
+    internal val auxiliaryCount get() = auxiliary.size
+
+    /** Those that show a page of the private session. */
+    private val ofPrivate = HashSet<AuxiliarySlot>()
+
+    /** Those of them that were let go of and are still there, for as long as the pane has them on the screen. A page's view is gone when it is closed. */
+    private val fading = HashSet<Job>()
+
+    /**
+     * A new view in [slot]; the one that the slot held is released. Null while the engine is not there. They do not count among the pages: the reader stands over its tab.
+     *
+     * @param died its process is gone, and the slot is empty
+     */
+    fun auxiliaryView(slot: AuxiliarySlot, kind: ScriptView, isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, died: () -> Unit = {}): AuxiliaryView? {
+        require(profile == Profile.defaultID) { "other profiles come with their own step" }
+        release(slot)
+        if (!isReady) return null
+        val name = (if (isPrivate) privates.name else names.getValue(profile)) ?: return null
+        lateinit var view: AuxiliaryView
+        view = factory.auxiliary(kind, name) {
+            // One that was let go of may still fade out.
+            if (auxiliary[slot] === view) {
+                release(slot)
+                died()
+            }
+        }
+        auxiliary[slot] = view
+        if (isPrivate) ofPrivate += slot
+        return view
+    }
+
+    /** Taking it off the screen is the pane's. Nothing when the slot is empty. */
+    fun release(slot: AuxiliarySlot) {
+        val isPrivate = ofPrivate.remove(slot)
+        val view = auxiliary.remove(slot) ?: return
+        if (!isPrivate) return view.close()
+        val end = Job()
+        fading += end
+        view.close {
+            fading -= end
+            end.complete()
+        }
+    }
+
+    /** Memory is short: every tab that nobody sees and that does nothing gives its view back, and the warm one goes. */
+    fun giveBackMemory() {
+        warm.drop()
+        slots.values.filter { !isShown(it) && !it.isBusy }.sortedBy { it.stand != Stand.Kept }.forEach(::discard)
+        settle()
+    }
+
+    // --- From the tab ---
+
+    /** That of another tab with the same id is not this one's. */
+    private fun slotOf(tab: EngineTab) = slots[tab.id]?.takeIf { it.tab === tab }
+
+    internal fun load(tab: EngineTab, address: String, isFromOrigin: Boolean = false, isReturn: Boolean = false) {
+        if (tab.isClosed || LocalAddress.isNoPage(address)) return
+        tab.history.goesOn()
+        bring(tab, address, isFromOrigin, isReturn)
+    }
+
+    private fun bring(tab: EngineTab, address: String, isFromOrigin: Boolean, isReturn: Boolean) {
+        tab.died(false)
+        tab.goingTo(address)
+        if (!isReturn) tab.isKnown = false
+        waiting[tab.id] = Waiting(address, isFromOrigin, isReturn)
+        if (slotOf(tab) == null) asked += tab
+        settle()
+    }
+
+    internal fun stop(tab: EngineTab) {
+        if (tab.isClosed) return
+        asked -= tab
+        val hadBegun = waiting.remove(tab.id) == null
+        val wasLoading = tab.state.value.isLoading
+        slotOf(tab)?.run {
+            asksNoMore()
+            page.stop()
+        }
+        if (!hadBegun) { val _ = tab.history.cameToNothing() }
+        tab.stopped(hadBegun)
+        if (wasLoading) tab.progressed(1.0)
+    }
+
+    internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false) {
+        if (tab.isClosed) return
+        val slot = slotOf(tab)?.takeIf { it.hasPage }
+        val page = slot?.page
+        slot?.commanded()
+        when {
+            page == null && tab.history.here != null && !tab.history.isNext -> goTo(tab, tab.history.step(0), isFromOrigin)
+            page == null -> tab.state.value.address?.let { load(tab, it, isFromOrigin, isReturn = tab.isKnown) }
+            isFromOrigin -> page.reloadFromOrigin()
+            else -> page.reload()
+        }
+    }
+
+    /** Back and Forward, and a pick of a page that the engine does not have. */
+    internal fun step(tab: EngineTab, by: Int) {
+        if (tab.isClosed) return
+        val slot = slotOf(tab)
+        slot?.commanded()
+        val page = slot?.takeIf { it.hasPage }?.page
+        page?.tellList()
+        if (by == -1 && page?.leaveFailure() == true) return
+        val step = tab.history.step(by)
+        if (step !is TabHistory.Step.Engine) return goTo(tab, step)
+        when {
+            page == null -> Unit
+            by == -1 && !page.canGo(forward = false) -> goTo(tab, tab.history.toFirstOfTheEngine())
+            by < 0 -> page.goBack()
+            else -> page.goForward()
+        }
+    }
+
+    private fun goTo(tab: EngineTab, step: TabHistory.Step?, isFromOrigin: Boolean = false) {
+        when (step) {
+            is TabHistory.Step.Load -> bring(tab, step.address, isFromOrigin, isReturn = true)
+            TabHistory.Step.Form, TabHistory.Step.Gone -> expires(tab)
+            is TabHistory.Step.Engine, null -> Unit
+        }
+    }
+
+    /** The tab has come to a page that nothing brings back. It has no view: what the last one showed or played is another page. */
+    private fun expires(tab: EngineTab) {
+        tab.died(false)
+        waiting -= tab.id
+        asked -= tab
+        tab.expired()
+        slotOf(tab)?.let(::remove)
+        settle()
+    }
+
+    /** A load was stopped in a view that never had a page. After its word: the view goes. */
+    internal fun isBackWithoutPage(slot: PageSlot) {
+        val _ = later.afterFrame {
+            val tab = slot.tab ?: return@afterFrame
+            if (slot.hasPage || slot.awaitsPage || tab.history.here?.kind.let { it == null || it == PageEntry.Kind.Page }) return@afterFrame
+            expires(tab)
+        }
+    }
+
+    internal fun viewOf(tab: EngineTab) = slotOf(tab)?.page
+
+    internal fun command(tab: EngineTab, act: (EngineView) -> Unit) {
+        val slot = slotOf(tab) ?: return
+        slot.commanded()
+        act(slot.page)
+    }
+
+    // --- From the window ---
+
+    internal fun shown(window: WindowEngines, new: List<EngineTab>) {
+        new.forEach { tab ->
+            tab.died(false)
+            windows.forEach { if (it !== window) it.take(tab) }
+        }
+        settle()
+    }
+
+    internal fun releaseKeys(window: WindowEngines) {
+        val leaving = slots.values.filter { it.isLeaving && it.window === window }
+        if (leaving.isEmpty()) return
+        leaving.forEach(::handOn)
+        settle()
+    }
+
+    /** The page that left gives the keys to the one in its place, unless somebody has taken them. Only then may it go out of sight, which would drop them. */
+    private fun handOn(slot: PageSlot) {
+        slot.leaving = null
+        if (slot.page.holdsKeys) slots.values.firstOrNull { it.stand == Stand.Shown && it.window === slot.window && it.pane == slot.pane }?.page?.takeKeys()
+    }
+
+    internal fun left(window: WindowEngines) {
+        windows -= window
+        slots.values.filter { it.window === window }.forEach(::takeOut)
+        settle()
+    }
+
+    // --- From the page ---
+
+    /** What is on the screen of a dead page is gone: its tab waits, without a view, until somebody loads it. Its neighbours in that process tell for themselves. */
+    internal fun died(slot: PageSlot) {
+        Signposter.event(Signposts.tabCrash)
+        if (warm.isOf(slot)) return warm.drop()
+        val tab = slot.tab ?: return
+        if (isShown(slot)) tab.died(true)
+        remove(slot)
+        settle()
+    }
+
+    // --- Everything into its place ---
+
+    private fun isShown(slot: PageSlot) = windows.any { window -> window.panes.any { it != null && it === slot.tab } }
+
+    /** Once more, if something changed meanwhile: a view that is moved may say something at once. */
+    internal fun settle() {
+        isUnsettled = true
+        if (isSettling) return
+        isSettling = true
+        try {
+            while (isUnsettled) {
+                isUnsettled = false
+                timers()
+                if (isReady) arrange()
+            }
+        } finally {
+            isSettling = false
+        }
+    }
+
+    private fun timers() {
+        if (isReady) timers.update(isSeen = windows.any { it.isSeen }, areNeeded = slots.values.any { it.needsTimers })
+    }
+
+    private fun arrange() {
+        val places = windows.flatMap { window -> window.panes.mapIndexedNotNull { pane, tab -> tab?.let { Place(it, window, pane) } } }
+        for (place in places) {
+            val slot = slots[place.tab.id] ?: (if (place.tab.hasDied.value || place.tab.state.value.isExpired) null else open(place.tab)) ?: continue
+            if (slot.stand != Stand.Shown || slot.window !== place.window) slot.lastUse = ++uses
+            slot.lastShown = ++uses
+        }
+        // As many as there may be pages, the newest. The others keep their address, and load when they are shown.
+        // A private one waits for its profile.
+        val new = asked.filter { slots[it.id] == null && isThereFor(it) }
+        if (privates.hasNone.value) asked.filter { it.isPrivate }.forEach {
+            asked -= it
+            waiting -= it.id
+            // With its address: the field keeps what the person asked for.
+            it.put(Tier.Discarded)
+        }
+        asked.removeAll { slots[it.id] != null || it in new }
+        val room = mostPages - slots.values.count { isShown(it) || it.isBusy }
+        new.dropLast(maxOf(room, 0)).forEach {
+            waiting -= it.id
+            it.put(Tier.Discarded)
+        }
+        new.takeLast(maxOf(room, 0)).forEach { val _ = open(it) }
+
+        val byTab = places.associateBy { it.tab.id }
+        fun pages() = slots.map { (id, slot) ->
+            val home = slot.window ?: windows.firstOrNull { id in it.neighbours }
+            Tiers.Page(
+                id, id in byTab, slot.lastUse, slot.lastShown, isBusy = slot.isBusy || id in waiting, slot.goesOnUnseen,
+                hasWindow = home != null, isNeighbour = home != null && id in home.neighbours,
+            )
+        }
+        Tiers.discarded(pages(), mostPages).forEach { discard(slots.getValue(it)) }
+
+        val stands = Tiers.stands(pages(), mostKept)
+        // The new page first: the old one is still there while it comes.
+        for ((id, place) in byTab) slots[id]?.let { bring(it, place) }
+        slots.values.filter { stands[it.tab?.id] != Stand.Shown }.forEach { putAway(it, stands.getValue(it.tab!!.id)) }
+        for (slot in slots.values) {
+            slot.tab?.put(if (slot.stand == Stand.Shown) Tier.Live else Tier.Hidden)
+            waive(slot, slot.stand != Stand.Shown && !slot.goesOnUnseen && !slot.isLeaving)
+        }
+
+        val loads = waiting.filterKeys { it in slots }
+        waiting -= loads.keys
+        loads.forEach { (id, load) -> slots[id]?.load(load.address, load.isFromOrigin, load.isReturn) }
+    }
+
+    /** Else the profile of the private session is not there yet, or there is none. The tab asks for it. */
+    private fun isThereFor(tab: EngineTab): Boolean {
+        if (tab.isPrivate) privates.begin()
+        return !tab.isPrivate || privates.name != null
+    }
+
+    /** Null: as [isThereFor]. A view never changes its profile, so the warm one serves the regular tabs of the first profile alone. */
+    private fun slotFor(tab: EngineTab): PageSlot? {
+        if (!isThereFor(tab)) return null
+        if (tab.isPrivate) return PageSlot(factory, checkNotNull(privates.name), isPrivate = true, later, this)
+        return (if (tab.profile == Profile.defaultID) warm.take() else null) ?: PageSlot(factory, names.getValue(tab.profile), isPrivate = false, later, this)
+    }
+
+    private class Place(val tab: EngineTab, val window: WindowEngines, val pane: Int)
+
+    /** Null: as [isThereFor]. */
+    private fun open(tab: EngineTab): PageSlot? {
+        val entry = tab.history.here?.takeIf { tab.id !in waiting && !tab.history.isNext }
+        if (entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }
+        val slot = slotFor(tab) ?: return null
+        slot.tab = tab
+        slot.lastUse = ++uses
+        slots[tab.id] = slot
+        // A tab from before, or one that had given its view back. A load that waits has already put its address there.
+        val address = if (entry == null) tab.state.value.address else (tab.history.step(0) as? TabHistory.Step.Load)?.address
+        address?.takeUnless(LocalAddress::isNoPage)?.let { waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown) } }
+        return slot
+    }
+
+    private fun bring(slot: PageSlot, place: Place) {
+        val page = slot.page
+        val isThere = slot.window === place.window
+        // In a window that nobody sees a quiet page rests, and it wakes before the first frame of the return.
+        val isResting = !place.window.isSeen && !slot.goesOnUnseen
+        if (isThere && slot.stand == Stand.Shown) {
+            rest(slot, isResting)
+            move(slot, place)
+            slot.pane = place.pane
+            coverEmpty(slot, place)
+            return
+        }
+        Signposter.interval(Signposts.tabAttach) {
+            slot.leaving = null
+            if (!isThere) takeOut(slot)
+            rest(slot, isResting)
+            if (isThere) {
+                move(slot, place)
+                look(slot, PageLook.Shown)
+            } else {
+                look(slot, PageLook.Shown)
+                putIn(slot, place.window, place.pane, below = false)
+                if (slot.hasPage) place.window.cover(place.pane, page, place.tab)
+            }
+            coverEmpty(slot, place)
+            slot.pane = place.pane
+            slot.stand = Stand.Shown
+        }
+    }
+
+    /** An empty view shows black or white of its own: it lies under Plain's paper until its first page is drawn, whenever that is asked for. */
+    private fun coverEmpty(slot: PageSlot, place: Place) {
+        if (!slot.hasPage) place.window.coverEmpty(place.pane, slot.page, place.tab, isLoading = slot.awaitsPage || place.tab.id in waiting)
+    }
+
+    private fun move(slot: PageSlot, place: Place) {
+        if (slot.pane == place.pane) return
+        place.window.parent.move(slot.page, place.pane)
+        place.window.moved(place.tab, place.pane)
+    }
+
+    private fun putAway(slot: PageSlot, stand: Stand) {
+        if (slot.isLeaving) return
+        if (slot.stand == Stand.Shown) {
+            slot.tab?.let { slot.window?.uncover(it) }
+            slot.stand = Stand.Heard
+            if (slot.page.holdsKeys) {
+                look(slot, PageLook.Clear)
+                slot.leaving = later.afterFrame {
+                    handOn(slot)
+                    settle()
+                }
+                return
+            }
+        }
+        when (stand) {
+            Stand.Apart -> {
+                takeOut(slot)
+                rest(slot, !slot.goesOnUnseen)
+            }
+            else -> {
+                look(slot, PageLook.Invisible)
+                if (slot.window == null) windows.firstOrNull { slot.tab?.id in it.neighbours }?.let { putIn(slot, it, 0, below = true) }
+                rest(slot, stand == Stand.Kept)
+            }
+        }
+        slot.stand = stand
+    }
+
+    private fun putIn(slot: PageSlot, window: WindowEngines, pane: Int, below: Boolean) {
+        slot.page.hostIn(window.parent)
+        window.parent.add(slot.page, pane, below)
+        slot.window = window
+        slot.pane = pane
+        // As it was measured: every page in the window has it, the one on screen too.
+        if (mostKept > 0) slot.page.keepDrawn(true)
+    }
+
+    private fun takeOut(slot: PageSlot) {
+        val window = slot.window ?: return
+        slot.tab?.let(window::uncover)
+        if (mostKept > 0) slot.page.keepDrawn(false)
+        window.parent.remove(slot.page)
+        slot.page.hostIn(null)
+        slot.window = null
+        slot.leaving = null
+        slot.stand = Stand.Apart
+    }
+
+    private fun look(slot: PageSlot, look: PageLook) {
+        if (slot.look == look) return
+        slot.look = look
+        slot.page.stand(look)
+    }
+
+    private fun rest(slot: PageSlot, isResting: Boolean) {
+        if (slot.isResting == isResting) return
+        slot.isResting = isResting
+        slot.page.rest(isResting)
+    }
+
+    private fun waive(slot: PageSlot, isWaived: Boolean) {
+        if (slot.isWaived == isWaived) return
+        slot.isWaived = isWaived
+        slot.page.waive(isWaived)
+    }
+
+    private fun discard(slot: PageSlot) = Signposter.interval(Signposts.tabDiscard) { remove(slot) }
+
+    private fun remove(slot: PageSlot) {
+        val tab = slot.tab ?: return
+        takeOut(slot)
+        slots -= tab.id
+        slot.close()
+        slot.tab = null
+        tab.history.engineHasGone()
+        tab.put(Tier.Discarded)
+    }
+
+    private companion object {
+        val isTaken = AtomicBoolean()
+    }
+}

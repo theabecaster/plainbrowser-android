@@ -1,0 +1,29 @@
+[Adblock Plus 2.0]
+! Title: Fixture
+! Version: 1
+
+   
+	
+keep one
+  keep two, with room around 
+!#include other.txt
+!#if ext_abp
+drop 1
+!#if nested
+drop 2
+!#endif
+drop 3
+!#endif
+keep three
+keep fourkeep fivekeep sixkeep sevenkeep eight keep nine 　keep ten 
+!#endif
+keep eleven
+!#endif trailing words
+[another header]
+ !#if after room
+drop 4
+!#endif
+keep twelve
+!#if never closed
+drop 5
+! end

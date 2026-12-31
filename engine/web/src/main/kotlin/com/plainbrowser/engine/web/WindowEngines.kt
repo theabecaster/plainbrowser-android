@@ -1,0 +1,117 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.TabID
+
+/** One window, from its Activity's beginning to its end, as [EnginePool] sees it. It owns no page and decides none away. Main thread. */
+class WindowEngines internal constructor(private val pool: EnginePool, internal val parent: PageParent, private val later: Later) {
+    private val covers = HashMap<EngineTab, Covered>()
+    internal var panes: List<EngineTab?> = emptyList()
+        private set
+    internal var isGone = false
+        private set
+
+    /** A finger is on the window, wherever, and also one that does not move. From its going down until it is up or Android takes it away. */
+    var hasFinger = false
+
+    /** The window draws a frame. */
+    fun draws() = pool.draws()
+
+    /** Somebody waits for a page here, or for its picture under a cover. */
+    internal val isAwaited get() = panes.any { it?.state?.value?.isLoading == true } || covers.values.any { it.cover.isLoading }
+
+    /** Between `onStart` and `onStop`. A window in picture-in-picture is. */
+    var isSeen = false
+        set(value) {
+            if (field && !value) pool.goes()
+            field = value
+            if (!value) hasFinger = false
+            covers.values.forEach { it.cover.isSeen = value }
+            pool.settle()
+        }
+
+    /** The tabs beside the ones on screen, which a swipe reaches. */
+    var neighbours: Set<TabID> = emptySet()
+        set(value) {
+            if (field == value) return
+            field = value
+            pool.settle()
+        }
+
+    /** What each pane shows. A tab that is closed shows nothing. All panes at once: two that trade places never leave the screen. A tab that another window shows comes here from there. */
+    fun show(tabs: List<EngineTab?>) {
+        check(!isGone) { "a window that is gone shows nothing" }
+        val open = tabs.map { tab -> tab?.takeUnless { it.isClosed } }
+        val shown = open.filterNotNull()
+        require(shown.distinct().size == shown.size) { "a tab is in one pane only" }
+        val new = shown - panes.filterNotNull().toSet()
+        panes = open
+        pool.shown(this, new)
+    }
+
+    /** A key is about to go out, or the next holder has the keys. Without this call the page that left hands them on after the frame. */
+    fun releaseKeyHolders() = pool.releaseKeys(this)
+
+    /** The Activity is destroyed. The pages live on, without a window; a new Activity gets a [WindowEngines] of its own. */
+    fun leave() {
+        if (isGone) return
+        isGone = true
+        if (isSeen) pool.goes()
+        panes = emptyList()
+        pool.left(this)
+    }
+
+    internal fun take(tab: EngineTab) { panes = panes.map { shown -> shown.takeIf { it !== tab } } }
+
+    /** [page] came into the window. Its cover belongs to its tab, not to the pane: the page that leaves the pane at the same moment has one of its own. */
+    internal fun cover(pane: Int, page: EngineView, tab: EngineTab) = cover(pane, page, tab, isEmpty = false, isLoading = true)
+
+    /** [page] has shown nothing yet. @param isLoading its first page is on its way */
+    internal fun coverEmpty(pane: Int, page: EngineView, tab: EngineTab, isLoading: Boolean) {
+        val covered = covers[tab] ?: return cover(pane, page, tab, isEmpty = true, isLoading)
+        if (isLoading) covered.cover.loads()
+    }
+
+    private fun cover(pane: Int, page: EngineView, tab: EngineTab, isEmpty: Boolean, isLoading: Boolean) {
+        uncover(tab)
+        parent.cover(pane, tab)
+        val covered = Covered(pane, PageCover(later))
+        covers[tab] = covered
+        covered.cover.isSeen = isSeen
+        covered.cover.up(page, putBack = { putBack(covered, page) }, isEmpty, isLoading) {
+            covers -= tab
+            parent.uncover(tab)
+        }
+    }
+
+    /** The page went to another pane, and its cover goes with it. */
+    internal fun moved(tab: EngineTab, pane: Int) {
+        val covered = covers[tab] ?: return
+        covered.pane = pane
+        parent.cover(pane, tab)
+    }
+
+    /** The view of [tab] has a page. */
+    internal fun came(tab: EngineTab) { covers[tab]?.cover?.came() }
+
+    /** Its load is over, and the view has no page. Whoever waited for its cover to go hears that, and the view gets the next one in the same turn. */
+    internal fun cameToNothing(tab: EngineTab, page: EngineView) {
+        val covered = covers[tab]?.takeIf { it.cover.isLoading } ?: return
+        covered.cover.end(PageCover.End.NoPage)
+        cover(covered.pane, page, tab, isEmpty = true, isLoading = false)
+    }
+
+    internal fun uncover(tab: EngineTab) { covers[tab]?.cover?.end() }
+
+    /** A finger or a key reached [pane], also through its cover: the page there is in use. The shell says so. */
+    fun touched(pane: Int) { covers[panes.getOrNull(pane) ?: return]?.isTouched = true }
+
+    /** The same page in the same place. The pool has nothing to change. */
+    private fun putBack(covered: Covered, page: EngineView): Boolean {
+        if (page.holdsKeys || covered.isTouched) return false
+        parent.remove(page)
+        parent.add(page, covered.pane, below = false)
+        return true
+    }
+
+    private class Covered(var pane: Int, val cover: PageCover, var isTouched: Boolean = false)
+}

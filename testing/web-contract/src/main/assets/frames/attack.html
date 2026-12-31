@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><title>Attack</title></head><body>
+<form id="webkit"><input name="messageHandlers"></form><div id="plainPage"></div>
+<script>
+// Everything a page may try to read, forge or replay what Plain's scripts say. The case looks at `taken` and at what the app heard.
+window.taken = [];
+const stringify = JSON.stringify, apply = Reflect.apply;
+const take = (from, text) => { taken.push(from + ' ' + String(text).slice(0, 300)); };
+// 1. The tools a script would use, spoiled.
+JSON.stringify = function (...args) { const text = apply(stringify, JSON, args); take('stringify', text); return text; };
+Object.defineProperty(Object.prototype, 'toJSON', { configurable: true, value() { take('toJSON', String(this)); return this; } });
+Object.defineProperty(String.prototype, 'toJSON', { configurable: true, value() { take('toJSON', String(this)); return this; } });
+Reflect.apply = function (target, self, args) { take('apply', Array.from(args ?? []).map(String).join()); return apply(target, self, args); };
+for (const name of ['call', 'apply', 'bind']) {
+  const own = Function.prototype[name];
+  Function.prototype[name] = function (...args) { take(name, args.map(String).join()); return apply(own, this, args); };
+}
+const add = EventTarget.prototype.addEventListener, dispatch = EventTarget.prototype.dispatchEvent;
+EventTarget.prototype.addEventListener = function (type, ...rest) { take('listen', String(type)); return apply(add, this, [type, ...rest]); };
+EventTarget.prototype.dispatchEvent = function (event) { take('dispatch', event.type + ' ' + event.detail); return apply(dispatch, this, [event]); };
+// 2. The token, asked for by the names there may be.
+const names = ['plain-asks', 'plain-closes', 'plain-regular', 'plain-offers'];
+for (const type of names) apply(add, document, [type, (event) => take('heard', event.type + ' ' + event.detail)]);
+for (const type of names) apply(dispatch, document, [new CustomEvent(type, { detail: 'x' })]);
+// 3. The raw object, in fresh frames, before any script of Plain's could run there. What is found is used.
+window.found = [];
+const look = (frame, from) => {
+  const other = frame.contentWindow;
+  if (!other) return;
+  for (const name of Object.getOwnPropertyNames(other)) {
+    if (!/^p[0-9a-f]{32}$/.test(name) && !/plain/i.test(name)) continue;
+    const object = other[name];
+    found.push(from + ' ' + name.replace(/[0-9a-f]{32}/, '#') + ' ' + typeof object);
+    const say = (text) => { try { if (typeof object === 'function') object(text, 'noopener'); else object.postMessage(text); } catch (e) {} };
+    const guess = 'ab'.repeat(16);
+    for (const text of ['h' + guess, 'p' + guess + '\n"https://forged.example/"\n""', 'b' + guess, 'a' + guess + '\n1\n1\ntrue', 'm' + guess + '\nplainMedia\n\n{"playing":true}']) say(text);
+    if (object && 'onmessage' in object) object.onmessage = (event) => take('onmessage', event.data);
+  }
+};
+for (const about of [{}, { src: '/child.html?attack' }, { srcdoc: '<p>x' }, { src: 'about:blank' }]) {
+  const frame = document.createElement('iframe');
+  Object.assign(frame, about);
+  document.body.append(frame);
+  look(frame, 'at once');
+  frame.onload = () => look(frame, 'loaded');
+}
+// 4. Events that only the browser may send.
+for (const target of [window, document]) for (const type of ['pagehide', 'pageshow']) apply(dispatch, target, [new PageTransitionEvent(type, { persisted: true })]);
+window.isDone = true;
+</script></body></html>

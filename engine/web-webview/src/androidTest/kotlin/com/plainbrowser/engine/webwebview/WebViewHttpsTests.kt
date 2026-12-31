@@ -1,0 +1,214 @@
+package com.plainbrowser.engine.webwebview
+
+import android.webkit.WebView
+import androidx.webkit.ProfileStore
+import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.httpsTryWait
+import com.plainbrowser.engine.web.PageSecurity
+import com.plainbrowser.engine.web.scripts.ScriptWorld
+import com.plainbrowser.testing.webcontract.tell
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+/** An `http:` address goes over https first (docs/plan/02, WE-017), in a real WebView: what the list, the state and the servers have of it. When: `HttpsTryTests`. */
+class WebViewHttpsTests {
+    private enum class From { Nothing, Page, Link }
+
+    private class Servers(val plain: TestSite, val secure: TestSite, val silent: ServerSocket, val closed: Int) {
+        /** By its path an address fails in one way or another. The certificate is good for `localhost` alone. */
+        fun over(address: String): String? {
+            if (!address.startsWith("http://")) return null
+            val path = "/" + address.substringAfterLast('/')
+            return when (path) {
+                "/good", "/empty", "/hop", "/moved" -> "https://localhost:${secure.port}$path"
+                "/untrusted" -> "https://127.0.0.1:${secure.port}$path"
+                "/refused", "/away" -> "https://localhost:$closed$path"
+                "/silent" -> "https://localhost:${silent.localPort}$path"
+                else -> null
+            }
+        }
+        fun address(path: String) = "http://localhost:${plain.port}/$path"
+        fun before(path: String) = "http://127.0.0.1:${plain.port}/to-$path"
+    }
+
+    private fun run(act: suspend Stage.(Servers) -> Unit) {
+        var servers: Servers? = null
+        val here = InetAddress.getByName("127.0.0.1")
+        TestSite(onward = { if (it == "/away") 302 to "/landed" else null }) { path -> if (path.startsWith("/to-")) "<title>before</title><meta name=viewport content='width=device-width'><a href='${servers!!.address(path.drop(4))}' style='position:fixed;inset:0'>Go</a>" else "<title>${path.drop(1)}</title><p>Plain." }.use { plain ->
+            TestSite(isSecure = true, answersLate = "/late", lateness = (FixedChoices.httpsTryWait + 1.seconds).inWholeMilliseconds, onward = { when (it) { "/empty" -> 204 to "/"; "/hop" -> 302 to servers!!.address("landed"); "/moved" -> 302 to "/late"; else -> null } }) { "<title>${it.drop(1)}, secure</title><p>Secure." }.use { secure ->
+                ServerSocket(0, 50, here).use { silent ->
+                    val all = Servers(plain, secure, silent, closed = ServerSocket(0, 50, here).use { it.localPort })
+                    servers = all
+                    onStage(limit = 100.seconds, secure = all::over) { act(all) }
+                }
+            }
+        }
+    }
+
+    private suspend fun Stage.goes(to: String, from: From, servers: Servers, title: String) {
+        val what = "$to from $from"
+        val told = Told()
+        val page = page(told)
+        // Each way asks the servers itself.
+        (page.view as WebView).clearCache(true)
+        if (from != From.Nothing) {
+            page.load(servers.before(to))
+            until("$what: the page before") { told.now.run { this.title == "before" && !isLoading } }
+        }
+        val began = told.states.size
+        val clock = TimeSource.Monotonic.markNow()
+        if (from == From.Link) page.touch() else page.load(servers.address(to))
+        try { until("$what is there") { told.now.run { this.title == title && !isLoading } } } catch (never: AssertionError) { throw AssertionError("${never.message}: ${told.states.drop(began)}") }
+        InstrumentationRegistry.getInstrumentation().tell("$what: ${clock.elapsedNow().inWholeMilliseconds} ms")
+        val states = told.states.drop(began)
+        assertEquals("$what: one entry", if (from == From.Nothing) 0 else 1, page.historySteps(forward = false, limit = 9).size)
+        assertEquals("$what: nothing after it", 0, page.historySteps(forward = true, limit = 9).size)
+        assertTrue("$what: nothing of the try shows: $states", states.none { "not available" in it.title || "about:" in it.address.orEmpty() || "chrome-error" in it.address.orEmpty() })
+        assertTrue("$what: the try is no failure: $states", states.none { it.failure != null })
+        val first = states.indexOfFirst { it.isLoading }
+        assertTrue("$what: one load, not two: ${states.map { it.isLoading }}", states.drop(first).dropLastWhile { !it.isLoading }.all { it.isLoading })
+        val inTheClear = states.filter { !it.isOnItsWay && it.address == servers.address(to) }
+        assertTrue("$what: the bar never calls it anything but not secure: ${inTheClear.map { it.security }}", inTheClear.all { it.security == PageSecurity.NotSecure })
+        assertTrue("$what: nothing is said of its connection before: $states", states.filter { it.isOnItsWay }.all { it.security == PageSecurity.None })
+        assertEquals("$what: nothing covers it", null, page.view.foreground)
+        if (from != From.Nothing) {
+            page.goBack()
+            until("$what: Back") { told.now.run { this.title == "before" && !isLoading } }
+        }
+        end(page)
+    }
+
+    @Test fun whatHasHttpsComesOverIt() = run { servers ->
+        for (from in From.entries) goes("good", from, servers, "good, secure")
+        assertEquals("nothing went out in the clear", 0, servers.plain.count("/good"))
+    }
+
+    /** The server answers at once by sending on, and the page behind that takes longer than the try may. */
+    @Test fun aSlowPageBehindARedirectStillComesOverIt() = run { servers ->
+        for (from in From.entries) goes("moved", from, servers, "late, secure")
+        assertEquals("nothing went out in the clear", 0, servers.plain.count("/moved") + servers.plain.count("/late"))
+    }
+
+    /** What comes in the place of the try is sent on at once. */
+    @Test fun nobodyAnswersAndThePageHasMoved() = run { servers -> for (from in From.entries) goes("away", from, servers, "landed") }
+
+    @Test fun nobodyAnswers() = run { servers -> for (from in From.entries) goes("refused", from, servers, "refused") }
+
+    @Test fun aWrongCertificate() = run { servers -> for (from in From.entries) goes("untrusted", from, servers, "untrusted") }
+
+    @Test fun aSilentServer() = run { servers -> for (from in From.entries) goes("silent", from, servers, "silent") }
+
+    /** Whoever asks for https gets that or an error: a person, and a link. Nothing goes out in the clear. */
+    @Test fun whatWasAskedForOverHttpsNeverFallsBack() = run { servers ->
+        for (address in listOf("https://127.0.0.1:${servers.secure.port}/untrusted", "https://localhost:${servers.closed}/refused")) {
+            val told = Told()
+            val page = page(told)
+            page.load(address)
+            until("it has set out") { told.now.isLoading }
+            until("it is over") { !told.now.isLoading }
+            still()
+            assertEquals(address, 0, servers.plain.count("/untrusted") + servers.plain.count("/refused"))
+            assertTrue("$address: ${told.now}", told.now.security == PageSecurity.None)
+            end(page)
+        }
+    }
+
+    /**
+     * Asked for again in the clear it is a request of its own: a GET, without the cookies that a site keeps for its secure pages. At this device's address in the
+     * network, because its own names count as secure. And a form is sent as its page says, once: it makes no try, and nothing typed goes another way.
+     */
+    @Test fun nothingOfTheTryGoesOutInTheClear() {
+        val here = NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.flatMap { it.inetAddresses.toList() }.filterIsInstance<Inet4Address>().firstOrNull()?.hostAddress
+        assumeTrue("this device has an address in a network", here != null)
+        TestSite(isOnTheNetwork = true) { path ->
+            if (path == "/form") "<title>form</title><form method=post action=/sent><input name=word value=bittern></form>" else "<title>${path.drop(1)}</title><p>Plain."
+        }.use { plain ->
+            TestSite(isSecure = true, isOnTheNetwork = true) { "<title>secure</title>" }.use { secure ->
+                onStage(secure = { if (it.startsWith("http://") && !it.endsWith("/form")) "https://$here:${secure.port}/${it.substringAfterLast('/')}" else null }) {
+                    val cookies = ProfileStore.getInstance().getOrCreateProfile(factory.testProfile()).cookieManager
+                    try {
+                        cookies.setCookie("https://$here/", "kept=secret; Secure; Path=/")
+                        cookies.setCookie("http://$here/", "open=yes; Path=/")
+                        val told = Told()
+                        val page = page(told)
+                        page.load("http://$here:${plain.port}/page")
+                        until("the page is there") { told.now.run { title == "page" && !isLoading } }
+                        assertEquals("GET [open=yes] []", plain.last("/page"))
+                        page.load("http://$here:${plain.port}/form")
+                        until("the form is there") { told.now.run { title == "form" && !isLoading } }
+                        page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, "document.forms[0].submit(); 0", 5.seconds)
+                        until("it is sent") { told.now.run { title == "sent" && !isLoading } }
+                        assertEquals("POST [open=yes] [word=bittern]", plain.last("/sent"))
+                        assertEquals("once, and nowhere else", 1 to 0, plain.count("/sent") to secure.count("/sent"))
+                        end(page)
+                    } finally {
+                        for (name in listOf("kept", "open")) cookies.setCookie("https://$here/", "$name=; Max-Age=0; Path=/")
+                    }
+                }
+            }
+        }
+    }
+
+    /** The server has answered: with nothing, and by sending the view back to `http:`. No second try, and no loop. */
+    @Test fun anAnswerIsNoFault() = run { servers ->
+        goes("hop", From.Page, servers, "landed")
+        val told = Told()
+        val page = page(told)
+        page.load(servers.before("empty"))
+        until("the page before") { told.now.run { title == "before" && !isLoading } }
+        page.load(servers.address("empty"))
+        until("the answer without a page") { servers.secure.count("/empty") == 1 && !told.now.isLoading }
+        still()
+        assertEquals("before", told.now.title)
+        assertEquals(0, servers.plain.count("/empty"))
+        end(page)
+    }
+
+    /** What failed stays as it came: the reload asks nobody a second time, and a stop on the way ends the try and what would follow it. */
+    @Test fun afterwardsAndWhenStopped() = run { servers ->
+        val told = Told()
+        val page = page(told)
+        page.load(servers.address("silent"))
+        until("the try is on its way") { told.now.isLoading }
+        still()
+        page.stop()
+        still()
+        assertEquals("a stopped try asks for nothing", 0, servers.plain.count("/silent"))
+        page.load(servers.address("refused"))
+        until("the page is there") { told.now.run { title == "refused" && !isLoading } }
+        page.reloadFromOrigin()
+        until("it is asked for again") { servers.plain.count("/refused") == 2 && !told.now.isLoading }
+        assertEquals("refused", told.now.title)
+        end(page)
+    }
+
+    /** A page that hangs cannot go on when the try has failed. The bar ends, the page stands, and once it wakes it does not run off after all. */
+    @Test fun aPageThatHangsEndsTheLoad() = run { servers ->
+        val told = Told()
+        val page = page(told)
+        page.load(servers.before("silent"))
+        until("the page before") { told.now.run { title == "before" && !isLoading } }
+        page.touch()
+        until("the try is on its way") { told.now.isLoading }
+        launch { page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, servers.plain.holdScript() + " 0", 40.seconds) }
+        until("the page hangs") { servers.plain.held == 1 }
+        until("the bar ends", limit = 20.seconds) { !told.now.isLoading }
+        assertEquals("before" to servers.before("silent"), told.now.title to told.now.address)
+        servers.plain.letGo()
+        still()
+        assertEquals("before" to 0, told.now.title to servers.plain.count("/silent"))
+        page.touch()
+        until("the next tap goes there") { told.now.run { title == "silent" && !isLoading } }
+        end(page)
+    }
+}

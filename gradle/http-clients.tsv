@@ -1,0 +1,11 @@
+# The nine clients of PlainHttp and the modules that may ask for them (docs/plan/01, 2.5). checkLayers fails on any other.
+# client	modules
+api	:engine:messages,:engine:messages-android,:engine:nearby,:engine:handoff,:engine:cloud-sync
+transfer	:engine:messages
+linkPreview	:engine:messages
+embedCheck	:engine:web
+webContent	:engine:web
+favicon	:engine:web
+commentsRead	:engine:messages
+suggestions	:app
+reports	:engine:intelligence-report

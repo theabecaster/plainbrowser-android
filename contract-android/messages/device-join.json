@@ -1,0 +1,77 @@
+{
+  "_note": "Written by Kotlin (spikes/sp2-crypto) with Bouncy Castle, for the import run: the pinned Swift must open it. Every key is a test key, never a real one. Random seals stay as they are while they are right.",
+  "suite": {
+    "mode": "psk",
+    "kem_id": 32,
+    "kdf_id": 1,
+    "aead_id": 3,
+    "aad": ""
+  },
+  "psk_id": "17706c61696e2e6465766963656a6f696e2e70736b2e7631",
+  "codes": [
+    {
+      "name": "fixtureTextAndCommit",
+      "text": "plainjoin1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8B",
+      "account_id": "000102030405060708090a0b0c0d0e0f",
+      "join_id": "101112131415161718191a1b1c1d1e1f",
+      "secret": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "recipient": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "device_key": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "kind": 1,
+      "commit": "50083d02ffbf63ab52ca50bb5eeeafd979d6f3a421c4c8813923163a27dc438a",
+      "info": "13706c61696e2e6465766963656a6f696e2e7631000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "name": "the code of the answer by Go",
+      "text": "plainjoin1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P3mmMe7eG_nJjxIDLN6t0OegeTmPx4a4jMhG7ImvhaUaYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8B",
+      "account_id": "000102030405060708090a0b0c0d0e0f",
+      "join_id": "101112131415161718191a1b1c1d1e1f",
+      "secret": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "recipient": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+      "device_key": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "kind": 1,
+      "commit": "b8196ae37bff34285b17f8e5fd36d058318d5e17a6b0609d08a786695457428d",
+      "info": "13706c61696e2e6465766963656a6f696e2e7631000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a"
+    },
+    {
+      "name": "a tablet",
+      "text": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "account_id": "755cdfcc28804da3aba7563f3bfefdb2",
+      "join_id": "87b05bcf626cd145daa26de8b498841c",
+      "secret": "44a94eadf62f807016319f33791e505442be562387c026a2dde7d7748f5324d3",
+      "recipient": "0b1ab9703d3147806d6cd78db3ff76c8eb2d5ca1ed16968450dca93c16048b13",
+      "device_key": "e0a5c6408c59f0bb92e23e2d824015fb04755f0995de666694acda400e0f0f45",
+      "kind": 2,
+      "commit": "99e001e26e9c0f4255020f3422b5aeb3b8dc88350bc02ef8fb9f105a5e60bc85",
+      "info": "13706c61696e2e6465766963656a6f696e2e7631755cdfcc28804da3aba7563f3bfefdb287b05bcf626cd145daa26de8b498841ce0a5c6408c59f0bb92e23e2d824015fb04755f0995de666694acda400e0f0f450b1ab9703d3147806d6cd78db3ff76c8eb2d5ca1ed16968450dca93c16048b13"
+    }
+  ],
+  "answers": [
+    {
+      "name": "fixed ephemeral key, phone",
+      "code": "plainjoin1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P3mmMe7eG_nJjxIDLN6t0OegeTmPx4a4jMhG7ImvhaUaYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8B",
+      "recipient_private": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "enc": "b87ab734ce74995d9566d61ad4b90f8a9918af6e8c8a4c6bf6a38bbeb425b901",
+      "blob": "4ec67318831c2bae6f2aba3fa2099f9346a7f273020b35d036912e67ada44001b9f66ae226197de9192f340d39b87f9b3875541949b8e825b55506c9e5ff24b76d8464811a3a6e117da3bdfe491b9e93cbf1db4def0d1e55",
+      "plaintext": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf000000000000000cc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf",
+      "ephemeral_private": "8fdb928c678b6c08cde14056aa69f1c80506a20206ed9cbdb6e7aed24f7d3d2c"
+    },
+    {
+      "name": "fixed ephemeral key, tablet",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "96f871d1153ecaf2686990b36f019c2dd09d1aeaab637080af2bae69d2236f23",
+      "blob": "6ca4c3b1295b35ceeda1f35b80ad9891ebcb8e3fb38f7d934a29fb5a66bb29758c5b702890107ed517583f11f65d202774f2ea5e9815bc8f3fa9b9961d7bbd1e84a3216c7671ac19fa848f70f6615fed16bfdf6346419730",
+      "plaintext": "d941696b767d7a55b17cb775cc591eae1441063720305e7d8d6f58942b2041470102030405060708c82515e7c682e502df4396c26b4c50a734e794efc5a5657cf4ded02644064fb9",
+      "ephemeral_private": "b41fd5a15a8a1f8aabe9152aab60ef5d2895569430f2195245a9f0fb457d4ba4"
+    },
+    {
+      "name": "sealed by the app's own code",
+      "code": "plainjoin1:dVzfzCiATaOrp1Y_O_79soewW89ibNFF2qJt6LSYhBxEqU6t9i-AcBYxnzN5HlBUQr5WI4fAJqLd59d0j1Mk0wsauXA9MUeAbWzXjbP_dsjrLVyh7RaWhFDcqTwWBIsT4KXGQIxZ8LuS4j4tgkAV-wR1XwmV3mZmlKzaQA4PD0UC",
+      "recipient_private": "b0a49f2186b30050cdde3156214f55e36ecdddee66b69ccca9c921aca20f81fa",
+      "enc": "027215f11aff9398bcaf9a805a054bd9df8fd022db021e12cefc9da49cad9535",
+      "blob": "ef216be07bd3076d80a1ab4ebff47f956ae2f8d8569290e33887541074ce6c67dd8241dd62f8bf4c707dd001b76011c232136c90f345b05802816936b7f3c3543a82a0e1ddfbdb0f308b1e85e1b417ac2d3ef434c985a802",
+      "plaintext": "d941696b767d7a55b17cb775cc591eae1441063720305e7d8d6f58942b2041470102030405060708c82515e7c682e502df4396c26b4c50a734e794efc5a5657cf4ded02644064fb9"
+    }
+  ]
+}

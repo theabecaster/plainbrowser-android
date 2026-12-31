@@ -1,0 +1,2011 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.engineStartLimit
+import com.plainbrowser.core.browsercore.privateTidyLimit
+import com.plainbrowser.core.browsercore.profileTidyDelay
+import com.plainbrowser.core.browsercore.profileTidyRest
+import com.plainbrowser.core.browsercore.rewarmRetry
+import com.plainbrowser.engine.web.scripts.ScriptView
+import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class EnginePoolTests {
+    private val engine = FakeEngine()
+    private val time = FakeTime()
+    private var pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate)
+    private val parent = FakeWindow("A", engine.said)
+    private val window by lazy { pool.window(parent).also { it.isSeen = true } }
+
+    @AfterEach fun end() = pool.end()
+
+    private fun start() {
+        pool.prepare()
+        engine.isThere()
+    }
+
+    private fun tab(name: String) = pool.makeTab(address = "https://$name.example/", title = name)
+    private fun tabs(vararg names: String) = names.map { tab(it) }
+    private fun show(vararg tabs: EngineTab?, on: WindowEngines = window) = on.show(tabs.toList())
+
+    /** The pages in the order of their making: a tab's is that of its first showing, as long as no view was made ahead. */
+    private fun page(number: Int) = engine.pages[number]
+
+    // --- The private session ---
+
+    private val profiles = FakeProfiles()
+    private fun privately() { pool.end(); pool = EnginePool(engine, time, FakeShell(), profiles.gate); start() }
+    private fun privateTab(name: String?) = pool.makeTab(address = name?.let { "https://$it.example/" }, isPrivate = true)
+
+    @Test fun allPrivateTabsOfAllWindowsShareOneProfile() {
+        privately()
+        val second = pool.window(FakeWindow("B", engine.said)).also { it.isSeen = true }
+        show(privateTab("a"))
+        show(privateTab("b"), on = second)
+        show(tab("c"))
+        val name = profiles.sessions.single()
+        assertEquals(listOf(name, name).map { "$it, with its scripts" }, engine.profiles.take(2))
+        assertEquals(engine.profiles[2], profiles.names().single { it.startsWith("regular.") })
+        assertTrue(name in profiles.wiped, "emptied before its first page")
+    }
+
+    @Test fun withoutAPrivateTabOnScreenThereIsNoSession() {
+        privately()
+        privateTab("a")
+        show(tab("b"))
+        pool.warmUp()
+        assertEquals(emptyList<String>(), profiles.sessions)
+    }
+
+    @Test fun noViewIsMadeAheadForAPrivateTab() {
+        privately()
+        window
+        pool.warmUp()
+        show(privateTab("a"))
+        assertEquals(2, engine.pages.size, "the one made ahead stays for a regular tab")
+        assertNull(engine.pages[0].address)
+        assertEquals("https://a.example/", engine.pages[1].address)
+    }
+
+    /** What was asked for meanwhile comes once the profile is there, and regular tabs do not wait for it. */
+    @Test fun aPrivateTabWaitsForItsProfileAlone() {
+        privately()
+        val (a, b) = listOf(privateTab("a"), privateTab(null))
+        profiles.wiping = CompletableDeferred()
+        show(a)
+        b.load("https://b.example/")
+        tab("c").load("https://c.example/")
+        assertEquals(listOf("https://c.example/"), engine.pages.map { it.address })
+        assertTrue(b.state.value.isLoading)
+        profiles.wiping.complete(Unit)
+        assertEquals(setOf("https://a.example/", "https://b.example/", "https://c.example/"), engine.pages.map { it.address }.toSet())
+    }
+
+    @Test fun theEndClosesItsViewsAndThenEmptiesTheProfile() {
+        privately()
+        val a = privateTab("a")
+        show(a)
+        pool.auxiliaryView(AuxiliarySlot(), ScriptView.READER, isPrivate = true)
+        val name = profiles.sessions.single()
+        profiles.wiped.clear()
+        var openAtTheWipe = -1
+        profiles.whenWiped = { openAtTheWipe = engine.pages.count { !it.isClosed } + engine.auxiliaries.count { !it.isClosed } }
+        val c = privateTab("c")
+        show(c)
+        show(tab("b"))
+        pool.close(c)
+        assertEquals(emptyList<String>(), profiles.wiped, "the pool does not know the tabs that have no page yet")
+        assertEquals(2, engine.pages.count { !it.isClosed }, "a is hidden and still open")
+        pool.endPrivateSession()
+        assertEquals(listOf(name) to 1, profiles.wiped to openAtTheWipe)
+        pool.endPrivateSession()
+        assertEquals(1, profiles.wiped.size)
+    }
+
+    /** The reader over a private page fades out: until it is gone it can still write. */
+    @Test fun theWipeWaitsForAViewThatFadesOut() {
+        privately()
+        show(privateTab("a"))
+        val slots = List(2) { AuxiliarySlot() }
+        slots.forEach { pool.auxiliaryView(it, ScriptView.READER, isPrivate = true) }
+        val views = engine.auxiliaries.takeLast(2).onEach { it.isOnScreen = true }
+        profiles.wiped.clear()
+        // One was closed before the session ended.
+        pool.release(slots[0])
+        show(null)
+        pool.endPrivateSession()
+        assertEquals(emptyList<String>(), profiles.wiped)
+        views[0].goes()
+        assertEquals(emptyList<String>(), profiles.wiped)
+        show(privateTab("b"))
+        val next = profiles.wiped.toList()
+        views[1].goes()
+        assertEquals(1 to 1, next.size to (profiles.wiped - next.toSet()).size, "the next session does not wait, and the one before is emptied")
+    }
+
+    @Test fun theNextSessionHasAnotherProfileAlsoWhileTheWipeRuns() {
+        privately()
+        show(privateTab("a"))
+        val before = profiles.sessions.single()
+        val held = CompletableDeferred<Unit>()
+        profiles.wiping = held
+        show(null)
+        pool.endPrivateSession()
+        profiles.wiping = CompletableDeferred(Unit)
+        show(privateTab("b"))
+        assertEquals(2, profiles.sessions.size)
+        assertTrue(engine.profiles.last().startsWith((profiles.sessions - before).single()))
+        held.complete(Unit)
+        assertFalse(engine.pages.last().isClosed)
+    }
+
+    /** The person closes the tab before its profile is there. It comes all the same, is emptied and shows nothing. */
+    @Test fun aSessionThatEndsBeforeItsProfileIsThereLeavesNothing() {
+        privately()
+        val a = privateTab("a")
+        val held = CompletableDeferred<Unit>().also { profiles.wiping = it }
+        show(a)
+        show(null)
+        pool.close(a)
+        pool.endPrivateSession()
+        val b = privateTab("b")
+        show(b)
+        profiles.wiping = CompletableDeferred(Unit)
+        held.complete(Unit)
+        val (first, second) = profiles.sessions
+        assertEquals(2, profiles.wiped.count { it == first }, "before its use, and at its end")
+        assertEquals(listOf("$second, with its scripts"), engine.profiles)
+    }
+
+    /** Never a used profile, and never a regular one. */
+    @Test fun withoutAProfileAPrivateTabStaysEmptyAndTheOthersGoOn() {
+        privately()
+        profiles.wipesWork = false
+        val a = privateTab("a")
+        show(a)
+        a.load("https://b.example/")
+        assertTrue(pool.hasNoPrivateProfile.value)
+        assertFalse(a.state.value.isLoading)
+        assertEquals("https://b.example/", a.state.value.address, "the field keeps it")
+        assertTrue(pool.needsNewStart)
+        assertEquals(0, engine.pages.size)
+        assertNull(pool.trouble.value)
+        show(tab("c"))
+        assertEquals(1, engine.pages.size)
+        profiles.wipesWork = true
+        pool.close(a)
+        pool.endPrivateSession()
+        assertFalse(pool.hasNoPrivateProfile.value)
+        assertTrue(pool.needsNewStart, "the person was told to close Plain")
+        show(privateTab("d"))
+        assertEquals(2, engine.pages.size, "a new session tries again")
+        assertFalse(pool.needsNewStart)
+        assertTrue(runBlocking { pool.write() })
+        assertEquals(listOf(engine.profiles.first().substringBefore(",")), profiles.written, "no private one")
+        profiles.writing = CompletableDeferred()
+        assertFalse(runBlocking { pool.write() }, "the engine did not answer in time")
+    }
+
+    /** What is to be forgotten goes before anything of the engine is touched. */
+    @Test fun theEngineStartsOnceTheSitesAreForgotten() {
+        pool.end()
+        val lost = FakeProfiles()
+        val held = CompletableDeferred<Unit>()
+        lost.whenItForgets = { held.await() }
+        val before = engine.asked
+        pool = EnginePool(engine, time, FakeShell(), lost.gate)
+        pool.prepare()
+        assertEquals(1, lost.forgets)
+        assertEquals(before, engine.asked)
+        held.complete(Unit)
+        assertEquals(before + 1, engine.asked)
+    }
+
+    @Test fun aWindowOfAPrivatePageIsPrivate() {
+        pool.end()
+        lateinit var child: EngineTab
+        val shell = object : TabShell by FakeShell() {
+            override fun opened(tab: EngineTab, from: EngineTab) = true.also { child = tab }
+        }
+        pool = EnginePool(engine, time, shell, profiles.gate)
+        start()
+        show(privateTab("a"))
+        page(0).comes()
+        page(0).events.tapped()
+        assertTrue(page(0).events.opensWindow() != null)
+        assertTrue(child.isPrivate)
+        assertEquals(engine.profiles[0], engine.profiles[1])
+    }
+
+    @Test fun aQuestionThatWaitsEndsWithTheSession() {
+        privately()
+        show(privateTab("a"))
+        page(0).comes()
+        val answers = mutableListOf<Boolean>()
+        page(0).events.asks(PageQuestion.Confirms("a.example", "Stay?")) { answers += it }
+        pool.endPrivateSession()
+        assertEquals(listOf(false), answers)
+    }
+
+    /** However many there are: none of them holds the main thread for as long as a frame, so they need no rest between them. */
+    @Test fun manyOldPrivateProfilesGoTogether() {
+        pool.end()
+        val before = FakeProfiles(List(50) { "private-0123456789abcdef-$it" } + listOf("regular-search.4.1", "regular-search.4.2"))
+        pool = EnginePool(engine, time, FakeShell(), before.gate)
+        window
+        start()
+        time.pass(FixedChoices.privateTidyLimit)
+        assertEquals(0, before.sessions.size)
+        assertEquals(3, before.names().size, "the others rest between two")
+    }
+
+    /** A private one that is not listed is reached step by step, and each step is emptied. The next begins as soon as the one before has its answer. */
+    @Test fun aLostPrivateProfileIsReachedWithoutARest() {
+        pool.end()
+        val before = FakeProfiles(listOf("regular-search.4.1"), lost = setOf("private-0123456789abcdef-8"))
+        pool = EnginePool(engine, time, FakeShell(), before.gate)
+        window
+        start()
+        time.pass(7.seconds)
+        assertEquals(emptyList<String>(), before.wiped)
+        repeat(8) { round ->
+            // The answer to one lets the next begin at once, and that one waits for its own.
+            val held = before.wiping.takeIf { round > 0 }
+            before.wiping = CompletableDeferred()
+            held?.complete(Unit)
+            time.pass(if (round == 0) 1.seconds else 200.milliseconds)
+            assertEquals(round, before.wiped.size, "${before.wiped}")
+        }
+        assertEquals((2..7).map { "private-0123456789abcdef-$it" }, before.wiped.drop(1).take(6), "${before.wiped}")
+        assertFalse("private-0123456789abcdef-8" in before.wiped)
+        before.wiping.complete(Unit)
+        time.pass(200.milliseconds)
+        assertTrue("private-0123456789abcdef-8" in before.wiped, "${before.wiped}")
+    }
+
+    /** In a page that moves without end nothing is quiet, and what is private goes all the same. */
+    @Test fun oldPrivateProfilesDoNotWaitForLong() {
+        pool.end()
+        val clock = TestTimeSource()
+        val old = List(3) { "private-0123456789abcdef-$it" }
+        val before = FakeProfiles(old + "regular-search.4.1")
+        pool = EnginePool(engine, time, FakeShell(), before.gate, clock = clock)
+        start()
+        window.hasFinger = true
+        fun passes(seconds: Int) = repeat(seconds) { clock += 1.seconds; time.pass(1.seconds) }
+        passes(9)
+        assertEquals(3, before.sessions.size)
+        passes(2)
+        assertEquals(0, before.sessions.size)
+        passes(30)
+        assertTrue("regular-search.4.1" in before.names(), "that one has time")
+    }
+
+    /** Each begins only once the main thread is idle, also when they have waited for long enough. */
+    @Test fun whatPressesTakesOneIdleTurnEach() {
+        pool.end()
+        val clock = TestTimeSource()
+        val before = FakeProfiles(List(3) { "private-0123456789abcdef-$it" })
+        pool = EnginePool(engine, time, FakeShell(), before.gate, clock = clock)
+        start()
+        window.hasFinger = true
+        fun passes(some: Duration) { clock += some; time.pass(some) }
+        passes(9.seconds)
+        time.busyFor = 100.milliseconds
+        passes(1.seconds)
+        assertEquals(3, before.sessions.size, "it waits for the idle turn")
+        val left = List(3) { passes(100.milliseconds); before.sessions.size }
+        assertEquals(listOf(2, 1, 0), left)
+    }
+
+    /** The page began to move after the marks were written: the next look comes at the limit and not five seconds later. */
+    @Test fun theNextLookIsNotLaterThanTheLimit() {
+        pool.end()
+        val clock = TestTimeSource()
+        val before = FakeProfiles(listOf("private-0123456789abcdef-1"))
+        pool = EnginePool(engine, time, FakeShell(), before.gate, clock = clock)
+        window
+        start()
+        fun passes(seconds: Int) = repeat(seconds) { clock += 1.seconds; time.pass(1.seconds) }
+        passes(6)
+        window.hasFinger = true
+        passes(3)
+        assertEquals(1, before.sessions.size)
+        passes(1)
+        assertEquals(0, before.sessions.size)
+    }
+
+    // --- Beginning ---
+
+    @Test fun thereIsOnePool() {
+        assertThrows(IllegalStateException::class.java) { EnginePool(engine, time, FakeShell(), FakeProfiles().gate) }
+    }
+
+    @Test fun nothingIsMadeBeforeTheEngineIsThere() {
+        val (a, b) = tabs("a", "b")
+        show(a)
+        b.load("https://late.example/")
+        pool.warmUp()
+        assertEquals(0, engine.pages.size)
+        assertTrue(b.state.value.isLoading)
+        start()
+        assertEquals(listOf("https://a.example/", "https://late.example/"), engine.pages.map { it.address })
+        assertEquals(listOf(Tier.Live, Tier.Hidden), listOf(a, b).map { it.tier.value })
+    }
+
+    /** No view of any kind before the marks are read: a warm one, a tab's or one that is no tab's. */
+    @Test fun nothingIsMadeBeforeTheProfilesAreSettled() {
+        pool.end()
+        val profiles = FakeProfiles().apply { readings = CompletableDeferred() }
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        show(tab("a"))
+        start()
+        pool.warmUp()
+        assertNull(pool.auxiliaryView(AuxiliarySlot(), ScriptView.READER))
+        assertEquals(0, engine.pages.size)
+        profiles.readings.complete(Unit)
+        assertEquals(1, engine.pages.size)
+        pool.warmUp()
+        val name = profiles.names().single { !it.startsWith("regular-search.") }
+        assertEquals(listOf(name, name), engine.profiles, "all in the person's own")
+    }
+
+    @Test fun aProfileThatCannotBeUsedGetsNoPage() {
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell(), FakeProfiles().apply { wipesWork = false }.gate)
+        show(tab("a"))
+        start()
+        assertEquals(EngineTrouble.DoesNotStart, pool.trouble.value)
+        pool.warmUp()
+        assertEquals(0, engine.pages.size)
+    }
+
+    /** One for each idle turn, and none while a page comes that somebody waits for. */
+    @Test fun oldProfilesGoWhenNobodyWaits() {
+        pool.end()
+        val old = listOf("regular-search.4.1", "regular-search.4.2", "somebody's")
+        val profiles = FakeProfiles(old)
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        show(tab("a"))
+        start()
+        time.pass(FixedChoices.profileTidyDelay * 3)
+        assertEquals(old, old.filter { it in profiles.names() })
+        page(0).events.changed(PageState("https://a.example/", "a"))
+        time.pass(FixedChoices.profileTidyDelay * 3)
+        assertEquals(listOf("somebody's"), old.filter { it in profiles.names() })
+    }
+
+    /** The marks have an idle turn of their own, and while the engine writes one, or a clear waits for its profile, none goes. */
+    @Test fun noOldProfileGoesWhileTheGateIsBusy() {
+        pool.end()
+        val profiles = FakeProfiles(listOf("regular-search.4.1", "regular-search.4.2")).apply { writings = CompletableDeferred() }
+        fun left() = profiles.names().count { "search" in it }
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        window
+        start()
+        time.pass(FixedChoices.profileTidyDelay * 5)
+        assertEquals(2, left())
+        profiles.writings.complete(Unit)
+        assertEquals(1, profiles.marks.size)
+        time.pass(FixedChoices.profileTidyDelay)
+        assertEquals(1, left())
+    }
+
+    @Test fun theMarksHaveAnIdleTurnOfTheirOwn() {
+        pool.end()
+        val profiles = FakeProfiles(listOf("regular-search.4.1"))
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        window
+        start()
+        time.pass(FixedChoices.profileTidyDelay)
+        assertEquals(1 to 2, profiles.marks.size to profiles.names().size)
+        time.pass(FixedChoices.profileTidyRest)
+        assertEquals(1, profiles.names().size)
+    }
+
+    /** The main thread is idle much later than it was asked to say so, and a finger has come meanwhile. */
+    @Test fun noOldProfileGoesInAnIdleTurnThatComesLate() {
+        pool.end()
+        val profiles = FakeProfiles(listOf("regular-search.4.1"))
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        window
+        start()
+        time.pass(FixedChoices.profileTidyDelay)
+        time.busyFor = 1.seconds
+        time.pass(FixedChoices.profileTidyRest)
+        window.hasFinger = true
+        time.pass(20.seconds)
+        assertEquals(2, profiles.names().size)
+    }
+
+    /** Between two of them a page begins to load, a movement begins, a finger comes. Each holds the next one back until it is over. */
+    @Test fun eachOldProfileAsksAnew() {
+        pool.end()
+        val clock = TestTimeSource()
+        val profiles = FakeProfiles(List(5) { "regular-search.4.$it" })
+        fun left() = profiles.names().count { it.startsWith("regular-search.4.") }
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate, clock = clock)
+        fun passes(wait: Duration) { clock += wait; time.pass(wait) }
+        fun oneGoes() {
+            val before = left()
+            var seconds = 0
+            while (left() == before && seconds++ < 20) passes(1.seconds)
+            assertEquals(before - 1, left())
+        }
+        fun noneGoes(why: String) {
+            val before = left()
+            repeat(20) { passes(1.seconds) }
+            assertEquals(before, left(), why)
+        }
+        show(tab("a"))
+        start()
+        fun loads(isLoading: Boolean) = page(0).events.changed(PageState("https://a.example/", "a", isLoading = isLoading))
+        loads(false)
+        oneGoes()
+        loads(true)
+        noneGoes("while a page comes")
+        loads(false)
+        oneGoes()
+        repeat(40) {
+            window.draws()
+            passes(FixedChoices.profileTidyRest / 2)
+        }
+        assertEquals(3, left(), "while something moves")
+        oneGoes()
+        // It rests on the glass, and nothing is drawn.
+        window.hasFinger = true
+        noneGoes("under a finger")
+        window.hasFinger = false
+        oneGoes()
+        // What an unseen window waits for holds nothing up.
+        val other = pool.window(FakeWindow("B", engine.said))
+        show(tab("b"), on = other)
+        assertTrue(other.isAwaited)
+        oneGoes()
+    }
+
+    /** Then nobody sees what holds the main thread, and nobody knows how long Plain still runs. */
+    @Test fun oldProfilesGoAtOnceWhenPlainIsNotSeen() {
+        pool.end()
+        val profiles = FakeProfiles(List(5) { "regular-search.4.$it" })
+        val clock = TestTimeSource()
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate, clock = clock)
+        show(tab("a"))
+        start()
+        window.hasFinger = true
+        window.isSeen = false
+        assertFalse(window.hasFinger, "Android tells nothing more of a finger")
+        clock += FixedChoices.profileTidyDelay
+        time.pass(FixedChoices.profileTidyDelay)
+        assertEquals(1, profiles.names().size)
+    }
+
+    /** The phone is turned: for a moment there is no window, and then the page is there again. */
+    @Test fun oldProfilesStayWhileTheActivityIsMadeAnew() {
+        for (isStopped in listOf(true, false)) {
+            pool.end()
+            val profiles = FakeProfiles(List(5) { "regular-search.4.$it" })
+            val clock = TestTimeSource()
+            pool = EnginePool(engine, time, FakeShell(), profiles.gate, clock = clock)
+            fun passes(wait: Duration) { clock += wait; time.pass(wait) }
+            val before = pool.window(FakeWindow("before", engine.said)).also { it.isSeen = true }
+            start()
+            passes(FixedChoices.profileTidyDelay - 1.seconds)
+            if (isStopped) before.isSeen = false
+            before.leave()
+            passes(2.seconds)
+            assertEquals(6, profiles.names().size, "stopped first: $isStopped")
+            passes(20.seconds)
+            assertEquals(1, profiles.names().size)
+        }
+    }
+
+    /** It waits for the one that is going, and for no other. */
+    @Test fun aWindowThatComesBackWaitsForOneOldProfileAtMost() {
+        pool.end()
+        val profiles = FakeProfiles(List(5) { "regular-search.4.$it" })
+        val clock = TestTimeSource()
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate, clock = clock)
+        start()
+        window.isSeen = false
+        profiles.whenDeleted = {
+            window.isSeen = true
+            window.draws()
+        }
+        clock += FixedChoices.profileTidyDelay
+        time.pass(FixedChoices.profileTidyDelay)
+        assertEquals(4, profiles.names().count { "search" in it })
+    }
+
+    /** The page has come long ago, but its picture has not. */
+    @Test fun noOldProfileGoesWhileAPageIsUnderItsCover() {
+        for (isCovered in listOf(false, true)) {
+            pool.end()
+            val profiles = FakeProfiles(listOf("regular-search.4.1"))
+            pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+            val parent = FakeWindow("covered $isCovered", engine.said)
+            val shown = pool.window(parent).also { it.isSeen = true }
+            start()
+            // The marks have the first idle turn, a deletion only the next. A cover goes by itself after a while, so it comes right before that.
+            time.pass(FixedChoices.profileTidyDelay)
+            time.pass(FixedChoices.profileTidyRest - 1.milliseconds)
+            val tab = tab("a")
+            show(tab, on = shown)
+            val page = engine.pages.last().also { it.comes() }
+            if (!isCovered) page.words.last()()
+            assertEquals(false to isCovered, tab.state.value.isLoading to (parent.cover(tab) != null))
+            time.pass(1.milliseconds)
+            assertEquals(isCovered, "regular-search.4.1" in profiles.names(), "without a cover it has gone by now")
+            if (isCovered) page.words.last()()
+            time.pass(FixedChoices.profileTidyDelay * 2)
+            assertFalse("regular-search.4.1" in profiles.names())
+        }
+    }
+
+    /** One answer for whoever asks, and one that tidies up. */
+    @Test fun whoAsksTwiceWaitsForTheSameEngine() {
+        pool.end()
+        val profiles = FakeProfiles(List(3) { "regular-search.4.$it" })
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        window
+        val told = mutableListOf<Int>()
+        pool.prepare { told += 1 }
+        pool.prepare { told += 2 }
+        assertEquals(1, engine.asked)
+        engine.isThere()
+        pool.prepare { told += 3 }
+        assertEquals(listOf(1, 2, 3), told)
+        time.pass(FixedChoices.profileTidyDelay + FixedChoices.profileTidyRest)
+        assertEquals(2, profiles.names().count { "search" in it })
+    }
+
+    /** At the same rest, once in a start. */
+    @Test fun aMarkThatTheEngineDroppedComesBack() {
+        pool.end()
+        val profiles = FakeProfiles()
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        start()
+        val marks = profiles.marks.toMap()
+        profiles.marks.clear()
+        time.pass(FixedChoices.profileTidyDelay)
+        assertEquals(marks, profiles.marks)
+    }
+
+    @Test fun aStopBeforeTheEngineIsThereLeavesTheTabAsItWas() {
+        val empty = pool.makeTab()
+        empty.load("https://late.example/")
+        empty.stop()
+        start()
+        assertEquals(0, engine.pages.size)
+        assertEquals(PageState(), empty.state.value)
+    }
+
+    @Test fun anEngineThatCannotBeUsedGetsNoPage() {
+        show(tab("a"))
+        pool.prepare()
+        assertNull(pool.trouble.value)
+        engine.isThere(EngineTrouble.DoesNotStart)
+        pool.warmUp()
+        assertEquals(EngineTrouble.DoesNotStart, pool.trouble.value)
+        assertEquals(0, engine.pages.size)
+    }
+
+    // --- An engine that does not answer ---
+
+    @Test fun anEngineThatNeverAnswersIsToldOnceTheLimitIsOver() {
+        show(tab("a"))
+        pool.prepare()
+        time.pass(FixedChoices.engineStartLimit - 1.seconds)
+        assertNull(pool.trouble.value)
+        time.pass(1.seconds)
+        assertEquals(EngineTrouble.DoesNotStart, pool.trouble.value)
+        assertEquals(0, time.waits, "nothing goes on counting")
+    }
+
+    /** The words go, the page comes, and so does what else was put off until the engine is there. */
+    @Test fun anAnswerThatComesLateCounts() {
+        val a = tab("a")
+        show(a)
+        var isReady = false
+        pool.prepare { isReady = true }
+        time.pass(FixedChoices.engineStartLimit)
+        a.load("https://asked-meanwhile.example/")
+        assertTrue(a.state.value.isLoading)
+        engine.isThere()
+        assertNull(pool.trouble.value)
+        assertTrue(isReady)
+        assertEquals(listOf("https://asked-meanwhile.example/"), engine.pages.map { it.address })
+    }
+
+    @Test fun aLateAnswerCanBeAnotherTrouble() {
+        val _ = window
+        pool.prepare()
+        time.pass(FixedChoices.engineStartLimit)
+        engine.isThere(EngineTrouble.TooOld("somebody"))
+        assertEquals(EngineTrouble.TooOld("somebody"), pool.trouble.value)
+    }
+
+    /** Android may stop a process that nobody sees, and the engine with it. */
+    @Test fun onlyTheTimeInWhichPlainIsSeenCounts() {
+        window.isSeen = false
+        pool.prepare()
+        time.pass(1.hours)
+        assertNull(pool.trouble.value)
+        window.isSeen = true
+        time.pass(FixedChoices.engineStartLimit - 1.seconds)
+        assertNull(pool.trouble.value)
+        time.pass(1.seconds)
+        assertEquals(EngineTrouble.DoesNotStart, pool.trouble.value)
+    }
+
+    /** The gate has a limit of its own. */
+    @Test fun nobodyCountsOnceTheEngineHasAnswered() {
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell(), FakeProfiles().apply { readings = CompletableDeferred() }.gate)
+        show(tab("a"))
+        pool.prepare()
+        time.pass(3.seconds)
+        engine.isThere()
+        time.pass(1.hours)
+        assertNull(pool.trouble.value)
+    }
+
+    // --- Visits ---
+
+    private fun visitsOf(tab: EngineTab) = mutableListOf<String>().also { told ->
+        tab.visits = object : TabVisits {
+            override fun visited(address: String, title: String) { told += "$address [$title]" }
+            override fun named(address: String, title: String) { told += "$address is now [$title]" }
+        }
+    }
+
+    @Test fun thePageOfATabFromBeforeComesBackAndWhatIsAskedForIsNew() {
+        start()
+        val old = tab("old")
+        show(old)
+        assertTrue(page(0).wasReturn)
+        old.load("https://b.example/")
+        assertFalse(page(0).wasReturn)
+        val new = pool.makeTab(address = "https://new.example/", isNew = true)
+        show(new)
+        assertFalse(page(1).wasReturn)
+    }
+
+    @Test fun aTabThatGaveItsViewBackHasHadItsVisitOnlyIfItsPageCame() {
+        start()
+        val (came, waits) = tabs("came", "waits")
+        came.load("https://a.example/")
+        page(0).events.visited("https://a.example/", "A")
+        page(0).comes()
+        waits.load("https://b.example/")
+        page(1).comesToNothing()
+        pool.giveBackMemory()
+        assertEquals(listOf(Tier.Discarded, Tier.Discarded), listOf(came, waits).map { it.tier.value })
+        came.reload()
+        show(waits)
+        assertEquals(listOf(true, false), engine.pages.drop(2).map { it.wasReturn })
+    }
+
+    @Test fun aPostIsNoVisitBeforeItsPageIsATab() {
+        start()
+        val post = pool.makeTab(isListed = false)
+        val told = visitsOf(post)
+        show(post)
+        post.load("https://post.example/")
+        page(0).events.visited("https://post.example/", "")
+        page(0).events.named("https://post.example/", "Post")
+        assertEquals(emptyList<String>(), told)
+        repeat(2) { post.adopt() }
+        page(0).events.named("https://post.example/", "The post")
+        assertEquals(listOf("https://post.example/ [Post]", "https://post.example/ is now [The post]"), told)
+    }
+
+    @Test fun noTabLoadsAFileOfThePhone() {
+        start()
+        val a = tab("a")
+        val before = a.state.value
+        a.load("file:///data/x")
+        assertEquals(before, a.state.value)
+        show(a)
+        a.load("content://com.example/x")
+        assertEquals("https://a.example/", page(0).address)
+        for (address in listOf("file:///data/x", "intent://x#Intent;end")) {
+            show(pool.makeTab(address = address))
+            assertNull(engine.pages.last().address)
+            assertEquals(setOf(0), parent.covered, "paper over a view that stays empty")
+        }
+        a.load("intent://x#Intent;end")
+        assertEquals("https://a.example/", page(0).address)
+    }
+
+    @Test fun otherProfilesAreRefused() {
+        assertThrows(IllegalArgumentException::class.java) { pool.makeTab(profile = UUID.randomUUID()) }
+        pool.makeTab(profile = Profile.defaultID)
+    }
+
+    // --- The warm view ---
+
+    @Test fun theFirstTabTakesTheWarmViewAndNeverShowsItsAddress() {
+        start()
+        window
+        pool.warmUp()
+        val a = tab("a")
+        page(0).events.changed(PageState())
+        show(a)
+        page(0).events.changed(PageState())
+        assertEquals("https://a.example/", a.state.value.address)
+        assertEquals("a", a.state.value.title)
+        assertEquals(1, engine.pages.size)
+        assertEquals("https://a.example/", page(0).address)
+    }
+
+    /** Before it is told to load, a warm view may speak: the tab is on its way all the same. */
+    @Test fun aWarmViewSaysNothingOfATabThatLoads() {
+        start()
+        window
+        pool.warmUp()
+        val a = pool.makeTab()
+        val seen = mutableListOf<PageState>()
+        page(0).whenItRests = {
+            page(0).events.changed(PageState())
+            seen += a.state.value
+        }
+        a.load("https://a.example/")
+        assertEquals(listOf(PageState("https://a.example/", isLoading = true, isOnItsWay = true)), seen)
+    }
+
+    @Test fun anotherIsMadeASecondLater() {
+        start()
+        window
+        pool.warmUp()
+        show(tab("a"))
+        time.pass(999.milliseconds)
+        assertEquals(1, engine.pages.size)
+        time.pass(1.milliseconds)
+        assertEquals(2, engine.pages.size)
+        assertEquals(1, pool.pageCount)
+    }
+
+    @Test fun itWaitsWhileSomethingMovesButNotForEver() {
+        pool.end()
+        val clock = TestTimeSource()
+        pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate, clock = clock)
+        start()
+        window
+        pool.warmUp()
+        fun moves(frames: Int) = repeat(frames) {
+            window.draws()
+            clock += 10.milliseconds
+            time.pass(10.milliseconds)
+        }
+        show(tab("a"))
+        moves(300)
+        assertEquals(1, engine.pages.size)
+        moves(101)
+        assertEquals(2, engine.pages.size)
+        // And soon after it is over.
+        show(tab("b"))
+        moves(120)
+        clock += FixedChoices.rewarmRetry * 2
+        time.pass(FixedChoices.rewarmRetry * 2)
+        assertEquals(3, engine.pages.size)
+    }
+
+    @Test fun noneIsMadeBehindAnotherAppOrAfterMemoryWasShort() {
+        start()
+        window
+        pool.warmUp()
+        show(tab("a"))
+        window.isSeen = false
+        time.pass(5.seconds)
+        assertEquals(1, engine.pages.size)
+        window.isSeen = true
+        pool.warmUp()
+        show(tab("b"))
+        pool.giveBackMemory()
+        time.pass(5.seconds)
+        assertEquals(2, engine.pages.size)
+    }
+
+    @Test fun aTabWithoutAWarmViewIsFollowedByOneToo() {
+        start()
+        show(tab("a"))
+        time.pass(1.seconds)
+        assertEquals(2, engine.pages.size)
+        pool.giveBackMemory()
+        time.pass(5.seconds)
+        assertEquals(2, engine.pages.size)
+        show(tab("b"))
+        time.pass(1.seconds)
+        assertEquals(4, engine.pages.size)
+    }
+
+    @Test fun noneIsMadeWhileNobodySeesAWindow() {
+        start()
+        window.isSeen = false
+        pool.warmUp()
+        assertEquals(0, engine.pages.size)
+    }
+
+    // --- The way in and out ---
+
+    @Test fun aNewPageComesUnderACoverUntilItIsDrawn() {
+        start()
+        show(tab("a"))
+        assertEquals(setOf(0), parent.covered)
+        page(0).comes()
+        assertEquals(setOf(0), parent.covered)
+        page(0).words.single()()
+        assertEquals(emptySet<Int>(), parent.covered)
+    }
+
+    /** As the shell opens one from the address field: the tab is shown first, and hears its address after that. An empty view shows its own black or white. */
+    @Test fun aTabThatIsShownBeforeItLoadsIsCoveredAllTheTime() {
+        start()
+        val new = pool.makeTab()
+        show(new)
+        assertEquals(0, parent.cover(new))
+        new.load("https://a.example/")
+        assertEquals(0, parent.cover(new))
+        // Another address before the first page is there: the same cover.
+        new.load("https://b.example/")
+        assertEquals(0, parent.cover(new))
+        assertEquals(0, parent.uncoverings)
+        page(0).comes()
+        assertEquals(0, parent.cover(new))
+        page(0).words.single()()
+        assertNull(parent.cover(new))
+        // From page to page the view shows the old one until the new one is drawn.
+        new.load("https://c.example/")
+        assertNull(parent.cover(new))
+    }
+
+    /** One beside the tab on screen stands in the window already, unseen. */
+    @Test fun aNeighbourThatIsShownBeforeItsPageIsThereHasACover() {
+        start()
+        val (a, b) = tabs("a", "b")
+        window.neighbours = setOf(b.id)
+        show(a)
+        b.load("https://b.example/")
+        assertSame(parent, page(1).parent)
+        show(b)
+        assertEquals(0, parent.cover(b))
+        page(1).comes()
+        page(1).words.single()()
+        assertNull(parent.cover(b))
+    }
+
+    @Test fun aNewPageIsNeverPutBack() {
+        start()
+        val a = tab("a")
+        show(a)
+        engine.heard()
+        time.pass(30.seconds)
+        assertEquals(setOf(0), parent.covered)
+        assertEquals(0, page(0).words.size, "nobody asks an empty view whether it is drawn")
+        page(0).comes()
+        time.pass(1.seconds)
+        assertEquals(emptySet<Int>(), parent.covered)
+        assertEquals(listOf("page 0 draws again"), engine.heard())
+    }
+
+    /**
+     * Nobody waits for a page that does not come: the bar shows no load, and the launch's picture is told to go. That was once the cover's end, but what lay below
+     * was the empty view, black at night. So the paper stays, which keeps no finger and no key, until a page comes after all.
+     */
+    @Test fun aLoadThatCameToNothingLeavesPaperAndNoWait() {
+        start()
+        val ends = listOf<(EngineTab, FakePage) -> Unit>({ _, page -> page.comesToNothing() }, { tab, _ -> tab.stop() })
+        ends.forEachIndexed { at, end ->
+            val tab = pool.makeTab()
+            show(tab)
+            tab.load("https://file.example/")
+            val page = engine.pages.last()
+            assertTrue(tab.state.value.isLoading)
+            val before = parent.uncoverings
+            end(tab, page)
+            assertFalse(tab.state.value.isLoading, "end $at")
+            assertEquals(before + 1, parent.uncoverings, "who waits is told, end $at")
+            assertEquals(0, parent.cover(tab), "end $at")
+            // What it says of itself later is no end of a load.
+            page.comesToNothing()
+            assertEquals(before + 1, parent.uncoverings, "end $at")
+            tab.load("https://page.example/")
+            page.comes()
+            page.words.single()()
+            assertNull(parent.cover(tab), "end $at")
+        }
+    }
+
+    @Test fun theCoverOfANewPageGoesWithItsView() {
+        start()
+        val ends = listOf<(EngineTab, FakePage) -> Unit>({ _, page -> page.events.died() }, { tab, _ -> pool.close(tab) })
+        ends.forEachIndexed { at, end ->
+            val tab = tab("t$at")
+            show(tab)
+            val page = engine.pages.last()
+            assertEquals(setOf(0), parent.covered)
+            // Its first word may be of nothing yet.
+            page.events.changed(PageState(isLoading = true))
+            assertEquals(setOf(0), parent.covered, "end $at")
+            end(tab, page)
+            assertEquals(emptySet<Int>(), parent.covered, "end $at")
+            time.pass(5.seconds)
+        }
+    }
+
+    /** It began to load behind another tab. */
+    @Test fun oneThatIsShownBeforeItsPageIsThereWaitsForIt() {
+        start()
+        val a = pool.makeTab()
+        a.load("https://a.example/")
+        show(a)
+        assertEquals(listOf(1, 0), listOf(parent.covered.size, page(0).words.size))
+        page(0).comes()
+        page(0).words.single()()
+        assertEquals(emptySet<Int>(), parent.covered)
+        val b = pool.makeTab()
+        b.load("https://b.example/file.zip")
+        show(b)
+        val before = parent.uncoverings
+        page(1).comesToNothing()
+        assertEquals(before + 1, parent.uncoverings)
+        assertEquals(0, parent.cover(b))
+        val c = pool.makeTab()
+        c.load("https://c.example/file.zip")
+        page(2).comesToNothing()
+        show(c)
+        assertEquals(0, parent.cover(c))
+    }
+
+    @Test fun aCoverWaitsForItsWindowToBeSeen() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        window.isSeen = false
+        engine.heard()
+        time.pass(30.seconds)
+        assertEquals(setOf(0), parent.covered)
+        assertEquals(emptyList<String>(), engine.heard())
+        val b = tab("b")
+        show(b)
+        page(1).comes()
+        time.pass(30.seconds)
+        assertEquals(setOf(0), parent.covered)
+        window.isSeen = true
+        time.pass(1.seconds)
+        assertEquals(emptySet<Int>(), parent.covered)
+    }
+
+    @Test fun aPageWithoutAWordIsPutBackUnlessItIsInUse() {
+        start()
+        val act = listOf("page 0 draws again", "page 0 out of A", "page 0 into A, pane 0")
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).words.single()()
+        fun comes(use: () -> Unit): List<String> {
+            page(0).holdsKeys = false
+            show(null)
+            tabs("b", "c").forEach { show(it) }
+            assertNull(page(0).parent)
+            show(a)
+            use()
+            engine.heard()
+            time.pass(1.seconds)
+            assertNull(parent.cover(a))
+            return engine.heard().filter { it.startsWith("page 0") }
+        }
+        assertEquals(act, comes {})
+        assertEquals(act.take(1), comes { page(0).holdsKeys = true })
+        assertEquals(act.take(1), comes { window.touched(0) })
+        // A touch of the page before says nothing about this one.
+        assertEquals(act, comes {})
+    }
+
+    /** Step by step what the probe `drawn` did, for which 60 of 60 returns came without an empty picture. */
+    @Test fun theLastTabComesBackAsItWasMeasured() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        show(b)
+        page(1).comes()
+        page(1).words.single()()
+        assertEquals(listOf("page 0 in A", "page 0 into A, pane 0", "page 0 stays drawn", "page 0 loads https://a.example/"), engine.heard().filter { "page 0" in it }.take(4))
+        show(a)
+        assertEquals(listOf("page 0 wakes", "page 0 Shown", "page 1 Invisible", "page 1 rests"), engine.heard())
+        assertEquals(emptySet<Int>(), parent.covered)
+        assertEquals(1, page(0).words.size)
+    }
+
+    @Test fun threeStayInTheWindowAndTheOthersLeaveIt() {
+        start()
+        val all = tabs("a", "b", "c", "d", "e", "f")
+        window.neighbours = setOf(all[0].id, all[1].id)
+        all.forEach { show(it) }
+        assertEquals(listOf(5, 4, 1, 0), listOf(5, 4, 1, 0).filter { page(it) in parent.pages })
+        assertEquals(4, parent.pages.size)
+        for (number in 2..3) {
+            assertNull(page(number).parent)
+            assertTrue(page(number).isResting)
+        }
+        engine.heard()
+        show(all[2])
+        assertEquals(listOf("page 2 wakes", "page 2 Shown", "page 2 in A", "page 2 into A, pane 0", "page 2 stays drawn"), engine.heard().take(5))
+        assertEquals(setOf(0), parent.covered)
+    }
+
+    /** The new page is under its cover before the old one goes, and the old one's going must not take it away. */
+    @Test fun eachPageHasItsOwnCover() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        show(b)
+        page(1).comes()
+        assertEquals(listOf(null, 0), listOf(a, b).map(parent::cover))
+        page(0).words.single()()
+        assertEquals(0, parent.cover(b))
+        page(1).words.single()()
+        assertEquals(emptySet<Int>(), parent.covered)
+    }
+
+    @Test fun aCoverGoesWithItsPageToTheOtherPane() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a, b)
+        engine.pages.forEach { it.comes() }
+        tabs("c", "d", "e").let { (c, d, e) -> show(c, d); show(e) }
+        assertNull(page(0).parent)
+        show(a, b)
+        page(1).words.last()()
+        show(b, a)
+        assertEquals(listOf(1, null), listOf(a, b).map(parent::cover))
+        engine.heard()
+        time.pass(1.seconds)
+        assertEquals(listOf("page 0 draws again", "page 0 out of A", "page 0 into A, pane 1"), engine.heard())
+        assertNull(parent.cover(a))
+    }
+
+    @Test fun aPhoneWithLittleMemoryKeepsNone() {
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate, mostKept = 0)
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        show(b)
+        assertEquals(listOf(page(1)), parent.pages)
+        assertFalse(engine.said.any { "drawn" in it })
+    }
+
+    @Test fun twoPanesTradePlacesWithoutLeavingTheScreen() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a, b)
+        engine.heard()
+        show(b, a)
+        assertEquals(listOf("page 0 to pane 1", "page 1 to pane 0"), engine.heard().sorted())
+        show(null, a)
+        assertEquals(listOf(Tier.Live, Tier.Hidden), listOf(a, b).map { it.tier.value })
+        assertThrows(IllegalArgumentException::class.java) { show(a, a) }
+    }
+
+    @Test fun liveTabsComeBackAgainAndAgain() {
+        start()
+        val (a, b) = tabs("a", "b")
+        repeat(20) { show(if (it % 2 == 0) a else b) }
+        assertEquals(2, engine.pages.size)
+        assertEquals(1, engine.said.count { it == "page 0 loads https://a.example/" })
+    }
+
+    // --- Tiers ---
+
+    @Test fun tabsUsedLongestAgoGiveTheirViewBack() {
+        start()
+        val all = (0 until 10).map { tab("t$it") }
+        all.forEach { show(it) }
+        show(null)
+        assertEquals(8, pool.pageCount)
+        assertEquals(List(2) { Tier.Discarded } + List(8) { Tier.Hidden }, all.map { it.tier.value })
+        assertTrue(page(0).isClosed && page(1).isClosed)
+        assertEquals("t0", all[0].state.value.title)
+
+        show(all[0], all[1])
+        assertEquals(8, pool.pageCount)
+        assertEquals("https://t0.example/", engine.pages[10].address)
+        pool.giveBackMemory()
+        assertEquals(2, pool.pageCount)
+        assertEquals(listOf(Tier.Live, Tier.Live), all.take(2).map { it.tier.value })
+    }
+
+    @Test fun aBusyTabNeverGivesItsViewBack() {
+        start()
+        val all = (0 until 10).map { tab("t$it") }
+        show(all[0])
+        page(0).tells(PageUse(isDownloading = true))
+        all.drop(1).forEach { show(it) }
+        pool.giveBackMemory()
+        assertEquals(listOf(Tier.Hidden, Tier.Discarded), all.take(2).map { it.tier.value })
+        // Its last word counts for a while.
+        page(0).tells()
+        pool.giveBackMemory()
+        assertEquals(Tier.Hidden, all[0].tier.value)
+        time.pass(10.seconds)
+        pool.giveBackMemory()
+        assertEquals(Tier.Discarded, all[0].tier.value)
+    }
+
+    @Test fun aBackgroundTabLoadsWithoutBeingShown() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        b.load("https://other.example/")
+        assertEquals("https://other.example/", page(1).address)
+        assertEquals("https://other.example/", b.state.value.address)
+        assertNull(page(1).parent)
+        assertEquals(Tier.Hidden, b.tier.value)
+    }
+
+    @Test fun aClosedTabLeavesNothing() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        pool.close(a)
+        assertTrue(page(0).isClosed)
+        assertEquals(emptyList<EngineView>(), parent.pages)
+        assertEquals(emptySet<Int>(), parent.covered)
+        assertEquals(0, pool.pageCount)
+        page(0).events.changed(PageState("https://late.example/"))
+        page(0).words.single()()
+        assertEquals("https://a.example/", a.state.value.address)
+    }
+
+    @Test fun aClosedTabIsClosedForGood() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        pool.close(a)
+        engine.heard()
+        a.load("https://late.example/")
+        a.reload()
+        a.stop()
+        a.goBack()
+        show(a)
+        assertEquals(emptyList<String>(), engine.heard())
+        assertEquals(listOf(0, 1), listOf(pool.pageCount, engine.pages.size))
+        assertEquals("https://a.example/", a.state.value.address)
+    }
+
+    /** The load of the one that was opened again waits for the engine still, and its stop leaves it as it was. */
+    @Test fun aClosedTabTakesNoWaitingLoadAlong() {
+        for (act in listOf<(EngineTab) -> Unit>({ it.stop() }, { pool.close(it) })) {
+            val old = pool.makeTab()
+            pool.close(old)
+            val again = pool.makeTab(old.id)
+            again.load("https://late.example/")
+            act(old)
+            again.stop()
+            assertEquals(PageState(), again.state.value)
+        }
+    }
+
+    /** A tab that is opened again after its closing has the same id. */
+    @Test fun aClosedTabHasNoSayInTheOneThatWasOpenedAgain() {
+        start()
+        val old = tab("a")
+        show(old)
+        pool.close(old)
+        val again = pool.makeTab(old.id, "https://a.example/", "a")
+        show(again)
+        page(1).comes("a")
+        engine.heard()
+        old.load("https://late.example/")
+        old.reload()
+        old.stop()
+        old.goBack()
+        old.goForward()
+        pool.close(old)
+        assertEquals(emptyList<String>(), engine.heard())
+        assertEquals(PageState("https://a.example/", "a"), again.state.value)
+        assertEquals(Tier.Live, again.tier.value)
+    }
+
+    @Test fun norInTheLoadThatWaitsForTheEngine() {
+        val old = tab("a")
+        pool.close(old)
+        val again = pool.makeTab(old.id)
+        again.load("https://b.example/")
+        old.stop()
+        pool.close(old)
+        start()
+        assertEquals("https://b.example/", page(0).address)
+    }
+
+    /** Asked for before the engine was there: the newest get a view, and the others load when they are shown. */
+    @Test fun moreLoadsThanThereMayBePagesWait() {
+        val shown = tab("shown")
+        show(shown)
+        val all = (0 until 10).map { pool.makeTab() }
+        all.forEachIndexed { at, tab -> tab.load("https://t$at.example/") }
+        start()
+        assertEquals(8, pool.pageCount)
+        assertEquals(List(3) { Tier.Discarded } + List(7) { Tier.Hidden }, all.map { it.tier.value })
+        assertEquals(PageState("https://t0.example/"), all[0].state.value)
+        assertEquals(0, engine.pages.count { it.isClosed })
+        show(all[0])
+        assertEquals("https://t0.example/", engine.pages.last().address)
+    }
+
+    // --- A load that comes to no page ---
+
+    @Test fun aNewTabWhoseLoadComesToNothingIsEmptyAgain() {
+        start()
+        val a = pool.makeTab()
+        a.load("https://a.example/file.zip")
+        page(0).events.changed(PageState(isLoading = true))
+        assertEquals("https://a.example/file.zip" to true, a.state.value.run { address to isLoading })
+        page(0).comesToNothing()
+        assertEquals(PageState(), a.state.value)
+        a.load("https://a.example/page")
+        assertTrue(a.state.value.isLoading)
+        a.stop()
+        assertEquals(PageState(), a.state.value)
+    }
+
+    @Test fun aTabFromBeforeKeepsWhatItWasThen() {
+        start()
+        val a = tab("a")
+        show(a)
+        assertEquals("a", a.state.value.title)
+        a.stop()
+        assertEquals(PageState("https://a.example/", "a"), a.state.value)
+        a.reload()
+        assertEquals(2, engine.said.count { it == "page 0 loads https://a.example/" }, "a view that never had a page has nothing to load again")
+        a.load("https://b.example/file.zip")
+        page(0).comesToNothing()
+        assertEquals("https://a.example/" to false, a.state.value.run { address to isLoading })
+        page(0).comes("New")
+        a.reload()
+        assertEquals("page 0 reloads", engine.said.last())
+    }
+
+    @Test fun theTitleIsThatOfThePageWhoseAddressShows() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes("A")
+        a.load("https://b.example/")
+        assertEquals(listOf("https://b.example/", ""), a.state.value.run { listOf(address, title) })
+        page(0).comes()
+        assertEquals("", a.state.value.title)
+        page(0).comes("B")
+        a.load("https://c.example/")
+        a.stop()
+        assertEquals("B", a.state.value.title)
+    }
+
+    // --- Its progress, its connection and its list ---
+
+    @Test fun theProgressIsThatOfTheLoadThatIsUnderWay() {
+        start()
+        val a = pool.makeTab()
+        assertEquals(0.0, a.progress.value)
+        a.load("https://a.example/")
+        page(0).events.progressed(0.4)
+        assertEquals(0.4, a.progress.value)
+        page(0).comes()
+        page(0).events.progressed(1.0)
+        assertEquals(1.0, a.progress.value)
+        a.load("https://b.example/")
+        assertEquals(0.0, a.progress.value)
+        page(0).events.progressed(0.3)
+        a.stop()
+        assertEquals(1.0, a.progress.value)
+    }
+
+    /** It may be a place in the page that is coming, and then that page's load goes on. The view knows, and says 0 when it is another one. */
+    @Test fun aLoadInPlaceOfAnotherLeavesTheProgressToTheView() {
+        start()
+        val a = pool.makeTab()
+        a.load("https://a.example/")
+        page(0).events.progressed(0.4)
+        a.load("https://a.example/#place")
+        assertEquals(0.4, a.progress.value)
+        page(0).events.progressed(0.0)
+        assertEquals(0.0, a.progress.value)
+    }
+
+    @Test fun aLoadThatWaitsForTheEngineHasNoneAndEndsWithItsStop() {
+        val a = pool.makeTab()
+        a.stop()
+        assertEquals(0.0, a.progress.value, "there was no load to stop")
+        a.load("https://a.example/")
+        assertEquals(0.0, a.progress.value)
+        a.stop()
+        assertEquals(1.0, a.progress.value)
+    }
+
+    @Test fun aTabWithoutItsViewHasNoProgressAndNoVerdict() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).events.changed(PageState("https://a.example/", security = PageSecurity.Secure, ground = -1))
+        page(0).events.progressed(0.5)
+        assertEquals(PageSecurity.Secure to 0.5, a.state.value.security to a.progress.value)
+        assertEquals(-1, a.state.value.ground)
+        show(tab("b"))
+        pool.giveBackMemory()
+        assertNull(a.state.value.ground)
+        assertEquals(PageSecurity.None to 0.0, a.state.value.security to a.progress.value)
+    }
+
+    /** The tab puts the address there itself, before the view has said a word. */
+    @Test fun noVerdictAndNoGroundOutliveTheirAddress() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).events.changed(PageState("https://a.example/", security = PageSecurity.Secure, ground = -1))
+        val seen = mutableListOf<PageState>()
+        page(0).whenItLoads = { seen += a.state.value }
+        a.load("http://b.example/")
+        assertEquals(listOf("http://b.example/" to PageSecurity.None), seen.map { it.address to it.security })
+        assertEquals(listOf(null), seen.map { it.ground })
+    }
+
+    @Test fun aTabWithoutAViewHasNoList() {
+        start()
+        val a = tab("a")
+        assertEquals(0, a.historySteps(forward = false).size)
+        val row = HistoryStep("B", "https://b.example/", -1, 1)
+        a.go(row)
+        assertEquals(emptyList<FakePage>(), engine.pages)
+        show(a)
+        page(0).comes()
+        page(0).steps = listOf(row, HistoryStep("C", "https://c.example/", 1, 2))
+        assertSame(row, a.historySteps(forward = false).single())
+        assertEquals("C", a.historySteps(forward = true).single().title)
+        assertEquals(0, a.historySteps(forward = true, limit = 0).size)
+        a.go(row)
+        assertEquals("page 0 goes to https://b.example/", engine.said.last())
+    }
+
+    @Test fun theMenuHasFifteenRows() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).steps = List(20) { HistoryStep("", "https://$it.example/", -1 - it, it.toLong()) }
+        assertEquals(15, a.historySteps(forward = false).size)
+    }
+
+    @Test fun aReloadFromTheOriginLoadsAnewWhateverTheTabHas() {
+        start()
+        val a = tab("a")
+        a.reloadFromOrigin()
+        assertEquals(listOf("page 0 loads https://a.example/", "page 0 from the origin"), engine.said.takeLast(2))
+        page(0).comes()
+        a.reloadFromOrigin()
+        assertEquals("page 0 reloads from the origin", engine.said.last())
+        a.load("https://b.example/")
+        assertEquals("page 0 loads https://b.example/", engine.said.last(), "for one load only")
+    }
+
+    @Test fun aLoadAfterOneFromTheOriginIsAnOrdinaryOne() {
+        val a = tab("a")
+        a.reloadFromOrigin()
+        a.load("https://b.example/")
+        start()
+        assertEquals("page 0 loads https://b.example/", engine.said.last())
+    }
+
+    // --- Sound ---
+
+    @Test fun aPageThatIsHeardGoesOnBehindAnotherTab() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        show(b)
+        assertFalse(page(0).isResting)
+        assertEquals(PageLook.Invisible, page(0).look)
+        assertTrue(page(0) in parent.pages)
+        // Between two songs.
+        page(0).tells()
+        time.pass(9.seconds)
+        assertFalse(page(0).isResting)
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        time.pass(30.seconds)
+        assertFalse(page(0).isResting)
+        // Each pause has the whole time, also one that begins while that of the pause before still runs.
+        page(0).tells()
+        time.pass(5.seconds)
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        page(0).tells()
+        time.pass(9.seconds)
+        assertFalse(page(0).isResting)
+        time.pass(1.seconds)
+        assertTrue(page(0).isResting)
+    }
+
+    /** Muted, and then paused: each of the two counts its own time. */
+    @Test fun whatEndedFirstIsNotForgottenForWhatEndsNext() {
+        start()
+        show(tab("a"))
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        show(tab("b"))
+        page(0).tells(PageUse(isPlaying = true))
+        time.pass(5.seconds)
+        page(0).tells()
+        time.pass(4.seconds)
+        assertFalse(page(0).isResting)
+        time.pass(1.seconds)
+        assertTrue(page(0).isResting)
+        pool.giveBackMemory()
+        assertFalse(page(0).isClosed)
+        time.pass(5.seconds)
+        pool.giveBackMemory()
+        assertTrue(page(0).isClosed)
+    }
+
+    /** A page may do that many times in a second. */
+    @Test fun manyPausesLeaveOneWait() {
+        start()
+        show(tab("a"))
+        fun pause() {
+            page(0).tells(PageUse(isPlaying = true, isAudible = true))
+            page(0).tells()
+        }
+        pause()
+        val waits = time.waits
+        repeat(50) { pause() }
+        assertEquals(waits, time.waits)
+    }
+
+    @Test fun onlyAPageThatNobodySeesOrHearsMayGoFirst() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        assertFalse(page(0).isWaived)
+        window.isSeen = false
+        assertFalse(page(0).isWaived, "the tab of a window that has stopped")
+        window.isSeen = true
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        show(b)
+        assertFalse(page(0).isWaived, "a tab that is heard")
+        page(0).tells()
+        time.pass(10.seconds)
+        assertTrue(page(0).isWaived)
+        show(a)
+        assertEquals(listOf(false, true), engine.pages.take(2).map { it.isWaived })
+    }
+
+    @Test fun aCallAndPictureInPictureGoOnToo() {
+        start()
+        for (use in listOf(PageUse(isCapturing = true), PageUse(isPlaying = true, isInPictureInPicture = true))) {
+            val a = tab("a")
+            show(a)
+            val page = engine.pages.last()
+            page.tells(use)
+            show(tab("b"))
+            assertFalse(page.isResting, "$use")
+        }
+        // One that plays without a sound rests, and keeps its view.
+        val quiet = tab("quiet")
+        show(quiet)
+        val page = engine.pages.last()
+        page.tells(PageUse(isPlaying = true))
+        show(tab("c"))
+        assertTrue(page.isResting)
+        pool.giveBackMemory()
+        assertFalse(page.isClosed)
+    }
+
+    // --- Timers of the whole app ---
+
+    @Test fun theTimersStopOnlyWhenNoWindowIsSeen() {
+        start()
+        val other = pool.window(FakeWindow("B", engine.said)).also { it.isSeen = true }
+        window
+        assertFalse(engine.arePaused)
+        window.isSeen = false
+        assertFalse(engine.arePaused)
+        other.isSeen = false
+        assertTrue(engine.arePaused)
+        engine.heard()
+        window.isSeen = true
+        assertEquals("timers go", engine.heard().first())
+    }
+
+    @Test fun aTabThatPlaysKeepsTheTimersOfTheWholeApp() {
+        start()
+        show(tab("a"))
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
+        window.isSeen = false
+        assertFalse(engine.arePaused)
+        page(0).tells()
+        time.pass(9.seconds)
+        assertFalse(engine.arePaused)
+        time.pass(1.seconds)
+        assertTrue(engine.arePaused)
+        // A download that a page starts by itself then.
+        page(0).tells(PageUse(isDownloading = true))
+        assertFalse(engine.arePaused)
+    }
+
+    /** Nobody would hear or see it: a video without a sound keeps no page of the app awake. */
+    @Test fun aVideoWithoutASoundKeepsNoTimers() {
+        start()
+        show(tab("a"))
+        page(0).tells(PageUse(isPlaying = true, isFullscreen = true))
+        window.isSeen = false
+        assertTrue(engine.arePaused)
+    }
+
+    @Test fun thePageOnScreenRestsWithItsWindow() {
+        start()
+        val other = pool.window(FakeWindow("B", engine.said)).also { it.isSeen = true }
+        val (a, b) = tabs("a", "b")
+        show(a)
+        show(b, on = other)
+        engine.heard()
+        window.isSeen = false
+        assertEquals(listOf(true, false), engine.pages.map { it.isResting })
+        assertEquals(listOf("page 0 rests"), engine.heard())
+        window.isSeen = true
+        assertEquals(listOf("page 0 wakes"), engine.heard())
+        for (use in listOf(PageUse(isAudible = true), PageUse(isCapturing = true), PageUse(isInPictureInPicture = true))) {
+            page(0).tells(use)
+            window.isSeen = false
+            assertFalse(page(0).isResting, "$use")
+            window.isSeen = true
+        }
+        page(0).tells()
+        window.isSeen = false
+        assertFalse(page(0).isResting)
+        time.pass(10.seconds)
+        assertTrue(page(0).isResting)
+    }
+
+    /** Its window stays seen: Android calls `onStop` only when the small window is put away. */
+    @Test fun pictureInPictureKeepsThemWhileTheOtherWindowLeaves() {
+        start()
+        val other = pool.window(FakeWindow("B", engine.said)).also { it.isSeen = true }
+        show(tab("a"))
+        page(0).tells(PageUse(isPlaying = true, isInPictureInPicture = true))
+        other.isSeen = false
+        assertFalse(engine.arePaused)
+        page(0).tells(PageUse(isPlaying = true))
+        window.isSeen = false
+        page(0).tells()
+        time.pass(10.seconds)
+        assertTrue(engine.arePaused)
+    }
+
+    // --- Windows ---
+
+    @Test fun aTabGoesToAnotherWindowWithoutALoad() {
+        start()
+        val second = FakeWindow("B", engine.said)
+        val other = pool.window(second).also { it.isSeen = true }
+        val a = tab("a")
+        show(a)
+        engine.heard()
+        show(a, on = other)
+        assertEquals(listOf<EngineView>(page(0)), second.pages)
+        assertEquals(emptyList<EngineView>(), parent.pages)
+        assertFalse(engine.heard().any { "loads" in it || "closes" in it })
+        assertEquals(emptySet<Int>(), parent.covered)
+    }
+
+    @Test fun aDestroyedWindowLeavesItsPagesAliveAndLetsGoOfThem() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        show(b)
+        window.leave()
+        assertEquals(emptyList<EngineView>(), parent.pages)
+        assertTrue(engine.pages.all { it.parent == null && it.isResting && !it.isClosed })
+        val again = pool.window(FakeWindow("A again", engine.said)).also { it.isSeen = true }
+        engine.heard()
+        show(b, on = again)
+        assertFalse(engine.heard().any { "loads" in it })
+        assertThrows(IllegalStateException::class.java) { show(a) }
+    }
+
+    @Test fun shortMemoryTakesNothingThatEitherWindowShows() {
+        start()
+        val other = pool.window(FakeWindow("B", engine.said)).also { it.isSeen = true }
+        val (a, b, c) = tabs("a", "b", "c")
+        show(c)
+        show(a)
+        show(b, on = other)
+        pool.giveBackMemory()
+        assertEquals(listOf(Tier.Live, Tier.Live, Tier.Discarded), listOf(a, b, c).map { it.tier.value })
+    }
+
+    // --- The keys ---
+
+    @Test fun aPageKeepsTheKeysUntilTheNextHolderHasThem() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        assertEquals(PageLook.Clear, page(0).look)
+        assertTrue(page(0).holdsKeys)
+        assertFalse(page(0).isResting)
+        pool.giveBackMemory()
+        assertFalse(page(0).isClosed)
+        window.releaseKeyHolders()
+        assertEquals(PageLook.Invisible, page(0).look)
+        assertTrue(page(0).isResting)
+        engine.heard()
+        time.frameEnds()
+        assertEquals(emptyList<String>(), engine.heard())
+    }
+
+    @Test fun theyGoToThePageThatComes() {
+        start()
+        val (a, b) = tabs("a", "b")
+        for (pass in listOf<() -> Unit>({ window.releaseKeyHolders() }, { time.frameEnds() })) {
+            show(a)
+            page(0).holdsKeys = true
+            show(b)
+            engine.heard()
+            pass()
+            assertEquals(listOf("page 1 takes the keys", "page 0 Invisible", "page 0 rests"), engine.heard())
+            show(null)
+            time.frameEnds()
+        }
+    }
+
+    @Test fun aFieldThatHasThemKeepsThem() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        page(0).holdsKeys = false
+        window.releaseKeyHolders()
+        assertFalse(page(1).holdsKeys)
+        assertEquals(PageLook.Invisible, page(0).look)
+    }
+
+    /** The frame of its first leaving may end only when it is on its way out again. */
+    @Test fun anEarlierFrameDoesNotEndALaterLeaving() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        show(a)
+        assertThrows(IndexOutOfBoundsException::class.java) { time.oneFrameActRuns() }
+        show(b)
+        assertEquals(PageLook.Clear, page(0).look)
+        window.releaseKeyHolders()
+        assertThrows(IndexOutOfBoundsException::class.java) { time.oneFrameActRuns() }
+    }
+
+    @Test fun withoutANextHolderTheyGoAfterTheFrame() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        time.frameEnds()
+        assertEquals(PageLook.Invisible, page(0).look)
+    }
+
+    @Test fun aPageThatComesBackWithinTheFrameNeverLostThem() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        show(a)
+        time.frameEnds()
+        assertEquals(PageLook.Shown, page(0).look)
+        assertTrue(page(0).holdsKeys)
+        assertFalse(page(0).isResting)
+    }
+
+    @Test fun oneThatLeavesTwiceWithinTheFrameIsClearBothTimes() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        show(a)
+        show(b)
+        assertEquals(PageLook.Clear, page(0).look)
+        assertTrue(page(0).holdsKeys)
+        time.frameEnds()
+        assertEquals(PageLook.Invisible, page(0).look)
+    }
+
+    @Test fun aWindowThatIsDestroyedTakesThemAtOnce() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).holdsKeys = true
+        show(b)
+        window.leave()
+        assertNull(page(0).parent)
+        time.frameEnds()
+        assertNull(page(0).parent)
+    }
+
+    // --- The one list of a tab ---
+
+    private fun address(name: String) = "https://$name.example/"
+
+    /** [EngineTab] with pages a, b and c in its list, and without its view: at c it was discarded. */
+    private fun discarded(isForm: Boolean = false): EngineTab {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("b"), isForm)
+        page(0).goesTo(address("c"))
+        show(null)
+        pool.giveBackMemory()
+        assertTrue(page(0).isClosed)
+        engine.heard()
+        return a
+    }
+
+    private val EngineTab.reach get() = state.value.run { "${address?.substringAfter("//")?.substringBefore('.')} back=$canGoBack forward=$canGoForward" + if (isExpired) " expired" else "" }
+
+    @Test fun insideItsListTheEngineMoves() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        assertEquals("a back=false forward=false", a.reach)
+        page(0).goesTo(address("b"))
+        engine.heard()
+        a.goBack()
+        page(0).isAt(0)
+        a.goForward()
+        assertEquals(listOf("page 0 back", "page 0 forward"), engine.heard())
+        assertEquals("a back=false forward=true", a.reach)
+        a.goBack()
+        assertEquals(emptyList<String>(), engine.heard(), "there is nothing before the first page")
+    }
+
+    @Test fun aTabWithoutItsViewKeepsItsList() {
+        val a = discarded()
+        assertEquals("c back=true forward=false", a.reach)
+        assertEquals(listOf("-1 https://b.example/", "-2 https://a.example/"), a.historySteps(forward = false).map { "${it.offset} ${it.address}" })
+        show(a)
+        assertEquals(address("c"), page(1).address)
+        page(1).comes()
+        assertEquals("c back=true forward=false", a.reach)
+        a.goBack()
+        assertEquals(address("b"), page(1).address)
+        assertTrue(page(1).wasReturn, "history has it")
+        page(1).comes()
+        assertEquals("b back=true forward=true", a.reach)
+        assertEquals(1, page(1).list.size, "the engine has let go of c")
+        a.goForward()
+        page(1).comes()
+        assertEquals("c back=true forward=false", a.reach)
+        page(1).goesTo(address("d"))
+        assertEquals(listOf(address("c"), address("b"), address("a")), a.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aPickOfAPageThatTheEngineDoesNotHaveLoadsIt() {
+        val a = discarded()
+        show(a)
+        page(1).comes()
+        val row = a.historySteps(forward = false).last()
+        page(1).goesTo(address("d"))
+        engine.heard()
+        a.go(row)
+        assertEquals(emptyList<String>(), engine.heard(), "another page is that far away now")
+        a.go(a.historySteps(forward = false).last())
+        assertEquals(address("a"), page(1).address)
+        page(1).comes()
+        assertEquals("a back=false forward=true", a.reach)
+    }
+
+    @Test fun aPageThatAnsweredAFormIsNeverAskedForAgain() {
+        val a = discarded(isForm = true)
+        show(a)
+        page(1).comes()
+        engine.heard()
+        a.goBack()
+        assertEquals("b back=true forward=true expired", a.reach)
+        assertTrue(page(1).isClosed, "nothing of c goes on behind it")
+        a.reload()
+        a.reloadFromOrigin()
+        assertEquals("b back=true forward=true expired", a.reach)
+        assertEquals(2, engine.pages.size)
+        a.goBack()
+        assertEquals(address("a"), page(2).address)
+        page(2).comes()
+        a.goForward()
+        assertEquals("b back=true forward=true expired", a.reach)
+        a.goForward()
+        assertEquals(address("c"), page(3).address)
+        assertFalse(a.state.value.isExpired)
+        assertTrue(engine.heard().none { "loads ${address("b")}" in it })
+    }
+
+    @Test fun aTabThatWasLeftAtAFormShowsThatItExpired() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("b"), isForm = true)
+        show(null)
+        pool.giveBackMemory()
+        show(a)
+        assertEquals("b back=true forward=false expired", a.reach)
+        assertEquals(1, engine.pages.size)
+        val expired = a.state.value
+        show(null)
+        show(a)
+        assertEquals(expired, a.state.value, "it is told once")
+        a.load(address("x"))
+        page(1).comes()
+        assertEquals("x back=true forward=false", a.reach)
+        assertEquals(listOf(address("b"), address("a")), a.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aDeadPageOfAFormIsNotLoadedByAReload() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("b"), isForm = true)
+        page(0).events.died()
+        a.reload()
+        assertEquals("b back=true forward=false expired", a.reach)
+        assertFalse(a.hasDied.value)
+        assertEquals(1, engine.pages.size)
+    }
+
+    @Test fun aStepThatIsStoppedLeavesThePageThatIsThere() {
+        val a = discarded()
+        show(a)
+        page(1).comes()
+        a.goBack()
+        a.goBack()
+        assertEquals("a back=false forward=true", a.reach)
+        a.stop()
+        assertEquals(listOf(address("b"), address("a")), a.historySteps(forward = false).map { it.address })
+        a.load(address("x"))
+        page(1).comes()
+        assertEquals(listOf(address("c"), address("b"), address("a")), a.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aStopOnTheWayFromAnExpiredPageShowsItAgain() {
+        val a = discarded(isForm = true)
+        show(a)
+        page(1).comes()
+        a.goBack()
+        a.goBack()
+        a.stop()
+        time.frameEnds()
+        assertEquals("b back=true forward=true expired", a.reach)
+        assertTrue(page(2).isClosed)
+    }
+
+    @Test fun backWhereTheEngineWillNotGoLoadsThePage() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("b"))
+        page(0).canGoBack = false
+        engine.heard()
+        a.goBack()
+        assertEquals(listOf("page 0 loads https://a.example/"), engine.heard().filter { "loads" in it })
+        page(0).comes()
+        assertEquals("a back=false forward=true", a.reach)
+    }
+
+    @Test fun anAskedPageOfATabWithoutAViewComesBehindItsList() {
+        val a = discarded()
+        a.load(address("x"))
+        page(1).comes()
+        assertEquals("x back=true forward=false", a.reach)
+        assertEquals(3, a.historySteps(forward = false).size)
+    }
+
+    // --- A process that ends ---
+
+    @Test fun aDeadPageOnScreenLeavesItsTabWithoutAView() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).events.died()
+        assertTrue(page(0).isClosed)
+        assertEquals(emptyList<EngineView>(), parent.pages)
+        assertEquals(Tier.Discarded, a.tier.value)
+        assertTrue(a.hasDied.value)
+        // Nothing starts it again by itself.
+        window.neighbours = setOf(UUID.randomUUID())
+        assertEquals(1, engine.pages.size)
+        a.reload()
+        assertFalse(a.hasDied.value)
+        assertEquals("https://a.example/", page(1).address)
+        assertSame(page(1), parent.pages.single())
+    }
+
+    @Test fun oneProcessTakesManyPagesAndTheWarmOne() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        show(b)
+        pool.warmUp()
+        engine.pages.toList().forEach { it.events.died() }
+        assertTrue(engine.pages.all { it.isClosed })
+        assertEquals(0, pool.pageCount)
+        assertFalse(a.hasDied.value)
+        assertTrue(b.hasDied.value)
+        show(a)
+        assertEquals("https://a.example/", engine.pages.last().address)
+        show(b)
+        assertFalse(b.hasDied.value)
+        assertEquals("https://b.example/", engine.pages.last().address)
+    }
+
+    // --- Pages that are no tab's ---
+
+    /** iOS: `auxiliarySlotsHoldAndReleaseTheirWebView`. */
+    @Test fun aSlotHoldsOneViewUntilItIsReleased() {
+        val (page, sidePane) = AuxiliarySlot() to AuxiliarySlot()
+        assertNull(pool.auxiliaryView(page, ScriptView.READER))
+        start()
+        val first = pool.auxiliaryView(page, ScriptView.READER)
+        assertSame(engine.auxiliaries.single(), first)
+        assertEquals(ScriptView.READER to 1, engine.auxiliaries[0].kind to pool.auxiliaryCount)
+        pool.auxiliaryView(page, ScriptView.READER)
+        assertEquals(listOf(true, false) to 1, engine.auxiliaries.map { it.isClosed } to pool.auxiliaryCount, "a slot holds one view")
+        pool.auxiliaryView(sidePane, ScriptView.PREVIEW)
+        assertEquals(2, pool.auxiliaryCount)
+        pool.release(page)
+        pool.release(page)
+        assertEquals(listOf(true, true, false) to 1, engine.auxiliaries.map { it.isClosed } to pool.auxiliaryCount)
+        pool.release(sidePane)
+        assertEquals(0, pool.auxiliaryCount)
+        assertEquals(0, pool.pageCount, "none became a tab")
+        assertNull(pool.auxiliaryView(page, ScriptView.READER, isPrivate = true), "without a private session there is none")
+        assertThrows(IllegalArgumentException::class.java) { pool.auxiliaryView(page, ScriptView.READER, profile = java.util.UUID.randomUUID()) }
+    }
+
+    /** The process is that of the tabs. A view that was released and fades out dies too, and that is nobody's any more. */
+    @Test fun aSlotIsEmptyOnceItsProcessIsGone() {
+        start()
+        val slot = AuxiliarySlot()
+        var deaths = 0
+        pool.auxiliaryView(slot, ScriptView.READER) { deaths++ }
+        pool.auxiliaryView(slot, ScriptView.READER) { deaths++ }
+        val (old, new) = engine.auxiliaries
+        old.died()
+        assertEquals(Triple(0, 1, false), Triple(deaths, pool.auxiliaryCount, new.isClosed))
+        new.died()
+        assertEquals(Triple(1, 0, true), Triple(deaths, pool.auxiliaryCount, new.isClosed))
+    }
+}

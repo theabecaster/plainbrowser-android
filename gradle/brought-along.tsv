@@ -1,0 +1,65 @@
+# Libraries that we do not name ourselves and that need an approval, because the dependency table rejects them or they are
+# closed code. One coordinate a row, no *. The approval holds only for the named libraries that bring it. Tab-separated.
+# Which build may carry which closed library is verifyComposition's question (F0.4).
+# group:artifact	brought by	why
+androidx.datastore:datastore	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-android	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-core	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-core-android	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-core-okio	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-core-okio-jvm	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences-android	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences-core	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences-core-android	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences-external-protobuf	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.datastore:datastore-preferences-proto	androidx.glance:glance-appwidget,com.google.firebase:firebase-messaging	Rejected for our own code: settings live in Storage tables
+androidx.sqlite:sqlite	androidx.glance:glance-appwidget,androidx.work:work-runtime	Rejected for our own code: SP-3 decides; Room, inside WorkManager, uses it
+androidx.sqlite:sqlite-android	androidx.glance:glance-appwidget,androidx.work:work-runtime	Rejected for our own code: SP-3 decides; Room, inside WorkManager, uses it
+androidx.sqlite:sqlite-framework	androidx.glance:glance-appwidget,androidx.work:work-runtime	Rejected for our own code: SP-3 decides; Room, inside WorkManager, uses it
+androidx.sqlite:sqlite-framework-android	androidx.glance:glance-appwidget,androidx.work:work-runtime	Rejected for our own code: SP-3 decides; Room, inside WorkManager, uses it
+com.google.android.material:material	androidx.pdf:pdf-document-service,androidx.pdf:pdf-viewer	Rejected for our own code: the PDF viewer is built with it
+com.google.dagger:dagger	androidx.camera:camera-camera2	Rejected for our own code: CameraX is built with it
+com.google.android.gms:play-services-auth	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-auth-api-phone	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-auth-base	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-auth-blockstore	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-base	androidx.credentials:credentials-play-services-auth,com.google.android.gms:play-services-auth-blockstore,com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Closed
+com.google.android.gms:play-services-basement	androidx.credentials:credentials-play-services-auth,com.google.android.gms:play-services-auth-blockstore,com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Closed
+com.google.android.gms:play-services-cast	com.google.android.gms:play-services-cast-framework	Closed
+com.google.android.gms:play-services-cloud-messaging	com.google.firebase:firebase-messaging	Closed
+com.google.android.gms:play-services-fido	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-flags	com.google.android.gms:play-services-cast-framework	Closed
+com.google.android.gms:play-services-identity-credentials	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.gms:play-services-mlkit-barcode-scanning	com.google.mlkit:barcode-scanning	Closed
+com.google.android.gms:play-services-mlkit-text-recognition	com.google.mlkit:text-recognition	Closed
+com.google.android.gms:play-services-mlkit-text-recognition-common	com.google.mlkit:text-recognition	Closed
+com.google.android.gms:play-services-stats	com.google.firebase:firebase-messaging	Closed
+com.google.android.gms:play-services-tasks	androidx.credentials:credentials-play-services-auth,com.google.android.gms:play-services-auth-blockstore,com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Closed
+com.google.android.libraries.identity.googleid:googleid	androidx.credentials:credentials-play-services-auth	Closed
+com.google.android.odml:image	com.google.mlkit:barcode-scanning,com.google.mlkit:text-recognition	Closed
+com.google.firebase:firebase-iid-interop	com.google.firebase:firebase-messaging	Closed
+com.google.firebase:firebase-measurement-connector	com.google.firebase:firebase-messaging	Closed
+com.google.mlkit:barcode-scanning-common	com.google.mlkit:barcode-scanning	Closed
+com.google.mlkit:common	com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Closed
+com.google.mlkit:genai-common	com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization	Closed
+com.google.mlkit:genai-schema	com.google.mlkit:genai-prompt	Closed
+com.google.mlkit:language-id-common	com.google.mlkit:language-id	Closed
+com.google.mlkit:text-recognition-bundled-common	com.google.mlkit:text-recognition	Closed
+com.google.mlkit:vision-common	com.google.mlkit:barcode-scanning,com.google.mlkit:text-recognition	Closed
+com.google.mlkit:vision-interfaces	com.google.mlkit:barcode-scanning,com.google.mlkit:text-recognition	Closed
+androidx.credentials:credentials	androidx.credentials:credentials-play-services-auth,com.google.android.libraries.identity.googleid:googleid	We name it ourselves too; Apache-2.0
+androidx.mediarouter:mediarouter	com.google.android.gms:play-services-cast-framework	We name it ourselves too; Apache-2.0
+com.google.firebase:firebase-annotations	com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-common	com.google.firebase:firebase-messaging	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-components	com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-datatransport	com.google.firebase:firebase-messaging	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-encoders	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-encoders-json	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-encoders-proto	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-installations	com.google.firebase:firebase-messaging	In a closed group; its POM says Apache-2.0
+com.google.firebase:firebase-installations-interop	com.google.firebase:firebase-messaging	In a closed group; its POM says Apache-2.0
+com.google.android.datatransport:transport-api	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Its code is open; it sends the data of the closed libraries
+com.google.android.datatransport:transport-backend-cct	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Its code is open; it sends the data of the closed libraries
+com.google.android.datatransport:transport-runtime	com.google.android.gms:play-services-cast-framework,com.google.firebase:firebase-messaging,com.google.mlkit:barcode-scanning,com.google.mlkit:genai-prompt,com.google.mlkit:genai-summarization,com.google.mlkit:language-id,com.google.mlkit:text-recognition,com.google.mlkit:translate	Its code is open; it sends the data of the closed libraries
+com.squareup.moshi:moshi	androidx.benchmark:benchmark-macro-junit4	Rejected for our own code: kotlinx.serialization is the one JSON library; Macrobenchmark writes its result file with it. Only :benchmark and :baselineprofile may name Macrobenchmark, and no build of the app may carry this (`moshiStaysInTheAppThatMeasures`)

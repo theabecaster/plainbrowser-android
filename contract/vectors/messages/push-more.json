@@ -1,0 +1,193 @@
+{
+  "_note": "The member p of a push (docs/messages-api.md of iOS, 13), read by the pinned Swift. read: whether it is one at all; envelope: the parts of e in hex, 'refused' when it is too short, null when there is no e.",
+  "cases": [
+    {
+      "name": "m with e",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"w\":0,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYWCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk\"}",
+      "read": true,
+      "kind": "messages",
+      "envelope": {
+        "prekey_id": "963000a12363966ba075e2344ebc933f",
+        "enc": "0dda6cf007788ca4b407101599e28a9d5e2a1de52825b6a2cb8ccc7799a33616",
+        "ct": "0909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909"
+      }
+    },
+    {
+      "name": "m with f",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"w\":0,\"f\":7}",
+      "read": true,
+      "kind": "messages",
+      "envelope": null
+    },
+    {
+      "name": "m with both",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"w\":0,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYWCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk\",\"f\":7}",
+      "read": false
+    },
+    {
+      "name": "m with neither",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"w\":0}",
+      "read": false
+    },
+    {
+      "name": "m without n",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"w\":0,\"f\":7}",
+      "read": false
+    },
+    {
+      "name": "m without w",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"f\":7}",
+      "read": false
+    },
+    {
+      "name": "m with h",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"w\":0,\"f\":7,\"h\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD\"}",
+      "read": false
+    },
+    {
+      "name": "p with f",
+      "p": "{\"k\":\"p\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":2,\"w\":1,\"f\":7}",
+      "read": true,
+      "kind": "mentions",
+      "envelope": null
+    },
+    {
+      "name": "x with e",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYWCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk\"}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": {
+        "prekey_id": "963000a12363966ba075e2344ebc933f",
+        "enc": "0dda6cf007788ca4b407101599e28a9d5e2a1de52825b6a2cb8ccc7799a33616",
+        "ct": "0909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909"
+      }
+    },
+    {
+      "name": "x with f",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"f\":7}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": null
+    },
+    {
+      "name": "x with neither",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41}",
+      "read": false
+    },
+    {
+      "name": "x with n",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"f\":7}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": null
+    },
+    {
+      "name": "c",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":42,\"rs\":41}",
+      "read": true,
+      "kind": "clear",
+      "envelope": null
+    },
+    {
+      "name": "c with f",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":42,\"rs\":41,\"f\":7}",
+      "read": false
+    },
+    {
+      "name": "c with n",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1}",
+      "read": true,
+      "kind": "clear",
+      "envelope": null
+    },
+    {
+      "name": "r",
+      "p": "{\"k\":\"r\",\"r\":\"x\",\"s\":42,\"rs\":41,\"h\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD\"}",
+      "read": true,
+      "kind": "request",
+      "envelope": null
+    },
+    {
+      "name": "r without h",
+      "p": "{\"k\":\"r\",\"r\":\"x\",\"s\":42,\"rs\":41}",
+      "read": false
+    },
+    {
+      "name": "r with n",
+      "p": "{\"k\":\"r\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":1,\"h\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD\"}",
+      "read": false
+    },
+    {
+      "name": "r with f",
+      "p": "{\"k\":\"r\",\"r\":\"x\",\"s\":42,\"rs\":41,\"f\":7,\"h\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD\"}",
+      "read": false
+    },
+    {
+      "name": "another kind",
+      "p": "{\"k\":\"z\",\"r\":\"x\",\"s\":42,\"rs\":41}",
+      "read": false
+    },
+    {
+      "name": "a member nobody knows",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":42,\"rs\":41,\"y\":1}",
+      "read": true,
+      "kind": "clear",
+      "envelope": null
+    },
+    {
+      "name": "s below zero",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":-1,\"rs\":0}",
+      "read": false
+    },
+    {
+      "name": "s as a text",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":\"1\",\"rs\":0}",
+      "read": false
+    },
+    {
+      "name": "no r",
+      "p": "{\"k\":\"c\",\"s\":1,\"rs\":0}",
+      "read": false
+    },
+    {
+      "name": "no rs",
+      "p": "{\"k\":\"c\",\"r\":\"x\",\"s\":1}",
+      "read": false
+    },
+    {
+      "name": "n null",
+      "p": "{\"k\":\"m\",\"r\":\"x\",\"s\":42,\"rs\":41,\"n\":null,\"w\":0,\"f\":7}",
+      "read": false
+    },
+    {
+      "name": "e of 48 bytes",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYW\"}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": "refused"
+    },
+    {
+      "name": "e of 49 bytes",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYWAQ\"}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": {
+        "prekey_id": "963000a12363966ba075e2344ebc933f",
+        "enc": "0dda6cf007788ca4b407101599e28a9d5e2a1de52825b6a2cb8ccc7799a33616",
+        "ct": "01"
+      }
+    },
+    {
+      "name": "e that is padded",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"e\":\"ljAAoSNjlmugdeI0TryTPw3abPAHeIyktAcQFZniip1eKh3lKCW2osuMzHeZozYWCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=\"}",
+      "read": false
+    },
+    {
+      "name": "e that is empty",
+      "p": "{\"k\":\"x\",\"r\":\"x\",\"s\":42,\"rs\":41,\"e\":\"\"}",
+      "read": true,
+      "kind": "unsend",
+      "envelope": "refused"
+    }
+  ]
+}

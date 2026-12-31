@@ -1,0 +1,6 @@
+<!-- Joined to the debug builds with Messages (build-logic, TestCode.kt), for scripts/app-services-phone.sh. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="com.plainbrowser.app.OwedTestReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

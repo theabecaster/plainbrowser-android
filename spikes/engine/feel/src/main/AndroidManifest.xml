@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <application android:label="Feel spike" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:enableOnBackInvokedCallback="true" android:allowBackup="false">
+        <!-- Two tasks of our own: the system's quick switch then goes from one to the other, never into an app of the phone's owner. -->
+        <activity android:name=".TouchActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="feel.touch" android:configChanges="orientation|screenSize" />
+        <activity android:name=".OtherActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="feel.other" />
+        <activity android:name=".MotorActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="feel.motor" />
+        <!-- The one with an icon: a person tries it by hand. -->
+        <activity android:name=".HandActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="feel.hand" android:label="Plain, felt" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+    </application>
+</manifest>

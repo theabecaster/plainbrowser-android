@@ -1,0 +1,1 @@
+globalThis.__plainHidden ? globalThis.__plainHidden.set(["#ad"], true, 300) : null

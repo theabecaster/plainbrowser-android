@@ -1,0 +1,1439 @@
+{
+  "_note": "The sentence of a line that a chat says itself, in English, by the pinned NoticeLine.swift; by: who did it. The other languages are in contract/strings. An unsent message and a message this build does not know have fixed sentences in MessagesService+UI.swift (You unsent a message. / <name> unsent a message. / Update Plain to see this message.), which no function gives out alone, so they are not here.",
+  "cases": [
+    {
+      "kind": "created",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "is": "You created the group."
+    },
+    {
+      "kind": "created",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "is": "Ana created the group."
+    },
+    {
+      "kind": "created",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "is": "cy created the group."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "You added ben."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "Ana added ben."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "cy added ben."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "You removed ben."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "Ana removed ben."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        }
+      ],
+      "is": "cy removed ben."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "You added you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "Ana added you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "cy added you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "You removed you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "Ana removed you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "cy removed you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You added ben and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana added ben and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy added ben and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You removed ben and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana removed ben and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy removed ben and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "You added ben and you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "Ana added ben and you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "cy added ben and you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "You removed ben and you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "Ana removed ben and you."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        }
+      ],
+      "is": "cy removed ben and you."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You added you, ben, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana added you, ben, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy added you, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You removed you, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana removed you, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy removed you, ben, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You added ben, you, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana added ben, you, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy added ben, you, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You removed ben, you, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana removed ben, you, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "Me",
+          "handle": "me",
+          "me": true
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy removed ben, you, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You added Ana, ben, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana added Ana, ben, and cy."
+    },
+    {
+      "kind": "added",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy added Ana, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "You removed Ana, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "Ana removed Ana, ben, and cy."
+    },
+    {
+      "kind": "removed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "people": [
+        {
+          "name": "Ana",
+          "handle": "ana",
+          "me": false
+        },
+        {
+          "name": null,
+          "handle": "ben",
+          "me": false
+        },
+        {
+          "name": "  ",
+          "handle": "plain.cy",
+          "me": false
+        }
+      ],
+      "is": "cy removed Ana, ben, and cy."
+    },
+    {
+      "kind": "left",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "is": "You left the group."
+    },
+    {
+      "kind": "left",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "is": "Ana left the group."
+    },
+    {
+      "kind": "left",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "is": "cy left the group."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "name": "Trip",
+      "is": "You named the group \u201cTrip\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "name": "Trip",
+      "is": "Ana named the group \u201cTrip\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "name": "Trip",
+      "is": "cy named the group \u201cTrip\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "name": "\u201cTrip\u201d",
+      "is": "You named the group \u201c\u201cTrip\u201d\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "name": "\u201cTrip\u201d",
+      "is": "Ana named the group \u201c\u201cTrip\u201d\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "name": "\u201cTrip\u201d",
+      "is": "cy named the group \u201c\u201cTrip\u201d\u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "name": " ",
+      "is": "You named the group \u201c \u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "name": " ",
+      "is": "Ana named the group \u201c \u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "name": " ",
+      "is": "cy named the group \u201c \u201d."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "name": null,
+      "is": "You removed the group's name."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "name": null,
+      "is": "Ana removed the group's name."
+    },
+    {
+      "kind": "renamed",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "name": null,
+      "is": "cy removed the group's name."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "removed": false,
+      "is": "You changed the group photo."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "removed": false,
+      "is": "Ana changed the group photo."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "removed": false,
+      "is": "cy changed the group photo."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "removed": true,
+      "is": "You removed the group photo."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "removed": true,
+      "is": "Ana removed the group photo."
+    },
+    {
+      "kind": "photo",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "removed": true,
+      "is": "cy removed the group photo."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": false,
+      "is": "You accepted Me's new key."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": false,
+      "is": "You accepted Ana's new key."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": false,
+      "is": "You accepted cy's new key."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": true,
+      "is": "Me's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": true,
+      "is": "Ana's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": false,
+      "quiet": true,
+      "is": "cy's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": false,
+      "is": "You accepted Me's devices."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": false,
+      "is": "You accepted Ana's devices."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": false,
+      "is": "You accepted cy's devices."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": true,
+      "is": "Me's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": true,
+      "is": "Ana's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": false,
+      "devices_only": true,
+      "quiet": true,
+      "is": "cy's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": false,
+      "is": "Me's identity changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": false,
+      "is": "Ana's identity changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": false,
+      "is": "cy's identity changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": true,
+      "is": "Me's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": true,
+      "is": "Ana's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": false,
+      "quiet": true,
+      "is": "cy's key changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": false,
+      "is": "Me's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": false,
+      "is": "Ana's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": false,
+      "is": "cy's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Me",
+        "handle": "me",
+        "me": true
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": true,
+      "is": "Me's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "Ana",
+        "handle": "ana",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": true,
+      "is": "Ana's devices changed."
+    },
+    {
+      "kind": "key",
+      "by": {
+        "name": "  ",
+        "handle": "plain.cy",
+        "me": false
+      },
+      "pending": true,
+      "devices_only": true,
+      "quiet": true,
+      "is": "cy's devices changed."
+    }
+  ]
+}

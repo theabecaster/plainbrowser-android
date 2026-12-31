@@ -1,0 +1,268 @@
+{
+  "_note": "Mail addresses as typed. suggests: the address asked about (\"Did you mean\"), null for none. looks_like_email: whether Send Code is offered.",
+  "common_domains": [
+    "gmail.com",
+    "icloud.com",
+    "me.com",
+    "mac.com",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "yahoo.com",
+    "aol.com",
+    "proton.me",
+    "protonmail.com",
+    "fastmail.com",
+    "gmx.com",
+    "msn.com"
+  ],
+  "other_real_domains": [
+    "aim.com",
+    "email.com",
+    "gmx.de",
+    "gmx.net",
+    "mail.com",
+    "uol.com",
+    "web.de",
+    "ymail.com"
+  ],
+  "cases": [
+    {
+      "typed": "ana@gmial.com",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmail.com",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": " Ana@GMAIL.co ",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmai.com",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gnail.con",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@icloud.co",
+      "suggests": "ana@icloud.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@iclod.com",
+      "suggests": "ana@icloud.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@hotmial.com",
+      "suggests": "ana@hotmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@yaho.com",
+      "suggests": "ana@yahoo.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@aol.co",
+      "suggests": "ana@aol.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@uol.com",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@aol.cm",
+      "suggests": "ana@aol.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@me.co",
+      "suggests": "ana@me.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@me.cm",
+      "suggests": "ana@me.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@mac.co",
+      "suggests": "ana@mac.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@mail.com",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@msn.co",
+      "suggests": "ana@msn.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmx.co",
+      "suggests": "ana@gmx.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmx.net",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@live.co",
+      "suggests": "ana@live.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@lvie.com",
+      "suggests": "ana@live.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@example.com",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@outlok.com",
+      "suggests": "ana@outlook.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@protonmial.com",
+      "suggests": "ana@protonmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@proton.mee",
+      "suggests": "ana@proton.me",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@fastmail.co",
+      "suggests": "ana@fastmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@a.b",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "ana@",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "@gmail.com",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "a@b@gmial.com",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "ana lopez@gmial.com",
+      "suggests": "ana lopez@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmial.com.",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": false
+    },
+    {
+      "typed": "ana@.com",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "ana@com",
+      "suggests": null,
+      "looks_like_email": false
+    },
+    {
+      "typed": "ana@\u00e9xample.com",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@gmail..com",
+      "suggests": "ana@gmail.com",
+      "looks_like_email": true
+    },
+    {
+      "typed": "a@b.c",
+      "suggests": null,
+      "looks_like_email": true
+    },
+    {
+      "typed": "ana@liive.con",
+      "suggests": "ana@live.com",
+      "looks_like_email": true
+    }
+  ],
+  "distances": [
+    {
+      "a": "",
+      "b": "",
+      "distance": 0
+    },
+    {
+      "a": "a",
+      "b": "",
+      "distance": 1
+    },
+    {
+      "a": "",
+      "b": "ab",
+      "distance": 2
+    },
+    {
+      "a": "ab",
+      "b": "ba",
+      "distance": 1
+    },
+    {
+      "a": "abc",
+      "b": "ca",
+      "distance": 3
+    },
+    {
+      "a": "gmail.com",
+      "b": "gmial.com",
+      "distance": 1
+    },
+    {
+      "a": "kitten",
+      "b": "sitting",
+      "distance": 3
+    }
+  ]
+}

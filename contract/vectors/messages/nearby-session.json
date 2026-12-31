@@ -1,0 +1,5836 @@
+{
+  "_note": "People Nearby while it is open, by the pinned NearbySession: each script's words, and after each word or second in which anything changed the calls to the radio and to the server and what the screen shows. calls are sorted by name; those of one step may run side by side. own1 and own2 are this phone's tokens as it makes them, the others belong to the people of people_table; ana's next is Ana's second one. 'wait n' is n ticks of one second; 'hold n x' the same with x heard every third second; 'network x' is whom the server finds on the same network from then on; 'lie a b' makes the server give each the other's handle; '... fails why' is the next answer, 'always' every one. code_of: whose token the code of an Add belongs to.",
+  "limits_s": {
+    "rotation": 240,
+    "advertise_at_most": 540,
+    "naming_life": 300,
+    "forget": 30,
+    "resolve_interval": 1,
+    "unknown_retry": 60,
+    "retry_interval": 10,
+    "quiet_after": 20,
+    "around_interval": 2,
+    "around_slow_interval": 5,
+    "around_fast_for": 60,
+    "around_forget": 8
+  },
+  "resolve_batch": 16,
+  "people_table": [
+    {
+      "token_name": "ana",
+      "token": "pF9kkPMAcxY1wiVenz7yKQ",
+      "account": "account of ana",
+      "server_handle": "ana",
+      "card_name": "Ana",
+      "card_handle": "ana",
+      "card_k": "Bnu_-Uad-aRVHJkjxYEgcw"
+    },
+    {
+      "token_name": "ana's next",
+      "token": "JyNL6BezU_O_4t7H1ov-gw",
+      "account": "account of ana",
+      "server_handle": "ana",
+      "card_name": "Ana R.",
+      "card_handle": "ana",
+      "card_k": null
+    },
+    {
+      "token_name": "ben",
+      "token": "ywRpMSbIor0QabGVIUV3pw",
+      "account": "account of ben",
+      "server_handle": "ben",
+      "card_name": "",
+      "card_handle": "ben",
+      "card_k": null
+    },
+    {
+      "token_name": "cat",
+      "token": "ktnQrLJR87CtkRMZdjhMFg",
+      "account": "account of cat",
+      "server_handle": "CAT",
+      "card_name": "Cat",
+      "card_handle": "cat",
+      "card_k": null
+    },
+    {
+      "token_name": "eve",
+      "token": "pKMH5FYGBJgieISlx2xqmw",
+      "account": "account of eve",
+      "server_handle": "Eve!",
+      "card_name": "Eve",
+      "card_handle": "eve!",
+      "card_k": null
+    },
+    {
+      "token_name": "nobody",
+      "token": "0MN3FVdnQ6i-fRdkccgV0g",
+      "account": "account of nobody",
+      "server_handle": null,
+      "card_name": "Nobody",
+      "card_handle": "nobody",
+      "card_k": null
+    }
+  ],
+  "scripts": [
+    {
+      "name": "open, look, close",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "wait 5",
+        "close",
+        "wait 60"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 5",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "close",
+          "calls": [
+            "ends own1",
+            "radio stops"
+          ],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "wait 60",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "never asked",
+      "permission": "notDetermined",
+      "words": [
+        "open",
+        "wait 5",
+        "allow",
+        "radio ready",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [],
+          "phase": "explaining",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 5",
+          "calls": [],
+          "phase": "explaining",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "allow",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "closed under the explanation",
+      "permission": "notDetermined",
+      "words": [
+        "open",
+        "close",
+        "allow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [],
+          "phase": "explaining",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "close",
+          "calls": [
+            "radio stops"
+          ],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "allow",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "refused before",
+      "permission": "denied",
+      "words": [
+        "open",
+        "wait 5",
+        "close"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 5",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": "close",
+          "calls": [
+            "radio stops"
+          ],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the radio's states",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio off",
+        "radio ready",
+        "hear ana",
+        "wait 1",
+        "radio unauthorized",
+        "radio ready",
+        "hear ana",
+        "wait 1",
+        "radio unsupported"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio off",
+          "calls": [],
+          "phase": "wifiOff",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 1",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "do": "radio unauthorized",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "do": "wait 1",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "radio unsupported",
+          "calls": [],
+          "phase": "unsupported",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "nobody for a while",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "wait 25",
+        "hear ana",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 25",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 25,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 25,
+              "last_s": 25
+            }
+          ]
+        },
+        {
+          "at": 25,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 25,
+              "last_s": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "quiet again after the last one went",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "wait 60"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 60",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 31,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 51,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "people heard",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "hear ben",
+        "wait 2",
+        "hear cat",
+        "hear ana",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "hear ben",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "resolve ben"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "hear cat",
+          "calls": [
+            "resolve cat"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 0
+            },
+            {
+              "account": "account of cat",
+              "handle": "cat",
+              "name": "Cat",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "cat",
+              "first_s": 2,
+              "last_s": 2
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "hear ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 2
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 0
+            },
+            {
+              "account": "account of cat",
+              "handle": "cat",
+              "name": "Cat",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "cat",
+              "first_s": 2,
+              "last_s": 2
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 2
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 0
+            },
+            {
+              "account": "account of cat",
+              "handle": "cat",
+              "name": "Cat",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "cat",
+              "first_s": 2,
+              "last_s": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no name of a phone, one's own, and an empty one",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear junk",
+        "hear own",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear junk",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear own",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "a handle that is none",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear eve",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear eve",
+          "calls": [
+            "resolve eve"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "a token the server does not know is asked about again later",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear nobody",
+        "hold 70 nobody"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear nobody",
+          "calls": [
+            "resolve nobody"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hold 70 nobody",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 60,
+          "do": null,
+          "calls": [
+            "resolve nobody"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the naming is asked again after its life",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "hold 310 ana"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "hold 310 ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 240,
+          "do": null,
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 240
+            }
+          ]
+        },
+        {
+          "at": 303,
+          "do": null,
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 303
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a new token of the same person",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "wait 2",
+        "hear ana's next",
+        "wait 2",
+        "wait 30"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "hear ana's next",
+          "calls": [
+            "resolve ana's next"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana R.",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana's next",
+              "first_s": 0,
+              "last_s": 2
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana R.",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana's next",
+              "first_s": 0,
+              "last_s": 2
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "do": "wait 30",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana R.",
+              "k": null,
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana's next",
+              "first_s": 0,
+              "last_s": 2
+            }
+          ]
+        },
+        {
+          "at": 33,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the server swaps two handles",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "lie ana ben",
+        "hear ana",
+        "hear ben",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "lie ana ben",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ben",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "resolve ben"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the server swaps handles by network",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "lie ana ben",
+        "network ana",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "lie ana ben",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a new token in time",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "wait 245"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 245",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 240,
+          "do": null,
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the id was taken",
+      "permission": "allowed",
+      "words": [
+        "publish fails taken",
+        "open",
+        "radio ready",
+        "wait 1"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails taken",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own1: taken",
+            "publish own2",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 1",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the id was taken twice",
+      "permission": "allowed",
+      "words": [
+        "publish fails taken",
+        "publish fails taken",
+        "open",
+        "radio ready",
+        "wait 12"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails taken",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "publish fails taken",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: taken",
+            "publish own2: taken",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 12",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "offline at the start, then not",
+      "permission": "allowed",
+      "words": [
+        "publish fails offline",
+        "publish fails offline",
+        "open",
+        "radio ready",
+        "wait 25"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails offline",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "publish fails offline",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: offline",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 25",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 10,
+          "do": null,
+          "calls": [
+            "publish own2: offline"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [
+            "advertises own3",
+            "allows the code of own3",
+            "publish own3"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 21,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "busy",
+      "permission": "allowed",
+      "words": [
+        "publish fails busy 15",
+        "open",
+        "radio ready",
+        "wait 20"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails busy 15",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: rateLimited(seconds: 15)",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 20",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 15,
+          "do": null,
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "busy, and Try Again",
+      "permission": "allowed",
+      "words": [
+        "publish fails busy 60",
+        "open",
+        "radio ready",
+        "wait 2",
+        "retry",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails busy 60",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: rateLimited(seconds: 60)",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.busy)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": "retry",
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "a refusal that does not pass",
+      "permission": "allowed",
+      "words": [
+        "publish fails server",
+        "open",
+        "radio ready",
+        "wait 30",
+        "retry",
+        "wait 1"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails server",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: server",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 30",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 30,
+          "do": "retry",
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 30,
+          "do": "wait 1",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 31,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "signed out",
+      "permission": "allowed",
+      "words": [
+        "publish fails signed out",
+        "open",
+        "wait 12"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "publish fails signed out",
+          "calls": [],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "publish own1: notSignedIn",
+            "radio starts"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 12",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.other)",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "offline when a new token is due: the old one stays until its end",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "wait 2",
+        "publish always fails offline",
+        "hold 545 ana",
+        "publish works",
+        "wait 12"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "publish always fails offline",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "hold 545 ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 240,
+          "do": null,
+          "calls": [
+            "publish own2: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 239
+            }
+          ]
+        },
+        {
+          "at": 250,
+          "do": null,
+          "calls": [
+            "publish own3: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 248
+            }
+          ]
+        },
+        {
+          "at": 260,
+          "do": null,
+          "calls": [
+            "publish own4: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 260
+            }
+          ]
+        },
+        {
+          "at": 270,
+          "do": null,
+          "calls": [
+            "publish own5: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 269
+            }
+          ]
+        },
+        {
+          "at": 280,
+          "do": null,
+          "calls": [
+            "publish own6: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 278
+            }
+          ]
+        },
+        {
+          "at": 290,
+          "do": null,
+          "calls": [
+            "publish own7: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 290
+            }
+          ]
+        },
+        {
+          "at": 300,
+          "do": null,
+          "calls": [
+            "publish own8: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 299
+            }
+          ]
+        },
+        {
+          "at": 302,
+          "do": null,
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 302
+            }
+          ]
+        },
+        {
+          "at": 310,
+          "do": null,
+          "calls": [
+            "publish own9: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 308
+            }
+          ]
+        },
+        {
+          "at": 320,
+          "do": null,
+          "calls": [
+            "publish own10: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 320
+            }
+          ]
+        },
+        {
+          "at": 330,
+          "do": null,
+          "calls": [
+            "publish own11: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 329
+            }
+          ]
+        },
+        {
+          "at": 340,
+          "do": null,
+          "calls": [
+            "publish own12: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 338
+            }
+          ]
+        },
+        {
+          "at": 350,
+          "do": null,
+          "calls": [
+            "publish own13: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 350
+            }
+          ]
+        },
+        {
+          "at": 360,
+          "do": null,
+          "calls": [
+            "publish own14: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 359
+            }
+          ]
+        },
+        {
+          "at": 370,
+          "do": null,
+          "calls": [
+            "publish own15: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 368
+            }
+          ]
+        },
+        {
+          "at": 380,
+          "do": null,
+          "calls": [
+            "publish own16: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 380
+            }
+          ]
+        },
+        {
+          "at": 390,
+          "do": null,
+          "calls": [
+            "publish own17: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 389
+            }
+          ]
+        },
+        {
+          "at": 400,
+          "do": null,
+          "calls": [
+            "publish own18: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 398
+            }
+          ]
+        },
+        {
+          "at": 410,
+          "do": null,
+          "calls": [
+            "publish own19: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 410
+            }
+          ]
+        },
+        {
+          "at": 420,
+          "do": null,
+          "calls": [
+            "publish own20: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 419
+            }
+          ]
+        },
+        {
+          "at": 430,
+          "do": null,
+          "calls": [
+            "publish own21: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 428
+            }
+          ]
+        },
+        {
+          "at": 440,
+          "do": null,
+          "calls": [
+            "publish own22: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 440
+            }
+          ]
+        },
+        {
+          "at": 450,
+          "do": null,
+          "calls": [
+            "publish own23: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 449
+            }
+          ]
+        },
+        {
+          "at": 460,
+          "do": null,
+          "calls": [
+            "publish own24: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 458
+            }
+          ]
+        },
+        {
+          "at": 470,
+          "do": null,
+          "calls": [
+            "publish own25: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 470
+            }
+          ]
+        },
+        {
+          "at": 480,
+          "do": null,
+          "calls": [
+            "publish own26: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 479
+            }
+          ]
+        },
+        {
+          "at": 490,
+          "do": null,
+          "calls": [
+            "publish own27: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 488
+            }
+          ]
+        },
+        {
+          "at": 500,
+          "do": null,
+          "calls": [
+            "publish own28: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 500
+            }
+          ]
+        },
+        {
+          "at": 510,
+          "do": null,
+          "calls": [
+            "publish own29: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 509
+            }
+          ]
+        },
+        {
+          "at": 520,
+          "do": null,
+          "calls": [
+            "publish own30: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 518
+            }
+          ]
+        },
+        {
+          "at": 530,
+          "do": null,
+          "calls": [
+            "publish own31: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 530
+            }
+          ]
+        },
+        {
+          "at": 540,
+          "do": null,
+          "calls": [
+            "advertises nothing",
+            "ends own1",
+            "publish own32: offline"
+          ],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 547,
+          "do": "publish works",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 547,
+          "do": "wait 12",
+          "calls": [],
+          "phase": "failed(Nearby.NearbySession.Failure.offline)",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 550,
+          "do": null,
+          "calls": [
+            "advertises own33",
+            "allows the code of own33",
+            "publish own33"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "the server forgot this phone",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "resolve fails gone",
+        "hear ana",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "resolve fails gone",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2",
+            "resolve ana: notOnView"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "asked too often",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "resolve fails busy 5",
+        "hear ana",
+        "hold 8 ana"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "resolve fails busy 5",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana: rateLimited(seconds: 5)"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hold 8 ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 5,
+              "last_s": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the server does not answer about a token",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "resolve fails offline",
+        "hear ana",
+        "hold 8 ana"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "resolve fails offline",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana: offline"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hold 8 ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 5,
+              "last_s": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "on a network",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "network ana",
+        "wait 5",
+        "network nobody",
+        "wait 12"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 5",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": "network nobody",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": "wait 12",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 9,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 11,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 13,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 14,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 15,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 17,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "on a network, slower after a minute",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "wait 75"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 75",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 7,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 9,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 11,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 13,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 15,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 17,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 19,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 21,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 23,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 25,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 27,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 29,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 31,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 33,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 35,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 37,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 39,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 41,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 43,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 45,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 47,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 49,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 51,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 53,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 55,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 57,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 59,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 64,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 69,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 74,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": true,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "by network, then heard, then not",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "network ana",
+        "wait 3",
+        "hear ana",
+        "wait 2",
+        "wait 32"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": "wait 32",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 7
+            }
+          ]
+        },
+        {
+          "at": 9,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 9
+            }
+          ]
+        },
+        {
+          "at": 11,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 11
+            }
+          ]
+        },
+        {
+          "at": 13,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 13
+            }
+          ]
+        },
+        {
+          "at": 15,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 15
+            }
+          ]
+        },
+        {
+          "at": 17,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 17
+            }
+          ]
+        },
+        {
+          "at": 19,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 19
+            }
+          ]
+        },
+        {
+          "at": 21,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 21
+            }
+          ]
+        },
+        {
+          "at": 23,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 23
+            }
+          ]
+        },
+        {
+          "at": 25,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 25
+            }
+          ]
+        },
+        {
+          "at": 27,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 27
+            }
+          ]
+        },
+        {
+          "at": 29,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 29
+            }
+          ]
+        },
+        {
+          "at": 31,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 31
+            }
+          ]
+        },
+        {
+          "at": 33,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 33
+            }
+          ]
+        },
+        {
+          "at": 34,
+          "do": null,
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 33
+            }
+          ]
+        },
+        {
+          "at": 35,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 35
+            }
+          ]
+        },
+        {
+          "at": 37,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 37
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "another network",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "network ana",
+        "wait 3",
+        "network nobody",
+        "net B",
+        "wait 3",
+        "net none",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "network nobody",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "net B",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 3,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on B"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 6,
+          "do": "net none",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 6,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "heard, and another network",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "network ana",
+        "hear ana",
+        "wait 3",
+        "net none",
+        "wait 1"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "net none",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "wait 1",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the radio goes, the network stays",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "network ana, ben",
+        "hear ana",
+        "wait 3",
+        "radio off",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "network ana, ben",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 1
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 1
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio",
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "radio off",
+          "calls": [],
+          "phase": "wifiOff",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "wifiOff",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 3
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 3
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "wifiOff",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 5
+            },
+            {
+              "account": "account of ben",
+              "handle": "ben",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ben",
+              "first_s": 1,
+              "last_s": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the radio is refused, the network finds",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio unauthorized",
+        "net A",
+        "wait 22",
+        "network ana",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio unauthorized",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 22",
+          "calls": [],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 7,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 9,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 11,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 13,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 15,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 17,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 19,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 20,
+          "do": null,
+          "calls": [],
+          "phase": "denied",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 21,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 22,
+          "do": "network ana",
+          "calls": [],
+          "phase": "denied",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 22,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "denied",
+          "quiet": true,
+          "people": []
+        },
+        {
+          "at": 23,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 23,
+              "last_s": 23
+            }
+          ]
+        },
+        {
+          "at": 25,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "denied",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "",
+              "k": null,
+              "via": [
+                "network"
+              ],
+              "code_of": "ana",
+              "first_s": 23,
+              "last_s": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a server without around",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "around fails unsupported",
+        "wait 10"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "around fails unsupported",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 10",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A: unsupported"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "around too often",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "around fails busy 5",
+        "wait 10"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "around fails busy 5",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 10",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A: rateLimited(seconds: 5)"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 6,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 8,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 10,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "around, and the server forgot this phone",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "around fails gone",
+        "wait 5"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "around fails gone",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 5",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "around own1 on A: notOnView",
+            "publish own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 3,
+          "do": null,
+          "calls": [
+            "around own2 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 5,
+          "do": null,
+          "calls": [
+            "around own2 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "around does not answer",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "net A",
+        "around fails server",
+        "wait 10"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "net A",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "around fails server",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 10",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 1,
+          "do": null,
+          "calls": [
+            "around own1 on A: server"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 7,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 9,
+          "do": null,
+          "calls": [
+            "around own1 on A"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "closed and opened again",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear ana",
+        "wait 2",
+        "close",
+        "open",
+        "radio ready",
+        "wait 2"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear ana",
+          "calls": [
+            "resolve ana"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 0,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": [
+            {
+              "account": "account of ana",
+              "handle": "ana",
+              "name": "Ana",
+              "k": "Bnu_-Uad-aRVHJkjxYEgcw",
+              "via": [
+                "radio"
+              ],
+              "code_of": "ana",
+              "first_s": 0,
+              "last_s": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "do": "close",
+          "calls": [
+            "ends own1",
+            "radio stops"
+          ],
+          "phase": "idle",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": "open",
+          "calls": [
+            "advertises own2",
+            "allows the code of own2",
+            "publish own2",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": "wait 2",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    },
+    {
+      "name": "seventeen at once are two questions",
+      "permission": "allowed",
+      "words": [
+        "open",
+        "radio ready",
+        "hear 17",
+        "wait 3"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "do": "open",
+          "calls": [
+            "advertises own1",
+            "allows the code of own1",
+            "publish own1",
+            "radio starts"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "radio ready",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "hear 17",
+          "calls": [
+            "resolve own2"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 0,
+          "do": "wait 3",
+          "calls": [],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        },
+        {
+          "at": 2,
+          "do": null,
+          "calls": [
+            "resolve own10, own11, own12, own13, own14, own15, own16, own17, own18, own3, own4, own5, own6, own7, own8, own9"
+          ],
+          "phase": "looking",
+          "quiet": false,
+          "people": []
+        }
+      ]
+    }
+  ]
+}

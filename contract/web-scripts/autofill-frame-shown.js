@@ -1,0 +1,1 @@
+return globalThis.__plainAutoFill ? __plainAutoFill.frameShown(again) : false

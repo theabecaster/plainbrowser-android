@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Sign in</title></head><body>
+<form id="form" method="post"><p><input id="name" name="email" autocomplete="email"></p><p><input id="password" type="password" name="password" autocomplete="current-password"></p>
+<p><button id="send">Sign in</button> <button id="script" type="button">Another way in</button></p></form>
+<script>
+// What reached the page of a finger and of keys, for the word of a case that fails. Of a key only its kind, never which one.
+window.felt = [];
+const keys = [];
+for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'focusin', 'blur']) {
+  addEventListener(type, (event) => { felt.push(type + ' ' + ((event.target && event.target.id) || '') + (event.clientX === undefined ? '' : ' ' + Math.round(event.clientX) + ',' + Math.round(event.clientY))); }, true);
+}
+for (const type of ['keydown', 'keypress', 'beforeinput', 'input', 'keyup']) addEventListener(type, (event) => { keys.push(event); }, true);
+// Each kind once with its number, in the order they first came. Whether somebody stopped an event is asked late, when all have had it.
+window.feltKeys = () => {
+  const counted = new Map();
+  for (const event of keys) {
+    const key = event.key === undefined ? event.inputType || 'no kind' : event.key.length > 1 ? event.key : /[a-z]/i.test(event.key) ? 'letter' : /[0-9]/.test(event.key) ? 'digit' : 'sign';
+    const what = [event.type, event.target.id, key, event.keyCode === 229 ? '229' : '', event.isTrusted ? '' : 'forged', event.defaultPrevented ? 'stopped' : ''].filter(Boolean).join(' ');
+    counted.set(what, (counted.get(what) || 0) + 1);
+  }
+  return [...counted].map(([what, times]) => what + ' x' + times).join('; ');
+};
+// A page that sends the form itself: no submit event comes of that.
+document.getElementById('script').onclick = () => document.getElementById('form').submit();
+</script></body></html>

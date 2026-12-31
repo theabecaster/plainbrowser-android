@@ -1,0 +1,711 @@
+{
+  "_note": "An address whose site can't be found (HostCorrection.swift). Written by the pinned Swift. known is the person's visited and saved hosts. The lists it reads (known sites, endings) are in generated/fixed-choices.json.",
+  "candidates": [
+    {
+      "typed": "developer.apple.clm",
+      "known": [],
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.con",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.cmo",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.ocm",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.comm",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "mozilla.ogr",
+      "known": [],
+      "candidates": [
+        {
+          "host": "mozilla.org",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.nte",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.net",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "www.example.xom",
+      "known": [],
+      "candidates": [
+        {
+          "host": "www.example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "developer.apple.co",
+      "known": [],
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "shop.example.cm",
+      "known": [],
+      "candidates": [
+        {
+          "host": "shop.example.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "www.applecom",
+      "known": [],
+      "candidates": [
+        {
+          "host": "www.apple.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "www.intercom",
+      "known": [],
+      "candidates": [
+        {
+          "host": "www.inter.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "a.b.example.clm",
+      "known": [],
+      "candidates": [
+        {
+          "host": "a.b.example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "login.secure-bank.con",
+      "known": [],
+      "candidates": [
+        {
+          "host": "login.secure-bank.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "xn--80ak6aa92e.ogr",
+      "known": [],
+      "candidates": [
+        {
+          "host": "xn--80ak6aa92e.org",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "developer.aple.com",
+      "known": [],
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ]
+    },
+    {
+      "typed": "wikipeida.org",
+      "known": [],
+      "candidates": [
+        {
+          "host": "wikipedia.org",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ]
+    },
+    {
+      "typed": "paypai.com",
+      "known": [],
+      "candidates": [
+        {
+          "host": "paypal.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ]
+    },
+    {
+      "typed": "gooogle.com",
+      "known": [],
+      "candidates": [
+        {
+          "host": "google.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ]
+    },
+    {
+      "typed": "arnazon.com",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "faceb00k.com",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "rnicrosoft.com",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "githb.com",
+      "known": [],
+      "candidates": [
+        {
+          "host": "github.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ]
+    },
+    {
+      "typed": "EXAMPLE.CON",
+      "known": [],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "example.com",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "x.con",
+      "known": [],
+      "candidates": [
+        {
+          "host": "x.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "a..con",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "-a.con",
+      "known": [],
+      "candidates": []
+    },
+    {
+      "typed": "githb.com",
+      "known": [
+        "github.com",
+        "news.ycombinator.com"
+      ],
+      "candidates": [
+        {
+          "host": "github.com",
+          "confidence": "go",
+          "reason": "visited"
+        }
+      ]
+    },
+    {
+      "typed": "news.ycombniator.com",
+      "known": [
+        "github.com",
+        "news.ycombinator.com"
+      ],
+      "candidates": [
+        {
+          "host": "news.ycombinator.com",
+          "confidence": "go",
+          "reason": "visited"
+        }
+      ]
+    },
+    {
+      "typed": "www.githbu.com",
+      "known": [
+        "www.github.com"
+      ],
+      "candidates": [
+        {
+          "host": "www.github.com",
+          "confidence": "go",
+          "reason": "visited"
+        }
+      ]
+    },
+    {
+      "typed": "custmer.com",
+      "known": [
+        "www.customer.com"
+      ],
+      "candidates": [
+        {
+          "host": "www.customer.com",
+          "confidence": "go",
+          "reason": "visited"
+        }
+      ]
+    },
+    {
+      "typed": "gthb.com",
+      "known": [
+        "github.com",
+        "news.ycombinator.com"
+      ],
+      "candidates": []
+    },
+    {
+      "typed": "bbb.com",
+      "known": [
+        "bbc.com"
+      ],
+      "candidates": []
+    },
+    {
+      "typed": "example.cpm",
+      "known": [
+        "example.cm"
+      ],
+      "candidates": [
+        {
+          "host": "example.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        },
+        {
+          "host": "example.cm",
+          "confidence": "suggest",
+          "reason": "visited"
+        }
+      ]
+    },
+    {
+      "typed": "github.con",
+      "known": [
+        "github.com"
+      ],
+      "candidates": [
+        {
+          "host": "github.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ]
+    },
+    {
+      "typed": "plaim.com",
+      "known": [
+        "plain.com",
+        "plaid.com"
+      ],
+      "candidates": [
+        {
+          "host": "plaid.com",
+          "confidence": "suggest",
+          "reason": "visited"
+        },
+        {
+          "host": "plain.com",
+          "confidence": "suggest",
+          "reason": "visited"
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ],
+      "resolving": [
+        "developer.apple.com"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "go": "developer.apple.com"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ],
+      "resolving": [],
+      "is_public_name": true,
+      "outcome": "search"
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "suggest",
+          "reason": "ending"
+        }
+      ],
+      "resolving": [
+        "developer.apple.com"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "suggest": [
+          "developer.apple.com"
+        ]
+      }
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        },
+        {
+          "host": "developer.apple.co.uk",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ],
+      "resolving": [
+        "developer.apple.com",
+        "developer.apple.co.uk"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "suggest": [
+          "developer.apple.com",
+          "developer.apple.co.uk"
+        ]
+      }
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        },
+        {
+          "host": "developer.apple.co.uk",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ],
+      "resolving": [
+        "developer.apple.com"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "go": "developer.apple.com"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        },
+        {
+          "host": "developer.apple.co.uk",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ],
+      "resolving": [
+        "developer.apple.co.uk"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "suggest": [
+          "developer.apple.co.uk"
+        ]
+      }
+    },
+    {
+      "candidates": [],
+      "resolving": [],
+      "is_public_name": true,
+      "outcome": "search"
+    },
+    {
+      "candidates": [
+        {
+          "host": "developer.apple.com",
+          "confidence": "go",
+          "reason": "ending"
+        }
+      ],
+      "resolving": [
+        "developer.apple.com"
+      ],
+      "is_public_name": false,
+      "outcome": "showError"
+    },
+    {
+      "candidates": [
+        {
+          "host": "site1.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        },
+        {
+          "host": "site2.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        },
+        {
+          "host": "site3.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        },
+        {
+          "host": "site4.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        },
+        {
+          "host": "site5.com",
+          "confidence": "suggest",
+          "reason": "wellKnown"
+        }
+      ],
+      "resolving": [
+        "site1.com",
+        "site2.com",
+        "site3.com",
+        "site4.com",
+        "site5.com"
+      ],
+      "is_public_name": true,
+      "outcome": {
+        "suggest": [
+          "site1.com",
+          "site2.com",
+          "site3.com"
+        ]
+      }
+    }
+  ],
+  "public_names": [
+    {
+      "url": "https://developer.apple.clm/documentation",
+      "public": true
+    },
+    {
+      "url": "http://example.com",
+      "public": true
+    },
+    {
+      "url": "http://192.168.0.10",
+      "public": false
+    },
+    {
+      "url": "http://localhost:8080",
+      "public": false
+    },
+    {
+      "url": "https://example.com:8443",
+      "public": false
+    },
+    {
+      "url": "http://printer.local",
+      "public": false
+    },
+    {
+      "url": "http://router.lan",
+      "public": false
+    },
+    {
+      "url": "https://box.example.ts.net",
+      "public": false
+    },
+    {
+      "url": "http://intranet",
+      "public": false
+    },
+    {
+      "url": "about:blank",
+      "public": false
+    },
+    {
+      "url": "ftp://example.com",
+      "public": false
+    },
+    {
+      "url": "http://build.team/",
+      "public": false
+    },
+    {
+      "url": "http://build.team1/",
+      "public": false
+    },
+    {
+      "url": "https://user:word@example.com/",
+      "public": false
+    },
+    {
+      "url": "https://plaintest-zqxv.com",
+      "public": true
+    },
+    {
+      "url": "https://example.co.uk",
+      "public": true
+    },
+    {
+      "url": "https://example.com./",
+      "public": true
+    },
+    {
+      "url": "https://a_b.com",
+      "public": false
+    },
+    {
+      "url": "https://-a.com",
+      "public": false
+    },
+    {
+      "url": "https://caf\u00e9.com",
+      "public": true
+    }
+  ],
+  "one_edit": [
+    {
+      "a": "github",
+      "b": "githb",
+      "one_edit": true
+    },
+    {
+      "a": "github",
+      "b": "gihtub",
+      "one_edit": true
+    },
+    {
+      "a": "github",
+      "b": "githubb",
+      "one_edit": true
+    },
+    {
+      "a": "github",
+      "b": "gitxub",
+      "one_edit": true
+    },
+    {
+      "a": "a",
+      "b": "",
+      "one_edit": true
+    },
+    {
+      "a": "",
+      "b": "",
+      "one_edit": false
+    },
+    {
+      "a": "github",
+      "b": "github",
+      "one_edit": false
+    },
+    {
+      "a": "github",
+      "b": "gthb",
+      "one_edit": false
+    },
+    {
+      "a": "github",
+      "b": "hitgub",
+      "one_edit": false
+    },
+    {
+      "a": "abcd",
+      "b": "badc",
+      "one_edit": false
+    }
+  ]
+}

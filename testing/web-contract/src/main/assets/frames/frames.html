@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><title>Frames</title></head><body>
+<iframe id="yes" src="/child.html?yes"></iframe><iframe id="no" src="/child.html?no"></iframe>
+<script>
+window.consent = false;
+window.add = (id, about) => new Promise((done) => {
+  const frame = document.createElement('iframe');
+  frame.id = id;
+  Object.assign(frame, about);
+  frame.onload = () => done(true);
+  document.body.append(frame);
+});
+</script></body></html>

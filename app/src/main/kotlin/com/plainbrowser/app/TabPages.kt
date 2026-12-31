@@ -1,0 +1,124 @@
+package com.plainbrowser.app
+
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TabStore
+import com.plainbrowser.core.browsercore.TabWindow
+import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.engine.web.EnginePool
+import com.plainbrowser.engine.web.EngineTab
+import com.plainbrowser.engine.web.TabVisits
+import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/**
+ * The engine's tab of each stored tab. It is made when the tab is first shown, tells the store where its page is, and ends with the stored one, in whichever window or
+ * task that happens. Main thread, [scope]'s.
+ *
+ * @param began the start of the process: the page of a tab that is older comes back, and is no visit
+ */
+class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, private val visits: Visits, private val began: Instant, private val links: AppLinks) {
+    private class Open(val tab: EngineTab, val told: Job)
+
+    /** Those with a load that the person typed, until its visit or its end. */
+    private val typed = HashSet<TabID>()
+
+    /** Those that had a visit: opened again, their page is none. */
+    private val seen = HashSet<TabID>()
+
+    private val open = HashMap<TabID, Open>()
+    private lateinit var store: TabStore
+    private var stop: () -> Unit = {}
+
+    /** At the beginning, and when another store has taken the place of the last one. */
+    fun follow(next: TabStore) {
+        stop()
+        store = next
+        stop = next.observe { _, change ->
+            change.tabs.forEach { if (it.closed) close(it.id) }
+            if (change.tabs.any { it.closed }) endPrivateSession()
+        }
+        open.keys.filter { it !in next.tabs }.forEach(::close)
+        endPrivateSession()
+    }
+
+    /**
+     * What the window shows, null for the start page: the pane in use, in the one place that the screen has. All panes come with the split (docs/plan/03, P3-26).
+     * A window that the store does not have any more shows nothing.
+     */
+    fun shownIn(window: TabWindow?): List<EngineTab?> = if (window == null) emptyList() else listOf(window.selectedTabID?.let(::tab))
+
+    /** With the last private tab of the app, in whichever window it was. */
+    private fun endPrivateSession() { if (store.tabs.values.none { it.isPrivate }) pool.endPrivateSession() }
+
+    /** Null for a tab that is not there, and for one of another profile, which has no page until its own step. */
+    fun tab(id: TabID): EngineTab? {
+        open[id]?.let { return it.tab }
+        val entry = store.tabs[id]?.takeIf { it.isPrivate || it.profileID == Profile.defaultID } ?: return null
+        return pool.makeTab(id, entry.url, entry.title.orEmpty(), entry.isPrivate, isNew = entry.createdAt >= began && id !in seen).also {
+            if (links.offersRedirects(id)) it.offersRedirects()
+            listen(it)
+        }
+    }
+
+    /**
+     * A tap in the page of [from] opened a window: its tab stands beside that one, and in front if that is in front.
+     *
+     * @return false: the tab that opened it is not there any more
+     */
+    fun take(tab: EngineTab, from: EngineTab): Boolean {
+        if (open[from.id]?.tab !== from || from.id !in store.tabs) return false
+        // Before the store tells of it, which makes the window look for its page.
+        listen(tab)
+        store.open(opener = from.id, inBackground = !store.isOnScreen(from.id), id = tab.id)
+        return true
+    }
+
+    /** A page that a page opened closes itself, or an app took the link that the tab was made for: then the one before is in front again. */
+    fun end(tab: EngineTab) {
+        if (open[tab.id]?.tab !== tab) return
+        val before = links.done(tab.id)?.takeIf { store.isOnScreen(tab.id) && it in store.tabs }
+        store.close(tab.id)
+        before?.let(store::select)
+    }
+
+    private fun listen(tab: EngineTab) {
+        val id = tab.id
+        tab.visits = object : TabVisits {
+            override fun visited(address: String, title: String) {
+                seen += id
+                val _ = links.done(id)
+                val kind = if (typed.remove(id)) VisitKind.Typed else VisitKind.Link
+                store.tabs[id]?.let { visits.visited(it, address, title, kind) }
+            }
+
+            override fun named(address: String, title: String) { store.tabs[id]?.let { visits.named(it, address, title) } }
+        }
+        val told = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            tab.state.collect {
+                // It came to nothing: what comes later was not typed.
+                if (!it.isLoading) typed -= id
+                store.updatePage(id, it.address, it.title.ifEmpty { null })
+            }
+        }
+        open[id] = Open(tab, told)
+    }
+
+    /** @param kind [VisitKind.Typed] if the address bar asked for it: such a visit weighs more */
+    fun load(id: TabID, address: String, kind: VisitKind) {
+        val tab = tab(id) ?: return
+        tab.load(address)
+        if (kind == VisitKind.Typed && tab.state.value.isLoading) typed += id else typed -= id
+    }
+
+    private fun close(id: TabID) {
+        typed -= id
+        val _ = links.done(id)
+        val gone = open.remove(id) ?: return
+        gone.told.cancel()
+        pool.close(gone.tab)
+    }
+}

@@ -1,0 +1,28 @@
+Plain content-blocking lists: sources and licenses
+==================================================
+
+The three .txt files in this folder are the filter lists below, byte for byte as they were served on
+2026-12-28 (inputs.json has the addresses, sizes and checksums). Android's engines are built from them.
+
+EasyList and EasyPrivacy are taken under GPL-3.0-or-later, the GPL option of their dual license, which is
+compatible with Plain's AGPL-3.0-only license. The engine files that the app carries are derived from all
+three lists. The attributions below go wherever the engine files go.
+
+EasyList (version 202612280521), easylist.txt
+  Source:      https://easylist.to/easylist/easylist.txt
+  Homepage:    https://easylist.to/
+  License:     GPL-3.0-or-later OR CC-BY-SA-3.0 (https://easylist.to/pages/licence.html)
+  Attribution: The EasyList authors (https://easylist.to/)
+
+EasyPrivacy (version 202612280521), easyprivacy.txt
+  Source:      https://easylist.to/easylist/easyprivacy.txt
+  Homepage:    https://easylist.to/
+  License:     GPL-3.0-or-later OR CC-BY-SA-3.0 (https://easylist.to/pages/licence.html)
+  Attribution: The EasyList authors (https://easylist.to/)
+
+EasyList Cookie List (version 2026-12-27 11:00 UTC), fanboy-cookiemonster.txt
+  Source:      https://secure.fanboy.co.nz/fanboy-cookiemonster.txt
+  Homepage:    https://easylist.to/
+  License:     CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Attribution: The EasyList authors (https://easylist.to/)
+  Changes:     lines are shared out over three engines, as docs/plan/02-web-engine.md, 2.4, says

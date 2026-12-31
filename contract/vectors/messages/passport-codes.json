@@ -1,0 +1,575 @@
+{
+  "_note": "The text of a Passport's code. codes: what the scanner reads, null when it refuses. links: what an opened link means; it never brings n. written: the text drawn for a code. k and n are made up.",
+  "environments": [
+    {
+      "name": "dev",
+      "web_host": "dev.plainbrowser.com",
+      "scheme": "plainbrowser.dev",
+      "codes": [
+        {
+          "text": "https://dev.plainbrowser.com/@abe",
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": null
+          }
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          }
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#n=AAECAwQFBgcICQoLDA0ODw",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#n=AAECAwQFBgcICQoLDA0ODw&k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kB",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4k",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kAA",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0OD",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw&x=1",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe##k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#K=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@ab%65",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe def",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@ab\u00e9",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@Abe",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@ab",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@12345",
+          "code": {
+            "handle": "12345",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe/",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe?x=1",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe.",
+          "code": null
+        },
+        {
+          "text": "https://DEV.PLAINBROWSER.COM/@abe",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com:443/@abe",
+          "code": null
+        },
+        {
+          "text": "http://dev.plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "HTTPS://dev.plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/abe",
+          "code": null
+        },
+        {
+          "text": " https://dev.plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe\u000a",
+          "code": null
+        },
+        {
+          "text": "plainbrowser.dev://add/abe",
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "plainbrowser.dev://add/abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          }
+        },
+        {
+          "text": "plainbrowser.dev://add/@abe",
+          "code": null
+        },
+        {
+          "text": "plainbrowser.dev:add/abe",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "plainbrowser://add/abe",
+          "code": null
+        },
+        {
+          "text": "",
+          "code": null
+        }
+      ],
+      "links": [
+        {
+          "link": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": "q83vEjRWeJCrze8SNFZ4kA",
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "https://dev.plainbrowser.com/@abe",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": null,
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "plainbrowser.dev://add/abe#k=q83vEjRWeJCrze8SNFZ4kA",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": "q83vEjRWeJCrze8SNFZ4kA",
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "https://dev.plainbrowser.com/join#abcd-efgh-1234",
+          "to": {
+            "invite": "ABCDEFGH1234"
+          }
+        },
+        {
+          "link": "plainbrowser.dev://join#ABCDEFGH1234",
+          "to": {
+            "invite": "ABCDEFGH1234"
+          }
+        },
+        {
+          "link": "https://dev.plainbrowser.com/join#ABC",
+          "to": null
+        },
+        {
+          "link": "https://dev.plainbrowser.com/join",
+          "to": null
+        },
+        {
+          "link": "https://dev.plainbrowser.com/join?x#ABCDEFGH1234",
+          "to": null
+        },
+        {
+          "link": "https://dev.plainbrowser.com/",
+          "to": null
+        },
+        {
+          "link": "https://plainbrowser.com/join#ABCDEFGH1234",
+          "to": null
+        }
+      ],
+      "written": [
+        {
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          },
+          "text": "https://dev.plainbrowser.com/@abe"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": null
+          },
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          },
+          "text": "https://dev.plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          },
+          "text": "https://dev.plainbrowser.com/@abe"
+        }
+      ]
+    },
+    {
+      "name": "prod",
+      "web_host": "plainbrowser.com",
+      "scheme": "plainbrowser",
+      "codes": [
+        {
+          "text": "https://plainbrowser.com/@abe",
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": null
+          }
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          }
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#n=AAECAwQFBgcICQoLDA0ODw",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#n=AAECAwQFBgcICQoLDA0ODw&k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kB",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4k",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kAA",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0OD",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw&x=1",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe##k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#K=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&k=q83vEjRWeJCrze8SNFZ4kA",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@ab%65",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe def",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@ab\u00e9",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@Abe",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@ab",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@12345",
+          "code": {
+            "handle": "12345",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "https://plainbrowser.com/@",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe/",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe?x=1",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe.",
+          "code": null
+        },
+        {
+          "text": "https://PLAINBROWSER.COM/@abe",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com:443/@abe",
+          "code": null
+        },
+        {
+          "text": "http://plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "HTTPS://plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/abe",
+          "code": null
+        },
+        {
+          "text": " https://plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "https://plainbrowser.com/@abe\u000a",
+          "code": null
+        },
+        {
+          "text": "plainbrowser://add/abe",
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          }
+        },
+        {
+          "text": "plainbrowser://add/abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          }
+        },
+        {
+          "text": "plainbrowser://add/@abe",
+          "code": null
+        },
+        {
+          "text": "plainbrowser:add/abe",
+          "code": null
+        },
+        {
+          "text": "https://dev.plainbrowser.com/@abe",
+          "code": null
+        },
+        {
+          "text": "plainbrowser.dev://add/abe",
+          "code": null
+        },
+        {
+          "text": "",
+          "code": null
+        }
+      ],
+      "links": [
+        {
+          "link": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": "q83vEjRWeJCrze8SNFZ4kA",
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "https://plainbrowser.com/@abe",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": null,
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "plainbrowser://add/abe#k=q83vEjRWeJCrze8SNFZ4kA",
+          "to": {
+            "add": {
+              "handle": "abe",
+              "k": "q83vEjRWeJCrze8SNFZ4kA",
+              "n": null
+            }
+          }
+        },
+        {
+          "link": "https://plainbrowser.com/join#abcd-efgh-1234",
+          "to": {
+            "invite": "ABCDEFGH1234"
+          }
+        },
+        {
+          "link": "plainbrowser://join#ABCDEFGH1234",
+          "to": {
+            "invite": "ABCDEFGH1234"
+          }
+        },
+        {
+          "link": "https://plainbrowser.com/join#ABC",
+          "to": null
+        },
+        {
+          "link": "https://plainbrowser.com/join",
+          "to": null
+        },
+        {
+          "link": "https://plainbrowser.com/join?x#ABCDEFGH1234",
+          "to": null
+        },
+        {
+          "link": "https://plainbrowser.com/",
+          "to": null
+        },
+        {
+          "link": "https://dev.plainbrowser.com/join#ABCDEFGH1234",
+          "to": null
+        }
+      ],
+      "written": [
+        {
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          },
+          "text": "https://plainbrowser.com/@abe"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": null
+          },
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": "q83vEjRWeJCrze8SNFZ4kA",
+            "n": "AAECAwQFBgcICQoLDA0ODw"
+          },
+          "text": "https://plainbrowser.com/@abe#k=q83vEjRWeJCrze8SNFZ4kA&n=AAECAwQFBgcICQoLDA0ODw"
+        },
+        {
+          "code": {
+            "handle": "abe",
+            "k": null,
+            "n": null
+          },
+          "text": "https://plainbrowser.com/@abe"
+        }
+      ]
+    }
+  ]
+}

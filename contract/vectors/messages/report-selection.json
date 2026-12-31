@@ -1,0 +1,5398 @@
+{
+  "_note": "Which messages a report sends (docs/messages-moderation.md of iOS, 5.1), with the rules' own calls: the messages one could report, those chosen at the start (one after the other; one that is refused is left out), and then taps. After each: the refusal, the chosen ones, whom the report names, the messages around them that go along, and all that is sent in its order. items is how many a message counts for: itself and its edits.",
+  "chosen_max": 10,
+  "people_max": 5,
+  "context_max": 40,
+  "context_each_side": 10,
+  "cases": [
+    {
+      "name": "one in the middle",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m020"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m020"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m021",
+            "m022",
+            "m023",
+            "m024",
+            "m025",
+            "m026",
+            "m027",
+            "m028",
+            "m029",
+            "m030"
+          ],
+          "sent": [
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m020",
+            "m021",
+            "m022",
+            "m023",
+            "m024",
+            "m025",
+            "m026",
+            "m027",
+            "m028",
+            "m029",
+            "m030"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the first",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m000"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m000"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the last",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m039"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m039"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m029",
+            "m030",
+            "m031",
+            "m032",
+            "m033",
+            "m034",
+            "m035",
+            "m036",
+            "m037",
+            "m038"
+          ],
+          "sent": [
+            "m029",
+            "m030",
+            "m031",
+            "m032",
+            "m033",
+            "m034",
+            "m035",
+            "m036",
+            "m037",
+            "m038",
+            "m039"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "alone",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m000"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m000"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [],
+          "sent": [
+            "m000"
+          ]
+        },
+        {
+          "toggle": "m000",
+          "refusal": "notReportable",
+          "chosen": [
+            "m000"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [],
+          "sent": [
+            "m000"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the last chosen stays",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "m001",
+          "refusal": "notReportable",
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "m002",
+          "refusal": null,
+          "chosen": [
+            "m001",
+            "m002"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "m001",
+          "refusal": null,
+          "chosen": [
+            "m002"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m001"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "m002",
+          "refusal": "notReportable",
+          "chosen": [
+            "m002"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m001"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with a profile none is needed",
+      "keeps_one": false,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "m001",
+          "refusal": null,
+          "chosen": [],
+          "reported": [],
+          "context": [],
+          "sent": []
+        },
+        {
+          "toggle": "m000",
+          "refusal": null,
+          "chosen": [
+            "m000"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m001",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "none chosen, with a profile",
+      "keeps_one": false,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [],
+          "reported": [],
+          "context": [],
+          "sent": []
+        }
+      ]
+    },
+    {
+      "name": "one that is not there",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001",
+        "x"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        },
+        {
+          "toggle": "y",
+          "refusal": "notReportable",
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one twice at the start",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001",
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two of three, one twice",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001",
+        "m002",
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m002"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m001"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ten, then an eleventh",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m000",
+        "m001",
+        "m002",
+        "m003",
+        "m004",
+        "m005",
+        "m006",
+        "m007",
+        "m008",
+        "m009"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019"
+          ]
+        },
+        {
+          "toggle": "m010",
+          "refusal": "tooManyMessages",
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019"
+          ]
+        },
+        {
+          "toggle": "m009",
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018"
+          ]
+        },
+        {
+          "toggle": "m010",
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m010"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m009",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m020"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m020"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ten far apart: 40 around them",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        },
+        {
+          "id": "m040",
+          "sender": "ben",
+          "at": 40,
+          "items": 1
+        },
+        {
+          "id": "m041",
+          "sender": "ben",
+          "at": 41,
+          "items": 1
+        },
+        {
+          "id": "m042",
+          "sender": "ben",
+          "at": 42,
+          "items": 1
+        },
+        {
+          "id": "m043",
+          "sender": "ben",
+          "at": 43,
+          "items": 1
+        },
+        {
+          "id": "m044",
+          "sender": "ben",
+          "at": 44,
+          "items": 1
+        },
+        {
+          "id": "m045",
+          "sender": "ben",
+          "at": 45,
+          "items": 1
+        },
+        {
+          "id": "m046",
+          "sender": "ben",
+          "at": 46,
+          "items": 1
+        },
+        {
+          "id": "m047",
+          "sender": "ben",
+          "at": 47,
+          "items": 1
+        },
+        {
+          "id": "m048",
+          "sender": "ben",
+          "at": 48,
+          "items": 1
+        },
+        {
+          "id": "m049",
+          "sender": "ben",
+          "at": 49,
+          "items": 1
+        },
+        {
+          "id": "m050",
+          "sender": "ben",
+          "at": 50,
+          "items": 1
+        },
+        {
+          "id": "m051",
+          "sender": "ben",
+          "at": 51,
+          "items": 1
+        },
+        {
+          "id": "m052",
+          "sender": "ben",
+          "at": 52,
+          "items": 1
+        },
+        {
+          "id": "m053",
+          "sender": "ben",
+          "at": 53,
+          "items": 1
+        },
+        {
+          "id": "m054",
+          "sender": "ben",
+          "at": 54,
+          "items": 1
+        },
+        {
+          "id": "m055",
+          "sender": "ben",
+          "at": 55,
+          "items": 1
+        },
+        {
+          "id": "m056",
+          "sender": "ben",
+          "at": 56,
+          "items": 1
+        },
+        {
+          "id": "m057",
+          "sender": "ben",
+          "at": 57,
+          "items": 1
+        },
+        {
+          "id": "m058",
+          "sender": "ben",
+          "at": 58,
+          "items": 1
+        },
+        {
+          "id": "m059",
+          "sender": "ben",
+          "at": 59,
+          "items": 1
+        },
+        {
+          "id": "m060",
+          "sender": "ben",
+          "at": 60,
+          "items": 1
+        },
+        {
+          "id": "m061",
+          "sender": "ben",
+          "at": 61,
+          "items": 1
+        },
+        {
+          "id": "m062",
+          "sender": "ben",
+          "at": 62,
+          "items": 1
+        },
+        {
+          "id": "m063",
+          "sender": "ben",
+          "at": 63,
+          "items": 1
+        },
+        {
+          "id": "m064",
+          "sender": "ben",
+          "at": 64,
+          "items": 1
+        },
+        {
+          "id": "m065",
+          "sender": "ben",
+          "at": 65,
+          "items": 1
+        },
+        {
+          "id": "m066",
+          "sender": "ben",
+          "at": 66,
+          "items": 1
+        },
+        {
+          "id": "m067",
+          "sender": "ben",
+          "at": 67,
+          "items": 1
+        },
+        {
+          "id": "m068",
+          "sender": "ben",
+          "at": 68,
+          "items": 1
+        },
+        {
+          "id": "m069",
+          "sender": "ben",
+          "at": 69,
+          "items": 1
+        },
+        {
+          "id": "m070",
+          "sender": "ben",
+          "at": 70,
+          "items": 1
+        },
+        {
+          "id": "m071",
+          "sender": "ben",
+          "at": 71,
+          "items": 1
+        },
+        {
+          "id": "m072",
+          "sender": "ben",
+          "at": 72,
+          "items": 1
+        },
+        {
+          "id": "m073",
+          "sender": "ben",
+          "at": 73,
+          "items": 1
+        },
+        {
+          "id": "m074",
+          "sender": "ben",
+          "at": 74,
+          "items": 1
+        },
+        {
+          "id": "m075",
+          "sender": "ben",
+          "at": 75,
+          "items": 1
+        },
+        {
+          "id": "m076",
+          "sender": "ben",
+          "at": 76,
+          "items": 1
+        },
+        {
+          "id": "m077",
+          "sender": "ben",
+          "at": 77,
+          "items": 1
+        },
+        {
+          "id": "m078",
+          "sender": "ben",
+          "at": 78,
+          "items": 1
+        },
+        {
+          "id": "m079",
+          "sender": "ben",
+          "at": 79,
+          "items": 1
+        },
+        {
+          "id": "m080",
+          "sender": "ben",
+          "at": 80,
+          "items": 1
+        },
+        {
+          "id": "m081",
+          "sender": "ben",
+          "at": 81,
+          "items": 1
+        },
+        {
+          "id": "m082",
+          "sender": "ben",
+          "at": 82,
+          "items": 1
+        },
+        {
+          "id": "m083",
+          "sender": "ben",
+          "at": 83,
+          "items": 1
+        },
+        {
+          "id": "m084",
+          "sender": "ben",
+          "at": 84,
+          "items": 1
+        },
+        {
+          "id": "m085",
+          "sender": "ben",
+          "at": 85,
+          "items": 1
+        },
+        {
+          "id": "m086",
+          "sender": "ben",
+          "at": 86,
+          "items": 1
+        },
+        {
+          "id": "m087",
+          "sender": "ben",
+          "at": 87,
+          "items": 1
+        },
+        {
+          "id": "m088",
+          "sender": "ben",
+          "at": 88,
+          "items": 1
+        },
+        {
+          "id": "m089",
+          "sender": "ben",
+          "at": 89,
+          "items": 1
+        },
+        {
+          "id": "m090",
+          "sender": "ben",
+          "at": 90,
+          "items": 1
+        },
+        {
+          "id": "m091",
+          "sender": "ben",
+          "at": 91,
+          "items": 1
+        },
+        {
+          "id": "m092",
+          "sender": "ben",
+          "at": 92,
+          "items": 1
+        },
+        {
+          "id": "m093",
+          "sender": "ben",
+          "at": 93,
+          "items": 1
+        },
+        {
+          "id": "m094",
+          "sender": "ben",
+          "at": 94,
+          "items": 1
+        },
+        {
+          "id": "m095",
+          "sender": "ben",
+          "at": 95,
+          "items": 1
+        },
+        {
+          "id": "m096",
+          "sender": "ben",
+          "at": 96,
+          "items": 1
+        },
+        {
+          "id": "m097",
+          "sender": "ben",
+          "at": 97,
+          "items": 1
+        },
+        {
+          "id": "m098",
+          "sender": "ben",
+          "at": 98,
+          "items": 1
+        },
+        {
+          "id": "m099",
+          "sender": "ben",
+          "at": 99,
+          "items": 1
+        },
+        {
+          "id": "m100",
+          "sender": "ben",
+          "at": 100,
+          "items": 1
+        },
+        {
+          "id": "m101",
+          "sender": "ben",
+          "at": 101,
+          "items": 1
+        },
+        {
+          "id": "m102",
+          "sender": "ben",
+          "at": 102,
+          "items": 1
+        },
+        {
+          "id": "m103",
+          "sender": "ben",
+          "at": 103,
+          "items": 1
+        },
+        {
+          "id": "m104",
+          "sender": "ben",
+          "at": 104,
+          "items": 1
+        },
+        {
+          "id": "m105",
+          "sender": "ben",
+          "at": 105,
+          "items": 1
+        },
+        {
+          "id": "m106",
+          "sender": "ben",
+          "at": 106,
+          "items": 1
+        },
+        {
+          "id": "m107",
+          "sender": "ben",
+          "at": 107,
+          "items": 1
+        },
+        {
+          "id": "m108",
+          "sender": "ben",
+          "at": 108,
+          "items": 1
+        },
+        {
+          "id": "m109",
+          "sender": "ben",
+          "at": 109,
+          "items": 1
+        },
+        {
+          "id": "m110",
+          "sender": "ben",
+          "at": 110,
+          "items": 1
+        },
+        {
+          "id": "m111",
+          "sender": "ben",
+          "at": 111,
+          "items": 1
+        },
+        {
+          "id": "m112",
+          "sender": "ben",
+          "at": 112,
+          "items": 1
+        },
+        {
+          "id": "m113",
+          "sender": "ben",
+          "at": 113,
+          "items": 1
+        },
+        {
+          "id": "m114",
+          "sender": "ben",
+          "at": 114,
+          "items": 1
+        },
+        {
+          "id": "m115",
+          "sender": "ben",
+          "at": 115,
+          "items": 1
+        },
+        {
+          "id": "m116",
+          "sender": "ben",
+          "at": 116,
+          "items": 1
+        },
+        {
+          "id": "m117",
+          "sender": "ben",
+          "at": 117,
+          "items": 1
+        },
+        {
+          "id": "m118",
+          "sender": "ben",
+          "at": 118,
+          "items": 1
+        },
+        {
+          "id": "m119",
+          "sender": "ben",
+          "at": 119,
+          "items": 1
+        },
+        {
+          "id": "m120",
+          "sender": "ben",
+          "at": 120,
+          "items": 1
+        },
+        {
+          "id": "m121",
+          "sender": "ben",
+          "at": 121,
+          "items": 1
+        },
+        {
+          "id": "m122",
+          "sender": "ben",
+          "at": 122,
+          "items": 1
+        },
+        {
+          "id": "m123",
+          "sender": "ben",
+          "at": 123,
+          "items": 1
+        },
+        {
+          "id": "m124",
+          "sender": "ben",
+          "at": 124,
+          "items": 1
+        },
+        {
+          "id": "m125",
+          "sender": "ben",
+          "at": 125,
+          "items": 1
+        },
+        {
+          "id": "m126",
+          "sender": "ben",
+          "at": 126,
+          "items": 1
+        },
+        {
+          "id": "m127",
+          "sender": "ben",
+          "at": 127,
+          "items": 1
+        },
+        {
+          "id": "m128",
+          "sender": "ben",
+          "at": 128,
+          "items": 1
+        },
+        {
+          "id": "m129",
+          "sender": "ben",
+          "at": 129,
+          "items": 1
+        },
+        {
+          "id": "m130",
+          "sender": "ben",
+          "at": 130,
+          "items": 1
+        },
+        {
+          "id": "m131",
+          "sender": "ben",
+          "at": 131,
+          "items": 1
+        },
+        {
+          "id": "m132",
+          "sender": "ben",
+          "at": 132,
+          "items": 1
+        },
+        {
+          "id": "m133",
+          "sender": "ben",
+          "at": 133,
+          "items": 1
+        },
+        {
+          "id": "m134",
+          "sender": "ben",
+          "at": 134,
+          "items": 1
+        },
+        {
+          "id": "m135",
+          "sender": "ben",
+          "at": 135,
+          "items": 1
+        },
+        {
+          "id": "m136",
+          "sender": "ben",
+          "at": 136,
+          "items": 1
+        },
+        {
+          "id": "m137",
+          "sender": "ben",
+          "at": 137,
+          "items": 1
+        },
+        {
+          "id": "m138",
+          "sender": "ben",
+          "at": 138,
+          "items": 1
+        },
+        {
+          "id": "m139",
+          "sender": "ben",
+          "at": 139,
+          "items": 1
+        },
+        {
+          "id": "m140",
+          "sender": "ben",
+          "at": 140,
+          "items": 1
+        },
+        {
+          "id": "m141",
+          "sender": "ben",
+          "at": 141,
+          "items": 1
+        },
+        {
+          "id": "m142",
+          "sender": "ben",
+          "at": 142,
+          "items": 1
+        },
+        {
+          "id": "m143",
+          "sender": "ben",
+          "at": 143,
+          "items": 1
+        },
+        {
+          "id": "m144",
+          "sender": "ben",
+          "at": 144,
+          "items": 1
+        },
+        {
+          "id": "m145",
+          "sender": "ben",
+          "at": 145,
+          "items": 1
+        },
+        {
+          "id": "m146",
+          "sender": "ben",
+          "at": 146,
+          "items": 1
+        },
+        {
+          "id": "m147",
+          "sender": "ben",
+          "at": 147,
+          "items": 1
+        },
+        {
+          "id": "m148",
+          "sender": "ben",
+          "at": 148,
+          "items": 1
+        },
+        {
+          "id": "m149",
+          "sender": "ben",
+          "at": 149,
+          "items": 1
+        },
+        {
+          "id": "m150",
+          "sender": "ben",
+          "at": 150,
+          "items": 1
+        },
+        {
+          "id": "m151",
+          "sender": "ben",
+          "at": 151,
+          "items": 1
+        },
+        {
+          "id": "m152",
+          "sender": "ben",
+          "at": 152,
+          "items": 1
+        },
+        {
+          "id": "m153",
+          "sender": "ben",
+          "at": 153,
+          "items": 1
+        },
+        {
+          "id": "m154",
+          "sender": "ben",
+          "at": 154,
+          "items": 1
+        },
+        {
+          "id": "m155",
+          "sender": "ben",
+          "at": 155,
+          "items": 1
+        },
+        {
+          "id": "m156",
+          "sender": "ben",
+          "at": 156,
+          "items": 1
+        },
+        {
+          "id": "m157",
+          "sender": "ben",
+          "at": 157,
+          "items": 1
+        },
+        {
+          "id": "m158",
+          "sender": "ben",
+          "at": 158,
+          "items": 1
+        },
+        {
+          "id": "m159",
+          "sender": "ben",
+          "at": 159,
+          "items": 1
+        },
+        {
+          "id": "m160",
+          "sender": "ben",
+          "at": 160,
+          "items": 1
+        },
+        {
+          "id": "m161",
+          "sender": "ben",
+          "at": 161,
+          "items": 1
+        },
+        {
+          "id": "m162",
+          "sender": "ben",
+          "at": 162,
+          "items": 1
+        },
+        {
+          "id": "m163",
+          "sender": "ben",
+          "at": 163,
+          "items": 1
+        },
+        {
+          "id": "m164",
+          "sender": "ben",
+          "at": 164,
+          "items": 1
+        },
+        {
+          "id": "m165",
+          "sender": "ben",
+          "at": 165,
+          "items": 1
+        },
+        {
+          "id": "m166",
+          "sender": "ben",
+          "at": 166,
+          "items": 1
+        },
+        {
+          "id": "m167",
+          "sender": "ben",
+          "at": 167,
+          "items": 1
+        },
+        {
+          "id": "m168",
+          "sender": "ben",
+          "at": 168,
+          "items": 1
+        },
+        {
+          "id": "m169",
+          "sender": "ben",
+          "at": 169,
+          "items": 1
+        },
+        {
+          "id": "m170",
+          "sender": "ben",
+          "at": 170,
+          "items": 1
+        },
+        {
+          "id": "m171",
+          "sender": "ben",
+          "at": 171,
+          "items": 1
+        },
+        {
+          "id": "m172",
+          "sender": "ben",
+          "at": 172,
+          "items": 1
+        },
+        {
+          "id": "m173",
+          "sender": "ben",
+          "at": 173,
+          "items": 1
+        },
+        {
+          "id": "m174",
+          "sender": "ben",
+          "at": 174,
+          "items": 1
+        },
+        {
+          "id": "m175",
+          "sender": "ben",
+          "at": 175,
+          "items": 1
+        },
+        {
+          "id": "m176",
+          "sender": "ben",
+          "at": 176,
+          "items": 1
+        },
+        {
+          "id": "m177",
+          "sender": "ben",
+          "at": 177,
+          "items": 1
+        },
+        {
+          "id": "m178",
+          "sender": "ben",
+          "at": 178,
+          "items": 1
+        },
+        {
+          "id": "m179",
+          "sender": "ben",
+          "at": 179,
+          "items": 1
+        },
+        {
+          "id": "m180",
+          "sender": "ben",
+          "at": 180,
+          "items": 1
+        },
+        {
+          "id": "m181",
+          "sender": "ben",
+          "at": 181,
+          "items": 1
+        },
+        {
+          "id": "m182",
+          "sender": "ben",
+          "at": 182,
+          "items": 1
+        },
+        {
+          "id": "m183",
+          "sender": "ben",
+          "at": 183,
+          "items": 1
+        },
+        {
+          "id": "m184",
+          "sender": "ben",
+          "at": 184,
+          "items": 1
+        },
+        {
+          "id": "m185",
+          "sender": "ben",
+          "at": 185,
+          "items": 1
+        },
+        {
+          "id": "m186",
+          "sender": "ben",
+          "at": 186,
+          "items": 1
+        },
+        {
+          "id": "m187",
+          "sender": "ben",
+          "at": 187,
+          "items": 1
+        },
+        {
+          "id": "m188",
+          "sender": "ben",
+          "at": 188,
+          "items": 1
+        },
+        {
+          "id": "m189",
+          "sender": "ben",
+          "at": 189,
+          "items": 1
+        },
+        {
+          "id": "m190",
+          "sender": "ben",
+          "at": 190,
+          "items": 1
+        },
+        {
+          "id": "m191",
+          "sender": "ben",
+          "at": 191,
+          "items": 1
+        },
+        {
+          "id": "m192",
+          "sender": "ben",
+          "at": 192,
+          "items": 1
+        },
+        {
+          "id": "m193",
+          "sender": "ben",
+          "at": 193,
+          "items": 1
+        },
+        {
+          "id": "m194",
+          "sender": "ben",
+          "at": 194,
+          "items": 1
+        },
+        {
+          "id": "m195",
+          "sender": "ben",
+          "at": 195,
+          "items": 1
+        },
+        {
+          "id": "m196",
+          "sender": "ben",
+          "at": 196,
+          "items": 1
+        },
+        {
+          "id": "m197",
+          "sender": "ben",
+          "at": 197,
+          "items": 1
+        },
+        {
+          "id": "m198",
+          "sender": "ben",
+          "at": 198,
+          "items": 1
+        },
+        {
+          "id": "m199",
+          "sender": "ben",
+          "at": 199,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m005",
+        "m025",
+        "m045",
+        "m065",
+        "m085",
+        "m105",
+        "m125",
+        "m145",
+        "m165",
+        "m185"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m005",
+            "m025",
+            "m045",
+            "m065",
+            "m085",
+            "m105",
+            "m125",
+            "m145",
+            "m165",
+            "m185"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m003",
+            "m004",
+            "m006",
+            "m007",
+            "m023",
+            "m024",
+            "m026",
+            "m027",
+            "m043",
+            "m044",
+            "m046",
+            "m047",
+            "m063",
+            "m064",
+            "m066",
+            "m067",
+            "m083",
+            "m084",
+            "m086",
+            "m087",
+            "m103",
+            "m104",
+            "m106",
+            "m107",
+            "m123",
+            "m124",
+            "m126",
+            "m127",
+            "m143",
+            "m144",
+            "m146",
+            "m147",
+            "m163",
+            "m164",
+            "m166",
+            "m167",
+            "m183",
+            "m184",
+            "m186",
+            "m187"
+          ],
+          "sent": [
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m023",
+            "m024",
+            "m025",
+            "m026",
+            "m027",
+            "m043",
+            "m044",
+            "m045",
+            "m046",
+            "m047",
+            "m063",
+            "m064",
+            "m065",
+            "m066",
+            "m067",
+            "m083",
+            "m084",
+            "m085",
+            "m086",
+            "m087",
+            "m103",
+            "m104",
+            "m105",
+            "m106",
+            "m107",
+            "m123",
+            "m124",
+            "m125",
+            "m126",
+            "m127",
+            "m143",
+            "m144",
+            "m145",
+            "m146",
+            "m147",
+            "m163",
+            "m164",
+            "m165",
+            "m166",
+            "m167",
+            "m183",
+            "m184",
+            "m185",
+            "m186",
+            "m187"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two near each other",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m010",
+        "m013"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m010",
+            "m013"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m011",
+            "m012",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m020",
+            "m021",
+            "m022",
+            "m023"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m018",
+            "m019",
+            "m020",
+            "m021",
+            "m022",
+            "m023"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "three far apart",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        },
+        {
+          "id": "m021",
+          "sender": "ben",
+          "at": 21,
+          "items": 1
+        },
+        {
+          "id": "m022",
+          "sender": "ben",
+          "at": 22,
+          "items": 1
+        },
+        {
+          "id": "m023",
+          "sender": "ben",
+          "at": 23,
+          "items": 1
+        },
+        {
+          "id": "m024",
+          "sender": "ben",
+          "at": 24,
+          "items": 1
+        },
+        {
+          "id": "m025",
+          "sender": "ben",
+          "at": 25,
+          "items": 1
+        },
+        {
+          "id": "m026",
+          "sender": "ben",
+          "at": 26,
+          "items": 1
+        },
+        {
+          "id": "m027",
+          "sender": "ben",
+          "at": 27,
+          "items": 1
+        },
+        {
+          "id": "m028",
+          "sender": "ben",
+          "at": 28,
+          "items": 1
+        },
+        {
+          "id": "m029",
+          "sender": "ben",
+          "at": 29,
+          "items": 1
+        },
+        {
+          "id": "m030",
+          "sender": "ben",
+          "at": 30,
+          "items": 1
+        },
+        {
+          "id": "m031",
+          "sender": "ben",
+          "at": 31,
+          "items": 1
+        },
+        {
+          "id": "m032",
+          "sender": "ben",
+          "at": 32,
+          "items": 1
+        },
+        {
+          "id": "m033",
+          "sender": "ben",
+          "at": 33,
+          "items": 1
+        },
+        {
+          "id": "m034",
+          "sender": "ben",
+          "at": 34,
+          "items": 1
+        },
+        {
+          "id": "m035",
+          "sender": "ben",
+          "at": 35,
+          "items": 1
+        },
+        {
+          "id": "m036",
+          "sender": "ben",
+          "at": 36,
+          "items": 1
+        },
+        {
+          "id": "m037",
+          "sender": "ben",
+          "at": 37,
+          "items": 1
+        },
+        {
+          "id": "m038",
+          "sender": "ben",
+          "at": 38,
+          "items": 1
+        },
+        {
+          "id": "m039",
+          "sender": "ben",
+          "at": 39,
+          "items": 1
+        },
+        {
+          "id": "m040",
+          "sender": "ben",
+          "at": 40,
+          "items": 1
+        },
+        {
+          "id": "m041",
+          "sender": "ben",
+          "at": 41,
+          "items": 1
+        },
+        {
+          "id": "m042",
+          "sender": "ben",
+          "at": 42,
+          "items": 1
+        },
+        {
+          "id": "m043",
+          "sender": "ben",
+          "at": 43,
+          "items": 1
+        },
+        {
+          "id": "m044",
+          "sender": "ben",
+          "at": 44,
+          "items": 1
+        },
+        {
+          "id": "m045",
+          "sender": "ben",
+          "at": 45,
+          "items": 1
+        },
+        {
+          "id": "m046",
+          "sender": "ben",
+          "at": 46,
+          "items": 1
+        },
+        {
+          "id": "m047",
+          "sender": "ben",
+          "at": 47,
+          "items": 1
+        },
+        {
+          "id": "m048",
+          "sender": "ben",
+          "at": 48,
+          "items": 1
+        },
+        {
+          "id": "m049",
+          "sender": "ben",
+          "at": 49,
+          "items": 1
+        },
+        {
+          "id": "m050",
+          "sender": "ben",
+          "at": 50,
+          "items": 1
+        },
+        {
+          "id": "m051",
+          "sender": "ben",
+          "at": 51,
+          "items": 1
+        },
+        {
+          "id": "m052",
+          "sender": "ben",
+          "at": 52,
+          "items": 1
+        },
+        {
+          "id": "m053",
+          "sender": "ben",
+          "at": 53,
+          "items": 1
+        },
+        {
+          "id": "m054",
+          "sender": "ben",
+          "at": 54,
+          "items": 1
+        },
+        {
+          "id": "m055",
+          "sender": "ben",
+          "at": 55,
+          "items": 1
+        },
+        {
+          "id": "m056",
+          "sender": "ben",
+          "at": 56,
+          "items": 1
+        },
+        {
+          "id": "m057",
+          "sender": "ben",
+          "at": 57,
+          "items": 1
+        },
+        {
+          "id": "m058",
+          "sender": "ben",
+          "at": 58,
+          "items": 1
+        },
+        {
+          "id": "m059",
+          "sender": "ben",
+          "at": 59,
+          "items": 1
+        },
+        {
+          "id": "m060",
+          "sender": "ben",
+          "at": 60,
+          "items": 1
+        },
+        {
+          "id": "m061",
+          "sender": "ben",
+          "at": 61,
+          "items": 1
+        },
+        {
+          "id": "m062",
+          "sender": "ben",
+          "at": 62,
+          "items": 1
+        },
+        {
+          "id": "m063",
+          "sender": "ben",
+          "at": 63,
+          "items": 1
+        },
+        {
+          "id": "m064",
+          "sender": "ben",
+          "at": 64,
+          "items": 1
+        },
+        {
+          "id": "m065",
+          "sender": "ben",
+          "at": 65,
+          "items": 1
+        },
+        {
+          "id": "m066",
+          "sender": "ben",
+          "at": 66,
+          "items": 1
+        },
+        {
+          "id": "m067",
+          "sender": "ben",
+          "at": 67,
+          "items": 1
+        },
+        {
+          "id": "m068",
+          "sender": "ben",
+          "at": 68,
+          "items": 1
+        },
+        {
+          "id": "m069",
+          "sender": "ben",
+          "at": 69,
+          "items": 1
+        },
+        {
+          "id": "m070",
+          "sender": "ben",
+          "at": 70,
+          "items": 1
+        },
+        {
+          "id": "m071",
+          "sender": "ben",
+          "at": 71,
+          "items": 1
+        },
+        {
+          "id": "m072",
+          "sender": "ben",
+          "at": 72,
+          "items": 1
+        },
+        {
+          "id": "m073",
+          "sender": "ben",
+          "at": 73,
+          "items": 1
+        },
+        {
+          "id": "m074",
+          "sender": "ben",
+          "at": 74,
+          "items": 1
+        },
+        {
+          "id": "m075",
+          "sender": "ben",
+          "at": 75,
+          "items": 1
+        },
+        {
+          "id": "m076",
+          "sender": "ben",
+          "at": 76,
+          "items": 1
+        },
+        {
+          "id": "m077",
+          "sender": "ben",
+          "at": 77,
+          "items": 1
+        },
+        {
+          "id": "m078",
+          "sender": "ben",
+          "at": 78,
+          "items": 1
+        },
+        {
+          "id": "m079",
+          "sender": "ben",
+          "at": 79,
+          "items": 1
+        },
+        {
+          "id": "m080",
+          "sender": "ben",
+          "at": 80,
+          "items": 1
+        },
+        {
+          "id": "m081",
+          "sender": "ben",
+          "at": 81,
+          "items": 1
+        },
+        {
+          "id": "m082",
+          "sender": "ben",
+          "at": 82,
+          "items": 1
+        },
+        {
+          "id": "m083",
+          "sender": "ben",
+          "at": 83,
+          "items": 1
+        },
+        {
+          "id": "m084",
+          "sender": "ben",
+          "at": 84,
+          "items": 1
+        },
+        {
+          "id": "m085",
+          "sender": "ben",
+          "at": 85,
+          "items": 1
+        },
+        {
+          "id": "m086",
+          "sender": "ben",
+          "at": 86,
+          "items": 1
+        },
+        {
+          "id": "m087",
+          "sender": "ben",
+          "at": 87,
+          "items": 1
+        },
+        {
+          "id": "m088",
+          "sender": "ben",
+          "at": 88,
+          "items": 1
+        },
+        {
+          "id": "m089",
+          "sender": "ben",
+          "at": 89,
+          "items": 1
+        },
+        {
+          "id": "m090",
+          "sender": "ben",
+          "at": 90,
+          "items": 1
+        },
+        {
+          "id": "m091",
+          "sender": "ben",
+          "at": 91,
+          "items": 1
+        },
+        {
+          "id": "m092",
+          "sender": "ben",
+          "at": 92,
+          "items": 1
+        },
+        {
+          "id": "m093",
+          "sender": "ben",
+          "at": 93,
+          "items": 1
+        },
+        {
+          "id": "m094",
+          "sender": "ben",
+          "at": 94,
+          "items": 1
+        },
+        {
+          "id": "m095",
+          "sender": "ben",
+          "at": 95,
+          "items": 1
+        },
+        {
+          "id": "m096",
+          "sender": "ben",
+          "at": 96,
+          "items": 1
+        },
+        {
+          "id": "m097",
+          "sender": "ben",
+          "at": 97,
+          "items": 1
+        },
+        {
+          "id": "m098",
+          "sender": "ben",
+          "at": 98,
+          "items": 1
+        },
+        {
+          "id": "m099",
+          "sender": "ben",
+          "at": 99,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m010",
+        "m050",
+        "m090"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m010",
+            "m050",
+            "m090"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m043",
+            "m044",
+            "m045",
+            "m046",
+            "m047",
+            "m048",
+            "m049",
+            "m051",
+            "m052",
+            "m053",
+            "m054",
+            "m055",
+            "m056",
+            "m057",
+            "m084",
+            "m085",
+            "m086",
+            "m087",
+            "m088",
+            "m089",
+            "m091",
+            "m092",
+            "m093",
+            "m094",
+            "m095",
+            "m096"
+          ],
+          "sent": [
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016",
+            "m017",
+            "m043",
+            "m044",
+            "m045",
+            "m046",
+            "m047",
+            "m048",
+            "m049",
+            "m050",
+            "m051",
+            "m052",
+            "m053",
+            "m054",
+            "m055",
+            "m056",
+            "m057",
+            "m084",
+            "m085",
+            "m086",
+            "m087",
+            "m088",
+            "m089",
+            "m090",
+            "m091",
+            "m092",
+            "m093",
+            "m094",
+            "m095",
+            "m096"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "five people, then a sixth",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "p0",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "p1",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "p2",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "p3",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "p4",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "p5",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "p6",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "p0",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "p1",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "p2",
+          "at": 9,
+          "items": 1
+        },
+        {
+          "id": "m010",
+          "sender": "p3",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "p4",
+          "at": 11,
+          "items": 1
+        },
+        {
+          "id": "m012",
+          "sender": "p5",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "p6",
+          "at": 13,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m000",
+        "m001",
+        "m002",
+        "m003",
+        "m004"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004"
+          ],
+          "reported": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m005",
+          "refusal": "tooManyPeople",
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004"
+          ],
+          "reported": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m007",
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m007"
+          ],
+          "reported": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m005",
+            "m006",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m000",
+          "refusal": null,
+          "chosen": [
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m007"
+          ],
+          "reported": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m000",
+            "m005",
+            "m006",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m005",
+          "refusal": "tooManyPeople",
+          "chosen": [
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m007"
+          ],
+          "reported": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m000",
+            "m005",
+            "m006",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m007",
+          "refusal": null,
+          "chosen": [
+            "m001",
+            "m002",
+            "m003",
+            "m004"
+          ],
+          "reported": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "context": [
+            "m000",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        },
+        {
+          "toggle": "m005",
+          "refusal": null,
+          "chosen": [
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ],
+          "reported": [
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5"
+          ],
+          "context": [
+            "m000",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chosen out of order",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "leo",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ana",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "leo",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ana",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "leo",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ana",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m007",
+        "m002",
+        "m004"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m002",
+            "m004",
+            "m007"
+          ],
+          "reported": [
+            "ana",
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m001",
+            "m003",
+            "m005",
+            "m006",
+            "m008"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edits count: chosen",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 4
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 4
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 4
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 4
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 4
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 4
+        }
+      ],
+      "chosen": [
+        "m000",
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m000",
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ]
+        },
+        {
+          "toggle": "m002",
+          "refusal": "tooManyMessages",
+          "chosen": [
+            "m000",
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ]
+        },
+        {
+          "toggle": "m000",
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ]
+        },
+        {
+          "toggle": "m002",
+          "refusal": null,
+          "chosen": [
+            "m001",
+            "m002"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m000",
+            "m003",
+            "m004",
+            "m005"
+          ],
+          "sent": [
+            "m000",
+            "m001",
+            "m002",
+            "m003",
+            "m004",
+            "m005"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edits count: 11 at once",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "a",
+          "sender": "ben",
+          "at": 0,
+          "items": 11
+        },
+        {
+          "id": "b",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "b"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "b"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "a"
+          ],
+          "sent": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "toggle": "a",
+          "refusal": "tooManyMessages",
+          "chosen": [
+            "b"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "a"
+          ],
+          "sent": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edits count: 10 at once",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "a",
+          "sender": "ben",
+          "at": 0,
+          "items": 10
+        },
+        {
+          "id": "b",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "b"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "b"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "a"
+          ],
+          "sent": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "toggle": "a",
+          "refusal": "tooManyMessages",
+          "chosen": [
+            "b"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "a"
+          ],
+          "sent": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edits count: around",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 3
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 3
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 3
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 3
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 3
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 3
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 3
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 3
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 3
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 3
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 3
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 3
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 3
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 3
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 3
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 3
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 3
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 3
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 3
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 3
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 3
+        }
+      ],
+      "chosen": [
+        "m010"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m010"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016"
+          ],
+          "sent": [
+            "m003",
+            "m004",
+            "m005",
+            "m006",
+            "m007",
+            "m008",
+            "m009",
+            "m010",
+            "m011",
+            "m012",
+            "m013",
+            "m014",
+            "m015",
+            "m016"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a large one around is left out, later ones fit",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 3,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 4,
+          "items": 1
+        },
+        {
+          "id": "m005",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "m006",
+          "sender": "ben",
+          "at": 6,
+          "items": 1
+        },
+        {
+          "id": "m007",
+          "sender": "ben",
+          "at": 7,
+          "items": 1
+        },
+        {
+          "id": "m008",
+          "sender": "ben",
+          "at": 8,
+          "items": 1
+        },
+        {
+          "id": "m009",
+          "sender": "ben",
+          "at": 9,
+          "items": 39
+        },
+        {
+          "id": "m010",
+          "sender": "ben",
+          "at": 10,
+          "items": 1
+        },
+        {
+          "id": "m011",
+          "sender": "ben",
+          "at": 11,
+          "items": 2
+        },
+        {
+          "id": "m012",
+          "sender": "ben",
+          "at": 12,
+          "items": 1
+        },
+        {
+          "id": "m013",
+          "sender": "ben",
+          "at": 13,
+          "items": 1
+        },
+        {
+          "id": "m014",
+          "sender": "ben",
+          "at": 14,
+          "items": 1
+        },
+        {
+          "id": "m015",
+          "sender": "ben",
+          "at": 15,
+          "items": 1
+        },
+        {
+          "id": "m016",
+          "sender": "ben",
+          "at": 16,
+          "items": 1
+        },
+        {
+          "id": "m017",
+          "sender": "ben",
+          "at": 17,
+          "items": 1
+        },
+        {
+          "id": "m018",
+          "sender": "ben",
+          "at": 18,
+          "items": 1
+        },
+        {
+          "id": "m019",
+          "sender": "ben",
+          "at": 19,
+          "items": 1
+        },
+        {
+          "id": "m020",
+          "sender": "ben",
+          "at": 20,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m010"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m010"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m008",
+            "m009"
+          ],
+          "sent": [
+            "m008",
+            "m009",
+            "m010"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "times that are equal go by id",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "d",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "b",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "c",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        },
+        {
+          "id": "a",
+          "sender": "ben",
+          "at": 5,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "c"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "c"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "a",
+            "b",
+            "d"
+          ],
+          "sent": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "given from new to old",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "m000",
+          "sender": "ben",
+          "at": 100,
+          "items": 1
+        },
+        {
+          "id": "m001",
+          "sender": "ben",
+          "at": 99,
+          "items": 1
+        },
+        {
+          "id": "m002",
+          "sender": "ben",
+          "at": 98,
+          "items": 1
+        },
+        {
+          "id": "m003",
+          "sender": "ben",
+          "at": 97,
+          "items": 1
+        },
+        {
+          "id": "m004",
+          "sender": "ben",
+          "at": 96,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "m001"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "m001"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "m004",
+            "m003",
+            "m002",
+            "m000"
+          ],
+          "sent": [
+            "m004",
+            "m003",
+            "m002",
+            "m001",
+            "m000"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "items below one count as one",
+      "keeps_one": true,
+      "messages": [
+        {
+          "id": "a",
+          "sender": "ben",
+          "at": 0,
+          "items": 1
+        },
+        {
+          "id": "b",
+          "sender": "ben",
+          "at": 1,
+          "items": 1
+        },
+        {
+          "id": "c",
+          "sender": "ben",
+          "at": 2,
+          "items": 1
+        }
+      ],
+      "chosen": [
+        "a"
+      ],
+      "steps": [
+        {
+          "toggle": null,
+          "refusal": null,
+          "chosen": [
+            "a"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "b",
+            "c"
+          ],
+          "sent": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "toggle": "b",
+          "refusal": null,
+          "chosen": [
+            "a",
+            "b"
+          ],
+          "reported": [
+            "ben"
+          ],
+          "context": [
+            "c"
+          ],
+          "sent": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}
