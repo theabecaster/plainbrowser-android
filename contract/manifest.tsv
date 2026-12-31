@@ -465,6 +465,7 @@ vector	overlay	ready	contract/vectors/browser/summary-fixtures/prompts.json	-	ma
 vector	overlay	ready	contract/vectors/browser/translate-fixtures/pages.json	-	simulator WebEngineTests	-	02	-	SP-16, 02 7.22	swift
 vector	overlay	ready	contract/vectors/browser/splash.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
 vector	overlay	ready	contract/vectors/browser/splash-pictures.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
+vector	overlay	ready	contract/vectors/browser/notice-paper.json	-	mac FeatureUITests	-	05	-	05 M22.2	swift
 asset	ios	ready	contract/summary-fixtures/article.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/article.html	iOS	-	02	-	SP-16, 02 7.23	-
 asset	ios	ready	contract/summary-fixtures/challenge.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/challenge.html	iOS	-	02	-	SP-16, 02 7.23	-
 vector	overlay	ready	contract/vectors/messages/auth/account-resolution.json	-	server flowtest	-	04	M6	05 M6	none

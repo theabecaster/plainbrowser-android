@@ -534,6 +534,8 @@ decides the rest.
 ## 2026-12-28: Motion (P3-02)
 
 - **The iPhone's motion is asked, not read.** `tools/parity/motion.py` builds the pinned `Motion` and `SpringDriver` into a small Mac Catalyst program and writes `contract/generated/motion.json`: every token, when SwiftUI's `Spring` says it is over, and what the driver shows frame by frame at 60, 90 and 120 Hz. The curves are therefore Apple's answers. `MotionTests` and `SpringDriverTests` hold the Kotlin to them.
+- **A message's sticker leaves as on the iPhone, to a third of a point** (`NoticePaper`): one pixel of its sharpest screen. Measured over the 84 cases of `contract/vectors/browser/notice-paper.json`, eight of them in a low or a tall room: the last corner lets go and the sheet ends at the same time, as many points stick in each sampled frame,
+  and no sampled point is more than 0.19 points away in space. The last digits differ. The cross product and the root are written to the bit all the same, for a fall magnifies their last digits: with plain ones one case ended a frame later. The file was made on test Mac 1.
 - **One value for each motion.** The iPhone has most springs twice, `content` for SwiftUI and `contentSpring` for its driver. `Motion.content` serves both. `sidebarTrack` has no twin: on Android the finger sets the width itself.
 - **`sourceRules` refuses motion with numbers of its own** outside `Motion.kt`, and Compose's animations without a `Motion` spec, which would take Material's.
 - **When a spring is over is found by asking.** Apple does not say how `settlingDuration` works. `Spring.settling` gives its answer in each of 95 saved cases, and gave it in some 1,000 more that were asked once.
