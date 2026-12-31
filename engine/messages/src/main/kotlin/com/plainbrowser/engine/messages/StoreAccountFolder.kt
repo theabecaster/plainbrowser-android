@@ -2,6 +2,7 @@ package com.plainbrowser.engine.messages
 
 import com.plainbrowser.core.messagescore.AccountData
 import com.plainbrowser.core.messagescore.AccountKey
+import com.plainbrowser.core.messagescore.Bytes32
 import com.plainbrowser.core.messagescore.Crypto
 import com.plainbrowser.core.messagescore.DeviceKey
 import com.plainbrowser.core.messagescore.EndReason
@@ -54,8 +55,11 @@ class StoreAccountFolder(
         }
     }
 
+    override fun stopJoined(token: ID16) = folder.stopJoined(token.uuidString)
+    override suspend fun settleStop(forget: suspend (ID16, Boolean) -> Unit) = folder.settleStop(forget)
+
     override suspend fun ended(session: SessionLease, reason: EndReason?) {
-        val _ = folder.update(session as SignIn) { it.copy(isInvalid = true, ended = reason?.wireName?.let(SessionEnd::named)) }
+        val _ = folder.update(session as SignIn) { it.copy(isInvalid = true, ended = reason?.wireName?.let(SessionEnd::named) ?: it.ended) }
     }
 
     override suspend fun signOut(session: SessionLease?) = folder.signOut(session as SignIn?)
@@ -65,28 +69,45 @@ class StoreAccountFolder(
     /** A record is sealed with the account's key before it is in the note. One that cannot be, now or ever, is of no use to anybody, and the ids to forget go without a key. */
     override suspend fun take(): OwedNote? {
         val rows = folder.unsent() ?: return null
-        val records = if (rows.records.isEmpty()) emptyList() else accountKeys(rows).let { keys ->
+        var records = emptyList<OwedNote.Record>()
+        if (rows.records.isNotEmpty()) {
+            val names = serving(rows)
+            val keys = accountKeys(rows.account, names)
             try {
                 // The id of a record comes from the key, so only the right one fits.
-                rows.records.mapNotNull { row -> keys.firstNotNullOfOrNull { it.sealRecord(row.id, row.plain) }?.let { OwedNote.Record(row.id, it) } }
+                records = rows.records.mapNotNull { row -> keys.firstNotNullOfOrNull { it.sealRecord(row.id, row.plain) }?.let { OwedNote.Record(row.id, it) } }
             } finally {
                 keys.forEach(AccountData::close)
             }
+            // The key of a scan may have been stopped meanwhile.
+            if (serving(rows) != names) records = emptyList()
         }
         return OwedNote(rows.account, rows.forgets, records).takeIf { !it.isEmpty }
     }
 
     /**
-     * Of the key that the store trusts, or, when that says none, of each that this phone has. One that waits for the server's yes is not the account's.
+     * Of the key that the store trusts, or, when that says none, of each that this phone has. One that waits for the server's yes is not the account's, and one of a scan serves only the
+     * session of that scan. Of a session that is damaged nobody can say which that is: there each one serves that was not to go.
      *
      * @throws IOException one cannot be read now
      */
-    private suspend fun accountKeys(rows: UnsentRows): List<AccountData> {
-        val names = custody.accountKeys(rows.account).filter { it.origin != Origin.Pending }.map { it.key }.distinct().filter { rows.key == null || it == rows.key }
+    private suspend fun serving(rows: UnsentRows): List<Bytes32> {
+        val session = folder.facts().session
+        if (session == SeenSession.NotNow) throw KeyUnknown()
+        val going = custody.items().filterIsInstance<SecretItem.OwedJoinedRemoval>().filter { it.account == rows.account }.map { it.key }
+        fun serves(item: SecretItem.Account) = when (item.origin) {
+            Origin.Made -> true
+            Origin.Pending -> false
+            Origin.Joined -> item.key !in going && (session == SeenSession.Damaged || session is SeenSession.Stored && session.account == rows.account && session.servingJoinedKey == item.key.hex)
+        }
+        return custody.accountKeys(rows.account).filter(::serves).map { it.key }.distinct().filter { rows.key == null || it == rows.key }
+    }
+
+    private suspend fun accountKeys(account: ID16, names: List<Bytes32>): List<AccountData> {
         val found = ArrayList<AccountData>()
         try {
-            for (name in names) when (val answer = custody.accountKey(rows.account, name, isExpected = true)) {
-                is SecretRead.Present -> answer.value.use { found += dataOf(it, rows.account) }
+            for (name in names) when (val answer = custody.accountKey(account, name, isExpected = true)) {
+                is SecretRead.Present -> answer.value.use { found += dataOf(it, account) }
                 SecretRead.Absent, SecretRead.Lost -> {}
                 SecretRead.Unavailable -> throw KeyUnknown()
             }

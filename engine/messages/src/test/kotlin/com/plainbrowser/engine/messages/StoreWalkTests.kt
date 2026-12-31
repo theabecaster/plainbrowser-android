@@ -681,7 +681,7 @@ class StoreWalkTests {
         private fun lookingAt(): Call {
             var facts: SeenFolder? = null
             return Call("facts", run = { facts = messages.facts() }, expect = {
-                val session = books.account?.let { SeenSession.Stored(it, books.token, false, false) } ?: SeenSession.Nobody
+                val session = books.account?.let { SeenSession.Stored(it, books.token, false, false, null) } ?: SeenSession.Nobody
                 val others = names(folder).any { it != "erase-owed" && it != "session.json" }
                 // Of an erase that was cut short nobody reads whose it is.
                 val right = SeenFolder(if (books.isErasing) facts!!.session else session, books.isErasing, others)
@@ -1012,11 +1012,12 @@ class StoreWalkTests {
         val faults = LinkedHashMap<String, String>()
         val first = Integer.getInteger("plain.walkFrom", 1)
         var failed = 0
+        // Half of the walks begin with a new phone.
+        fun start(seed: Int) = STARTS.getOrNull((seed - 1) % (2 * STARTS.size))
         for (seed in first until first + seeds) if (failed < 10) withStoreFolder { place ->
             val walk = Walk(Random(seed), place, counts, longest)
             try {
-                // Half of them begin with a new phone.
-                STARTS.getOrNull((seed - 1) % (2 * STARTS.size))?.let { walk.begin(it) }
+                start(seed)?.let { walk.begin(it) }
                 repeat(70) { walk.step() }
                 walk.aWayOn()
             } catch (error: Throwable) {
@@ -1029,7 +1030,9 @@ class StoreWalkTests {
         println(counts.entries.joinToString("\n", "WALK\n") { "${it.value} ${it.key}" })
         val all = REACHED + STARTS.map { "state: $it" }
         // No assertion: of a rule that is broken it says nothing, and must not count when one is broken on purpose (scripts/messages-store-mutants.py).
-        check(counts.keys == all) { "never reached: ${all - counts.keys}\nreached, and not in the list: ${counts.keys - all}" }
+        // Other seeds may begin with fewer of the states.
+        val due = REACHED + (first until first + seeds).mapNotNull(::start).map { "state: $it" }
+        check(counts.keys.containsAll(due) && all.containsAll(counts.keys)) { "never reached: ${due - counts.keys}\nreached, and not in the list: ${counts.keys - all}" }
     }
 
     private companion object {

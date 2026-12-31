@@ -590,7 +590,7 @@ class StoreFolderTests {
         assertEquals(SeenFolder(SeenSession.Nobody, false, false), messages.facts())
         assertFalse(folder.exists())
         sessionFile(folder).write(StoredSession(ana, 1u, 0u, "email", isInvalid = true, isBanned = true, tokenID = "t"))
-        assertEquals(SeenFolder(SeenSession.Stored(ana, "t", true, true), false, false), messages.facts())
+        assertEquals(SeenFolder(SeenSession.Stored(ana, "t", true, true, null), false, false), messages.facts())
         folder.resolve("session.json").writeText("{")
         folder.resolve("messages.sqlite").writeText("")
         assertEquals(SeenFolder(SeenSession.Damaged, false, true), messages.facts())

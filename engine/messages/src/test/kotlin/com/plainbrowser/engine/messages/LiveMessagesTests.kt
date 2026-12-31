@@ -73,6 +73,33 @@ class LiveMessagesTests {
         job.cancelAndJoin()
     }
 
+    /** What cannot be read now is not "nobody": it says that it is on its way, and nothing is asked. */
+    @Test fun aSessionThatCannotBeReadIsNotSignedOut() = listOf(false to AccountState.LOADING, true to AccountState.SETTING_UP).forEach { (isKnown, state) ->
+        calm().use { server ->
+            val disk = Vault(saved())
+            val vault = object : SessionVault by disk { override suspend fun load() = Loaded.NotNow(isKnown) }
+            Phone(server.server, disk, stored = vault).use { phone -> runBlocking {
+                phone.messages.start()
+                assertEquals(MessagesEvent.Account(state), phone.messages.events().first())
+                assertTrue(phone.error() is ServerError.NoToken)
+            } }
+        }
+    }
+
+    /** What is stored is another session by now, or the same. */
+    @Test fun aSecondLookBeginsOnlyAnotherSession() = calm().let { server ->
+        live(server) {
+            until("begun") { clients.get() == 1 }
+            messages.refresh()
+            val _ = messages.ask { ApiCall("GET", "/v1/other", it) }
+            assertEquals(token(1).text, server.asked.last().token)
+            vault.session = saved(2)
+            messages.refresh()
+            val _ = messages.ask { ApiCall("GET", "/v1/other", it) }
+            assertEquals(token(2).text, server.asked.last().token)
+        }
+    }
+
     /** Every call from a thread that may not block, and the thread is free while the server thinks. */
     @Test fun noCallHoldsTheMainThread() {
         val main = Executors.newSingleThreadExecutor()
@@ -82,13 +109,13 @@ class LiveMessagesTests {
         live(calm { asked -> if (asked.path != "/v1/unread") false else { gate.await(10, TimeUnit.SECONDS); say(200, "{}"); true } }) {
             val dispatcher = main.asCoroutineDispatcher()
             val asking = scope.async(dispatcher) { messages.ask(call = question).status }
-            val calls = scope.async(dispatcher) { messages.setActive(true); messages.settleSignOuts(); messages.setActive(false) }
+            val calls = scope.async(dispatcher) { messages.setActive(true); messages.refresh(); messages.setActive(false) }
             calls.await()
             until("asked") { asking.isActive }
             assertEquals("free", main.submit<String> { "free" }.get(2, TimeUnit.SECONDS))
             gate.countDown()
             assertEquals(200, asking.await())
-            scope.async(dispatcher) { messages.signOut() }.await()
+            scope.async(dispatcher) { signOut() }.await()
         }
         main.shutdown()
     }
@@ -97,7 +124,7 @@ class LiveMessagesTests {
         until("signed out") { account == AccountState.SIGNED_OUT }
         messages.setActive(true)
         assertTrue(error() is ServerError.NoToken)
-        messages.signOut()
+        signOut()
         assertEquals(0, clients.get())
     }
 
@@ -156,7 +183,7 @@ class LiveMessagesTests {
 
     @Test fun theStreamFollowsTheWindows() = live(calm()) {
         val isInFront = MutableStateFlow(false)
-        scope.launch { messages.follow(isInFront) }
+        scope.launch { isInFront.collect(messages::setActive) }
         for (now in listOf(true, false, true, false)) {
             isInFront.value = now
             until("in front: $now") { (connection == ConnectionState.CONNECTED) == now && streams.get() == if (now) 1 else 0 }
@@ -185,7 +212,7 @@ class LiveMessagesTests {
             val old = scope.async { error() }
             until("asked") { server.count("/v1/unread") == 1 }
             vault.session = saved(2)
-            messages.begin(saved(2))
+            begin(saved(2))
             gate.countDown()
             assertTrue(old.await() is ServerError.NoAnswer)
             until("the new one's stream") { connection == ConnectionState.CONNECTED && server.asked.last { it.path == "/v1/events" }.token == token(2).text }
@@ -204,7 +231,7 @@ class LiveMessagesTests {
             answered = { here.complete(Unit); gate.await() }
             val old = scope.async { error() }
             here.await()
-            messages.begin(saved(2))
+            begin(saved(2))
             gate.complete(Unit)
             assertTrue(old.await() is ServerError.NoAnswer)
             assertEquals(MessagesEvent.Account(AccountState.READY), messages.events().first())
@@ -299,7 +326,7 @@ class LiveMessagesTests {
         live(server) {
             val mine = messages.callsOf(account(1))
             assertEquals(200, mine.ask(call = question).status)
-            messages.begin(saved(2))
+            begin(saved(2))
             assertThrows<ServerError.NoToken> { runBlocking { mine.ask(call = question) } }
             assertEquals(200, messages.callsOf(account(2)).ask(call = question).status)
             assertEquals(listOf(token(1).text, token(2).text), server.asked.map { it.token })
@@ -308,31 +335,32 @@ class LiveMessagesTests {
 
     // Signing out.
 
-    @Test fun aSignOutIsOwedUntilTheServerHasHeardIt() = listOf(204, 401).forEach { heard ->
-        val statuses = ArrayDeque(listOf(503, 503, heard))
-        val server = calm { asked -> if (asked.path != "/v1/auth/sign-out") false else { statuses.removeFirst().let { if (it == 204) raw("HTTP/1.1 204 S\r\n\r\n") else say(it, "{}") }; true } }
-        live(server) {
-            messages.setActive(true)
-            until("connected") { connection == ConnectionState.CONNECTED }
-            messages.signOut()
-            until("signed out") { account == AccountState.SIGNED_OUT && streams.get() == 0 && connection == ConnectionState.OFFLINE }
-            assertEquals(null, vault.session)
-            until("told once") { server.count("/v1/auth/sign-out") == 1 && clients.get() == 0 }
-            assertEquals(listOf(token(1)), vault.owed.toList())
-            assertFalse(messages.settleSignOuts())
-            assertTrue(messages.settleSignOuts())
-            assertTrue(messages.settleSignOuts())
-            assertEquals(3, server.count("/v1/auth/sign-out"))
-            assertEquals("{}", server.asked.last { it.path == "/v1/auth/sign-out" }.body.decodeToString())
-            assertTrue(error() is ServerError.NoToken)
+    @Test fun nothingOfASessionRunsWhenItsPersonHasLeft() = live(calm()) {
+        messages.setActive(true)
+        until("connected") { connection == ConnectionState.CONNECTED }
+        messages.change {
+            // What it had not sent is all in the store by now.
+            assertEquals(0 to 0, streams.get() to clients.get())
+            vault.signedOut()
         }
+        until("signed out") { account == AccountState.SIGNED_OUT && connection == ConnectionState.OFFLINE }
+        assertEquals(null to listOf(token(1)), vault.session to vault.owed.toList())
+        assertTrue(error() is ServerError.NoToken)
+    }
+
+    /** The disk refuses the end: whoever is here still is, with a stream. */
+    @Test fun aChangeThatFailsLeavesTheSessionOn() = live(calm(), Vault(saved()).apply { isDiskFull = true }) {
+        messages.setActive(true)
+        assertThrows<java.io.IOException> { runBlocking { signOut() } }
+        until("connected") { connection == ConnectionState.CONNECTED && account == AccountState.READY }
+        assertEquals(200, messages.ask(call = question).status)
     }
 
     @Test fun aFullDiskSignsNobodyOutAndEndsNoApp() {
         val server = calm { asked -> if (asked.path != "/v1/unread") false else { say(401, refusal("session_invalid", ",\"reason\":\"device_removed\"")); true } }
         val vault = Vault(saved()).apply { isDiskFull = true }
         live(server, vault) {
-            assertThrows<java.io.IOException> { runBlocking { messages.signOut() } }
+            assertThrows<java.io.IOException> { runBlocking { signOut() } }
             assertEquals(AccountState.READY, account)
             // The server's word holds in this process, and the next start hears it again.
             assertEquals(MessagesError.NotSignedIn, error().shown)
@@ -385,7 +413,7 @@ class LiveMessagesTests {
                 until("a third time") { stores.getValue(saved(1)).connects.size == 3 }
                 assertEquals(listOf(saved(1)), opened.toList())
                 phone.vault.session = saved(2)
-                phone.messages.begin(saved(2))
+                phone.begin(saved(2))
                 until("the next one's") { stores.getValue(saved(2)).connects.isNotEmpty() }
                 assertEquals(listOf(saved(1), saved(2)), opened.toList())
                 assertEquals(3, stores.getValue(saved(1)).connects.size)

@@ -230,6 +230,7 @@ class KeyCustody(
         storeKey(SecretItem.Account(Origin.Joined, account, key.publicKey), key)
         // It is here again, so the copy that an earlier Sign Out left behind is this key's.
         val debt = SecretItem.OwedJoinedRemoval(account, key.publicKey)
+        unwritten -= debt
         if (debt in items()) secrets.delete(listOf(debt.name))
     }
 
@@ -350,6 +351,7 @@ class KeyCustody(
     suspend fun payCopies() = copies.withLock { payOwed() }
 
     private suspend fun payOwed() {
+        writeDebts()
         val owed = owed()
         if (owed.isEmpty()) return
         // One whose copy is changing now waits, and holds no other back.
@@ -536,6 +538,28 @@ class KeyCustody(
      * @throws SecretsUnavailable something may be left
      */
     suspend fun forgetJoined(account: ID16) = turn.withLock { leaveJoined { it.account == account } }
+
+    /**
+     * When the disk takes no record any more and still deletes: they go all the same, and the records are written by [payCopies], as long as this process lives.
+     *
+     * @throws SecretsUnavailable
+     */
+    suspend fun deleteJoined(account: ID16) = turn.withLock {
+        val joined = items().filterIsInstance<SecretItem.Account>().filter { it.origin == Origin.Joined && it.account == account }
+        unwritten += joined.map { SecretItem.OwedJoinedRemoval(it.account, it.key) }
+        secrets.delete(joined.map { it.name })
+    }
+
+    /** Records of keys that are gone, which the disk has not taken. Touched within [turn]. */
+    private val unwritten = LinkedHashSet<SecretItem>()
+
+    private suspend fun writeDebts() = turn.withLock {
+        for (debt in unwritten.toList()) {
+            ownDebts += debt
+            secrets.write(debt.name, debt.kind, ByteArray(Secret.SIZE), replacesUnread = true)
+            unwritten -= debt
+        }
+    }
 
     private suspend fun leaveJoined(isMeant: (SecretItem.Account) -> Boolean) {
         val joined = items().filterIsInstance<SecretItem.Account>().filter { it.origin == Origin.Joined && isMeant(it) }

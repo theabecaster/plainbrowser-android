@@ -28,7 +28,7 @@ internal class StandInKeys : WrappingKeys {
     val calls = AtomicInteger()
     val made = ArrayList<String>()
 
-    /** Every secret that was opened, as it was handed out: who is done with it clears it. */
+    /** Every secret that was opened, as it was handed out: who is done with it clears it. The word that only tries a key is none. */
     val opened: MutableList<ByteArray> = Collections.synchronizedList(ArrayList())
 
     /** Runs when a locked phone has said no. */
@@ -74,7 +74,7 @@ internal class StandInKeys : WrappingKeys {
         asked(name)
         if (sealed.size <= 12) throw KeyRefusal(Reason.WrongSeal)
         return try {
-            cipher(Cipher.DECRYPT_MODE, name, sealed.copyOf(12), bound).doFinal(sealed, 12, sealed.size - 12).also { opened += it }
+            cipher(Cipher.DECRYPT_MODE, name, sealed.copyOf(12), bound).doFinal(sealed, 12, sealed.size - 12).also { if (!name.endsWith("check")) opened += it }
         } catch (_: GeneralSecurityException) {
             throw KeyRefusal(Reason.WrongSeal)
         }

@@ -1,6 +1,9 @@
 package com.plainbrowser.engine.messages
 
-import com.plainbrowser.core.browsercore.replaceText
+import com.plainbrowser.core.browsercore.deleteForGood
+import com.plainbrowser.core.browsercore.isThere
+import com.plainbrowser.core.browsercore.prepareText
+import com.plainbrowser.core.browsercore.takesPlaceOf
 import com.plainbrowser.core.messagescore.Base64URL
 import com.plainbrowser.core.messagescore.Bytes32
 import com.plainbrowser.core.messagescore.ID16
@@ -76,6 +79,12 @@ data class StoredSession(
     /** A new device is on its way into the account, and the store still names the one before. */
     val isEnrolling get() = !isEnrolled
 
+    /** The one key of a scan that serves in this session, in hex: the scan's own list came with it, and no session was refused since. */
+    val servingJoinedKey get() = joinCheckpoint?.key?.takeIf { it != joinRevoked }
+
+    /** From now on no key of a scan serves, until a newer scan brings its list. */
+    internal fun withoutJoinedKey() = if (joinCheckpoint == null) this else copy(joinRevoked = joinCheckpoint.key, joinCheckpoint = null)
+
     override fun toString() = "StoredSession"
 }
 
@@ -110,7 +119,18 @@ internal class SessionFile(private val file: File) {
     }
 
     /** On the disk when it returns, and until then the old one is. */
-    fun write(session: StoredSession) = file.replaceText(String(encode(session), Charsets.UTF_8))
+    fun write(session: StoredSession) = prepare(session).takesPlaceOf(file)
+
+    /** [session] beside the one that counts. It counts for nothing before it takes its place. */
+    fun prepare(session: StoredSession): File = file.prepareText(String(encode(session), Charsets.UTF_8))
+
+    fun take(prepared: File, within: (move: () -> Unit) -> Unit) = prepared.takesPlaceOf(file, within)
+
+    /** What a process has prepared that then died. */
+    fun dropPrepared() {
+        val left = file.resolveSibling("${file.name}.new")
+        if (left.isThere()) left.deleteForGood()
+    }
 
     internal companion object {
         private const val VERSION = 1uL

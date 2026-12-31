@@ -327,11 +327,14 @@ class SessionWalkTests {
         private var turning: Job? = null
         private val isTurning get() = turning?.isActive == true
 
+        /** Nobody signs in with an account that is deleted: its id is never given again. */
+        private val deleted = HashSet<Int>()
+
         private fun begin(n: Int, sessions: Int) {
             truths[sessions] = Truth(n)
             // The sign-in stores it first, and that is no step of this client.
             vault.session = SavedSession(account(n), token(sessions))
-            turning = scope.launch { messages.begin(SavedSession(account(n), token(sessions))) }
+            turning = scope.launch { var isDone = false; messages.change { isDone = true }; hold(isDone, "a sign-in that did nothing") }
             current = sessions
             isOwed = false
             epoch++
@@ -369,21 +372,31 @@ class SessionWalkTests {
                 in 41..42 -> coming.filter { it.route == "invites" }.randomOrNull(random)?.let { did("mangle"); it.said = listOf(said(200, "{"), said(200, "{}"), said(409, ""), said(403, "<html>"), said(409, """{"error":"party"}""")).random(random); deliver(it) }
                 in 43..49 -> { did("front ${!wantsFront}"); front(!wantsFront) }
                 in 50..52 -> repeat(random.nextInt(2, 6)) { did("quick ${!wantsFront}"); front(!wantsFront) }
-                in 53..54 -> if (truths.size < 100 && !isTurning) { did("begin"); begin(random.nextInt(4), truths.size + 1) }
+                in 53..54 -> if (truths.size < 100 && !isTurning) { did("begin"); begin((0..3).filter { it !in deleted }.random(random), truths.size + 1) }
                 55 -> { did("start"); scope.launch { messages.start() } }
                 56 -> current?.takeIf { !isTurning }?.let { n ->
                     did("sign out")
-                    turning = scope.launch { try { messages.signOut() } catch (_: IOException) { } }
-                    if (!vault.isDiskFull) { signedOut += n; over += n; current = null; isOwed = false; epoch++; goodSince = epoch }
+                    turning = scope.launch {
+                        // The disk says yes or no when the session before has ended, and not when the person asks.
+                        var isDone = false
+                        try { messages.change { isDone = true; if (vault.session?.token == token(n)) { vault.signedOut(); signedOut += n; over += n; current = null; isOwed = false; epoch++; goodSince = epoch } }; hold(isDone, "a sign-out that did nothing") } catch (_: IOException) { }
+                    }
                 }
-                57 -> { did("settle"); scope.launch { messages.settleSignOuts() } }
+                57 -> { did("look"); scope.launch { messages.refresh() } }
                 in 58..63 -> { did("ask"); scope.launch { try { messages.ask { ApiCall("GET", "/v1/unread", it) } } catch (_: ServerError) { } } }
                 in 64..69 -> random.nextInt(4).let { n -> val of = if (random.nextInt(4) > 0) truth?.account ?: n else n; did("wish $of"); wish(of) }
                 in 70..71 -> wishes.randomOrNull(random)?.let { did("leave"); it.cancel(); wishes -= it }
                 72 -> random.nextInt(4).let { n -> did("forget $n"); scope.launch { if (operations[n].forget(INVITE)) rounds[n]++ } }
                 in 73..75 -> truth?.takeIf { it.word == Word.ACTIVE }?.let { did("ban"); it.word = Word.BANNED; it.rule = random.nextInt(1, 9) }
                 in 76..78 -> truth?.takeIf { it.word == Word.BANNED }?.let { did("lift"); it.word = Word.ACTIVE }
-                79 -> truth?.let { did("the server ends it"); it.word = Word.GONE; it.reason = SessionEnd.entries.randomOrNull(random).takeIf { random.nextInt(4) > 0 }; it.isSilent = random.nextBoolean() }
+                79 -> truth?.let {
+                    did("the server ends it")
+                    val why = SessionEnd.entries.randomOrNull(random).takeIf { random.nextInt(4) > 0 && (it != SessionEnd.DELETED || deleted.size < 3) }
+                    // A deletion ends each session of its account.
+                    if (why == SessionEnd.DELETED) deleted += it.account
+                    for (one in if (why == SessionEnd.DELETED) truths.values.filter { other -> other.account == it.account } else listOf(it)) { one.word = Word.GONE; one.reason = why }
+                    it.isSilent = random.nextBoolean()
+                }
                 80 -> truth?.let { did("silent"); it.isSilent = true }
                 81 -> if (random.nextInt(12) == 0) { did("426"); refusesVersion = true }
                 in 82..86 -> stream?.let { val what = listOf("revoked", "rollover", "replaced", "cut", "end").random(random); did("stream $what"); toStream(it, what) }
@@ -458,9 +471,7 @@ class SessionWalkTests {
                 Word.GONE -> throw AssertionError("nobody has seen that it is over")
             }
             assertEquals(vault.session?.token, current?.let(::token), "what is stored")
-            scope.launch { messages.settleSignOuts() }
-            quiet()
-            if (hasHeardTooOld) assertTrue(vault.owed.all { owed -> signedOut.any { token(it) == owed } }) else assertEquals(emptyList<SessionToken>(), vault.owed.toList())
+            assertTrue(vault.owed.all { owed -> signedOut.any { token(it) == owed } }, "a sign-out that nobody asked for")
             wishes.forEach { it.cancel() }
             scope.cancel()
             steps.run()

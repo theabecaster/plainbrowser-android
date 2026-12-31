@@ -39,7 +39,7 @@ A build is `<env><Edition><Type>`: `dev` or `prod`, `Full` or `Browser`, `Debug`
 | `plain.trafficFixture` | `true` puts one good and one bad caller of each kind into the `traffic` build, under an app id of its own, to prove the traffic session on (`testing.md`) |
 | `plain.profile` | `true` leaves R8 out of `benchmark`, so that a profile is recorded with the names of the source ("The Baseline Profile") |
 | `plain.withoutTiming` | `true` leaves out the unit tests of a time limit (`@Tag("timing")`): the mutant runs do (`testing.md`) |
-| `plain.walkSeeds` | How many random walks `StoredWindowsWalkTests`, `KeyCustodyWalkTests` and `AccountLifeWalkTests` take; without it the number of every run |
+| `plain.walkSeeds` | How many random walks `StoredWindowsWalkTests`, `KeyCustodyWalkTests` and `AccountLifeWalkTests` take; without it the number of every run. For `EveryWordTests` see docs/testing.md |
 | `plain.fuzz` | The long run of the made files of `:engine:import`: so many texts for the JSON tests, a 20th or a 40th of it for each other reader. Without it a short run (`testing.md`) |
 | `plain.pages` | How many pages of history `HistorySearchTests` counts with what a search reads, and prints it; without it a small number, and only the limit is checked |
 | `plain.blocker` | Not needed: every build finds the content blocker's files by itself ("The content blocker's Rust"). A folder made by `engine/content-blocking/rust/build.sh` is taken instead. `none` makes a debug build that blocks nothing and says so in its log (`Plain`); every other build refuses it |

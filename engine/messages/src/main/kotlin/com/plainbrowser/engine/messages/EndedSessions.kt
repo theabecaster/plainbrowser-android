@@ -10,17 +10,17 @@ import com.plainbrowser.core.messagescore.StatusReply
  * now. None of them throws, and nothing of an answer is shown.
  */
 interface EndedSessions {
-    /** Null: no answer. */
-    suspend fun status(token: SessionToken): StatusReply?
+    /** Null: no answer. [account]: whose session it is, if this phone knows. That it is deleted counts for the account, whoever is asked about. */
+    suspend fun status(token: SessionToken, account: ID16? = null): StatusReply?
 
     /** Null: not confirmed, so it is asked again. */
-    suspend fun signOut(token: SessionToken): SignOutConfirmation?
+    suspend fun signOut(token: SessionToken, account: ID16? = null): SignOutConfirmation?
 
     /** Sends the forgets first, then the records, then the rest. */
     suspend fun send(note: OwedNote, token: SessionToken): NoteAnswer
 
-    /** [request] is the same each time the same deletion is asked for. */
-    suspend fun delete(token: SessionToken, request: ID16): DeletionAnswer
+    /** [request] is the same each time the same deletion is asked for. [isRepeated]: an earlier try may have been done, so only an answer about the deletion itself is a no. */
+    suspend fun delete(token: SessionToken, account: ID16, request: ID16, isRepeated: Boolean): DeletionAnswer
 }
 
 /** [left]: what the server has not taken. */

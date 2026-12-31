@@ -61,7 +61,7 @@ open class AccountLifeTests {
     /** Somebody who uses Messages: a key of a scan, this device's keys, a chat, a countdown, and three things the server has not taken. */
     private suspend fun LifeProcess.lives(person: Person = a): AccountKey {
         val lease = signIn(person)!!
-        custody.storeJoined(person.id, person.key, lease)
+        scan(person, lease)
         custody.storeDeviceKey(DeviceKey(), lease)
         folder.store("chat", null, person.text("message"))
         folder.store("record", kept, person.text("record"))
@@ -205,7 +205,7 @@ open class AccountLifeTests {
             custody.storeMade(a.id, AccountKey())
             life.wantDeletion()
         }
-        val moments = moments(phone) { assertEquals(DeletionAnswer.Deleted, it.life.sendDeletion()); it.life.payOwed() }
+        val moments = moments(phone) { assertEquals(DeletionAnswer.Deleted, it.sendDeletion()); it.life.payOwed() }
         for ((at, moment) in moments.withIndex()) {
             // Sent or not, the server says at the next start what it did.
             fromEach(listOf(moment).filter { it.second.deleted.isNotEmpty() }.map { it.first to it.second }, isDeleted = true)
@@ -252,21 +252,25 @@ open class AccountLifeTests {
     }
 
     @Test fun whoeverIsLockedOutLosesNothing() = test {
-        val phone = phone()
-        phone.start().lives()
-        val before = phone.files().mapValues { it.value.contentHashCode() }
-        for (lock in listOf({ phone.keys.wasPhoneUnlocked = false }, { phone.keys.isDown = true })) {
-            lock()
+        for (isLocked in listOf(true, false)) {
+            anew()
+            val phone = phone()
+            phone.start().lives()
+            val before = phone.files().filterKeys { !it.startsWith("Outside") }.mapValues { it.value.contentHashCode() }
+            if (isLocked) phone.keys.wasPhoneUnlocked = false else phone.keys.isDown = true
             val process = phone.start()
             process.life.start()
-            assertEquals(Who.NotNow, process.life.who().let { if (it is Who.Here) Who.NotNow else it })
-            assertTrue(runCatching { process.life.signOut() }.exceptionOrNull() is IOException)
+            assertTrue(process.life.who() != Who.Nobody)
             assertTrue(runCatching { process.signIn(b, mayLeave = true) }.exceptionOrNull() is IOException)
-            assertEquals(before, phone.files().mapValues { it.value.contentHashCode() }.filterKeys { it != "key-loss" })
+            process.life.signOut()
+            assertTrue(process.life.who() !is Who.Here)
+            process.life.finishSignOut()
+            assertEquals(before, phone.files().mapValues { it.value.contentHashCode() }.filterKeys { it != "key-loss" && it != "Owed/leaving.json" && !it.startsWith("Outside") })
             phone.keys.wasPhoneUnlocked = true
             phone.keys.isDown = false
+            phone.start().life.finishSignOut()
+            goesOn(phone, server, Then.Other, "unlocked")
         }
-        goesOn(phone, server, Then.Other, "unlocked")
     }
 
     @Test fun anotherAccountAsksFirst() = test {
@@ -452,7 +456,7 @@ open class AccountLifeTests {
         assertEquals(1, phone.noteKeys())
         val _ = process.signIn(a)
         process.life.wantDeletion()
-        assertEquals(DeletionAnswer.Deleted, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Deleted, process.sendDeletion())
         assertEquals(emptySet<String>() to 0, phone.owedFiles() to phone.noteKeys())
     }
 
@@ -519,7 +523,7 @@ open class AccountLifeTests {
             assertEquals(emptySet<String>(), phone.owedFiles())
             process.life.wantDeletion()
             if (isDone) server.losesAnswers = true else server.isSilent = true
-            assertEquals(DeletionAnswer.Unknown, process.life.sendDeletion())
+            assertEquals(DeletionAnswer.Unknown, process.sendDeletion())
             assertFalse(process.life.cancelDeletion())
             assertEquals(a.texts.toSet(), process.shown().toSet())
             val next = phone.start()
@@ -550,12 +554,12 @@ open class AccountLifeTests {
         process.lives()
         process.life.wantDeletion()
         server.refuses = true
-        assertEquals(DeletionAnswer.Refused, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Refused, process.sendDeletion())
         assertEquals(a.texts.toSet(), process.shown().toSet())
         assertEquals(emptySet<String>(), phone.owedFiles())
         process.life.wantDeletion()
         server.refuses = false
-        assertEquals(DeletionAnswer.Deleted, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Deleted, process.sendDeletion())
         assertEquals(Who.Nobody, process.life.who())
     }
 
@@ -567,7 +571,7 @@ open class AccountLifeTests {
         process.custody.storeMade(a.id, AccountKey())
         process.life.wantDeletion()
         server.losesAnswers = true
-        assertEquals(DeletionAnswer.Unknown, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Unknown, process.sendDeletion())
         val lease = process.signIn(b, mayLeave = true)!!
         val key = AccountKey()
         process.custody.storeMade(b.id, key)
@@ -765,7 +769,7 @@ open class AccountLifeTests {
             assertEquals(a.texts.toSet(), process.shown().toSet())
             val next = phone.start()
             next.life.start()
-            assertEquals(if (reason == EndReason.Removed) 0 else 1, next.custody.accountKeys(a.id).size, "the key of a scan, $reason")
+            assertEquals(0, next.custody.accountKeys(a.id).size, "the key of a scan, $reason")
             goesOn(phone.copy(temporary.resolve("then-${count++}")), server.copy(), Then.GoOn, "ended", isDeleted = true)
             val _ = next.signIn(a)
             assertFalse((next.life.who() as Who.Here).isOver)
@@ -881,7 +885,7 @@ open class AccountLifeTests {
             watchDisk(null)
             if (!isIn) assertNotNull(process.signIn(b, mayLeave = true), "moment $at")
             process.life.wantDeletion()
-            assertEquals(DeletionAnswer.Deleted, process.life.sendDeletion(), "moment $at")
+            assertEquals(DeletionAnswer.Deleted, process.sendDeletion(), "moment $at")
             repeat(2) { moment.first.start().life.start() }
             assertTrue(held.all { it.isOver }, "moment $at")
             assertEquals(emptySet<String>(), moment.first.owedFiles(), "moment $at")
@@ -971,8 +975,10 @@ open class AccountLifeTests {
             }
             phone.root.resolve("Keys").listFiles()!!.single { it.name.startsWith("reset-ask") }.writeText("something else")
             // A file that does not open is lost only when a later start has found it so too.
-            suspend fun LifeProcess.leave() = runCatching { if (then == Then.SignOut) life.signOut() else assertNotNull(signIn(b, mayLeave = true)) }.exceptionOrNull()
-            val tries = (0..9).asSequence().takeWhile { runBlocking { phone.start().run { leave().also { if (it != null) assertTrue(it is NotNow && life.who() is Who.Here, "$it") } } } != null }.count()
+            suspend fun LifeProcess.leave() = if (then == Then.SignOut) { life.signOut(); life.finishSignOut(); life.who() == Who.Nobody } else {
+                runCatching { assertNotNull(signIn(b, mayLeave = true)) }.exceptionOrNull().also { if (it != null) assertTrue(it is NotNow && life.who() is Who.Here, "$it") } == null
+            }
+            val tries = (0..9).asSequence().takeWhile { !runBlocking { phone.start().leave() } }.count()
             assertTrue(tries in 1..2, "$then: $tries")
             clean(phone, a, "$then")
             phone.start().life.start()
@@ -1012,7 +1018,7 @@ open class AccountLifeTests {
         process.lives()
         process.life.wantDeletion()
         server.isSilent = true
-        assertEquals(DeletionAnswer.Unknown, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Unknown, process.sendDeletion())
         assertNotNull(process.signIn(a))
         assertNotNull(process.signIn(b, mayLeave = true))
         phone.start().life.start()
@@ -1030,7 +1036,7 @@ open class AccountLifeTests {
         process.lives()
         process.life.wantDeletion()
         server.isSilent = true
-        assertEquals(DeletionAnswer.Unknown, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Unknown, process.sendDeletion())
         val token = process.tokenHere()
         server.known(token).run { isOver = true; why = EndReason.Removed }
         process.life.ended(token, ProofWord.Proof(a.id, 1uL), EndReason.Removed)
@@ -1050,7 +1056,7 @@ open class AccountLifeTests {
         process.lives()
         process.life.wantDeletion()
         server.isSilent = true
-        assertEquals(DeletionAnswer.Unknown, process.life.sendDeletion())
+        assertEquals(DeletionAnswer.Unknown, process.sendDeletion())
         val token = process.tokenHere()
         process.life.signOut()
         server.isSilent = false
@@ -1060,14 +1066,14 @@ open class AccountLifeTests {
         val request = phone.start().notes.deletions().wishes.single().request
         val next = phone.start()
         assertNotNull(next.signIn(a))
-        assertEquals(DeletionAnswer.Unknown, next.life.sendDeletion())
+        assertEquals(DeletionAnswer.Unknown, next.sendDeletion())
         // Whoever is back sees that the account is there, so nothing waits for ever.
         phone.copy(temporary.resolve("then-${count++}")).let { other ->
             other.start(server.copy()).life.payOwed()
             assertEquals(emptySet<String>(), other.owedFiles())
         }
         next.life.wantDeletion()
-        assertEquals(DeletionAnswer.Deleted, next.life.sendDeletion())
+        assertEquals(DeletionAnswer.Deleted, next.sendDeletion())
         assertEquals(setOf(request), server.requests[a.id])
         assertEquals(emptySet<String>(), phone.owedFiles())
     }
@@ -1251,7 +1257,7 @@ open class AccountLifeTests {
         val process = phone().start()
         val tokens = List(3) { server.open(a) }
         for (token in tokens) {
-            val _ = process.life.signIn(a.signedIn, token)
+            val _ = process.life.signIn(process.life.begins(), a.signedIn, token)
             val id = token.read { ResetProofs.tokenID(it)!! }
             if (token !== tokens.last()) process.life.ended(id, if (token === tokens.first()) ProofWord.Proof(a.id, 5uL) else ProofWord.CannotSay, null)
         }
@@ -1266,7 +1272,7 @@ open class AccountLifeTests {
         server.isSilent = true
         repeat(FixedChoices.messagesResetProofSendLimit + 2) {
             server.open(a).use { token ->
-                val _ = process.life.signIn(a.signedIn, token)
+                val _ = process.life.signIn(process.life.begins(), a.signedIn, token)
                 process.life.ended(token.read { ResetProofs.tokenID(it)!! }, ProofWord.CannotSay, null)
             }
         }

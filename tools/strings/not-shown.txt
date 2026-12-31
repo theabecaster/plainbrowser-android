@@ -373,6 +373,7 @@ core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Outgoing.k
 core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/Outgoing.kt	Outgoing	what toString says instead of the content
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/OwedNotes.kt	Deletions	what toString says instead of the content
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/UnsentRows.kt	Record	what toString says instead of the content
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/AccountLife.kt	Standing	what toString says instead of the content
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Owed	a folder
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Latn	the code of a script, compared and never shown
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Cyrl	the code of a script, compared and never shown
@@ -391,6 +392,7 @@ engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPro
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewProfiles.kt	=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=	the attributes of a cookie, never shown
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Engine	a folder
 app/src/measure/kotlin/com/plainbrowser/app/SearchStandIn.kt	A page about herons, number 	a made-up row of the measured search, in no release
+engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreFolder.kt	Stored	the name of a type in a log, never shown
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Handed	a folder
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/Pictures.kt	Pictures	a folder of an isolated run
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/MessagesStore.kt	conversation_server_id, sender_account, sender_device, client_id	part of an SQL statement: no screen shows it

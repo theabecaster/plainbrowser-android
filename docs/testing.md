@@ -135,6 +135,7 @@ A PC with x86_64 processors beside the test Macs, for JVM tests, mutants and tic
   `PhoneSettings.putBack { }`. The lint fails for such a command anywhere else in the tests.
   It stands in the case that needs it, never in a set-up: what every case of a suite needs, `PhoneByDay` and `PhoneInMotion` give without a setting. Emulator only,
   since every case walks through all looks of the phone: `PartPicturesTest`, `SheetPicturesTest`.
+- **`EveryWordTests` has three sizes.** Every run takes about 2,000 cases; whoever changes what signs in, signs out or deletes an account adds `-Pplain.walkSeeds=1`; the final head of that change and each release take all of them, `-Pplain.walkSeeds=1000`.
 - **A case that measures a motion runs in `SteadyFrames.judge { }`** (`:testing:phone`): an emulator loses frames for a while after its start. It waits for 60 frames in a row in time and
   fails after 30 s without them. The case takes the place at each frame and judges it by the frame's time (`StepsInTime`, `MovingFrames`): after a stall it may be far on, with frames in
   time that is a jump.

@@ -20,6 +20,9 @@ import java.util.UUID
 /** Nothing can be said of it now: the phone is locked, or its disk or Keystore failed. Nothing has changed, and it is asked again. */
 class NotNow : IOException("cannot be read now")
 
+/** More tokens may prove a Start Fresh than one request takes, and the server has not said which of them do. Nothing was sent. */
+class NotAsked : IOException("the server has not answered")
+
 /** A later version of Plain wrote this note. It and its key stay for that one, and what needs the note waits. */
 class LaterNote : IOException("a note of a later version")
 
@@ -36,6 +39,7 @@ class Deletions(val debts: Map<ID16, PendingDelete> = emptyMap(), val wishes: Li
  * What outlives Sign Out, in a folder beside that of Messages and in no backup (docs/plan/05, 2.24):
  *
  * - `signouts.json`: for each session the server still has to end, the id of its token and the route.
+ * - `leaving.json`: the session whose Sign Out was asked for and could not be done yet, by the id of its token.
  * - `deletions.json`: accounts whose deletion is asked for or owed here, by their ids.
  * - `signout-<id of the token>.note`: what that session had not sent ([OwedNote]). It is sealed as a whole, under a key of its own among the phone's secrets.
  * - `later-<random id>.note`: the same, for the next session of the account. There is one for each account at most.
@@ -123,6 +127,23 @@ class OwedNotes(
         if (now.size > seen.size) files.write(DAMAGE, now.joinToString("\n").encodeToByteArray())
         return now.size >= FixedChoices.damagedLedgerRecoveryAttempts
     }
+
+    /**
+     * The token's id of the session that a person wanted to leave, and could not yet. Null: nobody does.
+     *
+     * @throws IOException it cannot be read, or it is damaged. That is never "nobody", and never anybody either.
+     */
+    suspend fun leaving(): ID16? {
+        val _ = custody.items()
+        val content = files.read(LEAVING) ?: return null
+        return orNull { JSONObjectReader(StrictJSON.parse(content)).id("token") } ?: throw NotNow()
+    }
+
+    /** Whatever it says, and whether or not it can be read. */
+    suspend fun isLeavingThere() = LEAVING in files.names()
+
+    /** @throws IOException */
+    suspend fun writeLeaving(token: ID16?) = if (token == null) files.delete(LEAVING) else files.write(LEAVING, json("token" to JSONValue.Text(token.uuidString)).serialized())
 
     private fun signOut(from: JSONObjectReader) = OwedSignOut(from.id("token"), from.bool("banned"))
     private fun wish(from: JSONObjectReader) = DeletionWish(from.id("account"), from.id("token"), from.id("request"), from.bool("sent"))
@@ -243,6 +264,7 @@ class OwedNotes(
 
     private companion object {
         const val SIGN_OUTS = "signouts.json"
+        const val LEAVING = "leaving.json"
         const val DELETIONS = "deletions.json"
         const val DAMAGED = "deletions.damaged"
         const val DAMAGE = "deletions.damage"

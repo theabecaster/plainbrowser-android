@@ -8,9 +8,11 @@ import com.plainbrowser.core.http.HttpFailure
 import com.plainbrowser.core.http.PlainApi
 import com.plainbrowser.core.messagescore.ID16
 import com.plainbrowser.core.messagescore.MemberException
+import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.QueueRow
 import com.plainbrowser.core.messagescore.StreamEvent
 import java.io.IOException
+import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -29,6 +31,7 @@ import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -75,6 +78,9 @@ class AnyMomentWalkTests {
             check(most < 20_000) { "it never rests" }
         }
     }
+
+    /** Who asks, wherever its question leads. */
+    private class Asker(val name: Int) : AbstractCoroutineContextElement(Asker) { companion object : CoroutineContext.Key<Asker> }
 
     private enum class Word { ACTIVE, BANNED, GONE }
 
@@ -170,11 +176,16 @@ class AnyMomentWalkTests {
         private val disk = Vault(null)
         private val vault = object : SessionVault {
             override suspend fun load() = slowly { disk.load() }
-            override suspend fun ended(session: SavedSession, why: SessionEnd?) = slowly { disk.ended(session, why) }
+            override fun stops(session: SavedSession) {}
+            // The key of a scan stops before anybody asks. While the disk takes its time for the refusal of one caller, that one waits for no status, and its one try begins after it.
+            override suspend fun refused(session: SavedSession) {
+                val name = currentCoroutineContext()[Asker]?.name
+                if (name in askers) askers[name!!] = null
+                try { slowly { disk.refused(session) } } finally { if (name in askers) askers[name!!] = statuses }
+            }
+            override suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord) = slowly { disk.ended(session, why, word) }
+            override suspend fun isOwnDeletion(session: SavedSession) = false
             override suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?) = slowly { disk.banned(session, isBanned, rule) }
-            override suspend fun signedOut(session: SavedSession) = slowly { disk.signedOut(session) }
-            override suspend fun owedSignOuts() = slowly { disk.owedSignOuts() }
-            override suspend fun signOutHeard(token: SessionToken) = slowly { disk.signOutHeard(token) }
         }
 
         private val rows = object : QueueReceiver {
@@ -376,7 +387,7 @@ class AnyMomentWalkTests {
         private fun ask() {
             asks.removeAll { it.isCompleted }
             val name = ++names
-            asks += scope.launch {
+            asks += scope.launch(Asker(name)) {
                 askers[name] = null
                 try { messages.ask { ApiCall("GET", "/v1/unread?$name", it) } } catch (_: ServerError) { } finally { askers -= name }
             }
@@ -387,7 +398,8 @@ class AnyMomentWalkTests {
             scope.launch { isFront = isActive; rested(); messages.setActive(isActive) }
         }
 
-        private fun begin(session: SavedSession) { turning = scope.launch { messages.begin(session) } }
+        private val deleted = HashSet<Int>()
+        private fun begin(session: SavedSession) { turning = scope.launch { messages.change { } } }
 
         /** What one walk does more often than another: nothing, operations, streams, or sessions that begin and end. The numbers are those of [step]. */
         private val theme = one(emptyList(), listOf(41, 65, 65, 65, 71, 71, 71, 101), listOf(44, 86, 86), listOf(44, 59, 65, 65, 65, 83, 84), listOf(51, 53, 53, 59, 59, 59, 81, 92))
@@ -420,7 +432,8 @@ class AnyMomentWalkTests {
                 in 44..49 -> { did("front ${!wantsFront}"); front(!wantsFront) }
                 50 -> repeat(random.nextInt(2, 5)) { did("quick ${!wantsFront}"); front(!wantsFront) }
                 in 51..52 -> if (truths.size < 100 && !isTurning) {
-                    val (n, new) = random.nextInt(3) to truths.size + 1
+                    // Nobody signs in with an account that is deleted: its id is never given again.
+                    val (n, new) = (0..2).filter { it !in deleted }.random(random) to truths.size + 1
                     did("begin $n")
                     truths[new] = Truth(n)
                     disk.session = SavedSession(account(n), token(new))
@@ -429,8 +442,8 @@ class AnyMomentWalkTests {
                 // Something of the session has changed, its enrolment above all: it begins again with the token that it has.
                 in 53..55 -> if (!isTurning) disk.session?.let { did("begin again"); begin(it) }
                 56 -> { did("start"); scope.launch { messages.start() } }
-                57 -> if (!isTurning) { did("sign out"); turning = scope.launch { try { messages.signOut() } catch (_: IOException) { } } }
-                58 -> { did("settle"); scope.launch { messages.settleSignOuts() } }
+                57 -> if (!isTurning) { did("sign out"); turning = scope.launch { try { messages.change { slowly { disk.signedOut() } } } catch (_: IOException) { } } }
+                58 -> { did("look"); scope.launch { messages.refresh() } }
                 in 59..64 -> { did("ask"); ask() }
                 in 65..70 -> { val n = if (random.nextInt(4) > 0) present?.value?.account ?: 0 else random.nextInt(3); did("wish $n"); wish(n) }
                 in 71..74 -> wishes.flatten().filter { it.isActive }.randomOrNull(random)?.let { did("leave a wish"); it.cancel() }
@@ -438,7 +451,14 @@ class AnyMomentWalkTests {
                 76 -> { val n = random.nextInt(3); if (!forgetting[n] && wishes[n].none { it.isActive }) { did("forget $n"); forgetting[n] = true; scope.launch { if (operations[n].forget(INVITE)) rounds[n]++; forgetting[n] = false } } }
                 in 77..78 -> present?.value?.takeIf { it.word == Word.ACTIVE }?.let { did("ban"); it.word = Word.BANNED }
                 in 79..80 -> present?.value?.takeIf { it.word == Word.BANNED }?.let { did("lift"); it.word = Word.ACTIVE }
-                in 81..82 -> present?.value?.let { did("the server ends it"); it.word = Word.GONE; it.reason = SessionEnd.entries.randomOrNull(random).takeIf { random.nextInt(4) > 0 }; it.isSilent = random.nextInt(3) == 0 }
+                in 81..82 -> present?.value?.let {
+                    did("the server ends it")
+                    val why = SessionEnd.entries.randomOrNull(random).takeIf { random.nextInt(4) > 0 && (it != SessionEnd.DELETED || deleted.size < 2) }
+                    // A deletion ends each session of its account.
+                    if (why == SessionEnd.DELETED) deleted += it.account
+                    for (one in if (why == SessionEnd.DELETED) truths.values.filter { other -> other.account == it.account } else listOf(it)) { one.word = Word.GONE; one.reason = why }
+                    it.isSilent = random.nextInt(3) == 0
+                }
                 83 -> present?.value?.let { did("silent"); it.isSilent = true }
                 84 -> { did("refuses all ${!refusesAll}"); refusesAll = !refusesAll }
                 85 -> if (random.nextInt(12) == 0) { did("426"); refusesVersion = true }

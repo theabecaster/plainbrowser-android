@@ -1,5 +1,6 @@
 package com.plainbrowser.engine.messages
 
+import com.plainbrowser.core.http.PlainHttp
 import com.plainbrowser.core.messagescore.Identifiers
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -54,8 +55,9 @@ class BreakEverywhereTests {
             phone.messages.setActive(true)
             wish("third")
             until("the stream is back") { phone.connection == ConnectionState.CONNECTED }
-            phone.messages.signOut()
-            withTimeout(10.seconds) { while (!phone.messages.settleSignOuts()) yield() }
+            phone.signOut()
+            val ending = AccountServer({ PlainHttp.api(server.loopback.server, NAME) }, { }, phone.version, { _, _ -> {} }) { _, _ -> NoteAnswer.Sent }
+            withTimeout(10.seconds) { while (ending.signOut(token(1)) == null) yield() }
 
             assertEquals(listOf("first", "second", "third").map { "{\"wish\":\"$it\"}" }, server.effects.toList())
             assertEquals((1uL..rows.at).toList(), rows.taken.toList())

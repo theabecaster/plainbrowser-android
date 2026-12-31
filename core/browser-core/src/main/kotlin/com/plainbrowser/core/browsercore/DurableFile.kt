@@ -54,9 +54,9 @@ private fun File.makeForGood() {
     syncFolder()
 }
 
-/** One step, which needs no room on the disk. */
-fun File.takesPlaceOf(file: File) {
-    step(DiskStep.Move, file) { Files.move(toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING) }
+/** One step, which needs no room on the disk. [within] does it, for whoever has to look at something in the same moment, and leaves it when that is so. What the drive then takes long for comes after it. */
+fun File.takesPlaceOf(file: File, within: (move: () -> Unit) -> Unit = { it() }) {
+    within { step(DiskStep.Move, file) { val _ = Files.move(toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING) } }
     file.syncFolder()
 }
 

@@ -8,6 +8,8 @@
 1 core/http/src/test/kotlin/com/plainbrowser/core/http/ServerClientsTests.kt
 3 core/sqlite/src/test/kotlin/com/plainbrowser/core/sqlite/NativeBackendTests.kt
 1 core/sqlite/src/test/kotlin/com/plainbrowser/core/sqlite/TestSupport.kt
+1 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/AccountLifecycleTests.kt
+3 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/EveryWordTests.kt
 2 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/LiveMessagesTests.kt
 1 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/Phone.kt
 1 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/ServerRowsTests.kt

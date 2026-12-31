@@ -5,8 +5,10 @@ import com.plainbrowser.core.http.ApiCall
 import com.plainbrowser.core.messagescore.Base64URL
 import com.plainbrowser.core.messagescore.Bytes32
 import com.plainbrowser.core.messagescore.ID16
+import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.QueueRow
 import com.plainbrowser.core.messagescore.StreamEvent
+import java.io.IOException
 import kotlin.time.Duration
 
 /** What stands behind `Bearer`: 32 bytes as base64url. It prints only its name, and two are equal when they are the same. */
@@ -28,24 +30,42 @@ data class SavedSession(
     override fun toString() = "SavedSession"
 }
 
-/**
- * Where the session is kept. The real one comes with the sign-in (docs/plan/05, M6.3). Each write is for the session it names, and does nothing when
- * another one is stored by then.
- */
-interface SessionVault {
-    suspend fun load(): SavedSession?
+/** Who is signed in here, as the disk has it. */
+sealed class Loaded {
+    class Here(val session: SavedSession) : Loaded()
+    data object Nobody : Loaded()
 
-    /** The server has ended it. That it is over is on the disk before the token goes. [SessionEnd.DELETED]: all of the account goes, its key too. */
-    suspend fun ended(session: SavedSession, why: SessionEnd?)
+    /** The server has ended the session, or its token is gone: the person signs in again. */
+    class Over(val account: ID16, val why: SessionEnd?, val isBanned: Boolean = false, val rule: Int? = null) : Loaded()
+
+    /** It cannot be told now, or the person has left and that waits. [isKnown]: only the token is missing, and somebody is signed in. */
+    class NotNow(val isKnown: Boolean) : Loaded()
+
+    final override fun toString(): String = javaClass.simpleName
+}
+
+/** Where the session is kept ([LifeVault]). Each write is for the session it names, and does nothing when another one is stored by then. */
+interface SessionVault {
+    suspend fun load(): Loaded
+
+    /** The key of a scan serves this session no more, from now on. It waits for nobody and nothing, and [refused] or [ended] writes it down. */
+    fun stops(session: SavedSession)
+
+    /** The server has not taken its token, or has revoked its stream, and nobody knows yet what that means. What must not wait for the answer happens now. It throws nothing. */
+    suspend fun refused(session: SavedSession)
+
+    /** The server has ended it. That it is over is on the disk before the token goes. [SessionEnd.DELETED]: all of the account goes, its key too. [word]: what it says of the token. */
+    suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord)
+
+    /**
+     * Its account was deleted because somebody here has asked for that.
+     *
+     * @throws IOException it cannot be told now
+     */
+    suspend fun isOwnDeletion(session: SavedSession): Boolean
 
     /** Whether it is banned now, and by which rule. */
     suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?)
-
-    /** Signed out by the person: in one write the session goes, and its token stands among those that the server must still hear of. */
-    suspend fun signedOut(session: SavedSession)
-
-    suspend fun owedSignOuts(): List<SessionToken>
-    suspend fun signOutHeard(token: SessionToken)
 }
 
 /** Asks the server in the name of whoever is signed in. */

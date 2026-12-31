@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Breaks the rules of the account against its server, of a remembered Sign Out and of a stopped key of a scan one by one, in a copy, and checks that the tests notice each.
+
+scripts/account-server-mutants.py [part of a name ...]
+
+Runs in the job queue. It takes about half a minute for each rule. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
+"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+import mutants  # noqa: E402
+
+LIFE, NOTES, SERVER, VAULT, ACCOUNT, LIVE = "AccountLife.kt", "OwedNotes.kt", "AccountServer.kt", "LifeVault.kt", "MessagesAccount.kt", "LiveMessages.kt"
+FOLDER, FILE, ADAPTER, CUSTODY = "StoreFolder.kt", "SessionFile.kt", "StoreAccountFolder.kt", "KeyCustody.kt"
+
+# Name, file, the line as it is, the line broken.
+BREAKS = [
+    ("wish: nothing is remembered", LIFE, "if (token == null || !turn { remember(token) }) throw error }", "throw error }"),
+    ("wish: an unknown owner is remembered as nobody", LIFE, "if (token == null || !turn { remember(token) }) throw error }", "if (token != null && !turn { remember(token) }) throw error }"),
+    ("wish: it is in memory alone", LIFE, "        orOwed { notes.writeLeaving(token) }\n", ""),
+    ("wish: a disk that refuses it forgets it", LIFE, "orOwed { notes.writeLeaving(token) }", "notes.writeLeaving(token)"),
+    ("wish: one that cannot be read is none", LIFE, "leaving = notes.leaving()", "leaving = try { notes.leaving() } catch (_: IOException) { null }"),
+    ("wish: it ends the next session", LIFE, "it.here()?.token == token && it.isEraseOwed != true", "it.here() != null && it.isEraseOwed != true"),
+    ("wish: it stays when it is done", LIFE, "        turn(::endWish)\n", ""),
+    ("wish: one of a session that is gone stays", LIFE, "is Session.Here -> if (wish().let { it != null && it != session.token }) endWish()", "is Session.Here -> {}"),
+    ("wish: one of nobody stays", LIFE, "Session.Nobody -> endWish()", "Session.Nobody -> {}"),
+    ("wish: the server is asked meanwhile", LIFE, "        if (isWaiting()) return\n", ""),
+    ("wish: a start goes on with it", LIFE, "return isLocalDone()\n", "finishSignOut()\n"),
+    ("wish: a locked phone clears what stands outside", LIFE, "if (leaving != null || notes.isLeavingThere()) traces.clear()", "traces.clear()"),
+    ("wish: what is outside stays", LIFE, "        orOwed { notes.writeLeaving(token) }\n        orOwed { traces.clear() }\n", "        orOwed { notes.writeLeaving(token) }\n"),
+    ("wish: damage is no wish", NOTES, '.id("token") } ?: throw NotNow()', '.id("token") }'),
+    ("wish: coming back does not try it", ACCOUNT, "        if (who == Who.Leaving) live.change { life.finishSignOut() }\n", ""),
+    ("stop: the status is asked first", LIVE, "                stopKey(session)\n                if (isOld)", "                if (isOld)"),
+    ("stop: a revoked stream does not stop it", LIVE, "            state.owe()\n            stopKey(session)\n", "            state.owe()\n"),
+    ("stop: any token stops it", FOLDER, "before == null || before.servingJoinedKey != null && !before.isStopped) return", "before == null) return"),
+    ("stop: the disk is not told", FOLDER, "if (after != before) file.write(after); null }", "null }"),
+    ("stop: a key that cannot be recorded stays", LIFE, "                if (!isWritten) orOwed { custody.deleteJoined(account) }\n", ""),
+    ("stop: it is not tried again", LIFE, "        turn(::settleStop)\n        if (isWaiting())", "        if (isWaiting())"),
+    ("stop: one that was left stays", FOLDER, "before.servingJoinedKey != null && !before.isStopped) return", "!before.isStopped) return"),
+    ("stop: the end of a session does not stop it", LIFE, "            stops(token)\n            settleStop()\n", ""),
+    ("stop: a disk that refuses lets it serve", FOLDER, "fun stopJoined(tokenID: String) { synchronized(swap) { stopped += tokenID } }", "fun stopJoined(tokenID: String) { val _ = tokenID }"),
+    ("stop: the old list serves again", FILE, "joinRevoked = joinCheckpoint.key, joinCheckpoint = null", "joinRevoked = joinCheckpoint.key"),
+    ("stop: a new scan of the same key does not serve", FOLDER, "before.joinRevoked.takeIf { it != checkpoint.key }", "before.joinRevoked"),
+    ("stop: a stopped key seals", ADAPTER, "session.servingJoinedKey == item.key.hex)", "true)"),
+    ("stop: whoever asked takes it along", LIVE, "withContext(NonCancellable) { vault.refused(session) }", "vault.refused(session)"),
+    ("stop: it waits for whoever changes the session", LIVE, "        vault.stops(session)\n        val end", "        val end"),
+    ("stop: the next sign-in takes the key over", FOLDER, "if (before?.isStopped == true) ready = ready.withoutJoinedKey()", "if (true) return next.also(file::write)"),
+    ("stop: a new scan does not end it", FOLDER, "        before.tokenID?.let(stopped::remove)\n", ""),
+    ("stop: a scan that the disk refused ends it", FOLDER, "            if (wasStopped) stopJoined(before.tokenID!!)\n", ""),
+    ("stop: one between the move and the end of a sign-in is lost", FOLDER, "        if (written.servingJoinedKey != null && before?.isStopped == true) stopJoined(written.tokenID!!)\n", ""),
+    ("stop: one right before the move is lost", FOLDER, "isIn = ready.servingJoinedKey == null || before?.isStopped != true", "isIn = true"),
+    ("stop: it is said on the thread of whoever asks", LIVE, "withContext(own + NonCancellable) { val _ = heard(SavedSession(account, token), number, error) }", "val _ = heard(SavedSession(account, token), number, error)"),
+    ("stop: a session that was prepared stays", FOLDER, " else file.dropPrepared()", ""),
+    ("end: the next work comes before it", LIVE, "            writeEnds()\n            result", "            result"),
+    ("end: a deletion counts for whoever is here alone", LIFE, "(account ?: session?.account?.takeIf { isHere })", "session?.account?.takeIf { isHere }"),
+    ("unreadable: a wish is about nobody", LIFE, "it.here()?.token == token && it.isEraseOwed", "(it.session as? Session.Here)?.token == token && it.isEraseOwed"),
+    ("unreadable: the server's word is taken", LIFE, "            val session = folder.facts().here()\n            // Also", "            val session = folder.facts().session as? Session.Here\n            // Also"),
+    ("unreadable: a decided sign-out needs the token", LIFE, "        if (session?.isOver == false && SecretItem.SignOutToken(session.token) in custody.items()) return session.token\n        return custody.token(SecretItem.Session)?.use { it.id }", "        val item = custody.token(SecretItem.Session)?.use { it.id }\n        return if (session?.isOver == false && SecretItem.SignOutToken(session.token) in custody.items()) session.token else item"),
+    ("server: silence is a yes to a sign-out", SERVER, "error.status == 401) SignOutConfirmation(error.word(bare = ProofWord.No)) else null", "error.status == 401) SignOutConfirmation(error.word(bare = ProofWord.No)) else SignOutConfirmation(ProofWord.CannotSay)"),
+    ("server: a 401 is no answer to a sign-out", SERVER, "error.status == 401) SignOutConfirmation(", "error.status == 402) SignOutConfirmation("),
+    ("server: silence is a no to a deletion", SERVER, "error.isUnknown || isRepeated", "isRepeated"),
+    ("server: an account that is gone was not deleted", SERVER, "        if (error is ServerError.Refused && error.isOfToken && error.reason == SessionEnd.DELETED) return DeletionAnswer.Deleted\n", ""),
+    ("server: any refusal of the status ends the session", SERVER, "error !is ServerError.Refused || !error.isOfToken", "error !is ServerError.Refused"),
+    ("server: the reason alone deletes", SERVER, "error.isOfToken && error.reason == SessionEnd.DELETED) return", "error.reason == SessionEnd.DELETED) return"),
+    ("server: a repeated deletion that is put off is a no", SERVER, "error.isUnknown || isRepeated && error is ServerError.Refused && error.isPutOff", "error.isUnknown"),
+    ("server: the session does not hear why its deletion was refused", SERVER, "        hears(error)\n", "        val _ = hears\n"),
+    ("deletion: one is repeated from the first time on", LIFE, "        ask(wish, isRepeated)\n", "        ask(wish, isRepeated || true)\n"),
+    ("deletion: it is for the session of before", LIFE, "if (event is LifecycleEvent.DeleteAccount) event.copy(askedEpoch = epoch) else event", "event"),
+    ("deletion: a late answer writes the note anew", LIFE, "val there = notes.note(id)\n", "val there: OwedNote? = notes.note(id) ?: note\n"),
+    ("deletion: it is said to be done before it is written", LIFE, "            debts { all ->\n                val there", "            if (isOwn) deletedHere += step.account\n            debts { all ->\n                val there"),
+    ("vault: a session that is over begins", VAULT, "if (stored.isInvalid) return", "if (false) return"),
+    ("vault: any token is this session's", VAULT, "if (it.id.uuidString == stored.tokenID) it.sent() else null", "it.sent()"),
+    ("vault: a token that cannot be read now is over", VAULT, "return Loaded.NotNow(isKnown = true)", "return Loaded.Over(null, stored.isBanned, rule)"),
+    ("vault: a wish is nobody", VAULT, "Who.Leaving, Who.NotNow, Who.Damaged -> Loaded.NotNow(isKnown = false)", "Who.Leaving -> Loaded.Nobody\n        Who.NotNow, Who.Damaged -> Loaded.NotNow(isKnown = false)"),
+    ("vault: a ban is for whoever is here", VAULT, "if (it.tokenID == name) it.copy(", "if (true) it.copy("),
+    ("live: the reason goes when nobody is here", LIVE, "deletionOf(it.whose)?.let(::shown) ?: Shown(", "Shown("),
+    ("account: a late sign-in is taken", LIFE, "if (person != null) attempt !== standing else standing", "if (person != null) false else standing"),
+    ("account: a late sign-in stays on at the server", ACCOUNT, "            life.disown(token)\n            payBehind()\n            if (error is PlanIsOld) return", "            if (error is PlanIsOld) return"),
+    ("account: a question that is replaced stays on", LIFE, "Standing(epoch, leftDebt = void()).also { attempt = it }", "Standing(epoch).also { attempt = it }"),
+    ("account: a yes counts twice", LIFE, "{ question = null; asked.token.close() }", "{ }"),
+    ("account: a sign-in is taken twice", LIFE, " else attempt = null\n", "\n"),
+    ("account: the answer to a question leaves its sign-in open", LIFE, "            attempt = null\n            question = Taken", "            question = Taken"),
+    ("account: a token that is here is ended", LIFE, "it.id in adopted || ", ""),
+    ("account: the token of the open question is ended", LIFE, " || it.id == question?.token?.id", ""),
+    ("account: a departure ends what begins after it", LIFE, "        if (departed == token) return\n", ""),
+    ("account: a departure that was refused ends what begins after it", LIFE, "return true.also { departs(token) }", "return true.also { val _ = void() }"),
+    ("account: a token that only the file names goes without a word", LIFE, "session.isBanned) { goes(session) }", "session.isBanned) {}"),
+    ("end: a disk that cannot be read hides a deletion", LIVE, "        if (now is Loaded.NotNow && deletionOf(shown.value.whose) != null) return@turn\n", ""),
+    ("end: a stronger word comes too late", LIFE, "            val isHere = session?.token == token\n", "            val isHere = session?.token == token && !session.isOver\n"),
+    ("live: a start that could not read all is done", LIFE, "hasStarted = call.couldRead", "hasStarted = true"),
+    ("live: a start whose session could not be mended is done", LIFE, "couldRead = isReconciled && ", "couldRead = "),
+    ("deletion: an answer whose asker is gone is not heard", LIVE, "{ error -> withContext(own + NonCancellable)", "{ error -> withContext(own)"),
+    ("account: a yes is for whoever is here", LIFE, "            goes(session)\n            if (session != null && facts", "            if (session != null && facts"),
+    ("account: a no while the yes fails is forgotten", LIFE, "if (question === asked) { val _ = void() }", "{ val _ = asked }"),
+    ("account: a sign-out leaves the question", LIFE, "Standing(epoch, leftDebt = void()) }", "Standing(epoch) }"),
+    ("account: the server is not told of a sign-out", ACCOUNT, "life.signOut(tapped) } } finally { payBehind() }", "life.signOut(tapped) } } finally { }"),
+    ("account: a sign-out waits for the server", ACCOUNT, "life.signOut(tapped) } } finally { payBehind() }", "life.signOut(tapped) } } finally { payOwed() }"),
+    ("account: a deletion stays shown", ACCOUNT, "        live.refresh()\n        val answer", "        val answer"),
+    ("account: the own deletion is news from elsewhere", LIVE, "end.isOwn = vault.isOwnDeletion(end.session)", "end.isOwn = false"),
+    ("account: a sign-out is for whoever is here", LIFE, "standing != null && epoch != standing.epoch", "false"),
+    ("account: the server's word ends what the person begins", LIFE, "if (isOwn && session?.account == step.account) {", "if (session?.account == step.account) {"),
+    ("account: a deletion ends what is begun after it", LIFE, "            if (isOwn && session?.account == step.account) { val _ = void() }\n", ""),
+    ("account: a sign-out ends what is begun after it", LIFE, "{ if (isCurrent) goes(session) }", "{ }"),
+    ("word: a deletion is for its own token alone", LIVE, "it.why == SessionEnd.DELETED && it.session.account == account", "false"),
+    ("end: a weaker word takes its place", LIVE, "it == null || it.strength < end.strength", "true"),
+    ("end: a session that comes again keeps its account", LIVE, "            if (end.isWritten) { end.isWritten = false; writeEnds() }\n", ""),
+    ("end: it is written and does not show", LIVE, "            refresh()\n        }\n    }\n", "            turn { writeEnds() }\n        }\n    }\n"),
+    ("end: a refusal of the disk is forgotten", LIFE, "        if (event is LifecycleEvent.SessionEnded && !event.isSessionSaved) throw NotKept()\n", ""),
+    ("end: it is about whoever signed in since", LIFE, "LifecycleEvent.SessionEnded(token, word, isSaved) to Standing(epoch)", "LifecycleEvent.SessionEnded(token, word, isSaved) to null"),
+    ("deletion: two are asked for at once", LIFE, "asking.getOrPut(account, ::Mutex)", "asking[account] ?: Mutex()"),
+    ("deletion: the yes is asked for again", LIFE, "deletedThere += event.account", "Unit"),
+    ("deletion: a file that cannot be read says no", LIFE, "account in deletedHere || notes.deletions().wishes.any { it.account == account && it.isSent } }", "account in deletedHere || try { notes.deletions().wishes.any { it.account == account && it.isSent } } catch (_: IOException) { false } }"),
+    ("account: a sign-out that waits leaves a sign-in open", LIFE, "        if (departed != token) { val _ = void() }\n", ""),
+    ("account: whoever is cancelled keeps what it took", LIFE, "withContext(NonCancellable) { turn { signingOut -= reserved } }", "turn { signingOut -= reserved }"),
+    ("account: a locked start is not made up for", ACCOUNT, "if (!life.hasStarted) life.start { live.refresh() } else if", "if"),
+    ("word: a sign-out does not pass it on", SERVER, "hears(account, token)(error)", "Unit"),
+    ("word: whose a token was is forgotten", LIFE, "needed + owed)", "needed)"),
+    ("word: a deletion that another question heard of is not done", LIFE, "            if (isOwn) deletedHere += step.account\n", ""),
+    ("account: the token of a sign-in stays open", ACCOUNT, "token.use { take(begun, person, it) }", "take(begun, person, token)"),
+    ("account: a second tap is a fault", LIFE, "if (who() != Who.Nobody) throw error", "throw error"),
+    ("account: what the disk does not owe is forgotten", LIFE, "            homeless += token\n            isKept = true\n", ""),
+    ("account: what the disk does not owe holds the person", LIFE, "            logged(error)\n            homeless += token\n            isKept = true\n", "            throw error\n"),
+    ("stop: a key that was stopped meanwhile seals", ADAPTER, "            if (serving(rows) != names) records = emptyList()\n", ""),
+    ("account: a sign-out that was refused too late is said to have failed", LIFE, "catch (error: IOException) {\n            // Tapped twice", "catch (error: PlanIsOld) {\n            // Tapped twice"),
+    ("account: whoever asked takes the sign-out along", ACCOUNT, "override suspend fun signOut() = withContext(NonCancellable) {", "override suspend fun signOut() = run {"),
+]
+# What happens when two things meet, or something cannot be read.
+MEET = ["RefusalOrderTests", "StaleDecisionTests", "UnreadableSessionTests", "EveryWordTests"]
+TESTS = {
+    LIFE: ["RememberedSignOutTests", "JoinedKeyStopTests", "MessagesAccountTests", "AccountLifecycleTests", *MEET], NOTES: ["RememberedSignOutTests"],
+    SERVER: ["AccountServerTests", "MessagesAccountTests", *MEET], VAULT: ["MessagesAccountTests", "AccountLifecycleTests"], ACCOUNT: ["MessagesAccountTests", "AccountLifecycleTests", *MEET],
+    LIVE: ["MessagesAccountTests", "AccountLifecycleTests", *MEET], FOLDER: ["JoinedKeyStopTests", *MEET], FILE: ["JoinedKeyStopTests"], ADAPTER: ["JoinedKeyStopTests", "RefusalOrderTests"], CUSTODY: ["JoinedKeyStopTests"],
+}
+
+if __name__ == "__main__":
+    sys.exit(mutants.main("account-server-mutants", BREAKS, TESTS, module="engine/messages", only=sorted(set().union(*TESTS.values()))))

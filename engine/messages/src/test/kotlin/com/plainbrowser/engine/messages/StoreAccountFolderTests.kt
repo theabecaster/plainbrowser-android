@@ -54,7 +54,7 @@ class StoreAccountFolderTests {
 
     private suspend fun LifeProcess.lives() {
         val lease = signIn(a)!!
-        custody.storeJoined(a.id, a.key, lease)
+        scan(a, lease)
         folder.store("chat", null, a.text("message"))
         folder.store("record", kept, a.text("record"))
         folder.store("forget", gone, a.text("deleted message"))
@@ -221,10 +221,11 @@ class StoreAccountFolderTests {
         assertTrue(phone.store.setReadable(false))
         val process = phone.start()
         assertTrue(runCatching { process.folder.take() }.exceptionOrNull() is IOException)
-        assertTrue(runCatching { process.life.signOut() }.exceptionOrNull() is IOException)
-        assertEquals(a.id, (process.life.who() as Who.Here).account)
-        assertTrue(phone.store.setReadable(true))
         process.life.signOut()
+        assertEquals(Who.Leaving, process.life.who())
+        assertTrue(phone.store.setReadable(true))
+        process.life.finishSignOut()
+        assertEquals(Who.Nobody, process.life.who())
         process.life.payOwed()
         assertEquals(setOf(gone) to setOf(kept), server.forgotten[a.id] to server.records[a.id]?.keys)
     }
@@ -239,6 +240,7 @@ class StoreAccountFolderTests {
         // It may say more later: that is not "nobody can say".
         assertTrue(session.setReadable(false))
         assertTrue(runCatching { phone.start().folder.take() }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { phone.start().real.folder.unsent() }.exceptionOrNull() is IOException, "also without a look at the keys")
         assertTrue(session.setReadable(true))
         session.writeText("half of i")
         assertEquals(b.id, phone.start().folder.take()?.account, "nobody can say who is signed in, and the store does")
@@ -251,7 +253,7 @@ class StoreAccountFolderTests {
             val phone = phone()
             LifeProcess(phone, server).run {
                 val lease = signIn(a)!!
-                custody.storeJoined(a.id, a.key, lease)
+                scan(a, lease)
                 folder.store("forget", gone, a.text("deleted message"))
                 real.open().write { it.execute("UPDATE account SET account_id = ?", arguments(owner.id.uuidString)) }
                 if (named != null) custody.token(SecretItem.Session)!!.use { held -> held.store { custody.writeOwed(SecretItem.ResetProof(false, named.id, 1u, held.id), it) } }
@@ -307,10 +309,10 @@ class StoreAccountFolderTests {
         process.lives()
         val item = phone.root.resolve("Keys").listFiles()!!.single { SecretItem.named(it.name).let { item -> item is SecretItem.Account && item.origin == Origin.Joined } }
         item.writeText("something else")
-        assertTrue(runCatching { process.life.signOut() }.exceptionOrNull() is IOException)
-        assertTrue(process.life.who() is Who.Here)
+        process.life.signOut()
+        assertEquals(Who.Leaving, process.life.who())
         // A file that does not open is lost once a later start has found it so too.
-        val tries = (0..9).asSequence().takeWhile { runBlocking { phone.start().run { runCatching { life.signOut() }.exceptionOrNull().also { if (it != null) assertTrue(it is IOException, "$it") } } } != null }.count()
+        val tries = (0..9).asSequence().takeWhile { runBlocking { phone.start().run { life.finishSignOut(); life.who().also { assertTrue(it == Who.Leaving || it == Who.Nobody, "$it") } } } != Who.Nobody }.count()
         assertTrue(tries in 0..2, "$tries")
         phone.start().life.payOwed()
         assertEquals(setOf(gone) to emptySet<ID16>(), server.forgotten[a.id] to server.records[a.id]?.keys.orEmpty())
@@ -445,7 +447,7 @@ class StoreAccountFolderTests {
             val session = process.real.folder.stored(process.real.folder.signedIn()!!)
             assertEquals(listOf(b.id, "Ben", "", null, null, false), session.run { listOf(account, handle, profileName, device?.uuidString, deviceKeyHash?.hex, isEnrolled) })
             assertTrue(runCatching { process.real.folder.open(process.real.folder.signedIn()!!) }.exceptionOrNull() is NotEnrolled)
-            process.custody.storeJoined(b.id, b.key, lease)
+            process.scan(b, lease)
             val (message, record) = b.text("message") to b.record()
             process.folder.store("chat", null, message)
             process.folder.store("record", record, b.text("record"))
@@ -478,7 +480,7 @@ class StoreAccountFolderTests {
         assertEquals(true to SessionEnd.REMOVED, folder.stored(folder.signedIn()!!).run { isInvalid to ended })
         assertNotNull(process.signIn(a))
         val after = folder.stored(folder.signedIn()!!)
-        assertEquals(before.copy(tokenID = after.tokenID, isEnrolled = false), after)
+        assertEquals(before.copy(tokenID = after.tokenID, isEnrolled = false, joinCheckpoint = null, joinRevoked = a.key.publicKey.hex), after, "all but what the end took")
         assertTrue(runCatching { folder.open(folder.signedIn()!!) }.exceptionOrNull() is NotEnrolled, "the server has let this device in for the session before")
         val shown = process.shown().toSet()
         // Another enrollment, and all that was here.

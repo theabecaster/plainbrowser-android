@@ -55,6 +55,10 @@ class OwedNoteTests {
         val now = sent + OwedNote(account, listOf(id(9)), listOf(record(8)))
         assertEquals(listOf(id(2), id(9)) to listOf(id(4), id(8)), now.without(sent, left).let { note -> note.forgets to note.records.map { it.id } })
         assertTrue(sent.without(sent, OwedNote(account)).isEmpty)
+        // The rest too: once it is up it goes, and a newer one does not.
+        assertTrue(whole.without(whole, OwedNote(account)).isEmpty)
+        val newer = OwedNote(account, rest = "a newer name".encodeToByteArray())
+        assertArrayEquals(newer.rest, (whole + newer).without(whole, OwedNote(account)).rest)
     }
 
     /** The record is on its way when the person deletes the message: that it went up does not mean that the forget did. */

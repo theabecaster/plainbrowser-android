@@ -72,7 +72,7 @@ internal class Person(val name: String, number: Int) {
 /** The server: it outlives every death of a phone. */
 internal class LifeServer : EndedSessions {
     /** [isHeld]: the phone has had its token on its disk, and from then on it has to end it. One that a death takes before that nobody can end, and it ends by itself. */
-    data class Known(val person: Person, var hasDevice: Boolean = true, var isOver: Boolean = false, var why: EndReason? = null, var isHeld: Boolean = false)
+    data class Known(val person: Person, var hasDevice: Boolean = true, var isOver: Boolean = false, var why: EndReason? = null, var isHeld: Boolean = false, var word: ProofWord = ProofWord.No)
 
     fun copy() = LifeServer().also { other ->
         other.sent += sent
@@ -87,6 +87,7 @@ internal class LifeServer : EndedSessions {
         other.isMixed = isMixed
         other.isSealed = isSealed
         other.unread += unread
+        other.confirmed += confirmed
     }
 
     /** The phone has the real store, so what comes up is sealed, and [unread] are those records that the account's key does not open. */
@@ -121,6 +122,15 @@ internal class LifeServer : EndedSessions {
 
     var isSilent = false
 
+    /** The sign-outs, by the text of the token, of which the phone has heard that they are done. */
+    val confirmed = HashSet<String>()
+
+    /** Those of which the phone asked for the end once more, and how often. */
+    val askedAfterYes = HashMap<ID16, Int>()
+
+    /** The sign-outs that the server has heard of, the last one last. */
+    val ended = Collections.synchronizedList(ArrayList<ID16>())
+
     /** The process that asks has died, and only a test still runs it. */
     var isAskerDead = false
 
@@ -131,6 +141,8 @@ internal class LifeServer : EndedSessions {
     var refuses = false
     var before: suspend (String) -> Unit = {}
 
+    /** What it says to a note, whatever holds by then: it was decided before. */
+    var toNote: ((OwedNote) -> NoteAnswer)? = null
     fun open(person: Person): Secret = Secret.random().also { sessions[text(it)] = Known(person) }
     fun known(token: Secret) = sessions.getValue(text(token))
     fun known(id: ID16) = sessions.entries.first { ResetProofs.tokenID(Base64URL.decode(it.key)!!) == id }.value
@@ -146,6 +158,7 @@ internal class LifeServer : EndedSessions {
     fun delete(person: Person) {
         deleted += person
         sessions.values.filter { it.person == person && !it.isOver }.forEach { it.isOver = true; it.why = EndReason.AccountDeleted }
+        for (known in sessions.values) if (known.person == person && known.word is ProofWord.Proof) { known.word = ProofWord.No; known.why = EndReason.AccountDeleted }
     }
 
     /** Two callers ended the same session at the same time. The second note is no such thing: it goes with the session that is on, and may go twice. */
@@ -164,21 +177,25 @@ internal class LifeServer : EndedSessions {
 
     private fun <T : Any> said(answer: T): T? = answer.takeIf { !losesAnswers }
 
-    override suspend fun status(token: SessionToken): StatusReply? {
+    override suspend fun status(token: SessionToken, account: ID16?): StatusReply? {
         if (!ask("status", token)) return null
         val known = sessions.getValue(token.text)
-        return said(if (!known.isOver) StatusReply.Live else StatusReply.SessionInvalid(known.why == EndReason.AccountDeleted, known.why == null, ProofWord.No, known.why))
+        return said(if (!known.isOver) StatusReply.Live else StatusReply.SessionInvalid(known.why == EndReason.AccountDeleted, known.why == null && known.word == ProofWord.No, known.word, known.why))
     }
 
-    override suspend fun signOut(token: SessionToken): SignOutConfirmation? {
+    override suspend fun signOut(token: SessionToken, account: ID16?): SignOutConfirmation? {
         if (!ask("sign out", token)) return null
         val known = sessions.getValue(token.text)
-        if (!known.isOver) known.isOver = true
-        return said(SignOutConfirmation(ProofWord.CannotSay))
+        ended += token.id
+        if (token.text in confirmed) { val _ = askedAfterYes.merge(token.id, 1, Int::plus) }
+        val word = if (known.isOver) known.word else ProofWord.CannotSay
+        known.isOver = true
+        return said(SignOutConfirmation(word))?.also { confirmed += token.text }
     }
 
     override suspend fun send(note: OwedNote, token: SessionToken): NoteAnswer {
         if (!ask("send", token)) return NoteAnswer.Waits(note)
+        toNote?.let { return it(note) }
         val known = sessions.getValue(token.text)
         if (known.person.id != note.account) isMixed = true
         return when {
@@ -200,7 +217,7 @@ internal class LifeServer : EndedSessions {
         }
     }
 
-    override suspend fun delete(token: SessionToken, request: ID16): DeletionAnswer {
+    override suspend fun delete(token: SessionToken, account: ID16, request: ID16, isRepeated: Boolean): DeletionAnswer {
         val person = sessions.getValue(token.text).person
         if (!isAskerDead) {
             if (sent.any { (other, of) -> of === person && other != request && other !in refusals }) isSentAnew = true
@@ -235,6 +252,9 @@ internal interface LifeFolder : AccountFolder, Unsent {
     /** Whatever a person could read in Messages now. */
     suspend fun shown(): List<String>
     suspend fun banned()
+
+    /** The list that a scan brings beside its key. */
+    suspend fun checkpoint(key: AccountKey) {}
 }
 
 /** The real one, with a store in it once something is written. */
@@ -253,6 +273,8 @@ internal class RealFolder(private val phone: LifePhone, custody: KeyCustody, tra
 
     /** As far as an engine comes that dies before the server's answer. */
     suspend fun beginEnrollment() { val session = folder.signedIn()!!; folder.beginEnrollment(session, ID16.random(), folder.stored(session).tokenID!!) }
+
+    suspend fun isLetIn() = try { folder.signedIn()?.let { folder.stored(it).isEnrolled } == true } catch (_: IOException) { false } catch (_: EraseIsOwed) { false }
 
     /** Null: this phone works as a device that the server let in for the session that is on, or as none. Else what is wrong. */
     suspend fun unbound(): String? {
@@ -292,15 +314,30 @@ internal class RealFolder(private val phone: LifePhone, custody: KeyCustody, tra
         return texts + listOf(name).filter { it.isNotEmpty() }
     }
 
+    override suspend fun checkpoint(key: AccountKey) = folder.scanned(folder.signedIn()!!, JoinCheckpoint(1u, "the hash", key.publicKey.hex))
+
     override suspend fun banned() { val _ = folder.update(folder.signedIn()!!) { it.copy(isBanned = true) } }
 
-    override suspend fun facts() = adapter.facts()
+    /** What each look at the folder finds, before [AccountLife] hears of it: it may wait, and it may fail. */
+    var looks: suspend (FolderFacts) -> FolderFacts = { it }
+    override suspend fun facts() = looks(adapter.facts())
     override suspend fun signedIn() = adapter.signedIn()
     override suspend fun signIn(person: NewSession, token: ID16, keep: suspend () -> Unit) = adapter.signIn(person, token, keep)
+    /** Hears of each stop as soon as it holds, on the thread that says it. */
+    var hearsStop: () -> Unit = {}
+    override fun stopJoined(token: ID16) { adapter.stopJoined(token); hearsStop() }
+    override suspend fun settleStop(forget: suspend (ID16, Boolean) -> Unit) = adapter.settleStop(forget)
     override suspend fun ended(session: SessionLease, reason: EndReason?) = adapter.ended(session, reason)
     override suspend fun signOut(session: SessionLease?) = adapter.signOut(session)
     override suspend fun settle() = adapter.settle()
     override suspend fun take() = adapter.take()
+}
+
+/** The [n]th look from now on cannot tell who is signed in, and no other. The number of looks there were is given back by the function. */
+internal fun RealFolder.missesLook(n: Int): () -> Int {
+    var count = 0
+    looks = { facts -> if (count++ == n) FolderFacts(Session.NotNow, facts.isEraseOwed, facts.hasOthers) else facts }
+    return { count }
 }
 
 /**
@@ -315,6 +352,7 @@ internal class StandInFolder(private val files: NoteFiles, private val custody: 
 
     private val gate = Mutex()
     private var lease: Lease? = null
+    private val stopped: MutableSet<ID16> = Collections.synchronizedSet(HashSet())
 
     private suspend fun session(): Session {
         val text = try { files.read(SESSION)?.decodeToString() } catch (_: IOException) { return Session.NotNow } ?: return Session.Nobody
@@ -354,6 +392,11 @@ internal class StandInFolder(private val files: NoteFiles, private val custody: 
         if (session !== lease) throw StoreRetired()
         write((session() as Session.Here).copy(isOver = true))
     }
+
+    /** It has no key of its own: the walk on the real one shows which key serves. */
+    override fun stopJoined(token: ID16) { stopped += token }
+    override suspend fun settleStop(forget: suspend (ID16, Boolean) -> Unit) = gate.withLock { (session() as? Session.Here)?.let { if (it.token in stopped) forget(it.account, true) } ?: Unit }
+    override suspend fun checkpoint(key: AccountKey) = gate.withLock { val _ = stopped.remove((session() as Session.Here).token) }
 
     override suspend fun banned() = gate.withLock { write((session() as Session.Here).copy(isBanned = true)) }
 
@@ -430,6 +473,9 @@ internal class LifePhone(val root: File, val isReal: Boolean = false, val keys: 
 }
 
 /** One process of Plain. */
+/** Null: it waits for the person's yes. */
+internal suspend fun AccountLife.leaseOf(begun: Standing, person: Person, token: Secret, mayLeave: Boolean = false) = (signIn(begun, person.signedIn, token, mayLeave) as? Taken.In)?.lease
+
 internal class LifeProcess(val phone: LifePhone, val server: LifeServer) {
     val custody = KeyCustody(SealedSecrets("plain.messages", phone.keys, KeyLosses { phone.root }) { phone.root.resolve("Keys") }, phone.backup, KeyReach.AlsoByCable)
     val outside = OutsideFiles(NoteFiles { phone.outside })
@@ -438,11 +484,24 @@ internal class LifeProcess(val phone: LifePhone, val server: LifeServer) {
     val notes = OwedNotes(NoteFiles { phone.owed }, custody, "start ${phone.starts++}")
     /** Hears of each look at what was not sent, when it begins. */
     var beforeTake: suspend () -> Unit = {}
-    val life = AccountLife(custody, folder, notes, { beforeTake(); folder.take() }, server) { phone.now }
+    val life = AccountLife(custody, folder, notes, { beforeTake(); folder.take() }, server, outside) { phone.now }
     init { if (phone.isReal) server.isSealed = true }
 
     suspend fun signIn(person: Person, mayLeave: Boolean = false): SessionLease? =
-        server.open(person).use { token -> life.signIn(person.signedIn, token, mayLeave).also { if (it != null && !server.isAskerDead) server.known(token).isHeld = true } }
+        server.open(person).use { token -> life.leaseOf(life.begins(), person, token, mayLeave).also { if (it != null && !server.isAskerDead) server.known(token).isHeld = true } }
+
+    /** What was asked for last is sent. */
+    suspend fun sendDeletion() = life.sendDeletion(notes.deletions().wishes.lastOrNull()?.account ?: throw PlanIsOld())
+
+    /** The person has begun, and the server has said yes to [token]: what is left is to take it. */
+    suspend fun adopts(person: Person, token: Secret): suspend () -> SessionLease? = life.begins().let { begun -> { life.leaseOf(begun, person, token) } }
+
+    /** A scan brings the account's key: its list first, as the iPhone has it. */
+    suspend fun scan(person: Person, lease: SessionLease, key: AccountKey = person.key) {
+        lease.check()
+        folder.checkpoint(key)
+        custody.storeJoined(person.id, key, lease)
+    }
 
     /** What a person sees on this phone. */
     suspend fun shown(): List<String> = when (life.who()) {

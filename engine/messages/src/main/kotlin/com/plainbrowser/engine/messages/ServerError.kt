@@ -3,9 +3,12 @@ package com.plainbrowser.engine.messages
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.messagesRetryAfterRange
 import com.plainbrowser.core.http.ApiAnswer
+import com.plainbrowser.core.messagescore.EndReason
+import com.plainbrowser.core.messagescore.ID16
 import com.plainbrowser.core.messagescore.JSONObjectReader
 import com.plainbrowser.core.messagescore.JSONValue
 import com.plainbrowser.core.messagescore.MessagesRefusal
+import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.StrictJSON
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -16,6 +19,8 @@ enum class SessionEnd(val wireName: String) {
     REPLACED("device_replaced"),
     REMOVED("device_removed"),
     DELETED("account_deleted");
+
+    internal val asEndReason get() = EndReason.entries.first { it.wireName == wireName }
 
     companion object {
         fun named(wireName: String): SessionEnd? = entries.firstOrNull { it.wireName == wireName }
@@ -44,7 +49,28 @@ sealed class ServerError(text: String) : Exception(text) {
         /** What some refusals carry, for the step that needs it. Null when it is no object. */
         fun details(): JSONObjectReader? = readOrNull { JSONObjectReader(StrictJSON.parseWire(body)) }
 
-        internal val isBare get() = status == 401 && code == SESSION_INVALID && reason == null
+        /**
+         * What it says of the token that it refused. Without a reason that is [bare]: a request that met the end could not say, and a question about the token itself was answered. What cannot be
+         * read, or calls itself a proof and does not say of whom or since when, says nothing.
+         */
+        internal fun word(bare: ProofWord): ProofWord = readOrNull {
+            JSONObjectReader(StrictJSON.parseRefusal(body)).run {
+                val reason = optional("reason", nullIsAbsent = true, ::string)
+                val account = optional("account", nullIsAbsent = true, ::string)?.let(ID16::parse)
+                val endedMs = optional("ended_ms", nullIsAbsent = true, ::int)
+                when {
+                    optional("proof", nullIsAbsent = true, ::bool) != true -> if (reason == null) bare else ProofWord.No
+                    reason == SessionEnd.REPLACED.wireName && account != null && endedMs != null -> ProofWord.Proof(account, endedMs)
+                    else -> ProofWord.CannotSay
+                }
+            }
+        } ?: ProofWord.CannotSay
+
+        /** It is about the token, and only then does [reason] say why the session is over. The same word beside another status or code says nothing of it. */
+        internal val isOfToken get() = status == 401 && code == SESSION_INVALID
+        /** It says nothing of an earlier try of the same request, which may have been done. */
+        internal val isPutOff get() = status == 426 || status == 429
+        internal val isBare get() = isOfToken && reason == null
     }
 
     val codeOrNull get() = (this as? Refused)?.code

@@ -7,6 +7,7 @@ import com.plainbrowser.core.http.HttpFailure
 import com.plainbrowser.core.http.PlainApi
 import com.plainbrowser.core.http.PlainHttp
 import com.plainbrowser.core.messagescore.ID16
+import com.plainbrowser.core.messagescore.ProofWord
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -156,7 +157,7 @@ class SessionRulesTests {
 
     /** It ends with whatever is known of the session, and it is about being behind alone. */
     @Test fun theRestEndsWithItsReason() {
-        fun state(isInFront: Boolean, times: Int) = SessionState(ThisVersion()).apply { begin(saved()); this.isInFront = isInFront; repeat(times) { doubt() } }
+        fun state(isInFront: Boolean, times: Int) = SessionState(ThisVersion()).apply { begin(saved()); this.isInFront = isInFront; repeat(times) { doubt(saved().token) } }
         assertEquals(listOf(false, true, false), listOf(state(false, 2), state(false, 3), state(true, 9)).map { it.isAtRest })
         assertFalse(state(true, 9).apply { isInFront = false }.isAtRest)
         for (known in listOf<SessionState.() -> Unit>({ isInFront = true }, { ban(3, isKnown = true) }, { opened() }, { begin(saved()) }, { end() })) assertFalse(state(false, 5).apply(known).isAtRest)
@@ -202,7 +203,7 @@ class SessionRulesTests {
         live(server, waits = ReconnectWait { time, atLeast -> waited += minOf(time, atLeast); awaitCancellation() }) {
             messages.setActive(true)
             until("it waits") { waited.size == 1 }
-            for (again in listOf<suspend () -> Unit>({ messages.setActive(false); messages.setActive(true) }, { messages.begin(saved()) }, { vault.session = saved(); messages.signOut(); messages.begin(SavedSession(account(1), token(5))) })) {
+            for (again in listOf<suspend () -> Unit>({ messages.setActive(false); messages.setActive(true) }, { begin(saved()) }, { vault.session = saved(); signOut(); begin(SavedSession(account(1), token(5))) })) {
                 val before = waited.size
                 again()
                 until({ "it waits again: $waited, ${server.asked.size} asked" }) { waited.size == before + 1 }
@@ -210,7 +211,7 @@ class SessionRulesTests {
             assertEquals(1, server.count(path))
             assertTrue(waited.drop(1).all { it in 100.seconds..120.seconds }, "$waited")
             // Another account has done nothing.
-            messages.begin(saved(2))
+            begin(saved(2))
             until("the other one asks") { server.count(path) == 2 }
         }
     }
@@ -243,35 +244,22 @@ class SessionRulesTests {
     /** The server ends it while the disk still writes what was before. */
     @Test fun aSessionThatEndsWhileItBeginsAgainStaysEnded() {
         val server = calm { asked -> if (asked.path != "/v1/unread") false else { say(401, refusal("session_invalid", ",\"reason\":\"device_removed\"")); true } }
-        val (writing, gate) = List(2) { CompletableDeferred<Unit>() }
-        val disk = Vault(saved())
-        var isSlow = false
-        val vault = object : SessionVault by disk {
-            override suspend fun ended(session: SavedSession, why: SessionEnd?) {
-                if (isSlow) { writing.complete(Unit); gate.await() }
-                disk.ended(session, why)
-            }
-        }
-        server.use {
-            Phone(server.server, disk, stored = vault).use { phone -> runBlocking {
-                phone.messages.start()
-                disk.isDiskFull = true
-                phone.error("/v1/unread")
-                until("over") { phone.account == AccountState.SIGN_IN_AGAIN }
-                disk.session = saved(2)
-                phone.messages.begin(saved(2))
-                until("the next") { phone.account == AccountState.READY }
-                disk.isDiskFull = false
-                isSlow = true
-                val again = phone.scope.async { phone.messages.begin(saved(2)) }
-                writing.await()
-                assertEquals(SessionEnd.REMOVED, (phone.error("/v1/unread") as ServerError.Refused).reason)
-                gate.complete(Unit)
-                again.await()
-                assertTrue(phone.error("/v1/unread") is ServerError.NoToken)
-                until("said") { phone.account == AccountState.SIGN_IN_AGAIN && phone.ended == SessionEnd.REMOVED }
-                assertEquals(2, server.asked.size)
-            } }
+        live(server) {
+            val (heard, said, working, gate) = List(4) { CompletableDeferred<Unit>() }
+            answered = { heard.complete(Unit); said.await() }
+            val late = scope.async { error("/v1/unread") }
+            heard.await()
+            answered = { }
+            val again = scope.async { messages.change { working.complete(Unit); gate.await() } }
+            working.await()
+            said.complete(Unit)
+            late.await()
+            until("said at once") { account == AccountState.SIGN_IN_AGAIN && ended == SessionEnd.REMOVED }
+            gate.complete(Unit)
+            again.await()
+            assertTrue(error("/v1/unread") is ServerError.NoToken)
+            assertEquals(listOf(AccountState.SIGN_IN_AGAIN, SessionEnd.REMOVED, null), listOf(account, ended, vault.session))
+            assertEquals(1, server.asked.size)
         }
     }
 
@@ -285,11 +273,11 @@ class SessionRulesTests {
             heard.await()
             answered = { }
             vault.session = saved(next)
-            messages.begin(saved(next))
+            begin(saved(next))
             gate.complete(Unit)
             late.await()
             until("$next: $state") { account == state && (vault.session == null) == (next == 1) }
-            messages.begin(saved(1))
+            if (next == 1) begin(saved(1)) else messages.change { }
             if (next == 1) assertTrue(error("/v1/other") is ServerError.NoToken) else {
                 assertEquals(null, try { messages.ask { ApiCall("GET", "/v1/other", it) }; null } catch (error: ServerError) { "$error" })
                 assertEquals(token(2).text, server.asked.last().token)
@@ -339,7 +327,7 @@ class SessionRulesTests {
 
     /** A doubt ends with what came after it: a stream that opened, or a ban. */
     @Test fun aDoubtDoesNotOutliveItsReason() {
-        fun doubted() = SessionState(ThisVersion()).apply { begin(saved()); doubt() }
+        fun doubted() = SessionState(ThisVersion()).apply { begin(saved()); doubt(saved().token) }
         assertEquals(SessionState.Learned.OVER, doubted().isWell())
         assertEquals(SessionState.Learned.NOTHING, doubted().apply { opened(); owe() }.isWell())
         assertEquals(SessionState.Learned.LIFTED, doubted().apply { ban(null, isKnown = false) }.isWell())
@@ -358,7 +346,7 @@ class SessionRulesTests {
             val late = scope.async { error("/v1/unread") }
             heard.await()
             answered = { }
-            val again = scope.async { messages.begin(saved(1)) }
+            val again = scope.async { messages.change { } }
             until("the last one is closed") { connection == ConnectionState.OFFLINE }
             gate.complete(Unit)
             late.await()
@@ -492,12 +480,11 @@ class SessionRulesTests {
             val before = server.asked.size
             assertEquals(MessagesError.UpdateRequired, error("/v1/unread").shown)
             vault.session = saved(2)
-            messages.begin(saved(2))
+            begin(saved(2))
             messages.setActive(false)
             messages.setActive(true)
             assertEquals(MessagesError.UpdateRequired, error("/v1/invites").shown)
-            messages.signOut()
-            assertFalse(messages.settleSignOuts())
+            signOut()
             until("nothing is open") { clients.get() == 0 }
             assertEquals(before, server.asked.size)
             assertEquals(listOf(token(2)), vault.owed.toList())
@@ -515,7 +502,7 @@ class SessionRulesTests {
             messages.start()
             messages.setActive(true)
             assertTrue(error("/v1/unread") is ServerError.NoToken)
-            messages.begin(saved())
+            begin(saved())
             assertTrue(error("/v1/unread") is ServerError.NoToken)
             assertEquals(MessagesEvent.Account(AccountState.SIGN_IN_AGAIN), messages.events().first())
             assertEquals(1, server.asked.size)
@@ -588,7 +575,7 @@ class SessionRulesTests {
             // The end from inside does not wait for itself.
             if (isOverByTheServer) assertEquals(SessionEnd.REPLACED, (error("/v1/unread") as ServerError.Refused).reason)
             vault.session = saved(2)
-            val next = scope.async { messages.begin(saved(2)) }
+            val next = scope.async { begin(saved(2)) }
             // Nothing reports that nothing is asked.
             delay(200)
             assertFalse(next.isCompleted)
@@ -607,28 +594,20 @@ class SessionRulesTests {
             ending = { gate.await() }
             messages.setActive(true)
             until("connected") { connection == ConnectionState.CONNECTED }
-            val end = scope.async { messages.signOut() }
-            until("signed out") { account == AccountState.SIGNED_OUT }
+            val end = scope.async { signOut() }
+            until("offline") { connection == ConnectionState.OFFLINE }
             // Nothing reports that nothing is over.
             delay(200)
-            assertEquals(listOf(false, 1), listOf(end.isCompleted, streams.get()))
+            assertEquals(listOf(false, 1, token(1)), listOf(end.isCompleted, streams.get(), vault.session?.token))
             gate.complete(Unit)
             end.await()
+            until("signed out") { account == AccountState.SIGNED_OUT }
             assertEquals(0, streams.get())
         }
     }
 
-    /** Two people have used this phone: one connection for both words would tell the server so. */
-    @Test fun everyOwedSignOutHasAConnectionOfItsOwn() {
-        val server = calm { asked -> if (asked.path != "/v1/auth/sign-out") false else { raw("HTTP/1.1 204 S\r\n\r\n"); true } }
-        live(server, Vault(null).apply { owed += token(1); owed += token(2) }) {
-            assertTrue(messages.settleSignOuts())
-            assertEquals(listOf(2, 2, 0), listOf(server.count("/v1/auth/sign-out"), server.connections, clients.get()))
-        }
-    }
-
     /** The receiver finishes what it had begun, and the stream that it worked for is over: by leaving Plain, or with the session. */
-    @Test fun aReceiverThatEndsSlowlyConnectsNothing() = listOf<suspend Phone.() -> Unit>({ messages.setActive(false) }, { messages.begin(saved(2).copy(isEnrolled = false)) }).forEach { leave ->
+    @Test fun aReceiverThatEndsSlowlyConnectsNothing() = listOf<suspend Phone.() -> Unit>({ messages.setActive(false) }, { begin(saved(2).copy(isEnrolled = false)) }).forEach { leave ->
         val (begun, gate) = List(2) { CompletableDeferred<Unit>() }
         val ended = CompletableDeferred<Unit>()
         val rows = object : QueueReceiver by Rows() {

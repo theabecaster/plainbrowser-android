@@ -54,6 +54,7 @@ open class AccountLifeWalkTests {
         TWICE("two at once end the same session"),
         CUT("a start leaves a session without its token"),
         STUCK("a person cannot go on"),
+        RETURNED("somebody who has left is signed in again"),
         BOUND("a new session goes on with the device of the one before"),
         UNREAD("a record came up that no other device can read"),
         OPEN("a secret stays in memory"),
@@ -98,6 +99,16 @@ open class AccountLifeWalkTests {
 
         /** Something failed after Sign Out: what stands outside may be there until the next good start. */
         private var mayLinger = false
+
+        /** The person has asked to leave since the last sign-in that ended well. */
+        private var hasAsked = false
+
+        /** The disk has a Sign Out that waits. */
+        private var isWished = false
+        /** Only this process knows that the person has left. */
+        private var isKnownInMemory = false
+        /** The process that knew it is gone. */
+        private var hasDied = false
         private var isFull = false
 
         private fun folder() = home.resolve("${folders++}")
@@ -134,7 +145,7 @@ open class AccountLifeWalkTests {
             val other = lives.random(random)
             try {
                 when (random.nextInt(4)) {
-                    0, 1 -> { story += "  meanwhile sign out"; mayBe += here; mayBe += null; process.life.signOut() }
+                    0, 1 -> { story += "  meanwhile sign out"; hasAsked = true; mayBe += here; mayBe += null; process.life.signOut() }
                     2 -> { story += "  meanwhile $other signs in"; if (other.person !in server.deleted) { mayBe += here; mayBe += other; val _ = signIn(other) } }
                     else -> { story += "  meanwhile pay"; process.life.payOwed() }
                 }
@@ -144,6 +155,7 @@ open class AccountLifeWalkTests {
 
         private fun start(next: LifePhone) {
             phone = next
+            hasDied = true
             server.isAskerDead = false
             process = LifeProcess(phone, server)
             val (made, there) = process to phone
@@ -175,7 +187,10 @@ open class AccountLifeWalkTests {
             val (person, records) = process.real.waiting() ?: return
             val life = lives.single { it.person === person }
             val names = phone.root.resolve("Keys").list().orEmpty().mapNotNull(SecretItem::named).filterIsInstance<SecretItem.Account>()
-            if (names.any { it.account == person.id && it.key == person.key.publicKey && it.origin != Origin.Pending }) {
+            // One of a scan serves the session of that scan alone, and none that was refused.
+            val session = process.real.folder.facts().session
+            fun serves(origin: Origin) = origin == Origin.Made || origin == Origin.Joined && (session == SeenSession.Damaged || (session as? SeenSession.Stored)?.servingJoinedKey == person.key.publicKey.hex)
+            if (names.any { it.account == person.id && it.key == person.key.publicKey && serves(it.origin) }) {
                 if (life.unsealed.removeAll(records)) met("a key came back in time")
                 return
             }
@@ -257,7 +272,7 @@ open class AccountLifeWalkTests {
             val before = life.here.toSet()
             life.hasKey = false
             if (!life.made && random.nextBoolean()) try { process.custody.storeMade(life.person.id, AccountKey()); life.made = true } catch (_: IOException) {}
-            try { process.custody.storeJoined(life.person.id, life.person.key, lease); life.hasKey = !server.isAskerDead } catch (_: IOException) {} catch (_: StoreRetired) {}
+            try { process.scan(life.person, lease); life.hasKey = !server.isAskerDead } catch (_: IOException) {} catch (_: StoreRetired) {}
             check(before == life.here)
             return true
         }
@@ -265,6 +280,7 @@ open class AccountLifeWalkTests {
         private fun come(life: Life) {
             if (life.person in server.deleted) return
             if (here != null && here !== life) met("another one's place")
+            if (life === here && isReal && runBlocking { process.real.isLetIn() }) met("a device whose session is replaced")
             val left = named().takeIf { life !== here }
             val isDone = go("${life.person} signs in") { mayBe += life; val _ = signIn(life) }
             look()
@@ -272,15 +288,32 @@ open class AccountLifeWalkTests {
             if (isDone == true && !story.last().startsWith("  ")) isOwed(left)
         }
 
+        private fun isLeaving() = runBlocking { process.life.who() } == Who.Leaving
+
+        private fun front() {
+            if (isLeaving()) met("one that waited goes on")
+            val _ = go("comes to the front") { if (isLeaving()) mayBe += null; process.life.finishSignOut() }
+            look()
+        }
+
         private fun isBeside() = story.takeLast(3).any { it.startsWith("  ") }
 
         private fun leave() {
             if (here != null) met("signed out")
             val left = named()
-            val isDone = go("sign out") { mayBe += null; process.life.signOut() }
+            // The Keystore answers nobody for as long as the person asks: only then does a Sign Out have to wait.
+            val keys = phone.keys.takeIf { random.nextInt(5) == 0 }
+            val isDone = go("sign out" + if (keys != null) ", without the Keystore" else "") {
+                hasAsked = true
+                mayBe += null
+                keys?.isDown = true
+                try { process.life.signOut() } finally { keys?.isDown = false }
+            }
             look()
-            if (isDone == true && here != null && !isBeside()) fault(Fault.WHO, "the sign-out ended well")
-            if (isDone == true && !story.last().startsWith("  ")) isOwed(left)
+            if (isLeaving()) met("a Sign Out that waited")
+            if (isDone == true && here != null && !isBeside() && !isLeaving()) fault(Fault.WHO, "the sign-out ended well")
+            // One that waits is owed as a whole.
+            if (isDone == true && !isLeaving() && !story.last().startsWith("  ")) isOwed(left)
         }
 
         /** The token of the session that is on, if it is on the disk at all. */
@@ -324,6 +357,8 @@ open class AccountLifeWalkTests {
             val known = server.known(token)
             if (!known.isOver || server.isSilent || runBlocking { process.life.who() } !is Who.Here) return
             met("a session is over")
+            // Any end of its session takes the key of a scan away.
+            keyGoes(known.person)
             val isDone = go("the server says that ${known.person}'s session is over, ${known.why}") { process.life.ended(token, ProofWord.No, known.why) }
             if (isDone == true && known.why == EndReason.AccountDeleted) server.told += known.person
             look()
@@ -338,7 +373,7 @@ open class AccountLifeWalkTests {
                 server.refuses = random.nextInt(5) == 0
                 when (random.nextInt(6)) { 0 -> server.losesAnswers = true; 1 -> server.isSilent = true }
                 var answer: DeletionAnswer? = null
-                val _ = go("sends it") { answer = process.life.sendDeletion() }
+                val _ = go("sends it") { answer = process.sendDeletion() }
                 if (answer != null) met("deletion $answer")
                 server.refuses = false
                 server.losesAnswers = were.first
@@ -401,7 +436,8 @@ open class AccountLifeWalkTests {
                 4, 5, 6 -> leave()
                 7, 8, 9, 10 -> live()
                 11 -> { val _ = go("pay") { process.life.payOwed() }; look() }
-                12, 13 -> begin()
+                12 -> begin()
+                13 -> front()
                 14 -> { val _ = go("pay, as after a sign-in") { process.life.payOwed() }; look() }
                 15 -> delete()
                 16 -> trouble()
@@ -414,6 +450,7 @@ open class AccountLifeWalkTests {
                 }
                 20 -> if (token != null) { server.known(token).hasDevice = false; story += "no device" }
                 21 -> damage()
+                22 -> if (isReal) come(here ?: life) else hear()
                 else -> hear()
             }
         }
@@ -432,6 +469,12 @@ open class AccountLifeWalkTests {
                         val life = lives.single { it.person.id == who.account }
                         if (life !in mayBe && life !== here) fault(Fault.WHO, "${life.person}")
                         if (life !== here) leaves()
+                        if (life === here && isWished) fault(Fault.RETURNED, "${life.person}")
+                        if (life !== here) { hasAsked = false; isWished = false }
+                        // A full disk took no wish, and the process that knew it is gone: the person is back, and what stood outside was taken away for good.
+                        if (life === here && isKnownInMemory && !hasDied) fault(Fault.RETURNED, "${life.person}, without a death")
+                        if (life === here && isKnownInMemory) { life.here.removeAll { "countdown" in it && it !in shown }; met("a wish that the disk did not take"); hasAsked = false }
+                        isKnownInMemory = false
                         here = life
                         if (shown != life.here) fault(if (life.here.containsAll(shown)) Fault.GONE else Fault.SHOWN, "$shown for ${life.here}")
                     }
@@ -440,10 +483,21 @@ open class AccountLifeWalkTests {
                         if (life != null && null !in mayBe && life.person !in server.deleted && mayBe.none { it != null && it !== life }) fault(Fault.WHO, "nobody, and ${life.person} has done nothing")
                         if (life != null) leaves()
                         here = null
+                        hasAsked = false
+                        isWished = false
+                        isKnownInMemory = false
                         if (!mayLinger && shown.isNotEmpty()) fault(Fault.SHOWN, "$shown for nobody")
                         if (!mayLinger) lives.forEach(::left)
                     }
                     Who.Damaged -> if (here?.here?.containsAll(shown) == false) fault(Fault.SHOWN, "$shown")
+                    Who.Leaving -> {
+                        if (!hasAsked) fault(Fault.WHO, "$here has not asked to leave")
+                        if (!mayLinger && shown.isNotEmpty()) fault(Fault.SHOWN, "$shown while $here leaves")
+                        // Once it is on the disk nothing but its end takes it away.
+                        isWished = isWished || phone.owed.resolve("leaving.json").exists()
+                        isKnownInMemory = !isWished
+                        hasDied = false
+                    }
                     Who.NotNow -> {}
                 }
                 lives.forEach { if (it !== here && here != null && !mayLinger) left(it) }
@@ -510,9 +564,13 @@ open class AccountLifeWalkTests {
             repeat(4) { at ->
                 start(phone)
                 quietly("a last start") {
+                    if (isLeaving()) mayBe += null
                     process.life.start()
+                    process.life.finishSignOut()
                     val token = process.custody.token(SecretItem.Session)?.use { it.id }
-                    if (token != null) server.known(token).let { 
+                    if (token != null) server.known(token).let {
+                        // As in [hear].
+                        if (it.isOver) keyGoes(it.person)
                         // Two starts in which a damaged list of deletions is not believed yet: until then no account is taken away.
                         try { if (it.isOver) process.life.ended(token, ProofWord.No, it.why) } catch (error: NotNow) { if (at >= 2 || seen["deletions.json"] == null) throw error }
                     }
@@ -523,7 +581,7 @@ open class AccountLifeWalkTests {
             val comeBack = HashSet<Life>()
             // Of a session that is damaged only signing out is left to a person.
             val way = if (runBlocking { process.life.who() } == Who.Damaged) 1 else random.nextInt(3)
-            if (way > 0) quietly("a last sign-out") { mayBe += null; process.life.signOut() }
+            if (way > 0) quietly("a last sign-out") { hasAsked = true; mayBe += null; process.life.signOut() }
             look()
             if (way > 0 && here != null) fault(Fault.STUCK, "signed out, and ${here} is there")
             // Each comes back once, and what was owed of them goes up. What a session without a device leaves only now goes with one more.
@@ -533,7 +591,7 @@ open class AccountLifeWalkTests {
                 look()
                 if (here !== life) fault(Fault.STUCK, "${life.person} is not there")
             }
-            if (here != null) quietly("the very last sign-out") { mayBe += null; process.life.signOut() }
+            if (here != null) quietly("the very last sign-out") { hasAsked = true; mayBe += null; process.life.signOut() }
             look()
             repeat(2) { start(phone); quietly("the very last start") { process.life.start() } }
             look()
@@ -591,7 +649,7 @@ open class AccountLifeWalkTests {
             if (found != null) wrong[found] = (wrong[found]?.first ?: 0) + 1 to listOfNotNull(wrong[found]?.second, listOf("seed $seed") + walk.story).minBy { it.size }
         }
         println("MET $seen")
-        if (isReal) for (what in listOf("a sealed record came up", "an enrollment that was cut short")) assertTrue(seen.getOrDefault(what, 0) >= seeds / 10, "$what: ${seen[what]}, or the walks prove nothing")
+        if (isReal) for (what in listOf("a sealed record came up", "an enrollment that was cut short", "a device whose session is replaced")) assertTrue(seen.getOrDefault(what, 0) >= seeds / 10, "$what: ${seen[what]}, or the walks prove nothing")
         assertEquals("", wrong.entries.joinToString("\n\n") { (what, one) -> "WRONG $what, in ${one.first} of $seeds walks:\n${one.second.joinToString("\n")}" })
         // What the walks meet does not depend on the folder.
         if (!isReal) for (what in MET) assertTrue(seen.getOrDefault(what, 0) >= maxOf(1, seeds / 50), "$what: ${seen[what]}, or the walks prove nothing")
@@ -600,7 +658,7 @@ open class AccountLifeWalkTests {
     private companion object {
         val MET = listOf(
             "Death", "Cancel", "Beside", "a step of the disk fails", "signed in", "signed out", "another one's place", "a session is over", "a kept record is deleted", "deletion Deleted", "deletion Refused",
-            "deletion Unknown", "session.json", "signouts.json", "deletions.json",
+            "deletion Unknown", "a Sign Out that waited", "one that waited goes on", "session.json", "signouts.json", "deletions.json",
         )
     }
 }

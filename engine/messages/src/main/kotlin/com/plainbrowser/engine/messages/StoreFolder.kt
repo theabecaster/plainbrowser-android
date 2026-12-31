@@ -15,6 +15,7 @@ import com.plainbrowser.core.sqlite.DatabaseException
 import com.plainbrowser.core.sqlite.arguments
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,10 @@ data class SeenFolder(val session: SeenSession, val isEraseMarked: Boolean?, val
 
 sealed interface SeenSession {
     /** [isInvalid]: the server has ended it, and the person may sign in again. */
-    data class Stored(val account: ID16, val tokenID: String?, val isInvalid: Boolean, val isBanned: Boolean) : SeenSession
+    data class Stored(val account: ID16, val tokenID: String?, val isInvalid: Boolean, val isBanned: Boolean, val servingJoinedKey: String?) : SeenSession {
+        override fun toString() = "Stored"
+    }
+
     data object Nobody : SeenSession
 
     /** The disk did not give it. Later it may. */
@@ -72,6 +76,13 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
     private var current: SignIn? = null
     private var opened: MessagesStore? = null
     private var lease: AccountStore? = null
+
+    /** The tokens in whose session no key of a scan serves, whatever the disk took of it. Whoever hears of a refusal adds one at once, outside any turn. */
+    private val stopped: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Held while a new session takes the place of the one before, and while a stop is said: so a stop comes before that, and is seen, or after it. */
+    private val swap = Any()
+    private val StoredSession.isStopped get() = tokenID != null && tokenID in stopped
 
     private val mark = folder.resolve(ERASE_MARK)
     private val damage = StoreDamage(folder)
@@ -109,7 +120,7 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
     suspend fun facts(): SeenFolder = turn {
         fun <T> tried(look: () -> T): T? = try { look() } catch (_: IOException) { null }
         val session = try {
-            file.read()?.let { SeenSession.Stored(it.account, it.tokenID, it.isInvalid, it.isBanned) } ?: SeenSession.Nobody
+            file.read()?.let { SeenSession.Stored(it.account, it.tokenID, it.isInvalid, it.isBanned, it.servingJoinedKey.takeIf { _ -> !it.isStopped }) } ?: SeenSession.Nobody
         } catch (error: SessionUnreadable) {
             if (error.isDamaged) SeenSession.Damaged else SeenSession.NotNow
         }
@@ -137,10 +148,10 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
         require(stored.account == account && stored.itsDevice == (before?.itsDevice ?: NO_DEVICE)) { "not a session of this account and its device" }
         if (before == null) empty()
         val next = SignIn(account)
-        try {
+        val written = try {
             keep(next)
             // On a full disk the sign-in before goes on.
-            file.write(stored.copy(isEnrolled = false, enrollmentKey = null, enrollmentPrekeys = emptyList()))
+            takePlace(stored.copy(isEnrolled = false, enrollmentKey = null, enrollmentPrekeys = emptyList()), before)
         } catch (error: Throwable) {
             next.end()
             throw error
@@ -148,7 +159,28 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
         endSession()
         endLease()
         current = next
+        // A stop that came since is about the key that this session has now. One that comes from here on is about a session that is gone.
+        if (written.servingJoinedKey != null && before?.isStopped == true) stopJoined(written.tokenID!!)
         next
+    }
+
+    /**
+     * What was stopped in the session [before] does not begin to serve again in [next]. That is asked in the moment in which the file takes its place: a process that dies right after it has no
+     * other word of the stop. Only a sign-in that meets a stop between the two writes twice.
+     */
+    private fun takePlace(next: StoredSession, before: StoredSession?): StoredSession {
+        var ready = next
+        do {
+            if (before?.isStopped == true) ready = ready.withoutJoinedKey()
+            var isIn = false
+            file.take(file.prepare(ready)) { move ->
+                synchronized(swap) {
+                    isIn = ready.servingJoinedKey == null || before?.isStopped != true
+                    if (isIn) move()
+                }
+            }
+        } while (!isIn)
+        return ready
     }
 
     /** What is remembered of the session. */
@@ -158,9 +190,45 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
     suspend fun update(session: SignIn, change: (StoredSession) -> StoredSession): StoredSession = turn(session) {
         val before = existing()
         val after = change(before)
-        require(after.account == before.account && after.itsDevice == before.itsDevice) { "not a change of this session" }
+        require(after.account == before.account && after.itsDevice == before.itsDevice && after.joinCheckpoint == before.joinCheckpoint) { "not a change of this session" }
         if (after != before) file.write(after)
         after
+    }
+
+    /**
+     * A scan has brought this list, and its key serves from now on, also when it is the one that was stopped before.
+     *
+     * @throws IOException nothing has changed
+     */
+    suspend fun scanned(session: SignIn, checkpoint: JoinCheckpoint) = turn(session) {
+        val before = existing()
+        // The stop ends first: one that comes from here on is about the new key.
+        val wasStopped = before.isStopped
+        before.tokenID?.let(stopped::remove)
+        try { file.write(before.copy(joinCheckpoint = checkpoint, joinRevoked = before.joinRevoked.takeIf { it != checkpoint.key })) } catch (error: IOException) {
+            if (wasStopped) stopJoined(before.tokenID!!)
+            throw error
+        }
+    }
+
+    /**
+     * The key that a scan brought serves no more in the session of [tokenID], from now on and whether the disk takes it or not. Only a newer scan ends that ([scanned]). It may have to wait while a
+     * file is renamed, so it is never called on the main thread.
+     */
+    fun stopJoined(tokenID: String) { synchronized(swap) { stopped += tokenID } }
+
+    /**
+     * Writes that down, and [forget] takes the key of the account away: also one that has no list here, for a scan brings that first. While an erase is owed nothing happens, for that takes both.
+     *
+     * @throws IOException it is not on the disk. [forget] knows, and has been called all the same.
+     */
+    suspend fun settleStop(forget: suspend (account: ID16, isWritten: Boolean) -> Unit): Unit = turn {
+        val before = if (mark.isThere()) null else file.read()
+        if (before == null || before.servingJoinedKey != null && !before.isStopped) return@turn
+        val after = before.withoutJoinedKey()
+        val failure = try { if (after != before) file.write(after); null } catch (error: IOException) { error }
+        forget(before.account, failure == null)
+        if (failure != null) throw failure
     }
 
     private val StoredSession.itsDevice get() = listOf(device, deviceKeyHash, enrollmentKey, isEnrolled)
@@ -358,7 +426,7 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
      */
     suspend fun settle(nowMs: Long) = turn {
         damage.dropOldCopy(nowMs)
-        if (mark.isThere() || file.read() == null) empty()
+        if (mark.isThere() || file.read() == null) empty() else file.dropPrepared()
     }
 
     private fun endSession() {

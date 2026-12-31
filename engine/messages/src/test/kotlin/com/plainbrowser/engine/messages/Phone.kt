@@ -9,6 +9,7 @@ import com.plainbrowser.core.http.PlainHttp
 import com.plainbrowser.core.http.PlainServer
 import com.plainbrowser.core.messagescore.Base64URL
 import com.plainbrowser.core.messagescore.ID16
+import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.QueueRow
 import com.plainbrowser.core.messagescore.StreamEvent
 import java.util.concurrent.CopyOnWriteArrayList
@@ -41,6 +42,8 @@ internal class Vault(session: SavedSession?) : SessionVault {
     var session: SavedSession?
         get() = stored.get()
         set(value) = stored.set(value)
+    @Volatile private var over: Loaded = Loaded.Nobody
+    val refused = CopyOnWriteArrayList<SessionToken>()
     val owed = CopyOnWriteArrayList<SessionToken>()
     val told = CopyOnWriteArrayList<String>()
     var isDiskFull = false
@@ -53,12 +56,21 @@ internal class Vault(session: SavedSession?) : SessionVault {
         first()
         val _ = stored.compareAndSet(here, next)
     }
-    override suspend fun load() = session
-    override suspend fun ended(session: SavedSession, why: SessionEnd?) = replace(session, null) { told += "ended $why" }
+    override suspend fun load() = session?.let(Loaded::Here) ?: over
+    override fun stops(session: SavedSession) {}
+    override suspend fun refused(session: SavedSession) { refused += session.token }
+    override suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord) = replace(session, null) {
+        over = if (why == SessionEnd.DELETED) Loaded.Nobody else Loaded.Over(session.account, why)
+        told += "ended $why"
+    }
+    override suspend fun isOwnDeletion(session: SavedSession) = false
     override suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?) = replace(session, session) { told += "banned $isBanned $rule" }
-    override suspend fun signedOut(session: SavedSession) = replace(session, null) { owed += session.token }
-    override suspend fun owedSignOuts() = owed.toList()
-    override suspend fun signOutHeard(token: SessionToken) { owed -= token }
+
+    /** What a Sign Out does to the disk. */
+    fun signedOut() {
+        val there = session ?: return
+        replace(there, null) { over = Loaded.Nobody; owed += there.token }
+    }
 }
 
 /** What M5.3 will do with the queue, as small as it can be: pages, a place, and the rows that it took. */
@@ -138,6 +150,9 @@ internal class Phone(
             }
         }
     }
+
+    suspend fun signOut() = messages.change { vault.signedOut() }
+    suspend fun begin(session: SavedSession) = messages.change { vault.session = session }
 
     override fun close() = scope.cancel()
 }

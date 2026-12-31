@@ -27,6 +27,17 @@ class FolderFacts(
         final override fun toString(): String = javaClass.simpleName
     }
 
+    /**
+     * Whoever is signed in, be it in a session that is over. Null: nobody, or it is damaged for good.
+     *
+     * @throws NotNow it cannot be told now. Whoever asks through this cannot take that for "nobody", or for "somebody else".
+     */
+    fun here(): Session.Here? = when (session) {
+        is Session.Here -> session
+        Session.Nobody, Session.Damaged -> null
+        Session.NotNow -> throw NotNow()
+    }
+
     override fun toString() = "FolderFacts"
 }
 
@@ -54,6 +65,20 @@ interface AccountFolder {
      * @throws java.io.IOException
      */
     suspend fun signIn(person: NewSession, token: ID16, keep: suspend () -> Unit): SessionLease
+
+    /**
+     * The key that a scan brought serves no more in the session whose token has the id [token]. From now on, whatever the disk takes of it, and whoever holds the folder. Only a new scan in that
+     * session ends it.
+     */
+    fun stopJoined(token: ID16)
+
+    /**
+     * Writes that down for the session that is here, if it is so, or if no scan has brought a list to it. Then [forget] takes the key of its account away. It is one turn: a new scan writes its
+     * list first, in this folder, and its key after that, so its key never goes here.
+     *
+     * @throws java.io.IOException it is not on the disk. [forget] knows, and has been called all the same.
+     */
+    suspend fun settleStop(forget: suspend (account: ID16, isWritten: Boolean) -> Unit)
 
     /** The server has ended the session, and [reason] is why, if it said so. What it had stays for the same person. */
     suspend fun ended(session: SessionLease, reason: EndReason?)

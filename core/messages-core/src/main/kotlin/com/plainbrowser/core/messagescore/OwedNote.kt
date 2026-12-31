@@ -27,7 +27,7 @@ class OwedNote(val account: ID16, val forgets: List<ID16> = emptyList(), val rec
         // Apart: a record that went up may have become a forget meanwhile, and that has not.
         val forgotten = sent.forgets.toSet() - left.forgets.toSet()
         val stored = sent.records.map { it.id }.toSet() - left.records.map { it.id }.toSet()
-        return OwedNote(account, forgets.filter { it !in forgotten }, records.filter { it.id !in stored }, rest)
+        return OwedNote(account, forgets.filter { it !in forgotten }, records.filter { it.id !in stored }, rest.takeUnless { left.rest == null && it.contentEquals(sent.rest) })
     }
 
     /** [name]: the place it is kept in. A note that is moved to another place does not open there. */

@@ -27,10 +27,8 @@ internal class SessionState(private val version: ThisVersion) {
         private set
     /** The number of the last good news: before it, no refusal says how things are. */
     private var goodSince = 0L
-    /** The server did not take the token and did not say why. If the account is well, this session is over. */
-    private var isDoubted = false
-    /** The sessions that the server has ended, whatever the disk says. */
-    private val ended = HashSet<SessionToken>()
+    /** The server did not take these and did not say why. If the account is well, such a session is over. That lasts while the session is closed, and is asked when it opens again. */
+    private val doubted = HashSet<SessionToken>()
 
     /** Before these the server wants no question from an account, on the phone's clock. Neither front and back nor another session of it shortens them. */
     class Named {
@@ -56,20 +54,19 @@ internal class SessionState(private val version: ThisVersion) {
 
     fun isOld(number: Long) = number < goodSince
 
-    fun isEnded(token: SessionToken) = token in ended
-
-    fun begin(session: SavedSession) = moveOn(session, isOwed = session.isBanned)
+    fun begin(session: SavedSession) = moveOn(session, isOwed = session.isBanned || session.token in doubted)
 
     /** The person or the next session has ended it. */
     fun end() = moveOn(null, isOwed = false)
-
-    fun endedByTheServer(token: SessionToken) { ended += token }
 
     /** The server has taken the token for a stream: nothing is left to ask. */
     fun opened() = goodNews(saved)
 
     /** [isKnown]: the status itself said so, and there is no more to learn. */
-    fun ban(rule: Int?, isKnown: Boolean) = moveOn(saved?.copy(isBanned = true, rule = rule), isOwed = !isKnown)
+    fun ban(rule: Int?, isKnown: Boolean) {
+        saved?.let { doubted -= it.token }
+        moveOn(saved?.copy(isBanned = true, rule = rule), isOwed = !isKnown)
+    }
 
     /** There is a reason to ask that a question on its way cannot know of. */
     fun owe() {
@@ -77,9 +74,10 @@ internal class SessionState(private val version: ThisVersion) {
         isOwed = true
     }
 
-    fun doubt() {
+    fun doubt(token: SessionToken) {
+        doubted += token
+        if (saved?.token != token) return
         owe()
-        isDoubted = true
         if (!isInFront) refusedBehind++
     }
 
@@ -87,12 +85,13 @@ internal class SessionState(private val version: ThisVersion) {
 
     /** The status says that the account is well. */
     fun isWell(): Learned = when {
-        isDoubted -> Learned.OVER
+        saved?.token in doubted -> Learned.OVER
         isBanned -> Learned.LIFTED.also { goodNews(saved?.copy(isBanned = false, rule = null)) }
         else -> Learned.NOTHING.also { isOwed = false }
     }
 
     private fun goodNews(session: SavedSession?) {
+        session?.let { doubted -= it.token }
         moveOn(session, isOwed = false)
         goodSince = number
     }
@@ -101,7 +100,6 @@ internal class SessionState(private val version: ThisVersion) {
         number++
         saved = session
         this.isOwed = isOwed
-        isDoubted = false
         refusedBehind = 0
     }
 
