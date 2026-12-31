@@ -194,9 +194,11 @@ class SiteChoicesTests {
         database.fails("setting")
         val lines = logged {
             launch.choices.popups.setIn(A, true)
+            // The write goes out as it is chosen. Only once it has failed does flush try it a second time, and not beside it.
+            until { FixedChoices.storeWriteRetryDelay in launch.writes.open }
             launch.choices.flush()
         }
-        assertTrue(lines.single().contains("siteChoices.popups"), "$lines")
+        assertTrue(lines.size == 2 && lines.all { "siteChoices.popups" in it }, "$lines")
         assertTrue(A in launch.choices.popups, "it holds for this launch")
         database.heals()
         launch.writes.end(FixedChoices.storeWriteRetryDelay)
