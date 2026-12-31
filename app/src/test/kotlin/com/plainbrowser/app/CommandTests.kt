@@ -5,6 +5,7 @@ import com.plainbrowser.core.browsercore.SavedWindow
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.browsercore.doorAddressLimit
 import com.plainbrowser.core.browsercore.showsPrivate
+import com.plainbrowser.core.browsercore.windowGoneLook
 import com.plainbrowser.core.shared.LinkOrigin
 import com.plainbrowser.core.shared.PlainCommand
 import com.plainbrowser.core.storage.AppDatabase
@@ -599,6 +600,50 @@ class CommandTests {
             registry.store.close(sent.id)
             registry.left()
             settled()
+        }
+    }
+
+    /** The window left the screen with links still in the queue, and each has its tab. The person closes them before the queue has come to them. */
+    @Test fun aKeptLinkThatWasClosedStaysClosed() = test {
+        process {
+            val screen = Screen(1).apply { leaving = CompletableDeferred() }
+            val window = comes(screen)
+            registry.commands.add(listOf("heron", "egret", "ibis").map { Delivery(link(it)) })
+            registry.left()
+            while (addresses(window).size < 3) yield()
+            val egret = registry.store.tabs.values.single { it.url == "https://egret.example/" }.id
+            registry.store.close(registry.store.tabs.keys.filter { it != egret })
+            registry.commands.add(Delivery(link("bittern")))
+            registry.left()
+            while (addresses(window).size < 2) yield()
+            assertEquals("the window leaves again", listOf("https://egret.example/", "https://bittern.example/"), addresses(window))
+            screen.leaving!!.complete(Unit)
+            settled()
+            assertEquals(listOf("https://egret.example/", "https://bittern.example/"), addresses(window))
+            assertEquals(listOf("egret", "bittern").map(::link), screen.got)
+        }
+    }
+
+    /** The person closed the window before they saw the link, and the tab went with it. The link waits for the sheet of the other window, and opens there. */
+    @Test fun aKeptLinkOfAClosedWindowComesInTheOther() = test {
+        process {
+            val other = Screen(1).apply { leaving = CompletableDeferred() }
+            val home = comes(other)
+            val screen = Screen(2).apply { frame = CompletableDeferred() }
+            val window = comes(screen, isNewWindow = true)
+            val sent = Delivery(link("heron"))
+            registry.commands.add(sent)
+            registry.left()
+            while (sent.id !in registry.store.tabs) yield()
+            assertEquals(window, registry.store.windowID(sent.id))
+            tasks = listOf(1)
+            registry.destroyed(screen, window, isFinishing = true, byApp = false)
+            time += FixedChoices.windowGoneLook
+            registry.cameToFront()
+            assertEquals("its tab went with it", emptySet<Any>(), registry.store.tabs.keys)
+            other.leaving!!.complete(Unit)
+            settled()
+            assertEquals(listOf("https://heron.example/") to listOf(link("heron")), addresses(home) to other.got)
         }
     }
 

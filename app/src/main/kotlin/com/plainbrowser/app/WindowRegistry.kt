@@ -80,8 +80,8 @@ class WindowRegistry(
     private val made = mutableSetOf<WindowID>()
     /** They showed private tabs when the process before this one ended, and nobody has gone to a private tab since. A start is never private. */
     private val cameBack = mutableSetOf<WindowID>()
-    /** Links whose tab opened before a window took them. */
-    private val kept = mutableSetOf<UUID>()
+    /** Links whose tab opened before a window took them, and the window it opened in. */
+    private val kept = HashMap<UUID, WindowID>()
     private val followers = mutableListOf<(TabStore) -> Unit>()
 
     /** Another one once the stored tabs are read. */
@@ -236,13 +236,17 @@ class WindowRegistry(
             load()
             val links = commands.links.filter { (link) -> link.id !in store.tabs }
             for ((link, window) in links) {
-                kept += link.id
                 val home = window?.takeIf { store.window(it) != null } ?: tabs.lastWindow
+                if (wasClosed(link, home)) continue
+                kept[link.id] = home
                 openTab(link, home, live[home], inBackground = link !== links.last().first)
             }
             tabs.flush()
         }
     }
+
+    /** The person closed the link's tab in this window before its turn came. A tab that went with another window was not seen, and does not count. */
+    private fun wasClosed(link: Delivery, window: WindowID) = kept[link.id] == window && link.id !in store.tabs
 
     /** A link gets a tab in the mode of its window, as on the iPhone (`arrivalTabContent`): in a private one a private tab, of which nothing stays. One that is Coal from the process before is no private one. */
     private fun openTab(link: Delivery, window: WindowID, activity: OpenWindow?, inBackground: Boolean) {
@@ -260,7 +264,9 @@ class WindowRegistry(
         Signposter.event(Signposts.systemCommand)
         if (command is PlainCommand.Open) {
             // Its page is there already, and stays: whoever went home and opens Plain later wants Plain, not the link's app.
-            val wasKept = kept.remove(delivery.id)
+            val isClosed = wasClosed(delivery, window)
+            val wasKept = kept.remove(delivery.id) != null
+            if (isClosed) return
             // It was kept in the window that seemed likely, and another one has come. Nobody has seen it there.
             if (wasKept && store.windowID(delivery.id) != window) store.discard(delivery.id)
             if (delivery.id in store.tabs) { if (!isCovered) store.select(delivery.id) }
