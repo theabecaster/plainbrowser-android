@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** Against the iPhone's own answers (`site-keys.json`). Its removals and private sessions belong to the stores of step 7.8. */
+/** Against the iPhone's own answers (`site-keys.json`). */
 class SiteKeyTests {
     private val vectors = contractFile("site-keys.json")
 
@@ -24,6 +24,62 @@ class SiteKeyTests {
             SiteKey.isIn(PageOrigin.of(it.text("at")!!).host, setOf(SiteKey.site(PageOrigin.of(it.text("on")!!).host)!!))
         }
 
+    /** The stored entries in [regular], and all that the vectors name as sites. */
+    private class Sites(var regular: Set<String>) {
+        val overlay = SiteOverlay({ regular }) { site, isIn -> regular = if (isIn) regular + site else regular - site }
+        fun entries(isPrivate: Boolean) = ALL.filter { overlay.isEntry(it, isPrivate) }
+    }
+
+    @Test fun `a site is taken out with every entry that covers it`() {
+        for (isPrivate in listOf(false, true)) compareContract(vectors.list("removals"), "left") {
+            val sites = Sites(it.texts("entries").toSet())
+            sites.overlay.set(it.text("site"), false, isPrivate)
+            assertEquals(if (isPrivate) it.texts("entries").sorted() else it.texts("left"), sites.regular.sorted())
+            sites.entries(isPrivate)
+        }
+    }
+
+    @Test fun `a private session goes over the stored sites`() {
+        for (session in vectors.list("private_sessions")) {
+            val sites = Sites(session.texts("regular").toSet())
+            compareContract(session.list("steps"), "sites_in_private") {
+                when (it.text("do")) {
+                    "off" -> sites.overlay.set(it.text("site"), true, isPrivate = true)
+                    "on" -> sites.overlay.set(it.text("site"), false, isPrivate = true)
+                    "regular" -> sites.regular = it.texts("sites").toSet()
+                    "end" -> sites.overlay.forgetPrivate()
+                    else -> error("an unknown step")
+                }
+                assertEquals(sites.regular.sorted(), sites.entries(isPrivate = false))
+                sites.entries(isPrivate = true)
+            }
+        }
+    }
+
+    @Test fun `a choice is for the entry of the host and holds on its subdomains`() {
+        val sites = Sites(emptySet())
+        sites.overlay.set("WWW.Example.com.", true, isPrivate = false)
+        sites.overlay.set(null, true, isPrivate = false)
+        assertEquals(setOf("example.com"), sites.regular)
+        for (isPrivate in listOf(false, true)) {
+            assertTrue(sites.overlay.contains("m.example.com", isPrivate))
+            assertTrue(!sites.overlay.contains("example.org", isPrivate))
+            assertTrue(!sites.overlay.contains(null, isPrivate))
+        }
+        sites.overlay.set("m.example.com", false, isPrivate = true)
+        assertTrue(!sites.overlay.contains("example.com", isPrivate = true))
+        assertTrue(sites.overlay.contains("example.com", isPrivate = false))
+    }
+
+    /** It ends while the site is looked up, here as soon as the stored sites are read. */
+    @Test fun `the end of a private session does not split an answer`() {
+        lateinit var overlay: SiteOverlay
+        overlay = SiteOverlay({ overlay.forgetPrivate(); emptySet() }) { _, _ -> }
+        overlay.set("example.com", true, isPrivate = true)
+        assertTrue(overlay.contains("m.example.com", isPrivate = true))
+        assertTrue(!overlay.contains("m.example.com", isPrivate = true))
+    }
+
     @Test fun `an origin has nothing that a page can write`() {
         val long = "x".repeat(2 shl 20)
         for (address in listOf("https://www.a.example/", "https://www.a.example/$long", "https://www.a.example?$long", "https://www.a.example/#$long", "https://$long:word@www.a.example/\uD800")) {
@@ -40,5 +96,9 @@ class SiteKeyTests {
             assertSame(PageOrigin.unknown, PageOrigin.of(address), address)
         }
         assertTrue(!SiteKey.isIn(PageOrigin.unknown.host, setOf("a.example", "")))
+    }
+
+    private companion object {
+        val ALL = listOf("a.example.org", "a.m.example.com", "com", "example.com", "example.org", "m.example.com", "none.org", "org", "other.com", "x.other.com")
     }
 }

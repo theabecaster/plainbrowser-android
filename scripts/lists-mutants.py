@@ -294,6 +294,10 @@ BROWSER = [
     ("hidden: all have no limit", HIDDEN, "while (size > FixedChoices.hiddenItemsTotalLimit)", "while (false)"),
     ("hidden: the mark is an item", HIDDEN, "count { it != UNLOCK_SCROLL }", "size"),
     ("hidden: the mark alone keeps a site", HIDDEN, "if (items.isEmpty()) return", "if (kept.isEmpty()) return"),
+    ("report: a host takes the place of the ones before", PRIVACY, "all[one.tracker].orEmpty() + one.host", "setOf(one.host)"),
+    ("report: a tracker is new again", PRIVACY, ".distinct().filter { it !in hosts }", ".distinct()"),
+    ("report: a tracker is new for each load", PRIVACY, ".distinct().filter", ".filter"),
+    ("report: the hosts are in no order", PRIVACY, "tracker to hosts.sorted()", "tracker to hosts.toList()"),
     ("report: www. is a site", PRIVACY, '.removePrefix("www.")', ""),
     ("report: a day less", PRIVACY, "(FixedChoices.privacyReportDays - 1)", "FixedChoices.privacyReportDays"),
 ]

@@ -10,16 +10,53 @@ object SiteKey {
     fun site(host: String?): String? = host?.lowercase()?.removeSuffix(".")?.removePrefix("www.")?.takeIf { it.isNotEmpty() }
 
     /** Whether [host] belongs to one of [sites]: it is an entry or a subdomain of one. */
-    fun isIn(host: String?, sites: Set<String>): Boolean {
-        if (sites.isEmpty()) return false
+    fun isIn(host: String?, sites: Set<String>): Boolean = sites.isNotEmpty() && isIn(host) { it in sites }
+
+    internal inline fun isIn(host: String?, isEntry: (String) -> Boolean): Boolean {
         var candidate = site(host) ?: return false
-        while (candidate !in sites) {
+        while (!isEntry(candidate)) {
             val dot = candidate.indexOf('.')
             if (dot < 0) return false
             candidate = candidate.substring(dot + 1)
         }
         return true
     }
+
+    /** Every entry that covers [site], itself first: `m.example.com`, `example.com`, `com`. */
+    fun covering(site: String): List<String> = generateSequence(site) { it.substringAfter('.', "").ifEmpty { null } }.toList()
+}
+
+/**
+ * The sites for which one switch of the blocker is turned, for all tabs. An entry covers its subdomains, so taking a site out takes out every entry
+ * that covers it. A private session sees the stored entries, also when they change later, and what is chosen in it goes over them and is written
+ * nowhere. Any thread.
+ */
+class SiteOverlay(private val stored: () -> Set<String>, private val store: (site: String, isIn: Boolean) -> Unit) {
+    @Volatile private var chosen = emptyMap<String, Boolean>()
+
+    /** Both sets are read once: one that changes meanwhile must not answer for a parent when the other has answered for the child. */
+    fun contains(host: String?, isPrivate: Boolean): Boolean {
+        val isEntry = entries(isPrivate)
+        return SiteKey.isIn(host) { isEntry(it) }
+    }
+
+    internal fun isEntry(site: String, isPrivate: Boolean): Boolean = entries(isPrivate)(site)
+
+    private fun entries(isPrivate: Boolean): (String) -> Boolean {
+        val own = if (isPrivate) chosen else emptyMap()
+        val all = stored()
+        return { own[it] ?: (it in all) }
+    }
+
+    /** Nothing for a page without a host. */
+    fun set(host: String?, isIn: Boolean, isPrivate: Boolean) {
+        val site = SiteKey.site(host) ?: return
+        val entries = if (isIn) listOf(site) else SiteKey.covering(site)
+        if (isPrivate) synchronized(this) { chosen += entries.associateWith { isIn } } else entries.forEach { store(it, isIn) }
+    }
+
+    /** At the end of the private session, and with Clear History and Data. */
+    fun forgetPrivate() = synchronized(this) { chosen = emptyMap() }
 }
 
 /**

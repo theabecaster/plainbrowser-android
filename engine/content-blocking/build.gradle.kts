@@ -9,7 +9,22 @@ dependencies {
 }
 
 // The mutant runs hand plain.withoutTiming to every module; this one has no test of a time limit.
-tasks.withType<Test>().configureEach { useJUnitPlatform() }
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    inputs.files(fileTree(rootDir.resolve("contract/blocklists")), rootDir.resolve("contract/vectors/browser/blocking-cases.json")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+/** What names the trackers for the Privacy Report, the iPhone's own files (TrackerJudge). */
+abstract class TrackerFiles : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val files: ConfigurableFileCollection
+    @get:OutputDirectory abstract val output: DirectoryProperty
+
+    @TaskAction fun copy() = files.forEach { it.copyTo(output.get().file(it.name).asFile, overwrite = true) }
+}
+val trackerFiles = tasks.register<TrackerFiles>("trackerFiles") {
+    files.from(listOf("trackers.txt", "tracker-exceptions.json").map { rootDir.resolve("contract/blocklists/$it") })
+}
+androidComponents.onVariants { it.sources.assets!!.addGeneratedSourceDirectory(trackerFiles, TrackerFiles::output) }
 
 // The Rust library and the engine files are made by rust/build.sh, and not by Gradle: not every machine that builds Plain has the Rust for it. They are
 // found by tools/blocklists/store.py; -Pplain.blocker=<folder> names others, and -Pplain.blocker=none goes without. Without them this module has its Kotlin

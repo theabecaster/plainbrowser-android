@@ -172,10 +172,20 @@ BREAKS = [
     ("site: capitals are another site", SITE, "host?.lowercase()", "host"),
     ("site: no host is a site", SITE, "?.takeIf { it.isNotEmpty() }\n", "\n"),
     ("site: an entry is for one host", SITE, "candidate = candidate.substring(dot + 1)", "return false"),
-    ("site: any host that ends so", SITE, "while (candidate !in sites) {", "while (sites.none { candidate.endsWith(it) }) {"),
+    ("site: any host that ends so", SITE, "isIn(host) { it in sites }", "isIn(host) { one -> sites.any { one.endsWith(it) } }"),
     ("site: the path is a part of the origin", SITE, "PageOrigin(page.origin(),", "PageOrigin(page.text,"),
     ("site: brackets are a part of the host", SITE, 'host.removeSurrounding("[", "]")', "host"),
     ("site: a file has an origin", SITE, "?.takeIf { it.isWeb }", ""),
+    ("site: only the entry itself is taken out", SITE, "if (isIn) listOf(site) else SiteKey.covering(site)", "listOf(site)"),
+    ("site: a site is put in with its parents", SITE, "if (isIn) listOf(site) else SiteKey.covering(site)", "SiteKey.covering(site)"),
+    ("site: the last label is no entry", SITE, "it.substringAfter('.', \"\").ifEmpty { null }", "it.substringAfter('.', \"\").takeIf { rest -> '.' in rest }"),
+    ("site: a private choice does not count", SITE, "own[it] ?: (it in all)", "it in all"),
+    ("site: a private choice counts everywhere", SITE, "if (isPrivate) chosen else emptyMap()", "chosen"),
+    ("site: a session that ends splits an answer", SITE, "val own = if (isPrivate) chosen else emptyMap()\n        val all = stored()\n        return { own[it] ?: (it in all) }", "return { (if (isPrivate) chosen[it] else null) ?: (it in stored()) }"),
+    ("site: a private choice is stored", SITE, "if (isPrivate) synchronized", "if (false) synchronized"),
+    ("site: the choices of one session stay", SITE, "synchronized(this) { chosen = emptyMap() }", "Unit"),
+    ("site: a private choice drops the ones before", SITE, "chosen += entries", "chosen = entries"),
+    ("site: a choice is for the host as it is written", SITE, "val site = SiteKey.site(host) ?: return\n", "val site = host ?: return\n"),
 ]
 
 TRACE = ["AddressTraceTests"]

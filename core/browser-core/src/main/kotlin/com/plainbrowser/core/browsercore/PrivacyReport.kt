@@ -7,6 +7,28 @@ import kotlin.time.toJavaInstant
 
 // The values of the Privacy Report (PrivacyReport.swift). A tracker is one domain of the rules ("doubleclick.net"), however many loads it made.
 
+/** One that was blocked: the domain of the rule, which is its name, and the host that the page asked. */
+data class BlockedTracker(val tracker: String, val host: String) {
+    override fun toString() = "BlockedTracker"
+}
+
+/** The trackers that were blocked on the page in a tab, each with the hosts that the page asked. In memory, for that page alone. */
+data class PageTrackers(val hosts: Map<String, Set<String>> = emptyMap()) {
+    /** Trackers, not loads. */
+    val count: Int get() = hosts.size
+
+    /** By name, and the hosts too. */
+    val sorted: List<Pair<String, List<String>>> get() = hosts.toSortedMap().map { (tracker, hosts) -> tracker to hosts.sorted() }
+
+    operator fun plus(blocked: List<BlockedTracker>): PageTrackers =
+        PageTrackers(blocked.fold(hosts) { all, one -> all + (one.tracker to all[one.tracker].orEmpty() + one.host) })
+
+    /** Which trackers of [blocked] this page has not had yet, each once. */
+    fun newIn(blocked: List<BlockedTracker>): List<String> = blocked.map { it.tracker }.distinct().filter { it !in hosts }
+
+    override fun toString() = "PageTrackers"
+}
+
 /** The last [FixedChoices.privacyReportDays] days of one profile. */
 data class PrivacyReportSummary(
     /** How many different trackers were blocked. */

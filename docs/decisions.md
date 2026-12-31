@@ -831,6 +831,14 @@ decides the rest.
   crate, which would have to be kept up with. The price is about 50 ms of a worker at each start (an estimate, the phone will say) and 2 MB.
 - **One compiler:** `build.sh` refuses any Rust but the one in `Cargo.toml`. No `rust-toolchain.toml`, because `rustup` would then download by itself.
 - **Site choices for blocking follow the iPhone's `SiteKey`** (`core/browser-core`), held to its recorded answers: `www.` is dropped, and an entry covers its subdomains.
+- **Taking a site out of a list takes out every entry that covers it** (`SiteOverlay`), or the switch would do nothing on a subdomain. A private session sees the stored lists, also when
+  they change later; its own choices go over them and are never written.
+- **The Privacy Report counts what the iPhone's can count** (`TrackerJudge`), so the numbers of both phones compare: images, scripts, styles and media that the network rules stopped,
+  named by the iPhone's index. Fetches, pings, fonts and frames are left out. A load whose kind WebView leaves open counts without a type, so a few fetches are among them.
+- **The report has a matcher of its own** (`AddressExpression`). A page chooses its addresses, and `java.util.regex` goes back at every `.*`: one of 4,096 characters, made for a rule with four of them, keeps it busy for seconds.
+  The index is written with seven signs, and for these a matcher that never goes back finds the same: its work ends at the address times the expression. So there is no limit to choose, and no case that is given up.
+  Reads cannot be counted in a `CharSequence`, since Android's `Matcher` takes a copy.
+  Expressions are not kept: on `cloudfront.net`, the host with the most rules (55), a load takes 0.035 ms on a JVM, with 466 characters 0.077 ms, and building the rules is 0.02 ms of it.
 - **The licence of the lists** stands beside them (`tools/blocklists/raw/NOTICE.txt`) and goes into the app with them.
 - **The snapshot is of 2026-12-28 and not the iPhone's** (`sameAsIOS: false`), because the raw files of its run of 2026-11-28 were not kept. Checks 5 and 6
   compare with our own record until the iPhone's next refresh. **Open: that refresh and ours should take one snapshot of the same day.**

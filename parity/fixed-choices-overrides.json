@@ -4,7 +4,8 @@
  },
  "not on Android": {
   "appStoreID": "The app's number in Apple's store. Google Play knows the app by its package name, which passportUpdateURLs holds.",
-  "debugPlainTeam(for:arguments:)": "iOS compiles it into debug builds only, and this module is in every build. It comes in the app's debug source set with step F4.1."
+  "debugPlainTeam(for:arguments:)": "iOS compiles it into debug builds only, and this module is in every build. It comes in the app's debug source set with step F4.1.",
+  "trackerRuleRegexCacheLimit": "No expression is kept: AddressExpression is built again for each load, 0.02 ms for the 55 rules of the host with the most."
  },
  "Android only": {
   "accountKeyBackups": "iCloud Keychain has no such limit; Block Store has 16 entries.",
@@ -110,7 +111,8 @@
   "messagesOperationLife": "How long an operation with a key may be sent again. The iPhone tries once and tells.",
   "searchAheadQuiet": "Android makes a GPU program when something is first drawn with it. Here the search's are made ahead, in a quiet window.",
   "searchAheadPause": "Between two pieces of that drawing.",
-  "searchAheadNote": "From that drawing to the note that it was made."
+  "searchAheadNote": "From that drawing to the note that it was made.",
+  "popupsLeadAnywhere": "It rests on what one engine does with a page opened from an empty one, and is false where a new WebView no longer does it."
  },
  "time": {
   "contentModeCrossfade": {

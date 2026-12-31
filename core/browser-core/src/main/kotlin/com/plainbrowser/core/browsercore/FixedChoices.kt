@@ -2046,12 +2046,6 @@ object FixedChoices {
      * a Content Security Policy report about the same load to arrive first (a load the page's own policy refused is not Plain's to count).
      */
     val blockedLoadBatchDelay = 500.milliseconds
-    /**
-     * Compiled path-rule regular expressions kept in memory by `TrackerIndex`. The bundled index holds several thousand path rules, while
-     * a browsing session hits a small working set; 256 avoids recompiling hot rules without letting compiled expressions stay resident for
-     * every rule in the index.
-     */
-    const val trackerRuleRegexCacheLimit = 256
 
     // Search sheet, find bar and tips
 

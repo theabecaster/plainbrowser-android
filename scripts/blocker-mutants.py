@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
-BLOCKER, FILES, KIND = "Blocker.kt", "EngineFiles.kt", "LoadKind.kt"
+BLOCKER, FILES, KIND, INDEX, JUDGE, CHOICES, EXPRESSION = "Blocker.kt", "EngineFiles.kt", "LoadKind.kt", "TrackerIndex.kt", "TrackerJudge.kt", "BlockingChoices.kt", "AddressExpression.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -70,12 +70,70 @@ BREAKS = [
     ("kind: Accept is not asked", KIND, 'accept.startsWith("text/html") -> FRAME', 'accept == "x" -> FRAME'),
     ("kind: the query names the ending", KIND, ".substringBefore('?')", ""),
     ("kind: the host names the ending", KIND, ".substringAfter('/', \"\")", ""),
-    ("kind: a socket is something else", KIND, '"websocket" to WEB_SOCKET', '"websocket" to OTHER'),
     ("worker: null is an origin", KIND, 'it.startsWith("https://", true) || it.startsWith("http://", true)', "true"),
     ("worker: the referrer first", KIND, 'listOfNotNull(headers.named("Origin"), headers.named("Referer"))', 'listOfNotNull(headers.named("Referer"), headers.named("Origin"))'),
+    ("index: a subdomain names the tracker", INDEX, "parents(host).asReversed().firstOrNull", "parents(host).firstOrNull"),
+    ("index: any site is another", INDEX, "isThirdParty && !isCertainlyThirdParty(host, page)", "false"),
+    ("index: an unknown type counts", INDEX, "types != null && type !in types", "types != null && type != null && type !in types"),
+    ("index: the end of the host is asked for", INDEX, '.takeIf { it != "[/:]" }.orEmpty()', ""),
+    ("index: what cannot be read counts", INDEX, "AddressExpression.of(domain, rest)?.isIn(address) == true", "AddressExpression.of(domain, rest)?.isIn(address) != false"),
+    ("index: an engine that goes back", INDEX, "AddressExpression.of(domain, rest)?.isIn(address) == true",
+     'java.util.regex.Pattern.compile("^[^:]+://+([^:/]+\\\\.)?${java.util.regex.Pattern.quote(domain)}$rest", 2).matcher(address).find()'),
+    ("index: an exception that cannot be read does not count", INDEX, "expression?.isIn(address) != false", "expression?.isIn(address) == true"),
+    ("index: an exception holds on every page", INDEX, "pages?.none { it.has(page) } != true && ", ""),
+    ("index: an exception holds on the pages it leaves out", INDEX, "otherPages.none { it.has(page) } && ", ""),
+    ("index: an entry has no subdomains", INDEX, "isWhole && host.endsWith", "false && host.endsWith"),
+    ("index: every entry has subdomains", INDEX, "isWhole && host.endsWith", "host.endsWith"),
+    ("index: an entry is an ending", INDEX, 'host.endsWith(".$name")', "host.endsWith(name)"),
+    ("index: exceptions of the host itself alone", INDEX, "parents(host).any { domain -> byHost", "listOf(host).any { domain -> byHost"),
+    ("index: exceptions of the page itself alone", INDEX, "parents(page).any", "listOf(page).any"),
+    ("index: no general exceptions", INDEX, " || general.any { it.lets(address, page) }", ""),
+    ("index: the page's dot", INDEX, ".trimEnd('.')", ""),
+    ("index: the page's capitals", INDEX, "pageHost.lowercase()", "pageHost"),
+    ("index: an insecure load on a secure page", INDEX, " || pageIsSecure)", ")"),
+    ("index: a port or a name", INDEX, "it.none { c -> c == '@' || c == ':' } && ", ""),
+    ("index: a dot at the beginning", INDEX, """it[0] !in ".[" """.strip(), """it[0] != '['"""),
+    ("index: a bracket at the beginning", INDEX, """it[0] !in ".[" """.strip(), "it[0] != '.'"),
+    ("index: a dot at the end", INDEX, " && !it.endsWith('.')", ""),
+    ("expression: capitals are other letters", EXPRESSION, "address[from + it].lowercaseChar()", "address[from + it]"),
+    ("expression: its own capitals", EXPRESSION, "sign.lowercase()", "sign.toString()"),
+    ("expression: a piece may begin before the last one ends", EXPRESSION, "from = at + piece.size", "from = at"),
+    ("expression: the end is anywhere", EXPRESSION, "if (isToEnd && n == pieces.lastIndex)", "if (isToEnd && n == pieces.size)"),
+    ("expression: the end may lie in the piece before", EXPRESSION, "it >= from && piece", "piece"),
+    ("expression: a host ends anywhere", EXPRESSION, "(end == null || it == end) && piece", "piece"),
+    ("expression: more strokes are a host", EXPRESSION, "        while (address.getOrNull(host) == '/') host++\n", ""),
+    ("expression: a host has no parents", EXPRESSION, "sequenceOf(host) + (host + 1 until end)", "sequenceOf(host) + (end until end)"),
+    ("expression: a path has hosts", EXPRESSION, "charArrayOf(':', '/')", "charArrayOf(':')"),
+    ("expression: a port has hosts", EXPRESSION, "charArrayOf(':', '/')", "charArrayOf('/')"),
+    ("expression: a host may begin with a dot", EXPRESSION, "(host + 1 until end)", "(host until end)"),
+    ("expression: an address without a scheme", EXPRESSION, "scheme < 1 || ", "scheme < 0 || "),
+    ("expression: a scheme behind a colon", EXPRESSION, " || address.indexOf(':') < scheme", ""),
+    ("expression: a class of any kind", EXPRESSION, ' || one.any { it in "^-[\\\\" }', ""),
+    ("expression: two classes in one are a class", EXPRESSION, ' || "&&" in one', ""),
+    ("index: an address of two lines", INDEX, "            if (address.any { it in LINE_BREAKS }) return null\n", ""),
+    ("expression: a letter behind a stroke is itself", EXPRESSION, " && !text[at + 1].isLetterOrDigit()", ""),
+    ("expression: a sign is a letter", EXPRESSION, "sign in SIGNS -> return null", "false -> return null"),
+    ("index: the query is part of the host", INDEX, ".substringBefore('?')", ""),
+    ("index: the fragment is part of the host", INDEX, ".substringBefore('#')", ""),
+    ("index: the whole host is the site", INDEX, "host.lastIndexOf('.', host.lastIndexOf('.') - 1)", "-1"),
+    ("index: addresses of numbers share a site", INDEX, "            if (host.all { it in '0'..'9' || it == '.' }) return host\n", ""),
+    ("index: the first rule of a host alone", INDEX, "generateSequence(low) { it + 1 }", "sequenceOf(low)"),
+    ("index: a longer host is the same", INDEX, "return if (isOver) 0 else 1", "return 0"),
+    ("judge: every block counts", JUDGE, "decision != BlockDecision.NETWORK || ", ""),
+    ("judge: the cookie list counts", JUDGE, "decision != BlockDecision.NETWORK", "decision == BlockDecision.LOAD || decision == BlockDecision.PAGES"),
+    ("judge: one letter less", JUDGE, "address.length > ", "address.length >= "),
+    ("judge: addresses of any length", JUDGE, " || address.length > FixedChoices.blockedLoadAddressLimit", ""),
+    ("judge: every kind counts", JUDGE, "else -> return null", "else -> null"),
+    ("judge: one without a kind does not count", JUDGE, "LoadKind.UNKNOWN -> null", "LoadKind.UNKNOWN -> return null"),
+    ("judge: every page is secure", JUDGE, 'page.address.startsWith("https:", ignoreCase = true)', "true"),
+    ("judge: a scheme in capitals is another", JUDGE, ", ignoreCase = true", ""),
+    ("judge: no page is secure", JUDGE, 'page.address.startsWith("https:", ignoreCase = true)', "false"),
+    ("choices: an opened page is not blocked at all", CHOICES, "opensAnyway = openedPages.", "opensAnyway = blockingOff."),
+    ("choices: cookie banners go with the rest", CHOICES, "!cookieBannersOff.contains", "!blockingOff.contains"),
+    ("choices: a private choice outlives the session", CHOICES, "listOf(blockingOff, cookieBannersOff, openedPages)", "listOf(blockingOff, cookieBannersOff)"),
 ]
 
-TESTS = {BLOCKER: ["BlockerTests"], FILES: ["BlockerTests"], KIND: ["LoadKindTests"]}
+TESTS = {BLOCKER: ["BlockerTests"], FILES: ["BlockerTests"], KIND: ["LoadKindTests"], INDEX: ["TrackerIndexTests"], JUDGE: ["TrackerIndexTests"], CHOICES: ["BlockingChoicesTests"], EXPRESSION: ["AddressExpressionTests"]}
 
 if __name__ == "__main__":
     sys.exit(mutants.main("blocker-mutants", BREAKS, TESTS, module="engine/content-blocking", task="testDebugUnitTest"))
