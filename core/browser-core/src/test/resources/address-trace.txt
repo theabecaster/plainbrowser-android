@@ -1,4 +1,5 @@
 # What the pinned iPhone rules answered for made-up address text (AddressTraceTests). Made by build/address-rules-proof/Driver.swift.
+# Written by hand: the "false" of the 14 searches with a login or a long number, which were recorded before those were held back.
 S	utf8	5b2271222c5b2261222c2262225d5d	ok a|b
 S	utf8	efbbbf5b2271222c5b2261225d5d	ok a
 S	utf8	205b227122202c205b20226122205d205d200a	ok a
@@ -218,7 +219,7 @@ C	https://g			nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.Gi	nil
 B	news.examlpe.com	example.com|news.example.com	news.example.com go visited
 A	editAddress	0 0 0	e\{301}	ab	newQuery
-I	me:pw@a|b\{ff61}\{e0001}%2Eorg:080?Signature=%2B&&utm_zone=1	search me:pw@a|b\{ff61}\{e0001}%2Eorg:080?Signature=%2B&&utm_zone=1	true	=me:pw@a|b\{ff61}\{e0001}%2eorg:080?signature=%2b&&utm_zone=1
+I	me:pw@a|b\{ff61}\{e0001}%2Eorg:080?Signature=%2B&&utm_zone=1	search me:pw@a|b\{ff61}\{e0001}%2Eorg:080?Signature=%2B&&utm_zone=1	false	=me:pw@a|b\{ff61}\{e0001}%2eorg:080?signature=%2b&&utm_zone=1
 U	blob:a@b@XN--BCHER-KVA\{3002}com.:8080/%e2%9c%93	blob:a@b@XN--BCHER-KVA%E3%80%82com.%3A8080/%25e2%259c%2593	blob:a@b@xn--bcher-kva%e3%80%82com.%3a8080/%25e2%259c%2593	nil	nil	false	nil	blob:a@b@XN--BCHER-KVA%E3%80%82com.%3A8080/%25e2%259c%2593	blob:a@b@XN--BCHER-KVA%E3%80%82com.%3A8080/%25e2%259c%2593
 L	https://notyoutube.com/a?search=%0A&&sig=a%20b&&token="&&tok%65n=%0A#a b	https://notyoutube.com/a?search=%250A&&sig=a%2520b&&token=%22&&tok%2565n=%250A#a%20b	https://notyoutube.com/a?search=%250A&&sig=a%2520b&&token=%22&&tok%2565n=%250A#a%20b
 H	example.co.uk		example.co.uk	true
@@ -262,7 +263,7 @@ C	you	https://m.youtube.example.org/docs		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitH	=ub.com/De\{301}f
 B	googlec.com	apple.com	google.com suggest wellKnown
 A	editAddress	0 2 3	\{e9}	ab	editAddress
-I	..:9999999999999999999\{7f}99//	search ..:9999999999999999999\{7f}99//	true	=..:9999999999999999999\{7f}99//
+I	..:9999999999999999999\{7f}99//	search ..:9999999999999999999\{7f}99//	false	=..:9999999999999999999\{7f}99//
 U	https:///m\{fc}@\{130}x\{3002}com://	https:///m%C3%BC@%C4%B0x%E3%80%82com://	/m%C3%BC@%C4%B0x%E3%80%82com:	nil	nil	false	=https://www.github.com/m%C3%BC@%C4%B0x%E3%80%82com://	https:///m%C3%BC@%C4%B0x%E3%80%82com://	https:///m%C3%BC@%C4%B0x%E3%80%82com://
 L	https://m.youtube.com/a/?a+b=a#b	https://m.youtube.com/a/?a+b=a#b	https://m.youtube.com/a/?a+b=a#b
 H	apple.gitlab		apple.gitlab	false
@@ -273,7 +274,7 @@ C	h		https://me:pw@a.youtube.com/docs|http://me:pw@apple.example/	nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitH	=ub.com/De\{301}f
 B	tiwtc.tv	GitLab.com|a_b.com|example.cm	
 A	newQuery	0 1 1	e\{301}	ab	newQuery
-I	me:pw@a*b.\{4e2d}\{56fd}:+1/%2/\{1}?igsh=%zz\{9}	search me:pw@a*b.\{4e2d}\{56fd}:+1/%2/\{1}?igsh=%zz	true	nil
+I	me:pw@a*b.\{4e2d}\{56fd}:+1/%2/\{1}?igsh=%zz\{9}	search me:pw@a*b.\{4e2d}\{56fd}:+1/%2/\{1}?igsh=%zz	false	nil
 U	a+b.a=b.a{b}.github.io:+1/#docs	nil
 L	https://www.m.youtube.com/?search=QUERY&sig=#	https://www.m.youtube.com/?search=QUERY&sig=#	https://www.m.youtube.com/?search=QUERY&sig=#
 H	GitHub.a\{ff61}lan		GitHub.a\{ff61}lan	false
@@ -306,7 +307,7 @@ C	me:	https://me:pw@a.example:8080?q=a		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitHu	=b.com/De\{301}f
 B	bbc.co.uk	apple.com|docs.google.com|example.cm	
 A	pageAddress	2 2 2		ab	newQuery
-I	a@b@xn-b-kz9a.\{4e94}:0/\{a0}?Signature=\{fc}&&X-Amz-Signature= x 	search a@b@xn-b-kz9a.\{4e94}:0/\{a0}?Signature=\{fc}&&X-Amz-Signature= x	true	nil
+I	a@b@xn-b-kz9a.\{4e94}:0/\{a0}?Signature=\{fc}&&X-Amz-Signature= x 	search a@b@xn-b-kz9a.\{4e94}:0/\{a0}?Signature=\{fc}&&X-Amz-Signature= x	false	nil
 U	a%40:b@a\{ad}b.org:65536/\{65e5}/a b?p=a%20b	nil
 L	https://www.youtube.com?[a]=a?b&utm_source=%E2%9C%93&a+b=[x]#	https://www.youtube.com?%5Ba%5D=a?b&a+b=%5Bx%5D#	https://www.youtube.com?%5Ba%5D=a?b&utm_source=%25E2%259C%2593&a+b=%5Bx%5D#
 H	a\\b\{3002}\{43c}\{43e}\{441}\{43a}\{432}\{430}		a\\b\{3002}\{43c}\{43e}\{441}\{43a}\{432}\{430}	false
@@ -691,7 +692,7 @@ C	https://me:pw@gitlab.example.google.exam		https://me:pw@gitlab.example.google.
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitHu	=b.com/De\{301}f
 B	docs.goog.com		
 A	pageAddress	1 3 3	x	ab	editAddress
-I	\{b}https:xn--kz9a\{3002}a.c/a|b/a@b/%s?utm_source=\{fc}&&sig=%E2%9C%93&&=1#a'b	search https:xn--kz9a\{3002}a.c/a|b/a@b/%s?utm_source=\{fc}&&sig=%E2%9C%93&&=1#a'b	true	nil
+I	\{b}https:xn--kz9a\{3002}a.c/a|b/a@b/%s?utm_source=\{fc}&&sig=%E2%9C%93&&=1#a'b	search https:xn--kz9a\{3002}a.c/a|b/a@b/%s?utm_source=\{fc}&&sig=%E2%9C%93&&=1#a'b	false	nil
 U	nas.com/a/search	nas.com/a/search	nas.com/a/search	nil	nil	false	nil	nas.com/a/search	nas.com/a/search
 L	http://instagram.com./a?tok%65n= x &p=1&%67clid="&query=a+b#	http://instagram.com./a?tok%2565n=%20x%20&p=1&%2567clid=%22&query=a+b#	http://instagram.com./a?tok%2565n=%20x%20&p=1&%2567clid=%22&query=a+b#
 H	docs.apple.192.org	docs.apple.	192.org	true
@@ -878,7 +879,7 @@ C	https://l	https://localhost.com/|https://github.google.com:8080/docs/|https://
 N	https://l	ocalhost.com	https://localhost.com/	https://local	=host.com
 B	news.example.com	GitLab.com|example.com	
 A	pageAddress	2 3 3	\{e9}	\{e9}	pageAddress
-I	a%40:b@\{130}x\{2024}/\{1f600}/\{200e}/\{7f}	search a%40:b@\{130}x\{2024}/\{1f600}/\{200e}/\{7f}	true	=a%40:b@i\{307}x\{2024}/\{1f600}/\{200e}/\{7f}
+I	a%40:b@\{130}x\{2024}/\{1f600}/\{200e}/\{7f}	search a%40:b@\{130}x\{2024}/\{1f600}/\{200e}/\{7f}	false	=a%40:b@i\{307}x\{2024}/\{1f600}/\{200e}/\{7f}
 U	www.ck	www.ck	www.ck	nil	nil	false	nil	www.ck	www.ck
 L	https://open.spotify.com?Signature=/&token=a#b&X-Amz-Signature=%FF	https://open.spotify.com?Signature=/&token=a#b&X-Amz-Signature=%FF	https://open.spotify.com?Signature=/&token=a#b&X-Amz-Signature=%FF
 H	a.com		a.com	true
@@ -944,7 +945,7 @@ C	xn	https://xn--bcher-kva.com#top		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.Gi	nil
 B	docs.google-.com		docs.google.com suggest wellKnown
 A	editAddress	2 3 3	\{e9}	\{e9}	pageAddress
-I	//me:pw@\{2260}.\{e0001}..a..\{4e94}:-1?%67clid=a+b;si=\{3000}	search //me:pw@\{2260}.\{e0001}..a..\{4e94}:-1?%67clid=a+b;si=	true	nil
+I	//me:pw@\{2260}.\{e0001}..a..\{4e94}:-1?%67clid=a+b;si=\{3000}	search //me:pw@\{2260}.\{e0001}..a..\{4e94}:-1?%67clid=a+b;si=	false	nil
 U	a%40:b@\{1d7d9}\{3002}example:\{664}/^?mc_eid=QUERY&q=%zz&utm_zone=%FF&[a]=/	nil
 L	https://m.youtube.com/a/?utm%5Fsource=%0A&&\{fc}&&q=/&&utm%5Fsource=%0A#	https://m.youtube.com/a/?utm%255Fsource=%250A&&%C3%BC&&q=/&&utm%255Fsource=%250A#	https://m.youtube.com/a/?utm%255Fsource=%250A&&%C3%BC&&q=/&&utm%255Fsource=%250A#
 H	m.com		m.com	true
@@ -999,7 +1000,7 @@ C	https://google.xn--bcher-kva.example/?q=	https://a.m/|https://www.a.example/do
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitH	=ub.com/De\{301}f
 B	example.cm	GitLab.com|www.github.com	example.com suggest ending
 A	pageAddress	1 1 1	\{e9}	ab	editAddress
-I	https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+	search https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+	true	=https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+
+I	https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+	search https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+	false	=https:/a:b:c@1.2.3./[x]/\{7f}/%?sig=+
 U	javascript::@b\{fc}cher.\{4e2d}\{56fd}:-1/^/%zz	javascript:%3A@b%C3%BCcher.%E4%B8%AD%E5%9B%BD%3A-1/%5E/%25zz	javascript:%3a@b%c3%bccher.%e4%b8%ad%e5%9b%bd%3a-1/%5e/%25zz	nil	nil	false	nil	javascript:%3A@b%C3%BCcher.%E4%B8%AD%E5%9B%BD%3A-1/%5E/%25zz	javascript:%3A@b%C3%BCcher.%E4%B8%AD%E5%9B%BD%3A-1/%5E/%25zz
 L	HTTPS://instagram.com./?gclid=a+b&%zz=%0A&\{fc}=a?b&UTM_Source=%E2%9C%93#a b	HTTPS://instagram.com./?%25zz=%250A&%C3%BC=a?b&UTM_Source=%25E2%259C%2593#a%20b	HTTPS://instagram.com./?%25zz=%250A&%C3%BC=a?b&UTM_Source=%25E2%259C%2593#a%20b
 H	Kagi.apple.co.uk	kagi.	apple.co.uk	true
@@ -1142,7 +1143,7 @@ C	l		https://localhost.example.www.co.uk/Docs/a|https://www.github.com/	nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	HTTPS://WWW.GI	nil
 B	aGple.com	apple.com|example.cm	apple.com go visited
 A	pageAddress	2 2 2	x	\{e9}	editAddress
-I	a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b	search a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b	true	=a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b
+I	a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b	search a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b	false	=a:b:c@a!b.ts.net:65536?utm_source=%20x+&&\{fc}=a?b
 U	https:me@a+b.\{43c}\{43e}\{441}\{43a}\{432}\{430}/Docs/%2F/a;b#\{200e}	https:me@a+b.%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D0%B0/Docs/%252F/a;b#%E2%80%8E	https:me@a+b.%d0%bc%d0%be%d1%81%d0%ba%d0%b2%d0%b0/docs/%252f/a;b#%e2%80%8e	nil	nil	false	nil	https:me@a+b.%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D0%B0/Docs/%252F/a;b#%E2%80%8E	https:me@a+b.%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D0%B0/Docs/%252F/a;b#%E2%80%8E
 L	http://www.youtube.com/a/?utm%5Fsource= x #a b	http://www.youtube.com/a/?utm%255Fsource=%20x%20#a%20b	http://www.youtube.com/a/?utm%255Fsource=%20x%20#a%20b
 H	\{915}\{94d}\{200d}\{937}\{2024}example		\{915}\{94d}\{200d}\{937}\{2024}example	false
@@ -4483,10 +4484,10 @@ I	about:c\{1160}onfig	url about:c%E1%85%A0onfig	false	=about:c\{1160}onfig
 I	about:conf\{111c2}ig	url about:conf%F0%91%87%82ig	false	=about:conf\{111c2}ig
 U	https://about:c\{20001}onfig	nil
 I	mailto:me@example.\{200f}com	search mailto:me@example.\{200f}com	false	=mailto:me@example.\{200f}com
-I	ma\{fe00}ilto:me@example.com	search ma\{fe00}ilto:me@example.com	true	=ma\{fe00}ilto:me@example.com
+I	ma\{fe00}ilto:me@example.com	search ma\{fe00}ilto:me@example.com	false	=ma\{fe00}ilto:me@example.com
 I	mailto:me\{1bca0}@example.com	search mailto:me\{1bca0}@example.com	false	=mailto:me\{1bca0}@example.com
 I	mailto:me@exampl\{111c2}e.com	search mailto:me@exampl\{111c2}e.com	false	=mailto:me@exampl\{111c2}e.com
-I	\{302e}mailto:me@example.com	search \{302e}mailto:me@example.com	true	=\{302e}mailto:me@example.com
+I	\{302e}mailto:me@example.com	search \{302e}mailto:me@example.com	false	=\{302e}mailto:me@example.com
 I	swift \{e0061}ui	search swift \{e0061}ui	true	nil
 U	https://swif\{ffa0}t ui	nil
 I	sw\{1f1e6}ift ui	search sw\{1f1e6}ift ui	true	nil
@@ -4977,7 +4978,7 @@ I	\{70f}\{180b}\{915}\{3164}\{180b}/	search \{70f}\{180b}\{915}\{3164}\{180b}/	t
 I	\{1100}\{1161}\{6dd}\{11a8}\{1100}/a\{17b4}\{13430}bc	search \{1100}\{1161}\{6dd}\{11a8}\{1100}/a\{17b4}\{13430}bc	true	=\{1100}\{1161}\{6dd}\{11a8}\{1100}/a\{17b4}\{13430}bc
 G	\{2061}\{8}\{1100}/ \{915}\{20e3}	1 1 1 1 1 2
 I	\{2800}\{915}/\{ac00}\{61c}\{1f469}1	search \{2800}\{915}/\{ac00}\{61c}\{1f469}1	true	=\{2800}\{915}/\{ac00}\{61c}\{1f469}1
-I	mailto\{180b}:me@exam\{e0061}ple.com	search mailto\{180b}:me@exam\{e0061}ple.com	true	=mailto\{180b}:me@exam\{e0061}ple.com
+I	mailto\{180b}:me@exam\{e0061}ple.com	search mailto\{180b}:me@exam\{e0061}ple.com	false	=mailto\{180b}:me@exam\{e0061}ple.com
 G	\{1161}\{d}\{a}	1 2
 I	\{302e}/\{1161}\{e33}\{115f}1/	search \{302e}/\{1161}\{e33}\{115f}1/	true	=\{302e}/\{1161}\{e33}\{115f}1/
 I	1.2\{115f}.\{3164}3.4	url http://1.2.3.4	false	=1.2\{115f}.\{3164}3.4
@@ -5049,7 +5050,7 @@ I	\{e0020}\{200c}\{1f1e6}\{11a8}\{fe0e}	search \{e0020}\{200c}\{1f1e6}\{11a8}\{f
 I	\{1100}\{3164}\{1161}\{11a8}\{1100}\{1160}/a\{37e}bc	search \{1100}\{3164}\{1161}\{11a8}\{1100}\{1160}/a\{37e}bc	false	=\{1100}\{3164}\{1161}\{11a8}\{1100}\{1160}/a\{37e}bc
 G	:\{ac00}\{180b}\{200c}\{1100}\{1100}:\{e0020}	1 3 2 2
 I	\{1f468}\{202a}\{2764}\{e0001}\{995}\{34f}\{915}\{915}\{1f468}	search \{1f468}\{202a}\{2764}\{e0001}\{995}\{34f}\{915}\{915}\{1f468}	true	=\{1f468}\{202a}\{2764}\{e0001}\{995}\{34f}\{915}\{915}\{1f468}
-I	mailt\{180b}\{2028}o:me@example.c\{ad}om	search mailt\{180b}\{2028}o:me@example.c\{ad}om	true	nil
+I	mailt\{180b}\{2028}o:me@example.c\{ad}om	search mailt\{180b}\{2028}o:me@example.c\{ad}om	false	nil
 G	\{20001}\{995}\{1f600}\{d}\{1161}\{85}\{e0100}\{1f1e6}\{e33}	1 1 1 1 1 1 1 2
 I	\{180e}\{ff10}	search \{180e}\{ff10}	true	=\{180e}\{ff10}
 I	t\{6dd}cp/ip\{2066}	search t\{6dd}cp/ip\{2066}	true	=t\{6dd}cp/ip\{2066}
@@ -5135,7 +5136,7 @@ I	\{2061}\{995}\{20001} \{937}\{ff9e}\{2060}\{202a}\{34f}	search \{2061}\{995}\{
 I	fe8\{8e2}0::\{302e}1%en0	search fe8\{8e2}0::\{302e}1%en0	true	=fe8\{8e2}0::\{302e}1%en0
 G	:\{937}	1 1
 I	\{1f600}1\{995}\{e0061}	search \{1f600}1\{995}\{e0061}	true	=\{1f600}1\{995}\{e0061}
-I	m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com	search m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com	true	=m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com
+I	m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com	search m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com	false	=m\{fffb}ai\{e0100}lto:me@exampl\{8e2}e.com
 G	:\{1f469}\{600}\{1f469}\{7f}\{915}\{1f1e6}	1 1 2 1 1 1
 I	\{2061}\{1f}\{11a8}\{1f600}\{202e}\{338}\{34f}.	search \{2061}\{1f}\{11a8}\{1f600}\{202e}\{338}\{34f}.	true	=\{2061}\{1f}\{11a8}\{1f600}\{202e}\{338}\{34f}.
 I	nas:8080/login?token\{1f}\{ff9e}=abc	search nas:8080/login?token\{1f}\{ff9e}=abc	false	=nas:8080/login?token\{1f}\{ff9e}=abc

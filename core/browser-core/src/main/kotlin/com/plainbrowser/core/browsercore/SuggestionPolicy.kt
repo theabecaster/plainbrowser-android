@@ -4,23 +4,28 @@ package com.plainbrowser.core.browsercore
  * What typed text may go to the search engine for suggestions.
  *
  * Suggestions are for searches. An address on its way to being typed or pasted says where someone is going, and an intranet name, an IP address or
- * `localhost` says something about their network; none of it is the engine's business.
+ * `localhost` says something about their network. An e-mail address, a login or a long number is personal wherever it stands. None of it is the
+ * engine's business.
  */
 object SuggestionPolicy {
     private val schemes = listOf("about:", "file:", "data:", "javascript:", "mailto:", "tel:", "blob:")
+
+    /** Digits in a row that make a card or phone number. A date or a range of years has eight. */
+    private const val LONG_NUMBER = 9
 
     /**
      * Whether [text] may be sent. It runs on every key press. Held back are:
      * - text that [AddressBarInput] would open as a page;
      * - anything with a scheme (`://`, `about:`, `mailto:`), so a pasted address never leaks;
      * - a host still being typed (`github.`, `www.`), a name with a port or a path (`intranet/`, `nas:8080`), an IPv6 address, and numbers shaped
-     *   like an IP address (`192.168.`).
+     *   like an IP address (`192.168.`);
+     * - an e-mail address, a login or a long number, wherever it stands ([hasPersonalText]).
      *
      * Text with a space in it is a search, but an address followed by words is still held back.
      */
     fun allowsRemote(text: String): Boolean {
         val trimmed = text.swiftTrimmed()
-        if (trimmed.isEmpty()) return false
+        if (trimmed.isEmpty() || hasPersonalText(trimmed)) return false
         // By Swift's characters: a sign that nobody sees must not make something else of a machine's name.
         val lower = trimmed.swiftLowercase().oneSignEach()
         if (hasScheme(lower) || isIPv6(lower) || lower.startsWith('[')) return false
@@ -32,6 +37,36 @@ object SuggestionPolicy {
             return !(isLocal(first) || first.any { it in "/:?#" } && looksLikeHost(first))
         }
         return AddressBarInput.pageAddress(trimmed) == null && !lower.startsWith("www.") && !looksLikeHost(lower)
+    }
+
+    /**
+     * A word with something before its `@` (`ana@`, `user:pass@host`; a bare `@name` is a search), or a long number, whatever spaces, hyphens, round
+     * brackets and dots between two digits it is written with. By code points, and without an allocation: it reads the whole text on every key press.
+     */
+    internal fun hasPersonalText(text: String): Boolean {
+        var digits = 0
+        var isInWord = false
+        var endsInDigit = false
+        var endsInDot = false
+        var at = 0
+        while (at < text.length) {
+            val point = text.codePointAt(at)
+            at += Character.charCount(point)
+            if (point == '@'.code && isInWord) return true
+            isInWord = point > 0xFFFF || !isSwiftWhitespace(point.toChar())
+            if (Character.isDigit(point)) {
+                if (++digits == LONG_NUMBER) return true
+                endsInDigit = true
+                endsInDot = false
+                continue
+            }
+            val isDot = point == '.'.code && endsInDigit
+            val keepsRun = isDot || !isInWord || point == '('.code || point == ')'.code || Character.getType(point) == Character.DASH_PUNCTUATION.toInt()
+            if (endsInDot || !keepsRun) digits = 0
+            endsInDigit = false
+            endsInDot = isDot
+        }
+        return false
     }
 
     /** `localhost` or an IP address, with or without a port, path or query. */

@@ -30,6 +30,41 @@ class SuggestionPolicyTests {
         )) expect(SuggestionPolicy.allowsRemote(text), text)
     }
 
+    @Test fun personalTextStaysLocal() {
+        for (text in listOf(
+            // E-mail addresses and logins, wherever they stand.
+            "ana@", "ana@example.com", "user:pass@host", "write to ana@example.com today", "@ana ben@", "ana@example.com\n",
+            // Card and phone numbers.
+            "123456789", "4242424242424242", "4242 4242 4242 4242", "4242-4242-4242-4242", "4242 - 4242 4", "555-123-4567", "+1 555 123 4567",
+            "card 4242 4242 4242 4242 visa", "555\u2011123\u20114567", "4242\u00A04242\u00A04242", "(555) 123-4567", "+1 (555) 123-4567",
+            "call (555)123-4567", "555.123.4567", "call 555.123.4567", "+1 555.123.4567 ana", "call 5551234567", "555 (123) 4567",
+            // Digits of other scripts, one of them outside the first plane, as is the sign before the last @.
+            "\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662\u0664", "\uD835\uDFD2".repeat(9), "\uD83D\uDE00@example.com",
+        )) expect(!SuggestionPolicy.allowsRemote(text), text)
+    }
+
+    @Test fun handlesDatesAndShortNumbersGoToTheEngine() {
+        for (text in listOf(
+            "@name", "who is @name", "@", "a @ b", "@ana @ben", "2026-12-30", "events 2026-12-30", "1939-1945", "war 1939 - 1945", "12345678",
+            "iphone 17 vs iphone 16", "1984 book 1949 author", "10 20 30 40", "12345 a 67890", "windows 11 24h2", "2026-12-30 weather 2026-12-31",
+            "iphone 17 (2026)", "python 3.14.2", "3.14159", "ios 27.2.1 (24B8117)", "born 12345. 67890", "from 1234...56789",
+            "12345 .67890",
+        )) expect(SuggestionPolicy.allowsRemote(text), text)
+    }
+
+    /** Everything typed up to the second text may go out; from the next character on, nothing does. */
+    @Test fun typedOneCharacterAtATime() {
+        for ((text, sent) in listOf(
+            "ana@example.com" to "ana", "mail ana@example.com" to "mail ana", "user:pass@host" to "user:pass",
+            "4242 4242 4242 4242" to "4242 4242 ", "555-123-4567" to "555-123-45", "(555) 123-4567" to "(555) 123-45",
+            "call 555.123.4567" to "call 555.123.45", "4242424242424242" to "42424242",
+            "@name" to "@name", "2026-12-30" to "2026-12-30", "1939-1945 war" to "1939-1945 war",
+        )) for (end in 1..text.length) {
+            val typed = text.take(end)
+            expect(SuggestionPolicy.allowsRemote(typed) == (end <= sent.length), typed)
+        }
+    }
+
     /** Swift counts a sign that nobody sees to the character before it, so the name of a machine is still one. */
     @Test fun invisibleSignsDoNotSendAnAddress() {
         // A tag, a joiner, a non-joiner, two variation selectors, a grapheme joiner.
