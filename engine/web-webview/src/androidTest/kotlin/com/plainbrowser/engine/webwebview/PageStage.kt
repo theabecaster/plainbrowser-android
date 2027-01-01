@@ -4,7 +4,12 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.webkit.Navigation
+import androidx.webkit.NavigationListener
+import androidx.webkit.Page
+import androidx.webkit.WebViewCompat
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.engine.web.EngineView
@@ -42,7 +47,13 @@ internal class Told : EngineViewEvents {
     val now get() = states.lastOrNull() ?: PageState()
     override fun changed(state: PageState) { states += state }
     override fun progressed(value: Double) { parts += value }
-    override fun refused(address: String, isThere: Boolean) { refused += address to isThere }
+    override fun refused(address: String, isThere: Boolean) {
+        refused += address to isThere
+        order += "refused $address"
+    }
+
+    /** What was refused, and between that the engine's words of loads if a test writes them here ([tellsOrder]). */
+    val order = mutableListOf<String>()
     override fun died() { deaths++ }
 
     /** What history would be told. */
@@ -164,6 +175,40 @@ internal suspend fun until(what: String, limit: Duration = 10.seconds, isTrue: (
         delay(50.milliseconds)
     }
     throw AssertionError("never: $what")
+}
+
+internal fun WebViewPage.tellsOrder(told: Told) = WebViewCompat.addNavigationListener(view as WebView, object : NavigationListener {
+    override fun onNavigationStarted(navigation: Navigation) { told.order += "started ${navigation.url}" }
+    override fun onNavigationRedirected(navigation: Navigation) { told.order += "sent on to ${navigation.url}" }
+    override fun onNavigationCompleted(navigation: Navigation) { told.order += "ended ${navigation.url}, a page ${navigation.didCommit()}, status ${navigation.statusCode}, error ${runCatching { navigation.webResourceError?.errorCode }.getOrElse { "unknown" }}" }
+})
+
+/** Hands the engine's words of loads on to a page, and keeps them while [holds]: in which order the engine says them cannot be chosen. */
+internal class LateWords(private val page: WebViewPage) : NavigationListener {
+    var holds = false
+    private val kept = mutableListOf<Pair<String, () -> Unit>>()
+
+    init {
+        WebViewCompat.removeNavigationListener(page.view as WebView, page.navigations)
+        WebViewCompat.addNavigationListener(page.view as WebView, this)
+    }
+
+    private fun says(name: String, word: () -> Unit) { if (holds) kept += name to word else word() }
+
+    /** @return what it kept */
+    fun speaks(): List<String> {
+        holds = false
+        val words = kept.toList()
+        kept.clear()
+        words.forEach { (_, word) -> word() }
+        return words.map { it.first }
+    }
+
+    override fun onNavigationStarted(navigation: Navigation) = says("started") { page.navigations.onNavigationStarted(navigation) }
+    override fun onNavigationRedirected(navigation: Navigation) = says("sent on") { page.navigations.onNavigationRedirected(navigation) }
+    override fun onNavigationCompleted(navigation: Navigation) = says("ended") { page.navigations.onNavigationCompleted(navigation) }
+    override fun onPageLoadEvent(page: Page) = says("loaded") { this.page.navigations.onPageLoadEvent(page) }
+    override fun onPageDeleted(page: Page) = says("gone") { this.page.navigations.onPageDeleted(page) }
 }
 
 /** For what must not happen: long enough for it to show. No event tells of nothing. */

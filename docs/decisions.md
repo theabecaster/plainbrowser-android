@@ -1532,6 +1532,12 @@ Measured on WebView 159 in a view with `javaScriptEnabled = false`: no world say
 
 **A page that comes back from the cache for Back makes no request,** so it looks like a hop that nobody showed. It is asked again, since the rules may be others by now, but without a cover: it was allowed once, and a cover would cost the instant that the cache is for.
 
+**While what is said of a stop stands, no start of a load takes it away** (`PageFailures.isQuiet`). WebView may tell of the stopped one only after its first redirects, and so after the stop, and nothing tells it from a load that the page sends out by itself. The sentence goes at once when Plain leads somewhere or a link does that the rules let through: the page before is seen until the next one comes. Else it goes when a page has come, when a load has failed for a reason of its own, and when the person leaves it. One that stands for an entry stays until the next page. Accepted limit: a form that the page under it sends by itself shows no loading line until its page is there. A load that was still on its way when the next one is stopped is ended with it, for its page would take the place of the sentence about the stop. WebView can end only everything at once, so then, and only then, the page that is there loads no further either.
+
+**A stop in the place of the engine's error page** (`HttpsTry`) ends the replacement: its cover goes, and the sentence stands for that entry, so Back leads to the page before.
+
+**A move within the page that the page makes by itself leaves the sentence,** also its own `history.back()`. One that the person asked for takes it away.
+
 **An empty answer is a page.** What the interceptor refuses still commits, as an entry of the history. So the refusal is told at that commit and not before; else Back would start from the wrong entry.
 
 ## 2026-12-30: Links that lead out of Plain (7.5; WE-016)

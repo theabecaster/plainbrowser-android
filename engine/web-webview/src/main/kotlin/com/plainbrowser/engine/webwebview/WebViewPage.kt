@@ -186,6 +186,13 @@ class WebViewPage internal constructor(
     /** The loads that set out and are not over. */
     private val underWay = HashSet<Navigation>()
     private val leading = LeadingLoad<Navigation>()
+
+    /** Plain or a link leads somewhere, and no start was told since. It may stay on too long: then a stop also ends the pictures of the page, and no page comes over a sentence. */
+    private var isAhead = false
+
+    /** The error page of a try over https is the entry that is there, under a cover: it must not show. */
+    private var isOnErrorPage = false
+
     private val answers = FormAnswers<Navigation>(::afterAForm)
     private val forms = FormWords { document, json -> others.received(document, FormWords.HANDLER, json) }
 
@@ -197,11 +204,19 @@ class WebViewPage internal constructor(
             override fun sendsNothing() = forms.drop()
             override fun allowed() = tell()
             override val isLeaving get() = loads.isAwaited || underWay.isNotEmpty()
+            override val mayStillCome get() = underWay.isNotEmpty() || isAhead
             override fun refused(address: String, isThere: Boolean) {
                 keptIsOver()
                 loads.stopped()
                 leadsTo = null
-                failures.refused(address, isThere)
+                // The start of what was called off may still be told, and is no news.
+                if (!isThere) {
+                    isAhead = false
+                    tries.over()
+                }
+                // Nothing comes in the place of the error page, and Back leads to the page before it.
+                if (isOnErrorPage) cover(false)
+                failures.refused(address, isThere || isOnErrorPage)
                 tell()
                 events.refused(address, isThere)
             }
@@ -220,8 +235,10 @@ class WebViewPage internal constructor(
             HttpsTry.Way.Link -> goOn(address) { tries.cannotGo() }
             HttpsTry.Way.InPlace -> {
                 cover(true)
+                isOnErrorPage = true
                 loads.asked(address)
                 leading.asked()
+                leads()
                 // Now, at its commit: `onPageFinished` of an error comes before that, while the page of before is still there.
                 replaceEmptyPage(web, address)
             }
@@ -266,7 +283,8 @@ class WebViewPage internal constructor(
 
     // What the page's own world says comes by another way: a held pop-up, and nothing else (`heldBack`).
     internal val scripts = WebViewScriptHost(web, ScriptView.TAB, texts, own, Messages((texts.handlers - ScriptWorld.PAGE).values.flatMapTo(HashSet()) { it.keys }, isDebug), scope)
-    private val navigations = Navigations()
+    /** Tests say a word of it themselves: in which order the engine does is not theirs to choose. */
+    internal val navigations: NavigationListener = Navigations()
     private val wishes = PageWishes(events, ::pageOfTheEngine)
     private val files = PageFiles(events, own = { app.ownProviders })
 
@@ -426,11 +444,30 @@ class WebViewPage internal constructor(
         isEmptyWindow = true
         isSentOver = false
         leadsTo = address
+        leads()
         replaceEmptyPage(web, address)
         tell()
     }
 
+    /** From here on the page before is seen again, and not what was said over it. */
+    private fun leads() {
+        isAhead = true
+        if (failures.leave()) tell()
+    }
+
+    /** What was asked for leads nowhere, and a load that it called off may have been the one that the cover of the error page waited for. */
+    private fun leadsNowhere() { if (showsErrorPage()) tell() }
+
+    /** Nothing comes in the place of the engine's error page any more: what is said of it shows, and nobody goes back to it. @return it was covered */
+    private fun showsErrorPage(): Boolean {
+        if (!isOnErrorPage || loads.isAwaited || underWay.isNotEmpty()) return false
+        tries.over()
+        failures.standsForEntry()
+        return isCovered.also { cover(false) }
+    }
+
     private fun goes(address: String) {
+        leads()
         leading.asked()
         onTheirWay.began(address)
         web.loadUrl(address)
@@ -438,21 +475,27 @@ class WebViewPage internal constructor(
 
     override fun stop() {
         isNewest()
+        isAhead = false
         decisions.stop()
         web.stopLoading()
         loads.stopped()
+        val _ = showsErrorPage()
         tell()
     }
 
     override fun reload() {
-        failures.shown?.let { if (it.isOverPage) return load(it.address) }
+        failures.shown?.let { if (it.isOverPage || isOnErrorPage) return load(it.address) }
         isNewestMove()
+        leads()
         web.reload()
     }
 
     override fun goBack() {
         isNewestMove()
-        if (!leaveFailure()) web.goBack()
+        if (leaveFailure()) return
+        if (!web.canGoBack()) return leadsNowhere()
+        leads()
+        web.goBack()
     }
 
     override fun canGo(forward: Boolean) = if (forward) web.canGoForward() else web.canGoBack()
@@ -516,14 +559,17 @@ class WebViewPage internal constructor(
 
     override fun goForward() {
         isNewestMove()
+        if (!web.canGoForward()) return leadsNowhere()
+        leads()
         web.goForward()
     }
 
     /** WebView has no reload from the origin. What comes is kept again, and the files of other sites stay. */
     override fun reloadFromOrigin() {
-        failures.shown?.let { if (it.isOverPage) return loadFromOrigin(it.address) }
+        failures.shown?.let { if (it.isOverPage || isOnErrorPage) return loadFromOrigin(it.address) }
         isNewestMove()
         wantNothingFromTheCache()
+        leads()
         web.reload()
     }
 
@@ -548,12 +594,18 @@ class WebViewPage internal constructor(
     override fun go(step: HistoryStep) {
         isNewestMove()
         val list = look()
-        if (!history.has(step)) return
+        if (!history.has(step)) return leadsNowhere()
         val end = if (step.offset < 0) -list.currentIndex else list.size - 1 - list.currentIndex
-        if (web.canGoBackOrForward(end)) return web.goBackOrForward(step.offset)
-        if (failures.shown?.isOverPage == false) return stepFromErrorPage(web, step.offset)
+        if (web.canGoBackOrForward(end)) {
+            leads()
+            return web.goBackOrForward(step.offset)
+        }
+        if (failures.shown?.isOverPage == false) {
+            leads()
+            return stepFromErrorPage(web, step.offset)
+        }
         // Without a document of ours nothing opens rather than another page.
-        val document = scripts.mainFrame ?: return
+        val document = scripts.mainFrame ?: return leadsNowhere()
         val pick = pick.begin(step, list.currentItem?.url.orEmpty(), list.size)
         scope.launch { go(pick, document, list.size) }
     }
@@ -566,6 +618,7 @@ class WebViewPage internal constructor(
         val key = (scripts.evaluate(document, ScriptWorld.ENGINE, pick.question, FixedChoices.historyStepWait) as? ScriptAnswer.Value)?.json
         if (key == null || key == "null" || !this.pick.isOpen(pick) || look().size != size || !history.has(pick.step)) return
         val until = System.currentTimeMillis() + FixedChoices.historyStepWait.inWholeMilliseconds
+        leads()
         scripts.evaluate(document, ScriptWorld.ENGINE, pick.move(key, until), FixedChoices.historyStepWait)
     }
 
@@ -626,12 +679,16 @@ class WebViewPage internal constructor(
 
     private inner class Navigations : NavigationListener {
         override fun onNavigationStarted(navigation: Navigation) {
+            val wasAhead = isAhead
+            isAhead = false
             pick.drop()
             val isCommand = !navigation.wasInitiatedByPage() && !navigation.isHistory
             // The end of a try goes on by itself in the page of the engine, and is what the app asked for all the same.
             val isByApp = if (navigation.isSameDocument) isCommand else tries.started(navigation, navigation.url, isCommand) || isCommand || leadsTo != null
             if (tries.isOn(navigation.url)) isSentOver = false
-            val isNew = loads.started(navigation, isByApp, isInside = navigation.isSameDocument)
+            // While what is said of a stop stands for an entry, only what Plain or a link has led to loads for the person.
+            val isSeen = navigation.isSameDocument || !failures.isQuiet || wasAhead || loads.isAwaited && isByApp
+            val isNew = if (isSeen) loads.started(navigation, isByApp, isInside = navigation.isSameDocument) else true
             if (navigation.isSameDocument) return
             // It was for that load alone, also if none of Plain's scripts ran there. A try over https and what comes in its place are one.
             if (isKeptsPageIn || !isByApp) keptIsOver()
@@ -639,7 +696,7 @@ class WebViewPage internal constructor(
             underWay += navigation
             answers.started(navigation, navigation.url, isReturn = navigation.isHistory)
             failures.started(navigation)
-            progress.started()
+            if (isSeen) progress.started()
             refresh.started(navigation, isAsked = isByApp && (navigation.isReload || !isNew))
             askFrames()
             tell()
@@ -692,6 +749,8 @@ class WebViewPage internal constructor(
                     decisions.ended()
                     loads.ended(navigation)
                     refresh.ended(navigation)
+                    // A file, or an answer without a page.
+                    val _ = showsErrorPage()
                 }
                 navigation.isSameDocument -> {
                     loads.moved(navigation, navigation.url)
@@ -699,6 +758,8 @@ class WebViewPage internal constructor(
                 }
                 else -> {
                     loads.committed(navigation, navigation.url, navigation.page)
+                    isOnErrorPage = false
+                    progress.came()
                     decisions.committed(navigation.url, navigation.isHistory)
                     if (failures.shown != null) brokeOff()
                 }
@@ -717,15 +778,15 @@ class WebViewPage internal constructor(
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val address = request.url.toString()
-            if (LocalAddress.isRefused(address)) return true
+            if (LocalAddress.isRefused(address)) return goesElsewhere(request)
             if (OutsideLinks.kind(address) !in PAGES) {
                 events.leavesPlain(address, request.hasGesture(), request.isForMainFrame)
-                return true
+                return goesElsewhere(request)
             }
             if (!request.isForMainFrame) return false
             val isOn = !request.isRedirect && tries.isOn(address)
             val isSameLoad = isOn || request.isRedirect && leading.isSentOn(address)
-            if (request.method == "GET" && events.appTakes(address, request.hasGesture(), request.isRedirect || isOn, isSameLoad)) return true
+            if (request.method == "GET" && events.appTakes(address, request.hasGesture(), request.isRedirect || isOn, isSameLoad)) return goesElsewhere(request)
             if (!request.isRedirect) leading.leads(address)
             if (request.hasGesture() && !request.isRedirect) events.followsLink()
             if (decisions.link(address, request.isRedirect)) {
@@ -740,11 +801,19 @@ class WebViewPage internal constructor(
             }
             if (scripts.mainFrame != null || isEmptyWindow) tries.link(address, from = if (leadsTo == null) loads.address else null)?.let {
                 isSentOver = true
+                leads()
                 goOn(it)
                 return true
             }
+            leads()
             onTheirWay.began(address)
             return false
+        }
+
+        /** Nothing loads here. What was to come in the place of the error page has gone to another app, perhaps: no start and no end of it is told. */
+        private fun goesElsewhere(request: WebResourceRequest): Boolean {
+            if (request.isForMainFrame && !request.isRedirect && tries.isReplacing) tries.cannotGo()
+            return true
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

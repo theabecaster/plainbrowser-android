@@ -28,6 +28,7 @@ class PageDecisionsTests {
     private val log = mutableListOf<String>()
     private var isCovered = false
     private var isLeaving = false
+    private var mayStillCome = false
     private var silenced = 0
     private var allowed = 0
     private val besides = mutableListOf<() -> Unit>()
@@ -37,6 +38,7 @@ class PageDecisionsTests {
         override fun allowed() { allowed++ }
         override fun sendsNothing() { silenced++ }
         override val isLeaving get() = this@PageDecisionsTests.isLeaving
+        override val mayStillCome get() = this@PageDecisionsTests.mayStillCome
         override fun refused(address: String, isThere: Boolean) { log += "refused $address, there $isThere" }
     })
 
@@ -75,6 +77,13 @@ class PageDecisionsTests {
         load(listed)
         answer()
         assertEquals(listOf("goes to $a", "refused $listed, there false"), log)
+    }
+
+    @Test fun theLoadBeforeAStoppedOneIsStoppedToo() {
+        mayStillCome = true
+        load(listed)
+        answer()
+        assertEquals(listOf("stops loading", "refused $listed, there false"), log)
     }
 
     @Test fun ofTwoLoadsTheNewerOneGoes() {

@@ -1,10 +1,12 @@
 package com.plainbrowser.engine.webwebview
 
 import android.webkit.WebView
-import androidx.webkit.ProfileStore
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.webkit.ProfileStore
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.httpsTryWait
+import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.scripts.ScriptWorld
 import com.plainbrowser.testing.webcontract.tell
@@ -16,6 +18,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -32,7 +35,7 @@ class WebViewHttpsTests {
             return when (path) {
                 "/good", "/empty", "/hop", "/moved" -> "https://localhost:${secure.port}$path"
                 "/untrusted" -> "https://127.0.0.1:${secure.port}$path"
-                "/refused", "/away" -> "https://localhost:$closed$path"
+                "/refused", "/away", "/blocked", "/slow", "/file", "/untrusting" -> "https://localhost:$closed$path"
                 "/silent" -> "https://localhost:${silent.localPort}$path"
                 else -> null
             }
@@ -41,15 +44,15 @@ class WebViewHttpsTests {
         fun before(path: String) = "http://127.0.0.1:${plain.port}/to-$path"
     }
 
-    private fun run(act: suspend Stage.(Servers) -> Unit) {
+    private fun run(rules: PageRules = PageRules.None, act: suspend Stage.(Servers) -> Unit) {
         var servers: Servers? = null
         val here = InetAddress.getByName("127.0.0.1")
-        TestSite(onward = { if (it == "/away") 302 to "/landed" else null }) { path -> if (path.startsWith("/to-")) "<title>before</title><meta name=viewport content='width=device-width'><a href='${servers!!.address(path.drop(4))}' style='position:fixed;inset:0'>Go</a>" else "<title>${path.drop(1)}</title><p>Plain." }.use { plain ->
+        TestSite(answersLate = "/slow", lateness = 2_000, onward = { when (it) { "/away" -> 302 to "/landed"; "/blocked" -> 302 to "/listed"; "/file" -> 204 to "/"; "/untrusting" -> 302 to "https://127.0.0.1:${servers!!.secure.port}/there"; else -> null } }) { path -> if (path.startsWith("/to-")) "<title>before</title><meta name=viewport content='width=device-width'><a href='${servers!!.address(path.drop(4))}' style='position:fixed;inset:0'>Go</a>" else "<title>${path.drop(1)}</title><p>Plain." }.use { plain ->
             TestSite(isSecure = true, answersLate = "/late", lateness = (FixedChoices.httpsTryWait + 1.seconds).inWholeMilliseconds, onward = { when (it) { "/empty" -> 204 to "/"; "/hop" -> 302 to servers!!.address("landed"); "/moved" -> 302 to "/late"; else -> null } }) { "<title>${it.drop(1)}, secure</title><p>Secure." }.use { secure ->
                 ServerSocket(0, 50, here).use { silent ->
                     val all = Servers(plain, secure, silent, closed = ServerSocket(0, 50, here).use { it.localPort })
                     servers = all
-                    onStage(limit = 100.seconds, secure = all::over) { act(all) }
+                    onStage(limit = 100.seconds, rules = rules, secure = all::over) { act(all) }
                 }
             }
         }
@@ -101,6 +104,114 @@ class WebViewHttpsTests {
 
     /** What comes in the place of the try is sent on at once. */
     @Test fun nobodyAnswersAndThePageHasMoved() = run { servers -> for (from in From.entries) goes("away", from, servers, "landed") }
+
+    private val listed = object : PageRules {
+        override val hasAny = true
+        override fun stops(address: String) = address.endsWith("/listed")
+    }
+
+    private suspend fun Stage.pageBefore(told: Told, servers: Servers) = page(told).also { page ->
+        page.load(servers.before("good"))
+        until("the page before") { told.now.run { title == "before" && !isLoading } }
+    }
+
+    /** The person asks for a page that the rules stop while another one still comes in the place of the error page. */
+    @Test fun aStoppedCommandDuringTheWayBackLeavesNoCover() = run(listed) { servers ->
+        val told = Told()
+        val page = pageBefore(told, servers)
+        page.load(servers.address("slow"))
+        until("the page comes in the clear, under a cover") { page.view.foreground != null && servers.plain.last("/slow").isNotEmpty() }
+        page.load(servers.address("listed"))
+        until("it is stopped") { told.refused.size == 1 }
+        // Longer than the server takes.
+        repeat(3) { still() }
+        assertEquals(LoadFailure.BlockedByPlain, told.now.failure?.reason)
+        assertEquals("nothing covers it", null, page.view.foreground)
+        assertFalse("the engine's error page does not show", page.leaveFailure())
+        page.goBack()
+        until("Back") { told.now.run { title == "before" && !isLoading && failure == null } }
+        end(page)
+    }
+
+    @Test fun anAnswerWithoutAPageOnTheWayBackLeavesNoCover() = run { servers ->
+        // What is said is why https failed, or why the next address did.
+        for ((path, reason) in listOf("file" to LoadFailure.Refused, "untrusting" to LoadFailure.NotPrivate)) {
+            val told = Told()
+            val page = pageBefore(told, servers)
+            page.load(servers.address(path))
+            until("$path: the server has answered") { servers.plain.count("/$path") == 1 }
+            until("$path: nothing covers it") { page.view.foreground == null && !told.now.isLoading }
+            assertEquals(path, reason to false, told.now.failure?.run { this.reason to isOverPage })
+            assertFalse("$path: the engine's error page does not show", page.leaveFailure())
+            if (path == "untrusting") {
+                val before = checkNotNull(told.now.failure)
+                page.reload()
+                until("$path: the reload has ended") { told.now.run { !isLoading && failure != null && failure?.number != before.number } }
+                assertEquals("$path: it asks for the address that failed, and not for the error page's", before.copy(number = 0), told.now.failure?.copy(number = 0))
+                assertEquals("$path: nothing covers it after the reload", null, page.view.foreground)
+            }
+            page.goBack()
+            until("$path: Back") { told.now.run { title == "before" && !isLoading && failure == null } }
+            end(page)
+        }
+    }
+
+    /** Another app takes the address that was to come in the place of the error page, and the person asks for a step that there is not. */
+    @Test fun anAppThatTakesThePageOnTheWayBackLeavesNoCover() = run { servers ->
+        val told = Told()
+        val page = pageBefore(told, servers)
+        told.takes = { it == servers.address("refused") }
+        page.load(servers.address("refused"))
+        until("the app is asked") { told.offered.isNotEmpty() }
+        page.goForward()
+        still()
+        assertEquals("nothing covers it", null, page.view.foreground)
+        assertEquals(LoadFailure.Refused, told.now.failure?.reason)
+        assertFalse(told.now.isLoading)
+        end(page)
+    }
+
+    /** A form of the page under the sentence, which nobody announces: how it fails is told. */
+    @Test fun aFormThatFailsAfterAStopSaysWhy() = run(listed) { servers ->
+        for ((address, reason) in listOf("https://127.0.0.1:${servers.secure.port}/form" to LoadFailure.NotPrivate, "http://localhost:${servers.closed}/form" to LoadFailure.Refused)) {
+            val told = Told()
+            val page = pageBefore(told, servers)
+            page.tellsOrder(told)
+            page.load(servers.address("listed"))
+            until("it is stopped") { told.refused.size == 1 && told.now.failure != null }
+            val _ = page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, "setTimeout(() => { const form = document.createElement('form'); form.method = 'post'; form.action = '$address'; document.body.append(form); form.submit(); }); 0", 5.seconds)
+            try { until("$address: why it failed") { told.now.failure?.reason == reason } } catch (never: AssertionError) { throw AssertionError("${never.message}: ${told.now.failure}, ${told.order}") }
+            InstrumentationRegistry.getInstrumentation().tell("a form that fails: ${told.order}")
+            end(page)
+        }
+    }
+
+    /** What comes in the place of the try is sent on to a page that the rules stop: nothing waits for it any more. */
+    @Test fun nobodyAnswersAndThePageIsStopped() {
+        run(listed) { servers ->
+            for (from in From.entries) {
+                val told = Told()
+                val page = page(told)
+                if (from != From.Nothing) {
+                    page.load(servers.before("blocked"))
+                    until("$from: the page before") { told.now.run { title == "before" && !isLoading } }
+                }
+                if (from == From.Link) page.touch() else page.load(servers.address("blocked"))
+                until("$from: it is stopped") { told.refused.isNotEmpty() }
+                still()
+                assertEquals("$from", listOf(servers.address("listed") to false), told.refused)
+                assertEquals("$from: ${told.states.takeLast(4)}", LoadFailure.BlockedByPlain, told.now.failure?.reason)
+                assertFalse("$from: nothing loads", told.now.isLoading)
+                assertEquals("$from: nothing covers it", null, page.view.foreground)
+                assertFalse("$from: the engine's error page does not show", page.leaveFailure())
+                if (from != From.Nothing) {
+                    page.goBack()
+                    until("$from: Back") { told.now.run { title == "before" && !isLoading && failure == null } }
+                }
+                end(page)
+            }
+        }
+    }
 
     @Test fun nobodyAnswers() = run { servers -> for (from in From.entries) goes("refused", from, servers, "refused") }
 

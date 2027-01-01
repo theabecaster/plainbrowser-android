@@ -25,6 +25,9 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         /** Another navigation is on its way or asked for: what is said of the page that is there may not touch that one. */
         val isLeaving: Boolean
 
+        /** A load from before is on its way, told of or not. */
+        val mayStillCome: Boolean get() = false
+
         /** @param isThere its page has come, and stands behind the cover. Else the page before is still there, if there was one. */
         fun refused(address: String, isThere: Boolean)
     }
@@ -57,7 +60,10 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
             val stops = asks(address) == true
             main {
                 if (command != mine) return@main
-                if (stops) page.refused(address, isThere = false) else begin(address, go)
+                if (!stops) return@main begin(address, go)
+                // Its page would take the place of what is said of the stop. One that is there goes on loading.
+                if (page.mayStillCome) page.stopLoading()
+                page.refused(address, isThere = false)
             }
         }
     }

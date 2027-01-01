@@ -24,6 +24,9 @@ class PageProgress(private val changed: (Double) -> Unit) {
         isAhead = false
     }
 
+    /** A page is there, perhaps of a load that was not shown before. */
+    fun came() { if (!isGoing) began() }
+
     private fun began() {
         isGoing = true
         put(0.0)

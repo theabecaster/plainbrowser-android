@@ -41,6 +41,67 @@ class PageFailuresTests {
         assertEquals(LoadFailure.BlockedByPlain, reason())
     }
 
+    /** A picture of the page before has a bad certificate meanwhile, and the stopped address had one too. */
+    @Test fun theEndOfALoadThatWasStoppedSaysNothingElse() {
+        failures.started("one")
+        failures.certificate("https://picture.example/")
+        failures.certificate(bad)
+        failures.refused(bad, isThere = false)
+        endsWithout(status = 302)
+        assertEquals(PageFailure(bad, LoadFailure.BlockedByPlain, isOverPage = true, number = 1), failures.shown)
+    }
+
+    /** The engine may tell of the stopped one only now. */
+    @Test fun aStartThatNobodyAnnouncedLeavesWhatIsSaidOfAStop() {
+        for (isThere in listOf(true, false)) {
+            failures.refused(bad, isThere)
+            assertTrue(failures.isQuiet)
+            failures.started("one")
+            endsWithout()
+            assertEquals(LoadFailure.BlockedByPlain, reason())
+            assertTrue(failures.isQuiet)
+        }
+        assertTrue(failures.leave())
+        assertFalse(failures.isQuiet)
+    }
+
+    /** The page under what is said has sent a form, or has loaded itself again. */
+    @Test fun whatComesAfterAStopTakesItsPlace() {
+        failures.refused(bad, isThere = false)
+        failures.started("one")
+        failures.ended("one", "https://a.example/", 200, didCommit = true, isErrorPage = false)
+        assertNull(failures.shown)
+        failures.refused(bad, isThere = false)
+        failures.started("two")
+        failures.certificate("https://shop.example/")
+        endsWithout("two", "https://shop.example/")
+        assertEquals(LoadFailure.NotPrivate, reason())
+        assertFalse(failures.isQuiet)
+    }
+
+    @Test fun aBadPictureAfterAStopSaysNothing() {
+        failures.refused(bad, isThere = false)
+        failures.started("late")
+        failures.certificate("https://picture.example/")
+        endsWithout("late")
+        assertEquals(LoadFailure.BlockedByPlain, reason())
+    }
+
+    /** What came in the place of an error page had a bad certificate. */
+    @Test fun whatStandsForAnEntryIsNotLeft() {
+        failures.started("one")
+        failures.certificate(bad)
+        endsWithout()
+        failures.standsForEntry()
+        assertFalse(failures.leave())
+        assertEquals(LoadFailure.NotPrivate, reason())
+    }
+
+    @Test fun anotherFailureIsNotQuiet() {
+        failsWithAPage()
+        assertFalse(failures.isQuiet)
+    }
+
     /** The engine makes one of an error status without a page, and says no reason. */
     @Test fun anErrorPageWithoutAReason() {
         failures.started("one")

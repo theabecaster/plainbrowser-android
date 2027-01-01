@@ -43,7 +43,7 @@ class WebViewDecisionsTests {
         }
     }
 
-    private fun site() = TestSite(onward = { path -> Regex("/(\\d+)/(.*)").matchEntire(path)?.let { it.groupValues[1].toInt() to "/${it.groupValues[2]}" } }) { path ->
+    private fun site(late: String? = null) = TestSite(answersLate = late, onward = { path -> Regex("/(\\d+)/(.*)").matchEntire(path)?.let { it.groupValues[1].toInt() to "/${it.groupValues[2]}" } }) { path ->
         when {
             path.startsWith("/form") -> "<title>form</title><meta name=viewport content='width=device-width'><form id=form method=post action='/${path.substringAfter('?')}'><input type=hidden name=a value=1><button style='position:fixed;inset:0;width:100%'>Send</button></form>"
             path.startsWith("/ran") -> ""
@@ -66,6 +66,7 @@ class WebViewDecisionsTests {
             val here = "http://localhost:${site.port}"
             val told = Told()
             val page = page(told)
+            page.tellsOrder(told)
             page.load("$here/listed")
             until("the load is stopped") { told.refused.size == 1 }
             assertEquals(PageFailure("$here/listed", LoadFailure.BlockedByPlain, isOverPage = true, number = 1), told.now.failure)
@@ -78,10 +79,136 @@ class WebViewDecisionsTests {
             assertEquals(List(3) { "$here/listed" to false }, told.refused)
             still()
             assertEquals("no request went out", 0, site.count("/listed"))
-            assertEquals("", told.now.title)
-            assertTrue("the page before is still there", page.leaveFailure())
+            InstrumentationRegistry.getInstrumentation().tell("the order: ${told.order.joinToString { it.replace(here, "") }}")
+            assertEquals("${told.order}", "", told.now.title)
+            assertTrue("the page before is still there: ${told.order}", page.leaveFailure())
             assertEquals("a", told.now.title)
             assertFalse(told.now.isLoading || page.isCovered)
+            end(page)
+        }
+    }
+
+    /** The engine may tell of a start only after its redirects, and so after the stop. Here its own words are kept back until then. */
+    @Test fun aLateWordOfAStoppedLoadChangesNothing() = onStage(rules = rules) {
+        var hasMoved = false
+        TestSite(answersLate = "/b", onward = { path -> if (path == "/302" || path == "/a" && hasMoved) 302 to "/listed" else null }) { "<title>${it.drop(1)}</title><p>A page." }.use { site ->
+            val here = "http://localhost:${site.port}"
+            val ways = mapOf<String, suspend (WebViewPage) -> Unit>(
+                "the load before" to {
+                    it.load("$here/b")
+                    until("it is asked for") { site.last("/b").isNotEmpty() }
+                    it.load("$here/listed")
+                },
+                "a load" to { it.load("$here/302") },
+                "a link" to { it.ask("setTimeout(() => { location.href = '/listed'; }); 0") },
+                "a redirect" to { it.ask("setTimeout(() => { location.href = '/302'; }); 0") },
+                "a reload" to { it.reload() },
+                "the page's own reload" to { it.ask("setTimeout(() => location.reload()); 0") },
+            )
+            for ((way, goes) in ways) {
+                val told = Told()
+                val page = page(told)
+                page.tellsOrder(told)
+                val words = LateWords(page)
+                hasMoved = false
+                page.isAt(told, "a", "$here/a")
+                hasMoved = "reload" in way
+                words.holds = true
+                goes(page)
+                until("$way is stopped") { told.refused.size == 1 }
+                still()
+                val stopped = told.now
+                assertEquals("$way: ${told.order}", PageFailure("$here/listed", LoadFailure.BlockedByPlain, isOverPage = true, number = 1), stopped.failure)
+                told.order += "the words come"
+                val before = told.states.size
+                val parts = told.parts.size
+                val late = words.speaks()
+                InstrumentationRegistry.getInstrumentation().tell("$way, late words: $late, the engine's order: ${told.order.joinToString { it.replace(here, "") }}")
+                // Of a link that is stopped before it sets out the engine says nothing.
+                assertEquals("$way: its start and its end came late: $late", way != "a link", "started" in late && "ended" in late)
+                assertEquals("$way: ${told.order}", stopped, told.now)
+                assertFalse("$way: nothing loads", told.states.drop(before).any { it.isLoading })
+                assertEquals("$way: no line goes on", parts, told.parts.size)
+                // What the page does by itself now is not what was stopped.
+                hasMoved = false
+                page.ask("setTimeout(() => location.reload()); 0")
+                // The sentence may go at the page's word already, before the load begins.
+                until("$way: the page has loaded itself again: ${told.order}") { told.now.run { failure == null && title == "a" && !isLoading } && told.parts.drop(parts).lastOrNull() == 1.0 }
+                assertEquals("$way: the line goes from its page on: ${told.parts.drop(parts)}", listOf(0.0, 1.0), told.parts.drop(parts).run { listOf(first(), last()) })
+                end(page)
+            }
+        }
+    }
+
+    /** It is on its way when another one is asked for, and that one is stopped. */
+    @Test fun theLoadBeforeAStoppedOneDoesNotCome() = onStage(rules = rules) {
+        site(late = "/b").use { site ->
+            val here = "http://localhost:${site.port}"
+            val told = Told()
+            val page = page(told)
+            page.tellsOrder(told)
+            page.isAt(told, "a", "$here/a")
+            page.load("$here/b")
+            until("it is on its way") { "started $here/b" in told.order }
+            page.load("$here/listed")
+            until("the load is stopped") { told.refused.size == 1 }
+            still()
+            assertEquals("${told.order}", LoadFailure.BlockedByPlain, told.now.failure?.reason)
+            assertTrue(page.leaveFailure())
+            assertEquals("a", told.now.title)
+            end(page)
+        }
+    }
+
+    /** It has come, and a part of it has not. */
+    @Test fun aPageThatIsThereLoadsOnUnderAStoppedOne() = onStage(rules = rules) {
+        TestSite(answersLate = "/part") { if (it == "/part") "part" else "<title>parts</title><script>fetch('/part').then((part) => part.text()).then(() => { document.title = 'whole'; })</script><p>A page." }.use { site ->
+            val told = Told()
+            val page = page(told)
+            page.load("http://localhost:${site.port}/parts")
+            until("the part is asked for") { told.now.title == "parts" && site.last("/part").isNotEmpty() }
+            page.load("http://localhost:${site.port}/listed")
+            until("the load is stopped") { told.refused.size == 1 }
+            still()
+            assertTrue(page.leaveFailure())
+            until("the page is whole") { told.now.title == "whole" }
+            end(page)
+        }
+    }
+
+    @Test fun aStepWithinThePageTakesTheSentenceAway() = onStage(rules = rules) {
+        site().use { site ->
+            val here = "http://localhost:${site.port}"
+            val told = Told()
+            val page = page(told)
+            page.isAt(told, "a", "$here/a")
+            page.ask("history.pushState(0, '', '/a2'); history.pushState(0, '', '/a3'); 0")
+            until("it is at its third entry") { told.now.address == "$here/a3" }
+            suspend fun stops(times: Int) {
+                page.load("$here/listed")
+                until("the load is stopped") { told.refused.size == times && told.now.failure != null }
+            }
+            stops(1)
+            page.go(page.historySteps(forward = false, limit = 9).first { it.address == "$here/a2" })
+            until("the chosen entry shows") { told.now.run { failure == null && address == "$here/a2" && !isLoading } }
+            stops(2)
+            page.goForward()
+            until("the entry after it shows") { told.now.run { failure == null && address == "$here/a3" && !isLoading } }
+            stops(3)
+            page.ask("history.pushState(0, '', '/a4'); 0")
+            still()
+            assertEquals("a move of the page's own leaves it", LoadFailure.BlockedByPlain, told.now.failure?.reason)
+            page.ask("history.back(); 0")
+            still()
+            assertEquals("the page is an entry further back", "history.length 4, at a3", page.ask("`history.length ${'$'}{history.length}, at ${'$'}{location.pathname.slice(1)}`")?.trim('"'))
+            assertEquals("its own step back leaves it", LoadFailure.BlockedByPlain, told.now.failure?.reason)
+            page.ask("history.pushState(0, '', '/a5'); 0")
+            still()
+            page.goForward()
+            still()
+            assertEquals("a command that leads nowhere leaves it", LoadFailure.BlockedByPlain, told.now.failure?.reason)
+            page.load("$here/a5#part")
+            until("the place in the page shows") { told.now.run { failure == null && address == "$here/a5#part" && !isLoading } }
             end(page)
         }
     }

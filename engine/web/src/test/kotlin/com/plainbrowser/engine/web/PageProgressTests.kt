@@ -21,6 +21,15 @@ class PageProgressTests {
         assertEquals(listOf(0.0, 0.5, 0.6), said)
     }
 
+    /** A load of the page's own that was not shown on its way. */
+    @Test fun aPageThatCameIsALoadFromThenOn() {
+        progress.came()
+        progress.told(60)
+        progress.came()
+        progress.ended()
+        assertEquals(listOf(0.0, 0.6, 1.0), said)
+    }
+
     @Test fun theNextLoadBeginsWithNothing() {
         progress.started()
         progress.told(70)

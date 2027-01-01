@@ -22,6 +22,12 @@ class PageFailures<N : Any> {
     /** Where the page is that is there and does not have everything yet. */
     private var unread: String? = null
 
+    /**
+     * What is said of a stop stands, and no start of a load takes it away: the engine may tell of the stopped one only now, and nobody can tell it from one that the page
+     * sends out by itself. Who leads somewhere takes it away at once ([leave]); else it goes once a page is there, or a load has failed.
+     */
+    val isQuiet get() = shown?.reason == LoadFailure.BlockedByPlain
+
     /** Those with a bad certificate while [open] was on its way. */
     private val certificates = HashSet<String>()
     private val errors = HashMap<String, LoadFailure>()
@@ -30,7 +36,7 @@ class PageFailures<N : Any> {
         command()
         open = navigation
         // The page before is seen again while the next one comes, as on the iPhone. The engine's error page never is.
-        val _ = leave()
+        if (!isQuiet) { val _ = leave() }
     }
 
     /** A certificate at [address] is bad. WebView does not say who asked: the page on its way, or a picture of the page that is there. */
@@ -51,6 +57,8 @@ class PageFailures<N : Any> {
 
     /** The [PageRules] stopped the page at [address]. @param isThere it has an entry, and lies under a cover */
     fun refused(address: String, isThere: Boolean) {
+        // Its own end may still be told, and is no news.
+        command()
         unread = null
         shown = failure(address, LoadFailure.BlockedByPlain, isOverPage = !isThere)
     }
@@ -76,13 +84,17 @@ class PageFailures<N : Any> {
                 unread = address.takeIf { reason == null }
             }
             // A refused certificate ends as a stop does. A 204 and a file have an answer, and a redirect to a bad certificate has the one of the redirect.
-            isOpen && certificates.isNotEmpty() && (status == 0 || status in 300..399) ->
+            // Over what is said of a stop only its own counts: the page that is there may still load a picture.
+            isOpen && (if (isQuiet) address in certificates else certificates.isNotEmpty()) && (status == 0 || status in 300..399) ->
                 shown = failure(address, if (address in certificates) LoadFailure.NotPrivate else LoadFailure.Other, isOverPage = true)
         }
         if (isOpen) command()
     }
 
     private fun failure(address: String, reason: LoadFailure, isOverPage: Boolean) = PageFailure(address, reason, isOverPage, ++number)
+
+    /** Under it is the engine's error page, which never shows: nobody can leave it for that one. */
+    fun standsForEntry() { shown = shown?.copy(isOverPage = false) }
 
     /** @return the page before shows again. Else there is an entry to go back from, or nothing */
     fun leave(): Boolean {
