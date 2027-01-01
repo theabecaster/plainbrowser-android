@@ -81,7 +81,8 @@ class LayerRules(modules: String, httpClients: String) {
         fun find(names: Regex, message: (MatchResult) -> String) =
             names.findAll(code).map { "$path:${code.take(it.range.first).count { c -> c == '\n' } + 1}: ${message(it)}" }.toList()
 
-        val engine = if (module == ENGINE) emptyList() else find(WEBVIEW) { "only $ENGINE may name android.webkit" }
+        // The phone tests of :app look into the real page, which no other module has on its class path.
+        val engine = if (module == ENGINE || module == ":app" && path.startsWith("app/src/androidTest/")) emptyList() else find(WEBVIEW) { "only $ENGINE may name android.webkit" }
         val android = if (rows[module]?.kind != "jvm") emptyList()
         else find(ANDROID) { "a JVM module may not name ${it.groupValues[1]}.${it.groupValues[2]}" }
         val java = if (!path.endsWith(".java")) emptyList()
@@ -125,7 +126,7 @@ class LayerRules(modules: String, httpClients: String) {
 
     /** [code] with everything blank but the first level inside the brace at [open], so that places stay the same. */
     private fun outermost(code: String, open: Int): String {
-        val text = Regex("""("{3}[\s\S]*?"{3,}|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+')""").replace(code) { found -> found.value.map { if (it == '\n') it else ' ' }.joinToString("") }
+        val text = Regex("""("{3}[\s\S]*?"{3,}|"(?:\\.|[^"\\\n])*+"|'(?:\\.|[^'\\\n])++')""").replace(code) { found -> found.value.map { if (it == '\n') it else ' ' }.joinToString("") }
         var depth = 0
         var closed = false
         return text.mapIndexed { index, char ->
@@ -147,10 +148,12 @@ class LayerRules(modules: String, httpClients: String) {
         val ANNOTATIONS = setOf("androidx.compose.runtime:runtime-annotation", "androidx.compose.runtime:runtime-annotation-android")
         /** The one module that sees a WebView. */
         const val ENGINE = ":engine:web-webview"
-        val WEBVIEW = Regex("""\bandroid\s*\.\s*webkit\b|<\s*WebView\b""")
+        /** `MimeTypeMap` only says which kind of file an ending means; it loads no engine. */
+        val WEBVIEW = Regex("""\bandroid\s*\.\s*webkit\b(?!\s*\.\s*MimeTypeMap\b)|<\s*WebView\b""")
         val ANDROID = Regex("""(?<![\w.\-"])(androidx?)\s*\.\s*([a-z]\w*)""")
+        /** `*+` and `++`: see `comments` in IsolationRules.kt. */
         val PARTS = Regex(
-            """("{3}[\s\S]*?"{3,}|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+')|//[^\n]*|/\*[\s\S]*?\*/|<!--[\s\S]*?-->""",
+            """("{3}[\s\S]*?"{3,}|"(?:\\.|[^"\\\n])*+"|'(?:\\.|[^'\\\n])++')|//[^\n]*|/\*[\s\S]*?\*/|<!--[\s\S]*?-->""",
         )
 
         fun marker(client: String) = client.replaceFirstChar { it.uppercase() } + "Client"

@@ -19,7 +19,7 @@ LINT = [
     ("lint: any class saves state", SOURCES, "if (path in savesByWindowState) emptyList()", "if (true) emptyList()"),
     ("lint: the window writes into the bundle itself", SOURCES, 'find(writesTheState, "WindowState alone writes what Android keeps of a window (2.3)") +', ""),
     ("lint: Compose stands anywhere", SOURCES, "if (path == COMPOSE_HOST) emptyList()", "if (true) emptyList()"),
-    ("lint: a View collects a flow itself", SOURCES, 'if (path.startsWith("ui/")) find(collects', "if (false) find(collects"),
+    ("lint: a View collects a flow itself", SOURCES, 'if (!path.startsWith("ui/") || isAModel(code)) emptyList()', "if (path.isNotEmpty()) emptyList()"),
 ]
 CORE = [
     ("core: a claim after the read forgets what its task had", TABLE, "if (claims[id]?.isUnbound != true) lastTasks", "lastTasks"),

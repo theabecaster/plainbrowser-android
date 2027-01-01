@@ -129,7 +129,7 @@ class SwipedRows {
         return button
     }
     val moves = rememberCoroutineScope()
-    val settle = remember { Motion.content.spec(0.5f) }
+    val settleSpec = remember { Motion.content.spec(0.5f) }
     /** 1 shows [start], -1 [end]. The row's place itself is read while drawing alone. */
     val side by remember(at) { derivedStateOf { at.value.sign } }
     val shown = if (side > 0) start else if (side < 0) end else null
@@ -158,7 +158,7 @@ class SwipedRows {
         moves.launch {
             // Whatever ends the motion, a scroll or the end of the row: the action was asked for.
             try {
-                val _ = at.animateTo(width * at.value.sign, settle)
+                val _ = at.animateTo(width * at.value.sign, settleSpec)
             } finally {
                 taken.run()
                 // A row that stays goes back to its place.
@@ -169,10 +169,10 @@ class SwipedRows {
 
     fun goesBack() {
         rows.close()
-        moves.launch { val _ = at.animateTo(0f, settle) }
+        moves.launch { val _ = at.animateTo(0f, settleSpec) }
     }
 
-    LaunchedEffect(at, rows.open) { if (rows.open != key && at.value != 0f) { val _ = at.animateTo(0f, settle) } }
+    LaunchedEffect(at, rows.open) { if (rows.open != key && at.value != 0f) { val _ = at.animateTo(0f, settleSpec) } }
 
     LaunchedEffect(at, rows.shown) {
         if (rows.shown != key) return@LaunchedEffect
@@ -183,7 +183,7 @@ class SwipedRows {
             button = 0f
             at.snapTo(-1f)
             val wide = buttonAt(-1f)
-            if (rows.open == key) { val _ = at.animateTo(-wide, settle) }
+            if (rows.open == key) { val _ = at.animateTo(-wide, settleSpec) }
         }
     }
 
@@ -253,7 +253,7 @@ class SwipedRows {
                                 if (width != across) return@launch goesBack()
                                 when (if (wasShut) SwipeRules.rest(end, now, width, wide, SwipeRules.OPENS_FROM * density) else SwipeRules.rest(end, now, width, wide)) {
                                     SwipeRest.Acts -> (if (end > 0) startNow else endNow)?.let(::act)
-                                    SwipeRest.Open -> { val _ = at.animateTo(wide * end.sign, settle) }
+                                    SwipeRest.Open -> { val _ = at.animateTo(wide * end.sign, settleSpec) }
                                     SwipeRest.Closed -> goesBack()
                                 }
                             }

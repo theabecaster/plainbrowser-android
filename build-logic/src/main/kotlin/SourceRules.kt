@@ -58,9 +58,9 @@ private fun lineFaults(path: String, text: String) = text.lines().flatMapIndexed
         "$at: an opt-in is given by build-logic alone (gradle/http-clients.tsv, 2.5)"
             .takeIf { path.endsWith(".gradle.kts") && !path.startsWith("build-logic/") && optIn.containsMatchIn(line) },
         "$at: WorldChannel alone runs a script in a page: without a receiver WebView ends the app (docs/decisions.md, \"Page scripts\")"
-            .takeIf { (path.endsWith(".kt") || path.endsWith(".java")) && !path.endsWith("/WorldChannel.kt") && runsScript.containsMatchIn(line) },
+            .takeIf { (path.endsWith(".kt") || path.endsWith(".java")) && !path.endsWith("/WorldChannel.kt") && runsScript.findAll(line).any { it.value != ASKS_THE_PAGE || "/src/androidTest/" !in path } },
         "$at: nobody goes on past a bad certificate: `SslErrorHandler.proceed()` is never called (docs/plan/02, WE-021)"
-            .takeIf { (path.endsWith(".kt") || path.endsWith(".java")) && goesOn.containsMatchIn(line) },
+            .takeIf { (path.endsWith(".kt") || path.endsWith(".java")) && !path.startsWith("core/") && goesOn.containsMatchIn(line) },
         "$at: `executeShellCommand` keeps to itself that Android refused; PhoneShell says it (docs/testing.md)"
             .takeIf { path.endsWith(".kt") && !path.startsWith("spikes/") && !path.startsWith("build-logic/") && drops.containsMatchIn(line) },
     )
@@ -105,10 +105,12 @@ private fun broughtFaults(path: String, text: String): List<String> {
     return broughtOnly.findAll(code).map { "$path:${code.substring(0, it.range.first).count { c -> c == '\n' } + 1}: no code of Plain's uses ${it.value}…; it is here for Google's libraries alone (2.8)" }.toList()
 }
 
+/** WebView's own call, which needs no receiver. A test on a phone plays the page with it. */
+private const val ASKS_THE_PAGE = "evaluateJavascript"
 /** A call, not a stand-in that has a function of that name. */
 private val runsScript = Regex("""(?<!\bfun )\b(executeJavaScript|evaluateJavascript)\b(?!`)""")
 
-/** Alone of all that are called so it takes nothing: a sign-in brings a name, a request of our own brings itself. */
+/** Alone of all that are called so it takes nothing: a sign-in brings a name, a request of our own brings itself. In `core/` Android cannot be named (`checkLayers`), and storage has a `proceed()` of its own. */
 private val goesOn = Regex("""\bproceed\s*\(\s*\)|::\s*proceed\b""")
 
 /** Its two sisters give the error stream or take what is said to the command. */
@@ -189,6 +191,30 @@ private val composeWindow = Regex(
 )
 private val collects = Regex("""\.\s*(?:(?!collect\w*AsState)collect\w*|launchIn)\s*[({]""")
 
+private val ofAndroid = Regex("""\bandroidx?\s*\.\s*\w""")
+private val closes = Regex("""(?<!\bprivate )\bfun\s+close\s*\(\s*\)""")
+
+/** What a screen shows, without a View: it follows its store from `load()` until its screen calls `close()`. */
+private fun isAModel(code: String) = !ofAndroid.containsMatchIn(code) && closes.containsMatchIn(code)
+
+private val snapshot = Regex("""\bsnapshotFlow\s*$""")
+private val effect = Regex("""\bLaunchedEffect\s*\([^{}]*\)\s*$""")
+
+/** `LaunchedEffect(a) { snapshotFlow { b }.collect(c) }`: Compose's own state, which ends with the composition. Nothing may stand between the two. */
+private fun isOfAnEffect(code: String, at: Int): Boolean {
+    val end = code.substring(0, at).trimEnd().length - 1
+    if (end < 0 || code[end] != '}') return false
+    val own = opens(code, end - 1)
+    return own >= 0 && snapshot.containsMatchIn(code.substring(0, own)) && opens(code, own - 1).let { it >= 0 && effect.containsMatchIn(code.substring(0, it)) }
+}
+
+/** The brace around [from], or -1. */
+private fun opens(code: String, from: Int): Int {
+    var depth = 0
+    for (at in from downTo 0) when (code[at]) { '}' -> depth++; '{' -> if (depth-- == 0) return at }
+    return -1
+}
+
 /**
  * What a window hands to Android leaves Plain's reach, a private text too, so one place writes it; and Compose, whose values would go there by themselves and
  * which may not start before the first frame, stands in one host (docs/plan/01, 2.2 and 2.3). A flow that a View collects itself runs on in a stopped window.
@@ -200,7 +226,7 @@ private fun windowFaults(path: String, text: String): List<String> {
     return (if (path in savesByWindowState) emptyList() else find(savesItself, "WindowState alone writes what Android keeps of a window (2.3)")) +
         find(writesTheState, "WindowState alone writes what Android keeps of a window (2.3)") +
         (if (path == COMPOSE_HOST) emptyList() else find(composeWindow, "Compose stands in PlainComposeHost, and its windows are PlainDialog and PlainPopup (2.2, 2.3)")) +
-        (if (path.startsWith("ui/")) find(collects, "a View follows a flow with whileStarted (2.3)") else emptyList())
+        (if (!path.startsWith("ui/") || isAModel(code)) emptyList() else collects.findAll(code).filterNot { isOfAnEffect(code, it.range.first) }.map { "$path:${code.substring(0, it.range.first).count { c -> c == '\n' } + 1}: a View follows a flow with whileStarted (2.3)" }.toList())
 }
 
 private val tracing = Regex("""\bandroid\.os\.Trace\b|\bandroidx\.tracing\b""")

@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.storage.HistoryVisit
-import java.io.FileInputStream
+import com.plainbrowser.testing.phone.PhoneShell
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
@@ -34,7 +34,7 @@ class HistoryClockOnAnEmulatorTest : ScreenOnThePhone("history", rows = "history
         override fun changes() = emptyFlow<Unit>()
     }
 
-    private fun shell(command: String) = instrumentation.uiAutomation.executeShellCommand(command).use { FileInputStream(it.fileDescriptor).readBytes().decodeToString().trim() }
+    private fun shell(command: String) = PhoneShell.ask(instrumentation.uiAutomation, command).trim()
 
     private fun set(zone: String) {
         val _ = shell("cmd alarm set-timezone $zone")

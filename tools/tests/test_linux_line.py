@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import quiet_git  # noqa: F401
+
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("linux_job", ROOT / "scripts/linux/job.py")
 job = importlib.util.module_from_spec(spec)

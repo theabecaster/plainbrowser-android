@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import quiet_git  # noqa: F401
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/blocklists"))
 import crates  # noqa: E402

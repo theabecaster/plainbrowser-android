@@ -17,6 +17,7 @@ PLAIN_REMOTE_KIND=build ~/.claude/scripts/plain-remote.zsh local android-<worktr
   `:app` is compiled with WebView, without ML Kit and Cast; code that needs another switch is compiled by a build with that switch.
   It begins with `scripts/lint-contract.sh`, which takes seconds, needs no Gradle and may run on its own: the slot lines, `contract/`
   against its hashes, the three parity checks, the words and the help ("Words"), and the tests of those tools (`tools/tests/`).
+- `scripts/lint-rules.sh`: the source rules and the layer rules alone, which compile no app code. A lane runs it on a build machine before it names a head.
 - The other tiers come with the test harness.
 
 `JAVA_HOME` and `ANDROID_HOME` must be set. There is no `local.properties`: the lint fails when one exists.

@@ -22,6 +22,7 @@ import adb_double  # noqa: E402
 import perf  # noqa: E402
 import perf_phone  # noqa: E402
 import perf_rules as rules  # noqa: E402
+import quiet_git  # noqa: E402, F401
 
 # One metric is built here, whatever is built by now: the step that builds the next one changes no test of this file.
 BUDGETS = json.loads(rules.BUDGETS.read_text())

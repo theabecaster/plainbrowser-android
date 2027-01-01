@@ -85,7 +85,7 @@ Proved with a throwaway project that had 18 modules and nearly every library of 
 
 - **`gradle/modules.tsv` is the one list of the 52 modules.** The settings read it, and `checkLayers` holds every module against it. An edge needs both sides: what the module may use, and who may use the other one. Test edges count too.
 - **It judges the resolved graph and the applied plugins,** not what a build file says about itself. On a compile classpath every module counts, so an `api` edge counts for everybody who sees through it. `checkModules` holds the table against the build.
-- **`checkLayers` also reads the sources:** `android.webkit` and GeckoView only in their engine module, and no `android.*` or `androidx.*` in a JVM module.
+- **`checkLayers` also reads the sources:** `android.webkit` and GeckoView only in their engine module (the phone tests of `:app`, which look into the real page, and `MimeTypeMap`, which loads no engine, are let through), and no `android.*` or `androidx.*` in a JVM module.
 - **The compiler keeps the nine HTTP clients to their owners (lead decision).** `:core:http` has an opt-in marker per client, and `build-logic` opts in the modules of `gradle/http-clients.tsv`. `checkLayers` guards the rest: `PlainHttp` holds the nine with their markers and nothing else, nobody extends it, no other code names a marker, and Java does not name it, because Java ignores opt-ins. An owner can still hand its client on in a variable: that is for the review.
 - **The lint compiles every source set of every module** (`compileAll`), tests and release code included, because a caller is refused only when it is compiled.
 - **No Compose on the class path of core, engine, shell, tab gallery and Views design system, with one exception:** `androidx.compose.runtime:runtime-annotation`. Checked with the real libraries: AndroidX's View libraries bring it into ten of these modules. It holds annotations and no code.
@@ -641,7 +641,7 @@ decides the rest.
   A handler answers only its own world. Rows 28 and 29 left the consent engine's world, because they run on every page.
 - **AutoFill's script comes only into a document with a field,** or when the app calls it. On GeckoView its world comes with it. WebView makes a world in every frame
   from the start or not at all, so there only the script waits.
-- **`WorldChannel` alone runs a script on WebView, always with a receiver.** A source rule keeps it so.
+- **`WorldChannel` alone runs a script on WebView, always with a receiver.** A source rule keeps it so. A test on a phone may call `evaluateJavascript`, which needs no receiver, to play the page.
 - **A document on WebView is known by a token** that Plain's world makes and never shows to the page's. The page's world makes a key of its own. It is good for
   three things: to tell of a refused window, to tell of a refused passkey, and to say which document the page's world belongs to.
 - **The page's world says hello only when the app asks,** which it does for a consent `eval`. A page that is not asked costs one message at its start.

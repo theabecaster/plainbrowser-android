@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import quiet_git  # noqa: F401
+
 ROOT = Path(__file__).resolve().parents[2]
 LINES = {"PLAIN_BUILD_HOSTS": "mac1=alpha.test mac2=beta.test", "PLAIN_LOCAL_SLOTS": "2", "PLAIN_SIM_SLOTS": "mac2=1 local=1"}
 

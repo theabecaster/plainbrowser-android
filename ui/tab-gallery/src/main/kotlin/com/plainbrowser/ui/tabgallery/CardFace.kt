@@ -96,7 +96,7 @@ internal class CardFace(context: Context) : View(context) {
     }
 
     // A new ground asks for a layout, and nothing here has another size for it.
-    override fun requestLayout() = Unit
+    @SuppressLint("MissingSuperCall") override fun requestLayout() = Unit
 
     fun show(tab: GalleryTab) {
         if (tab == this.tab) return

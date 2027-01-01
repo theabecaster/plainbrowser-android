@@ -39,7 +39,8 @@ class IsolationRules(table: String) {
     }
 }
 
-private val comments = Regex("""("{3}[\s\S]*?"{3}|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+')|//[^\n]*|/\*[\s\S]*?\*/""")
+/** `*+` and `++` read a text in a loop. With `*` and `+` Java calls itself for every character, and a long text ends the lint with a StackOverflowError. */
+private val comments = Regex("""("{3}[\s\S]*?"{3}|"(?:\\.|[^"\\\n])*+"|'(?:\\.|[^'\\\n])++')|//[^\n]*|/\*[\s\S]*?\*/""")
 
 /** The code with its comments blanked and every line where it was. */
 internal fun withoutComments(text: String) = comments.replace(text) { if (it.groupValues[1].isNotEmpty()) it.value else it.value.replace(Regex("[^\n]"), " ") }

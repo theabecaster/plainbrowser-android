@@ -7,6 +7,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+import quiet_git  # noqa: F401
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 from papers import papers_of  # noqa: E402

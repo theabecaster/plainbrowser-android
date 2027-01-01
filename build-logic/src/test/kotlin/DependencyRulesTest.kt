@@ -132,7 +132,15 @@ class DependencyRulesTest {
             assertEquals(1, sourceFaults("engine/web-webview/src/main/A.kt", call).size, call)
             assertEquals(0, sourceFaults("engine/web-webview/src/main/WorldChannel.kt", call).size, call)
         }
+        for (phone in listOf("engine/web-webview/src/androidTest/kotlin/A.kt", "app/src/androidTest/kotlin/A.kt")) {
+            assertEquals(0, sourceFaults(phone, "web.evaluateJavascript(text, null)").size, phone)
+            assertEquals(1, sourceFaults(phone, "proxy.executeJavaScript(text, null)").size, phone)
+        }
+        assertEquals(1, sourceFaults("app/src/main/kotlin/A.kt", "web.evaluateJavascript(text, null)").size)
         for (call in listOf("handler.proceed()", "handler?.proceed( )", "run { proceed() }", "ask(handler::proceed)")) assertEquals(1, sourceFaults("engine/web-webview/src/main/A.kt", call).size, call)
+        for (path in listOf("app/src/main/kotlin/A.kt", "ui/shell/src/main/kotlin/A.kt", "platform/android/src/main/kotlin/A.kt", "google/push/src/main/kotlin/A.kt", "uitests/src/main/kotlin/A.kt", "engine/listen/src/main/kotlin/core/A.kt"))
+            assertEquals(1, sourceFaults(path, "handler.proceed()").size, path)
+        assertEquals(0, sourceFaults("core/storage/src/main/kotlin/A.kt", "proceed()").size)
         for (call in listOf("handler.proceed(name, password)", "chain.proceed(chain.request())", "handler.cancel()")) assertEquals(0, sourceFaults("engine/web-webview/src/main/A.kt", call).size, call)
         val standIn = "override fun executeJavaScript(script: String, receiver: Receiver?) = "
         assertEquals(0, sourceFaults("engine/web-webview/src/test/A.kt", standIn + "answer(receiver!!)").size)
@@ -179,6 +187,17 @@ class DependencyRulesTest {
             assertEquals(0, sourceFaults("app/src/main/kotlin/A.kt", line).size, line)
         }
         assertEquals(0, sourceFaults(shell, "owner.whileStarted(flow) { }\nval a by flow.collectAsStateWithLifecycle()").size)
+
+        for (line in listOf("LaunchedEffect(model) { snapshotFlow { typed.text.toString() }.collect(model::search) }", "LaunchedEffect(a, b) {\n  snapshotFlow { if (a) { b } else { c } }\n    .collectLatest { show(it) }\n}"))
+            assertEquals(0, sourceFaults(shell, line).size, line)
+        for (line in listOf("LaunchedEffect(a) { snapshotFlow { b }.combine(flow) { c, d -> c }.collect { } }", "LaunchedEffect(a) { snapshotFlow { b }.map { it }.collect { } }", "LaunchedEffect(a) { flow.collect { } }",
+            "scope.launch { snapshotFlow { a }.collect { } }", "LaunchedEffect(a) { scope.launch { snapshotFlow { b }.collect { } } }", "snapshotFlow { a }.collect { }", "LaunchedEffect(a) { flow.onEach { b }.collect { } }"))
+            assertEquals(1, sourceFaults(shell, line).size, line)
+
+        val model = "class A {\n  fun load() { scope.launch { store.changes().collect { read() } } }\n  fun close() { }\n}"
+        assertEquals(0, sourceFaults(shell, model).size)
+        for (other in listOf("import android.view.View\n$model", "import androidx.compose.runtime.State\n$model", "$model\nval a: android.view.View", model.replace("fun close()", "private fun close()"), model.replace("  fun close() { }\n", "")))
+            assertEquals(1, sourceFaults(shell, other).size, other)
     }
 
     /** Nobody makes an HTTP client but one file, and no code that ships uses the system's (docs/plan/01, 2.5). */

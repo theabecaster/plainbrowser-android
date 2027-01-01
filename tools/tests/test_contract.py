@@ -11,6 +11,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import quiet_git  # noqa: F401
+
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools/contract/contract.py"
 sys.path.insert(0, str(TOOL.parent))

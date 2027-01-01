@@ -102,6 +102,23 @@ class LayerRulesTest {
         assertEquals(listOf("A.kt:2: $webkit"), source(":ui:shell", "val a = \"\"\" \" /* \"\"\"\nimport android.webkit.WebView // */\n"))
         assertEquals(listOf("a.xml:1: $webkit"), source(":ui:shell", "<WebView android:id=\"@+id/x\"/>\n", "a.xml"))
         assertEquals(listOf("A.kt:1: $webkit"), source(":engine:web", "import android.webkit.WebView\n"))
+        val test = "app/src/androidTest/kotlin/A.kt"
+        assertEquals(emptyList<String>(), source(":app", "import android.webkit.WebView\n", test))
+        for (path in listOf("app/src/main/kotlin/A.kt", "app/src/test/kotlin/A.kt", "app/src/debug/kotlin/A.kt")) assertEquals(listOf("$path:1: $webkit"), source(":app", "import android.webkit.WebView\n", path))
+        assertEquals(listOf("ui/shell/src/androidTest/kotlin/A.kt:1: $webkit"), source(":ui:shell", "import android.webkit.WebView\n", "ui/shell/src/androidTest/kotlin/A.kt"))
+        assertEquals(emptyList<String>(), source(":app", "import android.webkit.MimeTypeMap\n"))
+        for (name in listOf("*", "MimeTypeMapper", "URLUtil", "CookieManager")) assertEquals(listOf("A.kt:1: $webkit"), source(":app", "import android.webkit.$name\n"), name)
+    }
+
+    @Test fun aLongTextIsReadToItsEnd() {
+        val webkit = "only :engine:web-webview may name android.webkit"
+        val long = "M709.23,498.46Q717.77 ".repeat(20_000)
+        assertEquals(listOf("a.xml:2: $webkit"), source(":ui:design-system", "<path android:pathData=\"$long\"/>\n<WebView/>\n", "a.xml"))
+        for (text in listOf("\"$long\"", "'$long'", "\"\"\"$long\"\"\"", "\"${"\\\\n".repeat(20_000)}\"")) {
+            assertEquals(listOf("A.kt:2: $webkit"), source(":ui:shell", "val a = $text // android.webkit\nimport android.webkit.WebView\n"))
+            assertEquals("val a = $text   \nb", withoutComments("val a = $text //\nb"))
+        }
+        assertEquals(1, source(":core:http", "object PlainHttp { val a = \"$long\" }\n", "core/http/src/main/kotlin/A.kt").size)
     }
 
     @Test fun aJvmModuleNamesNoAndroid() {

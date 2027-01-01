@@ -93,7 +93,7 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
         close.setOnClickListener { closes() }
     }
 
-    override fun requestLayout() = Unit
+    @SuppressLint("MissingSuperCall") override fun requestLayout() = Unit
     override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
     // --- What it shows ---
@@ -263,7 +263,7 @@ private class CardHeader(context: Context) : ViewGroup(context) {
         addView(title)
     }
 
-    override fun requestLayout() = Unit
+    @SuppressLint("MissingSuperCall") override fun requestLayout() = Unit
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         sign.layout(0, 0, r - l, b - t)
         title.layout(0, 0, r - l, b - t)

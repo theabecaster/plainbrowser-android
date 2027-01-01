@@ -131,7 +131,7 @@ One Gradle module for each target of the iOS package. A JVM module has no Androi
 - **What must survive the end of the process is a record in the store.** A work only wakes Plain up; `OwedWork.scan` finds what no work knows of.
 - **One `BrowserActivity` is one window, and it owns nothing that must outlive it.** `WindowRegistry` (from `AppServices.windows`, main thread) says which window an Activity is and which windows are open, and is the one that calls `AppTabs`. Its `store` is another object once the stored tabs are in: ask for it each time. `WindowMemory`
   holds what a window shows and no store holds. `WindowState` alone writes what Android keeps of it: of a private window the id and the word "private".
-- **Tabs reach a screen as flows from `TabFlows`,** the one adapter over `TabStore`. A View follows one with `whileStarted`.
+- **Tabs reach a screen as flows from `TabFlows`,** the one adapter over `TabStore`. A View follows one with `whileStarted`. A model of a screen, which names nothing of Android, follows its store itself from `load()` to `close()`.
 - **Compose stands in `PlainComposeHost`,** after the window's first frame, and its dialogs and popups in `PlainDialog` and `PlainPopup`. `sourceRules` checks this and the two rules above it.
 - **`SystemAccess` answers whether Plain may use the camera, the microphone, location, the network and dictation;** `-PlainSystemAccess` scripts it in a debug build.
 
