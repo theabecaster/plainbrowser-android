@@ -38,15 +38,24 @@ sealed class Loaded {
     /** The server has ended the session, or its token is gone: the person signs in again. */
     class Over(val account: ID16, val why: SessionEnd?, val isBanned: Boolean = false, val rule: Int? = null) : Loaded()
 
-    /** It cannot be told now, or the person has left and that waits. [isKnown]: only the token is missing, and somebody is signed in. */
+    /** It cannot be read now, and nothing says that a session is over. [isKnown]: only the token is missing, and somebody is signed in. */
     class NotNow(val isKnown: Boolean) : Loaded()
+
+    /** Whoever was here has left or is to go, or the session is damaged, and that waits. No session is open meanwhile. */
+    data object Waits : Loaded()
 
     final override fun toString(): String = javaClass.simpleName
 }
 
 /** Where the session is kept ([LifeVault]). Each write is for the session it names, and does nothing when another one is stored by then. */
 interface SessionVault {
+    /** Grows whenever somebody has come or gone. */
+    val changes: Int
+
     suspend fun load(): Loaded
+
+    /** Does what a start could not do because something could not be read. [isLocalDone] runs once, when all of it that needs no server is done. False: something still could not be read. It throws nothing of its own. */
+    suspend fun makeUp(isLocalDone: suspend () -> Unit): Boolean { isLocalDone(); return true }
 
     /** The key of a scan serves this session no more, from now on. It waits for nobody and nothing, and [refused] or [ended] writes it down. */
     fun stops(session: SavedSession)

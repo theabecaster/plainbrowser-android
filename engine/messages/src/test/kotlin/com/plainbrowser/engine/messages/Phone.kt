@@ -41,7 +41,8 @@ internal class Vault(session: SavedSession?) : SessionVault {
     private val stored = AtomicReference(session)
     var session: SavedSession?
         get() = stored.get()
-        set(value) = stored.set(value)
+        set(value) { stored.set(value); changes++ }
+    @Volatile override var changes = 0
     @Volatile private var over: Loaded = Loaded.Nobody
     val refused = CopyOnWriteArrayList<SessionToken>()
     val owed = CopyOnWriteArrayList<SessionToken>()
@@ -69,7 +70,7 @@ internal class Vault(session: SavedSession?) : SessionVault {
     /** What a Sign Out does to the disk. */
     fun signedOut() {
         val there = session ?: return
-        replace(there, null) { over = Loaded.Nobody; owed += there.token }
+        replace(there, null) { over = Loaded.Nobody; owed += there.token; changes++ }
     }
 }
 

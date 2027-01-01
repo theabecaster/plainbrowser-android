@@ -73,18 +73,66 @@ class AccountLife(
     /** Who is signed in, for whoever shows it. */
     sealed class Who {
         data object Nobody : Who()
-        class Here(val account: ID16, val lease: SessionLease, val isOver: Boolean) : Who()
+        class Here internal constructor(val account: ID16, val lease: SessionLease, val isOver: Boolean, internal val session: Session.Here, internal val token: Token) : Who()
 
         /** The person has left, and something here could not be read yet ([signOut]). Nothing of anybody is shown or sent, and [finishSignOut] tries again. */
         data object Leaving : Who()
 
-        /** It cannot be told now, and nothing of anybody is shown. */
+        /** It cannot be read now, and that is all: nothing says that anybody has gone. */
         data object NotNow : Who()
+
+        /** An erase is known to be owed, and something here could not be read yet. Nothing of anybody is shown, and [payOwed] tries again. */
+        data object Going : Who()
 
         /** The session is damaged for good. Only [signOut] ends this. */
         data object Damaged : Who()
 
         final override fun toString(): String = javaClass.simpleName
+    }
+
+    /** Whether the token of the session that is here can be read. The token itself has only who opens the session ([opens]). */
+    internal sealed class Token {
+        data object There : Token()
+
+        /** It is nowhere, and it never comes back. */
+        data object Gone : Token()
+
+        /** It cannot be read now, or only the next [start] puts it in its place. */
+        data object NotNow : Token()
+
+        final override fun toString(): String = javaClass.simpleName
+    }
+
+    /**
+     * All that one decision is made from, read in one go: each fact is there, or is known not to be readable. Whoever decides reads none of them a second time, for what one look has shown the
+     * next one may miss.
+     *
+     * @property token only for who opens the session. @property wish the session that its person wanted to leave
+     */
+    private class Reading(val state: LifecycleState, val facts: FolderFacts, val token: SessionToken?, val wish: ID16?, val isWishKnown: Boolean) {
+        /** Nothing that a plan goes by was hidden. A session that is damaged is as well known as it will ever be. */
+        val isWhole get() = !state.files.anyUnreadable && state.unreadable.all { it == LifecycleFact.SessionFile && facts.session == Session.Damaged }
+
+        /** Whose end is decided already. What only cannot be read decides nothing. */
+        val isEnding get() = AccountLifecycle.isLeaving(state) || facts.isEraseOwed == true
+
+        /**
+         * The session that is here and that its person has left. Null: nobody has left, or they are gone already.
+         *
+         * @throws IOException it cannot be told, which is not "nobody": then nobody signs in, and the server is asked for nothing
+         */
+        fun wished(): ID16? {
+            if (!isWishKnown) throw NotNow()
+            return wish?.takeIf { facts.here()?.token == it && !isEnding }
+        }
+
+        fun tokenOf(session: Session.Here): Token = when {
+            session.isOver -> Token.Gone
+            session.token == state.sessionItemToken -> Token.There
+            state.unreadable.any { it == LifecycleFact.SessionItem || it == LifecycleFact.Vault || it == LifecycleFact.Check } -> Token.NotNow
+            session.token in state.vault || session.token == state.checkToken -> Token.NotNow
+            else -> Token.Gone
+        }
     }
 
     /** Whatever keeps it from being read may pass, and nothing is erased before. */
@@ -93,8 +141,11 @@ class AccountLife(
     private val vault = TokenVault(custody, nowMs)
 
     // Under the gate.
-    private var epoch = 0
+    @Volatile private var epoch = 0
     private var vaultGeneration = 0
+
+    /** Grows whenever somebody has come or gone. A question whether they want to go is none of it. */
+    val changes get() = epoch
     private val live = HashSet<ID16>()
     private val signingOut = HashSet<ID16>()
 
@@ -197,20 +248,33 @@ class AccountLife(
 
     // What a person does
 
-    suspend fun who(): Who = turn {
-        val state = state()
-        when (val session = folder.facts().session) {
-            Session.Damaged -> if (state.isFolderEraseOwed) Who.Nobody else Who.Damaged
-            Session.NotNow -> Who.NotNow
+    suspend fun who(): Who = turn { whoIn(reading()) }
+
+    /** For the one who opens the session, with the token if it is there. */
+    internal suspend fun opens(): Pair<Who, SessionToken?> = turn { reading(wantsToken = true).let { whoIn(it) to it.token } }
+
+    private fun whoIn(now: Reading): Who {
+        val (state, facts) = now.state to now.facts
+        return when (val session = facts.session) {
+            Session.Damaged -> if (facts.isEraseOwed == true) Who.Nobody else Who.Damaged
+            Session.NotNow -> if (facts.isEraseOwed == true || state.owesEraseOf(null)) Who.Going else Who.NotNow
             Session.Nobody -> if (LifecycleFact.SessionFile in state.unreadable) Who.NotNow else Who.Nobody
             is Session.Here -> when {
-                AccountLifecycle.isLeaving(state) || state.isFolderEraseOwed -> Who.Nobody
-                isWishReadable() && wish() == session.token -> Who.Leaving
-                AccountLifecycle.hasPendingFolderErase(state) -> if (state.unreadable.isEmpty()) Who.Nobody else Who.NotNow
-                !isWishReadable() -> Who.NotNow
-                else -> folder.signedIn()?.let { Who.Here(session.account, it, session.isOver) } ?: Who.NotNow
+                now.isEnding -> Who.Nobody
+                now.wish == session.token -> Who.Leaving
+                state.owesEraseOf(session.account) -> if (now.isWhole) Who.Nobody else Who.Going
+                // Something may be owed that nobody can see now.
+                AccountLifecycle.hasPendingFolderErase(state) -> if (now.isWhole) Who.Nobody else Who.NotNow
+                !now.isWishKnown -> Who.NotNow
+                else -> session.lease?.let { Who.Here(session.account, it, session.isOver, session, now.tokenOf(session)) } ?: Who.NotNow
             }
         }
+    }
+
+    /** A deletion still has to take what lies here. [account] null: nobody can say whose that is, and it goes only while nobody has signed in since. */
+    private fun LifecycleState.owesEraseOf(account: ID16?) = pendingDeletes.any { (deleted, debt) ->
+        val isWhole = debt.scope == DeletionScope.WholeVault
+        if (account == null) isWhole && !debt.localErased else deleted == account && (isWhole || !debt.localErased)
     }
 
     /**
@@ -256,7 +320,7 @@ class AccountLife(
      */
     suspend fun signOut(tapped: Standing? = null) {
         val standing = tapped ?: leaves()
-        if (turn { isWishReadable() && wished() != null }) return
+        if (turn { try { wish() } catch (_: IOException) { null } != null && wished() != null }) return
         val token = turn { try { folder.facts().here()?.token } catch (_: NotNow) { null } }
         try { leave(standing) } catch (error: NotNow) { if (token == null || !turn { remember(token) }) throw error } catch (error: IOException) {
             // Tapped twice, and the first one has done it. Or it was refused after the point where she had left.
@@ -274,9 +338,9 @@ class AccountLife(
 
     /** False: the session is another one by now, or nobody can tell. Once the sign-out is decided, nothing has to remember it. */
     private suspend fun remember(token: ID16): Boolean {
-        val facts = folder.facts()
-        if (facts.here()?.token != token) return false
-        if (facts.isEraseOwed == true || AccountLifecycle.isLeaving(state())) return true.also { departs(token) }
+        val now = reading()
+        if (now.facts.here()?.token != token) return false
+        if (now.isEnding) return true.also { departs(token) }
         // She has as good as left.
         if (departed != token) { val _ = void() }
         leaving = token
@@ -296,14 +360,8 @@ class AccountLife(
         return leaving
     }
 
-    private suspend fun isWishReadable() = try { val _ = wish(); true } catch (_: IOException) { false }
-
-    /**
-     * The session that is here and that its person has left. Null: nobody has left, or they are gone already.
-     *
-     * @throws IOException it cannot be told, which is not "nobody": then nobody signs in, and the server is asked for nothing
-     */
-    private suspend fun wished(): ID16? = wish()?.takeIf { token -> folder.facts().let { it.here()?.token == token && it.isEraseOwed != true } && !AccountLifecycle.isLeaving(state()) }
+    /** [Reading.wished]. */
+    private suspend fun wished(): ID16? = if (wish() == null) null else reading().wished()
 
     /** If the disk keeps it, it is about a token that is gone, and so about nobody ([tidyWish]). */
     private suspend fun endWish() {
@@ -314,11 +372,11 @@ class AccountLife(
 
     /** One of a session that is gone is about nobody, and goes without a word. So does one that cannot be read, while nobody is signed in. */
     private suspend fun tidyWish() {
-        // Before the first unlock the folder looks empty, and this says so.
-        val _ = custody.items()
-        when (val session = folder.facts().session) {
-            Session.Nobody -> endWish()
-            is Session.Here -> if (wish().let { it != null && it != session.token }) endWish()
+        val now = reading()
+        when (val session = now.facts.session) {
+            // Before the first unlock the folder looks empty.
+            Session.Nobody -> if (LifecycleFact.SessionFile !in now.state.unreadable) endWish()
+            is Session.Here -> if (now.wish != null && now.wish != session.token) endWish()
             Session.NotNow, Session.Damaged -> {}
         }
     }
@@ -383,11 +441,14 @@ class AccountLife(
         var isTold = false
         suspend fun tell() { if (!isTold) { isTold = true; isLocalDone() } }
         val call = Call(begun = ::tell)
-        orOwed { run(LifecycleEvent.Start, call); hasStarted = call.couldRead }
+        orOwed { run(LifecycleEvent.Start, call); hasStarted = call.isStartWhole }
         tell()
         orOwed { turn(::tidy) }
         payOwed()
     }
+
+    /** Puts a token that a sign-in did not get to its place there, and nothing else. It asks no server and throws nothing. */
+    suspend fun putBack() = orOwed { turn { val _ = reconcile() } }
 
     /** What the server and Block Store have yet to hear of. After each change of who is signed in, at each start, and in the daily job. */
     suspend fun payOwed() {
@@ -537,32 +598,51 @@ class AccountLife(
 
     // What is here. All of it under the gate.
 
-    /** The account and the token of a session that is on. */
-    private suspend fun current(): Pair<ID16, ID16>? {
-        val session = folder.facts().here()
-        return if (session == null || session.isOver || AccountLifecycle.isLeaving(state()) || wish() == session.token) null else session.account to session.token
+    /**
+     * The account and the token of a session that is on and that nobody is leaving: in its name something may be written down or sent. Null: there is none.
+     *
+     * @throws NotNow it may be over, or may be one that somebody leaves, and that cannot be read
+     */
+    private suspend fun current(): Pair<ID16, ID16>? = when (val who = whoIn(reading())) {
+        is Who.Here -> if (who.isOver) null else who.account to who.session.token
+        Who.NotNow -> throw NotNow()
+        Who.Nobody, Who.Leaving, Who.Going, Who.Damaged -> null
     }
 
-    private suspend fun state(): LifecycleState {
+    private suspend fun state() = reading().state
+
+    /** [wantsToken]: whoever asks is to have the token itself, and not its id alone. */
+    private suspend fun reading(wantsToken: Boolean = false): Reading {
         val unreadable = EnumSet.noneOf(LifecycleFact::class.java)
         suspend fun <T> read(fact: LifecycleFact, none: T, work: suspend () -> T): T = try { work() } catch (_: IOException) { unreadable += fact; none }
 
-        val items = try { custody.items() } catch (_: IOException) {
-            // Locked since the start of the phone: then every folder looks empty as well.
-            return LifecycleState(unreadable = EnumSet.allOf(LifecycleFact::class.java), epoch = epoch, vaultGeneration = vaultGeneration)
-        }
+        var isWishKnown = true
+        val wish = try { wish() } catch (_: IOException) { isWishKnown = false; null }
+        val items = try { custody.items() } catch (_: IOException) { null }
         val facts = folder.facts()
+        // Locked since the start of the phone: then every folder looks empty as well.
+        if (items == null) return Reading(LifecycleState(unreadable = EnumSet.allOf(LifecycleFact::class.java), epoch = epoch, vaultGeneration = vaultGeneration), facts, token = null, wish, isWishKnown)
         val session = facts.session as? Session.Here
-        val item = read(LifecycleFact.SessionItem, null) { sessionItem(session) }
+        val pendingItems = items.mapNotNullTo(HashSet()) { (it as? SecretItem.SignOutToken)?.id }
+        val pendingList = read(LifecycleFact.PendingList, emptyList()) { notes.signOuts().map { it.token } }
+        var token: SessionToken? = null
+        val item = read(LifecycleFact.SessionItem, null) {
+            try {
+                sessionItem(session, pendingItems) { if (wantsToken && !session!!.isOver && it.id == session.token) token = it.sent() }
+            } catch (error: IOException) {
+                // What is listed is owed, whether or not the token itself opens now.
+                session?.token?.takeIf { !session.isOver && it in pendingList } ?: throw error
+            }
+        }
         if (facts.session == Session.NotNow || facts.session == Session.Damaged) unreadable += LifecycleFact.SessionFile
         if (facts.isEraseOwed == null) unreadable += LifecycleFact.PendingFolderErase
-        return LifecycleState(
+        return Reading(LifecycleState(
             session = session?.let { LifecycleState.Session(it.account, it.token, it.isOver, namesTheItem = item == it.token) },
             sessionItemToken = item,
             checkToken = read(LifecycleFact.Check, null) { vault.check()?.use { it.id } },
-            vault = read(LifecycleFact.Vault, emptyMap()) { vault.entries() },
-            pendingList = read(LifecycleFact.PendingList, emptyList()) { notes.signOuts().map { it.token } },
-            pendingItems = items.mapNotNullTo(HashSet()) { (it as? SecretItem.SignOutToken)?.id },
+            vault = vault.entries(items),
+            pendingList = pendingList,
+            pendingItems = pendingItems,
             liveTokens = live.toSet(),
             pendingDeletes = read(LifecycleFact.PendingDeletes, emptyMap()) { notes.deletions().debts },
             isFolderEraseOwed = facts.isEraseOwed == true,
@@ -570,16 +650,19 @@ class AccountLife(
                 hasSessionFile = facts.session != Session.Nobody, sessionFileAccount = session?.account, hasStoreFiles = facts.hasOthers == true, areStoreFilesUnreadable = facts.hasOthers == null,
             ),
             unreadable = unreadable, epoch = epoch, vaultGeneration = vaultGeneration,
-        )
+        ), facts, token, wish, isWishKnown)
     }
 
     /**
      * The token in the session's place. One that the session names, and that never came there, stands for it once it is owed: then a Sign Out is decided, as with any other.
      */
-    private suspend fun sessionItem(session: Session.Here?): ID16? {
-        if (session?.isOver == false && SecretItem.SignOutToken(session.token) in custody.items()) return session.token
-        return custody.token(SecretItem.Session)?.use { it.id }
+    private suspend fun sessionItem(session: Session.Here?, owed: Set<ID16>, takes: (HeldToken) -> Unit = {}): ID16? {
+        if (session?.isOver == false && session.token in owed) return session.token
+        return custody.token(SecretItem.Session)?.use { if (session != null) takes(it); it.id }
     }
+
+    /** Whose tokens are owed, by the secrets alone. */
+    private suspend fun owedItems(): Set<ID16> = custody.items().mapNotNullTo(HashSet()) { (it as? SecretItem.SignOutToken)?.id }
 
     /** Of deletions that were sent and have no answer: only these can ask again. */
     private suspend fun needed(): Set<ID16> = notes.deletions().wishes.filter { it.isSent }.mapTo(HashSet()) { it.token }
@@ -600,21 +683,19 @@ class AccountLife(
 
     /**
      * A sign-in that was cut short between its session and its token: the vault has the token. Without a token the session is of no use, and the person signs in again. A sign-out that was
-     * decided needs neither. False: something cannot be read now.
+     * decided needs neither. What holds after it is given back: [Reading.isWhole] says whether anything was left undone for it could not be read.
      */
-    private suspend fun reconcile(): Boolean {
-        val facts = folder.facts()
+    private suspend fun reconcile(): Reading {
+        val now = reading()
         // All that could be kept of a damaged session was, before its erase was owed.
-        if (facts.session == Session.Damaged) { if (facts.isEraseOwed == true) folder.settle(); return true }
-        val state = state()
-        if (state.unreadable.isNotEmpty()) return false
-        val session = state.session ?: return true
-        if (session.isInvalid || session.namesTheItem || session.token == null || AccountLifecycle.hasPendingFolderErase(state)) return true
-        val lease = folder.signedIn() ?: return false
+        if (now.facts.session == Session.Damaged && now.facts.isEraseOwed == true) { folder.settle(); return reading() }
+        val session = now.state.session ?: return now
+        if (!now.isWhole || session.isInvalid || session.namesTheItem || session.token == null || AccountLifecycle.hasPendingFolderErase(now.state)) return now
+        val lease = folder.signedIn() ?: throw NotNow()
         custody.token(SecretItem.Session)?.use { old -> vault.record(old, ResetProofs.Event.Found(ProofHolder(session.account))) }
         val token = find(session.token!!)
         if (token == null) folder.ended(lease, reason = null) else token.use { it.store { secret -> custody.write(SecretItem.Session, secret, lease) } }
-        return true
+        return reading()
     }
 
     /** What nobody needs any more. */
@@ -685,8 +766,10 @@ class AccountLife(
     ) : LifecycleExecutor {
         var taken: Taken? = null
 
-        /** Nothing that a start plans by was hidden from it. */
-        var couldRead = false
+        /** Nothing that a start goes by was hidden from it, and it has left out no step. */
+        val isStartWhole get() = couldRead && !hasLeftOut
+        private var couldRead = false
+        private var hasLeftOut = false
         var proofs = emptyList<Secret>()
 
         /** The person leaves with this: only then is the session that is on owed to the server. */
@@ -721,20 +804,23 @@ class AccountLife(
             if (if (asked != null) question !== asked else if (person != null) attempt !== standing else standing != null && epoch != standing.epoch) throw PlanIsOld()
         }
 
-        override fun owes(step: LifecycleStep, error: Exception) = logged(error)
+        override fun owes(step: LifecycleStep, error: Exception) {
+            hasLeftOut = true
+            logged(error)
+        }
 
         override suspend fun begin(event: LifecycleEvent): List<PlannedStep> = turn {
             check()
             if (event is LifecycleEvent.DeleteAccount) deletedThere += event.account
             if ((person != null || event == LifecycleEvent.StartFresh) && wished() != null) throw NotNow()
             isLeaving = event == LifecycleEvent.SignOut || event is LifecycleEvent.ConfirmSwitch || event == LifecycleEvent.EndLocal
-            var isReconciled = false
-            orOwed { isReconciled = reconcile() }
+            var now: Reading? = null
+            orOwed { now = reconcile() }
             // A deletion that the server has confirmed takes the session that is here now, if it is of that account.
             val planned = if (event is LifecycleEvent.DeleteAccount) event.copy(askedEpoch = epoch) else event
-            val state = state()
             // Its last answers bring another event.
-            if (event == LifecycleEvent.Start) couldRead = isReconciled && state.unreadable.all { it == LifecycleFact.SessionFile && folder.facts().session == Session.Damaged }
+            if (event == LifecycleEvent.Start) couldRead = now?.isWhole == true
+            val state = now?.state ?: state()
             LifecycleRunner.begin(state, planned, ::owes, ::perform).also { if (event is LifecycleEvent.SignIn && taken == null) asks() }
         }.also { begun() }
 
@@ -1049,7 +1135,7 @@ class AccountLife(
             val session = facts.here()
             if (facts.session == Session.Damaged) throw PlanIsOld()
             if (session?.account != expected.account || session?.token != expected.sessionFileToken) throw PlanIsOld()
-            val item = if (checksItem) sessionItem(session) else null
+            val item = if (checksItem) sessionItem(session, owedItems()) else null
             if (item != null && item != expected.sessionItemToken && !(deletesAccountKey && item == expected.sessionFileToken)) throw PlanIsOld()
         }
 

@@ -451,7 +451,7 @@ class AccountLifecycleTests {
     @Test fun aBanOfASessionBeforeIsNotWritten() = test { server ->
         AccountPhone(phone(), server).use { plain ->
             plain.lives(ann)
-            val vault = LifeVault(plain.life, plain.folder.folder, plain.custody)
+            val vault = LifeVault(plain.life, plain.folder.folder)
             val before = (vault.load() as Loaded.Here).session
             assertEquals(SignInResult.Done, plain.signIn(ann))
             vault.banned(before, isBanned = true, rule = 3)

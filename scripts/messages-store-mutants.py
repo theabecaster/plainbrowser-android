@@ -124,8 +124,8 @@ BREAKS = [
     ("facts: a disk that fails is a wrong file", SESSION, "isDamaged = false", "isDamaged = true"),
     ("facts: the mark is no other file", FOLDER, "it != ERASE_MARK && it != SESSION", "it != SESSION"),
     ("facts: the session is no other file", FOLDER, "it != ERASE_MARK && it != SESSION", "it != ERASE_MARK"),
-    ("facts: a ban is not said", FOLDER, "it.isInvalid, it.isBanned, it.serving", "it.isInvalid, false, it.serving"),
-    ("facts: an end is not said", FOLDER, "it.isInvalid, it.isBanned, it.serving", "false, it.isBanned, it.serving"),
+    ("facts: a ban is not said", FOLDER, "whole.isInvalid, whole.isBanned, serving", "whole.isInvalid, false, serving"),
+    ("facts: an end is not said", FOLDER, "whole.isInvalid, whole.isBanned, serving", "false, whole.isBanned, serving"),
     # Damage
     ("damage: any error counts", DAMAGE, "error.kind == DatabaseErrorKind.CORRUPT", "true"),
     ("damage: every try counts", DAMAGE, "        hasCounted = true\n", ""),

@@ -39,19 +39,19 @@ internal class AccountPhone(val phone: LifePhone, connect: () -> PlainApi, priva
     constructor(phone: LifePhone, server: AccountTestServer, behind: CoroutineDispatcher = Dispatchers.Default) : this(phone, server::connect, server::open, behind)
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val custody = KeyCustody(SealedSecrets("plain.messages", phone.keys, KeyLosses { phone.root }) { phone.root.resolve("Keys") }, phone.backup, KeyReach.AlsoByCable)
+    val custody = KeyCustody(SealedSecrets("plain.messages", phone.keys, KeyLosses { phone.root }) { phone.part("Keys") }, phone.backup, KeyReach.AlsoByCable)
     val outside = OutsideFiles(NoteFiles { phone.outside })
     val folder = RealFolder(phone, custody, outside)
     val sent = CopyOnWriteArrayList<ID16>()
     private val version = ThisVersion()
     val log = CopyOnWriteArrayList<String>()
-    val notes = OwedNotes(NoteFiles { phone.owed }, custody, "start ${phone.starts++}")
+    val notes = OwedNotes(NoteFiles { phone.part("Owed") }, custody, "start ${phone.starts++}")
     val life: AccountLife = AccountLife(
         custody, folder, notes, folder,
         AccountServer(connect, log::add, version, { account, token -> hears(account, token) }) { note, _ -> sent += note.forgets + note.records.map { it.id }; NoteAnswer.Sent }, outside,
     ) { phone.now }
     val live: LiveMessages = LiveMessages(
-        CoroutineScope(scope.coroutineContext + behind), LifeVault(life, folder.folder, custody), { Rows() }, connect, log::add, version, { System.nanoTime().nanoseconds }, { 0.5 }, { _: Duration, _: Duration -> awaitCancellation() }, { awaitCancellation() },
+        CoroutineScope(scope.coroutineContext + behind), LifeVault(life, folder.folder), { Rows() }, connect, log::add, version, { System.nanoTime().nanoseconds }, { 0.5 }, { _: Duration, _: Duration -> awaitCancellation() }, { awaitCancellation() },
     )
     /** An answer has come to a question of [AccountServer], and nobody has heard of it yet. */
     @Volatile var atAnswer: () -> Unit = {}

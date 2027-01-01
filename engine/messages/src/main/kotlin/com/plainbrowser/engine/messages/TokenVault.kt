@@ -39,7 +39,8 @@ internal class TokenVault(private val custody: KeyCustody, private val nowMs: ()
     private val ProofName.item get() = SecretItem.ResetProof(isProof, account, keptAtMs, id)
 
     private suspend fun names() = custody.items().filterIsInstance<SecretItem.ResetProof>().map { it.asName }
-    suspend fun entries(): Map<ID16, KeptProof> = ResetProofs.entries(names())
+    suspend fun entries(): Map<ID16, KeptProof> = entries(custody.items())
+    fun entries(items: Set<SecretItem>): Map<ID16, KeptProof> = ResetProofs.entries(items.filterIsInstance<SecretItem.ResetProof>().map { it.asName })
 
     suspend fun check(): HeldToken? = custody.token(SecretItem.EndedSession)
 

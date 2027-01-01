@@ -35,7 +35,7 @@ class StoreAccountFolder(
     override suspend fun facts(): FolderFacts {
         val seen = folder.facts()
         val session = when (val there = seen.session) {
-            is SeenSession.Stored -> Session.Here(there.account, there.tokenID?.let(ID16::parse) ?: NO_TOKEN, there.isInvalid, there.isBanned)
+            is SeenSession.Stored -> Session.Here(there.account, there.tokenID?.let(ID16::parse) ?: NO_TOKEN, there.isInvalid, there.isBanned, there.whole, there.lease)
             SeenSession.Nobody -> Session.Nobody
             SeenSession.NotNow -> Session.NotNow
             SeenSession.Damaged -> Session.Damaged

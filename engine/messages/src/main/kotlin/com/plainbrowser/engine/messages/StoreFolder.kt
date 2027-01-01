@@ -43,6 +43,15 @@ data class SeenFolder(val session: SeenSession, val isEraseMarked: Boolean?, val
 sealed interface SeenSession {
     /** [isInvalid]: the server has ended it, and the person may sign in again. */
     data class Stored(val account: ID16, val tokenID: String?, val isInvalid: Boolean, val isBanned: Boolean, val servingJoinedKey: String?) : SeenSession {
+        /** All of it, as it was read. */
+        internal var whole: StoredSession? = null
+            private set
+
+        /** Null while an erase is owed, or may be. */
+        internal var lease: SignIn? = null
+
+        internal constructor(whole: StoredSession, servingJoinedKey: String?) : this(whole.account, whole.tokenID, whole.isInvalid, whole.isBanned, servingJoinedKey) { this.whole = whole }
+
         override fun toString() = "Stored"
     }
 
@@ -109,8 +118,10 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
      */
     suspend fun signedIn(): SignIn? = turn {
         refuseWhileErasing()
-        file.read()?.let { stored -> current ?: SignIn(stored.account).also { current = it } }
+        file.read()?.let { leaseOf(it) }
     }
+
+    private fun leaseOf(stored: StoredSession) = current ?: SignIn(stored.account).also { current = it }
 
     /**
      * What a start finds, seen in one turn. It changes nothing, and throws nothing but a cancel and the call from the folder's own turn.
@@ -120,11 +131,13 @@ class StoreFolder(private val folder: File, private val secrets: SessionSecrets)
     suspend fun facts(): SeenFolder = turn {
         fun <T> tried(look: () -> T): T? = try { look() } catch (_: IOException) { null }
         val session = try {
-            file.read()?.let { SeenSession.Stored(it.account, it.tokenID, it.isInvalid, it.isBanned, it.servingJoinedKey.takeIf { _ -> !it.isStopped }) } ?: SeenSession.Nobody
+            file.read()?.let { SeenSession.Stored(it, it.servingJoinedKey.takeIf { _ -> !it.isStopped }) } ?: SeenSession.Nobody
         } catch (error: SessionUnreadable) {
             if (error.isDamaged) SeenSession.Damaged else SeenSession.NotNow
         }
-        SeenFolder(session, tried(mark::isThere), tried { folder.names().any { it != ERASE_MARK && it != SESSION } })
+        val isEraseMarked = tried(mark::isThere)
+        if (session is SeenSession.Stored && isEraseMarked == false) session.lease = leaseOf(session.whole!!)
+        SeenFolder(session, isEraseMarked, tried { folder.names().any { it != ERASE_MARK && it != SESSION } })
     }
 
     /**

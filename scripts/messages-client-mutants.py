@@ -155,7 +155,7 @@ BREAKS = [
     ("live: the rule is not written", LIVE, "quietly { vault.banned(now, now.isBanned, now.rule) }", "Unit"),
     ("live: a deleted account is asked to sign in", LIVE, "if (isDeletion) AccountState.SIGNED_OUT else AccountState.SIGN_IN_AGAIN", "AccountState.SIGN_IN_AGAIN"),
     ("live: revoked is not asked about", LIVE, "            error.status == 401 -> revoked()\n", ""),
-    ("live: calls of any account", LIVE, "live?.takeIf { state.saved?.account == account }", "live"),
+    ("live: calls of any account", LIVE, "opened()?.takeIf { state.saved?.account == account }", "live"),
     ("live: a state is told twice", LIVE, "events.filterNot(told::contains)", "events"),
     # The session's values
     ("session: a token of any length", SESSION, ".takeIf { Base64URL.decode(text)?.size == Bytes32.SIZE }", ""),

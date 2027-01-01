@@ -265,7 +265,12 @@ class SessionRulesTests {
 
     /** What the server says of one session is for that one alone, also when it is heard late, and whoever signs in with one that is over ends nobody else's. */
     @Test fun anEndIsForTheSessionThatItNames() = listOf(2 to AccountState.READY, 1 to AccountState.SIGN_IN_AGAIN).forEach { (next, state) ->
-        val server = calm { asked -> if (asked.path != "/v1/unread") false else { say(401, refusal("session_invalid", ",\"reason\":\"device_removed\"")); true } }
+        val isOpen = CountDownLatch(1)
+        val server = calm { asked -> when (asked.path) {
+            "/v1/unread" -> { say(401, refusal("session_invalid", ",\"reason\":\"device_removed\"")); true }
+            "/v1/slow" -> { isOpen.await(10, TimeUnit.SECONDS); false }
+            else -> false
+        } }
         live(server) {
             val (heard, gate) = List(2) { CompletableDeferred<Unit>() }
             answered = { heard.complete(Unit); gate.await() }
@@ -274,8 +279,13 @@ class SessionRulesTests {
             answered = { }
             vault.session = saved(next)
             begin(saved(next))
+            // What the next one asks meanwhile goes on.
+            val slow = if (next == 1) null else scope.async { runCatching { messages.ask { ApiCall("GET", "/v1/slow", it) } } }
+            if (slow != null) until("the next one asks") { server.count("/v1/slow") == 1 }
             gate.complete(Unit)
             late.await()
+            isOpen.countDown()
+            assertEquals(null, slow?.await()?.exceptionOrNull())
             until("$next: $state") { account == state && (vault.session == null) == (next == 1) }
             if (next == 1) begin(saved(1)) else messages.change { }
             if (next == 1) assertTrue(error("/v1/other") is ServerError.NoToken) else {

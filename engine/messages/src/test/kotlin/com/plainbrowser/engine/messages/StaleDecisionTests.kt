@@ -50,13 +50,14 @@ class StaleDecisionTests {
         assertEquals(emptyList<Throwable>(), server.loopback.faults)
     }
 
-    /** Nobody could tell who was here when Ben's sign-in came. Ann has signed in since, and the question was about her session of before. */
+    /** Nobody could tell who was here when Ben's sign-in began. Ann has signed in since, and the question was about her session of before. */
     @Test fun aSwitchIsConfirmedOnlyForTheSessionItWasAskedOf() = test { server ->
         AccountPhone(phone(), server).use { plain ->
             plain.lives(ann, gone, kept)
-            var blind = 2
-            plain.folder.looks = { if (blind-- > 0) FolderFacts(FolderFacts.Session.NotNow, it.isEraseOwed, it.hasOthers) else it }
-            val switch = (plain.signIn(ben) as SignInResult.AsksToSwitch).switch
+            plain.folder.looks = { FolderFacts(FolderFacts.Session.NotNow, it.isEraseOwed, it.hasOthers) }
+            val begun = plain.account.beginSignIn()
+            plain.folder.looks = { it }
+            val switch = (plain.account.signIn(begun, ben.signedIn, server.open(ben)) as SignInResult.AsksToSwitch).switch
             assertEquals(SignInResult.Done, plain.signIn(ann))
             assertTrue(runCatching { plain.account.confirm(switch) }.exceptionOrNull() is PlanIsOld)
             assertEquals(ann.id, (plain.life.who() as Who.Here).account)

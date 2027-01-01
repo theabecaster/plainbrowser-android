@@ -175,6 +175,7 @@ class AnyMomentWalkTests {
 
         private val disk = Vault(null)
         private val vault = object : SessionVault {
+            override val changes get() = disk.changes
             override suspend fun load() = slowly { disk.load() }
             override fun stops(session: SavedSession) {}
             // The key of a scan stops before anybody asks. While the disk takes its time for the refusal of one caller, that one waits for no status, and its one try begins after it.

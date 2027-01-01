@@ -1,8 +1,11 @@
 package com.plainbrowser.engine.messages
 
 import com.plainbrowser.core.browsercore.NoFolderFlush
+import com.plainbrowser.core.http.ApiCall
 import com.plainbrowser.core.messagescore.Base64URL
+import com.plainbrowser.core.messagescore.DeletionScope
 import com.plainbrowser.core.messagescore.ID16
+import com.plainbrowser.core.messagescore.PendingDelete
 import com.plainbrowser.core.messagescore.ResetProofs
 import com.plainbrowser.engine.messages.AccountLife.Who
 import com.plainbrowser.engine.messages.SecretItem.Origin
@@ -14,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
@@ -438,6 +442,249 @@ class RefusalOrderTests {
             assertEquals(Who.Nobody, plain.life.who())
         }
     } }
+
+    /** What is owed is looked at behind a sign-in, and a list cannot be read just then. The session that is on goes on, and hears of its end. */
+    @Test fun aListThatCannotBeReadForAMomentEndsNoSession() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            val _ = plain.life.wantDeletion()
+            val file = phone.owed.resolve("deletions.json")
+            assertTrue(file.setReadable(false))
+            plain.account.payOwed()
+            assertEquals(MessagesEvent.Account(AccountState.READY), plain.live.events().first { it is MessagesEvent.Account })
+            assertTrue(file.setReadable(true))
+            server.end(ann, ""","reason":"account_deleted"""")
+            assertTrue(plain.ask().isFailure)
+            plain.until(AccountState.SIGNED_OUT)
+        }
+    }
+
+    private suspend fun AccountPhone.shows() = live.events().first { it is MessagesEvent.Account }.let { (it as MessagesEvent.Account).state }
+
+    /** What lies in the folder cannot be listed for a moment: that is not "nobody". */
+    @Test fun aFolderThatCannotBeListedForAMomentEndsNoSession() = test { server ->
+        AccountPhone(phone(), server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            plain.folder.looks = { FolderFacts(it.session, it.isEraseOwed, null) }
+            assertEquals(Who.NotNow, plain.life.who())
+            plain.live.refresh()
+            assertEquals(AccountState.READY, plain.shows())
+            plain.folder.looks = { it }
+            assertTrue(plain.ask().isSuccess)
+        }
+    }
+
+    /** The key store does not answer for a moment, so the token cannot be read. That is no end either. */
+    @Test fun aTokenThatCannotBeReadForAMomentEndsNoSession() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            phone.keys.isDown = true
+            assertEquals(true, (LifeVault(plain.life, plain.folder.folder).load() as? Loaded.NotNow)?.isKnown, "proved nothing")
+            plain.live.refresh()
+            assertEquals(AccountState.READY, plain.shows())
+            phone.keys.isDown = false
+            assertTrue(plain.ask().isSuccess)
+        }
+    }
+
+    /** First nobody can tell who is here. Then it is known, and only the token cannot be read: that is said, for nothing was known before. */
+    @Test fun whatIsKnownByNowIsSaidThoughTheTokenIsMissing() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { it.lives(ann) }
+        AccountPhone(phone, server).use { plain ->
+            plain.folder.looks = { FolderFacts(FolderFacts.Session.NotNow, null, null) }
+            plain.account.start()
+            assertEquals(AccountState.LOADING, plain.shows())
+            plain.folder.looks = { it }
+            phone.keys.isDown = true
+            assertEquals(true, (LifeVault(plain.life, plain.folder.folder).load() as? Loaded.NotNow)?.isKnown, "proved nothing")
+            plain.live.refresh()
+            assertEquals(AccountState.SETTING_UP, plain.shows())
+            phone.keys.isDown = false
+            assertTrue(plain.ask().isSuccess)
+        }
+    }
+
+    /** The server has said why, and the disk cannot be read: the reason stands. */
+    @Test fun aReasonStandsWhileTheDiskCannotBeRead() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            val _ = plain.life.wantDeletion()
+            val file = phone.owed.resolve("deletions.json")
+            assertTrue(file.setReadable(false))
+            plain.live.refresh()
+            server.end(ann, ""","reason":"device_removed"""")
+            assertTrue(plain.ask().isFailure)
+            for (isReadable in listOf(false, true)) {
+                if (isReadable) assertTrue(file.setReadable(true))
+                plain.live.refresh()
+                assertEquals(AccountState.SIGN_IN_AGAIN, plain.shows())
+                until({ "$isReadable: ${plain.ended}" }) { plain.ended == SessionEnd.REMOVED }
+            }
+        }
+    }
+
+    /** An erase that is known ends the session, whatever else cannot be read. When all can be, it is done, and nobody is here. */
+    @Test fun aKnownEraseEndsTheSessionThoughMoreCannotBeRead() = test { server ->
+        for (isSessionSeen in listOf(true, false)) {
+            AccountPhone(phone(), server).use { plain ->
+                plain.lives(ann)
+                plain.account.payOwed()
+                plain.notes.write(Deletions(mapOf(ann.id to PendingDelete(DeletionScope.WholeVault)), emptyList()))
+                plain.folder.looks = { FolderFacts(if (isSessionSeen) it.session else FolderFacts.Session.NotNow, null, it.hasOthers) }
+                assertEquals(Who.Going, plain.life.who())
+                plain.live.refresh()
+                assertEquals(AccountState.LOADING, plain.shows())
+                val asked = server.asked.size
+                assertTrue(plain.ask().exceptionOrNull() is ServerError.NoToken)
+                assertEquals(asked, server.asked.size)
+                plain.folder.looks = { it }
+                plain.account.payOwed()
+                assertEquals(AccountState.SIGNED_OUT, plain.shows())
+            }
+        }
+    }
+
+    /** A Sign Out that is remembered ends the session, by whichever way it was remembered. */
+    @Test fun aRememberedSignOutEndsTheSessionThatIsOn() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            val list = phone.owed.resolve("signouts.json")
+            if (!list.exists()) { phone.owed.mkdirs(); list.writeText("""{"owed":[]}""") }
+            assertTrue(list.setReadable(false))
+            plain.life.signOut()
+            assertEquals(Who.Leaving, plain.life.who())
+            plain.live.refresh()
+            assertEquals(AccountState.LOADING, plain.shows())
+            assertTrue(plain.ask().exceptionOrNull() is ServerError.NoToken)
+            assertTrue(list.setReadable(true))
+        }
+    }
+
+    /** The list could not be read at the start. A question looks again, and the start is made up for. [why]: the server has ended the session meanwhile, and that is what is said. */
+    @Test fun aQuestionLooksAgainAfterAStartThatCouldNotRead() = test { server ->
+        for (why in listOf(null, SessionEnd.REMOVED, SessionEnd.DELETED)) for (isHeardBefore in listOf(false, true)) {
+            if (why == null && isHeardBefore) continue
+            val phone = phone()
+            AccountPhone(phone, server).use { plain ->
+                plain.lives(ann)
+                plain.account.payOwed()
+                val _ = plain.life.wantDeletion()
+            }
+            val file = phone.owed.resolve("deletions.json")
+            assertTrue(file.setReadable(false))
+            AccountPhone(phone, server).use { plain ->
+                plain.account.start()
+                assertEquals(AccountState.LOADING, plain.shows())
+                assertFalse(plain.life.hasStarted)
+                // Still unreadable: the question finds nobody to ask for.
+                assertTrue(plain.ask().exceptionOrNull() is ServerError.NoToken)
+                assertEquals(AccountState.LOADING, plain.shows())
+                if (why != null) {
+                    server.end(ann, ""","reason":"${why.wireName}"""")
+                    if (isHeardBefore) {
+                        plain.live.hears(ann.id, plain.custody.token(SecretItem.Session)!!.use { it.sent() })(refused(why))
+                        plain.live.refresh()
+                        assertEquals(AccountState.LOADING, plain.shows())
+                    }
+                }
+                assertTrue(file.setReadable(true))
+                assertEquals(why == null, plain.ask().isSuccess)
+                val expected = when (why) { null -> AccountState.READY; SessionEnd.DELETED -> AccountState.SIGNED_OUT; else -> AccountState.SIGN_IN_AGAIN }
+                // Nobody was known to be here when the word of a deletion came, so it is nobody's news.
+                val reason = why.takeUnless { it == SessionEnd.DELETED && isHeardBefore }
+                until({ "$why, $isHeardBefore: ${plain.state} ${plain.ended}" }) { plain.state == expected && plain.ended == reason }
+                until({ "$why, $isHeardBefore: the start has run. ${plain.log} ${server.asked.map { it.path }}" }) { plain.life.hasStarted }
+            }
+        }
+    }
+
+    /** Coming back and a question both make up for the start, at the same time. Ann has left before, and another account's deletion is owed too. Both are done, and the question has its answer. */
+    @Test fun twoMakeUpForOneStartAtOnce() = test { server ->
+        repeat(20) { round ->
+            val phone = phone()
+            val list = phone.owed.resolve("signouts.json")
+            AccountPhone(phone, server).use { plain ->
+                plain.lives(ann)
+                plain.account.payOwed()
+                plain.notes.write(Deletions(mapOf(ben.id to PendingDelete(DeletionScope.AccountOnly)), emptyList()))
+                if (!list.exists()) list.writeText("""{"owed":[]}""")
+                assertTrue(list.setReadable(false))
+                plain.account.signOut()
+                assertEquals(Who.Leaving, plain.life.who())
+            }
+            assertTrue(list.setReadable(true))
+            val wish = phone.owed.resolve("leaving.json")
+            assertTrue(wish.setReadable(false))
+            AccountPhone(phone, server).use { plain ->
+                plain.account.start()
+                assertEquals(AccountState.LOADING, plain.shows())
+                assertEquals(1, server.live(ann), "round $round: nobody is signed out yet")
+                assertTrue(wish.setReadable(true))
+                val asks = List(2) { async(Dispatchers.Default) { plain.ask() } }
+                plain.account.setActive(true)
+                asks.forEach { assertTrue(it.await().exceptionOrNull() is ServerError.NoToken, "round $round") }
+                plain.until(AccountState.SIGNED_OUT)
+                until("round $round: her session is over, and the start has run") { server.live(ann) == 0 && plain.life.hasStarted }
+                plain.account.payOwed()
+                assertEquals(Who.Nobody, plain.life.who())
+                assertTrue(plain.notes.deletions().debts.isEmpty(), "round $round")
+                assertFalse(wish.exists(), "round $round")
+            }
+        }
+    }
+
+    /** Two questions wait for what is stored as somebody else signs in. One is for whoever is here, and one is for the account of before: that one never goes out with the next token. */
+    @Test fun aQuestionThatWaitsIsNotAskedForTheNextAccount() = test { server ->
+        val phone = phone()
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            val _ = plain.life.wantDeletion()
+        }
+        val file = phone.owed.resolve("deletions.json")
+        assertTrue(file.setReadable(false))
+        AccountPhone(phone, server).use { plain ->
+            plain.account.start()
+            assertEquals(AccountState.LOADING, plain.shows())
+            assertTrue(file.setReadable(true))
+            val begun = plain.account.beginSignIn()
+            val (isLooking, mayLook, hasBegun) = List(3) { CompletableDeferred<Unit>() }
+            plain.folder.looks = { val _ = isLooking.complete(Unit); mayLook.await(); it }
+            val any = async(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { plain.ask() }
+            val hers = async(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { runCatching { plain.live.callsOf(ann.id).ask { ApiCall("GET", "/v1/hers", it) } } }
+            isLooking.await()
+            // It is answered in its turn, after both have come to their wait. Who asks only during the change is told at once that nobody is here.
+            val _ = plain.live.isAtRest()
+            val changes = async(Dispatchers.Default) {
+                plain.live.change {
+                    val _ = hasBegun.complete(Unit)
+                    server.open(ben).use { token -> (plain.life.signIn(begun, ben.signedIn, token) as? Taken.Asks)?.let { plain.life.confirm(it) } }
+                }
+            }
+            hasBegun.await()
+            val isProof = !any.isCompleted && !hers.isCompleted
+            // First, or the process would never end.
+            plain.folder.looks = { it }
+            val _ = mayLook.complete(Unit)
+            assertTrue(isProof, "proved nothing: they waited for nobody")
+            val _ = changes.await()
+            assertTrue(hers.await().exceptionOrNull() is ServerError.NoToken)
+            assertEquals(0, server.asked.count { it.path == "/v1/hers" })
+            assertTrue(any.await().let { it.isSuccess || it.exceptionOrNull() is ServerError.NoToken })
+            assertEquals(ben.id, (plain.life.who() as? Who.Here)?.account)
+            assertTrue(plain.ask().isSuccess)
+        }
+    }
 
     /** The process began while the phone was locked. What a start has to do is done when Plain comes to the front, whoever is here by then. */
     @Test fun aStartOnALockedPhoneIsMadeUpFor() = test { server ->

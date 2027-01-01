@@ -15,8 +15,8 @@ class FolderFacts(
     sealed class Session {
         data object Nobody : Session()
 
-        /** [token] is the id of the token. [isOver]: the server has ended it, and the person may sign in again. */
-        data class Here(val account: ID16, val token: ID16, val isOver: Boolean = false, val isBanned: Boolean = false) : Session()
+        /** [token] is the id of the token. [isOver]: the server has ended it, and the person may sign in again. [whole]: all that the folder remembers of it. [lease]: as [signedIn] gives it. */
+        data class Here(val account: ID16, val token: ID16, val isOver: Boolean = false, val isBanned: Boolean = false, val whole: StoredSession? = null, val lease: SessionLease? = null) : Session()
 
         /** The phone is locked, or the disk failed. */
         data object NotNow : Session()

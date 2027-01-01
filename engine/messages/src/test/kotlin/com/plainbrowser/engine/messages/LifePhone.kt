@@ -321,7 +321,9 @@ internal class RealFolder(private val phone: LifePhone, custody: KeyCustody, tra
     /** What each look at the folder finds, before [AccountLife] hears of it: it may wait, and it may fail. */
     var looks: suspend (FolderFacts) -> FolderFacts = { it }
     override suspend fun facts() = looks(adapter.facts())
-    override suspend fun signedIn() = adapter.signedIn()
+    /** A second look at the session would fail. */
+    var hidesLease = false
+    override suspend fun signedIn() = if (hidesLease) null else adapter.signedIn()
     override suspend fun signIn(person: NewSession, token: ID16, keep: suspend () -> Unit) = adapter.signIn(person, token, keep)
     /** Hears of each stop as soon as it holds, on the thread that says it. */
     var hearsStop: () -> Unit = {}
@@ -366,13 +368,16 @@ internal class StandInFolder(private val files: NoteFiles, private val custody: 
 
     override suspend fun facts(): FolderFacts = gate.withLock {
         val names = try { files.names() } catch (_: IOException) { null }
-        FolderFacts(session(), names?.contains(MARK), names?.any { it != MARK && it != SESSION })
+        val session = session().let { if (it is Session.Here && names != null && MARK !in names) it.copy(lease = leaseOf(it)) else it }
+        FolderFacts(session, names?.contains(MARK), names?.any { it != MARK && it != SESSION })
     }
 
     override suspend fun signedIn(): SessionLease? = gate.withLock {
         val session = session() as? Session.Here ?: return@withLock null
-        if (MARK in files.names()) null else lease ?: Lease(session.account).also { lease = it }
+        if (MARK in files.names()) null else leaseOf(session)
     }
+
+    private fun leaseOf(session: Session.Here) = lease ?: Lease(session.account).also { lease = it }
 
     override suspend fun signIn(person: NewSession, token: ID16, keep: suspend () -> Unit): SessionLease = gate.withLock {
         val account = person.account
@@ -456,6 +461,10 @@ internal class LifePhone(val root: File, val isReal: Boolean = false, val keys: 
     val store get() = messages.resolve(if (isReal) MessagesStore.FILE else StandInFolder.STORE)
     var now = 1_000uL
 
+    /** Runs before each step into the folder of the secrets or of what is owed. What it throws is the disk's. */
+    @Volatile var onDisk: () -> Unit = {}
+    fun part(name: String): File { onDisk(); return root.resolve(name) }
+
     /** The names of the sessions for which the server has let this phone in as a device. */
     val letIn = HashSet<String>()
 
@@ -477,11 +486,11 @@ internal class LifePhone(val root: File, val isReal: Boolean = false, val keys: 
 internal suspend fun AccountLife.leaseOf(begun: Standing, person: Person, token: Secret, mayLeave: Boolean = false) = (signIn(begun, person.signedIn, token, mayLeave) as? Taken.In)?.lease
 
 internal class LifeProcess(val phone: LifePhone, val server: LifeServer) {
-    val custody = KeyCustody(SealedSecrets("plain.messages", phone.keys, KeyLosses { phone.root }) { phone.root.resolve("Keys") }, phone.backup, KeyReach.AlsoByCable)
+    val custody = KeyCustody(SealedSecrets("plain.messages", phone.keys, KeyLosses { phone.root }) { phone.part("Keys") }, phone.backup, KeyReach.AlsoByCable)
     val outside = OutsideFiles(NoteFiles { phone.outside })
     val folder: LifeFolder = if (phone.isReal) RealFolder(phone, custody, outside) else StandInFolder(NoteFiles { phone.messages }, custody, outside)
     val real get() = folder as RealFolder
-    val notes = OwedNotes(NoteFiles { phone.owed }, custody, "start ${phone.starts++}")
+    val notes = OwedNotes(NoteFiles { phone.part("Owed") }, custody, "start ${phone.starts++}")
     /** Hears of each look at what was not sent, when it begins. */
     var beforeTake: suspend () -> Unit = {}
     val life = AccountLife(custody, folder, notes, { beforeTake(); folder.take() }, server, outside) { phone.now }

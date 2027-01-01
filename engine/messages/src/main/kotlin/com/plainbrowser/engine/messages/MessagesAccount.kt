@@ -47,7 +47,7 @@ class MessagesAccount(private val process: CoroutineScope, private val live: Liv
     private suspend fun comeBack() {
         val who = life.who()
         if (who == Who.Leaving) live.change { life.finishSignOut() }
-        if (!life.hasStarted) life.start { live.refresh() } else if (who == Who.Leaving || who == Who.NotNow) life.payOwed()
+        if (!life.hasStarted) life.start { live.refresh() } else if (who == Who.Leaving || who == Who.NotNow || who == Who.Going || who is Who.Here && who.token == AccountLife.Token.NotNow) life.payOwed()
         live.refresh()
     }
 

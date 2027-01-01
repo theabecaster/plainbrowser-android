@@ -498,7 +498,7 @@ open class AccountLifeWalkTests {
                         isKnownInMemory = !isWished
                         hasDied = false
                     }
-                    Who.NotNow -> {}
+                    Who.NotNow, Who.Going -> {}
                 }
                 lives.forEach { if (it !== here && here != null && !mayLinger) left(it) }
                 val names = phone.root.resolve("Keys").list().orEmpty()
@@ -506,6 +506,8 @@ open class AccountLifeWalkTests {
                 for ((id, known) in server.held()) if (id != session && names.none { id.hex in it }) fault(Fault.TOKEN, "${known.person}")
                 val named = (process.folder.facts().session as? FolderFacts.Session.Here)?.takeIf { !it.isOver }?.token
                 if (named != null && named != session && names.none { named.hex in it }) fault(Fault.TOKEN, "the session of $here names it")
+                val isListed = named != null && phone.owed.resolve("signouts.json").run { exists() && named.uuidString in readText() }
+                if (isListed && names.none { it.startsWith("sign-out-token.${named.hex}") }) fault(Fault.TOKEN, "the list alone says that $here left")
                 for (life in lives) if (life.person !in server.deleted) for (id in life.forgotten) {
                     if (id !in server.forgotten[life.person.id].orEmpty() && !waits(life, id)) fault(Fault.LOST, "a forget of ${life.person} is nowhere")
                 }

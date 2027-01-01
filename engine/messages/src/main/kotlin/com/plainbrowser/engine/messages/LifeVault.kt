@@ -5,23 +5,41 @@ import com.plainbrowser.core.messagescore.ID16
 import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.ResetProofs
 import com.plainbrowser.engine.messages.AccountLife.Who
-import java.io.IOException
 
 /** The session as [AccountLife] has it, for [LiveMessages]. */
-class LifeVault(private val life: AccountLife, private val folder: StoreFolder, private val custody: KeyCustody) : SessionVault {
-    override suspend fun load(): Loaded = when (val who = life.who()) {
-        Who.Nobody -> Loaded.Nobody
-        Who.Leaving, Who.NotNow, Who.Damaged -> Loaded.NotNow(isKnown = false)
-        is Who.Here -> try { load(folder.stored(who.lease as SignIn)) } catch (_: IOException) { Loaded.NotNow(isKnown = false) } catch (_: StoreRetired) { Loaded.NotNow(isKnown = false) }
+class LifeVault(private val life: AccountLife, private val folder: StoreFolder) : SessionVault {
+    override val changes get() = life.changes
+
+    override suspend fun load(): Loaded {
+        val (who, token) = life.opens()
+        return when (who) {
+            Who.Nobody -> Loaded.Nobody
+            Who.NotNow -> Loaded.NotNow(isKnown = false)
+            Who.Leaving, Who.Going, Who.Damaged -> Loaded.Waits
+            is Who.Here -> load(who.session.whole!!, who.token, token)
+        }
     }
 
-    private suspend fun load(stored: StoredSession): Loaded {
+    override suspend fun makeUp(isLocalDone: suspend () -> Unit): Boolean {
+        if (life.hasStarted) {
+            life.putBack()
+            isLocalDone()
+        } else {
+            life.start(isLocalDone)
+        }
+        return life.hasStarted
+    }
+
+    /** @param sent null where the token is known to be there and was not read */
+    internal fun load(stored: StoredSession, token: AccountLife.Token, sent: SessionToken?): Loaded {
         val rule = stored.bannedRule?.let { minOf(it, Int.MAX_VALUE.toULong()).toInt() }
         if (stored.isInvalid) return Loaded.Over(stored.account, stored.ended, stored.isBanned, rule)
-        val held = try { custody.token(SecretItem.Session) } catch (_: IOException) { return Loaded.NotNow(isKnown = true) }
-        // Whosever this token is, it is not this session's.
-        val token = held?.use { if (it.id.uuidString == stored.tokenID) it.sent() else null } ?: return Loaded.Over(stored.account, null, stored.isBanned, rule)
-        return Loaded.Here(SavedSession(stored.account, token, hasHandle = stored.handle != null, isEnrolled = stored.isEnrolled, isBanned = stored.isBanned, rule = rule))
+        return when (token) {
+            AccountLife.Token.NotNow -> Loaded.NotNow(isKnown = true)
+            AccountLife.Token.Gone -> Loaded.Over(stored.account, null, stored.isBanned, rule)
+            AccountLife.Token.There -> if (sent == null) Loaded.NotNow(isKnown = true) else
+                Loaded.Here(SavedSession(stored.account, sent, hasHandle = stored.handle != null, isEnrolled = stored.isEnrolled, isBanned = stored.isBanned, rule = rule))
+        }
     }
 
     override fun stops(session: SavedSession) = life.stops(session.token.id)

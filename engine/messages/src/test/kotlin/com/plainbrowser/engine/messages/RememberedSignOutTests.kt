@@ -342,6 +342,23 @@ class RememberedSignOutTests {
         }
     }
 
+    /** Before the first unlock the folder looks as if nobody had ever signed in. */
+    @Test fun aFolderThatLooksEmptyWhileThePhoneIsLockedEndsNoWish() = test {
+        val phone = lives()
+        unread(phone.list)
+        phone.start().signsOut()
+        phone.keys.wasPhoneUnlocked = false
+        val process = phone.start()
+        process.real.looks = { FolderFacts(FolderFacts.Session.Nobody, isEraseOwed = false, hasOthers = false) }
+        process.life.start()
+        phone.keys.wasPhoneUnlocked = true
+        process.real.looks = { it }
+        waits(process, "unlocked")
+        read(phone.list)
+        process.life.start()
+        leaves(process, "readable")
+    }
+
     /** One of a session that is gone, which no start has taken away yet. */
     @Test fun aWishOfAnotherSessionHoldsNobodyHere() = test {
         val phone = lives()

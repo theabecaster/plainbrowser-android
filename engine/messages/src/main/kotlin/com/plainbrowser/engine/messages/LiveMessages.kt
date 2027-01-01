@@ -11,6 +11,7 @@ import com.plainbrowser.core.messagescore.ProofWord
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -68,14 +69,15 @@ class LiveMessages internal constructor(
         if (time > first) withTimeoutOrNull(time - first) { wakes.receive() }
     }
 
-    /** [whose] and [token]: the session that all this is about. */
+    /** [whose] and [token]: the session that all this is about. [isKnown]: the disk or the server has said so. */
     private data class Shown(
         val account: AccountState = AccountState.LOADING, val connection: ConnectionState = ConnectionState.OFFLINE, val ended: SessionEnd? = null, val rule: Int? = null, val whose: ID16? = null, val token: SessionToken? = null,
+        val isKnown: Boolean = true,
     ) {
         val events get() = listOf(MessagesEvent.Account(account), MessagesEvent.Connection(connection), MessagesEvent.Ended(ended), MessagesEvent.BannedRule(rule))
     }
 
-    private val shown = MutableStateFlow(Shown())
+    private val shown = MutableStateFlow(Shown(isKnown = false))
     private var live: Live? = null
     private val state = SessionState(version)
     /** The sessions that the server has ended, whatever the disk says. What the disk refused is tried again whenever something begins. */
@@ -91,6 +93,13 @@ class LiveMessages internal constructor(
 
     /** All that ran for the session before. */
     private var former: Job? = null
+
+    /** What is stored could not be read when it was last asked for, and no session is open: a question looks again. */
+    private var isUnread = false
+
+    /** Who looks again, and whether what needs no server is done. */
+    private class Look(val isHereDone: CompletableDeferred<Unit>) { lateinit var job: Job }
+    private var look: Look? = null
 
     /** The present state at once, whenever somebody begins to listen, and then what changes. */
     fun events(): Flow<MessagesEvent> = flow {
@@ -118,30 +127,45 @@ class LiveMessages internal constructor(
     suspend fun <T> change(work: suspend () -> T): T {
         var result: Result<T>? = null
         turn {
+            val wasOpen = live != null
+            // What [work] asks must not wait for this turn.
+            isUnread = false
             close()
             former?.join()
             writeEnds()
+            val before = vault.changes
             result = runCatching { work() }
+            val hasChanged = vault.changes != before
             writeEnds()
-            stand(vault.load())
+            // A question to the person has changed nobody, and mostly nothing that failed has. But the session that was on is closed, unless the server has ended it meanwhile.
+            stand(vault.load(), isNews = hasChanged || wasOpen && endShown() == null)
         }
         return result!!.getOrThrow()
     }
 
-    /** Something else than [change] may have ended the session that is stored. While it is the one that is on, nothing happens. */
+    /**
+     * Something else than [change] may have ended the session that is stored. While it is the one that is on, nothing happens, nor while the disk only cannot be read: what is not known ends no
+     * session. Whoever pays what is owed looks again.
+     */
     suspend fun refresh() = turn {
         if (version.isTooOld) tooOld()
         writeEnds()
         val now = vault.load()
         if (now is Loaded.Here && now.session.token == state.saved?.token) return@turn
-        // That the account is deleted shows already, and a disk that cannot be read takes nothing of it back.
-        if (now is Loaded.NotNow && deletionOf(shown.value.whose) != null) return@turn
+        if (now is Loaded.NotNow && live != null) return@turn
+        if (now == Loaded.Waits && deletionOf(shown.value.whose) != null) return@turn
         close()
-        stand(now)
+        stand(now, isNews = false)
     }
 
-    /** The one place that says what shows while no session is open: what the disk has, and what the server has said since. */
-    private suspend fun stand(now: Loaded) {
+    /**
+     * The one place that says what shows while no session is open: what the disk has, and what the server has said since.
+     *
+     * @param isNews somebody may have signed in or out since. Else what was known still holds while the disk cannot be read, and a reason that the server gave stays with its account.
+     */
+    private suspend fun stand(now: Loaded, isNews: Boolean = true) {
+        isUnread = now is Loaded.NotNow
+        if (isUnread && !isNews && shown.value.isKnown) return
         when (now) {
             is Loaded.Here -> open(now.session)
             // Whoever showed until now has lost the account, or has left.
@@ -149,7 +173,8 @@ class LiveMessages internal constructor(
             is Loaded.Over -> show {
                 deletionOf(now.account)?.let(::shown) ?: Shown(account = unlessTooOld(if (now.isBanned) AccountState.BANNED else AccountState.SIGN_IN_AGAIN), ended = now.why, rule = now.rule, whose = now.account)
             }
-            is Loaded.NotNow -> show { Shown(account = unlessTooOld(if (now.isKnown) AccountState.SETTING_UP else AccountState.LOADING), whose = it.whose) }
+            is Loaded.NotNow -> show { Shown(account = unlessTooOld(if (now.isKnown) AccountState.SETTING_UP else AccountState.LOADING), whose = it.whose, isKnown = false) }
+            Loaded.Waits -> show { Shown(account = unlessTooOld(AccountState.LOADING), whose = it.whose, isKnown = false) }
         }
     }
 
@@ -162,6 +187,8 @@ class LiveMessages internal constructor(
     private fun deletionOf(account: ID16?) = ends.values.firstOrNull { it.why == SessionEnd.DELETED && it.session.account == account }
 
     private fun endOf(account: ID16?, token: SessionToken?) = deletionOf(account) ?: ends[token]
+
+    private fun endShown() = shown.value.let { endOf(it.whose, it.token) }
 
     private suspend fun turn(body: suspend () -> Unit) = withContext(own + NonCancellable) { turns.withLock { body() } }
 
@@ -235,7 +262,7 @@ class LiveMessages internal constructor(
         vault.stops(session)
         val end = End(session, why, word)
         if (ends[session.token].let { it == null || it.strength < end.strength }) ends[session.token] = end
-        shown.value.let { endOf(it.whose, it.token) }?.let { over ->
+        endShown()?.let { over ->
             live?.isOver = true
             close()
             show { shown(over) }
@@ -284,8 +311,32 @@ class LiveMessages internal constructor(
     // Questions.
 
     override suspend fun ask(limit: Int, call: (token: String) -> ApiCall): ApiAnswer = withContext(own) {
-        val session = live ?: throw ServerError.NoToken()
+        val session = opened() ?: throw ServerError.NoToken()
         session.ask(limit, call, isForStream = false)
+    }
+
+    /**
+     * The session that is on. One that could not be read is looked for once more, by one at a time. It may wait for [turns] and for the locks of [AccountLife], the folder and [KeyCustody], so nobody
+     * asks a question while holding one of these.
+     */
+    private suspend fun opened(): Live? {
+        if (live != null || !isUnread) return live
+        val running = look?.takeIf { it.job.isActive }
+        if (running?.isHereDone?.isCompleted == true) refresh() else (running ?: lookAgain()).isHereDone.await()
+        return live
+    }
+
+    /** Whoever asks waits only for what is done here. What the start has yet to hear of the server goes on behind, and may end the session. */
+    private fun lookAgain() = Look(CompletableDeferred()).also { new ->
+        look = new
+        new.job = process.launch(own) {
+            val isMadeUp = vault.makeUp { refresh(); new.isHereDone.complete(Unit) }
+            refresh()
+            // What the start could not read was read since, by this or by another question. Once: what it still cannot read waits until Plain comes to the front.
+            if (!isMadeUp && !isUnread) { val _ = vault.makeUp { refresh() } }
+        }
+        // Also when the process ends before it begins.
+        new.job.invokeOnCompletion { new.isHereDone.complete(Unit) }
     }
 
     override suspend fun isAtRest() = withContext(own) { state.isAtRest }
@@ -293,7 +344,7 @@ class LiveMessages internal constructor(
     /** The same for one account alone: while another one is signed in, or nobody, nothing is asked. What is owed for one account never goes out for the next. */
     fun callsOf(account: ID16): AccountCalls = object : AccountCalls {
         override suspend fun ask(limit: Int, call: (token: String) -> ApiCall): ApiAnswer = withContext(own) {
-            val session = live?.takeIf { state.saved?.account == account } ?: throw ServerError.NoToken()
+            val session = opened()?.takeIf { state.saved?.account == account } ?: throw ServerError.NoToken()
             session.ask(limit, call, isForStream = false)
         }
         override suspend fun isAtRest() = this@LiveMessages.isAtRest()
