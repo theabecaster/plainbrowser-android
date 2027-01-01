@@ -770,9 +770,8 @@ object FixedChoices {
     // Dark pages (docs/research/dark-mode.md)
 
     /**
-     * Page appearance starts unchosen, which shows every site as it was made (owner, 2026-11-27). Every converting engine gets some pages
-     * wrong, and a user who chose Dark or Light forgives a broken page and knows where the control is. The first page that could use it
-     * suggests it once; the first pick from the page's control becomes the default.
+     * Unchosen shows every site as it was made: every converting engine gets some pages wrong, and a user who chose Dark or Light knows
+     * where the control is. The first page that could use it suggests it once.
      */
     val defaultPageAppearance: PageAppearance? = null
     /**

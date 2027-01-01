@@ -60,7 +60,7 @@ internal object SettingRows {
         put(SettingKey.TabLayout, settings.tabLayout.storedText)
         put(SettingKey.ArchiveAfter, settings.archiveAfter.storedText)
         put(SettingKey.Appearance, settings.appearance.storedText)
-        // Empty while nothing is chosen, so that a first pick can be taken back.
+        // Empty while nothing is chosen, which is not the same as a chosen Off.
         put(SettingKey.PageAppearance, settings.pageAppearance?.storedText.orEmpty())
     }
 

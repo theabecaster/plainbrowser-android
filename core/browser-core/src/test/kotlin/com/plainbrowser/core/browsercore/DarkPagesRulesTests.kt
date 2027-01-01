@@ -1,10 +1,34 @@
 package com.plainbrowser.core.browsercore
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /** Dark Pages' choices and its one suggestion (docs/research/dark-pages-optin.md, "State model"). */
 class DarkPagesRulesTests {
     // MARK: Page appearance
+
+    /** The iPhone's answers for each default, each choice of the site and each pick: `browser/page-appearance.json`. */
+    @Test fun everyRecordedPick() {
+        fun one(name: Any?) = name?.let { PageAppearance.entries.single { entry -> entry.storedText == it } }
+        fun choices(of: Map<String, Any?>) = PageAppearanceChoices(one(of.text("default")), fields(of.getValue("sites")).mapValues { one(it.value)!! })
+        fun expectShown(case: Map<String, Any?>, choices: PageAppearanceChoices) {
+            assertEquals(one(case.text("shows")), choices.appearance(SITE), "shows: $case")
+            assertEquals(case.on("own"), choices.hasOwnChoice(SITE), "own: $case")
+        }
+        val cases = contractFile("page-appearance.json").list("cases")
+        expect(cases.isNotEmpty())
+        for (case in cases) {
+            val start = choices(fields(case.getValue("start")))
+            expectShown(case, start)
+            assertEquals(PageAppearance.entries.toSet(), case.list("choose").map { one(it.text("pick")) }.toSet())
+            for (pick in case.list("choose")) {
+                val after = start.choose(one(pick.text("pick"))!!, SITE)
+                assertEquals(choices(fields(pick.getValue("after"))), after, "$pick from ${case["start"]}")
+                expectShown(pick, after)
+            }
+            assertEquals(choices(fields(case.getValue("for_all_sites"))), start.useForAllSites(SITE), "for all sites: ${case["start"]}")
+        }
+    }
 
     /** Only here: a Swift dictionary is a value, a Kotlin map may be somebody's. */
     @Test fun theChoicesKeepACopyOfTheSites() {
@@ -19,45 +43,51 @@ class DarkPagesRulesTests {
         expect(FixedChoices.defaultPageAppearance == null)
     }
 
-    @Test fun theFirstPickBecomesTheDefaultForEverySite() {
-        val (choices, outcome) = PageAppearanceChoices().choose(PageAppearance.Dark, site = "a.example")
-        expect(outcome == PageAppearanceChoices.Outcome.BecameDefault(previous = null))
-        expect(choices.defaultAppearance == PageAppearance.Dark)
-        expect(choices.appearance(site = "new.example") == PageAppearance.Dark, "the default applies to a new site")
-        expect(!choices.hasOwnChoice("a.example"))
+    @Test fun theFirstPickStaysOnItsSite() {
+        for (picked in listOf(PageAppearance.Dark, PageAppearance.Light)) {
+            val choices = PageAppearanceChoices().choose(picked, site = "a.example")
+            expect(choices.defaultAppearance == null, "a pick on a page never sets the default")
+            expect(choices.appearance(site = "a.example") == picked)
+            expect(choices.hasOwnChoice("a.example"))
+            expect(choices.appearance(site = "b.example") == PageAppearance.Off, "another site is unaffected")
+        }
     }
 
-    @Test fun laterPicksAreForThatSiteOnly() {
-        val picked = PageAppearanceChoices(defaultAppearance = PageAppearance.Dark).choose(PageAppearance.Off, site = "broken.example")
-        var choices = picked.choices
-        expect(picked.outcome == PageAppearanceChoices.Outcome.ThisSite)
+    @Test fun offWithNoDefaultClearsTheSitesOwnChoice() {
+        val choices = PageAppearanceChoices(sites = mapOf("a.example" to PageAppearance.Dark, "b.example" to PageAppearance.Light))
+            .choose(PageAppearance.Off, site = "a.example")
+        expect(!choices.hasOwnChoice("a.example"))
+        expect(choices.defaultAppearance == null)
+        expect(choices.appearance(site = "b.example") == PageAppearance.Light)
+    }
+
+    @Test fun useForAllSitesSetsTheFirstDefault() {
+        val choices = PageAppearanceChoices().choose(PageAppearance.Dark, site = "a.example").useForAllSites(from = "a.example")
+        expect(choices.defaultAppearance == PageAppearance.Dark)
+        expect(!choices.hasOwnChoice("a.example"))
+        expect(choices.appearance(site = "new.example") == PageAppearance.Dark)
+    }
+
+    @Test fun aPickWithADefaultIsForThatSiteOnly() {
+        var choices = PageAppearanceChoices(defaultAppearance = PageAppearance.Dark).choose(PageAppearance.Off, site = "broken.example")
         expect(choices.appearance(site = "broken.example") == PageAppearance.Off)
         expect(choices.hasOwnChoice("broken.example"))
         expect(choices.defaultAppearance == PageAppearance.Dark, "a site's fix never changes the default")
         expect(choices.appearance(site = "other.example") == PageAppearance.Dark)
         // Picking what the default already is: the site follows the default again.
-        choices = choices.choose(PageAppearance.Dark, site = "broken.example").choices
+        choices = choices.choose(PageAppearance.Dark, site = "broken.example")
         expect(!choices.hasOwnChoice("broken.example"))
     }
 
     @Test fun aSiteExceptionSurvivesADefaultChange() {
         val choices = PageAppearanceChoices(defaultAppearance = PageAppearance.Dark)
-            .choose(PageAppearance.Off, site = "broken.example").choices
-            .choose(PageAppearance.Light, site = "news.example").choices
+            .choose(PageAppearance.Off, site = "broken.example")
+            .choose(PageAppearance.Light, site = "news.example")
             .useForAllSites(from = "news.example")
         expect(choices.defaultAppearance == PageAppearance.Light)
         expect(!choices.hasOwnChoice("news.example"))
         expect(choices.appearance(site = "broken.example") == PageAppearance.Off, "another site's own choice stays")
         expect(choices.appearance(site = "new.example") == PageAppearance.Light)
-    }
-
-    @Test fun thisSiteOnlyUndoesAFirstPick() {
-        val picked = PageAppearanceChoices().choose(PageAppearance.Light, site = "a.example")
-        val outcome = picked.outcome as PageAppearanceChoices.Outcome.BecameDefault // the first pick becomes the default
-        val choices = picked.choices.keepForThisSiteOnly(PageAppearance.Light, site = "a.example", previous = outcome.previous)
-        expect(choices.defaultAppearance == null)
-        expect(choices.appearance(site = "a.example") == PageAppearance.Light)
-        expect(choices.appearance(site = "b.example") == PageAppearance.Off)
     }
 
     @Test fun aSitesOwnChoiceWinsOverTheDefaultEitherWay() {
@@ -70,15 +100,6 @@ class DarkPagesRulesTests {
         val light = PageAppearanceChoices(defaultAppearance = PageAppearance.Light, sites = mapOf("d.example" to PageAppearance.Dark))
         expect(light.appearance(site = "x.example") == PageAppearance.Light, "Light is a default like Dark")
         expect(light.appearance(site = "d.example") == PageAppearance.Dark)
-    }
-
-    @Test fun theFirstPickOfLightBecomesTheDefaultLikeDark() {
-        val first = PageAppearanceChoices().choose(PageAppearance.Light, site = "a.example")
-        expect(first.outcome == PageAppearanceChoices.Outcome.BecameDefault(previous = null))
-        expect(first.choices.appearance(site = "new.example") == PageAppearance.Light)
-        val (choices, outcome) = first.choices.choose(PageAppearance.Dark, site = "b.example")
-        expect(outcome == PageAppearanceChoices.Outcome.ThisSite)
-        expect(choices.appearance(site = "b.example") == PageAppearance.Dark)
     }
 
     // MARK: The suggestion
@@ -158,4 +179,6 @@ class DarkPagesRulesTests {
         expect(record.state == DarkPagesSuggestion.Accepted)
         expect(!record.state.mayShow(site = "b.example", session = 5))
     }
+
+    private companion object { const val SITE = "site.example" }
 }

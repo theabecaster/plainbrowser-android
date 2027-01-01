@@ -15,7 +15,7 @@ enum class PageAppearance {
 
 /** The default for every site, and the sites with a choice of their own. A value: each change answers with a new one. */
 class PageAppearanceChoices(
-    /** The default for every site that has no choice of its own; null until the user first picks one (it then behaves as Off). */
+    /** The default for every site that has no choice of its own; null until the user sets one for all sites (it then behaves as Off). */
     val defaultAppearance: PageAppearance? = null,
     sites: Map<String, PageAppearance> = emptyMap(),
 ) {
@@ -28,40 +28,18 @@ class PageAppearanceChoices(
     /** Whether [site] has a choice of its own (the control says "This Site"). */
     fun hasOwnChoice(site: String): Boolean = site in sites
 
-    /** What a pick from the control did. */
-    sealed interface Outcome {
-        /** The first pick ever: it became the default for every site. */
-        data class BecameDefault(val previous: PageAppearance?) : Outcome
-        /** It applies to this site only. */
-        data object ThisSite : Outcome
-    }
-
-    /** The choices after a pick, and what the pick did. */
-    data class Pick(val choices: PageAppearanceChoices, val outcome: Outcome) {
-        override fun toString() = "Pick"
-    }
-
     /**
-     * A pick from the control on a page of [site]. The first pick ever becomes the default for every site. After that a pick is for this site
-     * only; picking what the default already is clears the site's own choice, so it follows the default again.
+     * For [site] only, never the default. Picking what the default already is (Off with none) clears the site's own choice, so it follows the
+     * default again.
      */
-    fun choose(appearance: PageAppearance, site: String): Pick =
-        if (defaultAppearance == null) Pick(PageAppearanceChoices(appearance, sites - site), Outcome.BecameDefault(null))
-        else Pick(withSite(site, appearance, defaultAppearance), Outcome.ThisSite)
-
-    /** Undoes a first pick that became the default: the default is [previous] again and the pick stays for [site] ("This Site Only"). */
-    fun keepForThisSiteOnly(appearance: PageAppearance, site: String, previous: PageAppearance?): PageAppearanceChoices =
-        withSite(site, appearance, previous)
+    fun choose(appearance: PageAppearance, site: String): PageAppearanceChoices =
+        PageAppearanceChoices(defaultAppearance, if (appearance == (defaultAppearance ?: PageAppearance.Off)) sites - site else sites + (site to appearance))
 
     /**
      * "Use for All Sites": what the site [from] shows becomes the default. Every other site's own choice stays, even one that now matches: it
      * was the user's answer for that site, and it must survive the next change of the default.
      */
     fun useForAllSites(from: String): PageAppearanceChoices = PageAppearanceChoices(appearance(from), sites - from)
-
-    /** These choices with [default], and [appearance] as [site]'s own where it differs from that. */
-    private fun withSite(site: String, appearance: PageAppearance, default: PageAppearance?) =
-        PageAppearanceChoices(default, if (appearance == (default ?: PageAppearance.Off)) sites - site else sites + (site to appearance))
 
     override fun equals(other: Any?): Boolean =
         other is PageAppearanceChoices && other.defaultAppearance == defaultAppearance && other.sites == sites

@@ -314,7 +314,6 @@ core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarSu
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/AddressBarSuggestions.kt	Search	the name of a class, in place of what it holds
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	Ignored	the name of a class, in place of what it holds
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	PageAppearanceChoices(,  sites)	the name of a class, in place of what it holds
-core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/DarkPagesRules.kt	Pick	the name of a class, in place of what it holds
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HistoryQuery.kt	Lead	the name of a class, in place of what it holds
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HostCorrection.kt	Candidate	the name of a class, in place of what it holds
 core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/HostCorrection.kt	Go	the name of a class, in place of what it holds

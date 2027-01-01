@@ -9,8 +9,8 @@ data class BrowserSettings(
     val archiveAfter: ArchiveAfter = FixedChoices.defaultArchiveAfter,
     val appearance: Appearance = FixedChoices.defaultAppearance,
     /**
-     * How every website looks by default. Null until the person first picks one; it then behaves as Off. A site's own choice beats it. Never
-     * Plain's own colors.
+     * How every website looks by default. Null until the person chooses one for all sites; it then behaves as Off. A pick on a page is that
+     * site's own, which beats it. Never Plain's own colors.
      */
     val pageAppearance: PageAppearance? = null,
 ) {
