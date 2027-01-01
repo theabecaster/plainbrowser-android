@@ -39,8 +39,18 @@ internal object Frost {
 
 /** The search over a page: opaque, as the iPhone's look in a picture (docs/decisions.md, "The address field"). [Palette] has the tints that go into those. */
 object SearchGround {
-    val card = PlainColor.outside(PlainColor.of(light = PlainColor.of(0xFCF9F3), dark = PlainColor.of(0x1C2F3E)), Palette.coal)
+    /** Over Plain's own paper, and over a page with a dark ground. */
+    val card = card(night = 0x152939)
+    /** Over a page with a light ground, which shows through the iPhone's at night. By day and in private that is one step, and ours has one colour. */
+    val cardOverLight = card(night = 0x1C2F3E)
+    private fun card(night: Int) = PlainColor.each {
+        if (it.isPrivate) Palette.coal[it] else if (it.isHighContrast) Palette.sheetTint[it] else PlainColor.rgb(if (it.isDark) night else 0xFCF9F3)
+    }
     val field = PlainColor.outside(PlainColor.of(light = PlainColor.of(0xFFF6E6), dark = PlainColor.of(0x0B2235)), Palette.coalRaised)
+    /** Every sign at the field's end that has no accent: the system's quiet colour as the iPhone's glass shows it there, and in higher contrast as it is. */
+    val sign = PlainColor.each {
+        if (it.isHighContrast) Palette.textSecondary[it] else PlainColor.rgb(if (it.isPrivate) 0x6E6E6E else if (it.isDark) 0x597080 else 0x999080)
+    }
 }
 
 /** The colour mixed into glass, by what it floats over. */

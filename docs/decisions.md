@@ -1920,17 +1920,20 @@ A WebView without a page shows a surface of its own, black at night and white by
   | | The iPhone's token | In its pictures | Ours |
   |---|---|---|---|
   | Field, day | `#FCF4E2` | `#FFF6E6` | `#FFF6E6` |
-  | Card, day | `#FFFBF4` at 80 % | `#FCF9F3` over our paper | `#FCF9F3` |
+  | Card, day | `#FFFBF4` at 80 % | `#FCF9F2` over our paper, `#FCF9F4` over a light page | `#FCF9F3` |
   | Field, night | `#092031` | `#0B2235` over a light page and over our paper | `#0B2235` |
-  | Card, night | `#11293D` at 78 % | `#1C2F3E` over a light page, `#152939` over our paper | `#1C2F3E` |
+  | Card, night | `#11293D` at 78 % | `#1C2F3E` over a light page, `#152939` over our paper | the same two |
   | Field, private | `#212121` | `#212121` | `#212121` |
   | Card, private | `#121212` at 96 % | `#131313` over our paper | `#121212` |
+  | Card in higher contrast | `#FFFBF4`, `#11293D` at night, `#121212` in private | the same by day and at night | the same |
 
-  Known difference: by night, over the start screen, the iPhone's card is up to seven steps darker than ours. Most searches begin over a page, so ours has that value everywhere. By day and in private no
-  picture shows the card over a page; worked out from how much the tints let through, it is about one step there.
+  By night the card goes by what lies under it: the lighter one over a page whose ground is light (`PageGround`), the darker one over our paper, a dark page and a page that has not told its ground. While the next page of a tab is on its way the ground before
+  it counts: the old page is still there to see. The choice is made as the search opens and stays while it is there; only a change of the look reaches an open card. What the card has over a dark page is worked out from the other two, and no picture shows it;
+  the same goes for private over a page, where it is about one step.
 
   Known difference: the upper corners of every sheet but the search's card are parts of a circle. The iPhone's begin to bend earlier, as the ends of the field and of the bar do (plan 03, P3-62).
-
+- **The quiet signs at the field's end have a colour of their own** (`SearchGround.sign`): Clear, and the microphone and Browse for Me once they are there. The iPhone mixes the system's quiet colour with the field's glass: 102 under the field by day, 77 over it at night and in private. In
+  higher contrast they have the system's colour as it is. By day a sign is 2.9 to 1 against the field, at night and in private 3.1.
 
 - **Glass fades by its own `ink`, never by the view's `alpha`** (`GlassView`). Android makes the layer for `alpha` as large as the view and cuts the shadow off, which then jumps in at the end. Without a layer the rim and the ground fade each for itself: over a black page the rim
   is up to 45 of 255 off by day.

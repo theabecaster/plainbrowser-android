@@ -21,8 +21,9 @@ internal class SearchPaper(density: Float) {
     private val shape = Path()
     private val line = Path()
 
-    fun color(look: Look) {
-        ground.color = SearchGround.card[look]
+    /** @param isOverLight a page with a light ground lies under it */
+    fun color(look: Look, isOverLight: Boolean = false) {
+        ground.color = (if (isOverLight) SearchGround.cardOverLight else SearchGround.card)[look]
         // Over a black page only a line tells the black sheet from it.
         edge.color = Palette.cardEdge[look]
         hasEdge = look.isPrivate

@@ -10,6 +10,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import com.plainbrowser.core.browsercore.SearchSheetGeometry
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.followLook
@@ -51,6 +52,17 @@ internal class SearchSheet(context: Context, private val dismissed: (Dismissal) 
             if (width > 0) putRows()
         }
 
+    private var look = Look.of(context)
+
+    /** A page with a light ground lies under it. Chosen as the sheet opens: what is on the screen keeps its colour. */
+    var isOverLight = false
+        set(value) {
+            if (value == field) return
+            field = value
+            paper.surface.color(look, value)
+            card.invalidate()
+        }
+
     /** On its way out it is not there for a finger: what lies under it is. */
     var takesTouches = true
 
@@ -61,8 +73,9 @@ internal class SearchSheet(context: Context, private val dismissed: (Dismissal) 
         paper.addView(rows)
         frost.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         followLook { look ->
+            this.look = look
             frost.setBackgroundColor(Palette.sheetScrim[look])
-            paper.surface.color(look)
+            paper.surface.color(look, isOverLight)
             paper.grabber.color = Palette.sheetGrabber[look]
             card.invalidate()
         }

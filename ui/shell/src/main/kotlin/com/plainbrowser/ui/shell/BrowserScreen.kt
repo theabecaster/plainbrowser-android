@@ -936,6 +936,8 @@ class BrowserScreen(
         isChildrenDrawingOrderEnabled = false
         field.visibility = VISIBLE
         search?.run {
+            // One that still leaves keeps its own.
+            if (dimming == 0f) isOverLight = stripColor?.let { !PageGround.isDark(it) } == true
             takesTouches = true
             visibility = VISIBLE
         }

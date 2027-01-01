@@ -1,6 +1,5 @@
 package com.plainbrowser.ui.shell
 
-import android.app.UiAutomation
 import android.app.UiModeManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -18,7 +17,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
 import com.plainbrowser.core.browsercore.OpenTabSearch
 import com.plainbrowser.testing.phone.PhoneSettings
-import com.plainbrowser.testing.phone.PhoneShell
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.util.UUID
@@ -173,23 +171,6 @@ class SearchRowsTest {
             }
             look(false, 0xFF000000, 0x993C3C43, 0x99EBEBF5)
         } finally { modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO) }
-    }
-
-    private fun inHigherContrast(work: () -> Unit) {
-        val shell = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
-        val was = PhoneShell.ask(shell, "settings get secure contrast_level").trim()
-        val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
-        val before = modes.contrast
-        try {
-            PhoneSettings.set("secure", "contrast_level", "1.0")
-            eventually("higher contrast", 1f) { modes.contrast }
-            work()
-        } finally {
-            PhoneSettings.putBack {
-                set("secure", "contrast_level", was)
-                eventually("the contrast is as it was", before) { modes.contrast }
-            }
-        }
     }
 
     @Test

@@ -1,9 +1,11 @@
 package com.plainbrowser.ui.shell
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -136,14 +138,14 @@ class BrowserScreenTest {
         override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets = super.dispatchApplyWindowInsets(this.insets())
     }
 
-    private fun inScreen(edge: Edge = Edge(32, 0, 24, 30), isFirstFrameDrawn: Boolean = true, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, more: FakeMore = FakeMore(), values: WindowValues? = null, arePlacesReady: Boolean = true, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen, FirstFrame) -> Unit) = inWindow { activity: ComponentActivity ->
+    private fun inScreen(edge: Edge = Edge(32, 0, 24, 30), isFirstFrameDrawn: Boolean = true, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, isDark: Boolean = isPrivate, more: FakeMore = FakeMore(), values: WindowValues? = null, arePlacesReady: Boolean = true, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen, FirstFrame) -> Unit) = inWindow { activity: ComponentActivity ->
         val frame = FirstFrame()
         val screen = onMain {
             val density = activity.resources.displayMetrics.density
             fun px(dp: Int) = (dp * density).toInt()
             if (isFirstFrameDrawn) frame.drawn()
             val screen = BrowserScreen(
-                activity.looking(fontScale = fontScale, isPrivate = isPrivate), (values ?: WindowMemory().values(UUID.randomUUID(), isPrivate = isPrivate)).also(begins), frame, KeyHandOff { act -> activity.window.decorView.post(act) }, actions, more = more, features = features,
+                activity.looking(isDark = isDark, fontScale = fontScale, isPrivate = isPrivate), (values ?: WindowMemory().values(UUID.randomUUID(), isPrivate = isPrivate)).also(begins), frame, KeyHandOff { act -> activity.window.decorView.post(act) }, actions, more = more, features = features,
             )
             screen.arePlacesReady = arePlacesReady
             screen.coverChanged = { covers += it }
@@ -748,6 +750,94 @@ class BrowserScreenTest {
                 assertEquals("the card, private: $isPrivate", "%06X".format(card), ground(at[1] + row.height + 60 * density))
             }
         }
+    }
+
+    /** What the card is drawn in, beside its rows, while the search stands open. */
+    private fun BrowserScreen.cardGround(): String {
+        frames(3)
+        val picture = onMain { (parent as View).context as ComponentActivity }.picture()
+        return onMain {
+            val at = IntArray(2).also(card::getLocationInWindow)
+            val density = resources.displayMetrics.density
+            "%06X".format(picture.getPixel(at[0] + (4 * density).toInt(), at[1] + (120 * density).toInt()) and 0xFFFFFF)
+        }
+    }
+
+    /** By night a light page under it makes the card lighter. What is not told yet is Plain's own paper, and a card that stands there keeps its colour. */
+    @Test
+    fun byNightTheCardHasTheGroundOfWhatLiesUnderIt() {
+        val (paper, overLight) = "152939" to "1C2F3E"
+        inScreen(isDark = true) { screen, _ ->
+            onMain { screen.show(onPage, page) }
+            fun opensOver(ground: Int?, isOfPageBefore: Boolean = false, told: () -> Unit = {}): String {
+                onMain { screen.ground(ground, isOfPageBefore) }
+                screen.press(R.id.browserAddress)
+                screen.awaitSearch()
+                onMain(told)
+                val seen = screen.cardGround()
+                onMain { assertTrue(screen.back()) }
+                eventually("closed", false) { screen.isFieldShown }
+                return seen
+            }
+            assertEquals("nothing is told", paper, opensOver(null))
+            assertEquals("a light page", overLight, opensOver(0xFFFFFF))
+            assertEquals("the next page of the tab is on its way", overLight, opensOver(null, isOfPageBefore = true))
+            assertEquals("the start screen or another tab", paper, opensOver(null))
+            assertEquals("a dark page", paper, opensOver(0x0D0D0F))
+            assertEquals("the page turns light under it", paper, opensOver(null) { screen.ground(0xFFFFFF) })
+            assertEquals("the page turns dark under it", overLight, opensOver(0xFFFFFF) { screen.ground(0x0D0D0F) })
+            assertEquals("opened again while it still leaves", paper, opensOver(null) {
+                screen.ground(0xFFFFFF)
+                assertTrue(screen.back() && screen.focusField())
+            })
+        }
+    }
+
+    /** The card that stands there follows the look, and the next one is chosen in the new look. */
+    @Test
+    fun theCardFollowsAChangeOfLook() = inScreen(isDark = true) { screen, _ ->
+        // The screen's own resources alone. Others with the same key may share them, so they get their night back.
+        @Suppress("DEPRECATION")
+        fun turn(night: Int) = onMain {
+            val resources = screen.resources
+            val now = Configuration(resources.configuration).apply { uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night }
+            resources.updateConfiguration(now, resources.displayMetrics)
+            (screen.context.applicationContext as Application).onConfigurationChanged(now)
+        }
+        try {
+            onMain { screen.show(onPage, page) }
+            screen.press(R.id.browserAddress)
+            screen.awaitSearch()
+            assertEquals("at night", "152939", screen.cardGround())
+            turn(Configuration.UI_MODE_NIGHT_NO)
+            assertEquals("the day came", "FCF9F3", screen.cardGround())
+            onMain { assertTrue(screen.back()) }
+            eventually("closed", false) { screen.isFieldShown }
+            onMain { screen.ground(0xFFFFFF) }
+            screen.press(R.id.browserAddress)
+            screen.awaitSearch()
+            assertEquals("by day over a light page", "FCF9F3", screen.cardGround())
+        } finally {
+            turn(Configuration.UI_MODE_NIGHT_YES)
+        }
+    }
+
+    /** By day and in private one colour stands over every page. In higher contrast the card is the iPhone's own colour, and nothing shows through. */
+    @Test
+    fun theCardsOtherGroundsAreTheSameOverEveryPage() {
+        fun cards(vararg looks: Triple<Boolean, Boolean, String>) = looks.forEach { (isDark, isPrivate, colour) ->
+            for (ground in listOf(0xFFFFFF, 0x0D0D0F)) inScreen(isDark = isDark, isPrivate = isPrivate) { screen, _ ->
+                onMain {
+                    screen.show(onPage, page)
+                    screen.ground(ground)
+                }
+                screen.press(R.id.browserAddress)
+                screen.awaitSearch()
+                assertEquals("dark $isDark, private $isPrivate, over %06X".format(ground), colour, screen.cardGround())
+            }
+        }
+        cards(Triple(false, false, "FCF9F3"), Triple(true, true, "121212"))
+        inHigherContrast { cards(Triple(false, false, "FFFBF4"), Triple(true, false, "11293D"), Triple(true, true, "121212")) }
     }
 
     /**

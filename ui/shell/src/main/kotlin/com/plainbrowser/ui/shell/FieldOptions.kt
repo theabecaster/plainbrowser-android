@@ -19,6 +19,7 @@ import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.SearchGround
 import com.plainbrowser.ui.designsystem.ViewStage
 import com.plainbrowser.ui.designsystem.crossfade
 import com.plainbrowser.ui.designsystem.followLook
@@ -161,7 +162,7 @@ internal class FieldOptionButton(context: Context, glyph: Glyph, private val isA
 
     private fun color() {
         ring.color = Palette.accentOnGlass[look]
-        drawing.setTint((if (isAccent) Palette.accentOnGlass else Palette.textSecondary)[look])
+        drawing.setTint((if (isAccent) Palette.accentOnGlass else SearchGround.sign)[look])
         drawableStateChanged()
         invalidate()
     }

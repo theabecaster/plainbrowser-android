@@ -76,6 +76,11 @@ class BarPicturesTest {
     @Test fun fieldWithRows() = screen("field-rows", typed = "long", height = 874, act = ::findsRows)
     @Test fun fieldWithRowsByNight() = screen("field-rows-night", isDark = true, typed = "long", height = 874, act = ::findsRows)
     @Test fun fieldWithRowsPrivate() = screen("field-rows-private", isDark = true, isPrivate = true, typed = "long", height = 874, act = ::findsRows)
+    /** Over a light page, which the plain stills by night are not. */
+    @Test fun fieldWithRowsByNightOverALightPage() = screen("field-rows-night-light", isDark = true, typed = "long", height = 874, ground = Color.WHITE, act = ::findsRows)
+    @Test fun fieldWithRowsInHigherContrast() = inHigherContrast {
+        for ((name, isDark) in listOf("day" to false, "night" to true)) screen("field-rows-contrast-$name", isDark = isDark, typed = "long", height = 874, ground = Color.WHITE, act = ::findsRows)
+    }
     private fun findsRows(screen: BrowserScreen) {
         val page = AddressBarSuggestion.Page("https://localhost/long", "Plain Long Read", isFavorite = false)
         screen.found(FoundRows("long", emptyList(), listOf(page) + listOf("longhorn", "longhorn menu", "longchamp", "longchamp bag").map { AddressBarSuggestion.Search(it) }))
@@ -183,7 +188,7 @@ class BarPicturesTest {
     /** @param typed the field is open, with this in it */
     private fun screen(
         name: String, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en", width: Int = 402, height: Int = 800, density: Float = 1f, typed: String? = null, isWebPage: Boolean = false, opensList: Boolean = typed == null,
-        appearance: PageAppearance = PageAppearance.Off,
+        appearance: PageAppearance = PageAppearance.Off, ground: Int? = null,
         then: (BrowserScreen, ComponentActivity) -> Unit = { _, _ -> }, act: (BrowserScreen) -> Unit,
     ) = inWindow { activity ->
         val screen = onMain {
@@ -192,6 +197,10 @@ class BarPicturesTest {
             fun px(dp: Int) = (dp * place.resources.displayMetrics.density).roundToInt()
             activity.setContentView(FrameLayout(activity).apply { setBackgroundColor(Color.GRAY); addView(screen, FrameLayout.LayoutParams(px(width), px(height), Gravity.CENTER_HORIZONTAL)) })
             screen.show(ChromeState(hasTab = true, hasPage = true, isWebPage = isWebPage, canGoBack = true, listCount = 2, others = 1, pageAppearance = appearance, pageAppearanceIsOwn = appearance != PageAppearance.Off), PillPage("https://birds.example/", isPrivate = isPrivate), HistoryReach(back = true), site)
+            ground?.let {
+                screen.pages.setBackgroundColor(it)
+                screen.ground(it)
+            }
             screen
         }
         eventually("the screen stands", true) { screen.width > 0 && activity.hasWindowFocus() }

@@ -76,12 +76,17 @@ class InkContrastTests {
     @Test fun `the search field on its card`() {
         for (dark in high) for (private in high) for (more in high) {
             val look = Look(isDark = dark || private, isPrivate = private, isHighContrast = more)
-            val (field, card) = listOf(SearchGround.field, SearchGround.card).map { rgb(it[look]) }
+            val field = rgb(SearchGround.field[look])
+            val cards = listOf(SearchGround.card, SearchGround.cardOverLight).map { rgb(it[look]) }
             atLeast(if (more || look.isDark) 4.5 else 3.3, Palette.placeholderInk.on(field, look), "the hint, $look")
             atLeast(7.0, Palette.textPrimary.on(field, look), "the address, $look")
-            atLeast(7.0, Palette.textPrimary.on(card, look), "a row's title, $look")
-            atLeast(if (more || look.isDark) 4.5 else 3.3, Palette.textSecondary.on(card, look), "under a row's title, $look")
-            for (ground in listOf(field, card)) atLeast(3.0, contrast(rgb(Palette.focusRim(look).last()), ground), "the ring, $look")
+            for (card in cards) {
+                atLeast(7.0, Palette.textPrimary.on(card, look), "a row's title, $look, $card")
+                atLeast(if (more || look.isDark) 4.5 else 3.3, Palette.textSecondary.on(card, look), "under a row's title, $look, $card")
+            }
+            // By day a hair under 3:1, as on the iPhone.
+            atLeast(if (more) 4.5 else 2.9, SearchGround.sign.on(field, look), "a quiet sign, $look")
+            for (ground in cards + field) atLeast(3.0, contrast(rgb(Palette.focusRim(look).last()), ground), "the ring, $look")
         }
     }
 

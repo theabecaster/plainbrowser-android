@@ -29,6 +29,7 @@ import com.plainbrowser.core.browsercore.InlineCompletion
 import com.plainbrowser.testing.phone.SteadyFrames
 import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.SearchGround
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -90,6 +91,32 @@ class AddressFieldTest {
     fun whatIsTypedIsBlackOrWhite() {
         for ((isDark, isPrivate, colour) in listOf(Triple(false, false, Color.BLACK), Triple(true, false, Color.WHITE), Triple(true, true, Color.WHITE))) {
             inField("heron", isDark = isDark, isPrivate = isPrivate) { shown -> assertEquals("dark $isDark, private $isPrivate", colour, onMain { shown.text.currentTextColor }) }
+        }
+    }
+
+    /** The sign at the field's end, as it is drawn on the field: the iPhone's glass darkens it by night and lets the field's own colour into it by day. */
+    @Test
+    fun theQuietSignsAreTheIPhones() = theSigns(day = 0x999080, night = 0x597080, private = 0x6E6E6E)
+
+    @Test
+    fun inHigherContrastTheSignsHaveTheSystemsColour() = inHigherContrast { theSigns(day = 0x636164, night = 0xA7AEBB, private = 0xAEAEB4) }
+
+    private fun theSigns(day: Int, night: Int, private: Int) {
+        for ((isDark, isPrivate, colour) in listOf(Triple(false, false, day), Triple(true, false, night), Triple(true, true, private))) inField("heron", isDark = isDark, isPrivate = isPrivate) { shown ->
+            val sign = onMain { shown.field.findViewById<View>(R.id.fieldClear) }
+            eventually("Clear is there", 1f) { sign.alpha }
+            // The field has no ground of its own, and a colour that lets one through is only itself over it.
+            onMain { (shown.field.parent as View).setBackgroundColor(SearchGround.field[Look.of(shown.text.context)]) }
+            frames(2)
+            val picture = shown.picture()
+            val drawn = onMain {
+                val at = IntArray(2).also(sign::getLocationInWindow)
+                val half = (8 * sign.resources.displayMetrics.density).toInt()
+                val (x, y) = at[0] + sign.width / 2 to at[1] + sign.height / 2
+                (y - half..y + half).flatMap { row -> (x - half..x + half).map { picture.getPixel(it, row) and 0xFFFFFF } }.groupingBy { it }.eachCount().maxBy { it.value }.key
+            }
+            val off = listOf(16, 8, 0).maxOf { abs((drawn shr it and 255) - (colour shr it and 255)) }
+            assertTrue("dark $isDark, private $isPrivate: %06X, not %06X".format(drawn, colour), off <= 2)
         }
     }
 
