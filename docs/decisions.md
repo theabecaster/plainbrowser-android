@@ -2380,6 +2380,11 @@ How `HeldPopups` works here:
 - The page begins under the strip and does not pass through it: a header in another colour than the page's ground ends there.
 - **A sheet dims the page as the iPhone's system does** (`Palette.sheetDim`): black, 0.20 by day and 0.48 at night, measured in pictures of the page sheet and of a large one, the same with higher contrast. In a private window it goes by the phone's day or night, not by the window's dark look (`Look.ofPhone`). It is whole where the sheet rests, and follows the sheet on its way. The address field alone has `Palette.sheetScrim`, the iPhone's own colour for it. The signs of the status bar count each of the two as what it is.
 
+## 2027-01-01: The picture of the start
+
+- **Android's own picture of the start is bare paper,** by day or at night as chosen in Plain's Appearance, which Android keeps. The iPhone's launch screen has the mark pressed into it. Android cuts a picture there to the icon's shape inside 192 dp, and in a circle the stem's foot is outside: also faded out before that edge, the mark looked cut off.
+- **Plain fades it off in 0.15 s** (`fadeStartPicture`). Android hands it over after the window's first frame, and touches go through it to the window. With animations off it is gone at once. A start by a link looks the same.
+
 ## 2027-01-01: Settings (P3-40)
 
 - **The chosen look is Android's to keep** (`setApplicationNightMode`), so the splash and the first frame of the next launch have it before Plain has read anything. Each process tells it once again what the

@@ -213,6 +213,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Not [kept]: from Android 17 on a new start of the launcher's window gets it too, and then a test would not have its store emptied.
         TestLaunch.begin(this, restored = savedInstanceState != null)
         super.onCreate(savedInstanceState)
+        fadeStartPicture()
         noteLook()
         val claimed = windows.created(this, saved)
         services.windowMade(taskId)

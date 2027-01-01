@@ -6,7 +6,8 @@
 #
 # With "app" only the tests inside Plain, and of those the ones with [name] in them: check.sh runs the other two with their modules, and needs no APK of theirs.
 # The folder holds app.apk (Plain Dev, debug), app-test.apk, platform-test.apk and compose-test.apk. It refuses a device that has one of these apps: its data
-# is somebody's. It installs them, runs the tests in a process for each line of `runs`, and takes away what it installed. It changes no setting and opens nothing else.
+# is somebody's. It installs them, runs the tests in a process for each line of `runs`, and takes away what it installed. It opens nothing else and changes no setting,
+# but for the length of animations on an emulator, which it puts back.
 # About 2 to 3 minutes; each process ends after 2 minutes, and one whose first frame came before its record was read is tried three times. Exit 1: something is not as it must be. Exit 2: refused.
 set -u
 zmodload zsh/datetime
@@ -31,6 +32,7 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#threeWindowsAreLeft 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#allComeBack 1"
   "app-test.apk $app.test com.plainbrowser.app.FirstFrameOnThePhoneTest 1"
+  "app-test.apk $app.test com.plainbrowser.app.StartPictureOnThePhoneTest 3"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#firstItOpensToSearch 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenThePageIsInTheBarFromTheFirstFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenItsPictureIsOnTheFirstFrame 1"

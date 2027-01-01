@@ -11,6 +11,8 @@
         <item name="android:colorBackground">@color/plain_background</item>
         <item name="android:colorBackgroundFloating">@color/plain_background</item>
         <item name="android:windowSplashScreenBackground">@color/plain_background</item>
+        <!-- The start shows bare paper: without this line Android puts the launcher icon on it. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:colorAccent">@color/plain_accent</item>
         <!-- No field of Plain wears Android's line, and loading and drawing it takes 7 ms of the first frame (docs/perf-log.md, 2026-12-29). An overlay of Android's brings it back. -->
         <item name="android:editTextBackground">@null</item>
