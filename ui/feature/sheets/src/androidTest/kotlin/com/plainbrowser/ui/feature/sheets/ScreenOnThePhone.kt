@@ -65,17 +65,20 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     }
     protected fun until(what: String, holds: () -> Boolean) { val _ = waitFor(what) { true.takeIf { holds() } } }
 
-    /** @param content the screen's content, in a window that looks as asked */
-    protected fun inSheet(isDark: Boolean, isPrivate: Boolean, language: String, fontScale: Float, content: (Context, PlainMenu) -> SheetContent, test: (ComponentActivity) -> Unit) {
+    /**
+     * @param isDark null: as the app is, also when that changes
+     * @param content the screen's content, in a window that looks as asked
+     */
+    protected fun inSheet(isDark: Boolean?, isPrivate: Boolean, language: String, fontScale: Float, content: (Context, PlainMenu) -> SheetContent, test: (ComponentActivity) -> Unit) {
         val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, ComponentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as ComponentActivity
         try {
             val sheet = onMain {
                 activity.window.setDecorFitsSystemWindows(false)
-                val place = activity.looking(isDark, language, fontScale).withPrivateLook(isPrivate)
+                val place = (if (isDark == null) activity else activity.looking(isDark, language, fontScale)).withPrivateLook(isPrivate)
                 val menu = PlainMenu(place)
                 val sheet = PlainSheet(place, content(place, menu), listOf(SheetStop.Large), folder)
                 activity.setContentView(FrameLayout(place).apply {
-                    addView(View(place).apply { setBackgroundColor(if (isDark || isPrivate) 0xFF303030.toInt() else 0xFFFFFFFF.toInt()) })
+                    addView(View(place).apply { setBackgroundColor(if (isDark == true || isPrivate) 0xFF303030.toInt() else 0xFFFFFFFF.toInt()) })
                     addView(sheet)
                     addView(menu, FrameLayout.LayoutParams(-1, -1))
                 })

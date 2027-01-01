@@ -798,6 +798,7 @@ decides the rest.
 - **The empty sheet first, content a frame later, was tried and left out:** it moves after 56 ms and shows its content after 107, so it would come up empty.
 - **The sheet's spring begins a 60th of a second on its way.** From its beginning the first frame would show nothing of it.
 - **Every stop of a sheet is a whole pixel** (`SheetStops.place`). Its top edge comes from dp and may lie between two, and there every line and letter in the sheet was blurred.
+- **Paper sheets write in ink; the search sheet, a search without a hit and the share card write in the system's text colours** (`Palette.ink`, `Palette.textPrimary` and `textSecondary`), as on the iPhone, with its contrast: 3.3:1 for supporting text by day, more with higher contrast.
 - **The lists in sheets take their tones and their air from the iPhone's pictures** (`SheetRows.kt`, `Palette.inkHalf`, `Palette.textTertiary`). A row's second line, its time and its value are ink at half strength, 3.2:1 on a card by day and 4.6:1 at night;
   with more contrast they are no darker, as there. A line is as high as in the iPhone's face (1.193), or a row would be a point lower.
 - **A sheet that is only ever whole has no handle** (`PlainSheet`). A search without a hit says so in Apple's words, which stand in `tools/strings/android.json` because the iPhone's catalogue does not hold them.
@@ -2212,6 +2213,7 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 - **A list is two or more addresses,** each on a line of its own or after a number; other lines are passed over. It goes through the import's own writer, as one transaction, and
   `ShareSaves` keeps what that counted, so that another try says the same.
 - **The path under a link without a title stands as it is written:** a decoded one may hold signs that nobody sees.
+- **The card's header is the system's, not a paper sheet's** (`SheetHeaderLook`): the headline in the system's face, 48 high from 4 under the edge, Cancel in `Palette.accent`, and no line under it. Its words grow up to 23 for 17, so the name has room at every size of text.
 - **There is no Try Again button, as on the iPhone:** both buttons stay under the line that says what went wrong, and `ShareSaves` knows what is stored already.
 
 ## 2026-12-31: A tab comes back as the page it showed (7.6)

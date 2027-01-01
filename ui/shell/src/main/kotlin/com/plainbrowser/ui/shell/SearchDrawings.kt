@@ -140,7 +140,7 @@ class SearchDrawings(private val context: Context) {
     private fun letters(canvas: Canvas, fade: Float) = listOf(0f, BETWEEN).forEach { letters(canvas, fade, it) }
 
     private fun letters(canvas: Canvas, fade: Float, at: Float) {
-        val letters = ink(Palette.ink[look]).apply { textSize = 40f }
+        val letters = ink(Palette.textPrimary[look]).apply { textSize = 40f }
         val glyph = glyph(at = 940)
         fun selection(on: Canvas, end: Float) = on.drawRect(10.3f, 30.2f, end, 90.7f, ink(Palette.pressed[look]))
         canvas.drawRenderNode(node(1016, FIELD.toInt()) {

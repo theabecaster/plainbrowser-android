@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,12 +34,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.plainbrowser.ui.designsystem.Curve
@@ -48,6 +51,7 @@ import com.plainbrowser.ui.designsystem.GlyphSize
 import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.PlainColor
 import com.plainbrowser.ui.designsystem.Serif
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
@@ -56,25 +60,39 @@ import com.plainbrowser.ui.designsystem.TextStyle
 internal const val HEADER_CAP = 28f / 17f
 
 /**
+ * How a header is drawn. Every sheet of Plain's has [Paper]; a card that another app shows has the system's text in its own places.
+ *
+ * @param grows how far its words grow with the text
+ * @param over the air over its 44 dp, and [under] them
+ * @param action the colour of its buttons, which take the look themselves
+ */
+class SheetHeaderLook(val ink: PlainColor, val isSerif: Boolean, val grows: (Density) -> Density, val over: Float, val under: Float, val action: PlainColor, val hasLine: Boolean) {
+    companion object { val Paper = SheetHeaderLook(Palette.ink, isSerif = true, { Density(it.density, minOf(it.fontScale, HEADER_CAP)) }, over = 12f, under = 6f, Palette.accentOnPaper, hasLine = true) }
+}
+
+/**
  * A sheet's pinned header (`SheetHeader` in FeatureUI/Style.swift): the title in the serif face, in the middle between the two sides, over a hairline. It
  * has no ground of its own: the sheet's paper is under it, and the list begins below it.
  *
  * @param shows whether the title is drawn: a screen that says its name itself keeps the header empty until that name has scrolled away. TalkBack has
  *   it all the time
  */
-@Composable fun SheetHeader(title: String, modifier: Modifier = Modifier, shows: Boolean = true, leading: @Composable () -> Unit = {}, trailing: @Composable () -> Unit = {}) {
+@Composable fun SheetHeader(
+    title: String, modifier: Modifier = Modifier, shows: Boolean = true, look: SheetHeaderLook = SheetHeaderLook.Paper, leading: @Composable () -> Unit = {}, trailing: @Composable () -> Unit = {},
+) {
     val density = LocalDensity.current
     val line = Palette.paperHairline.color
-    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, HEADER_CAP))) {
+    CompositionLocalProvider(LocalDensity provides remember(density, look) { look.grows(density) }) {
         Layout(
             modifier = modifier.fillMaxWidth()
                 .drawWithContent {
                     drawContent()
+                    if (!look.hasLine) return@drawWithContent
                     val thick = Edge.pixels(density.density).toFloat()
                     drawRect(line, Offset(0f, size.height - thick), Size(size.width, thick))
                 }
-                .padding(start = Spacing.l.dp, end = Spacing.l.dp, top = 12.dp, bottom = 6.dp),
-            contents = listOf({ Box { leading() } }, { Title(title, shows) }, { Box { trailing() } }),
+                .padding(start = Spacing.l.dp, end = Spacing.l.dp, top = look.over.dp, bottom = look.under.dp),
+            contents = listOf({ Box { leading() } }, { Title(title, shows, look) }, { Box { trailing() } }),
         ) { (leadings, titles, trailings), constraints ->
             val width = constraints.maxWidth
             val gap = Spacing.m.dp.roundToPx()
@@ -98,38 +116,53 @@ internal const val HEADER_CAP = 28f / 17f
     }
 }
 
-@Composable private fun Title(title: String, shows: Boolean) {
-    val context = LocalContext.current
+@Composable private fun Title(title: String, shows: Boolean, look: SheetHeaderLook) {
     val style = TextStyle.Headline
-    // The system's serif until ours is read.
-    var isRead by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { Serif.load(context) { isRead = true } }
-    val face = remember(isRead) { FontFamily(Serif.face(style.sp)) }
     BasicText(
         title, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }.semantics { heading() },
-        ComposeTextStyle(color = Palette.ink.color, fontFamily = face, fontSize = style.sp.sp),
+        ComposeTextStyle(color = look.ink.color, fontFamily = if (look.isSerif) serif(style) else null, fontWeight = if (look.isSerif) null else FontWeight(style.weight), fontSize = style.sp.sp),
         overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = (style.sp * LEAST).sp, maxFontSize = style.sp.sp, stepSize = 0.25.sp),
+        autoSize = WholeOrLess(style.sp, LEAST),
     )
+}
+
+/** The system's serif until ours is read. */
+@Composable private fun serif(style: TextStyle): FontFamily {
+    val context = LocalContext.current
+    var isRead by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { Serif.load(context) { isRead = true } }
+    return remember(isRead) { FontFamily(Serif.face(style.sp)) }
+}
+
+/**
+ * A line at its own size wherever that fits, and else as large as does, down to [least] of it. Compose's steps count up from the least size and end a part of a
+ * step under the largest.
+ */
+data class WholeOrLess(private val sp: Float, private val least: Float) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        val whole = performLayout(constraints, text, sp.sp)
+        if (whole.lineCount == 0 || !whole.isLineEllipsized(0)) return sp.sp
+        return with(TextAutoSize.StepBased(minFontSize = (sp * least).sp, maxFontSize = sp.sp, stepSize = 0.25.sp)) { getFontSize(constraints, text) }
+    }
 }
 
 /** How small the title gets before it is cut. */
 private const val LEAST = 0.8f
 
 /** Done, and any other word in the header. [isMain]: the one that ends the sheet. */
-@Composable fun SheetHeaderButton(words: String, isMain: Boolean = false, isEnabled: Boolean = true, id: String? = null, action: () -> Unit) {
+@Composable fun SheetHeaderButton(words: String, isMain: Boolean = false, isEnabled: Boolean = true, id: String? = null, look: SheetHeaderLook = SheetHeaderLook.Paper, action: () -> Unit) {
     HeaderTarget(null, isEnabled, id, if (isMain) Alignment.CenterEnd else Alignment.CenterStart, action) {
         val style = if (isMain) TextStyle.Headline else TextStyle.Body
-        Text(words, color = headerInk(isEnabled), fontSize = style.sp.sp, fontWeight = FontWeight(style.weight), softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(words, color = headerInk(isEnabled, look), fontSize = style.sp.sp, fontWeight = FontWeight(style.weight), softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** Back on a pushed screen. [name] is what TalkBack says. */
 @Composable fun SheetBack(name: String, action: () -> Unit) = HeaderTarget(name, isEnabled = true, id = "BackButton", Alignment.CenterStart, action) {
-    PlainGlyph(Glyph.Back, GlyphSize.SheetBack, null, color = headerInk(true))
+    PlainGlyph(Glyph.Back, GlyphSize.SheetBack, null, color = headerInk(true, SheetHeaderLook.Paper))
 }
 
-@Composable private fun headerInk(isEnabled: Boolean) = (if (isEnabled) Palette.accentOnPaper else Palette.inkSecondary).color
+@Composable private fun headerInk(isEnabled: Boolean, look: SheetHeaderLook) = (if (isEnabled) look.action else Palette.inkSecondary).color
 
 @Composable private fun HeaderTarget(name: String?, isEnabled: Boolean, id: String?, alignment: Alignment, action: () -> Unit, content: @Composable () -> Unit) {
     val touches = remember { MutableInteractionSource() }

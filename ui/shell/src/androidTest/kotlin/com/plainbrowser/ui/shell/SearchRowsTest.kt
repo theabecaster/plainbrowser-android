@@ -1,5 +1,7 @@
 package com.plainbrowser.ui.shell
 
+import android.app.UiAutomation
+import android.app.UiModeManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -11,11 +13,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
 import com.plainbrowser.core.browsercore.OpenTabSearch
 import com.plainbrowser.testing.phone.PhoneSettings
+import com.plainbrowser.testing.phone.PhoneShell
 import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -39,9 +44,11 @@ class SearchRowsTest {
     private fun openTab(isElsewhere: Boolean = false) =
         SearchRow.OpenTab(OpenTabSearch.Candidate(tab, "https://www.heron.com/", "Herons", Instant.fromEpochSeconds(0), isElsewhere))
 
-    private fun showing(fontScale: Float = 1f, language: String = "en", high: Int = 300, test: (SearchRows) -> Unit) = inWindow { activity ->
+    private fun showing(
+        fontScale: Float = 1f, language: String = "en", high: Int = 300, isDark: Boolean = false, isPrivate: Boolean = false, test: (SearchRows) -> Unit,
+    ) = inWindow { activity ->
         val rows = onMain {
-            val context = activity.looking(fontScale = fontScale, language = language)
+            val context = activity.looking(isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language)
             val density = context.resources.displayMetrics.density
             SearchRows(context) { picks += it }.also { list ->
                 val place = FrameLayout(context)
@@ -88,6 +95,100 @@ class SearchRowsTest {
             val words = picture.ink(row.dp(48f - 4).toInt() until picture.width)!!
             assertEquals("the words' edge", row.dp(48f), words.left.toFloat(), row.dp(2f))
             assertTrue("over and under the words", words.top >= row.dp(5f) && words.bottom <= row.dp(47f))
+        }
+    }
+
+    /** Where the letters and the lines of a sign are fullest, each has the system's own text colour, and nothing of the paper's ink. */
+    private fun theInks(isDark: Boolean = false, isPrivate: Boolean = false, words: Long, quiet: Long) = showing(isDark = isDark, isPrivate = isPrivate) { list ->
+        list.fills()
+        list.writesIn(words, quiet)
+    }
+
+    private fun SearchRows.fills() {
+        put(page("heron"), search("herons"), page("egret", isFavorite = true), page("stork", isSaved = true))
+        settled(4)
+    }
+
+    private fun SearchRows.writesIn(words: Long, quiet: Long) {
+        val wrong = ArrayList<String>()
+        fun same(what: String, expected: Long, seen: Int) {
+            val off = listOf(24, 16, 8, 0).maxOf { abs((expected shr it and 255).toInt() - (seen ushr it and 255)) }
+            if (off > 2) wrong += "$what: %08X, not %08X".format(seen, expected)
+        }
+        for (place in 0..3) {
+            val row = row(place)
+            val picture = row.drawn()
+            fun fullest(across: IntRange, down: IntRange) = across.flatMap { x -> down.map { y -> picture.getPixel(x, y) } }.maxBy(Color::alpha)
+            fun dp(from: Float, to: Float) = row.dp(from).toInt()..row.dp(to).toInt()
+            val text = row.dp(46f).toInt() until picture.width
+            same("the sign of row $place", quiet, fullest(dp(4f, 42f), dp(6f, 46f)))
+            if (place == 1) same("what is searched for", words, fullest(text, dp(6f, 46f)))
+            else {
+                same("the title of row $place", words, fullest(text, dp(6f, 26f)))
+                same("under the title of row $place", quiet, fullest(text, dp(32f, 46f)))
+            }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    @Test fun theInksByDay() = theInks(words = 0xFF000000, quiet = 0x993C3C43)
+    @Test fun theInksByNight() = theInks(isDark = true, words = 0xFFFFFFFF, quiet = 0x99EBEBF5)
+    @Test fun theInksInPrivate() = theInks(isDark = true, isPrivate = true, words = 0xFFFFFFFF, quiet = 0x99EBEBF5)
+
+    @Test
+    fun higherContrastMakesTheQuietInkFirmer() = inHigherContrast {
+        theInks(words = 0xFF000000, quiet = 0xCC3C3C43)
+        theInks(isDark = true, words = 0xFFFFFFFF, quiet = 0xB2EBEBF5)
+        theInks(isDark = true, isPrivate = true, words = 0xFFFFFFFF, quiet = 0xB2EBEBF5)
+    }
+
+    /** The same rows and the same field by day, by night, in higher contrast and back. What is private is dark by day too. */
+    @Test
+    fun whatStandsThereTakesEachLook() = inWindow { activity ->
+        val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
+        try {
+            modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_NO)
+            val (usual, coal) = onMain {
+                listOf(activity, activity.withPrivateLook(true)).map { SearchRows(it) { row -> picks += row } }.also { lists ->
+                    val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+                    for (list in lists) column.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+                    activity.setContentView(column)
+                }
+            }
+            val field = onMain { AddressText(activity) { }.also { (usual.parent as ViewGroup).addView(it) } }
+            for (list in listOf(usual, coal)) list.fills()
+            fun look(isDark: Boolean, words: Long, quiet: Long, privateQuiet: Long) {
+                modes.setApplicationNightMode(if (isDark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
+                eventually("dark $isDark", isDark) { activity.resources.configuration.isNightModeActive }
+                frames(3)
+                usual.writesIn(words, quiet)
+                coal.writesIn(0xFFFFFFFF, privateQuiet)
+                assertEquals("what is typed", words.toInt(), onMain { field.currentTextColor })
+            }
+            look(false, 0xFF000000, 0x993C3C43, 0x99EBEBF5)
+            look(true, 0xFFFFFFFF, 0x99EBEBF5, 0x99EBEBF5)
+            inHigherContrast {
+                look(true, 0xFFFFFFFF, 0xB2EBEBF5, 0xB2EBEBF5)
+                look(false, 0xFF000000, 0xCC3C3C43, 0xB2EBEBF5)
+            }
+            look(false, 0xFF000000, 0x993C3C43, 0x99EBEBF5)
+        } finally { modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO) }
+    }
+
+    private fun inHigherContrast(work: () -> Unit) {
+        val shell = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val was = PhoneShell.ask(shell, "settings get secure contrast_level").trim()
+        val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
+        val before = modes.contrast
+        try {
+            PhoneSettings.set("secure", "contrast_level", "1.0")
+            eventually("higher contrast", 1f) { modes.contrast }
+            work()
+        } finally {
+            PhoneSettings.putBack {
+                set("secure", "contrast_level", was)
+                eventually("the contrast is as it was", before) { modes.contrast }
+            }
         }
     }
 

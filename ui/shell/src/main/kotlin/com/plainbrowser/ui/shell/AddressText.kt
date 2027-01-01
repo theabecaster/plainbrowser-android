@@ -90,7 +90,7 @@ internal class AddressText(context: Context, announce: (String) -> Unit) : EditT
         // Else a hint in Latin letters stands at the left of a mirrored layout, and the caret at the right.
         textAlignment = TEXT_ALIGNMENT_VIEW_START
         followLook {
-            setTextColor(Palette.ink[it])
+            setTextColor(Palette.textPrimary[it])
             setHintTextColor(Palette.placeholderInk[it])
             mark?.setTint(BarInk.privateMark[it])
             caret.setColor(Palette.accent[it])

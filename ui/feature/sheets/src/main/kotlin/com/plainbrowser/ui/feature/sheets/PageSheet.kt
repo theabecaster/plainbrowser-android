@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -87,6 +86,7 @@ import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.compose.ComposeSheetContent
 import com.plainbrowser.ui.designsystem.compose.PlainGlyph
+import com.plainbrowser.ui.designsystem.compose.WholeOrLess
 import com.plainbrowser.ui.designsystem.compose.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -251,7 +251,7 @@ private const val DIMMED = 0.35f
         // It shrinks a little before its front is cut: a site is known by its end.
         BasicText(
             address.host, style = androidx.compose.ui.text.TextStyle(color = Palette.ink.color, fontSize = most.sp, fontWeight = FontWeight(TextStyle.Headline.weight), textAlign = TextAlign.Center),
-            overflow = TextOverflow.StartEllipsis, softWrap = false, maxLines = 1, autoSize = TextAutoSize.StepBased((most * FixedChoices.pageSheetHostScale).sp, most.sp, 0.5.sp),
+            overflow = TextOverflow.StartEllipsis, softWrap = false, maxLines = 1, autoSize = WholeOrLess(most, FixedChoices.pageSheetHostScale.toFloat()),
         )
         if (notes.isNotEmpty()) Words(notes.joinToString(" · "), TextStyle.Caption1, Palette.inkSecondary.color)
     }

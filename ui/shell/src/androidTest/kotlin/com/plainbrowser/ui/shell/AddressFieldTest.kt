@@ -63,11 +63,11 @@ class AddressFieldTest {
     }
 
     private fun inField(
-        text: String = "", pageAddress: String? = null, widthDp: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, language: String = "en", touched: Double = 0.5, test: (Shown) -> Unit,
+        text: String = "", pageAddress: String? = null, widthDp: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, language: String = "en", touched: Double = 0.5, isDark: Boolean = isPrivate, test: (Shown) -> Unit,
     ) = inWindow { activity ->
         val density = activity.resources.displayMetrics.density
         val shown = onMain {
-            val field = AddressField(activity.looking(isPrivate = isPrivate, fontScale = fontScale, language = language), (44 * density).toInt(), doing)
+            val field = AddressField(activity.looking(isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language), (44 * density).toInt(), doing)
             field.layoutDirection = field.resources.configuration.layoutDirection
             activity.setContentView(FrameLayout(activity).apply {
                 addView(field, FrameLayout.LayoutParams(widthDp?.let { (it * density).toInt() } ?: FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
@@ -85,6 +85,14 @@ class AddressFieldTest {
     // --- The caret ---
 
     /** 2 wide and 22 high with round ends at the usual size, and higher with the text, as on the iPhone's pictures. */
+    /** The system's own text colour, as in the rows under the field. */
+    @Test
+    fun whatIsTypedIsBlackOrWhite() {
+        for ((isDark, isPrivate, colour) in listOf(Triple(false, false, Color.BLACK), Triple(true, false, Color.WHITE), Triple(true, true, Color.WHITE))) {
+            inField("heron", isDark = isDark, isPrivate = isPrivate) { shown -> assertEquals("dark $isDark, private $isPrivate", colour, onMain { shown.text.currentTextColor }) }
+        }
+    }
+
     @Test
     fun theCaretIsTheIPhones() {
         for ((scale, language) in listOf(1f to "en", 1.3f to "en", 2f to "en", 1f to "ar")) inField(fontScale = scale, language = language) { shown ->

@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.AddressBarSuggestion
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.ControlVisibility.Hidden
@@ -72,6 +73,13 @@ class BarPicturesTest {
     @Test fun fieldEmpty() = screen("field-empty", typed = "", then = caret("field-empty")) {}
     @Test fun fieldEmptyByNight() = screen("field-empty-night", isDark = true, typed = "", then = caret("field-empty-night")) {}
     @Test fun fieldEmptyPrivate() = screen("field-empty-private", isPrivate = true, typed = "", then = caret("field-empty-private")) {}
+    @Test fun fieldWithRows() = screen("field-rows", typed = "long", height = 874, act = ::findsRows)
+    @Test fun fieldWithRowsByNight() = screen("field-rows-night", isDark = true, typed = "long", height = 874, act = ::findsRows)
+    @Test fun fieldWithRowsPrivate() = screen("field-rows-private", isDark = true, isPrivate = true, typed = "long", height = 874, act = ::findsRows)
+    private fun findsRows(screen: BrowserScreen) {
+        val page = AddressBarSuggestion.Page("https://localhost/long", "Plain Long Read", isFavorite = false)
+        screen.found(FoundRows("long", emptyList(), listOf(page) + listOf("longhorn", "longhorn menu", "longchamp", "longchamp bag").map { AddressBarSuggestion.Search(it) }))
+    }
     @Test fun fieldPrivate() = screen("field-private", isPrivate = true, typed = "wikipedia.org") {}
     /** The caret blinks: it is in one of these. */
     private fun caret(name: String): (BrowserScreen, ComponentActivity) -> Unit = { _, window ->

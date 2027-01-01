@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -38,6 +41,7 @@ import java.io.File
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -219,6 +223,20 @@ class PageSheetOnThePhoneTest {
         assertEquals("a sheet that goes has no place for it", false, onMain { sheet.place("menu.siteSettings", row) })
     }
 
+    /** Where there is room for it, by the ink of its letters. */
+    @Test fun theHostHasItsWholeSize() = inSheet(today(facts = PageSheetFacts("en.example.com"))) { activity, _ ->
+        val density = activity.resources.displayMetrics.density
+        val wide = android.graphics.Rect().also { Paint().apply { typeface = Typeface.create(Typeface.DEFAULT, 600, false); textSize = 17 * density }.getTextBounds("en.example.com", 0, 14, it) }.width()
+        val place = android.graphics.Rect().also { node("pageSheet.address").getBoundsInScreen(it) }
+        assertTrue("the control: room for $wide in $place", place.width() > wide + 16 * density)
+        val picture = activity.picture()
+        val ground = picture.getPixel(place.left + (4 * density).toInt(), place.centerY())
+        fun isInk(x: Int, y: Int) = picture.getPixel(x, y).let { abs(Color.red(it) - Color.red(ground)) + abs(Color.green(it) - Color.green(ground)) + abs(Color.blue(it) - Color.blue(ground)) > 120 }
+        val inner = (4 * density).toInt()
+        val columns = (place.left + inner until place.right - inner).filter { x -> (place.centerY() - inner * 2..place.centerY() + inner * 2).any { isInk(x, it) } }
+        assertEquals(wide.toFloat(), (columns.last() - columns.first() + 1).toFloat(), 3f)
+    }
+
     /** A little too low, its rows close up and each shows; far too low, it scrolls. */
     @Test fun aSheetThatIsALittleTooLowClosesItsRowsUp() {
         var needs = 0f
@@ -260,13 +278,18 @@ class PageSheetOnThePhoneTest {
     @Test fun now() = picture("now", today())
     @Test fun nowByNight() = picture("now-night", today(), isDark = true)
 
+    private fun ComponentActivity.picture(): Bitmap {
+        val picture = onMain { Bitmap.createBitmap(window.decorView.width, window.decorView.height, Bitmap.Config.ARGB_8888) }
+        val copied = CountDownLatch(1)
+        PixelCopy.request(window, picture, { copied.countDown() }, Handler(Looper.getMainLooper()))
+        assertTrue(copied.await(5, TimeUnit.SECONDS))
+        return picture
+    }
+
     private fun picture(
         name: String, model: PageSheetModel, isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en", fontScale: Float = 1f, width: Int? = null, button: Float? = null, height: Int? = null,
     ) = inSheet(model, isDark, isPrivate, language, fontScale, width, button, height) { activity, sheet ->
-        val picture = onMain { Bitmap.createBitmap(activity.window.decorView.width, activity.window.decorView.height, Bitmap.Config.ARGB_8888) }
-        val copied = CountDownLatch(1)
-        PixelCopy.request(activity.window, picture, { copied.countDown() }, Handler(Looper.getMainLooper()))
-        assertTrue(copied.await(5, TimeUnit.SECONDS))
+        val picture = activity.picture()
         val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "page-sheet").apply { mkdirs() }
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertTrue("it is open", onMain { sheet.isOpen })

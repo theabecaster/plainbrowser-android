@@ -377,9 +377,9 @@ private const val SYMBOL = "\uFFFC"
 /** A search that found nothing: [words] repeat what was typed, [advice] stands under them. */
 @Composable fun NothingFound(words: String, advice: String, modifier: Modifier = Modifier) =
     Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp).semantics(mergeDescendants = true) {}.testTag("nothingFound"), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterHorizontally) {
-        PlainGlyph(Glyph.Search, GlyphSize.NothingFound, null, Modifier.padding(bottom = 10.dp), Palette.inkSecondary.color)
-        Text(words, style = style(TextStyle.Title3, Palette.ink).copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
-        Text(advice, style = style(TextStyle.Title3, Palette.inkSecondary), textAlign = TextAlign.Center)
+        PlainGlyph(Glyph.Search, GlyphSize.NothingFound, null, Modifier.padding(bottom = 10.dp), Palette.textSecondary.color)
+        Text(words, style = style(TextStyle.Title3, Palette.textPrimary).copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        Text(advice, style = style(TextStyle.Title3, Palette.textSecondary), textAlign = TextAlign.Center)
     }
 
 /** A list that could not be read: one sentence and [again], never the empty state. */

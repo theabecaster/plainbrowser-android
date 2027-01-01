@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:supportsRtl="true" android:theme="@style/Theme.Plain">
-        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" />
+        <!-- As Plain's own window, it stays while the phone goes dark. -->
+        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" android:configChanges="uiMode|assetsPaths" />
     </application>
 </manifest>

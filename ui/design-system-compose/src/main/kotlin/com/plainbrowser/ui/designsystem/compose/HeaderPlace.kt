@@ -1,5 +1,21 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
+import com.plainbrowser.ui.designsystem.TextStyle
+
+/**
+ * The scale at which a header's words have [most] dp, or the phone's own under that. Android lets large text grow less than small, so a scale that is cut ends too
+ * small. Only a real scale will do: Compose reads `fontScale` and makes the sizes itself.
+ */
+fun headerDensity(real: Density, most: Float): Density {
+    fun size(scale: Float) = with(Density(real.density, scale)) { TextStyle.Headline.sp.sp.toDp().value }
+    if (size(real.fontScale) <= most) return real
+    var (low, high) = 1f to real.fontScale
+    repeat(12) { ((low + high) / 2).let { if (size(it) <= most) low = it else high = it } }
+    return Density(real.density, low)
+}
+
 /**
  * Where the title stands in a sheet's header (`titlePlace` in FeatureUI/Style.swift): in the middle of the sheet, and off it only as far as a button
  * pushes it. Counted from the leading side, in pixels.

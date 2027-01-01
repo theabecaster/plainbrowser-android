@@ -53,8 +53,8 @@ internal class RowInk(private val context: Context) {
 
     fun color(look: Look) {
         this.look = look
-        title.color = Palette.ink[look]
-        detail.color = Palette.inkSecondary[look]
+        title.color = Palette.textPrimary[look]
+        detail.color = Palette.textSecondary[look]
         for ((glyph, drawing) in glyphs) drawing.setTint(tint(glyph)[look])
     }
 
@@ -66,7 +66,7 @@ internal class RowInk(private val context: Context) {
         })
     }
 
-    private fun tint(glyph: Glyph) = if (glyph == Glyph.OpenTab) Palette.accentOnPaper else Palette.inkSecondary
+    private fun tint(glyph: Glyph) = if (glyph == Glyph.OpenTab) Palette.accentOnPaper else Palette.textSecondary
 
     private fun paint(style: TextStyle) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         density = this@RowInk.density

@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,8 +78,10 @@ import com.plainbrowser.ui.designsystem.compose.ComposeSheetContent
 import com.plainbrowser.ui.designsystem.compose.PlainGlyph
 import com.plainbrowser.ui.designsystem.compose.SheetHeader
 import com.plainbrowser.ui.designsystem.compose.SheetHeaderButton
+import com.plainbrowser.ui.designsystem.compose.SheetHeaderLook
 import com.plainbrowser.ui.designsystem.compose.color
 import com.plainbrowser.ui.designsystem.compose.dims
+import com.plainbrowser.ui.designsystem.compose.headerDensity
 import com.plainbrowser.ui.designsystem.compose.rememberReducesMotion
 import com.plainbrowser.ui.designsystem.compose.spec
 import com.plainbrowser.ui.designsystem.isLargestText
@@ -99,16 +102,16 @@ class ShareCard {
 }
 
 fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace) -> Unit, cancel: () -> Unit): SheetContent = ComposeSheetContent(context, name) { foot ->
-    Column(Modifier.fillMaxWidth().testTag("share.card")) {
-        SheetHeader(name, shows = !isLargestText(LocalResources.current), leading = {
+    Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.testTag("share.card")) {
+        SheetHeader(name, look = HEADER, leading = {
             val ink by animateFloatAsState(if (card.saved == null) 1f else 0f, Curve.EaseOut.spec(Motion.quick.duration), label = "cancel")
             Box(Modifier.graphicsLayer { alpha = ink }) {
-                SheetHeaderButton(stringResource(Words.string.s_cancel_19766ed6), isEnabled = !card.isSaving && card.saved == null, id = "share.cancel", action = cancel)
+                SheetHeaderButton(stringResource(Words.string.s_cancel_19766ed6), isEnabled = !card.isSaving && card.saved == null, id = "share.cancel", look = HEADER, action = cancel)
             }
         })
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).fillMaxWidth()
-                .padding(start = Spacing.l.dp, end = Spacing.l.dp, top = Spacing.m.dp, bottom = Spacing.l.dp + if (card.canSave) 0.dp else foot),
+                .padding(start = Spacing.l.dp, end = Spacing.l.dp, top = Spacing.s.dp, bottom = Spacing.l.dp + if (card.canSave) 0.dp else foot),
             Arrangement.spacedBy(Spacing.m.dp),
         ) {
             card.failure?.let { Notice(it) }
@@ -133,8 +136,8 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
         PlainGlyph(glyph, GlyphSize.Row, null, color = Palette.inkSecondary.color)
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs.dp)) {
-        Text(title, style = words(TextStyle.Subheadline, Palette.ink, FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (detail != null) Text(detail, style = words(TextStyle.Footnote, Palette.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, style = words(TextStyle.Subheadline, Palette.textPrimary, FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (detail != null) Text(detail, style = words(TextStyle.Footnote, Palette.textSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -144,7 +147,7 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
     PlainGlyph(Glyph.NotSent, GlyphSize.Status, null, color = Palette.messageFailed.color)
     Text(
         stringResource(if (answer == ShareAnswer.DiskFull) Words.string.s_couldnt_save_this_free_up_space_then_try_1dfd1128 else Words.string.s_couldnt_save_this_try_again_8ceac343),
-        style = words(TextStyle.Subheadline, Palette.ink),
+        style = words(TextStyle.Subheadline, Palette.textPrimary),
     )
 }
 
@@ -152,7 +155,7 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
     Modifier.fillMaxWidth().padding(vertical = Spacing.l.dp).semantics(mergeDescendants = true) {}.testTag("share.status"), Arrangement.spacedBy(Spacing.l.dp), Alignment.CenterHorizontally,
 ) {
     PlainGlyph(Glyph.CopyLink, GlyphSize.Row, null, Modifier.size(STATUS), Palette.inkSecondary.color)
-    Text(stringResource(Words.string.s_plain_can_send_links_and_text_78bc6eef), style = words(TextStyle.Body, Palette.ink), textAlign = TextAlign.Center)
+    Text(stringResource(Words.string.s_plain_can_send_links_and_text_78bc6eef), style = words(TextStyle.Body, Palette.textPrimary), textAlign = TextAlign.Center)
 }
 
 /** The two side by side, or one under the other at the largest text. Their words stop growing where they still fit, as a toolbar's do. */
@@ -221,10 +224,12 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
         Arrangement.spacedBy(Spacing.s.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {
         PlainGlyph(if (isLater) Glyph.ReadLater else if (isSaved) Glyph.Favorited else Glyph.Favorite, GlyphSize.Row, null, Modifier.graphicsLayer { scaleX = size.value; scaleY = size.value }, Palette.accentOnPaper.color)
-        Text(title, style = words(TextStyle.Subheadline, if (isSaved) Palette.accentOnPaper else Palette.ink), textAlign = TextAlign.Center)
+        Text(title, style = words(TextStyle.Subheadline, if (isSaved) Palette.accentOnPaper else Palette.textPrimary), textAlign = TextAlign.Center)
     }
 }
 
+/** The iPhone's: 48 high from 4 under the edge, in the system's face, which grows up to the last size before the accessibility ones, and no line under it. */
+private val HEADER = SheetHeaderLook(Palette.textPrimary, isSerif = false, { headerDensity(it, most = 23f) }, over = 6f, under = 2f, Palette.accent, hasLine = false)
 /** ShareChoices.linkPlate. */
 private val PLATE = 36.dp
 private val STATUS = 32.dp
