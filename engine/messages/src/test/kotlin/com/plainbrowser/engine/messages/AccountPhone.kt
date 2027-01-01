@@ -60,7 +60,8 @@ internal class AccountPhone(val phone: LifePhone, connect: () -> PlainApi, priva
     val states = CopyOnWriteArrayList<AccountState>()
     @Volatile var ended: SessionEnd? = null
     @Volatile var connection = ConnectionState.OFFLINE
-    val state get() = states.last()
+    /** Until the first word has come it loads, as for a person. */
+    val state get() = states.lastOrNull() ?: AccountState.LOADING
 
     init {
         scope.launch {
