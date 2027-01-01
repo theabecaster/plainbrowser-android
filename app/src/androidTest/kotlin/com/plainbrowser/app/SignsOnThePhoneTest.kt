@@ -30,18 +30,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The clock and the signs of the status bar over a page, as they are on the screen. Day and night are the app's own here, and no setting of the phone. */
-@RunWith(AndroidJUnit4::class)
-class SignsOnThePhoneTest : PagesTest() {
+abstract class SignsTest(hasFieldSheet: Boolean = true) : PagesTest(hasFieldSheet) {
     private val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
 
     @After fun theDayIsThePhones() = modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
 
-    private fun night(isOn: Boolean) {
+    protected fun night(isOn: Boolean) {
         modes.setApplicationNightMode(if (isOn) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
         eventually("night $isOn") { true.takeIf { (first.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) == isOn } }
     }
 
-    private fun opens(color: String, isPrivate: Boolean = false): TabID {
+    protected fun opens(color: String, isPrivate: Boolean = false): TabID {
         val html = "<!doctype html><meta name=viewport content='width=device-width'><title>$color</title><body style='background:$color;color:gray;height:3000px'>A page<script>onscroll = () => { document.body.style.background = scrollY > 500 ? '#101418' : '$color' }</script>"
         val id = onMain { windows.store.open(url = "data:text/html;base64," + Base64.getEncoder().encodeToString(html.toByteArray()), window = first.id, isPrivate = isPrivate) }
         eventually("the page speaks") { true.takeIf { windows.store.tabs[id]?.title == color } }
@@ -51,11 +50,11 @@ class SignsOnThePhoneTest : PagesTest() {
     }
 
     /** On the main thread. */
-    private fun lightBars(which: Int) = first.window.insetsController!!.systemBarsAppearance and which != 0
+    protected fun lightBars(which: Int) = first.window.insetsController!!.systemBarsAppearance and which != 0
     private val areSignsDark get() = lightBars(APPEARANCE_LIGHT_STATUS_BARS)
 
     /** A picture of the strip, and where the phone has something in it. */
-    private class Strip(private val colors: IntArray, private val width: Int) {
+    protected class Strip(private val colors: IntArray, private val width: Int) {
         private val high = colors.size / width
         val ground = colors.toList().groupingBy { it }.eachCount().maxBy { it.value }.key
 
@@ -66,7 +65,9 @@ class SignsOnThePhoneTest : PagesTest() {
         }
 
         /** The clock, the signs of the networks, and the battery, of whose ink a part is green by day and by night. */
-        val contrasts get() = listOf(contrast(0.0, 0.1, 0.05), contrast(0.75, 0.855, 0.05), contrast(0.86, 0.95, 0.02))
+        val contrasts get() = listOf(contrast(0.0, 0.1, 0.05), if (isWide) contrast(0.83, 0.885, 0.05) else contrast(0.75, 0.855, 0.05), contrast(if (isWide) 0.885 else 0.86, 0.95, 0.02))
+        /** An open fold's strip: its signs keep their size and stand closer to the end. */
+        private val isWide get() = width > high * 16
         val isReadable get() = contrasts.all { it > 60 }
         /** What stands out most, wherever it is. */
         val loudest get() = colors.maxOf { abs(Color.luminance(it) - Color.luminance(ground)) } * 255
@@ -84,13 +85,28 @@ class SignsOnThePhoneTest : PagesTest() {
             .also { note("$name: strip ${it.ground.toUInt().toString(16)}, contrast ${it.contrasts}") }
     }
 
-    private fun isReadable(name: String, color: Int?, isDark: Boolean) {
+    protected fun isReadable(name: String, color: Int?, isDark: Boolean) {
         eventually("$name: the signs turn") { true.takeIf { areSignsDark == !isDark } }
         val strip = strip(name)
         if (color != null) assertEquals(name, color, strip.ground)
         assertTrue("$name: the signs cannot be seen, ${strip.contrasts}", strip.isReadable)
     }
 
+    /** All that the window hears of its signs from now on, on the main thread. */
+    protected fun hears(heard: MutableList<Boolean>) {
+        val before = first.screen.signsChanged
+        first.screen.signsChanged = { before?.invoke(it); heard += it }
+        heard.clear()
+    }
+
+    protected fun sheetNow(): PlainSheet {
+        fun sheets(view: View): List<PlainSheet> = if (view is PlainSheet) listOf(view) else (view as? ViewGroup)?.children?.flatMap(::sheets)?.toList().orEmpty()
+        return sheets(first.screen).single { it.isOpen }
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class SignsOnThePhoneTest : SignsTest() {
     /** The check itself: signs that are hardly there, and one dark dot where the clock is. */
     @Test fun aDotIsNoClock() {
         val (width, high) = 1080 to 142
@@ -177,9 +193,7 @@ class SignsOnThePhoneTest : PagesTest() {
         isReadable("before-the-sheet", 0xFF999999.toInt(), isDark = false)
         val heard = mutableListOf<Boolean>()
         onMain {
-            val before = first.screen.signsChanged
-            first.screen.signsChanged = { before?.invoke(it); heard += it }
-            heard.clear()
+            hears(heard)
             first.findViewById<View>(Shell.id.browserMore).performClick()
             assertTrue("it is open", first.screen.isSheetOpen)
             assertEquals("nothing is dark yet", emptyList<Boolean>(), heard.toList())
@@ -193,9 +207,8 @@ class SignsOnThePhoneTest : PagesTest() {
         opens("#999999")
         onMain { first.findViewById<View>(Shell.id.browserMore).performClick() }
         isReadable("finger-sheet", null, isDark = true)
-        fun sheets(view: View): List<PlainSheet> = if (view is PlainSheet) listOf(view) else (view as? ViewGroup)?.children?.flatMap(::sheets)?.toList().orEmpty()
         val at = IntArray(2)
-        val (sheet, paper) = onMain { sheets(first.screen).single { it.isOpen }.let { it to it.getChildAt(1) } }
+        val (sheet, paper) = onMain { sheetNow().let { it to it.getChildAt(1) } }
         onMain { paper.getLocationOnScreen(at) }
         val (x, top) = at[0] + paper.width / 2f to at[1] + 20f
         val bottom = sheet.height - 40f
@@ -215,5 +228,29 @@ class SignsOnThePhoneTest : PagesTest() {
         } finally {
             finger(MotionEvent.ACTION_UP, top)
         }
+    }
+}
+
+/** In the wide window of an open fold, where More hangs from its button and the page keeps its light. */
+@RunWith(AndroidJUnit4::class)
+class SignsOverAPopoverTest : SignsTest(hasFieldSheet = false) {
+    @Test fun aPopoverTurnsNothing() {
+        night(true)
+        opens("#999999")
+        val gray = 0xFF999999.toInt()
+        isReadable("popover-before", gray, isDark = false)
+        val heard = mutableListOf<Boolean>()
+        onMain {
+            hears(heard)
+            assertTrue(first.findViewById<View>(Shell.id.browserMore).performClick())
+        }
+        eventually("it is open") { true.takeIf { first.screen.isSheetOpen && sheetNow().getChildAt(1).run { isLaidOut && width > 0 } } }
+        // Waits, so that it stands, and the strip has the page's own gray: nothing dims it, as a card would.
+        isReadable("popover", gray, isDark = false)
+        onMain { sheetNow().let { assertTrue("a popover, ${it.getChildAt(1).width} of ${it.width}", it.getChildAt(1).width < it.width * 2 / 3) } }
+        onMain { first.screen.back() }
+        eventually("it is gone") { true.takeIf { !first.screen.isSheetOpen } }
+        isReadable("popover-after", gray, isDark = false)
+        assertEquals("the signs never turned", emptyList<Boolean>(), onMain { heard.toList() })
     }
 }

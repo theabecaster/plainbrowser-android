@@ -4,10 +4,10 @@
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
 # and then of a tab that comes from the disk (`PagesAfterTheProcessTest`).
 #
-#   scripts/pages-phone.sh <folder> [keys | keyboard | signs | failed | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
+#   scripts/pages-phone.sh <folder> [keys | keyboard | signs | popover | failed | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
 #
 # The folder holds app.apk (Plain Dev, debug) and app-test.apk. It refuses a device that has one of the two apps: its data is somebody's. It installs them, runs
-# the tests, the last two in a process each, and takes them away. The pages come from the test, one plays silence, and it changes no setting. About three minutes; `keys` alone half a one.
+# the tests, the last two in a process each, and takes them away. The pages come from the test, one plays silence, and it changes no setting. About three minutes; `keys` alone half a one. `popover` needs a window of 600 dp: an open fold.
 # Exit 1: something is not as it must be. Exit 2: refused.
 set -u
 : ${ANDROID_SERIAL:?} ${ANDROID_HOME:?}
@@ -37,7 +37,7 @@ tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePho
 sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest,com.plainbrowser.app.FavoritesInAWindowTest
 # The first looks at the picture of Recents, where a person's own apps stand, the second tells Android which app owns a link, and the third has the computer for a neighbour: only on an emulator.
 [[ $ANDROID_SERIAL == emulator-* ]] && tests+=,com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest
-if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest sheets=; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest sheets=; elif [[ ${2:-} == signs ]]; then tests=com.plainbrowser.app.SignsOnThePhoneTest sheets=; elif [[ ${2:-} == failed ]]; then tests=com.plainbrowser.app.FailedLoadsOnThePhoneTest sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest sheets=; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2" sheets=; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi
+if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest sheets=; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest sheets=; elif [[ ${2:-} == signs ]]; then tests=com.plainbrowser.app.SignsOnThePhoneTest sheets=; elif [[ ${2:-} == popover ]]; then tests=com.plainbrowser.app.SignsOverAPopoverTest sheets=; elif [[ ${2:-} == failed ]]; then tests=com.plainbrowser.app.FailedLoadsOnThePhoneTest sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest sheets=; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2" sheets=; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi
 # Another run's crash is none of ours.
 begun=$(on date +%s.000 | tr -d '\r')
 isBad=0
@@ -49,7 +49,7 @@ judge() {
 }
 output=$(run 8 $tests); judge
 [[ -n $sheets ]] && { on am force-stop $app; output=$(run 5 $sheets); judge }
-[[ ${2:-} == (|signs) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/signs shots/ >/dev/null }
+[[ ${2:-} == (|signs|popover) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/signs shots/ >/dev/null }
 # The permission cannot be taken back in a running process.
 if [[ $ANDROID_SERIAL == emulator-* && ${2:-} == (|links-and-neighbours) ]]; then on pm revoke $app android.permission.ACCESS_LOCAL_NETWORK; on am force-stop $app; output=$(run 1 com.plainbrowser.app.LocalNetworkBesideSettingsTest); judge; fi
 # Each a process of its own: the second finds on the disk what the first left.
