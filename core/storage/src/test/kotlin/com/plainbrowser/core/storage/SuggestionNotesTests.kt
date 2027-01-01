@@ -93,7 +93,8 @@ class SuggestionNotesTests {
             notes.update { it.answer(accepted = false) }
             notes.flush()
         }
-        assertEquals(1, lines.size)
+        // The change begins to write by itself. Where that has failed before the flush begins, the flush is a second try.
+        assertTrue(lines.size in 1..2, "${lines.size} lines")
         assertEquals(DarkPagesSuggestion.Declined, notes.record.value?.state)
         database.writer.write { it.execute("DROP TRIGGER temp.broken") }
         notes.flush()
