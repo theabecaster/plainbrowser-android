@@ -23,7 +23,7 @@ class ManifestRulesTest {
 
     private val whole = """
         <uses-permission android:name="android.permission.INTERNET"/>
-        <permission android:name="com.plainbrowser.app.PRIVATE" android:protectionLevel="signature"/>
+        <permission android:name="com.plainbrowser.android.PRIVATE" android:protectionLevel="signature"/>
         <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
     """
     private val attributes = """android:allowBackup="false" android:dataExtractionRules="@xml/nothing_leaves""""
@@ -33,7 +33,7 @@ class ManifestRulesTest {
     """
 
     private fun manifest(outside: String = whole, application: String = attributes, inside: String = this.inside) =
-        """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.plainbrowser.app">$outside<application android:label="Plain" $application>$inside</application></manifest>"""
+        """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.plainbrowser.android">$outside<application android:label="Plain" $application>$inside</application></manifest>"""
 
     private fun faults(text: String, build: String = "prodBrowserRelease", done: String = "F4.1, A1.1", table: String = this.table) =
         ManifestRules(table, "**Steps done:** $done.\n").faults(build, text)

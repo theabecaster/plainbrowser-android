@@ -145,6 +145,6 @@ val FixedChoices.profileNameMax get() = 40
  */
 val FixedChoices.passportUpdateURLs get() = passportUpdateURLsValue
 private val passportUpdateURLsValue = StoreLinks(
-    first = "market://details?id=com.plainbrowser.app",
-    fallback = "https://play.google.com/store/apps/details?id=com.plainbrowser.app",
+    first = "market://details?id=com.plainbrowser.android",
+    fallback = "https://play.google.com/store/apps/details?id=com.plainbrowser.android",
 )

@@ -326,7 +326,7 @@ class Leaving(Phone):
         self.assertEqual(sum("am instrument" in line for line in self.now()["log"]), 1)
 
     def test_only_our_two_apps_are_installed(self):
-        for app, tests in (("org.somebody.app", TESTS), (APP, "org.somebody.tests"), (TESTS, APP), ("com.plainbrowser.app", TESTS)):
+        for app, tests in (("org.somebody.app", TESTS), (APP, "org.somebody.tests"), (TESTS, APP), ("com.plainbrowser.android", TESTS)):
             (self.folder / "two/app.apk").write_text(f"{app}\n")
             (self.folder / "two/benchmark.apk").write_text(f"{tests}\n")
             self.phone(launchDisplay=[{DISPLAY: [400.0]}])

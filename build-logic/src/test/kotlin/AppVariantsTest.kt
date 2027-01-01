@@ -42,7 +42,7 @@ class AppVariantsTest {
 
     @Test fun theBuildsAndWhatTheyAre() {
         val dev = "com.plainbrowser.app.dev \"plainbrowser.dev\" \"api.dev.plainbrowser.com\""
-        val prod = "com.plainbrowser.app \"plainbrowser\""
+        val prod = "com.plainbrowser.android \"plainbrowser\""
         val expected = listOf("Full", "Browser").flatMap { edition ->
             listOf(
                 "dev${edition}Debug $dev r8=false debuggable=true profileable=false key=debug 1.0.0",
@@ -72,7 +72,7 @@ class AppVariantsTest {
                 listOf(
                     "dev${edition}Debug com.plainbrowser.app.dev ${dev.replace("false", "true")}", "dev${edition}Traffic com.plainbrowser.app.dev${if (fixture) ".traffic" else ""} $dev",
                     "dev${edition}Benchmark com.plainbrowser.app.dev $dev", "dev${edition}Release com.plainbrowser.app.dev $dev",
-                    "prod${edition}Debug com.plainbrowser.app ${dev.replace("false", "true")}", "prod${edition}Release com.plainbrowser.app $shipped",
+                    "prod${edition}Debug com.plainbrowser.android ${dev.replace("false", "true")}", "prod${edition}Release com.plainbrowser.android $shipped",
                 )
             } + "devBrowserPreview com.plainbrowser.app.dev.preview $dev"
             val found = runner(":app:builds", "-Pplain.trafficFixture=$fixture").build().output.lines().filter { it.startsWith("build ") }.map { line ->
@@ -83,6 +83,15 @@ class AppVariantsTest {
             }
             assertEquals(expected.sorted().joinToString("\n"), found.sorted().joinToString("\n"))
         }
+    }
+
+    /** "Update Plain" opens the store's page of the app that ships: the links and the build name one id. */
+    @Test fun theStoreLinksNameTheAppThatShips() {
+        val links = gradleDir.resolveSibling("core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/FixedChoicesPassport.kt").readText().substringAfter("passportUpdateURLsValue = StoreLinks(").substringBefore("\n)")
+        val named = Regex("""details\?id=([^"&]+)"""").findAll(links).map { it.groupValues[1] }.toList()
+        val shipped = runner(":app:builds").build().output.lines().filter { it.startsWith("build prod") && "Release " in it }.map { it.split(' ')[2] }
+        assertEquals(listOf(2, 2), listOf(named.size, shipped.size), "two links, two editions")
+        assertEquals(shipped.toSet(), named.toSet())
     }
 
     @Test fun aBuildThatNeedsTheDevKeySaysSo() {

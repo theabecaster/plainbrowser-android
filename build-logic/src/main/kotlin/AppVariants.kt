@@ -24,14 +24,16 @@ import java.security.MessageDigest
 import java.security.cert.X509Certificate
 import javax.inject.Inject
 
-private const val APPLICATION_ID = "com.plainbrowser.app"
 private const val DEV_HOST = "api.dev.plainbrowser.com"
 private const val PROD_HOST = "api.plainbrowser.com"
 
-/** What a build of each `env` is. The link scheme comes from here alone, never from the build type (FE-064). */
-private enum class Env(val label: String, val scheme: String, val suffix: String?) {
-    DEV("Plain Dev", "plainbrowser.dev", ".dev"),
-    PROD("Plain", "plainbrowser", null);
+/**
+ * What a build of each `env` is. The link scheme comes from here alone, never from the build type (FE-064). The id is the app's name for Android and
+ * the store alone: classes keep the package `com.plainbrowser.app` in every build.
+ */
+private enum class Env(val label: String, val scheme: String, val id: String) {
+    DEV("Plain Dev", "plainbrowser.dev", "com.plainbrowser.app.dev"),
+    PROD("Plain", "plainbrowser", "com.plainbrowser.android");
 
     val key = name.lowercase()
 }
@@ -76,7 +78,6 @@ internal fun Project.plainApp(android: ApplicationExtension, components: Applica
         buildFeatures.buildConfig = true
         // 42 KB that nobody reads (TestCode.kt), and what Android's tools leave out by themselves as long as nobody names a pattern.
         androidResources.ignoreAssetsPatterns += "!$SUFFIX_LIST:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~".split(':')
-        defaultConfig.applicationId = APPLICATION_ID
         defaultConfig.targetSdk = PlainSdk.TARGET
         defaultConfig.versionName = providers.gradleProperty("plain.versionName").get()
         defaultConfig.versionCode = providers.gradleProperty("plain.versionCode").get().toInt()
@@ -91,7 +92,7 @@ internal fun Project.plainApp(android: ApplicationExtension, components: Applica
         flavorDimensions += listOf("env", "edition")
         for (env in Env.entries) productFlavors.create(env.key) {
             dimension = "env"
-            applicationIdSuffix = env.suffix
+            applicationId = env.id
             manifestPlaceholders["appLabel"] = env.label
             manifestPlaceholders["linkScheme"] = env.scheme
             buildConfigField("String", "LINK_SCHEME", "\"${env.scheme}\"")
@@ -266,9 +267,8 @@ internal fun Project.plainAppTest(android: TestExtension, components: TestAndroi
         flavorDimensions += listOf("env", "edition")
         for (env in Env.entries) productFlavors.create(env.key) {
             dimension = "env"
-            val tested = APPLICATION_ID + env.suffix.orEmpty()
-            buildConfigField("String", "TESTED_APP", "\"$tested\"")
-            manifestPlaceholders["testedApp"] = tested
+            buildConfigField("String", "TESTED_APP", "\"${env.id}\"")
+            manifestPlaceholders["testedApp"] = env.id
         }
         for (edition in editions) productFlavors.create(edition) { dimension = "edition" }
         // The tests run in a process of their own: the app may be shrunk while they are not, and a test outlives an app it ends.

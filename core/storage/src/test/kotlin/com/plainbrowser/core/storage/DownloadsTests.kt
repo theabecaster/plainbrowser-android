@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private const val PLAIN = "com.plainbrowser.app"
+private const val PLAIN = "com.plainbrowser.android"
 
 /** iOS's `DownloadEntryTests`. Its migration to `v19` is one of Android's baseline (`SchemaTests`). */
 class DownloadsTests {

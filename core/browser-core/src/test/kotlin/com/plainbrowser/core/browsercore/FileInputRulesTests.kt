@@ -46,8 +46,8 @@ class FileInputRulesTests {
         for (loose in listOf(arrayOf(), arrayOf("image/*"), arrayOf(".pdf", ".png"))) assertEquals(Save("application/octet-stream", null), chooser(*loose, wants = Wants.Save))
     }
 
-    private val own = setOf("com.plainbrowser.app.files", "com.plainbrowser.app.start")
-    private val camera = "content://com.plainbrowser.app.files/camera/1"
+    private val own = setOf("com.plainbrowser.android.files", "com.plainbrowser.android.start")
+    private val camera = "content://com.plainbrowser.android.files/camera/1"
     private fun allowed(vararg given: String, wants: Wants = Wants.One, camera: String? = null) = FileInputRules.allowed(given.toList(), FileAsk(wants), own, camera)
 
     @Test fun whatAPickerGaveGoesToThePage() {
@@ -62,14 +62,14 @@ class FileInputRulesTests {
 
     @Test fun nothingOfPlainsOwnGoesToThePage() {
         val bad = listOf(
-            "file:///data/data/com.plainbrowser.app/files/a", "/data/a", "", "https://a.example/", "content:/a", "content:///a", "CONTENT://media/a", camera,
-            "content://com.plainbrowser.app.files", "content://com.plainbrowser.app.files?a", "content://com.plainbrowser.app.files#a", "content://com.plainbrowser.app.files\\a",
-            "content://0@com.plainbrowser.app.files/a", "content://a@0@com.plainbrowser.app.start/a", "content://com%2Eplainbrowser.app.files/a", "content://0%40com.plainbrowser.app.files/a",
-            "content://COM.plainbrowser.app.files/a", "content://%zz/a",
+            "file:///data/data/com.plainbrowser.android/files/a", "/data/a", "", "https://a.example/", "content:/a", "content:///a", "CONTENT://media/a", camera,
+            "content://com.plainbrowser.android.files", "content://com.plainbrowser.android.files?a", "content://com.plainbrowser.android.files#a", "content://com.plainbrowser.android.files\\a",
+            "content://0@com.plainbrowser.android.files/a", "content://a@0@com.plainbrowser.android.start/a", "content://com%2Eplainbrowser.android.files/a", "content://0%40com.plainbrowser.android.files/a",
+            "content://COM.plainbrowser.android.files/a", "content://%zz/a",
         )
         for (address in bad) assertEquals(emptyList<String>(), allowed(address), address)
         assertEquals(emptyList<String>(), allowed("content://media/a", bad[0], wants = Wants.Many), "one bad address spoils the rest")
         for (sign in listOf(" ", "\n", "\r", "\t", "\u007f", "%0a", "%20")) assertEquals(emptyList<String>(), allowed("content://com.plain${sign}browser.app.files/camera/1"), sign)
-        assertEquals(emptyList<String>(), allowed("content://com.plainbrowser.app.files/camera/2", camera = camera), "another file of the camera's folder")
+        assertEquals(emptyList<String>(), allowed("content://com.plainbrowser.android.files/camera/2", camera = camera), "another file of the camera's folder")
     }
 }

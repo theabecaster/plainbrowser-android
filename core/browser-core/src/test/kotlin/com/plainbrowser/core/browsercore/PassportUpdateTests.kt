@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 class PassportUpdateTests {
     @Test fun everyInstallOpensPlainsStorePage() {
         val urls = FixedChoices.passportUpdateURLs
-        assertEquals("market://details?id=com.plainbrowser.app", urls.first)
-        assertEquals("https://play.google.com/store/apps/details?id=com.plainbrowser.app", urls.fallback)
+        assertEquals("market://details?id=com.plainbrowser.android", urls.first)
+        assertEquals("https://play.google.com/store/apps/details?id=com.plainbrowser.android", urls.fallback)
     }
 }
