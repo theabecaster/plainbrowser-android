@@ -19,7 +19,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -331,11 +330,7 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
     }
 
     @Test fun theMenuOfARowDeletes() = inSheet { activity ->
-        val held = row("Heron").place()
-        assertTrue(row("Heron").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
-        has("Copy Link")
-        frames()
-        for (word in listOf("Open", "Copy Link", "Delete")) assertFalse("$word beside the row", Rect.intersects(held, words(word).first { it.isVisibleToUser }.place()))
+        holds("Heron", "Open", "Rename", "Copy Link", "Delete")
         picture(activity, "row-menu")
         press("Delete")
         hasNot("Heron")

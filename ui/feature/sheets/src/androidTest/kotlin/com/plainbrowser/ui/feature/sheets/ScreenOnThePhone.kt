@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
@@ -138,6 +139,17 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     protected fun row(title: String) = waitFor(title) { byId(rows).firstOrNull { row -> row.all().any { "${it.text}" == title } } }
     protected fun has(text: String) = until(text) { words(text).isNotEmpty() }
     protected fun hasNot(text: String) = until("$text gone") { words(text).isEmpty() }
+
+    /** Holds the row: its menu says [items] from above down, and stands beside the row, which stays to be seen. */
+    protected fun holds(title: String, vararg items: String) {
+        val held = Rect().also(row(title)::getBoundsInScreen)
+        assertTrue(row(title).performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        for (item in items) has(item)
+        frames()
+        val places = items.map { item -> Rect().also(words(item).first { it.isVisibleToUser }::getBoundsInScreen) }
+        assertEquals(items.toList(), items.indices.sortedBy { places[it].top }.map { items[it] })
+        for ((item, place) in items.zip(places)) assertFalse("$item beside the row: $place, $held", Rect.intersects(held, place))
+    }
 
     /** A finger on the row's middle that goes [by] of its width. */
     protected fun drags(row: AccessibilityNodeInfo, by: Float, ends: Int = MotionEvent.ACTION_UP) {

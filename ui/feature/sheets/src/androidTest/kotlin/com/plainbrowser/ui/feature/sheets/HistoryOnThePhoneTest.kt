@@ -100,8 +100,7 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
     }
 
     @Test fun theMenuOfARowCopiesAndDeletes() = inSheet { _ ->
-        assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
-        has("Open")
+        holds("Example", "Open", "Copy Link", "Delete")
         press("Copy Link")
         until("the copy") { onMain { asked.toList() } == listOf("copy https://example.org/") }
         assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))

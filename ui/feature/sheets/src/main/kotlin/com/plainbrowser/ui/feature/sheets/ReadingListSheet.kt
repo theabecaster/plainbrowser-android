@@ -152,7 +152,7 @@ private const val SIGN = "\u0001"
                         MenuItem.Action(copy, glyph = Glyph.CopyLink) { actions.copy(row.url) },
                     )),
                     MenuSection(listOf(MenuItem.Action(delete, glyph = Glyph.Delete, isDestructive = true) { model.delete(row) })),
-                ), row.title,
+                ), row.title, ofRow = place,
             )
         }) { PageRowLabel(row.title, row.detail(), titleLines = 2) }
     }

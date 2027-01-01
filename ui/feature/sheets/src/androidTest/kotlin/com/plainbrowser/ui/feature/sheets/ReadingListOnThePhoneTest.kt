@@ -178,20 +178,18 @@ class ReadingListOnThePhoneTest : ScreenOnThePhone("readingList", rows = "readin
     }
 
     @Test fun theMenuOfARowMarksCopiesAndDeletes() = inSheet { activity ->
-        fun menu(title: String) = assertTrue(row(title).performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
-        menu("Example")
-        has("Mark as Read")
-        frames()
+        fun menu(title: String, mark: String) = holds(title, "Open", mark, "Copy Link", "Delete")
+        menu("Example", "Mark as Read")
         picture(activity, "row-menu")
         press("Mark as Read")
         until("read") { state("Example") == "Read" }
-        menu("Bread")
+        menu("Bread", "Mark as Unread")
         press("Mark as Unread")
         until("unread") { state("Bread") == "Unread" }
-        menu("Bread")
+        menu("Bread", "Mark as Read")
         press("Copy Link")
         until("the copy") { onMain { asked.toList() } == listOf("copy https://example.net/bread") }
-        menu("Bread")
+        menu("Bread", "Mark as Read")
         press("Delete")
         hasNot("Bread")
     }
@@ -211,6 +209,7 @@ class ReadingListOnThePhoneTest : ScreenOnThePhone("readingList", rows = "readin
         has("Bread")
         type("dinosaurs")
         has("No Results for “dinosaurs”")
+        frames()
         picture(activity, "no-hit")
         press("Clear")
         has("Birds of the coast")
