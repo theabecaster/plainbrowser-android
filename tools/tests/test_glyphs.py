@@ -11,8 +11,6 @@ import glyph_ink  # noqa: E402
 DRAWABLES = ROOT / "ui/design-system/src/main/res/drawable"
 # Wider on the iPhone than the box, at which Android cuts a drawing.
 WIDER = {"translate": 1046, "readLater": 1049}
-# The iPhone draws nothing under that name.
-UNMEASURED = {"closePane"}
 
 
 def vector(body):
@@ -47,8 +45,8 @@ class Glyphs(unittest.TestCase):
             left, top, right, bottom = glyph_ink.ink(xml)
             self.assertTrue(min(left, top) >= -1 and max(right, bottom) <= 961, (glyph, left, top, right, bottom))
 
-    def test_what_is_not_measured_is_named(self):
-        self.assertEqual({glyph for glyph, _, side, _ in self.rows() if side is None}, UNMEASURED)
+    def test_each_sign_is_measured(self):
+        self.assertEqual([glyph for glyph, _, side, _ in self.rows() if side is None], [])
 
     def test_the_lines_of_our_own_drawings_are_as_thick_as_the_iphones(self):
         """A group scales the lines in it, and each is drawn that much wider. Google's are outlines, and nothing says how thick they are."""

@@ -86,7 +86,7 @@ class GlyphTests {
     /** What Material draws in another way, or with another meaning. Apple's own may not be copied. */
     @Test fun `signs that Material draws in another way are our own drawings`() {
         val ours = rows.filter { it.ours.startsWith("own(") }
-        for (name in listOf("copied", "checked", "pin", "pinned", "report", "notifications", "listen", "edit", "newMessage", "waiting", "reader", "files", "siteComments", "siteSettings", "desktopSite", "translate", "summarize", "sendInPlain", "verified", "copyLink", "favorites", "cookieBanners", "textSize", "previousTab", "nextTab")) assertTrue(name, ours.any { it.name == name })
+        for (name in listOf("copied", "checked", "pin", "pinned", "report", "notifications", "listen", "edit", "newMessage", "waiting", "reader", "files", "siteComments", "siteSettings", "desktopSite", "translate", "summarize", "sendInPlain", "verified", "copyLink", "favorites", "cookieBanners", "textSize", "previousTab", "nextTab", "closePane")) assertTrue(name, ours.any { it.name == name })
         for (row in rows) assertEquals(row.name, row in ours, "Plain's own drawing." in file(row.name).readText())
     }
 

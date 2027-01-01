@@ -24,6 +24,7 @@ import android.widget.EditText
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.BarInk
+import com.plainbrowser.ui.designsystem.Caret
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.GlyphSize
 import com.plainbrowser.ui.designsystem.Palette
@@ -66,7 +67,7 @@ internal class AddressText(context: Context, announce: (String) -> Unit) : EditT
     val markTrim = if (mark == null) 0 else (markSide * 0.1f).roundToInt()
 
     private val caret = GradientDrawable().apply {
-        val wide = (CARET_WIDTH * resources.displayMetrics.density).roundToInt()
+        val wide = (Caret.WIDTH * resources.displayMetrics.density).roundToInt()
         setSize(wide, 0)
         cornerRadius = wide / 2f
     }
@@ -78,7 +79,7 @@ internal class AddressText(context: Context, announce: (String) -> Unit) : EditT
         compoundDrawablePadding = (Spacing.m * resources.displayMetrics.density).roundToInt() - markTrim
         setTextStyle(TextStyle.Body)
         // Android draws it from the line's top to its bottom, and beyond both by its padding.
-        val beyond = maxOf(0, (CARET_HEIGHT * textSize).roundToInt() - paint.fontMetricsInt.run { descent - ascent })
+        val beyond = maxOf(0, (Caret.HEIGHT * textSize).roundToInt() - paint.fontMetricsInt.run { descent - ascent })
         caret.setPadding(0, beyond / 2, 0, beyond - beyond / 2)
         textCursorDrawable = caret
         // One line that scrolls. It must come before the listeners: it sets the text again.
@@ -386,13 +387,5 @@ internal class AddressText(context: Context, announce: (String) -> Unit) : EditT
     override fun onConfigurationChanged(newConfig: Configuration?) {
         super.onConfigurationChanged(newConfig)
         requestLayout()
-    }
-
-    /** The iPhone's caret, measured on its pictures. */
-    private companion object {
-        /** In dp. */
-        const val CARET_WIDTH = 2f
-        /** Of the text's size: 22 points at 17, 30 at 23. */
-        const val CARET_HEIGHT = 1.29f
     }
 }

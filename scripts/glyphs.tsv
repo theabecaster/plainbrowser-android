@@ -95,7 +95,7 @@ packages	shippingbox	package_2	-	-	724	52
 siteSettings	slider.horizontal.3	own(sliders)	-	-	668	54
 savePdf	arrow.down.doc	own(file)	-	-	712	53
 swapPanes	arrow.left.arrow.right	own(swap)	-	-	784	60
-closePane	rectangle.portrait.badge.xmark	tab_close	-	-	-	-
+closePane	xmark.rectangle.portrait	own(shut)	-	-	712	53
 otherPane	rectangle.split.2x1	own(halves)	-	yes	784	54
 sidePane	sidebar.trailing	own(side)	-	yes	784	53
 otherWindows	macwindow.on.rectangle	own(windows)	-	-	826	54

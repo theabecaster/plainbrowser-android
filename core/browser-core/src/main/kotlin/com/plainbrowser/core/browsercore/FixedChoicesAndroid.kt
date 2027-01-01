@@ -389,6 +389,9 @@ val FixedChoices.messagesDeletionsNotHere get() = 1000
  */
 val FixedChoices.pageSheetChipScale get() = 0.85f
 
+/** How long the caret of a field in Compose is there, and then away. Android's own fields, the address among them, take the same half second. */
+val FixedChoices.caretBlink get() = 500.milliseconds
+
 /**
  * Whether an allowed site's pop-up opens by itself also when it leads to another site. It goes there from an empty page, so that server takes it for what it is, another site's wish, and keeps back what it
  * keeps for the person's own. That rests on the engine: `WebViewHeldPopupsTests` looks at it in each new WebView. If one fails, false: such a pop-up is then held back and told.

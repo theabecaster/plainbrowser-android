@@ -53,6 +53,7 @@
   "windowGoneLook": "Android does not say that a task was closed; a window counts as closed only after two looks.",
   "windowLaunchWait": "Android does not say that a window it was asked for never came.",
   "pageSheetChipScale": "Many Android phones are narrower than the narrowest iPhone.",
+  "caretBlink": "On iOS the system draws the caret of every field.",
   "windowWakeWait": "Android may refuse to wake a task, and says nothing.",
   "privateFilesAside": "Android's private tabs are in several files, and one that does not open is kept for a while (plan 04, D8).",
   "hapticLatest": "On iOS a number private to HapticFigurePlayer. Here it also holds for a call that waited in the motor's own thread.",

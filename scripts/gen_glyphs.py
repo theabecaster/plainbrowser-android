@@ -335,6 +335,11 @@ def folder():
             ("M205,410H755", 50, None)]
 
 
+def shut():
+    """A pane, and the cross that closes it."""
+    return [(box(180, 90, 780, 870, 110), LINE, None), ("M350,350L610,610M610,350L350,610", LINE, None)]
+
+
 def remark():
     """A round bubble with two lines of text, its tail at the lower left."""
     return [("M250,125H710A150,150 0 0 1 860,275V545A150,150 0 0 1 710,695H490L335,835V695H250A150,150 0 0 1 100,545V275A150,150 0 0 1 250,125Z", LINE, None),
@@ -536,7 +541,7 @@ SIGNS = {
     "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
-    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "remark": lambda _: remark(),
+    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
     "tick": lambda _: [(ticked(480, 480, 600), LINE, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),

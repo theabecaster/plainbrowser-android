@@ -1859,6 +1859,8 @@ A WebView without a page shows a surface of its own, black at night and white by
   | Any | Kana, Hangul, Indian and all other scripts, or two scripts at once | No |
 
 - **While the keyboard is up, Plain changes the text by ordinary edits** (`AddressText.fill`): a completion that is taken, Clear, a suggestion that fills the field. `setText` gives the keyboard a new session, and Android drops a key that still comes over the old one. A Return right after it was lost that way.
+- **Every field has one caret** (`Caret`): 2 dp wide, 1.29 of the text high, round ends, the accent of its ground (`accent` in the bar, `accentOnPaper` in a sheet), half a second there and half a second away, and still while somebody types. Compose's own can be neither round nor higher than its line, so
+  `PlainTextField` draws it, and every field in Compose is one of these.
 - **The hint stands where the caret is,** in both directions. Android puts a hint in Latin letters at the left of a mirrored layout, away from the caret. It ends with dots where it does not fit, and TalkBack gets all of it.
 - **"Dictation is off…" is not used.** Android has no such switch for the whole phone.
 - **An address copied in a private window is marked as sensitive** (`Clips`). Since Android 13 the system shows what was copied, which the iPhone does not; the mark hides the text there and in a keyboard's list. It is a wish and no protection: the clip can be

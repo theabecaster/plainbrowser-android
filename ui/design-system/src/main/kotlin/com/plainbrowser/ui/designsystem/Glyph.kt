@@ -181,7 +181,7 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     SiteSettings("slider.horizontal.3", R.drawable.glyph_site_settings),
     SavePdf("arrow.down.doc", R.drawable.glyph_save_pdf),
     SwapPanes("arrow.left.arrow.right", R.drawable.glyph_swap_panes),
-    ClosePane("rectangle.portrait.badge.xmark", R.drawable.glyph_close_pane),
+    ClosePane("xmark.rectangle.portrait", R.drawable.glyph_close_pane),
     OtherPane("rectangle.split.2x1", R.drawable.glyph_other_pane),
     SidePane("sidebar.trailing", R.drawable.glyph_side_pane),
     OtherWindows("macwindow.on.rectangle", R.drawable.glyph_other_windows),

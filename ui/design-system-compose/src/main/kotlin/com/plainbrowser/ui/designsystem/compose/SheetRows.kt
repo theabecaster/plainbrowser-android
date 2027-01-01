@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Text
@@ -35,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -276,14 +273,14 @@ private const val COLUMN = 28f
     // As on the iPhone the field is 36 high, or as its text, in a row of 52 that takes the finger.
     Box(modifier.fillMaxWidth().heightIn(min = SheetList.lowest.dp).padding(vertical = 6.dp), Alignment.Center) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.07f)).heightIn(min = 36.dp).padding(start = 10.dp),
+            // Not clipped: at the largest text the caret is higher than the field.
+            Modifier.fillMaxWidth().background(ink.copy(alpha = 0.07f), RoundedCornerShape(50)).heightIn(min = 36.dp).padding(start = 10.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
             val isPrivate = isPrivateHere
             FieldGlyph(if (isPrivate) Glyph.PrivateMark else Glyph.Search, GlyphSize.FieldMark, if (isPrivate) Palette.privateAccent else Palette.inkSecondary)
-            BasicTextField(
-                state, Modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
-                textStyle = style(TextStyle.Body, Palette.ink), cursorBrush = SolidColor(Palette.accentOnPaper.color), lineLimits = TextFieldLineLimits.SingleLine,
+            PlainTextField(
+                state, style(TextStyle.Body, Palette.ink), Modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 decorator = { field ->
                     Box(contentAlignment = Alignment.CenterStart) {
