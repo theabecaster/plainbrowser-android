@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -231,7 +232,7 @@ private const val DIMMED = 0.35f
         isCopied = false
     }
     Row(
-        Modifier.fillMaxWidth().card(RoundedCornerShape(Metrics.rowHeight.dp / 2)).height(IntrinsicSize.Min).heightIn(min = Metrics.rowHeight.dp).padding(horizontal = Spacing.xs.dp),
+        Modifier.fillMaxWidth().card(RoundedCornerShape(ADDRESS_HEIGHT.dp / 2)).height(IntrinsicSize.Min).heightIn(min = ADDRESS_HEIGHT.dp).padding(horizontal = Spacing.xs.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (cell in listOfNotNull(address.back, address.forward)) RoundButton(cell, taps)
@@ -264,7 +265,7 @@ private const val DIMMED = 0.35f
     val copied = stringResource(Words.string.s_copied_8d525e5f)
     val face = face(cell.item, cell.isOn)
     Box(
-        Modifier.width(Metrics.controlSize.dp).height(Metrics.rowHeight.dp).clip(corner)
+        Modifier.width(Metrics.controlSize.dp).height(ADDRESS_HEIGHT.dp).clip(corner)
             .semantics { if (cell.item == PageSheetItem.CopyLink) liveRegion = LiveRegionMode.Polite }
             .cell(cell, taps, says = if (isCopied) copied else stringResource(face.name)),
         Alignment.Center,
@@ -273,13 +274,18 @@ private const val DIMMED = 0.35f
 
 // --- Tiles, chips and rows ---
 
+/** A sign is drawn from the middle of less room than its box takes: the iPhone's words stand that close to it. */
+private fun Modifier.signRoom(height: Float) = width(SIGN_WIDTH.dp).height(height.dp).wrapContentSize(unbounded = true)
+
+private val PageSheetFace.cellSize get() = if (glyph == Glyph.ReadLater) GlyphSize.SheetButtonWide else GlyphSize.SheetButton
+
 @Composable private fun Tile(cell: PageSheetCell, taps: Taps, scale: Float, modifier: Modifier) {
     val face = face(cell.item, cell.isOn)
     Column(
         modifier.heightIn(min = TILE_HEIGHT.dp).card(isOn = cell.isOn).cell(cell, taps).padding(Spacing.xs.dp, Spacing.m.dp, Spacing.xs.dp, Spacing.s.dp),
         Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally,
     ) {
-        PlainGlyph(face.glyph, GlyphSize.Tile, null, color = cell.ink(off = Palette.ink.color))
+        PlainGlyph(face.glyph, if (face.glyph == Glyph.Translate) GlyphSize.TileWide else GlyphSize.Tile, null, Modifier.signRoom(TILE_SIGN), color = cell.ink(off = Palette.ink.color))
         Words(stringResource(face.caption), TextStyle.Footnote, cell.ink(off = Palette.inkSecondary.color), scale = scale)
     }
 }
@@ -313,7 +319,7 @@ internal fun wordScale(own: Int, room: Int): Float = if (own <= room) 1f else (r
             Modifier.clip(corner).cell(cell, taps).heightIn(min = Metrics.controlSize.dp).padding(vertical = Spacing.s.dp),
             Arrangement.spacedBy(Spacing.xs.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
-            PlainGlyph(face.glyph, GlyphSize.Row, null, color = cell.ink(off = Palette.ink.color))
+            PlainGlyph(face.glyph, face.cellSize, null, Modifier.signRoom(CHIP_SIGN), color = cell.ink(off = Palette.ink.color))
             Words(stringResource(face.caption), TextStyle.Footnote, cell.ink(off = Palette.inkSecondary.color), scale = scale)
         }
     }
@@ -342,15 +348,22 @@ internal fun wordScale(own: Int, room: Int): Float = if (own <= room) 1f else (r
 @Composable private fun FullRow(cell: PageSheetCell, taps: Taps) {
     val face = face(cell.item, cell.isOn)
     Row(
-        Modifier.fillMaxWidth().card().cell(cell, taps).heightIn(min = Metrics.rowHeight.dp).padding(PaddingValues(Spacing.l.dp, Spacing.m.dp)),
+        Modifier.fillMaxWidth().card().cell(cell, taps).heightIn(min = ROW_HEIGHT.dp).padding(PaddingValues(Spacing.l.dp, Spacing.m.dp)),
         Arrangement.spacedBy(Spacing.m.dp), Alignment.CenterVertically,
     ) {
-        PlainGlyph(face.glyph, GlyphSize.Row, null, color = cell.ink(off = Palette.ink.color))
+        PlainGlyph(face.glyph, face.cellSize, null, Modifier.signRoom(CHIP_SIGN), color = cell.ink(off = Palette.ink.color))
         Words(stringResource(face.name), TextStyle.Body, cell.ink(on = Palette.ink.color, off = Palette.ink.color), Modifier.weight(1f), lines = Int.MAX_VALUE, align = TextAlign.Start)
         if (cell.item.opensMenu) PlainGlyph(Glyph.Disclosure, GlyphSize.Disclosure, null, color = Palette.inkSecondary.color)
     }
 }
 
-private const val TILE_HEIGHT = 72f
+// The iPhone's cards, measured from hairline to hairline. Compose lets a finger and TalkBack find a row 48 high: it reaches into the gaps.
+private const val ADDRESS_HEIGHT = 50f
+private const val TILE_HEIGHT = 69.3f
+private const val ROW_HEIGHT = 46f
+/** The room of a sign over or beside its words, so that both stand where the iPhone's do. */
+private const val TILE_SIGN = 24f
+private const val CHIP_SIGN = 18f
+private const val SIGN_WIDTH = 24f
 /** So many share a row equally. */
 private const val EVEN_CHIPS = 4

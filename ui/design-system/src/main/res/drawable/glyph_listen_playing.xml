@@ -4,9 +4,9 @@
     android:viewportWidth="960" android:viewportHeight="960">
 <group android:pivotX="480" android:pivotY="480" android:scaleX="0.8484" android:scaleY="0.8484">
     <group>
-        <clip-path android:pathData="M0,0H960V960H0ZM734,510A254,254 0 0 0 226,510L278,510A202,202 0 0 1 682,510Z" />
-        <clip-path android:pathData="M0,0H960V960H0ZM326.2,527.3A46,46 0 0 0 237.8,552.7L273.8,677.7A46,46 0 0 0 362.2,652.3Z" />
-        <clip-path android:pathData="M0,0H960V960H0ZM722.2,552.7A46,46 0 0 0 633.8,527.3L597.8,652.3A46,46 0 0 0 686.2,677.7Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM634,662C745,490 725,244 480,244C235,244 215,490 326,662L352,640C283,518 281,296 480,296C679,296 677,518 608,640Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM387.4,552.3A44,44 0 0 0 302.6,575.7L326.6,662.7A44,44 0 0 0 411.4,639.3Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM657.4,575.7A44,44 0 0 0 572.6,552.3L548.6,639.3A44,44 0 0 0 633.4,662.7Z" />
         <path android:fillColor="#FF000000" android:pathData="M480,80A400,400 0 1 1 480,880A400,400 0 1 1 480,80Z" />
     </group>
 </group>

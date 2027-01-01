@@ -6,10 +6,15 @@
 Google's Material Symbols Rounded (Apache-2.0) come from their repo at one commit, Plain's own marks from the pinned iPhone app. Weights:
 an SF Symbol beside body text has lines of 1.44 dp (regular) and 1.93 dp (semibold) in a box of 24 dp, by the iPhone's own mark, which was
 drawn to sit among them. Material's weights 300 and 400 have 1.5 and 2. Where Material draws another thing than the iPhone shows, Plain draws its own
-here, from the idea of the sign and numbers of its own: Apple's symbols are never copied, traced or converted, their licence does not allow it. Those
-of the bar have the weight that the iPhone's show in a picture of its bar.
+here, from the idea of the sign and numbers of its own. Those of the bar have the weight that the iPhone's show in a picture of its bar.
 
-Each drawing is then as large as the iPhone's sign, and its lines are as thick: glyphs.tsv records both.
+The limit: Apple's licence allows its symbols on Apple's systems alone. So no outline of one is ever exported, traced, copied or converted, and no drawing
+is fitted to one point by point. Draw from arcs, rounded boxes and straight lines, with round numbers, until a person gets the same impression: the idea,
+the proportions and the line. A curve that differs a little is fine. Only a sign's size and the thickness of its lines are measured, in
+stills of the iPhone app: no tool of ours draws Apple's symbols.
+
+Each drawing is then as large as the iPhone's sign, and its lines are as thick: glyphs.tsv records both. The page sheet shows its signs larger, and there
+the iPhone's lines are hardly thicker: a sign of it has a second drawing with finer lines, glyph_<name>_button.xml.
 """
 import functools
 import math
@@ -31,6 +36,7 @@ LICENSE = ROOT / "ui/design-system/src/main/assets/licenses/material-symbols.txt
 MATERIAL = "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
 WEIGHTS = {"": ("_wght300", "_wght200"), "_semibold": ("", "_wght300")}  # the usual one, and one whose lines are too thin. Material leaves its 400 out of a file's name
 WIDTHS = {"_wght200": 40, "_wght300": 60, "": 80}          # of the lines in Google's weights
+THICKER = {"package_2": 7}                                # than its weight says: a box of many short edges
 OWN = {"": "Regular", "_semibold": "Semibold"}
 # Plain's own marks have a drawing for each of the three scales of a symbol. The first letter is the template's; the number is the box beside the medium one's
 # (GlyphSize in Glyph.kt), so each drawing fills its box as the medium one does.
@@ -177,26 +183,30 @@ def folded(right, top, fold):
 
 def link():
     """Two links of a chain that hang in each other, along a slope. Each is open where the other lies over it."""
-    r, half, apart, aside = 125, 110, 150, 42
+    r, half, apart = 160, 120, 165
     s = math.sqrt(0.5)
+    near, far, aside = apart - half, apart + half, 75
     path = ""
     for side in (1, -1):
         # Along the slope and across it; the second link is the first one turned round.
         at = lambda x, y: points((SIDE / 2 + side * (x + y) * s, SIDE / 2 + side * (y - x) * s))
-        near, far, top, foot, lean = apart - half, apart + half, aside - r, aside + r, math.radians(20)
-        path += (f"M{at(near + half + 10, top)}L{at(far, top)}A{r},{r} 0 0 1 {at(far, foot)}L{at(near, foot)}"
-                 f"A{r},{r} 0 0 1 {at(near - r * math.sin(lean), aside - r * math.cos(lean))}")
+        path += f"M{at(near - math.sqrt(r * r - aside * aside), aside)}A{r},{r} 0 0 1 {at(near, -r)}L{at(far, -r)}A{r},{r} 0 0 1 {at(far, r)}L{at(near + 95, r)}"
     return [(path, LINE, None)]
 
 
 def star(x, y, r):
-    corners = [(x + (r if i % 2 == 0 else 0.45 * r) * math.sin(i * math.pi / 5), y - (r if i % 2 == 0 else 0.45 * r) * math.cos(i * math.pi / 5)) for i in range(10)]
+    inner = 0.4 * r
+    corners = [(x + (inner if i % 2 else r) * math.sin(i * math.pi / 5), y - (inner if i % 2 else r) * math.cos(i * math.pi / 5)) for i in range(10)]
     return f"M{points(corners[0])}" + "".join(f"L{points(c)}" for c in corners[1:]) + "Z"
+
+
+def favorite(isFilled):
+    return ([(star(480, 510, 400), None, None)] if isFilled else []) + [(star(480, 510, 400), LINE, None)]
 
 
 def favorites():
     """The two squares with a star on the one in front."""
-    return [(squares(), LINE, None), (star(588, 600, 150), None, None), (star(588, 600, 150), 30, None)]
+    return [(squares(), LINE, None), (star(588, 605, 175), None, None), (star(588, 605, 175), 30, None)]
 
 
 def warning():
@@ -316,17 +326,24 @@ def pile():
 def short():
     """Lines of text, and an arrow beside them that goes on under them."""
     head = "M715,670V830L845,750Z"
-    return [("M150,165V600A150,150 0 0 0 300,750H715M345,165H775M345,335H775M345,505H590", LINE, None), (head, None, None), (head, LINE, None)]
+    return [("M150,165V530A220,220 0 0 0 370,750H715M345,165H720M345,335H720M345,505H550", LINE, None), (head, None, None), (head, LINE, None)]
 
 
 def clock():
     """Nine o'clock."""
-    return [(circle(480, 480, 370) + "M480,255V480H315", LINE, None)]
+    return [(circle(480, 480, 370), LINE, None), ("M480,225V480H290", 48, None)]
 
 
 def text_page():
     """A page with three lines, its corners round."""
-    return [(box(190, 95, 770, 865, 115), LINE, None), ("M330,290H630M330,430H630M330,570H480", 52, None)]
+    return [(box(185, 95, 775, 865, 70), LINE, None), ("M330,290H630M330,430H630M330,570H480", 52, None)]
+
+
+def find_page():
+    """A page with two lines, and a glass before its lower right corner."""
+    x, y, r = 605, 675, 118
+    return [(box(155, 90, 690, 800, 70), LINE, outside(circle(x, y, r + LINE / 2 + GAP, 0))), ("M300,275H545M300,405H545", 52, None),
+            (circle(x, y, r) + f"M{points((x + r * math.sqrt(0.5), y + r * math.sqrt(0.5)))}L815,885", LINE, None)]
 
 
 def folder():
@@ -357,11 +374,12 @@ def remark():
 
 
 def sliders():
-    """Three lines, each with a round knob on it."""
-    path = ""
-    for y, x in ((215, 655), (480, 305), (745, 655)):
-        path += f"M110,{y}H{x - 95}M{x + 95},{y}H850" + box(x - 95, y - 65, x + 95, y + 65, 65)
-    return [(path, LINE, None)]
+    """Three lines, each with a round knob on it, whose own line is finer."""
+    lines = knobs = ""
+    for y, x in ((235, 655), (480, 305), (725, 655)):
+        lines += f"M110,{y}H{x - 120}M{x + 120},{y}H850"
+        knobs += box(x - 108, y - 72, x + 108, y + 72, 72)
+    return [(lines, LINE, None), (knobs, 48, None)]
 
 
 def desktop():
@@ -418,7 +436,8 @@ def swap():
 
 
 def glasses():
-    return [(circle(265, 505, 165) + circle(695, 505, 165) + "M427,475C450,435 510,435 533,475M103,475L45,455M857,475L915,455", LINE, None)]
+    """Two round glasses, a low bridge and short straight temples."""
+    return [(circle(250, 480, 160) + circle(710, 480, 160) + "M410,465Q480,430 550,465M90,480H35M870,480H925", LINE, None)]
 
 
 def gear():
@@ -532,15 +551,35 @@ def ring(isFilled):
 
 
 def phones():
-    """A band over the head and a full pad at each end of it, leaning inwards."""
-    return [("M160,600C95,350 230,130 480,130C730,130 865,350 800,600", LINE, None),
-            ("M217,570L278,770", 130, None), ("M743,570L682,770", 130, None)]
+    """A band over the head that runs down around the pads, a full one at each end, leaning inwards."""
+    return [("M215,755C95,520 110,130 480,130C850,130 865,520 745,755", LINE, None),
+            ("M255,620L295,765", ("pad", 145), None), ("M705,620L665,765", ("pad", 145), None)]
+
+
+def open_box(arrow):
+    """A box with round corners, and an arrow through a clean gap in its upper edge."""
+    return [(box(195, 335, 765, 870, 150), LINE, outside(box(385, 250, 575, 420, 1, turn=0))), (arrow, LINE, None)]
+
+
+def share():
+    return open_box("M480,100V590M350,230L480,100L610,230")
+
+
+def save():
+    return open_box("M480,140V650M350,520L480,650L610,520")
+
+
+def corners():
+    """The four round corners of a frame."""
+    near, far, r, arm = 150, 810, 120, 180
+    return [(f"M{near},{near + arm}V{near + r}A{r},{r} 0 0 1 {near + r},{near}H{near + arm}M{far - arm},{near}H{far - r}A{r},{r} 0 0 1 {far},{near + r}V{near + arm}"
+             f"M{far},{far - arm}V{far - r}A{r},{r} 0 0 1 {far - r},{far}H{far - arm}M{near + arm},{far}H{near + r}A{r},{r} 0 0 1 {near},{far - r}V{far - arm}", LINE, None)]
 
 
 def phones_disc():
     """The same, smaller and cut out of a disc, one part after the other."""
-    band = "M734,510A254,254 0 0 0 226,510L278,510A202,202 0 0 1 682,510Z"
-    return [(DISC, None, (outside(band), outside(bar(282, 540, 318, 665, 46)), outside(bar(678, 540, 642, 665, 46))))]
+    band = "M634,662C745,490 725,244 480,244C235,244 215,490 326,662L352,640C283,518 281,296 480,296C679,296 677,518 608,640Z"
+    return [(DISC, None, (outside(band), outside(bar(345, 564, 369, 651, 44)), outside(bar(615, 564, 591, 651, 44))))]
 
 
 def pencil(line, scale=1, dx=0, dy=0):
@@ -557,13 +596,13 @@ def note(line):
 
 # Each takes the width of its weight's line; those that have one weight leave it.
 SIGNS = {
-    "link": lambda _: link(), "favorites": lambda _: favorites(), "warning": lambda _: warning(), "letters": lambda _: letters(),
+    "link": lambda _: link(), "share": lambda _: share(), "save": lambda _: save(), "corners": lambda _: corners(), "star": lambda _: favorite(False), "star_full": lambda _: favorite(True), "favorites": lambda _: favorites(), "warning": lambda _: warning(), "letters": lambda _: letters(),
     "tab_back": lambda _: turn_page(-1), "tab_forward": lambda _: turn_page(1), "leave": lambda _: leave(), "cards": lambda _: cards(),
     "answer": lambda _: answer(), "pages": lambda _: pages(), "file": lambda _: file(), "somebody": lambda _: somebody(),
     "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
-    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
+    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),
@@ -597,7 +636,7 @@ def layers(ours, bold, scale, weight):
     if kind == "ring":
         return [(symbol("circle"), "thin", None), (within(symbol(name), 0.62), "thin", None)], source
     if kind == "frame":
-        return [(symbol("crop_free"), "thin", None), (within(symbol(name), 0.58), "thin", None)], source
+        return corners() + [(within(symbol(name), 0.58), "thin", None)], source
     if kind == "half":
         return [(symbol(name), "thin", None), (symbol(name + "+"), None, f"M0,0H{SIDE // 2}V{SIDE}H0Z")], source
     raise SystemExit(f"glyphs.tsv: {ours}")
@@ -610,7 +649,7 @@ def drawn(ours, bold, scale, mirrored, line, size):
     line = line or USUAL[bold]
     parts, source = layers(ours, bold, scale, weight)
     # Google's lines are outlines: what they lack goes around them.
-    lack = max(0, line - WIDTHS[weight] * size) / size
+    lack = max(0, line - WIDTHS[weight] * size - THICKER.get(ours, 0)) / size
     black, rounded = 'android:fillColor="#FF000000"', 'android:strokeLineCap="round" android:strokeLineJoin="round"'
     width = lambda w: f"{w:.1f}".removesuffix(".0")
     body = ""
@@ -620,6 +659,9 @@ def drawn(ours, bold, scale, mirrored, line, size):
             how = f'{black} android:fillAlpha="0.35"'
         elif kind == "thin" and lack > 1.5:
             how = f'{black} android:strokeColor="#FF000000" android:strokeWidth="{width(lack)}" {rounded}'
+        elif isinstance(kind, tuple):
+            # A full shape, which stays as wide when the lines get finer.
+            how = f'android:strokeColor="#FF000000" android:strokeWidth="{width(kind[1] / size)}" {rounded}'
         elif isinstance(kind, (int, float)):
             how = f'android:strokeColor="#FF000000" android:strokeWidth="{width(kind * line / BOLD[bold] / size)}" {rounded}'
         shape = f'<path {how} android:pathData="{path}" />\n'
@@ -654,8 +696,9 @@ def recorded(field, bold):
 
 def main():
     rows = [line.split("\t") for line in (ROOT / "scripts/glyphs.tsv").read_text().splitlines() if line and not line.startswith("#")]
-    wanted = [(glyph, ours, bold, scale, mirrored == "yes", recorded(inks, bold), recorded(lines, bold)) for glyph, _, ours, semibold, mirrored, inks, lines in rows
+    wanted = [(glyph, ours, bold, scale, mirrored == "yes", recorded(inks, bold), recorded(lines, bold)) for glyph, _, ours, semibold, mirrored, inks, lines, _ in rows
               for bold in (["", "_semibold"] if semibold == "yes" else [""]) for scale in (SCALES if ours.startswith("plain(") else [""])]
+    wanted += [(glyph, ours, "", "_button", mirrored == "yes", recorded(inks, ""), int(large)) for glyph, _, ours, _, mirrored, inks, _, large in rows if large != "-"]
     names = ["glyph_" + re.sub(r"([A-Z])", r"_\1", glyph).lower() + bold + scale + ".xml" for glyph, _, bold, scale, *_ in wanted]
     with ThreadPoolExecutor(12) as pool:
         texts = list(pool.map(lambda row: drawable(*row[1:]), wanted))

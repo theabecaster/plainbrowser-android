@@ -81,13 +81,17 @@ class PageAppearanceCard(context: Context) : FrameLayout(context) {
     private val column = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPaddingRelative(pixels(Spacing.l), pixels(Spacing.m), pixels(Spacing.s), pixels(Spacing.xs))
+        // The sign reaches over its line, into the padding.
+        clipChildren = false
+        clipToPadding = false
         addView(LinearLayout(context).apply {
             clipChildren = false
             // At the largest sizes the words take the sign's room: beside it they break in the middle of a word.
-            if (!isLarge(context)) addView(sign(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            val side = GlyphSize.CardSign.pixels(context)
+            if (!isLarge(context)) addView(sign(), LinearLayout.LayoutParams(side, side).apply {
                 marginEnd = pixels(Spacing.s)
                 // Its box is taller than the title's line, and stands around it.
-                topMargin = (question.lineHeight - GlyphSize.CardSign.pixels(context)) / 2
+                topMargin = (question.lineHeight - side) / 2
             })
             addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         })

@@ -11,7 +11,10 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
 import android.view.WindowInsets
@@ -212,7 +215,12 @@ class PageSheetOnThePhoneTest {
         val seen = android.graphics.Rect().also { node("menu.siteSettings").getBoundsInScreen(it) }
         val origin = onMain { IntArray(2).also(sheet.rootView::getLocationOnScreen) }
         assertTrue(onMain { sheet.place("menu.siteSettings", row) })
-        assertEquals("as TalkBack finds it", listOf(seen.left - origin[0], seen.top - origin[1], seen.width(), seen.height()), listOf(row.left, row.top, row.width(), row.height()).map { it.roundToInt() })
+        // TalkBack finds it 48 high, a little into the gaps.
+        val reach = (48 * sheet.resources.displayMetrics.density - row.height()) / 2
+        assertTrue("lower than a finger needs: $row", reach > 0)
+        for ((at, place) in listOf(seen.left - origin[0] to row.left, seen.right - origin[0] to row.right, seen.top - origin[1] to row.top - reach, seen.bottom - origin[1] to row.bottom + reach)) {
+            assertEquals("as TalkBack finds it", place, at.toFloat(), 1.01f)
+        }
         val asked = RectF()
         val menu = onMain {
             PlainMenu(sheet.context).also { menu ->
@@ -227,6 +235,39 @@ class PageSheetOnThePhoneTest {
         assertTrue(onMain { menu.isOpen })
         onMain { sheet.close() }
         assertEquals("a sheet that goes has no place for it", false, onMain { sheet.place("menu.siteSettings", row) })
+    }
+
+    /** The iPhone's, whatever the size of the text: the sheet has one. */
+    @Test fun itsCardsAreAsHighAsTheIPhones() {
+        for (scale in listOf(1f, 1.3f, 2f)) inSheet(all(), fontScale = scale) { _, sheet ->
+            val density = sheet.resources.displayMetrics.density
+            fun place(id: String) = RectF().also { assertTrue(id, onMain { sheet.place(id, it) }) }
+            val (tile, listen, settings) = listOf("menu.share", "menu.listen", "menu.siteSettings").map(::place)
+            // The chips' card lies between the tiles and Listen, with the gap of two rows on both sides.
+            val chips = listen.top - tile.bottom - 2 * (settings.top - listen.bottom)
+            // The site's name is as high as the card it stands in.
+            val address = android.graphics.Rect().also { node("pageSheet.address").getBoundsInScreen(it) }.height().toFloat()
+            val cards = mapOf("address" to (address to 50f), "tile" to (tile.height() to 69.3f), "chips" to (chips to 61.7f), "row" to (settings.height() to 46f))
+            val wrong = cards.mapNotNull { (card, heights) -> "$card ${heights.first / density} for ${heights.second}".takeIf { abs(heights.first / density - heights.second) > 0.6f } }
+            assertEquals("at $scale", emptyList<String>(), wrong)
+        }
+    }
+
+    /** A row is lower than a finger needs, and the gap under it still belongs to it. */
+    @Test fun aFingerAtTheEdgeOfARowFindsIt() = inSheet(all()) { _, sheet ->
+        val row = RectF()
+        assertTrue(onMain { sheet.place("menu.siteSettings", row) })
+        val reach = (48 * sheet.resources.displayMetrics.density - row.height()) / 2
+        // Only what says that it is a finger gets the wider reach.
+        val finger = MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER }
+        val place = MotionEvent.PointerCoords().apply { x = row.centerX(); y = row.bottom + reach - 0.5f; pressure = 1f; size = 1f }
+        onMain {
+            val start = SystemClock.uptimeMillis()
+            for ((action, at) in listOf(MotionEvent.ACTION_DOWN to start, MotionEvent.ACTION_UP to start + 30)) {
+                MotionEvent.obtain(start, at, action, 1, arrayOf(finger), arrayOf(place), 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).also(sheet.rootView::dispatchTouchEvent).recycle()
+            }
+        }
+        assertEquals(listOf("menu.siteSettings"), waitFor("its tap") { onMain { asked.toList() }.ifEmpty { null } })
     }
 
     /** Where there is room for it, by the ink of its letters. */
@@ -305,6 +346,8 @@ class PageSheetOnThePhoneTest {
 
     @Test fun day() = picture("day", all())
     @Test fun night() = picture("night", all(), isDark = true)
+    @Test fun narrow() = picture("day-360", all(), width = 360)
+    @Test fun narrowByNight() = picture("night-360", all(), isDark = true, width = 360)
     @Test fun coal() = picture("private", all(article.copy(isPrivate = true)), isPrivate = true)
     @Test fun spanish() = picture("spanish", all(), language = "es")
     @Test fun spanishNarrow() = picture("spanish-360", all(), language = "es", width = 360)

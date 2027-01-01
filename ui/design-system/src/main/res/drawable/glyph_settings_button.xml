@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/gen_glyphs.py. Plain's own drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+<group android:pivotX="480" android:pivotY="480" android:scaleX="0.8649" android:scaleY="0.8649">
+    <path android:strokeColor="#FF000000" android:strokeWidth="52" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M402.4,190.2L419.8,99.7A385,385 0 0 1 540.2,99.7L557.6,190.2A300,300 0 0 1 630,220.2L706.3,168.5A385,385 0 0 1 791.5,253.7L739.8,330A300,300 0 0 1 769.8,402.4L860.3,419.8A385,385 0 0 1 860.3,540.2L769.8,557.6A300,300 0 0 1 739.8,630L791.5,706.3A385,385 0 0 1 706.3,791.5L630,739.8A300,300 0 0 1 557.6,769.8L540.2,860.3A385,385 0 0 1 419.8,860.3L402.4,769.8A300,300 0 0 1 330,739.8L253.7,791.5A385,385 0 0 1 168.5,706.3L220.2,630A300,300 0 0 1 190.2,557.6L99.7,540.2A385,385 0 0 1 99.7,419.8L190.2,402.4A300,300 0 0 1 220.2,330L168.5,253.7A385,385 0 0 1 253.7,168.5L330,220.2A300,300 0 0 1 402.4,190.2Z" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="52" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M350,480A130,130 0 1 1 610,480A130,130 0 1 1 350,480Z" />
+</group>
+</vector>

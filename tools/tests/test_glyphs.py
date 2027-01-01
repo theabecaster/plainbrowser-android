@@ -22,10 +22,12 @@ class Glyphs(unittest.TestCase):
         """(glyph, drawing, recorded side, recorded line) of each drawing, None for what is not recorded."""
         for line in (ROOT / "scripts/glyphs.tsv").read_text().splitlines():
             if line and not line.startswith("#"):
-                glyph, *_, inks, lines = line.split("\t")
+                glyph, *_, inks, lines, large = line.split("\t")
                 name = "glyph_" + re.sub(r"([A-Z])", r"_\1", glyph).lower()
                 for bold, *numbers in zip(("", "_semibold"), inks.split("/"), lines.split("/")):
                     yield glyph, (DRAWABLES / f"{name}{bold}.xml").read_text(), *(None if number == "-" else int(number) for number in numbers)
+                if large != "-":
+                    yield glyph, (DRAWABLES / f"{name}_button.xml").read_text(), int(inks.split("/")[0]), int(large)
 
     def test_each_sign_is_as_large_as_the_iphones(self):
         wrong = {}
@@ -59,7 +61,13 @@ class Glyphs(unittest.TestCase):
                 # A chevron serves a page button too, whose lines are heavier.
                 most = 5 if glyph in ("back", "disclosure") else 1
                 self.assertTrue(any(abs(float(width) * scale - line) < most for width in widths), (glyph, line, scale, widths))
-        self.assertGreater(seen, 30)
+        self.assertGreater(seen, 50)
+
+    def test_the_page_sheets_drawing_is_not_the_usual_one(self):
+        finer = list(DRAWABLES.glob("glyph_*_button.xml"))
+        self.assertGreater(len(finer), 25)
+        for file in finer:
+            self.assertNotEqual(file.read_text(), file.with_name(file.name.replace("_button", "")).read_text(), file.name)
 
     def test_the_ink_of_a_line_an_arc_a_clip_and_a_scaled_group(self):
         line = 'android:strokeColor="#FF000000" android:strokeWidth="20" android:pathData'

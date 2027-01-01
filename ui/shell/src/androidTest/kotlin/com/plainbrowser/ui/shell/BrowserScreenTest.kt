@@ -27,6 +27,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -200,6 +201,26 @@ class BrowserScreenTest {
         onMain { screen.say(Toast("heron")) }
         assertEquals("a toast takes its place", PageAppearanceCard.Outcome.Hidden, told.last())
         eventually("no room under a toast", false) { screen.hasRoomForSuggestion }
+    }
+
+    /** By its ink: as large as the iPhone's 19 points, and round also where it reaches over its line. */
+    @Test
+    fun theSuggestionsSignIsWhole() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page); assertTrue(screen.suggest(PageAppearanceOffer(PageAppearance.Light) {})) }
+        eventually("it stands", true) { screen.find(R.id.pageAppearanceSuggestion).let { it.isShown && it.height > 0 } }
+        onMain {
+            fun signs(view: View): List<ImageView> = if (view is ImageView) listOf(view) else (view as? ViewGroup)?.let { group -> List(group.childCount, group::getChildAt).flatMap(::signs) }.orEmpty()
+            val sign = signs(screen.find(R.id.pageAppearanceSuggestion)).single()
+            val column = sign.parent.parent as View
+            fun ink(view: View, end: Int, foot: Int) = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+                .let { drawn -> (0 until foot).flatMap { y -> (0 until end).filter { x -> drawn.getPixel(x, y) ushr 24 > 127 }.map { x -> x to y } } }
+            // Not the answers under it.
+            val ink = ink(column, (sign.parent as View).left + sign.right, (sign.parent as View).bottom)
+            val density = screen.resources.displayMetrics.density
+            assertEquals("its width", 19.1f, (ink.maxOf { it.first } - ink.minOf { it.first } + 1) / density, 0.5f)
+            assertEquals("its height", 19.1f, (ink.maxOf { it.second } - ink.minOf { it.second } + 1) / density, 0.5f)
+            assertEquals("nothing of it is cut", ink(sign, sign.width, sign.height).size, ink.size)
+        }
     }
 
     @Test
