@@ -54,62 +54,98 @@
     {
       "name": "a known kind with a member missing",
       "text": "{\"kind\":\"block\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-aaaaaaaaaaaa\"}",
-      "reads": false
+      "reads": true,
+      "kind": "block",
+      "q": 4,
+      "json": "{\"kind\":\"block\",\"q\":4}"
     },
     {
       "name": "an account id in capitals",
       "text": "{\"kind\":\"account_deleted\",\"q\":4,\"at\":5,\"account_id\":\"66666666-7777-4888-9999-AAAAAAAAAAAA\"}",
-      "reads": false
+      "reads": true,
+      "kind": "account_deleted",
+      "q": 4,
+      "json": "{\"kind\":\"account_deleted\",\"q\":4}"
     },
     {
       "name": "an account id that is none",
       "text": "{\"kind\":\"account_deleted\",\"q\":4,\"at\":5,\"account_id\":\"x\"}",
-      "reads": false
+      "reads": true,
+      "kind": "account_deleted",
+      "q": 4,
+      "json": "{\"kind\":\"account_deleted\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, accepted",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"accepted\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, pending",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"pending\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, request",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"request\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, declined",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"declined\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, left",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"left\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, deleted",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"deleted\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, removed",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"removed\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, active",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"active\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, party",
       "text": "{\"kind\":\"conversation_state\",\"q\":4,\"at\":5,\"conversation_id\":\"11111111-2222-4333-8444-555555555555\",\"state\":\"party\"}",
-      "reads": false
+      "reads": true,
+      "kind": "conversation_state",
+      "q": 4,
+      "json": "{\"kind\":\"conversation_state\",\"q\":4}"
     },
     {
       "name": "queue-row-conversation-state, all members",

@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools/contract/contract.py"
+sys.path.insert(0, str(TOOL.parent))
+import contract  # noqa: E402
 HEAD = "\t".join(["kind", "source", "state", "destination", "ios path", "writer", "readers", "owner", "group", "blocks", "direction"])
 
 
@@ -130,6 +132,30 @@ class Contract(unittest.TestCase):
         self.synced()
         self.write(self.root / "contract-android/x.json", "{}")
         self.fails("contract-android/x.json")
+
+    def test_what_is_held_back_is_an_older_file_with_its_row(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(contract.held(root), [])
+            def write(name, text):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            head, row = "\t".join(contract.HELD_COLUMNS) + "\n", "a/b.json\t%s\t%s\tP3-33\n" % ("1" * 40, contract.digest(b"old"))
+            write("contract/a/b.json", "new")
+            write("parity/held/a/b.json", "old")
+            self.assertRegex(contract.held(root)[0], "no parity/held/held.tsv")
+            write(contract.HELD_LIST, head + row)
+            self.assertEqual(contract.held(root), [])
+            for text, fault in ((head, "has no row"), (head + row + row, "or two"), (head + row.replace("\tP3-33", "\t"), "the columns"), (row, "the columns"),
+                                (head + row.replace("a/b", "a/c"), "not the file of the earlier pin")):
+                write(contract.HELD_LIST, text)
+                self.assertRegex("\n".join(contract.held(root)), fault)
+            write(contract.HELD_LIST, head + row)
+            write("contract/a/b.json", "old")
+            self.assertRegex(contract.held(root)[0], "nothing is held back")
+            write("contract/a/b.json", "new")
+            write("parity/held/a/b.json", "edited")
+            self.assertRegex(contract.held(root)[0], "not the file of the earlier pin")
 
     def test_a_file_from_the_design_is_named_and_not_there_yet(self):
         name, state = "contract/vectors/design/keys.json", "pending E1"

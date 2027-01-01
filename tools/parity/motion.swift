@@ -10,6 +10,10 @@ final class UIUpdateLink {
     func addAction(_ action: @escaping (UIUpdateLink, Info) -> Void) {}
 }
 
+/// The driver's clock stands still in place of the Mac's. That one counts from the last restart and keeps fewer digits the longer it runs, and a
+/// late frame moves the driver's start by a step that is not a part of 2^20: the last digits would change from run to run.
+func CACurrentMediaTime() -> CFTimeInterval { 0 }
+
 /// A view that says it is in a window: SpringDriver asks no more of it, and a program without an app has none to show.
 final class Shown: UIView {
     /// Never set up, for that needs an app, never used and never freed.
@@ -91,7 +95,7 @@ final class Shown: UIView {
     }
 
     static func trace(_ move: Move, in view: UIView) -> [String: Any] {
-        // Whole parts of 2^20 of a second: the driver's clock is the Mac's, and only such steps come out of it the same in every run.
+        // Whole parts of 2^20 of a second, as `at` in the file.
         func tick(_ frame: Int) -> Int { Int((Double(frame) / Double(move.hz) * 1_048_576).rounded()) + (move.lateAt.map { frame >= $0 } == true ? 131_072 : 0) }
         let driver = SpringDriver(spring: move.spring, restDistance: move.rest.map { CGFloat($0) })
         var shown = 0.0, ended = 0, frame = 0, at: [Int] = [], values: [Double] = []

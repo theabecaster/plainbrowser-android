@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 /** The mark's outlines, the opening the dive goes through and their places on a screen, held against the pinned iPhone's numbers. */
 class StemGeometryTests {
-    private val file = contractFile("splash.json")
+    private val file = heldContractFile("splash.json")
     private val mark = fields(file["mark"])
 
     private fun same(theirs: Any?, ours: Double, what: String) = assertEquals(theirs.toString().toDouble(), ours, 1e-9, what)

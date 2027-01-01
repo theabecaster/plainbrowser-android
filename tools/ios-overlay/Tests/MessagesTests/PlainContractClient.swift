@@ -113,7 +113,11 @@ import Testing
         }
         func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
             if request.httpMethod == "GET", let path = request.url?.path {
-                if path == "/v1/queue" { note("queue"); if let a = try answer(request, queue) { return a } }
+                if path == "/v1/queue", on.withLock({ $0 }) {
+                    note("queue")
+                    // The place that the phone has. A lower one would say that the queue began again.
+                    return try answer(request, queue) ?? (Data(#"{"rows":[],"head":5,"expired_through":0,"retired_prekeys":[]}"#.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!)
+                }
                 if path == "/v1/account/status" { note("status"); if let a = try answer(request, status) { return a } }
             }
             return try await inner.data(for: request)

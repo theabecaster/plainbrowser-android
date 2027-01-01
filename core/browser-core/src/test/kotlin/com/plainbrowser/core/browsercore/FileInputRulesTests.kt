@@ -36,8 +36,8 @@ class FileInputRulesTests {
     /** Android could not carry them to the other app. */
     @Test fun tooManyKindsAreAll() {
         fun kinds(length: Int) = arrayOf("image/png", "image/" + "x".repeat(length - 15))
-        assertEquals(Photos(Media.Pictures, false), chooser(*kinds(FixedChoices.pageTextLimit)))
-        assertEquals(Documents(listOf("*/*"), false), chooser(*kinds(FixedChoices.pageTextLimit + 1)))
+        assertEquals(Photos(Media.Pictures, false), chooser(*kinds(FixedChoices.dialogTextLimit)))
+        assertEquals(Documents(listOf("*/*"), false), chooser(*kinds(FixedChoices.dialogTextLimit + 1)))
     }
 
     @Test fun foldersAndSaving() {

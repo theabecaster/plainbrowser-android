@@ -278,6 +278,11 @@ val FixedChoices.messagesSendConfirmWait get() = 4.seconds
  */
 val FixedChoices.messagesRetrySettle get() = 1200.milliseconds
 /**
+ * A reaction shows from the tap until the history holds it. Should the store keep something else (another phone's newer one), its word
+ * shows this long after the write: a read takes milliseconds.
+ */
+val FixedChoices.messagesReactionSettle get() = 2.seconds
+/**
  * Between a footer's clock ("Sends when Ana accepts") and its words: a caption's word space, so the clock reads as the line's first word,
  * not a mark beside it.
  */

@@ -1,0 +1,229 @@
+{
+  "_note": "A text of a chat of two whose other person has no device that can take it. looks: the row after it began to wait and after each look that found nobody; wait_ms is the time to the next one by itself. signs: the chat is opened after_ms after the last look; asks_now says whether their devices are asked for at once, and wait_ms is the time to the next look after that. sent: the text goes at age_ms. fresh_id: it went under a new client id, and old_id_is_used_up when nothing under the old one is taken any more. written_here and written_there are the times both phones show, from the moment it was written.",
+  "looks": [
+    {
+      "attempts": 1,
+      "wait_ms": 500
+    },
+    {
+      "attempts": 2,
+      "wait_ms": 1000
+    },
+    {
+      "attempts": 3,
+      "wait_ms": 2000
+    },
+    {
+      "attempts": 4,
+      "wait_ms": 5000
+    },
+    {
+      "attempts": 5,
+      "wait_ms": 15000
+    },
+    {
+      "attempts": 6,
+      "wait_ms": 30000
+    },
+    {
+      "attempts": 7,
+      "wait_ms": 60000
+    },
+    {
+      "attempts": 8,
+      "wait_ms": 300000
+    },
+    {
+      "attempts": 9,
+      "wait_ms": 900000
+    },
+    {
+      "attempts": 10,
+      "wait_ms": 3600000
+    },
+    {
+      "attempts": 11,
+      "wait_ms": 21600000
+    },
+    {
+      "attempts": 12,
+      "wait_ms": 21600000
+    },
+    {
+      "attempts": 13,
+      "wait_ms": 21600000
+    }
+  ],
+  "signs": [
+    {
+      "after_ms": 1000,
+      "asks_now": false,
+      "counts_as_a_look": false,
+      "wait_ms": 59000
+    },
+    {
+      "after_ms": 59999,
+      "asks_now": false,
+      "counts_as_a_look": false,
+      "wait_ms": 1
+    },
+    {
+      "after_ms": 60000,
+      "asks_now": true,
+      "counts_as_a_look": true,
+      "wait_ms": 21600000
+    },
+    {
+      "after_ms": 61000,
+      "asks_now": true,
+      "counts_as_a_look": true,
+      "wait_ms": 21600000
+    }
+  ],
+  "sent": [
+    {
+      "name": "a day",
+      "age_ms": 86400000,
+      "edited": false,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": false,
+      "old_id_is_used_up": false,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 0
+    },
+    {
+      "name": "a second before the limit",
+      "age_ms": 2419199000,
+      "edited": false,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": false,
+      "old_id_is_used_up": false,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 0
+    },
+    {
+      "name": "a second past the limit",
+      "age_ms": 2419201000,
+      "edited": false,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 2419201000
+    },
+    {
+      "name": "75 days",
+      "age_ms": 6480000000,
+      "edited": false,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 6480000000
+    },
+    {
+      "name": "edited, a day",
+      "age_ms": 86400000,
+      "edited": true,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": false,
+      "old_id_is_used_up": false,
+      "words": "one, better",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 0
+    },
+    {
+      "name": "edited, a second past the limit",
+      "age_ms": 2419201000,
+      "edited": true,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one, better",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 2419201000
+    },
+    {
+      "name": "answered, a second past the limit",
+      "age_ms": 2419201000,
+      "edited": false,
+      "answered": true,
+      "reaction": false,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 2419201000,
+      "reply_has_fresh_id": true,
+      "reply_finds_it": true
+    },
+    {
+      "name": "a reaction, a second past the limit",
+      "age_ms": 2419201000,
+      "edited": false,
+      "answered": false,
+      "reaction": true,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 2419201000
+    },
+    {
+      "name": "all of it, 75 days",
+      "age_ms": 6480000000,
+      "edited": true,
+      "answered": true,
+      "reaction": true,
+      "had_no_answer": false,
+      "fresh_id": true,
+      "old_id_is_used_up": true,
+      "words": "one, better",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 6480000000,
+      "reply_has_fresh_id": true,
+      "reply_finds_it": true
+    },
+    {
+      "name": "a try had no answer, a second past the limit",
+      "age_ms": 2419201000,
+      "edited": false,
+      "answered": false,
+      "reaction": false,
+      "had_no_answer": true,
+      "fresh_id": false,
+      "old_id_is_used_up": false,
+      "words": "one",
+      "edits_there": 0,
+      "written_here": 0,
+      "written_there": 0
+    }
+  ]
+}

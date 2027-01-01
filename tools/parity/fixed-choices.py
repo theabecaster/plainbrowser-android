@@ -145,6 +145,8 @@ def check(root):
     worked, wanted = kotlin.Values(ours, "FixedChoices"), set()
     for name, entry in everything.items():
         short = name.split("(")[0]
+        if "(" in name and short in ios["values"]:
+            short += "("                # a value and a function of one name (kotlin.members)
         wanted.add(short)
         member = ours.get(short)
         if name in gone:

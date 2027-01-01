@@ -173,7 +173,7 @@ class Pinned(unittest.TestCase):
             self.same(self.names[key], key, about)
 
     def test_the_numbers_of_the_plan(self):
-        self.assertEqual(self.list["counts"], {"Localizable": 1617, "with Spanish": 1606, "nothing to translate": 11, "plurals": 49,
+        self.assertEqual(self.list["counts"], {"Localizable": 1620, "with Spanish": 1609, "nothing to translate": 11, "plurals": 49,
                                                "with a counted part": 6, "InfoPlist": 7, "AppShortcuts": 12})
 
     def test_all_49_plurals(self):
@@ -697,7 +697,7 @@ class Compiled(unittest.TestCase):
             tool.android = right
 
     def test_the_pinned_words(self):
-        self.assertIn("3255 resources", self.compare())
+        self.assertIn("3261 resources", self.compare())
 
     def test_a_generator_that_swaps_the_arguments(self):
         import catalog as tool

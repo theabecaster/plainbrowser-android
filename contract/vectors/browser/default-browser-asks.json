@@ -1,0 +1,924 @@
+{
+  "_note": "The reminder to make Plain the default browser, by the pinned Swift (DefaultBrowserAsks.swift). Each case begins with nothing kept; after each step stands what is kept then. Times are seconds since 1970, days are those of the zone.",
+  "zone": "America/New_York",
+  "cases": [
+    {
+      "name": "never seen",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "settle",
+          "now": 1772287200,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1775743200,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "closed, and then each month",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772295840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1772295840,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1773488160,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1773540000,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1773540000,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 1,
+          "seen_at": 1773540000,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1773548640,
+          "ended": 2,
+          "not_before": 1776139200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1776088800,
+          "ended": 2,
+          "not_before": 1776139200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1776175200,
+          "ended": 2,
+          "not_before": 1776139200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1776175200,
+          "ended": 3,
+          "not_before": 1778731200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1778853600,
+          "ended": 3,
+          "not_before": 1778731200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "closed in two windows",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772295840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1772295840,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "end",
+          "now": 1772295849,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "end",
+          "now": 1772546400,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        }
+      ]
+    },
+    {
+      "name": "seen on three days and passed over",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772295840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772304480,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772382240,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1772382240,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1772416800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1772382240,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772641440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1772641440,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1772658720,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1772641440,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1772727840,
+          "ended": 1,
+          "not_before": 1773806400,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "seen",
+          "now": 1772736480,
+          "ended": 1,
+          "not_before": 1773806400,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1773928800,
+          "ended": 1,
+          "not_before": 1773806400,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "the last day is long ago",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772295840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772382240,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1772382240,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772468640,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1772468640,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1780063200,
+          "ended": 1,
+          "not_before": 1773633600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "a look while it waits counts nothing",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772295840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772295840,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1772295840,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "seen",
+          "now": 1772460000,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1772460000,
+          "ended": 1,
+          "not_before": 1773460800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        }
+      ]
+    },
+    {
+      "name": "the clock was set back after an end",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1798207200,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1798207200,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1798207200,
+          "ended": 1,
+          "not_before": 1799384400,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1773151200,
+          "ended": 1,
+          "not_before": 1774324800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1774404000,
+          "ended": 1,
+          "not_before": 1774324800,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "the clock was set back after a look",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1798207200,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1798207200,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1773151200,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1773151200,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1773159840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1773151200,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1773246240,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1773246240,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1773341280,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1773246240,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "just before midnight and just after",
+      "start": 1772287200,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1772340768,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1772340768,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1772341632,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1772341632,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1772342496,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1772341632,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "never seen",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "settle",
+          "now": 1792846800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1796302800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "closed, and then each month",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792855440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1792855440,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1794047760,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1794099600,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1794099600,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 1,
+          "seen_at": 1794099600,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1794108240,
+          "ended": 2,
+          "not_before": 1796619600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1796648400,
+          "ended": 2,
+          "not_before": 1796619600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1796734800,
+          "ended": 2,
+          "not_before": 1796619600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1796734800,
+          "ended": 3,
+          "not_before": 1799298000,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1799413200,
+          "ended": 3,
+          "not_before": 1799298000,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "closed in two windows",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792855440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1792855440,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "end",
+          "now": 1792855449,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "end",
+          "now": 1793106000,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        }
+      ]
+    },
+    {
+      "name": "seen on three days and passed over",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792855440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1792864080,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1792941840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1792941840,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1792976400,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1792941840,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1793201040,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1793201040,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1793218320,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1793201040,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1793287440,
+          "ended": 1,
+          "not_before": 1794373200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "seen",
+          "now": 1793296080,
+          "ended": 1,
+          "not_before": 1794373200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1794488400,
+          "ended": 1,
+          "not_before": 1794373200,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "the last day is long ago",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792855440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1792941840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1792941840,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1793028240,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 3,
+          "seen_at": 1793028240,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1800622800,
+          "ended": 1,
+          "not_before": 1794200400,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "a look while it waits counts nothing",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792855440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792855440,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1792855440,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "seen",
+          "now": 1793019600,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1793019600,
+          "ended": 1,
+          "not_before": 1794027600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        }
+      ]
+    },
+    {
+      "name": "the clock was set back after an end",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1818766800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1818766800,
+          "may_show": true
+        },
+        {
+          "does": "end",
+          "now": 1818766800,
+          "ended": 1,
+          "not_before": 1819944000,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1793710800,
+          "ended": 1,
+          "not_before": 1794891600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": false
+        },
+        {
+          "does": "settle",
+          "now": 1794963600,
+          "ended": 1,
+          "not_before": 1794891600,
+          "days_seen": 0,
+          "seen_at": null,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "the clock was set back after a look",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1818766800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1818766800,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1793710800,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1793710800,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1793719440,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1793710800,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1793805840,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1793805840,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1793900880,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1793805840,
+          "may_show": true
+        }
+      ]
+    },
+    {
+      "name": "just before midnight and just after",
+      "start": 1792846800,
+      "steps": [
+        {
+          "does": "seen",
+          "now": 1792900368,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 1,
+          "seen_at": 1792900368,
+          "may_show": true
+        },
+        {
+          "does": "seen",
+          "now": 1792901232,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1792901232,
+          "may_show": true
+        },
+        {
+          "does": "settle",
+          "now": 1792902096,
+          "ended": 0,
+          "not_before": null,
+          "days_seen": 2,
+          "seen_at": 1792901232,
+          "may_show": true
+        }
+      ]
+    }
+  ]
+}

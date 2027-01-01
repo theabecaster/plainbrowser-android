@@ -4,7 +4,6 @@ import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SitePermission
-import com.plainbrowser.core.browsercore.pageTextLimit
 import com.plainbrowser.core.browsercore.wholeCharacters
 
 /**
@@ -22,18 +21,18 @@ sealed class PageQuestion<A>(val word: PageWord, val unasked: A) {
 
     /** `alert()`. @param site as [siteOf] says it */
     class Says(val site: String?, text: String) : PageQuestion<Unit>(PageWord.Says, Unit) {
-        val text = text.wholeCharacters(FixedChoices.pageTextLimit)
+        val text = text.wholeCharacters(FixedChoices.dialogTextLimit)
     }
 
     /** `confirm()` */
     class Confirms(val site: String?, text: String) : PageQuestion<Boolean>(PageWord.Confirms, false) {
-        val text = text.wholeCharacters(FixedChoices.pageTextLimit)
+        val text = text.wholeCharacters(FixedChoices.dialogTextLimit)
     }
 
     /** `prompt()`: a text, empty too, or null for Cancel. */
     class WantsText(val site: String?, text: String, given: String) : PageQuestion<String?>(PageWord.WantsText, null) {
-        val text = text.wholeCharacters(FixedChoices.pageTextLimit)
-        val given = given.wholeCharacters(FixedChoices.pageTextLimit)
+        val text = text.wholeCharacters(FixedChoices.dialogTextLimit)
+        val given = given.wholeCharacters(FixedChoices.dialogTextLimit)
     }
 
     /**

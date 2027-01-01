@@ -42,7 +42,8 @@ class PaletteTests {
             cells.getValue("name") to cells - "name"
         }
         val used = mapOf(
-            "label" to Palette.textPrimary, "secondaryLabel" to Palette.textSecondary, "placeholderInk" to Palette.placeholderInk, "systemRed" to Palette.destructive,
+            "label" to Palette.textPrimary, "secondaryLabel" to Palette.textSecondary, "tertiaryLabel" to Palette.textTertiary, "placeholderInk" to Palette.placeholderInk,
+            "systemRed" to Palette.destructive,
         )
         // A colour that comes into the file needs a role.
         assertEquals(used.keys, theirs.keys)

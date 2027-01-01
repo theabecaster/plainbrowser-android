@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plain Heavy 1</title><style>body{font:17px -apple-system;margin:20px;line-height:1.5}a{font-size:20px}</style></head><body><h1>Heavy 1</h1><h2>Load 2</h2><p id="held">Filling</p><script>
+window.keep = [];
+function fill() {
+  if (window.keep.length >= 900 / 10) { document.getElementById('held').textContent = 'Holding 900 MB'; return; }
+  const a = new Uint32Array(2621440);
+  let x = 88172645 + window.keep.length;
+  for (let i = 0; i < a.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; a[i] = x; }
+  window.keep.push(a);
+  setTimeout(fill, 0);
+}
+fill();
+</script></body></html>

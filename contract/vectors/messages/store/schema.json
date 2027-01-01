@@ -32,7 +32,8 @@
     "m25.empty-chat-list-time",
     "m26.friends-and-deletes",
     "m27.package-mentions",
-    "m28.reaction-evidence"
+    "m28.reaction-evidence",
+    "m29.queue-count"
   ],
   "objects": [
     [
@@ -537,13 +538,13 @@
       "table",
       "held_commit",
       "held_commit",
-      "CREATE TABLE held_commit (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  actor_account TEXT NOT NULL,\u000a  change BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a)"
+      "CREATE TABLE held_commit (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  actor_account TEXT NOT NULL,\u000a  change BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a, queue_count INTEGER NOT NULL DEFAULT 0)"
     ],
     [
       "table",
       "held_envelope",
       "held_envelope",
-      "CREATE TABLE held_envelope (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  sender_device TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  reason INTEGER NOT NULL,\u000a  plaintext BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a, server_at INTEGER)"
+      "CREATE TABLE held_envelope (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  sender_device TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  reason INTEGER NOT NULL,\u000a  plaintext BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a, server_at INTEGER, queue_count INTEGER NOT NULL DEFAULT 0)"
     ],
     [
       "table",
@@ -817,6 +818,18 @@
     ],
     [
       "trigger",
+      "held_commit_queue_count",
+      "held_commit",
+      "CREATE TRIGGER held_commit_queue_count AFTER INSERT ON held_commit BEGIN\u000a  UPDATE held_commit SET queue_count = (SELECT CAST(CAST(value AS TEXT) AS INTEGER) FROM engine_value WHERE key = 'queue.count') WHERE id = NEW.id;\u000aEND"
+    ],
+    [
+      "trigger",
+      "held_envelope_queue_count",
+      "held_envelope",
+      "CREATE TRIGGER held_envelope_queue_count AFTER INSERT ON held_envelope BEGIN\u000a  UPDATE held_envelope SET queue_count = (SELECT CAST(CAST(value AS TEXT) AS INTEGER) FROM engine_value WHERE key = 'queue.count') WHERE id = NEW.id;\u000aEND"
+    ],
+    [
+      "trigger",
       "message_search_ad",
       "message",
       "CREATE TRIGGER message_search_ad AFTER DELETE ON message BEGIN\u000a  INSERT INTO message_search(message_search, rowid, body, card_title, card_caption, card_author)\u000a  VALUES ('delete', old.id, old.body, old.card_title, old.card_caption, old.card_author);\u000aEND"
@@ -844,6 +857,12 @@
       "package_mention_au",
       "message",
       "CREATE TRIGGER package_mention_au AFTER UPDATE OF body, state, sort_key ON message\u000aBEGIN\u000a  DELETE FROM package_mention WHERE message_id = new.id;\u000a  INSERT OR IGNORE INTO package_mention_todo (message_id)\u000a    SELECT new.id WHERE new.state != 4 AND new.body GLOB '*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*';\u000aEND"
+    ],
+    [
+      "trigger",
+      "queue_begins",
+      "account",
+      "CREATE TRIGGER queue_begins AFTER UPDATE OF queue_committed ON account WHEN NEW.queue_committed < OLD.queue_committed BEGIN\u000a  UPDATE engine_value SET value = CAST(CAST((SELECT CAST(CAST(value AS TEXT) AS INTEGER) FROM engine_value WHERE key = 'queue.count') + 1 AS TEXT) AS BLOB) WHERE key = 'queue.count';\u000a  -- A number of the queue before; the server names its retired prekeys again.\u000a  UPDATE own_prekey SET watermark = NULL WHERE watermark IS NOT NULL;\u000aEND"
     ],
     [
       "trigger",

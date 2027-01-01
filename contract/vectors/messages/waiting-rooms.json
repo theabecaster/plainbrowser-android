@@ -1,0 +1,594 @@
+{
+  "_note": "An envelope comes for a group that this phone does not hold, while others wait already (waiting). friend: on the account's list of friends; accepted: accepted on this phone; blocked: a friend who is blocked. kept says what is stored: all of it, its header alone, or nothing. once_the_group_is_here: the same after the group's first commit came; missing counts the places that say a message is missing. The rows of waiting are taken away before that.",
+  "limits": {
+    "of a conversation": 1000,
+    "of a sender": 1000,
+    "of a room": 5000,
+    "headers of friends": 1000
+  },
+  "cases": [
+    {
+      "name": "nothing waits, a stranger",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "nothing waits, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "strangers fill their room, a stranger",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "nothing",
+      "has_words": false,
+      "failures": [
+        "not_member"
+      ],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": null,
+        "missing": 0,
+        "failures": [
+          "not_member"
+        ]
+      }
+    },
+    {
+      "name": "strangers leave one place, a stranger",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 4999,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "strangers fill their room, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "strangers fill their room, an accepted one",
+      "sender": "accepted",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "strangers fill their room, a blocked friend",
+      "sender": "blocked",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "nothing",
+      "has_words": false,
+      "failures": [
+        "not_member"
+      ],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": null,
+        "missing": 0,
+        "failures": [
+          "not_member"
+        ]
+      }
+    },
+    {
+      "name": "friends fill their room, a stranger",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "friends fill their room, a blocked friend",
+      "sender": "blocked",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "friends fill their room, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "header",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "<unreadable>"
+        ],
+        "title": null,
+        "missing": 1,
+        "failures": [
+          "undecryptable"
+        ]
+      }
+    },
+    {
+      "name": "friends leave one place, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 4999,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "accepted ones fill it too",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "accepted",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "header",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "<unreadable>"
+        ],
+        "title": null,
+        "missing": 1,
+        "failures": [
+          "undecryptable"
+        ]
+      }
+    },
+    {
+      "name": "a friend at their own limit",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "the sender",
+          "senders": 1,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "header",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "<unreadable>"
+        ],
+        "title": null,
+        "missing": 1,
+        "failures": [
+          "undecryptable"
+        ]
+      }
+    },
+    {
+      "name": "a friend one below it",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 999,
+          "of": "the sender",
+          "senders": 1,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "a stranger at their own limit",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "the sender",
+          "senders": 1,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "nothing",
+      "has_words": false,
+      "failures": [
+        "not_member"
+      ],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": null,
+        "missing": 0,
+        "failures": [
+          "not_member"
+        ]
+      }
+    },
+    {
+      "name": "strangers fill the group, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "stranger",
+          "senders": 10,
+          "in_the_same_group": true,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "friends fill the group, a friend",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": true,
+          "headers": false
+        }
+      ],
+      "kept": "header",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "<unreadable>"
+        ],
+        "title": null,
+        "missing": 1,
+        "failures": [
+          "undecryptable"
+        ]
+      }
+    },
+    {
+      "name": "friends fill the group, a stranger",
+      "sender": "stranger",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": true,
+          "headers": false
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "one header more",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        },
+        {
+          "count": 999,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": true
+        }
+      ],
+      "kept": "header",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "<unreadable>"
+        ],
+        "title": null,
+        "missing": 1,
+        "failures": [
+          "undecryptable"
+        ]
+      }
+    },
+    {
+      "name": "the headers are full too",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        },
+        {
+          "count": 1000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": true
+        }
+      ],
+      "kept": "nothing",
+      "has_words": false,
+      "failures": [
+        "not_member"
+      ],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": null,
+        "missing": 0,
+        "failures": [
+          "not_member"
+        ]
+      }
+    },
+    {
+      "name": "headers take no room of whole ones",
+      "sender": "friend",
+      "sends": "text",
+      "waiting": [
+        {
+          "count": 1000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": true
+        }
+      ],
+      "kept": "whole",
+      "has_words": true,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [
+          "hello"
+        ],
+        "title": null,
+        "missing": 0,
+        "failures": []
+      }
+    },
+    {
+      "name": "friends fill their room, a name of the group",
+      "sender": "friend",
+      "sends": "name",
+      "waiting": [
+        {
+          "count": 5000,
+          "of": "friend",
+          "senders": 10,
+          "in_the_same_group": false,
+          "headers": false
+        }
+      ],
+      "kept": "nothing",
+      "has_words": false,
+      "failures": [
+        "not_member"
+      ],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": null,
+        "missing": 0,
+        "failures": [
+          "not_member"
+        ]
+      }
+    },
+    {
+      "name": "nothing waits, a name of the group",
+      "sender": "friend",
+      "sends": "name",
+      "waiting": [],
+      "kept": "whole",
+      "has_words": false,
+      "failures": [],
+      "once_the_group_is_here": {
+        "texts": [],
+        "title": "Trip",
+        "missing": 0,
+        "failures": []
+      }
+    }
+  ]
+}

@@ -98,11 +98,11 @@
       "store_closed": false,
       "every_post_is_the_same": false,
       "outbox": {
-        "state": "sealed",
+        "state": "ready",
         "attempts": 1,
         "wait_ms": 500,
         "last_error": null,
-        "keeps_bundle": true
+        "keeps_bundle": false
       },
       "message": {
         "state": "queued",
@@ -159,11 +159,11 @@
       "store_closed": false,
       "every_post_is_the_same": false,
       "outbox": {
-        "state": "sealed",
+        "state": "ready",
         "attempts": 1,
         "wait_ms": 500,
         "last_error": null,
-        "keeps_bundle": true
+        "keeps_bundle": false
       },
       "message": {
         "state": "queued",
@@ -231,11 +231,11 @@
       "store_closed": false,
       "every_post_is_the_same": true,
       "outbox": {
-        "state": "sealed",
+        "state": "ready",
         "attempts": 1,
         "wait_ms": 30000,
         "last_error": null,
-        "keeps_bundle": true
+        "keeps_bundle": false
       },
       "message": {
         "state": "queued",
@@ -257,11 +257,11 @@
       "store_closed": false,
       "every_post_is_the_same": true,
       "outbox": {
-        "state": "sealed",
+        "state": "ready",
         "attempts": 1,
         "wait_ms": 5000,
         "last_error": null,
-        "keeps_bundle": true
+        "keeps_bundle": false
       },
       "message": {
         "state": "queued",
@@ -309,11 +309,11 @@
       "store_closed": false,
       "every_post_is_the_same": true,
       "outbox": {
-        "state": "sealed",
+        "state": "ready",
         "attempts": 1,
         "wait_ms": 60000,
         "last_error": null,
-        "keeps_bundle": true
+        "keeps_bundle": false
       },
       "message": {
         "state": "queued",
@@ -598,7 +598,7 @@
         "state": "sealed",
         "attempts": 1,
         "wait_ms": 500,
-        "last_error": null,
+        "last_error": "no_network",
         "keeps_bundle": true
       },
       "message": {

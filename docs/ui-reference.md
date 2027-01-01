@@ -2,7 +2,7 @@
 
 Android has no rules of its own on this page yet. The rules are these, in this order:
 
-1. **The pinned iOS app** (`3c617c6c9`): its `docs/ui-reference.md` (settings, menus, chrome, wording) and `docs/ui-motion.md` (glyphs, motion, transitions).
+1. **The pinned iOS app** (the commit in `contract.lock`): its `docs/ui-reference.md` (settings, menus, chrome, wording) and `docs/ui-motion.md` (glyphs, motion, transitions).
    They are in the [iPhone repo](https://github.com/theabecaster/plainbrowser) at that commit, and copied to `contract/docs/`.
 2. **Where Android differs:** `decisions.md`.
 

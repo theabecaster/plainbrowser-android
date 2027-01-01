@@ -55,8 +55,8 @@ import Testing
     private struct Teller {
         let story: Story
 
-        func text(_ s: ListSource) -> String { switch s { case .queueRow(let q): "row \(q)"; case .outOfBand(let at): "asked at \(at)" } }
-        func text(_ r: Removal) -> String { switch r { case .atQueue(let q): "row \(q)"; case .pending(let at): "asked at \(at)" } }
+        func text(_ s: ListSource) -> String { switch s { case .queueRow(let q): "row \(q.number)"; case .outOfBand(let at): "asked at \(at)" } }
+        func text(_ r: Removal) -> String { switch r { case .atQueue(let q): "row \(q.number)"; case .pending(let at): "asked at \(at)" } }
         func text(_ e: TrustEntry?) -> ContractValue { ContractValue(e.map { "\(story.name(base64: $0.key)) \($0.mark.rawValue)" }) }
         func text(_ l: FetchedLists) -> String { switch l { case .notAsked: "not asked"; case .refused: "refused"; case .lists(let all): story.name(all) } }
         func text(_ e: TrustEvidence) -> [(String, ContractValue)] { [("between", .string(text(e.between))), ("after", .int(e.after)), ("full", .string(text(e.full)))] }
@@ -136,7 +136,7 @@ import Testing
         let list = s.lists[dice.next(s.lists.count)].1
         let evidence = TrustEvidence(between: lists(&dice), after: UInt64(dice.next(4)), full: lists(&dice))
         switch dice.next(16) {
-        case 0...5: return .list(list, source: dice.next(2) == 0 ? .queueRow(q: UInt64(40 + dice.next(20))) : .outOfBand(nowMs: now), evidence: evidence)
+        case 0...5: return .list(list, source: dice.next(2) == 0 ? .queueRow(.init(count: 1, number: UInt64(40 + dice.next(20)))) : .outOfBand(nowMs: now), evidence: evidence)
         case 6...8: return .record(evidence: evidence)
         case 9, 10: return .accept(shown: dice.next(4) > 0 ? pin?.candidate?.head.listHash ?? list.listHash : list.listHash)
         case 11, 12:

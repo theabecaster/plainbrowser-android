@@ -174,7 +174,7 @@ object Palette {
         if (it.isDark) rgb(0xEBEBF5, if (it.isHighContrast) 0.698 else 0.6) else rgb(0x3C3C43, if (it.isHighContrast) 0.8 else 0.6)
     }
     /** A chevron, a handle, a field's hint: the iPhone's `tertiaryLabel`. */
-    val textTertiary = each { rgb(if (it.isDark) 0xEBEBF5 else 0x3C3C43, if (!it.isHighContrast) 0.3 else if (it.isDark) 0.55 else 0.698) }
+    val textTertiary = each { rgb(if (it.isDark) 0xEBEBF5 else 0x3C3C43, if (!it.isHighContrast) 0.298 else if (it.isDark) 0.55 else 0.698) }
     /** What deletes or ends something for good, and the badge that counts what is unread: the iPhone's `systemRed`. */
     val destructive = each {
         rgb(if (it.isHighContrast) (if (it.isDark) 0xFF6165 else 0xE9152D) else if (it.isDark) 0xFF4245 else 0xFF383C)
@@ -260,6 +260,9 @@ object Palette {
         /** The ring's shadow on the page under it. */
         val shadow = of(INK)
         /** The coral fold, crease to free edge. */
-        val fold = listOf(of(0xFFB096), of(0xFF6E5E), of(0xEC4A57))
+        val fold = listOf(of(0xFFB096), of(0xFF9174), of(0xFF6E5E), of(0xEC4A57))
+
+        /** The fold's contact shadow on the paper, as the icon has it. */
+        val foldShade = of(0x7A2E22)
     }
 }

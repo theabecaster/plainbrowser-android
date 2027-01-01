@@ -16,6 +16,13 @@
       "dark high": "B2EBEBF5"
     },
     {
+      "name": "tertiaryLabel",
+      "light": "4C3C3C43",
+      "dark": "4CEBEBF5",
+      "light high": "B23C3C43",
+      "dark high": "8CEBEBF5"
+    },
+    {
       "name": "placeholderInk",
       "light": "993C3C43",
       "dark": "C2FFF6E6",

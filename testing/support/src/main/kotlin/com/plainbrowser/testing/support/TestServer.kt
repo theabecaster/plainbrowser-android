@@ -68,6 +68,9 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
     private val placeNotes = mutableListOf<String>()
     private val held = LinkedHashMap<Int, () -> Unit>()
     private var heldCount = 0
+    private var dropsHeld = true
+    private var answersNextHeld = true
+    private val heavyLoads = HashMap<Long, Int>()
 
     init {
         daemon {
@@ -83,6 +86,9 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
 
     /** The address as typed into the address bar. */
     fun address(path: String) = "localhost:$port$path"
+
+    /** `/held-dropped` has no answer until this; then it waits as `/held` does. */
+    fun stopDroppingHeld() = synchronized(lock) { dropsHeld = false }
 
     /** Sends every `/held` answer waiting so far. */
     fun releaseHeld() = synchronized(lock) { held.values.toList().also { held.clear() } }.forEach { it() }
@@ -179,7 +185,9 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
         val lateBody = lateBodies[path.substringBefore('?')]
         val send = { try { if (lateBody == null) connection.send(saved, headers, bytes) else connection.sendInTwo(headOf(saved, headers, bytes.size), body, bytes, lateBody) } catch (_: java.io.IOException) { connection.close() } }
         when {
-            path.startsWith("/held") -> {
+            path.startsWith("/held-dropped") && synchronized(lock) { dropsHeld } -> connection.close()
+            path.startsWith("/held-later") && synchronized(lock) { answersNextHeld.also { answersNextHeld = false } } -> send()
+            waits(path) -> {
                 val id = synchronized(lock) { ++heldCount }
                 synchronized(lock) { held[id] = send }
                 later(HELD_LIMIT) { synchronized(lock) { held.remove(id) }?.invoke() }
@@ -188,6 +196,10 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
             else -> send()
         }
     }
+
+    /** Whether an answer is held until the test releases it. */
+    private fun waits(path: String) = path.startsWith("/held") && !path.startsWith("/held-style") && !path.startsWith("/held-link") ||
+        path.startsWith("/embed/") && ("WAIT123" in path || "7000000000000000000" in path)
 
     /** The status and the text of a page. Under [lock]. */
     private fun content(route: String, desktop: Boolean): Pair<String, String> {
@@ -207,12 +219,23 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
             val like = Math.floorMod(n - 1, 4) + 1
             return ok(file("longtitle$like.html").replace("Long title $like<", "Long title $n<"))
         }
+        if (path.startsWith("/heavy-tab")) path.drop("/heavy-tab".length).takeWhile { it.isDigit() }.toLongOrNull()?.let { n ->
+            val load = (heavyLoads[n] ?: 0) + 1
+            heavyLoads[n] = load
+            val megabytes = path.substringAfterLast('-').toIntOrNull() ?: 100
+            return ok(file("heavy-tab1-900.html").replace("Heavy 1<", "Heavy $n<").replace("Load 1<", "Load $load<").replace(">= 900 /", ">= $megabytes /").replace("900 MB", "$megabytes MB"))
+        }
         if (path.startsWith("/carrier/")) return ok(file("carrier-www.ups.com-track.html"))
         val parts = path.split('/').filter { it.isNotEmpty() }
         if (path.startsWith("/post/")) return ok(file("post-www.instagram.com-p-ABC123.html").replace("ABC123", parts.last()))
         if (path.startsWith("/embed/")) {
-            val like = if (parts.last() == "GONE99") "GONE99" else "ABC123"
-            return ok(file("embed-instagram-$like.html").replace(like, parts.last()).replace("www.instagram.com", "www.${parts.getOrElse(1) { "" }}.com"))
+            val platform = parts.getOrElse(1) { "" }
+            val id = parts.last()
+            if (platform == "tiktok") return ok(file("embed-tiktok-$VIDEO.html").replace(VIDEO, id))
+            // The saved dark post is number 20, which its style has too.
+            if (platform == "x") return ok(file("embed-x-20.html").replace(Regex("(Embed |post |status/|line of )20(?=[<,\"])")) { it.groupValues[1] + id })
+            val like = when { id == "GONE99" || id == "ABC123" -> id; id.startsWith("SHORT") -> "SHORT123"; else -> "LONG123" }
+            return ok(file("embed-instagram-$like.html").replace(like, id).replace("www.instagram.com", "www.$platform.com"))
         }
         val onward = route.substringAfter('?', "")
         val framelessPage = path in setOf("/frameless-link", "/frameless-focus", "/frameless-short", "/frameless-inner", "/frameless-endless", "/frameless-menu")
@@ -291,6 +314,7 @@ class TestServer(private val lateBodies: Map<String, Duration> = emptyMap()) : A
         val paced = mapOf("/dl/big.zip" to (60 to 100.milliseconds), "/dl/slow.zip" to (120 to 250.milliseconds), "/dl/flaky.zip" to (20 to 100.milliseconds))
         const val FLAKY_PARTS = 6
         const val FLAKY_BYTES = 2_000_000
+        const val VIDEO = "7255379108241198378"
 
         fun daemon(work: Runnable) = Thread(work, "TestServer").apply { isDaemon = true }
     }

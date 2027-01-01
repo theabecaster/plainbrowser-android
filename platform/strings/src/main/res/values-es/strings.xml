@@ -516,12 +516,12 @@
     <string name="s_go_back_b8d99df1">Volver</string>
     <string name="s_go_on_a_weekday_lots_fill_by_nine_3da56420">Ve entre semana; los estacionamientos se llenan antes de las nueve.</string>
     <string name="s_group_34ca0e76">Grupo</string>
-    <string name="s_group_added_withyou_f1fa7408">%1$s agregó al grupo a %2$s.</string>
+    <string name="s_group_added_withyou_f1fa7408">%1$s agregó al grupo %2$s.</string>
     <string name="s_group_list_person_a6a7ee8b">a %1$s</string>
     <string name="s_group_list_you_71223474">a ti</string>
     <string name="s_group_name_8e7526fd">Nombre del grupo</string>
     <string name="s_group_name_optional_f4539b09">Nombre del grupo (opcional)</string>
-    <string name="s_group_removed_withyou_72ea2563">%1$s quitó del grupo a %2$s.</string>
+    <string name="s_group_removed_withyou_72ea2563">%1$s quitó del grupo %2$s.</string>
     <string name="s_guitar_c5050e5b">Guitarra</string>
     <string name="s_guitar_hand_noises_36f707a5">Ruidos de manos en la guitarra</string>
     <string name="s_guitarset_by_xi_bittner_pauwels_ye_and_b_319bd2a7">GuitarSet de Xi, Bittner, Pauwels, Ye y Bello</string>
@@ -640,7 +640,6 @@
     <string name="s_join_e2e81f15">Unirse a %1$s</string>
     <string name="s_join_fd30fe68">Unirse</string>
     <string name="s_joined_69318b0c">Te uniste</string>
-    <string name="s_just_the_page_60a81850">Solo la *página*</string>
     <string name="s_know_when_friends_message_you_c7cb9f20">Entérate cuando tus amigos te escriban.</string>
     <string name="s_know_when_replies_c462a084">Entérate cuando %1$s responda.</string>
     <string name="s_know_when_the_group_replies_5cd909e0">Entérate cuando el grupo responda.</string>
@@ -691,6 +690,7 @@
     <string name="s_location_is_off_for_plain_6799c086">La ubicación está desactivada para Plain</string>
     <string name="s_location_is_restricted_60b5b3f5">La ubicación está restringida</string>
     <string name="s_location_services_are_off_ff3dbad4">Los Servicios de ubicación están desactivados</string>
+    <string name="s_location_services_are_off_turn_them_on_i_aeacb283">Los Servicios de ubicación están desactivados. Actívalos en Configuración.</string>
     <string name="s_looking_2eaf1f9c">Buscando…</string>
     <string name="s_looking_for_an_article_761ad9c0">Buscando un artículo…</string>
     <string name="s_looking_for_your_messages_035ccd3c">Buscando tus mensajes</string>
@@ -745,7 +745,7 @@
     <string name="s_messages_and_the_key_on_this_are_deleted_77e2ab43">Se eliminan los mensajes y la clave de tu %1$s.</string>
     <string name="s_messages_cant_be_reached_right_now_b20a6129">No se puede conectar con Mensajes en este momento.</string>
     <string name="s_messages_from_friends_show_up_here_f4776963">Los mensajes de tus amigos aparecen aquí.</string>
-    <string name="s_messages_from_people_youve_accepted_noti_eb5f7d3a">Recibes avisos de los mensajes de las personas que aceptaste. Las solicitudes llegan sin sonido.</string>
+    <string name="s_messages_from_people_youve_accepted_noti_c61802dd">Recibes avisos de los mensajes de las personas que aceptaste y de las nuevas solicitudes de amistad.</string>
     <string name="s_messages_is_on_too_many_devices_046b64fa">Mensajes está en demasiados dispositivos.</string>
     <string name="s_messages_is_on_too_many_devices_98535d5a">Mensajes está en demasiados dispositivos</string>
     <string name="s_messages_is_on_too_many_devices_sign_out_44b77751">Mensajes está en demasiados dispositivos. Cierra sesión en uno que no uses y vuelve a intentarlo.</string>
@@ -926,6 +926,7 @@
     <string name="s_open_in_private_tab_45b7513b">Abrir en pestaña privada</string>
     <string name="s_open_links_from_every_app_in_plain_with_f5ce67dd">Abre los enlaces de todas las apps en Plain, con el bloqueo activado.</string>
     <string name="s_open_location_665905c6">Abrir ubicación</string>
+    <string name="s_open_page_f7dd3c02">Abrir página</string>
     <string name="s_open_passport_f6756ebc">Abrir Passport</string>
     <string name="s_open_plain_9ead1904">Abrir Plain</string>
     <string name="s_open_plain_full_screen_to_scan_78192347">Abre Plain en pantalla completa para escanear.</string>
@@ -976,6 +977,7 @@
     <string name="s_pages_you_visit_show_up_here_0fb0d3e5">Las páginas que visitas aparecen aquí.</string>
     <string name="s_paper_35045eff">Papel</string>
     <string name="s_paper_ink_ring_on_cream_paper_0dc34e6a">Papel: anillo de tinta sobre papel crema</string>
+    <string name="s_paper_plane_eb8df953">Avión de papel</string>
     <string name="s_passkeys_arent_available_in_plain_yet_us_dfdf2fad">Las llaves de acceso aún no están disponibles en Plain. Usa tu contraseña.</string>
     <string name="s_passport_3173c1c8">Passport</string>
     <string name="s_passport_row_off_10f477f9">No</string>
@@ -1082,6 +1084,8 @@
     <string name="s_plain_stopped_looking_5ea308d5">Plain dejó de buscar.</string>
     <string name="s_plains_ad_and_tracker_blocking_stopped_t_1d531863">El bloqueo de anuncios y rastreadores de Plain detuvo esta página.</string>
     <string name="s_play_436e6101">Reproducir</string>
+    <string name="s_play_again_82959974">Jugar de nuevo</string>
+    <string name="s_play_instead_2d5b72f8">Jugar mientras tanto</string>
     <string name="s_play_video_1e3dd26d">Reproducir video</string>
     <string name="s_playing_deaf6f9d">Reproduciendo</string>
     <string name="s_plays_the_example_again_470b5279">Vuelve a reproducir el ejemplo.</string>
@@ -1118,7 +1122,6 @@
     <string name="s_public_comments_by_plain_users_not_703c66e2">Comentarios públicos de usuarios de Plain, no de %1$s.</string>
     <string name="s_public_comments_from_people_who_use_plai_c0deed53">Comentarios públicos de personas que usan Plain. %1$s puede ocultar comentarios.</string>
     <string name="s_push_the_address_bar_down_to_hide_contro_e8fb4941">Empuja la barra de direcciones hacia abajo para ocultar los controles</string>
-    <string name="s_push_the_address_bar_off_the_screen_or_t_29e0b195">Empuja la barra de direcciones fuera de la pantalla, o toca Ocultar controles en Más: se van la hora y todos los controles. Toca el borde inferior para que vuelvan.</string>
     <string name="s_push_the_address_bar_up_to_hide_controls_92006d3e">Empuja la barra de direcciones hacia arriba para ocultar los controles</string>
     <string name="s_questions_768249ea">Preguntas: %1$s</string>
     <string name="s_quiet_trails_near_the_coast_b98e0252">senderos tranquilos cerca de la costa</string>
@@ -1584,7 +1587,6 @@
     <string name="s_this_site_cant_be_claimed_7b403756">Este sitio no se puede reclamar.</string>
     <string name="s_this_site_is_restricted_on_this_device_15255e45">Este sitio está restringido en este dispositivo.</string>
     <string name="s_this_site_keeps_redirecting_27da08c9">Este sitio redirige una y otra vez.</string>
-    <string name="s_this_site_only_7afe9e05">Solo este sitio</string>
     <string name="s_this_sites_connection_isnt_private_ef750e83">La conexión de este sitio no es privada.</string>
     <string name="s_this_sites_owner_turned_off_site_comment_eabff6ff">Quien administra este sitio desactivó los comentarios del sitio.</string>
     <string name="s_this_week_017cb568">Esta semana</string>
@@ -1814,6 +1816,7 @@
     <string name="s_your_profile_7289f8ec">Tu perfil</string>
     <string name="s_your_shoes_shipped_0ec40149">¡Ya enviaron tus zapatos!</string>
     <string name="s_your_site_b8ff4c62">Tu sitio</string>
+    <string name="s_youre_back_online_ea43bef7">Vuelves a tener conexión.</string>
     <string name="s_youre_in_0fbb72da">Ya estás dentro</string>
     <string name="s_youre_offline_check_your_connection_then_8a534675">No tienes conexión a internet. Revísala y vuelve a intentarlo.</string>
     <string name="s_youre_offline_connect_to_get_a_code_895ea0c0">No tienes conexión. Conéctate para recibir un código.</string>

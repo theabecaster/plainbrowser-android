@@ -28,7 +28,7 @@ internal fun Database.long(sql: String) = fetchOne(sql) { it.long(0) }
 
 /** The store against the recorded end of the iPhone's migrations, `contract/vectors/messages/store/`. */
 class StoreSchemaTests {
-    private val recorded = Recorded.file("vectors/messages/store/schema.json")
+    private val recorded = Recorded.held("vectors/messages/store/schema.json")
     private val androidMigrations = listOf("android.baseline.m28", "android.1.notifications", "android.2.failures", "android.3.queue", "android.4.waiting")
     /** What only Android has, by name and nothing else. */
     private val androidTables = setOf("android_row", "android_row_gone", "android_countdown", "android_deadline", "android_held_commit", "android_held_envelope", "android_queue", "android_held_commit_for", "android_held_envelope_for", "android_held_envelope_version", "android_held_by", "android_unopened")

@@ -213,9 +213,9 @@ class UITests(ParityCase):
         (self.root / "uitests/plans/Check.txt").unlink()
         self.passes("2 of 11")
 
-    def test_the_pin_has_1528(self):
+    def test_the_pin_has_1619(self):
         made = json.loads((ROOT / "contract/generated/ui-tests.json").read_text())
-        self.assertEqual((made["count"], len(made["tests"])), (1528, 1528))
+        self.assertEqual((made["count"], len(made["tests"])), (1619, 1619))
         plans = {plan: sum(plan in test["plans"] for test in made["tests"].values()) for plan in ("Perf", "Proofs")}
         self.assertEqual(plans, {"Perf": 24, "Proofs": 11})
 

@@ -292,9 +292,6 @@ val FixedChoices.popupWindow get() = 2.seconds
 val FixedChoices.dialogLimit get() = 5
 val FixedChoices.dialogWindow get() = 20.seconds
 
-/** So much of a page's own text, by its `length`, goes into a dialog, or into what another app is asked: more would hold up the screen, or be too much for Android to carry. */
-val FixedChoices.pageTextLimit get() = 10_000
-
 /** How far a copy of an account key may go from the phone that holds it (docs/plan/04, D3). */
 enum class KeyReach {
     ThisPhone,

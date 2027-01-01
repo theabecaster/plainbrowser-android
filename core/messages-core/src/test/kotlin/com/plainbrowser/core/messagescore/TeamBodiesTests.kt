@@ -60,8 +60,8 @@ class TeamBodiesTests {
             String(TeamBodies.question("q1", "how do I", 5u, "en", "openai", 2u, 100u, 500)),
         )
         assertEquals(
-            """{"card_v":1,"epoch":3,"provider":"openai","state":"off","t":"team_consent","v":1}""",
-            String(TeamBodies.consent("openai", 1u, TeamBodies.Consent.Off, 3u)),
+            """{"after":2,"card_v":1,"epoch":3,"provider":"openai","state":"off","t":"team_consent","v":1}""",
+            String(TeamBodies.consent("openai", 1u, TeamBodies.Consent.Off, 3u, after = 2u)),
         )
     }
 

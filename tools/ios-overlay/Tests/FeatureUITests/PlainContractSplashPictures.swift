@@ -58,7 +58,7 @@ import Testing
                     "pictures": [
                         try Self.samples("field", art.field), try Self.samples("mark", art.mark), try Self.samples("view", art.view),
                         try Self.samples("grain", grain), try Self.samples("base", fold.base), try Self.samples("shadow", fold.shadow),
-                        try Self.samples("front", fold.front), try Self.samples("back", fold.back),
+                        try Self.samples("front", fold.front), try Self.samples("strips", fold.strips),
                         try Self.samples("shade", imprint.pictures.shade), try Self.samples("sheen", imprint.pictures.sheen),
                     ],
                 ])

@@ -24,6 +24,16 @@
     "light private high": "FFFFB096"
    },
    {
+    "dark": "FFFF9174",
+    "dark high": "FFFF9174",
+    "dark private": "FFFF9174",
+    "dark private high": "FFFF9174",
+    "light": "FFFF9174",
+    "light high": "FFFF9174",
+    "light private": "FFFF9174",
+    "light private high": "FFFF9174"
+   },
+   {
     "dark": "FFFF6E5E",
     "dark high": "FFFF6E5E",
     "dark private": "FFFF6E5E",
@@ -42,6 +52,18 @@
     "light high": "FFEC4A57",
     "light private": "FFEC4A57",
     "light private high": "FFEC4A57"
+   }
+  ],
+  "Mark.foldShade": [
+   {
+    "dark": "FF7A2E22",
+    "dark high": "FF7A2E22",
+    "dark private": "FF7A2E22",
+    "dark private high": "FF7A2E22",
+    "light": "FF7A2E22",
+    "light high": "FF7A2E22",
+    "light private": "FF7A2E22",
+    "light private high": "FF7A2E22"
    }
   ],
   "Mark.paper": [
@@ -1219,7 +1241,7 @@
    }
   ]
  },
- "count": 84,
+ "count": 85,
  "looks": [
   "light",
   "dark",

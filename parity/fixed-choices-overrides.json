@@ -5,9 +5,15 @@
  "not on Android": {
   "appStoreID": "The app's number in Apple's store. Google Play knows the app by its package name, which passportUpdateURLs holds.",
   "debugPlainTeam(for:arguments:)": "iOS compiles it into debug builds only, and this module is in every build. It comes in the app's debug source set with step F4.1.",
+  "blockedLoadMatchCalls": "It counts the steps of a matcher that goes back. AddressExpression reads each character once, so every address is judged.",
   "trackerRuleRegexCacheLimit": "No expression is kept: AddressExpression is built again for each load, 0.02 ms for the 55 rules of the host with the most."
  },
  "Android only": {
+  "paperHapticSoft": "Of the paper fold into private, which the ink replaces. It goes with the last of the fold.",
+  "paperHapticCrisp": "Of the paper fold into private, which the ink replaces. It goes with the last of the fold.",
+  "introCornerFade": "Of the opening of the first run that the circle out of the logo replaces. It goes with that change.",
+  "defaultBrowserSwitchRounds": "Of the two later asks, which the monthly reminder replaces. It goes with that change.",
+  "defaultBrowserLastAskDays": "Of the two later asks, which the monthly reminder replaces. It goes with that change.",
   "accountKeyBackups": "iCloud Keychain has no such limit; Block Store has 16 entries.",
   "profileSearchMost": "On iOS a store has an id of its own and Plain never has to look for one.",
   "profileSearchLimit": "On iOS a store has an id of its own and Plain never has to look for one.",
@@ -120,10 +126,16 @@
   "searchAheadPause": "Between two pieces of that drawing.",
   "searchAheadNote": "From that drawing to the note that it was made.",
   "popupsLeadAnywhere": "It rests on what one engine does with a page opened from an empty one, and is false where a new WebView no longer does it.",
-  "pageTextLimit": "Android hands a dialog's words over between processes, and that has an end.",
   "androidQuestionShortest": "iOS asks each question of its own once and tells its answer; Android may answer no and show nothing."
  },
  "time": {
+  "framelessPaperRest": {"unit": "seconds", "reason": "How long nobody has touched the window."},
+  "framelessPaperLook": {"unit": "seconds", "reason": "How often the moment is looked for."},
+  "framelessPaperAfterWarning": {"unit": "seconds", "reason": "The wait after memory was short."},
+  "inkPour": {"unit": "seconds", "reason": "The length of the motion."},
+  "inkThins": {"unit": "seconds", "reason": "The time in which the ink clears."},
+  "inkDrain": {"unit": "seconds", "reason": "The length of the motion."},
+  "inkRock": {"unit": "seconds", "reason": "The period, and how fast it settles."},
   "contentModeCrossfade": {
    "unit": "seconds",
    "reason": "The length of the cross-fade."

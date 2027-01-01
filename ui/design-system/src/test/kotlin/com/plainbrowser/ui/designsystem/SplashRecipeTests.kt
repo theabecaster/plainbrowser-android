@@ -11,7 +11,7 @@ class SplashRecipeTests {
      * pixel of every icon: a change of the light, the paper, a colour or a shape needs the next one in `SplashCache.Kind`.
      */
     @Test fun `a picture that comes out otherwise has another recipe`() {
-        val sets = SplashPicturesFile(File("../../contract/vectors/browser/splash-pictures.json").readText()).sets
+        val sets = SplashPicturesFile(File("../../parity/held/vectors/browser/splash-pictures.json").readText()).sets
         val tiles = PaperTexture.Sheet.entries.associateWith { PaperTexture.pixels(it) }
         val drawn = sets.map { set ->
             val sheet = SplashImprint.sheet(set.theme)

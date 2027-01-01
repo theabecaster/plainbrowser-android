@@ -187,7 +187,7 @@ class EventStreamTests {
         val file = fixtureOfVectors("wire-more.json")
         file.each("rows") { case ->
             val name = case.text("name")
-            val row = try { QueueRow.read(StrictJSON.parseWire(case.text("text").toByteArray())) } catch (_: MessagesRefusal) { null }
+            val row = try { QueueRow.received(StrictJSON.parseWire(case.text("text").toByteArray())) } catch (_: MessagesRefusal) { null }
             assertEquals(case.on("reads"), row != null, name)
             if (row == null) return@each
             assertEquals(case.text("kind"), row.kind, name)

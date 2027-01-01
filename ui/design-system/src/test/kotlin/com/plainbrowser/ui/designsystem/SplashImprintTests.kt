@@ -9,7 +9,7 @@ import org.junit.Test
 /** The pictures of the pressed paper that are worked out pixel by pixel, beside the pinned iPhone's. */
 class SplashImprintTests {
     private val tiles = PaperTexture.Sheet.entries.associateWith { PaperTexture.pixels(it) }
-    private val sets = SplashPicturesFile(File("../../contract/vectors/browser/splash-pictures.json").readText()).sets
+    private val sets = SplashPicturesFile(File("../../parity/held/vectors/browser/splash-pictures.json").readText()).sets
 
     @Test fun `every icon is on an iPhone's density and on one between`() {
         assertEquals(AppIconChoice.entries.flatMap { icon -> listOf(3.0, 2.625).map { icon to it } }, sets.map { it.icon to it.layout.scale })

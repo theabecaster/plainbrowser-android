@@ -227,6 +227,51 @@ object FixedChoices {
      * instead of sitting flat behind a growing circle.
      */
     const val splashContentZoom = 1.08
+    /** The soft generator as the ink starts to rise or runs out. The same both ways, so the two differ by order and not by strength. */
+    const val inkHapticPour = 0.4
+    /** The light generator as the ink settles or lets go: lighter still, since it is felt many times a day. */
+    const val inkHapticSettle = 0.3
+    /** In seconds. The surface crosses the window in about 0.4 s of it, the rest is the ink clearing to the page. */
+    val inkPour = 660.milliseconds
+    /**
+     * Over a page the window fills first, then the ink thins over all of it at once. Clearing from the surface down while it still rises
+     * reads as smoke over a white page.
+     */
+    val inkThins = 180.milliseconds
+    /** The whole drain: a touch quicker, nobody waits to leave. */
+    val inkDrain = 480.milliseconds
+    /** In whole ways a second: off at once under the finger, then a clear ease into the top. */
+    val inkPourSpeeds = StartEnd(starts = 3.2, ends = 0.3)
+    /** A drain's: it hangs for a frame or two, falls faster and faster, and runs out. */
+    val inkDrainSpeeds = StartEnd(starts = 0.1, ends = 3.0)
+    /** The main wave's height midway up, in points: higher reads as choppy water, lower as a wipe. */
+    const val inkWave = 9.0
+    /** A longer, lower one that is never noticed: only that no two crests are alike. */
+    const val inkSecondWave = 4.0
+    /**
+     * The main wave's length in points, on a phone and at most in a wide window: a wide one shows more waves, never a pattern and never one
+     * stretched swell.
+     */
+    val inkWaveLength = 320.0..464.0
+    /** How many of its own lengths each wave travels sideways in one change; it slows as the surface does. */
+    val inkTravel = MainSecond(main = 0.62, second = 0.35)
+    /**
+     * The rock's strength in points at the sides, a phone's and a wide window's. At its first turn one side leads by about 26 points on a
+     * phone and 36 in a wide window.
+     */
+    val inkLean = 22.0..31.0
+    /** The rock's period and how fast it settles, in seconds: once through level, then level. */
+    val inkRock = PeriodSettles(period = 620.milliseconds, settles = 260.milliseconds)
+    /**
+     * The ink's part of the GPU is made again this long after a memory warning took it: a key or a shortcut changes the mode with no press
+     * before it to make it on.
+     */
+    val inkReturns = 10.seconds
+    /**
+     * Shares of full: the rim along the crest, the shade on the page over it, the highlight under the crest. More of them reads as chrome
+     * or plastic.
+     */
+    val inkLight = RimShadeHighlight(rim = 0.5, shade = 0.24, highlight = 0.06)
 
     // Private's fold, felt (docs/ui-reference.md, "Haptics", signature motions)
 
@@ -336,6 +381,10 @@ object FixedChoices {
      * left).
      */
     val introSheetLead = 160.milliseconds
+    /** The hole comes out from behind the mark and is past the stem's foot this long after: longer, its edge seems to cut the stem. */
+    val introSheetClearsMark = 80.milliseconds
+    /** The dawn starts as a narrow band all round the ring, and comes in within two frames. */
+    val introDawnFade = 33_333_333.nanoseconds
     /**
      * The hole and the dawn start as large as the ring, which covers them but at its cut corner: there they come in within two frames, so
      * nothing sticks out of the fold by itself.
@@ -639,6 +688,10 @@ object FixedChoices {
      * they still remember why it matters.
      */
     const val defaultBrowserFirstAskDays = 1
+    /** Two weeks of browsing is a new reason to say yes (docs/decisions.md, "Two later asks for the default browser"). */
+    const val defaultBrowserSecondAskDays = 14
+    /** A reminder: it never stops while Plain is not the default, and once a month in an empty field is easy to pass over. */
+    const val defaultBrowserAskEveryDays = 30
     /**
      * The second and last waits 14 calendar days after the first ended: Chrome spaces its own at least that far apart (docs/decisions.md,
      * "Two later asks for the default browser"), and two weeks of browsing is a new reason to say yes.
@@ -670,6 +723,9 @@ object FixedChoices {
      * Every zoom lands on one of these, so a site's remembered zoom always matches a step.
      */
     val pageZoomSteps = listOf(0.5, 0.75, 0.85, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
+
+    /** The most UTF-16 units of a page dialog's text, and of its default answer: several screens of text, far above any honest dialog. */
+    const val dialogTextLimit = 10_000
 
     // Desktop or mobile across the fold (docs/research/content-mode.md)
 
@@ -1633,6 +1689,11 @@ object FixedChoices {
      * header's buttons on a wide screen's popover. Under 0.8 it would be smaller than the "Not Secure" line under it reads beside it.
      */
     const val pageSheetHostScale = 0.8
+    /**
+     * How far beside a sheet's card a swipe back may start, in points: twice the 8 pt of page the closed Duo keeps beside the card, still
+     * far less than the margin beside a centered sheet.
+     */
+    const val sheetEdgeSwipeReach = 16.0
     /**
      * The most a content-sized sheet takes of its room on a phone on its side: the page stays visible above, so it reads as a sheet over
      * the page, and a tap there closes it (lead, 2026-12-11). The sheet's rows scroll inside it instead. Upright it is not used.
@@ -2779,6 +2840,15 @@ object FixedChoices {
     val legacyOtherDeviceLifetime = 2.days
     /** Records per batch sent to iCloud: CloudKit takes at most 400 per request. */
     const val syncBatchSize = 300
+    /**
+     * After a lost round nothing on the page answers for this long: the last tap was still meant for the plane, and must press neither
+     * Reload nor Play Again.
+     */
+    val lostPageRestDelay = 400.milliseconds
+    /** A change of light, not something to wait for. The sentence and its buttons never fade with it. */
+    val lostPageWorldFade = 120.milliseconds
+    /** The hill's part of the ground's speed: far away, so it only just moves. */
+    const val lostPageHillSpeed = 0.1
 
     // Messages
 

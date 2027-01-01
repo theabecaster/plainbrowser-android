@@ -21,7 +21,6 @@
     "queueTTLMs": 2592000000,
     "recipientMaxAgeMs": 5270400000,
     "replayRecordTTLMs": 5270400000,
-    "pendingVerificationTTLMs": 604800000,
     "pendingRemovalFinalMs": 2592000000,
     "resendRequestsPerMessage": 3,
     "resendRequestSpacingMs": 86400000,

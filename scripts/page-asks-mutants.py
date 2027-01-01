@@ -37,7 +37,7 @@ RULES = [
     ("file: many for an input that takes one", FILES, "good.take(1)", "good"),
     ("file: the camera's own is refused", FILES, "it == camera || ", ""),
     ("file: an unknown ending hides the rest", FILES, "?: return listOf(ALL)", '?: "x/unknown"'),
-    ("file: more kinds than Android carries", FILES, "        if (accept.sumOf { it.length } > FixedChoices.pageTextLimit) return listOf(ALL)\n", ""),
+    ("file: more kinds than Android carries", FILES, "        if (accept.sumOf { it.length } > FixedChoices.dialogTextLimit) return listOf(ALL)\n", ""),
     ("file: no camera for a page that wants it now", FILES, "if (ask.isCapture) FileChooser.Camera", "if (false) FileChooser.Camera"),
     ("menu: a private page offers a private tab", MENU, ".takeIf { !isPrivate }", ""),
     ("menu: a pane that is not there", MENU, ".takeIf { hasOtherPane }", ""),
@@ -173,8 +173,8 @@ ENGINE = [
     ("wanted: a finger does not count", ENGINES, "{ pool.wanted(panes.getOrNull(pane) ?: return) }", "= Unit"),
     ("wanted: a window that comes to the front does not count", ENGINES, "panes.filterNotNull().forEach(pool::wanted)", "Unit"),
     ("wanted: a load does not count", SLOT, "        tab?.let(pool::wanted)\n", ""),
-    ("ask: a page says as much as it likes", QUESTION, "        val given = given.wholeCharacters(FixedChoices.pageTextLimit)", "        val given = given"),
-    ("ask: a character is cut in two", QUESTION, "        val given = given.wholeCharacters(FixedChoices.pageTextLimit)", "        val given = given.take(FixedChoices.pageTextLimit)"),
+    ("ask: a page says as much as it likes", QUESTION, "        val given = given.wholeCharacters(FixedChoices.dialogTextLimit)", "        val given = given"),
+    ("ask: a character is cut in two", QUESTION, "        val given = given.wholeCharacters(FixedChoices.dialogTextLimit)", "        val given = given.take(FixedChoices.dialogTextLimit)"),
     ("ask: a page that has gone still asks", ASKS, "        wishes.toList().forEach { it() }\n", ""),
 ]
 

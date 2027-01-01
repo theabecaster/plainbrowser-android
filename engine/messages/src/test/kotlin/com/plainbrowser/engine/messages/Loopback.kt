@@ -146,6 +146,11 @@ internal class Recorded(private val members: Map<String, Any?>) {
     fun secondsOrNull(name: String): Double? = if (members.getValue(name) == null) null else seconds(name)
 
     companion object {
-        fun file(name: String) = Recorded(JsonText(File(System.getenv("CONTRACT_FILES") ?: "../../contract", name).readText()).read() as Map<String, Any?>)
+        fun file(name: String) = of(System.getenv("CONTRACT_FILES") ?: "../../contract", name)
+
+        /** Of an earlier pin (`parity/held/held.tsv`): our code follows the newer one in a step of its own. */
+        fun held(name: String) = of("../../parity/held", name)
+
+        private fun of(folder: String, name: String) = Recorded(JsonText(File(folder, name).readText()).read() as Map<String, Any?>)
     }
 }

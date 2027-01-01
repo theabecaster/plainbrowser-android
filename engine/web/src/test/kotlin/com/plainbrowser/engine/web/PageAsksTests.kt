@@ -4,7 +4,6 @@ import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.dialogLimit
 import com.plainbrowser.core.browsercore.dialogWindow
-import com.plainbrowser.core.browsercore.pageTextLimit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import org.junit.jupiter.api.AfterEach
@@ -281,19 +280,19 @@ class PageAsksTests {
     }
 
     @Test fun aPageSaysOnlySoMuch() {
-        val long = "x".repeat(FixedChoices.pageTextLimit + 1)
+        val long = "x".repeat(FixedChoices.dialogTextLimit + 1)
         asks(PageQuestion.Says(null, long))
         asks(PageQuestion.Confirms(null, long))
         asks(PageQuestion.WantsText(null, long, long))
         val texts = shell.questions.keys.flatMap { when (it) { is PageQuestion.Says -> listOf(it.text); is PageQuestion.Confirms -> listOf(it.text); is PageQuestion.WantsText -> listOf(it.text, it.given); else -> emptyList() } }
-        assertEquals(List(4) { FixedChoices.pageTextLimit }, texts.map { it.length })
+        assertEquals(List(4) { FixedChoices.dialogTextLimit }, texts.map { it.length })
 
         // A person at a computer, five units, and an accent on its own sign: cut before the character that would not fit whole.
         val person = "\uD83D\uDC69\u200D\uD83D\uDCBB"
-        val fit = (FixedChoices.pageTextLimit - 1) / person.length
-        val people = PageQuestion.WantsText(null, "x" + person.repeat(FixedChoices.pageTextLimit), "x".repeat(FixedChoices.pageTextLimit - 1) + "e\u0301")
+        val fit = (FixedChoices.dialogTextLimit - 1) / person.length
+        val people = PageQuestion.WantsText(null, "x" + person.repeat(FixedChoices.dialogTextLimit), "x".repeat(FixedChoices.dialogTextLimit - 1) + "e\u0301")
         assertEquals("x" + person.repeat(fit), people.text)
-        assertEquals("x".repeat(FixedChoices.pageTextLimit - 1), people.given)
+        assertEquals("x".repeat(FixedChoices.dialogTextLimit - 1), people.given)
     }
 
     // --- What is asked ---

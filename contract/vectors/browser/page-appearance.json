@@ -1,0 +1,865 @@
+{
+  "_note": "How a website is shown, by the pinned Swift (DarkPagesRules.swift). start: the default for every site and the sites with a choice of their own; site.example is the one on screen. choose: after each pick for that site alone. for_all_sites: after its look was made the default.",
+  "cases": [
+    {
+      "start": {
+        "default": null,
+        "sites": {
+          "other.example": "dark"
+        }
+      },
+      "shows": "off",
+      "own": false,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": null,
+        "sites": {
+          "other.example": "dark",
+          "site.example": "off"
+        }
+      },
+      "shows": "off",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": null,
+        "sites": {
+          "other.example": "dark",
+          "site.example": "dark"
+        }
+      },
+      "shows": "dark",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": null,
+        "sites": {
+          "other.example": "dark",
+          "site.example": "light"
+        }
+      },
+      "shows": "light",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": null,
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      },
+      "shows": "off",
+      "own": false,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "off"
+        }
+      },
+      "shows": "off",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "dark"
+        }
+      },
+      "shows": "dark",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "light"
+        }
+      },
+      "shows": "light",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "off",
+          "own": false
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "off",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      },
+      "shows": "dark",
+      "own": false,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": false
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "off"
+        }
+      },
+      "shows": "off",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": false
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "dark"
+        }
+      },
+      "shows": "dark",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": false
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "light"
+        }
+      },
+      "shows": "light",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": false
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "dark",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "light"
+            }
+          },
+          "shows": "light",
+          "own": true
+        }
+      ],
+      "for_all_sites": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      },
+      "shows": "light",
+      "own": false,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "light",
+          "own": false
+        }
+      ],
+      "for_all_sites": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "off"
+        }
+      },
+      "shows": "off",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "light",
+          "own": false
+        }
+      ],
+      "for_all_sites": {
+        "default": "off",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "dark"
+        }
+      },
+      "shows": "dark",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "light",
+          "own": false
+        }
+      ],
+      "for_all_sites": {
+        "default": "dark",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    },
+    {
+      "start": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark",
+          "site.example": "light"
+        }
+      },
+      "shows": "light",
+      "own": true,
+      "choose": [
+        {
+          "pick": "off",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "off"
+            }
+          },
+          "shows": "off",
+          "own": true
+        },
+        {
+          "pick": "dark",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark",
+              "site.example": "dark"
+            }
+          },
+          "shows": "dark",
+          "own": true
+        },
+        {
+          "pick": "light",
+          "after": {
+            "default": "light",
+            "sites": {
+              "other.example": "dark"
+            }
+          },
+          "shows": "light",
+          "own": false
+        }
+      ],
+      "for_all_sites": {
+        "default": "light",
+        "sites": {
+          "other.example": "dark"
+        }
+      }
+    }
+  ]
+}

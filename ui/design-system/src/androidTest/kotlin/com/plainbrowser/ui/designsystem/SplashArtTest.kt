@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SplashArtTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val sets = SplashPicturesFile(instrumentation.context.assets.open("splash-pictures.json").use { it.readBytes().decodeToString() }).sets
+    private val sets = SplashPicturesFile(instrumentation.context.assets.open("vectors/browser/splash-pictures.json").use { it.readBytes().decodeToString() }).sets
     private val folder = File(instrumentation.targetContext.cacheDir, "splash-test")
 
     @After fun clear() { folder.deleteRecursively() }

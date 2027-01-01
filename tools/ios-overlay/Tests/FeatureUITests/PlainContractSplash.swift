@@ -32,7 +32,6 @@ import Testing
     private static func mark() -> ContractValue {
         let stem = StemGeometry()
         let probes = stride(from: 320, through: 760, by: 20).flatMap { y in stride(from: 320, through: 760, by: 20).map { CGPoint(x: Double($0), y: Double(y)) } }
-        let angles = (0 ..< 72).map { CGFloat($0) * 2 * .pi / 72 }
         return [
             "center": n(StemGeometry.center), "outer": n(StemGeometry.outer), "inner": n(StemGeometry.inner), "crease_angle": n(StemGeometry.creaseAngle),
             "crease_distance": n(StemGeometry.creaseDistance), "stem_width": n(StemGeometry.stemWidth), "stem_drop": n(StemGeometry.stemDrop),
@@ -41,7 +40,6 @@ import Testing
             "flap_reach": n(SplashGeometry.flapReach), "pivot": n(SplashGeometry.pivot), "pivot_radius": n(SplashGeometry.pivotRadius),
             "extent": .array(SplashGeometry.extent.map { n($0) }), "paper": shape(stem.paper), "cap": shape(stem.cap), "flap": shape(stem.flap),
             "open": .array(probes.filter { SplashGeometry.opens(at: $0) }.map { n($0) }), "probed": ["from": 320, "to": 760, "step": 20],
-            "roll_share": .array(angles.map { n(SplashGeometry.rollShare(at: $0, reach: 40)) }), "roll_share_reach": 40,
         ]
     }
 
@@ -80,14 +78,31 @@ import Testing
 
     private static func fold() -> ContractValue {
         let layout = SplashLayout(size: screens[0].0, scale: screens[0].1)
-        let rows: [ContractValue] = times(-0.02, SplashFold.duration + 0.02, 40).map { t in
-            let u = SplashFold.uniforms(at: t, layout: layout)
-            return ["at": n(t), "progress": n(SplashFold.progress(at: t)), "peel": n(u.peel), "curl": n(u.curl), "shade": n(u.shade), "rect": n(u.rect)]
-        }
+        let rows: [ContractValue] = times(-0.02, SplashFold.duration + 0.02, 40).map { t in ["at": n(t), "progress": n(SplashFold.progress(at: t))] }
         let curve = SplashFold.curve
         return [
             "duration": n(SplashFold.duration), "settle": n(SplashFold.settle), "curve": [n(curve.x1), n(curve.y1), n(curve.x2), n(curve.y2)],
-            "land_time": n(SplashFold.landTime), "eye": n(SplashFold.eye), "angles": .array(SplashFold.angles.map { n($0) }), "frames": .array(rows),
+            "land_time": n(SplashFold.landTime), "eye": n(SplashFold.eye), "frames": .array(rows), "bends_from": n(SplashFold.bendsFrom),
+            "cap": n(SplashFoldArt.capFrame(scale: layout.scale)), "sheet": .array(times(0, 1, 20).map { sheet($0, layout) }),
+        ]
+    }
+
+    /// The corner's paper at one moment of its turn: how it bends, where its pieces are, and what the renderer gets.
+    private static func sheet(_ progress: Double, _ layout: SplashLayout) -> ContractValue {
+        let unit = Float(layout.unit), shape = SplashFold.shape(progress, unit: layout.unit)
+        let u = SplashFold.uniforms(at: progress, shape: shape, layout: layout, theme: .dawn)
+        let strip = SplashFold.stripRows(shape, unit: unit, margin: 1)
+        let papers = stride(from: Float(200), through: 320, by: 10).map { $0 * unit }
+        let places: [ContractValue] = papers.map { paper in
+            let at = shape.place(paper)
+            return [n(paper), n(at.along), n(at.height), n(at.turned)]
+        }
+        return [
+            "progress": n(progress), "start": n(shape.start), "length": n(shape.length), "angle": n(shape.angle),
+            "upright": shape.upright.map { n($0) } ?? .null, "places": .array(places),
+            "strip": .array(stride(from: 0, to: strip.rows.count, by: 6).map { n(strip.rows[$0]) }), "strip_rows": ContractValue(strip.rows.count),
+            "rising": ContractValue(strip.rising), "cast_rows": .array(SplashFold.castRows(shape, unit: unit).map { n($0) }),
+            "shade": n(u.shade), "span": [n(u.span.x), progress <= 0 ? .null : n(u.span.y)], "ring": n(u.ring), "bend": n(u.bend), "deep": n(u.deep),
         ]
     }
 
@@ -96,14 +111,26 @@ import Testing
         let timeline = SplashTimeline(layout: layout, theme: .dawn, textured: true)
         let rows: [ContractValue] = times(-0.02, SplashTimeline.duration + 0.02, 70).map { t in
             let u = timeline.uniforms(at: t)
-            return ["at": n(t), "cam": n(u.cam), "curl": n(u.curl), "shade": n(u.shade), "depth": n(u.depth), "lip": n(u.lip), "grain": n(u.grain)]
+            return ["at": n(t), "cam": n(u.cam), "shade": n(u.shade), "depth": n(u.depth), "edge": n(u.edge), "grain": n(u.grain)]
         }
         let zooms: [ContractValue] = [1.0, 4, 12, 30].map { end in ["end": n(end), "keys": .array(SplashTimeline.zoomKeyframes(end: end).map { n($0) })] }
-        let radii = SplashMesh.radii(window: Float(layout.holeRadius), far: 600)
-        return [
-            "duration": n(SplashTimeline.duration), "start": n(SplashTimeline.diveStart), "zooms": .array(zooms), "frames": .array(rows),
-            "mesh": ["far": 600, "radii": .array(radii.map { n($0) }), "shares": .array(SplashMesh.shares().map { n($0) })],
-        ]
+        return ["duration": n(SplashTimeline.duration), "start": n(SplashTimeline.diveStart), "zooms": .array(zooms), "frames": .array(rows)]
+    }
+
+    /// The first run: the hole in the icon's paper, which opens from behind the mark.
+    private static func opening() -> ContractValue {
+        .array(screens.map { size, scale in
+            let o = IntroSheetOpening(layout: SplashLayout(size: size, scale: scale))
+            let rows: [ContractValue] = times(0, 1, 30).map { share in
+                let shade = o.shade(at: share)
+                return [
+                    "share": n(share), "circle": n(o.circle(at: share)), "shade_width": n(shade.width), "shade_opacity": n(shade.opacity),
+                    "shade_center": n(shade.center), "shade_corner": n(shade.corner), "shade_stops": .array(shade.stops.map { n($0) }),
+                ]
+            }
+            let taps: [ContractValue] = o.haptics().taps.map { [n($0.time), n($0.intensity), n($0.sharpness), n($0.body)] }
+            return ["size": [n(size.width), n(size.height)], "scale": n(scale), "frames": .array(rows), "reaches_100": n(o.share(reaching: 100)), "taps": .array(taps)]
+        })
     }
 
     private static func felt() -> ContractValue {
@@ -155,8 +182,8 @@ import Testing
     @Test func write() throws {
         try Contract.require(AppIconChoice.allCases.count >= 4, "an icon is missing")
         try Contract.write("browser/splash.json", [
-            "_note": "The launch splash as numbers. Every number is text that reads back as the same number; use a small tolerance, as sin, cos, exp and pow differ in the last bits. mark: in the icon's 1024 canvas, y down; paper is three outlines and the window one after another. places: points on a screen. rise: seconds from the press; a grain is time, intensity, sharpness and how strongly it is felt. fold and dive: seconds from their own start, on the first screen of places, with the uniforms of SplashTimeline.swift. felt: a tap is time, intensity, sharpness and body. The pictures and the shaders are not here.",
-            "mark": Self.mark(), "places": .array(Self.screens.map { Self.place($0.0, $0.1) }), "rise": Self.rise(), "fold": Self.fold(), "dive": Self.dive(),
+            "_note": "The launch splash as numbers. Every number is text that reads back as the same number; use a small tolerance, as sin, cos, exp and pow differ in the last bits. mark: in the icon's 1024 canvas, y down; paper is three outlines and the window one after another. places: points on a screen. rise: seconds from the press; a grain is time, intensity, sharpness and how strongly it is felt. fold and dive: seconds from their own start, on the first screen of places. sheet: the corner's paper at shares of its turn; a place is the piece of paper, where it is along the crease's normal, its height and how far it has turned, in points and radians; a strip row is the same four, every sixth; cast_rows, shade, span, ring, bend and deep are what SplashFold gives the renderer. opening: the first run's hole at shares of its time, on each of places. felt: a tap is time, intensity, sharpness and body. The pictures and the shaders are not here.",
+            "mark": Self.mark(), "places": .array(Self.screens.map { Self.place($0.0, $0.1) }), "rise": Self.rise(), "fold": Self.fold(), "dive": Self.dive(), "opening": Self.opening(),
             "felt": Self.felt(), "plans": Self.plans(), "gate": Self.gate(), "themes": Self.themes(),
         ])
     }

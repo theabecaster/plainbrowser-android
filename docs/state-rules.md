@@ -2,7 +2,7 @@
 
 Every control earns its place in the current state. The page itself is the iPhone's. The rules are:
 
-1. **The pinned iOS app** (`3c617c6c9`): its `docs/state-rules.md`, with `BrowserCore/ControlRules.swift` and `ControlRulesTests`.
+1. **The pinned iOS app** (the commit in `contract.lock`): its `docs/state-rules.md`, with `BrowserCore/ControlRules.swift` and `ControlRulesTests`.
    The page is in the [iPhone repo](https://github.com/theabecaster/plainbrowser) at that commit, and copied to `contract/docs/state-rules.md`.
 2. **Where Android differs:** `decisions.md`, and `BackRules` for system Back.
 

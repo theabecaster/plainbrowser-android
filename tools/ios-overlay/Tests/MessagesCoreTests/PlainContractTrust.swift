@@ -63,8 +63,8 @@ final class ContractSigner {
         var trust: ContactTrust?, steps: [ContractValue] = []
         init(_ lists: Lists) { self.lists = lists }
 
-        static func text(_ s: ListSource) -> String { switch s { case .queueRow(let q): "row \(q)"; case .outOfBand(let now): "asked at \(now)" } }
-        static func text(_ r: Removal) -> String { switch r { case .atQueue(let q): "row \(q)"; case .pending(let at): "pending since \(at)" } }
+        static func text(_ s: ListSource) -> String { switch s { case .queueRow(let q): "row \(q.number)"; case .outOfBand(let now): "asked at \(now)" } }
+        static func text(_ r: Removal) -> String { switch r { case .atQueue(let q): "row \(q.number)"; case .pending(let at): "pending since \(at)" } }
         private static let devices = ["a", "b", "c", "d", "e", "f"]
         static func device(_ d: ID16) -> String { devices.first { id("device \($0)") == d } ?? "another" }
 
@@ -101,7 +101,7 @@ final class ContractSigner {
         func verify() { trust!.markVerified(); add([("do", "mark verified")], "done") }
         func history(_ names: [String]) { let ok = trust!.addHistory(names.map { lists[$0] }); add([("do", "add history"), ("lists", ContractValue(names))], ok ? "added" : "refused") }
         func sender(_ d: String, _ q: UInt64?, _ now: UInt64) {
-            let is_ = switch trust!.senderDevice(id("device \(d)"), queue: q, nowMs: now) { case .trusted: "trusted"; case .candidate: "candidate"; case .unknown: "unknown" }
+            let is_ = switch trust!.senderDevice(id("device \(d)"), queue: q.map { .init(count: 1, number: $0) }, nowMs: now) { case .trusted: "trusted"; case .candidate: "candidate"; case .unknown: "unknown" }
             add([("do", "look up the sender's device"), ("device", .string(d)), ("queue", q.map { .int($0) } ?? .null), ("now", .int(now))], is_)
         }
     }
@@ -139,25 +139,25 @@ final class ContractSigner {
             work(s)
             scripts.append(["name": .string(name), "steps": .array(s.steps)])
         }
-        script("add, then add and remove in one") { s in s.offer(["2 adds b"], .queueRow(q: 5)); s.offer(["3 adds c, drops b"], .queueRow(q: 9)); s.sender("b", 8, now); s.sender("b", 9, now); s.sender("c", 1, now); s.sender("b", nil, now) }
+        script("add, then add and remove in one") { s in s.offer(["2 adds b"], .queueRow(.init(count: 1, number: 5))); s.offer(["3 adds c, drops b"], .queueRow(.init(count: 1, number: 9))); s.sender("b", 8, now); s.sender("b", 9, now); s.sender("c", 1, now); s.sender("b", nil, now) }
         script("two versions at once") { s in s.offer(["3 adds c, drops b", "2 adds b"], ask) }
         script("a version is missing") { s in s.offer(["3 adds c, drops b"], ask) }
         script("a removed device comes back") { s in s.offer(["2 adds b", "3 adds c, drops b"], ask); s.offer(["4 brings b back"], ask) }
-        script("the same list, and an older one") { s in s.offer(["2 adds b"], ask); s.offer(["2 adds b"], ask); s.offer(["1"], ask); s.offer(["1"], .queueRow(q: 3)); s.offer([], ask) }
+        script("the same list, and an older one") { s in s.offer(["2 adds b"], ask); s.offer(["2 adds b"], ask); s.offer(["1"], ask); s.offer(["1"], .queueRow(.init(count: 1, number: 3))); s.offer([], ask) }
         script("another list of a version it has") { s in s.offer(["2 adds b"], ask); s.offer(["2 another"], ask) }
         script("a version below its first", from: "2 adds b") { s in s.offer(["1"], ask); s.history(["1"]); s.offer(["1"], ask) }
         script("history that does not fit", from: "3 after 2 another") { s in s.history(["2 adds b"]); s.history(["1", "2 another"]) }
         for bad in ["2 with another key for a", "2 with a added in 2", "2 with b added in 1", "2 with a wrong previous hash", "2 with a wrong signature", "2 of another account", "2 replaces with two devices", "2 replaces with the old device"] { script(bad) { s in s.offer([bad], ask) } }
         script("a pending removal, before and after 30 days") { s in
-            s.offer(["2 adds b", "3 adds c, drops b"], ask); s.sender("b", 100, now + final - 1); s.sender("b", 100, now + final); s.offer(["3 adds c, drops b"], .queueRow(q: 50)); s.sender("b", 49, now + final); s.sender("b", 50, now); s.offer(["3 adds c, drops b"], .queueRow(q: 40))
+            s.offer(["2 adds b", "3 adds c, drops b"], ask); s.sender("b", 100, now + final - 1); s.sender("b", 100, now + final); s.offer(["3 adds c, drops b"], .queueRow(.init(count: 1, number: 50))); s.sender("b", 49, now + final); s.sender("b", 50, now); s.offer(["3 adds c, drops b"], .queueRow(.init(count: 1, number: 40)))
         }
-        script("a new account key, accepted as verified") { s in s.verify(); s.offer(["2 replaces"], .queueRow(q: 7)); s.sender("a", 6, now); s.sender("d", 8, now); s.offer(["3 after 2 replaces"], .queueRow(q: 9)); s.accept(verified: true); s.sender("a", 6, now); s.sender("a", 7, now); s.sender("d", 8, now) }
-        script("a new account key, then another") { s in s.offer(["2 replaces"], ask); s.offer(["3 replaces again"], ask); s.accept(verified: false); s.offer(["2 replaces"], .queueRow(q: 4)) }
+        script("a new account key, accepted as verified") { s in s.verify(); s.offer(["2 replaces"], .queueRow(.init(count: 1, number: 7))); s.sender("a", 6, now); s.sender("d", 8, now); s.offer(["3 after 2 replaces"], .queueRow(.init(count: 1, number: 9))); s.accept(verified: true); s.sender("a", 6, now); s.sender("a", 7, now); s.sender("d", 8, now) }
+        script("a new account key, then another") { s in s.offer(["2 replaces"], ask); s.offer(["3 replaces again"], ask); s.accept(verified: false); s.offer(["2 replaces"], .queueRow(.init(count: 1, number: 4))) }
         script("the first key comes back") { s in s.offer(["2 replaces"], ask); s.offer(["3 replaces with the first key"], ask); s.accept(verified: false); s.offer(["3 replaces with the first key"], ask) }
-        script("a new key and a list learned later from its row") { s in s.offer(["2 replaces"], ask); s.offer(["2 replaces"], .queueRow(q: 12)); s.offer(["2 replaces"], .queueRow(q: 14)); s.accept(verified: false); s.sender("a", 11, now); s.sender("a", 12, now) }
-        script("the server's chain is another") { s in s.offer(["2 adds b"], .queueRow(q: 3)); s.server(["1", "2 another", "3 after 2 another"], ask); s.sender("e", 9, now); s.accept(verified: false); s.sender("b", 9, now + final); s.sender("b", 9, now) }
+        script("a new key and a list learned later from its row") { s in s.offer(["2 replaces"], ask); s.offer(["2 replaces"], .queueRow(.init(count: 1, number: 12))); s.offer(["2 replaces"], .queueRow(.init(count: 1, number: 14))); s.accept(verified: false); s.sender("a", 11, now); s.sender("a", 12, now) }
+        script("the server's chain is another") { s in s.offer(["2 adds b"], .queueRow(.init(count: 1, number: 3))); s.server(["1", "2 another", "3 after 2 another"], ask); s.sender("e", 9, now); s.accept(verified: false); s.sender("b", 9, now + final); s.sender("b", 9, now) }
         script("the server's chain holds a removed device") { s in s.offer(["2 adds b", "3 adds c, drops b"], ask); s.server(["1", "2 another", "3 brings b, after 2 another"], ask) }
-        script("the server's chain goes on") { s in s.server(["1", "2 adds b", "3 adds c, drops b", "4 drops c"], .queueRow(q: 30)); s.server(["1", "2 adds b"], ask) }
+        script("the server's chain goes on") { s in s.server(["1", "2 adds b", "3 adds c, drops b", "4 drops c"], .queueRow(.init(count: 1, number: 30))); s.server(["1", "2 adds b"], ask) }
         script("the server's chain is broken") { s in s.server(["1", "3 adds c, drops b"], ask); s.server(["2 adds b"], ask) }
         script("the server's chain has another key from the start") { s in s.server(["1 of another key"], ask); s.accept(verified: true) }
         var pins: [ContractValue] = []

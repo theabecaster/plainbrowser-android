@@ -1,5 +1,7 @@
 package com.plainbrowser.core.browsercore
 
+import kotlin.time.Duration
+
 // Values of a few parts, which are tuples in the iPhone's FixedChoices. The parts have its names.
 
 /** One value for light mode and one for dark. */
@@ -10,6 +12,18 @@ data class LightDarkCoal(val light: Double, val dark: Double, val coal: Double)
 
 /** Where a value starts and where it ends. */
 data class FromTo(val from: Double, val to: Double)
+
+/** The speed a motion starts with and the one it ends with, in whole ways a second. */
+data class StartEnd(val starts: Double, val ends: Double)
+
+/** One value for the main wave and one for the second. */
+data class MainSecond(val main: Double, val second: Double)
+
+/** A swing: how long once there and back takes, and how fast it settles. */
+data class PeriodSettles(val period: Duration, val settles: Duration)
+
+/** Light on a surface, in shares of full. */
+data class RimShadeHighlight(val rim: Double, val shade: Double, val highlight: Double)
 
 /** A value at its lowest, and how much its cause adds at most. */
 data class BaseSpan(val base: Double, val span: Double)

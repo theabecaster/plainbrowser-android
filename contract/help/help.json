@@ -337,8 +337,8 @@
     "es": "La primera vez que preguntas aquí, una tarjeta dice \"¿Responder con la IA de Plain?\". Con Permitir, tus mensajes aquí van a la IA de Plain para que responda, y sus respuestas llevan la etiqueta AI. Con Ahora no, las respuestas son automáticas, de la ayuda de Plain en tu iPhone."
    },
    "body": {
-    "en": "The first time you ask here, a card asks \"Answer with Plain's AI?\". Allow: your messages here go to Plain's AI so it can answer, and its answers are marked as AI. Not Now keeps Plain's AI out: answers are automatic, from Plain's help on your iPhone.\n\nChanged your mind after Not Now? Tap \"Automatic answers\" in the chat and choose Allow. Once you allow it, it stays on for your account on every device. After that, it can't be turned off. If you wrote to Plain Team before the card came back, it's already allowed.\n\nYou can mute, delete or block this chat like any other.",
-    "es": "La primera vez que preguntas aquí, una tarjeta dice \"¿Responder con la IA de Plain?\". Con Permitir, tus mensajes aquí van a la IA de Plain para que responda, y sus respuestas llevan la etiqueta AI. Con Ahora no, las respuestas son automáticas, de la ayuda de Plain en tu iPhone.\n\n¿Cambiaste de idea después de Ahora no? Toca \"Respuestas automáticas\" en el chat y elige Permitir. Una vez que la permites, sigue así para tu cuenta en todos tus dispositivos. Después ya no se puede apagar. Si escribiste a Plain Team antes de que volviera la tarjeta, ya está permitida.\n\nPuedes silenciar, eliminar o bloquear este chat como cualquier otro."
+    "en": "The first time you ask here, a card asks \"Answer with Plain's AI?\". Allow: your messages here go to Plain's AI so it can answer, and its answers are marked as AI. Not Now keeps Plain's AI out: answers are automatic, from Plain's help on your iPhone.\n\nChanged your mind after Not Now? Tap \"Automatic answers\" in the chat and choose Allow. Once you allow it, it stays on for your account on every device. To turn it off everywhere, tap \"Answers from Plain's AI\" in the chat and choose Not Now. If you wrote to Plain Team before the card came back, it's already allowed.\n\nYou can mute, delete or block this chat like any other.",
+    "es": "La primera vez que preguntas aquí, una tarjeta dice \"¿Responder con la IA de Plain?\". Con Permitir, tus mensajes aquí van a la IA de Plain para que responda, y sus respuestas llevan la etiqueta AI. Con Ahora no, las respuestas son automáticas, de la ayuda de Plain en tu iPhone.\n\n¿Cambiaste de idea después de Ahora no? Toca \"Respuestas automáticas\" en el chat y elige Permitir. Una vez que la permites, sigue así para tu cuenta en todos tus dispositivos. Para apagarla en todos, toca \"Respuestas de la IA de Plain\" en el chat y elige Ahora no. Si escribiste a Plain Team antes de que volviera la tarjeta, ya está permitida.\n\nPuedes silenciar, eliminar o bloquear este chat como cualquier otro."
    },
    "changed": []
   },
@@ -654,8 +654,8 @@
     "es": "Es Settings › Archive Tabs. Las pestañas que no abres desde hace un tiempo pasan al archivo: After 12 Hours, After 1 Day, After 1 Week (por defecto) o Never."
    },
    "body": {
-    "en": "That's Settings › Archive Tabs. Tabs you haven't opened for a while move to the archive: After 12 Hours, After 1 Day, After 1 Week (the default), or Never.\n\nArchived tabs are deleted after 30 days. To find one, touch and hold More (Tabs on iPad and the unfolded Duo), then Archived Tabs.",
-    "es": "Es Settings › Archive Tabs. Las pestañas que no abres desde hace un tiempo pasan al archivo: After 12 Hours, After 1 Day, After 1 Week (por defecto) o Never.\n\nLas pestañas archivadas se borran a los 30 días. Para encontrar una, mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Archived Tabs."
+    "en": "That's Settings › Archive Tabs. Tabs you haven't opened for a while move to the archive: After 12 Hours, After 1 Day, After 1 Week (the default), or Never.\n\nArchived tabs are deleted after 30 days. To find one, touch and hold More (Tabs on iPad and Duo), then Archived Tabs.",
+    "es": "Es Settings › Archive Tabs. Las pestañas que no abres desde hace un tiempo pasan al archivo: After 12 Hours, After 1 Day, After 1 Week (por defecto) o Never.\n\nLas pestañas archivadas se borran a los 30 días. Para encontrar una, mantén pulsado More (Tabs en iPad y en el Duo) y toca Archived Tabs."
    },
    "changed": []
   },
@@ -727,12 +727,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Tabs you haven't opened in a week move to the archive (you can change that). Touch and hold More (Tabs on iPad and the unfolded Duo), then Archived Tabs, and tap one to open it again.",
-    "es": "Las pestañas que no abres en una semana pasan al archivo. Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Archived Tabs para recuperarlas. En la pantalla de inicio toca Archive. En el archivo, escribe en Search Archive para buscar; mantén pulsada una fila para Open, Copy Link o Delete."
+    "en": "Tabs you haven't opened in a week move to the archive (you can change that). Touch and hold More (Tabs on iPad and Duo), then Archived Tabs, and tap one to open it again.",
+    "es": "Las pestañas que no abres en una semana pasan al archivo. Mantén pulsado More (Tabs en iPad y en el Duo) y toca Archived Tabs para recuperarlas. En la pantalla de inicio toca Archive. En el archivo, escribe en Search Archive para buscar; mantén pulsada una fila para Open, Copy Link o Delete."
    },
    "body": {
-    "en": "Tabs you haven't opened in a week move to the archive (you can change that). Touch and hold More (Tabs on iPad and the unfolded Duo), then Archived Tabs, and tap one to open it again.\n\nThey're also in the tab switcher's More. Archived tabs are deleted after 30 days. To change when tabs move, or turn it off: Settings › Archive Tabs.\n\nOn a new tab's start screen, tap Archive. After tabs move, the tab switcher says how many, like 3 tabs archived, with Show. In the archive, type in Search Archive; touch and hold a row for Open, Copy Link or Delete, or swipe it left to Delete.",
-    "es": "Las pestañas que no abres en una semana pasan al archivo. Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Archived Tabs para recuperarlas. En la pantalla de inicio toca Archive. En el archivo, escribe en Search Archive para buscar; mantén pulsada una fila para Open, Copy Link o Delete.\n\nTambién están en el More del selector de pestañas. Las pestañas archivadas se borran a los 30 días. Para cambiar cuándo se archivan, o apagarlo: Settings › Archive Tabs.\n\nEn la pantalla de inicio de una pestaña nueva, toca Archive. Cuando pasan pestañas, el selector dice cuántas, como 3 tabs archived, con Show. En el archivo, escribe en Search Archive; mantén pulsada una fila para Open, Copy Link o Delete, o deslízala a la izquierda para Delete."
+    "en": "Tabs you haven't opened in a week move to the archive (you can change that). Touch and hold More (Tabs on iPad and Duo), then Archived Tabs, and tap one to open it again.\n\nThey're also in the tab switcher's More. Archived tabs are deleted after 30 days. To change when tabs move, or turn it off: Settings › Archive Tabs.\n\nOn a new tab's start screen, tap Archive. After tabs move, the tab switcher says how many, like 3 tabs archived, with Show. In the archive, type in Search Archive; touch and hold a row for Open, Copy Link or Delete, or swipe it left to Delete.",
+    "es": "Las pestañas que no abres en una semana pasan al archivo. Mantén pulsado More (Tabs en iPad y en el Duo) y toca Archived Tabs para recuperarlas. En la pantalla de inicio toca Archive. En el archivo, escribe en Search Archive para buscar; mantén pulsada una fila para Open, Copy Link o Delete.\n\nTambién están en el More del selector de pestañas. Las pestañas archivadas se borran a los 30 días. Para cambiar cuándo se archivan, o apagarlo: Settings › Archive Tabs.\n\nEn la pantalla de inicio de una pestaña nueva, toca Archive. Cuando pasan pestañas, el selector dice cuántas, como 3 tabs archived, con Show. En el archivo, escribe en Search Archive; mantén pulsada una fila para Open, Copy Link o Delete, o deslízala a la izquierda para Delete."
    },
    "changed": []
   },
@@ -1501,12 +1501,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then Close All (it names the count, like Close All 5 Tabs). Plain asks first. Then a notice says Tabs closed, and Reopen brings them back. In the tab switcher, Reopen Tab shows for a few seconds after a close.",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Close All (dice cuántas, como Close All 5 Tabs). Plain pregunta antes y Reopen las recupera. Para cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para ver su menú."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then Close All (it names the count, like Close All 5 Tabs). Plain asks first. Then a notice says Tabs closed, and Reopen brings them back. In the tab switcher, Reopen Tab shows for a few seconds after a close.",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca Close All (dice cuántas, como Close All 5 Tabs). Plain pregunta antes y Reopen las recupera. Para cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para ver su menú."
    },
    "body": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then Close All (it names the count, like Close All 5 Tabs). Plain asks first. Then a notice says Tabs closed, and Reopen brings them back. In the tab switcher, Reopen Tab shows for a few seconds after a close.\n\nThe tab switcher's More has Close All Tabs too (Close All Private Tabs in the private list). To keep the tab you're on, pick Close Other Tabs (it says how many) in the same menu.\n\nTo close only the tab you're on, hold it the same way, then Close Tab. In the tab switcher, touch and hold a card for Open in Other Pane, Copy Link, Share, Close Tab and Close Other Tabs (it says how many).",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Close All (dice cuántas, como Close All 5 Tabs). Plain pregunta antes y Reopen las recupera. Para cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para ver su menú.\n\nEn el More del selector también está Close All Tabs (Close All Private Tabs en la lista privada). Para quedarte con la pestaña actual, elige Close Other Tabs (dice cuántas) en el mismo menú.\n\nPara cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para Open in Other Pane, Copy Link, Share, Close Tab y Close Other Tabs (dice cuántas)."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then Close All (it names the count, like Close All 5 Tabs). Plain asks first. Then a notice says Tabs closed, and Reopen brings them back. In the tab switcher, Reopen Tab shows for a few seconds after a close.\n\nThe tab switcher's More has Close All Tabs too (Close All Private Tabs in the private list). To keep the tab you're on, pick Close Other Tabs (it says how many) in the same menu.\n\nTo close only the tab you're on, hold it the same way, then Close Tab. In the tab switcher, touch and hold a card for Open in Other Pane, Copy Link, Share, Close Tab and Close Other Tabs (it says how many).",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca Close All (dice cuántas, como Close All 5 Tabs). Plain pregunta antes y Reopen las recupera. Para cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para ver su menú.\n\nEn el More del selector también está Close All Tabs (Close All Private Tabs en la lista privada). Para quedarte con la pestaña actual, elige Close Other Tabs (dice cuántas) en el mismo menú.\n\nPara cerrar solo la pestaña actual, mantenlo pulsado igual y toca Close Tab. En el selector, mantén pulsada una tarjeta para Open in Other Pane, Copy Link, Share, Close Tab y Close Other Tabs (dice cuántas)."
    },
    "changed": []
   },
@@ -1809,8 +1809,8 @@
     "es": "En la app Settings de tu iPhone: Apps › Default Apps › Browser App, y elige Plain."
    },
    "body": {
-    "en": "In your iPhone's Settings app: Apps › Default Apps › Browser App, then Plain. Links from other apps then open in Plain, with blocking on.\n\nPlain's own Settings has Set as Default Browser, which opens that list. The start screen and the search field may offer it too, at most twice. If you later pick another browser, they may offer it again. Neither shows once Plain is the default.\n\nThe × closes that offer. After the second one, only Plain's Settings has it.",
-    "es": "En la app Settings de tu iPhone: Apps › Default Apps › Browser App, y elige Plain.\n\nEn Settings de Plain, Set as Default Browser abre esa lista. La pantalla de inicio y el campo de búsqueda también pueden ofrecerlo, dos veces como máximo. Si más adelante eliges otro navegador, pueden volver a ofrecerlo. No sale si Plain ya es el predeterminado.\n\nLa × cierra esa oferta. Después de la segunda, solo queda la fila en Settings."
+    "en": "In your iPhone's Settings app: Apps › Default Apps › Browser App, then Plain. Links from other apps then open in Plain, with blocking on.\n\nPlain's own Settings has Set as Default Browser, which opens that list. While another browser is your default, the search field and the start screen offer it too, now and then. They stop once links from other apps open in Plain.\n\nThe × closes that offer for a few weeks. The row in Plain's Settings stays until Plain is your default.",
+    "es": "En la app Settings de tu iPhone: Apps › Default Apps › Browser App, y elige Plain.\n\nEn Settings de Plain, Set as Default Browser abre esa lista. Mientras uses otro navegador predeterminado, el campo de búsqueda y la pantalla de inicio también lo ofrecen de vez en cuando. Dejan de hacerlo cuando los enlaces de otras apps abren en Plain.\n\nLa × cierra esa oferta por unas semanas. La fila en Settings sigue ahí hasta que Plain sea el predeterminado."
    },
    "changed": []
   },
@@ -2126,11 +2126,11 @@
    "since": 2612091530,
    "answer": {
     "en": "When you type an address Plain can't find, it tries to fix the typo. If one site clearly fits, Plain goes there and a note says Went to that site instead. If none fits, it searches for what you typed and the note says Searched instead.",
-    "es": "Si escribes una dirección que Plain no encuentra, intenta corregir el error. Si un sitio encaja, va ahí y un aviso dice Went to y su nombre. Si no, busca lo que escribiste (Searched instead). Si hay varios posibles, ves Did you mean: toca uno o Try Again."
+    "es": "Si escribes una dirección que Plain no encuentra, intenta corregir el error. Si un sitio encaja, va ahí y un aviso dice Went to y su nombre. Si no, busca lo que escribiste (Searched instead). Si hay varios posibles, ves Did you mean: toca uno o Reload."
    },
    "body": {
-    "en": "When you type an address Plain can't find, it tries to fix the typo. If one site clearly fits, Plain goes there and a note says Went to that site instead. If none fits, it searches for what you typed and the note says Searched instead.\n\nIf a few sites could fit, you get a page called Did you mean. Tap one, tap Search for what you typed, or tap Try Again to load your address once more.\n\nIf Plain picked the wrong site, tap the address bar and type the full address.",
-    "es": "Si escribes una dirección que Plain no encuentra, intenta corregir el error. Si un sitio encaja, va ahí y un aviso dice Went to y su nombre. Si no, busca lo que escribiste (Searched instead). Si hay varios posibles, ves Did you mean: toca uno o Try Again.\n\nEn Did you mean también puedes tocar Search para buscar lo que escribiste; Try Again vuelve a cargar tu dirección. Si Plain eligió el sitio equivocado, toca la barra de direcciones y escribe la dirección completa."
+    "en": "When you type an address Plain can't find, it tries to fix the typo. If one site clearly fits, Plain goes there and a note says Went to that site instead. If none fits, it searches for what you typed and the note says Searched instead.\n\nIf a few sites could fit, you get a page called Did you mean. Tap one, tap Search for what you typed, or tap Reload to load your address once more.\n\nIf Plain picked the wrong site, tap the address bar and type the full address.",
+    "es": "Si escribes una dirección que Plain no encuentra, intenta corregir el error. Si un sitio encaja, va ahí y un aviso dice Went to y su nombre. Si no, busca lo que escribiste (Searched instead). Si hay varios posibles, ves Did you mean: toca uno o Reload.\n\nEn Did you mean también puedes tocar Search para buscar lo que escribiste; Reload vuelve a cargar tu dirección. Si Plain eligió el sitio equivocado, toca la barra de direcciones y escribe la dirección completa."
    },
    "changed": []
   },
@@ -2840,8 +2840,8 @@
     "es": "Cuando faltan notificaciones casi siempre es un ajuste, un chat silenciado o una solicitud. Unas comprobaciones lo encuentran."
    },
    "body": {
-    "en": "Missing notifications are most often a setting, a muted chat or a request. A few checks find it.\n\n1. What does your Passport's Notifications row say? Off or Not set up: tap it, then Turn On Notifications, or Open Settings if your iPhone has them off for Plain [likely]. Delivered Quietly: they come without a sound or banner; change it in your iPhone's Settings app [likely]. On: go to 2.\n\n2. Is that chat muted? Muted chats don't notify you: swipe it left and tap Unmute [design]. No: go to 3.\n\n3. Is it from someone you haven't accepted? Requests arrive quietly [design]. No: go to 4.\n\n4. Do other apps' notifications come? No: a Focus on your iPhone may hold them [likely]. Yes: send it to the team [bug].",
-    "es": "Cuando faltan notificaciones casi siempre es un ajuste, un chat silenciado o una solicitud. Unas comprobaciones lo encuentran.\n\n1. ¿Qué dice la fila Notifications de tu Passport? Off o Not set up: tócala y luego Turn On Notifications, u Open Settings si tu iPhone las tiene apagadas para Plain [likely]. Delivered Quietly: llegan sin sonido ni aviso; cámbialo en la app Settings del iPhone [likely]. On: pasa al 2.\n\n2. ¿Ese chat está silenciado? Los chats silenciados no te avisan: deslízalo a la izquierda y toca Unmute [design]. No: pasa al 3.\n\n3. ¿Es de alguien que no has aceptado? Las solicitudes llegan en silencio [design]. No: pasa al 4.\n\n4. ¿Te llegan las notificaciones de otras apps? No: puede que un Focus de tu iPhone las retenga [likely]. Sí: mándaselo al equipo [bug]."
+    "en": "Missing notifications are most often a setting, a muted chat or a request. A few checks find it.\n\n1. What does your Passport's Notifications row say? Off or Not set up: tap it, then Turn On Notifications, or Open Settings if your iPhone has them off for Plain [likely]. Delivered Quietly: they come without a sound or banner; change it in your iPhone's Settings app [likely]. On: go to 2.\n\n2. Is that chat muted? Muted chats don't notify you: swipe it left and tap Unmute [design]. No: go to 3.\n\n3. Is it from someone you haven't accepted? A person's first request notifies you once; what they write waits until you accept [design]. No: go to 4.\n\n4. Do other apps' notifications come? No: a Focus on your iPhone may hold them [likely]. Yes: send it to the team [bug].",
+    "es": "Cuando faltan notificaciones casi siempre es un ajuste, un chat silenciado o una solicitud. Unas comprobaciones lo encuentran.\n\n1. ¿Qué dice la fila Notifications de tu Passport? Off o Not set up: tócala y luego Turn On Notifications, u Open Settings si tu iPhone las tiene apagadas para Plain [likely]. Delivered Quietly: llegan sin sonido ni aviso; cámbialo en la app Settings del iPhone [likely]. On: pasa al 2.\n\n2. ¿Ese chat está silenciado? Los chats silenciados no te avisan: deslízalo a la izquierda y toca Unmute [design]. No: pasa al 3.\n\n3. ¿Es de alguien que no has aceptado? La primera solicitud de una persona te avisa una vez; lo que escriba espera hasta que aceptes [design]. No: pasa al 4.\n\n4. ¿Te llegan las notificaciones de otras apps? No: puede que un Focus de tu iPhone las retenga [likely]. Sí: mándaselo al equipo [bug]."
    },
    "changed": []
   },
@@ -3717,8 +3717,8 @@
     "es": "Sí, con iCloud activado para Plain: tus favoritos, lista de lectura, perfiles, el último mes de historial y tus pestañas abiertas se sincronizan. On Other Devices también está en More del selector de pestañas."
    },
    "body": {
-    "en": "Yes, with iCloud on for Plain: your favorites, reading list, profiles, the last month of history and your open tabs sync through your own iCloud account.\n\nAnother device's tabs are under On Other Devices: touch and hold More (Tabs on iPad and the unfolded Duo). Private tabs never sync. Plain has no switch for it: turn iCloud off for Plain in your iPhone's Settings app.\n\nOn Other Devices is also in the tab switcher's More. Tap a page to open it in a new tab here. If Plain says iCloud is full, see iCloud is full, so Plain can't sync.",
-    "es": "Sí, con iCloud activado para Plain: tus favoritos, lista de lectura, perfiles, el último mes de historial y tus pestañas abiertas se sincronizan. On Other Devices también está en More del selector de pestañas.\n\nSe sincronizan con tu propia cuenta de iCloud. Las pestañas de otro dispositivo están en On Other Devices: mantén pulsado More (Tabs en iPad y en el Duo abierto). Las pestañas privadas nunca se sincronizan. Para dejar de sincronizar, apaga iCloud para Plain en la app Settings del iPhone; Plain no tiene un interruptor propio.\n\nToca una página para abrirla aquí en una pestaña nueva. Si Plain dice que iCloud está lleno, mira iCloud is full, so Plain can't sync."
+    "en": "Yes, with iCloud on for Plain: your favorites, reading list, profiles, the last month of history and your open tabs sync through your own iCloud account.\n\nAnother device's tabs are under On Other Devices: touch and hold More (Tabs on iPad and Duo). Private tabs never sync. Plain has no switch for it: turn iCloud off for Plain in your iPhone's Settings app.\n\nOn Other Devices is also in the tab switcher's More. Tap a page to open it in a new tab here. If Plain says iCloud is full, see iCloud is full, so Plain can't sync.",
+    "es": "Sí, con iCloud activado para Plain: tus favoritos, lista de lectura, perfiles, el último mes de historial y tus pestañas abiertas se sincronizan. On Other Devices también está en More del selector de pestañas.\n\nSe sincronizan con tu propia cuenta de iCloud. Las pestañas de otro dispositivo están en On Other Devices: mantén pulsado More (Tabs en iPad y en el Duo). Las pestañas privadas nunca se sincronizan. Para dejar de sincronizar, apaga iCloud para Plain en la app Settings del iPhone; Plain no tiene un interruptor propio.\n\nToca una página para abrirla aquí en una pestaña nueva. Si Plain dice que iCloud está lleno, mira iCloud is full, so Plain can't sync."
    },
    "changed": []
   },
@@ -4909,12 +4909,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then New Tab. You can also swipe the address bar left past your last tab. On iPhone, New Tab is also in More; where the bar has a +, tap it.",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca New Tab, o desliza la barra de direcciones hacia la izquierda pasada tu última pestaña. En el iPhone también está en More."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then New Tab. You can also swipe the address bar left past your last tab. On iPhone, New Tab is also in More; where the bar has a +, tap it.",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca New Tab, o desliza la barra de direcciones hacia la izquierda pasada tu última pestaña. En el iPhone también está en More."
    },
    "body": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then New Tab. You can also swipe the address bar left past your last tab. On iPhone, New Tab is also in More; where the bar has a +, tap it.\n\nTyping an address over a page opens it in the same tab.\n\nOn iPad and the unfolded Duo the bar has a + button for it; touch and hold it for New Private Tab (New Tab on a private page). In the tab switcher, tap +.",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca New Tab, o desliza la barra de direcciones hacia la izquierda pasada tu última pestaña. En el iPhone también está en More.\n\nEn iPad y en el Duo abierto la barra tiene un botón +; mantenlo pulsado para New Private Tab. En el selector de pestañas, toca +."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then New Tab. You can also swipe the address bar left past your last tab. On iPhone, New Tab is also in More; where the bar has a +, tap it.\n\nTyping an address over a page opens it in the same tab.\n\nOn iPad and Duo the bar has a + button for it; touch and hold it for New Private Tab (New Tab on a private page). In the tab switcher, tap +.",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca New Tab, o desliza la barra de direcciones hacia la izquierda pasada tu última pestaña. En el iPhone también está en More.\n\nEn iPad y en el Duo la barra tiene un botón +; mantenlo pulsado para New Private Tab. En el selector de pestañas, toca +."
    },
    "changed": []
   },
@@ -5519,8 +5519,8 @@
     "es": "La fila Notifications de tu Passport muestra si están activas. Tócala y luego Turn On Notifications. En un chat, una línea sobre el campo puede ofrecer Turn On para activarlas."
    },
    "body": {
-    "en": "Your Passport's Notifications row shows On, Off, Delivered Quietly or Not set up. Tap it, then Turn On Notifications, or Open Settings if your iPhone has them off for Plain.\n\nMessages from people you've accepted notify you; requests arrive quietly. To quiet one chat, swipe it left and Mute.\n\nIn a chat, a line above the field may ask \"Know when Ana replies.\" Tap Turn On to allow them, or the × to say not now. It shows once and doesn't come back. After you sign up, a card asks too: Turn On, or Not Now.",
-    "es": "La fila Notifications de tu Passport muestra si están activas. Tócala y luego Turn On Notifications. En un chat, una línea sobre el campo puede ofrecer Turn On para activarlas.\n\nLa fila muestra On, Off, Delivered Quietly o Not set up. Tócala y luego Turn On Notifications, u Open Settings si tu iPhone las tiene apagadas para Plain.\n\nLos mensajes de gente que aceptaste te avisan; las solicitudes llegan en silencio. Para silenciar un chat, deslízalo a la izquierda y toca Mute.\n\nEsa línea dice, por ejemplo, «Know when Ana replies.»: toca Turn On para activarlas, o la × para dejarlo para luego. Sale una vez y no vuelve. Después de registrarte, una tarjeta también pregunta: Turn On o Not Now."
+    "en": "Your Passport's Notifications row shows On, Off, Delivered Quietly or Not set up. Tap it, then Turn On Notifications, or Open Settings if your iPhone has them off for Plain.\n\nMessages from people you've accepted notify you, and so does a new friend request. To quiet one chat, swipe it left and Mute.\n\nIn a chat, a line above the field may ask \"Know when Ana replies.\" Tap Turn On to allow them, or the × to say not now. It shows once and doesn't come back. After you sign up, a card asks too: Turn On, or Not Now.",
+    "es": "La fila Notifications de tu Passport muestra si están activas. Tócala y luego Turn On Notifications. En un chat, una línea sobre el campo puede ofrecer Turn On para activarlas.\n\nLa fila muestra On, Off, Delivered Quietly o Not set up. Tócala y luego Turn On Notifications, u Open Settings si tu iPhone las tiene apagadas para Plain.\n\nLos mensajes de gente que aceptaste te avisan, y también una nueva solicitud de amistad. Para silenciar un chat, deslízalo a la izquierda y toca Mute.\n\nEsa línea dice, por ejemplo, «Know when Ana replies.»: toca Turn On para activarlas, o la × para dejarlo para luego. Sale una vez y no vuelve. Después de registrarte, una tarjeta también pregunta: Turn On o Not Now."
    },
    "changed": []
   },
@@ -5779,11 +5779,11 @@
    "since": 2612091530,
    "answer": {
     "en": "Tap the moon or sun at the start of the address bar and pick Off to see the site as it was made, or Dark or Light. That's for this site only.",
-    "es": "Toca la luna o el sol al inicio de la barra de direcciones y elige Off, Dark o Light. Es solo para este sitio. La primera vez que eliges Dark o Light, Plain lo usa para todos los sitios; toca This Site Only en el aviso para dejarlo solo en este."
+    "es": "Toca la luna o el sol al inicio de la barra de direcciones y elige Off, Dark o Light. Es solo para este sitio."
    },
    "body": {
-    "en": "Tap the moon or sun at the start of the address bar and pick Off to see the site as it was made, or Dark or Light. That's for this site only.\n\nNo moon there? Open More › Site Settings › Appearance. If the site itself is dark, pick Light. Use for All Sites makes the choice the default; every site is Settings › Page Appearance.\n\nThe first time you pick Dark or Light, Plain makes it the default for every site and says so in a note. Tap This Site Only in that note to keep it for just this site.",
-    "es": "Toca la luna o el sol al inicio de la barra de direcciones y elige Off, Dark o Light. Es solo para este sitio. La primera vez que eliges Dark o Light, Plain lo usa para todos los sitios; toca This Site Only en el aviso para dejarlo solo en este.\n\n¿No está la luna? Abre More › Site Settings › Appearance. Si el sitio ya es oscuro, elige Light. Use for All Sites la usa por defecto en todos los sitios; todos los sitios están en Settings › Page Appearance.\n\nLa primera vez que eliges Dark o Light, Plain lo usa para todos los sitios y lo dice en un aviso. Toca This Site Only en ese aviso para dejarlo solo en este sitio."
+    "en": "Tap the moon or sun at the start of the address bar and pick Off to see the site as it was made, or Dark or Light. That's for this site only.\n\nNo moon there? Open More › Site Settings › Appearance. If the site itself is dark, pick Light. Use for All Sites makes the choice the default; every site is Settings › Page Appearance.",
+    "es": "Toca la luna o el sol al inicio de la barra de direcciones y elige Off, Dark o Light. Es solo para este sitio.\n\n¿No está la luna? Abre More › Site Settings › Appearance. Si el sitio ya es oscuro, elige Light. Use for All Sites la usa por defecto en todos los sitios; todos los sitios están en Settings › Page Appearance."
    },
    "changed": []
   },
@@ -5842,12 +5842,12 @@
    "kind": "problem",
    "since": 2612091530,
    "answer": {
-    "en": "When a page can't open, Plain says in a line why and gives you Try Again. Tap it once your connection is back.",
-    "es": "Cuando una página no abre, Plain te dice en una línea por qué y te da Try Again. Tócalo cuando vuelva la conexión. Offline: tu iPhone no tiene internet. No encuentra el sitio: revisa la dirección. Si dice que Wi-Fi o Cellular data está apagado para Plain, toca Open Settings."
+    "en": "When a page can't open, Plain says in a line why and gives you Reload. Tap it once your connection is back.",
+    "es": "Cuando una página no abre, Plain te dice en una línea por qué y te da Reload. Tócalo cuando vuelva la conexión. Offline: tu iPhone no tiene internet. No encuentra el sitio: revisa la dirección. Si dice que Wi-Fi o Cellular data está apagado para Plain, toca Open Settings."
    },
    "body": {
-    "en": "When a page can't open, Plain says in a line why and gives you Try Again. Tap it once your connection is back.\n\nYou're offline means your iPhone has no internet. Can't find this site usually means the address has a typo. The site isn't answering or took too long usually means the site is down; try later.\n\nIf the page says Wi-Fi or Cellular data is off for Plain, tap Open Settings and turn it on. If it says the connection isn't private, see the warning's own help.",
-    "es": "Cuando una página no abre, Plain te dice en una línea por qué y te da Try Again. Tócalo cuando vuelva la conexión. Offline: tu iPhone no tiene internet. No encuentra el sitio: revisa la dirección. Si dice que Wi-Fi o Cellular data está apagado para Plain, toca Open Settings.\n\nSi el sitio no responde o tarda demasiado, suele estar caído; inténtalo más tarde. Si dice que la conexión no es privada, mira la ayuda de ese aviso."
+    "en": "When a page can't open, Plain says in a line why and gives you Reload. Tap it once your connection is back.\n\nYou're offline means your iPhone has no internet. Can't find this site usually means the address has a typo. The site isn't answering or took too long usually means the site is down; try later. While you wait, tap Play Instead to fly the paper plane; then tap anywhere to lift it.\n\nIf the page says Wi-Fi or Cellular data is off for Plain, tap Open Settings and turn it on. If it says the connection isn't private, see the warning's own help.",
+    "es": "Cuando una página no abre, Plain te dice en una línea por qué y te da Reload. Tócalo cuando vuelva la conexión. Offline: tu iPhone no tiene internet. No encuentra el sitio: revisa la dirección. Si dice que Wi-Fi o Cellular data está apagado para Plain, toca Open Settings.\n\nSi el sitio no responde o tarda demasiado, suele estar caído; inténtalo más tarde. Mientras esperas, toca Play Instead para volar el avión de papel; luego toca donde sea para subirlo. Si dice que la conexión no es privada, mira la ayuda de ese aviso."
    },
    "changed": []
   },
@@ -6211,8 +6211,8 @@
     "es": "Abre More › Site Settings. Ahí está lo que el sitio pidió (Camera, Microphone, Location, Motion); toca uno para cambiarlo."
    },
    "body": {
-    "en": "Open More › Site Settings. It lists what this site asked for (Camera, Microphone, Location, Motion); tap one to switch between Allowed and Not Allowed Here.\n\nOff in Settings means your iPhone has it off for Plain: tap it to open Settings. Taking one back reloads the page.\n\nThe first time a site asks, Plain asks you: Allow or Don't Allow. A note saying Camera is off for Plain (or Location Services are off) has Settings, to turn it on. A link to another app asks Open this link in another app? first.",
-    "es": "Abre More › Site Settings. Ahí está lo que el sitio pidió (Camera, Microphone, Location, Motion); toca uno para cambiarlo.\n\nOff in Settings quiere decir que ese permiso está desactivado para Plain en tu iPhone: tócalo para abrir Settings. Quitar un permiso recarga la página.\n\nLa primera vez que un sitio lo pide, Plain te pregunta: Allow o Don't Allow. Un aviso de que Camera está apagada para Plain (o de que Location Services está apagado) tiene Settings, para encenderlo. Un enlace a otra app pregunta primero Open this link in another app?"
+    "en": "Open More › Site Settings. It lists what this site asked for (Camera, Microphone, Location, Motion); tap one to switch between Allowed and Not Allowed Here.\n\nOff in Settings means your iPhone has it off for Plain: tap it to open Settings. Location Services are off means they are off for the whole iPhone: turn them on in Settings › Privacy & Security › Location Services. Taking one back reloads the page.\n\nThe first time a site asks, Plain asks you: Allow or Don't Allow. A note saying Camera is off for Plain has Settings, to turn it on. A link to another app asks Open this link in another app? first.",
+    "es": "Abre More › Site Settings. Ahí está lo que el sitio pidió (Camera, Microphone, Location, Motion); toca uno para cambiarlo.\n\nOff in Settings quiere decir que ese permiso está desactivado para Plain en tu iPhone: tócalo para abrir Settings. Location Services are off quiere decir que la ubicación está apagada en todo el iPhone: enciéndela en Settings › Privacy & Security › Location Services. Quitar un permiso recarga la página.\n\nLa primera vez que un sitio lo pide, Plain te pregunta: Allow o Don't Allow. Un aviso de que Camera está apagada para Plain tiene Settings, para encenderlo. Un enlace a otra app pregunta primero Open this link in another app?"
    },
    "changed": []
   },
@@ -7000,12 +7000,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then New Private Tab. Or open your tabs and tap Private at the top.",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca New Private Tab, o abre tus pestañas y toca Private. Plain no guarda historial de las pestañas privadas. En la pantalla de inicio de una pestaña nueva, toca Private Tab."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then New Private Tab. Or open your tabs and tap Private at the top.",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca New Private Tab, o abre tus pestañas y toca Private. Plain no guarda historial de las pestañas privadas. En la pantalla de inicio de una pestaña nueva, toca Private Tab."
    },
    "body": {
-    "en": "Touch and hold More (Tabs on iPad and the unfolded Duo), then New Private Tab. Or open your tabs and tap Private at the top.\n\nPlain keeps no history of private tabs, and their site data goes when they close. When you leave Plain, private tabs lock and say Private Browsing is Locked. Tap Unlock with Face ID (or Touch ID, or Optic ID, as your iPhone has). Your passcode works too. There's no setting for the lock. Leave Private takes you back.\n\nOn a new tab's start screen, tap Private Tab. To open a link privately, touch and hold it and tap Open in Private Tab; that shows only in regular tabs. On a private tab's start screen, Leave Private goes back.",
-    "es": "Mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca New Private Tab, o abre tus pestañas y toca Private. Plain no guarda historial de las pestañas privadas. En la pantalla de inicio de una pestaña nueva, toca Private Tab.\n\nPlain no guarda historial de las pestañas privadas, y sus datos de sitios se borran al cerrarlas. Cuando sales de Plain, las pestañas privadas se bloquean y dicen Private Browsing is Locked. Toca Unlock with Face ID (o Touch ID, u Optic ID, según tu iPhone). Tu código también sirve. No hay ajuste para el bloqueo. Leave Private te devuelve a tus pestañas normales.\n\nEn la pantalla de inicio de una pestaña nueva, toca Private Tab. Para abrir un enlace en privado, mantenlo pulsado y toca Open in Private Tab; eso solo sale en pestañas normales. En la pantalla de inicio de una pestaña privada, Leave Private te devuelve."
+    "en": "Touch and hold More (Tabs on iPad and Duo), then New Private Tab. Or open your tabs and tap Private at the top.\n\nPlain keeps no history of private tabs, and their site data goes when they close. When you leave Plain, private tabs lock and say Private Browsing is Locked. Tap Unlock with Face ID (or Touch ID, or Optic ID, as your iPhone has). Your passcode works too. There's no setting for the lock. Leave Private takes you back.\n\nOn a new tab's start screen, tap Private Tab. To open a link privately, touch and hold it and tap Open in Private Tab; that shows only in regular tabs. On a private tab's start screen, Leave Private goes back.",
+    "es": "Mantén pulsado More (Tabs en iPad y en el Duo) y toca New Private Tab, o abre tus pestañas y toca Private. Plain no guarda historial de las pestañas privadas. En la pantalla de inicio de una pestaña nueva, toca Private Tab.\n\nPlain no guarda historial de las pestañas privadas, y sus datos de sitios se borran al cerrarlas. Cuando sales de Plain, las pestañas privadas se bloquean y dicen Private Browsing is Locked. Toca Unlock with Face ID (o Touch ID, u Optic ID, según tu iPhone). Tu código también sirve. No hay ajuste para el bloqueo. Leave Private te devuelve a tus pestañas normales.\n\nEn la pantalla de inicio de una pestaña nueva, toca Private Tab. Para abrir un enlace en privado, mantenlo pulsado y toca Open in Private Tab; eso solo sale en pestañas normales. En la pantalla de inicio de una pestaña privada, Leave Private te devuelve."
    },
    "changed": []
   },
@@ -7278,6 +7278,7 @@
     "en": [
      "don't let friends see that i read their message",
      "what does delivered mean",
+     "what is the check next to sent",
      "how do i know they read it",
      "hide the seen status",
      "who has read my group message",
@@ -7288,6 +7289,7 @@
     "es": [
      "que mis amigos no vean que lei su mensaje",
      "que significa delivered",
+     "que es la palomita junto a sent",
      "como se si lo leyeron",
      "ocultar el visto",
      "quien leyo mi mensaje de grupo",
@@ -7299,11 +7301,11 @@
    "since": 2612091530,
    "answer": {
     "en": "That's Read Receipts in your Passport. It's on to start; when off, you don't send or see read receipts.",
-    "es": "Es Read Receipts en tu Passport. Si lo apagas, no envías ni ves confirmaciones de lectura. Bajo tu mensaje ves Sending, Sent, Delivered y Read. En un grupo, unas caritas muestran quién lo leyó."
+    "es": "Es Read Receipts en tu Passport. Si lo apagas, no envías ni ves confirmaciones de lectura. Bajo tu mensaje ves Sent cuando ya salió; junto a Sent aparece una pequeña marca de verificación cuando llega a su teléfono, y dice Read cuando lo leyó. En un grupo, unas caritas muestran quién lo leyó."
    },
    "body": {
-    "en": "That's Read Receipts in your Passport. It's on to start; when off, you don't send or see read receipts.\n\nUnder your message you see Sending while it goes, Sent once it has left, Delivered when it reaches their phone, and Read when they've seen it. In a group, small faces under it show who has read it (Seen by).",
-    "es": "Es Read Receipts en tu Passport. Si lo apagas, no envías ni ves confirmaciones de lectura. Bajo tu mensaje ves Sending, Sent, Delivered y Read. En un grupo, unas caritas muestran quién lo leyó."
+    "en": "That's Read Receipts in your Passport. It's on to start; when off, you don't send or see read receipts.\n\nUnder your message you see Sent once it has left. A small check appears next to Sent when it reaches their phone, and it says Read when they've seen it. In a group, small faces under it show who has read it (Seen by).",
+    "es": "Es Read Receipts en tu Passport. Si lo apagas, no envías ni ves confirmaciones de lectura. Bajo tu mensaje ves Sent cuando ya salió; junto a Sent aparece una pequeña marca de verificación cuando llega a su teléfono, y dice Read cuando lo leyó. En un grupo, unas caritas muestran quién lo leyó."
    },
    "changed": []
   },
@@ -7573,12 +7575,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Right after you close a tab, a notice says Tab closed. Tap Reopen in it. Later, touch and hold More (Tabs on iPad and the unfolded Duo), then Reopen Closed Tab.",
-    "es": "Justo después de cerrarla, toca Reopen en el aviso. Más tarde, mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Reopen Closed Tab. También: Reopen Tab en la pantalla de inicio, o la fila de la pestaña cerrada al tocar la barra de direcciones."
+    "en": "Right after you close a tab, a notice says Tab closed. Tap Reopen in it. Later, touch and hold More (Tabs on iPad and Duo), then Reopen Closed Tab.",
+    "es": "Justo después de cerrarla, toca Reopen en el aviso. Más tarde, mantén pulsado More (Tabs en iPad y en el Duo) y toca Reopen Closed Tab. También: Reopen Tab en la pantalla de inicio, o la fila de la pestaña cerrada al tocar la barra de direcciones."
    },
    "body": {
-    "en": "Right after you close a tab, a notice says Tab closed. Tap Reopen in it. Later, touch and hold More (Tabs on iPad and the unfolded Duo), then Reopen Closed Tab.\n\nPrivate tabs don't come back once closed.\n\nOn a new tab's start screen, tap Reopen Tab. Or tap the address bar, then the closed tab's row.\n\nClosed the wrong tab? Shake your iPhone (Command-Z on a keyboard) and tap Undo. Shaking doesn't undo in a private tab.",
-    "es": "Justo después de cerrarla, toca Reopen en el aviso. Más tarde, mantén pulsado More (Tabs en iPad y en el Duo abierto) y toca Reopen Closed Tab. También: Reopen Tab en la pantalla de inicio, o la fila de la pestaña cerrada al tocar la barra de direcciones.\n\n¿Cerraste la pestaña equivocada? Agita el iPhone (Command-Z con teclado) y toca Undo. En una pestaña privada, agitar no deshace."
+    "en": "Right after you close a tab, a notice says Tab closed. Tap Reopen in it. Later, touch and hold More (Tabs on iPad and Duo), then Reopen Closed Tab.\n\nPrivate tabs don't come back once closed.\n\nOn a new tab's start screen, tap Reopen Tab. Or tap the address bar, then the closed tab's row.\n\nClosed the wrong tab? Shake your iPhone (Command-Z on a keyboard) and tap Undo. Shaking doesn't undo in a private tab.",
+    "es": "Justo después de cerrarla, toca Reopen en el aviso. Más tarde, mantén pulsado More (Tabs en iPad y en el Duo) y toca Reopen Closed Tab. También: Reopen Tab en la pantalla de inicio, o la fila de la pestaña cerrada al tocar la barra de direcciones.\n\n¿Cerraste la pestaña equivocada? Agita el iPhone (Command-Z con teclado) y toca Undo. En una pestaña privada, agitar no deshace."
    },
    "changed": []
   },
@@ -9220,12 +9222,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Swipe up on the address bar. On iPhone, More also has All Tabs; on iPad and the unfolded Duo, tap Tabs (the two squares in the bar). To close a tab there, swipe its card up or tap its ×.",
-    "es": "Desliza hacia arriba la barra de direcciones. En el iPhone, More también tiene All Tabs; en iPad y en el Duo abierto, toca Tabs (los dos cuadrados). Para cerrar una pestaña, desliza su tarjeta hacia arriba. More › Search Tabs busca por título o dirección. Mantén pulsada una tarjeta para ver su menú."
+    "en": "Swipe up on the address bar. On iPhone, More also has All Tabs; on iPad and Duo, tap Tabs (the two squares in the bar). To close a tab there, swipe its card up or tap its ×.",
+    "es": "Desliza hacia arriba la barra de direcciones. En el iPhone, More también tiene All Tabs; en iPad y en el Duo, toca Tabs (los dos cuadrados). Para cerrar una pestaña, desliza su tarjeta hacia arriba. More › Search Tabs busca por título o dirección. Mantén pulsada una tarjeta para ver su menú."
    },
    "body": {
-    "en": "Swipe up on the address bar. On iPhone, More also has All Tabs; on iPad and the unfolded Duo, tap Tabs (the two squares in the bar). To close a tab there, swipe its card up or tap its ×.\n\nSwipe the address bar left or right to go to the next tab. The switcher's More has Search Tabs, Reopen Closed Tab, Archived Tabs, On Other Devices and Close All Tabs.\n\nTouch and hold More (Tabs on iPad and the unfolded Duo) for Previous Tab, Next Tab and Show All Tabs. In the switcher, More › Search Tabs lets you type part of a tab's title or address. Touch and hold a card for its own menu: Open in Other Pane, Copy Link, Share, Close Tab and Close Other Tabs.\n\nTap or swipe up on the space around the cards to go back to your tab.",
-    "es": "Desliza hacia arriba la barra de direcciones. En el iPhone, More también tiene All Tabs; en iPad y en el Duo abierto, toca Tabs (los dos cuadrados). Para cerrar una pestaña, desliza su tarjeta hacia arriba. More › Search Tabs busca por título o dirección. Mantén pulsada una tarjeta para ver su menú.\n\nDesliza la barra de direcciones a la izquierda o a la derecha para ir a la siguiente pestaña. En el More del selector están Search Tabs, Reopen Closed Tab, Archived Tabs, On Other Devices y Close All Tabs.\n\nMantén pulsado More (Tabs en iPad y en el Duo abierto) para Previous Tab, Next Tab y Show All Tabs. En el selector, More › Search Tabs te deja escribir parte del título o la dirección de una pestaña. Mantén pulsada una tarjeta para su propio menú: Open in Other Pane, Copy Link, Share, Close Tab y Close Other Tabs.\n\nToca o desliza hacia arriba el espacio alrededor de las tarjetas para volver a tu pestaña."
+    "en": "Swipe up on the address bar. On iPhone, More also has All Tabs; on iPad and Duo, tap Tabs (the two squares in the bar). To close a tab there, swipe its card up or tap its ×.\n\nSwipe the address bar left or right to go to the next tab. The switcher's More has Search Tabs, Reopen Closed Tab, Archived Tabs, On Other Devices and Close All Tabs.\n\nTouch and hold More (Tabs on iPad and Duo) for Previous Tab, Next Tab and Show All Tabs. In the switcher, More › Search Tabs lets you type part of a tab's title or address. Touch and hold a card for its own menu: Open in Other Pane, Copy Link, Share, Close Tab and Close Other Tabs.\n\nTap or swipe up on the space around the cards to go back to your tab.",
+    "es": "Desliza hacia arriba la barra de direcciones. En el iPhone, More también tiene All Tabs; en iPad y en el Duo, toca Tabs (los dos cuadrados). Para cerrar una pestaña, desliza su tarjeta hacia arriba. More › Search Tabs busca por título o dirección. Mantén pulsada una tarjeta para ver su menú.\n\nDesliza la barra de direcciones a la izquierda o a la derecha para ir a la siguiente pestaña. En el More del selector están Search Tabs, Reopen Closed Tab, Archived Tabs, On Other Devices y Close All Tabs.\n\nMantén pulsado More (Tabs en iPad y en el Duo) para Previous Tab, Next Tab y Show All Tabs. En el selector, More › Search Tabs te deja escribir parte del título o la dirección de una pestaña. Mantén pulsada una tarjeta para su propio menú: Open in Other Pane, Copy Link, Share, Close Tab y Close Other Tabs.\n\nToca o desliza hacia arriba el espacio alrededor de las tarjetas para volver a tu pestaña."
    },
    "changed": []
   },
@@ -9305,12 +9307,12 @@
    "kind": "howto",
    "since": 2612091530,
    "answer": {
-    "en": "Touch and hold More in the bar on iPhone, or Tabs on iPad and the unfolded Duo. The menu has New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab and Archived Tabs. At the bottom are Close Tab, Close Other Tabs (it says how many) and Close All.",
-    "es": "Mantén pulsado More en la barra del iPhone, o Tabs en iPad y en el Duo abierto. El menú tiene New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab y Archived Tabs. Abajo están Close Tab, Close Other Tabs y Close All. Close Tab cierra la pestaña en la que estás."
+    "en": "Touch and hold More in the bar on iPhone, or Tabs on iPad and Duo. The menu has New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab and Archived Tabs. At the bottom are Close Tab, Close Other Tabs (it says how many) and Close All.",
+    "es": "Mantén pulsado More en la barra del iPhone, o Tabs en iPad y en el Duo. El menú tiene New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab y Archived Tabs. Abajo están Close Tab, Close Other Tabs y Close All. Close Tab cierra la pestaña en la que estás."
    },
    "body": {
-    "en": "Touch and hold More in the bar on iPhone, or Tabs on iPad and the unfolded Duo. The menu has New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab and Archived Tabs. At the bottom are Close Tab, Close Other Tabs (it says how many) and Close All.\n\nPrevious Tab and Next Tab do what swiping the address bar right or left does. Show All Tabs is the same as swiping up on the bar. Close Tab closes the tab you're on.\n\nTabs from your other devices are listed under On Other Devices. Each item shows only where it works.",
-    "es": "Mantén pulsado More en la barra del iPhone, o Tabs en iPad y en el Duo abierto. El menú tiene New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab y Archived Tabs. Abajo están Close Tab, Close Other Tabs y Close All. Close Tab cierra la pestaña en la que estás.\n\nClose Other Tabs dice cuántas. Previous Tab y Next Tab hacen lo mismo que deslizar la barra de direcciones a la derecha o a la izquierda. Show All Tabs es lo mismo que deslizar hacia arriba en la barra.\n\nLas pestañas de tus otros dispositivos están en On Other Devices. Cada opción sale solo donde funciona."
+    "en": "Touch and hold More in the bar on iPhone, or Tabs on iPad and Duo. The menu has New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab and Archived Tabs. At the bottom are Close Tab, Close Other Tabs (it says how many) and Close All.\n\nPrevious Tab and Next Tab do what swiping the address bar right or left does. Show All Tabs is the same as swiping up on the bar. Close Tab closes the tab you're on.\n\nTabs from your other devices are listed under On Other Devices. Each item shows only where it works.",
+    "es": "Mantén pulsado More en la barra del iPhone, o Tabs en iPad y en el Duo. El menú tiene New Tab, New Private Tab, Previous Tab, Next Tab, Show All Tabs, Reopen Closed Tab y Archived Tabs. Abajo están Close Tab, Close Other Tabs y Close All. Close Tab cierra la pestaña en la que estás.\n\nClose Other Tabs dice cuántas. Previous Tab y Next Tab hacen lo mismo que deslizar la barra de direcciones a la derecha o a la izquierda. Show All Tabs es lo mismo que deslizar hacia arriba en la barra.\n\nLas pestañas de tus otros dispositivos están en On Other Devices. Cada opción sale solo donde funciona."
    },
    "changed": []
   },

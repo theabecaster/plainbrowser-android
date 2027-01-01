@@ -14,9 +14,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The numbers that the shaders get, beside those of the pinned iPhone (`contract/vectors/browser/splash.json`: every hundredth of a second, on its first screen). */
+/** The numbers that the shaders get, beside those of the pinned iPhone (`parity/held/vectors/browser/splash.json`: every hundredth of a second, on its first screen). */
 class PaperTimelineTests {
-    private val json = File("../../contract/vectors/browser/splash.json").readText()
+    private val json = File("../../parity/held/vectors/browser/splash.json").readText()
     private val layout = SplashLayout(LayoutSize(393.0, 852.0), 3.0)
     private val dive = PaperDive(layout, SplashTheme.of(AppIconChoice.Dawn))
 

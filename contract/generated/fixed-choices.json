@@ -36,10 +36,25 @@
    "kind": "func",
    "sha256": "a35838184a1f0cef61449c06d6ca21206b6199d251c60a3582afae15471db6d1"
   },
+  "messagesPictureUploadTimeout(bytes:)": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "kind": "func",
+   "sha256": "396f7fd8abf430fbfc3d8f3e5070348aeeb3d5dc810478fcf763ab8938f8562f"
+  },
+  "messagesRequestTimeout(bytes:)": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "kind": "func",
+   "sha256": "1b0715ef7c0eb92b1b1c0378903ce561bd0efaa78c401aeec5f9fffb37a40f88"
+  },
   "messagesSupportURL(webHost:)": {
    "file": "BrowserCore/FixedChoices+MessagesSafety.swift",
    "kind": "func",
    "sha256": "88d00b247ccd59f2fa4713e83513d72308905bc98700e2889b5cc7cd15d1e45e"
+  },
+  "messagesUploadTimeout(bytes:)": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "kind": "func",
+   "sha256": "e866b6b66a50ea49d726fb896f9a818a0cc4bde1df31e019ea34b1e0b8a329dd"
   },
   "passportUpdateURLs": {
    "file": "BrowserCore/FixedChoices+Passport.swift",
@@ -77,7 +92,7 @@
    "sha256": "304d40838eea41aabec0fcd13c809b44d0de321ca1d881b2386dc7e5b0b40cde"
   }
  },
- "count": 1225,
+ "count": 1294,
  "files": [
   "BrowserCore/FixedChoices+AIReports.swift",
   "BrowserCore/FixedChoices+AddFriends.swift",
@@ -369,6 +384,11 @@
    "value": {
     "seconds": 0.5
    }
+  },
+  "blockedLoadMatchCalls": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 50
   },
   "blockedLoadsPerPage": {
    "file": "BrowserCore/FixedChoices.swift",
@@ -1161,6 +1181,11 @@
    "type": "Int",
    "value": 3
   },
+  "defaultBrowserAskEveryDays": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 30
+  },
   "defaultBrowserAskInSight": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Duration",
@@ -1182,11 +1207,6 @@
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Int",
    "value": 2
-  },
-  "defaultBrowserLastAskDays": {
-   "file": "BrowserCore/FixedChoices.swift",
-   "type": "Int",
-   "value": 14
   },
   "defaultBrowserPromptsEnabled": {
    "file": "BrowserCore/FixedChoices.swift",
@@ -1223,10 +1243,10 @@
    "type": "Int",
    "value": 2
   },
-  "defaultBrowserSwitchRounds": {
+  "defaultBrowserSecondAskDays": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Int",
-   "value": 2
+   "value": 14
   },
   "defaultBrowserYearlyAnswers": {
    "file": "BrowserCore/FixedChoices.swift",
@@ -1261,6 +1281,11 @@
    "file": "BrowserCore/FixedChoices.swift",
    "type": "TimeInterval",
    "value": 60.0
+  },
+  "dialogTextLimit": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Int",
+   "value": 10000
   },
   "dictationHapticWindow": {
    "file": "BrowserCore/FixedChoices.swift",
@@ -1647,6 +1672,26 @@
    "file": "BrowserCore/FixedChoices+Frameless.swift",
    "type": "Double",
    "value": 0.1
+  },
+  "framelessPaperAfterWarning": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 5.0
+  },
+  "framelessPaperLook": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.25
+  },
+  "framelessPaperLooks": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Int",
+   "value": 80
+  },
+  "framelessPaperRest": {
+   "file": "BrowserCore/FixedChoices+Frameless.swift",
+   "type": "Double",
+   "value": 0.5
   },
   "framelessPauseLimit": {
    "file": "BrowserCore/FixedChoices+Frameless.swift",
@@ -2305,6 +2350,146 @@
    "type": "Int",
    "value": 2
   },
+  "inkDrain": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.48
+  },
+  "inkDrainSpeeds": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(starts: Double, ends: Double)",
+   "value": {
+    "tuple": [
+     [
+      "starts",
+      0.1
+     ],
+     [
+      "ends",
+      3.0
+     ]
+    ]
+   }
+  },
+  "inkHapticPour": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.4
+  },
+  "inkHapticSettle": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.3
+  },
+  "inkLean": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 22.0,
+    "through": 31.0
+   }
+  },
+  "inkLight": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(rim: Double, shade: Double, highlight: Double)",
+   "value": {
+    "tuple": [
+     [
+      "rim",
+      0.5
+     ],
+     [
+      "shade",
+      0.24
+     ],
+     [
+      "highlight",
+      0.06
+     ]
+    ]
+   }
+  },
+  "inkPour": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.66
+  },
+  "inkPourSpeeds": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(starts: Double, ends: Double)",
+   "value": {
+    "tuple": [
+     [
+      "starts",
+      3.2
+     ],
+     [
+      "ends",
+      0.3
+     ]
+    ]
+   }
+  },
+  "inkReturns": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "inkRock": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(period: Double, settles: Double)",
+   "value": {
+    "tuple": [
+     [
+      "period",
+      0.62
+     ],
+     [
+      "settles",
+      0.26
+     ]
+    ]
+   }
+  },
+  "inkSecondWave": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 4.0
+  },
+  "inkThins": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 0.18
+  },
+  "inkTravel": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "(main: Double, second: Double)",
+   "value": {
+    "tuple": [
+     [
+      "main",
+      0.62
+     ],
+     [
+      "second",
+      0.35
+     ]
+    ]
+   }
+  },
+  "inkWave": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 9.0
+  },
+  "inkWaveLength": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "ClosedRange<Double>",
+   "value": {
+    "from": 320.0,
+    "through": 464.0
+   }
+  },
   "inlineCompletionEdgeSlack": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Double",
@@ -2355,7 +2540,7 @@
    "type": "Double",
    "value": 48.0
   },
-  "introCornerFade": {
+  "introDawnFade": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "TimeInterval",
    "value": 0.03333333333333333
@@ -2631,6 +2816,11 @@
    "file": "BrowserCore/FixedChoices.swift",
    "type": "TimeInterval",
    "value": 0.4
+  },
+  "introSheetClearsMark": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.08
   },
   "introSheetHapticIntensity": {
    "file": "BrowserCore/FixedChoices.swift",
@@ -3105,6 +3295,21 @@
     2.0
    ]
   },
+  "lostPageHillSpeed": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "CGFloat",
+   "value": 0.1
+  },
+  "lostPageRestDelay": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.4
+  },
+  "lostPageWorldFade": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "TimeInterval",
+   "value": 0.12
+  },
   "mainThreadQuietAfterTouch": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Duration",
@@ -3214,6 +3419,28 @@
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "Int",
    "value": 120
+  },
+  "messagesAwayLookGap": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "messagesAwayLooks": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    15.0,
+    30.0,
+    60.0,
+    300.0,
+    900.0,
+    3600.0,
+    21600.0
+   ]
   },
   "messagesBackgroundRefresh": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
@@ -3493,6 +3720,13 @@
    "type": "Double",
    "value": 8.0
   },
+  "messagesDownloadAddressKeep": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 240.0
+   }
+  },
   "messagesDownloadProgressMaxSilence": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Duration",
@@ -3511,6 +3745,16 @@
    "value": {
     "seconds": 0.125
    }
+  },
+  "messagesDownloadSilence": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 45.0
+  },
+  "messagesDownloadStep": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 4096
   },
   "messagesDraftSaveDelay": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
@@ -3543,6 +3787,17 @@
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "Double",
    "value": 280.0
+  },
+  "messagesFirstSettingsRetryBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    15.0
+   ]
   },
   "messagesFollowDistance": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
@@ -3672,12 +3927,32 @@
    "type": "TimeInterval",
    "value": 2592000.0
   },
+  "messagesHeldCommitsOfAbsentGroups": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 1000
+  },
   "messagesHeldCommitsPerConversation": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Int",
    "value": 64
   },
+  "messagesHeldEnvelopesOfAbsentGroups": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 5000
+  },
   "messagesHeldEnvelopesPerConversation": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "messagesHeldEnvelopesPerSender": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 1000
+  },
+  "messagesHeldMarksOfFriends": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Int",
    "value": 1000
@@ -3722,6 +3997,31 @@
    "type": "Int",
    "value": 20
   },
+  "messagesHistoryBatchPause": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 12.0
+  },
+  "messagesHistoryCutPause": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 60.0
+  },
+  "messagesHistoryHoldLimit": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 10.0
+  },
+  "messagesHistoryLimitWait": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 3600.0
+  },
+  "messagesHistoryPage": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 200
+  },
   "messagesHistoryReadLimitBackoff": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "[TimeInterval]",
@@ -3750,6 +4050,21 @@
     480.0
    ]
   },
+  "messagesHistorySingles": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 300
+  },
+  "messagesHistorySmallBatch": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 2
+  },
+  "messagesHistoryUpload": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 100
+  },
   "messagesHistoryUploadBodyBytes": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Int",
@@ -3759,6 +4074,21 @@
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
    "value": 3.0
+  },
+  "messagesIncomingKeep": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 604800.0
+  },
+  "messagesIncomingMaxBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 314572800
+  },
+  "messagesIncomingMaxFiles": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 100
   },
   "messagesInfoCompactHeaderBelowHeight": {
    "file": "BrowserCore/FixedChoices+ChatGallery.swift",
@@ -3840,10 +4170,26 @@
     "seconds": 0.35
    }
   },
+  "messagesListHistoryRetryDelay": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
   "messagesLoadEarlierDistance": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "Double",
    "value": 800.0
+  },
+  "messagesLogWipeWaits": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    0.0,
+    0.05,
+    0.25,
+    1.0,
+    3.0
+   ]
   },
   "messagesMaxDownloads": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
@@ -3983,6 +4329,11 @@
    "type": "Int",
    "value": 3
   },
+  "messagesOpenReservesMaxBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 104857600
+  },
   "messagesOutboxAutoRetryWithin": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
@@ -4005,6 +4356,16 @@
    "type": "TimeInterval",
    "value": 600.0
   },
+  "messagesOutboxReturnGap": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
+  "messagesOutboxReturnSpread": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 1.0
+  },
   "messagesOwedWriteBackoff": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "[TimeInterval]",
@@ -4026,6 +4387,13 @@
    "file": "BrowserCore/FixedChoices+MessagesEntry.swift",
    "type": "Double",
    "value": 28.0
+  },
+  "messagesPageRoom": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 30.0
+   }
   },
   "messagesParkedEffectLife": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
@@ -4056,6 +4424,13 @@
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "Int",
    "value": 50331648
+  },
+  "messagesPictureUploadShare": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 60.0
+   }
   },
   "messagesPinCarryScale": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
@@ -4112,6 +4487,11 @@
    "type": "Int",
    "value": 200
   },
+  "messagesQuickPostBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 2000
+  },
   "messagesQuickReactions": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "[String]",
@@ -4149,6 +4529,13 @@
    "type": "Double",
    "value": 1209600.0
   },
+  "messagesReactionSettle": {
+   "file": "BrowserCore/FixedChoices+MessagesUI.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 2.0
+   }
+  },
   "messagesReactionUsesPerEmoji": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
    "type": "Int",
@@ -4177,6 +4564,11 @@
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Double",
    "value": 0.2
+  },
+  "messagesRenewIDAfter": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 2419200.0
   },
   "messagesReorderRecheck": {
    "file": "BrowserCore/FixedChoices+MessagesUI.swift",
@@ -4266,6 +4658,11 @@
    "value": {
     "seconds": 0.25
    }
+  },
+  "messagesRetiringDevices": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 8
   },
   "messagesRetryAfterRange": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
@@ -4359,12 +4756,50 @@
    "type": "Double",
    "value": 0.55
   },
+  "messagesSendsBeforeReceipt": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 5
+  },
+  "messagesSendsEndLimit": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
   "messagesSendsEndLook": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "Duration",
    "value": {
     "seconds": 0.5
    }
+  },
+  "messagesSendsEndNextTry": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 5.0
+  },
+  "messagesSessionRenewalInterval": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 60.0
+   }
+  },
+  "messagesSessionSmallRequestBytes": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 4096
+  },
+  "messagesSettingsRetryBackoff": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[TimeInterval]",
+   "value": [
+    30.0,
+    60.0,
+    120.0,
+    240.0,
+    480.0
+   ]
   },
   "messagesSetupMinColumn": {
    "file": "BrowserCore/FixedChoices+Join.swift",
@@ -4380,6 +4815,22 @@
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
    "value": 3.0
+  },
+  "messagesSlowPost": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 1.0
+   }
+  },
+  "messagesSmallerPages": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "[Int]",
+   "value": [
+    25,
+    7,
+    1
+   ]
   },
   "messagesSnapshotCacheCapacity": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
@@ -4546,6 +4997,11 @@
    "type": "Double",
    "value": 0.3
   },
+  "messagesTypingLongestRest": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 30.0
+  },
   "messagesTypingMinGap": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
@@ -4556,15 +5012,37 @@
    "type": "TimeInterval",
    "value": 5.0
   },
+  "messagesTypingSlowRest": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Double",
+   "value": 4.0
+  },
   "messagesTypingTimeout": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
    "value": 10.0
   },
+  "messagesUnansweredSends": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Int",
+   "value": 200
+  },
   "messagesUnsendWindow": {
    "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
    "type": "TimeInterval",
    "value": 120.0
+  },
+  "messagesUploadQuick": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "Duration",
+   "value": {
+    "seconds": 0.5
+   }
+  },
+  "messagesUploadedObjectMargin": {
+   "file": "BrowserCore/FixedChoices+MessagesEngine.swift",
+   "type": "TimeInterval",
+   "value": 86400.0
   },
   "messagesUploadedShare": {
    "file": "BrowserCore/FixedChoices+MessagesProgress.swift",
@@ -5390,16 +5868,6 @@
    "type": "Double",
    "value": 0.2
   },
-  "paperHapticCrisp": {
-   "file": "BrowserCore/FixedChoices.swift",
-   "type": "Double",
-   "value": 0.6
-  },
-  "paperHapticSoft": {
-   "file": "BrowserCore/FixedChoices.swift",
-   "type": "Double",
-   "value": 0.35
-  },
   "paperHapticsMinimumWay": {
    "file": "BrowserCore/FixedChoices.swift",
    "type": "Double",
@@ -6069,6 +6537,11 @@
    "file": "BrowserCore/FixedChoices+ShareSaves.swift",
    "type": "TimeInterval",
    "value": 3600.0
+  },
+  "sheetEdgeSwipeReach": {
+   "file": "BrowserCore/FixedChoices.swift",
+   "type": "Double",
+   "value": 16.0
   },
   "shortTitleBoilerplate": {
    "file": "BrowserCore/FixedChoices+ShortTitles.swift",

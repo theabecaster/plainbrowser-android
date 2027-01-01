@@ -193,6 +193,41 @@ class Overlay(unittest.TestCase):
         self.sync(pin)
         contract.lint(self.root)
 
+    def test_a_run_counts_for_a_later_commit_that_changes_nothing_it_reads(self):
+        self.made()
+        self.export()
+        first = self.pin
+        for name, holds in (("docs/a.md", True), ("server/main.go", True), ("docs/server/a.md", True), ("Packages/docs/a.md", False)):
+            with self.subTest(name):
+                self.write(self.ios / name, name)
+                self.pin = self.commit()
+                if not holds:
+                    self.assertRaisesRegex(contract.Fault, "not made yet", self.sync)
+                    continue
+                self.sync()
+                contract.lint(self.root)
+                self.assertEqual(json.loads((self.root / overlay.MADE_BY).read_text())["ios"], self.pin)
+                self.assertEqual(json.loads((self.root / ".ios-ref/made/mac/made-by.json").read_text())["ios"], first)
+
+    def test_a_server_run_reads_the_server_alone(self):
+        self.write(self.ios / "server/main.go", "a")
+        pins = [self.commit()]
+        self.write(self.ios / "Packages/More.swift", "b")
+        pins.append(self.commit())
+        self.write(self.ios / "server/main.go", "c")
+        pins.append(self.commit())
+        for pin in pins:
+            self.assertRaises(contract.Fault, self.sync, pin)       # it leaves the copy
+        same = lambda run, a, b: overlay.same_for(self.root, run, pins[a], pins[b])
+        self.assertEqual([same("server", 0, 1), same("server", 1, 2), same("mac", 0, 1), same("mac", 1, 2)], [True, False, False, True])
+        self.assertFalse(overlay.same_for(self.root, "mac", "0" * 40, pins[0]))
+        self.write(self.ios / "PlainUITests/Support/Server.swift", "d")
+        pins.append(self.commit())
+        self.assertRaises(contract.Fault, self.sync, pins[3])
+        self.assertEqual([same(run, 2, 3) for run in ("mac", "pages", "simulator")], [True, False, False])
+        self.write(self.root / ".ios-ref" / pins[1] / "docs/more.md", "edited")
+        self.assertRaisesRegex(overlay.Fault, "not the pinned tree", same, "mac", 1, 2)
+
     def test_an_edited_file_is_not_taken_over(self):
         self.made()
         contract.clean(self.root)

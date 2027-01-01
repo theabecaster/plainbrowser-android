@@ -37,6 +37,14 @@ val FixedChoices.messagesBackgroundRefresh get() = 1.days
  */
 val FixedChoices.messagesRequestTimeout get() = 20.seconds
 /**
+ * After a request timed out on a dead connection the next ones use a new session, at most this often. At 5 kbit/s a large body that keeps
+ * the usual limit (history), or a bundle over 31 KB, times out on a link that lives, and a new connection costs about 11 s there: this way
+ * every second try pays that, not each.
+ */
+val FixedChoices.messagesSessionRenewalInterval get() = 1.minutes
+/** A request with a body up to this is done within its time limit at 5 kbit/s, a new connection included (about 11 s and 7 s of 20 s). */
+val FixedChoices.messagesSessionSmallRequestBytes get() = 4096
+/**
  * The most that one answer of Plain's server may hold. The largest it sends is a page of 500 queue rows (messages-api.md, §6), each under
  * 64 KiB: that is 31.3 MiB. Android's own: the iPhone reads whatever comes.
  */
@@ -60,6 +68,36 @@ val FixedChoices.messagesStreamStableAfter get() = 1.minutes
  */
 val FixedChoices.messagesOutboxBackoff get() = messagesOutboxBackoffValue
 private val messagesOutboxBackoffValue = listOf(500.milliseconds, 1.seconds, 2.seconds, 5.seconds, 15.seconds, 30.seconds)
+/** The waits between looks for a friend with no device to take a message, only while Plain is open. A connect, the chat opened or a word from them looks at once. */
+val FixedChoices.messagesAwayLooks get() = messagesAwayLooksValue
+private val messagesAwayLooksValue =
+    listOf(500.milliseconds, 1.seconds, 2.seconds, 5.seconds, 15.seconds, 30.seconds, 1.minutes, 5.minutes, 15.minutes, 1.hours, 6.hours)
+/** Such a sign looks at most once in this long for the same friend. */
+val FixedChoices.messagesAwayLookGap get() = 1.minutes
+/** A message that never left and is this old goes under a fresh client id: the server takes one of at most 30 days. */
+val FixedChoices.messagesRenewIDAfter get() = 28.days
+/**
+ * Once the server can be reached again, a send that waited only for want of an answer goes at a random moment within this long: the phones
+ * an outage held do not all come back at once, and a second is still at once to a person.
+ */
+val FixedChoices.messagesOutboxReturnSpread get() = 1.seconds
+/**
+ * One send is brought forward that way at most once in this long, the ladder's longest wait: a link that comes and goes must not turn into
+ * a fast retry loop.
+ */
+val FixedChoices.messagesOutboxReturnGap get() = 30.seconds
+/**
+ * The waits before the account's settings are read and written again after no answer, a 5xx or a 429. No shorter than the gap above: a sign
+ * that the server is back is what makes it quick. The last wait repeats while Plain is in front, about 8 requests an hour.
+ */
+val FixedChoices.messagesSettingsRetryBackoff get() = messagesSettingsRetryBackoffValue
+private val messagesSettingsRetryBackoffValue = listOf(30.seconds, 1.minutes, 2.minutes, 4.minutes, 8.minutes)
+/**
+ * The waits before those after a read that got no answer, until a sign-in's first answer, which a new phone needs before its first use. One
+ * lost request costs a second. Once each: a server in trouble meets only the waits above.
+ */
+val FixedChoices.messagesFirstSettingsRetryBackoff get() = messagesFirstSettingsRetryBackoffValue
+private val messagesFirstSettingsRetryBackoffValue = listOf(500.milliseconds, 1.seconds, 2.seconds, 5.seconds, 15.seconds)
 /**
  * How long after its first try an operation with a key may be sent again. The server remembers a key for 24 h from the moment it did the work
  * (docs/messages-api.md, "Idempotency keys"), and a try after that would do it twice. The hour less covers a last try that is on its way,
@@ -72,6 +110,11 @@ val FixedChoices.messagesOperationLife get() = 23.hours
  * stored soon after space frees.
  */
 val FixedChoices.messagesWriteRetryDelay get() = 15.seconds
+/**
+ * After a person's earlier device lists could not be fetched, sending and showing a DM that can do without them rest this long before they
+ * ask again: the outbox's longest wait, so a run of sends does not wait for the same failing request each time. A queue row always asks.
+ */
+val FixedChoices.messagesListHistoryRetryDelay get() = 30.seconds
 /**
  * The waits before each new try of a history pass after one of its writes failed with an error that may pass. The first is
  * `messagesWriteRetryDelay`; each doubles, so a disk that stays broken costs a few tries over about 15 minutes, not one every 15 s for
@@ -102,10 +145,60 @@ private val messagesHistoryReadLimitBackoffValue = listOf(30.seconds, 1.minutes,
  */
 val FixedChoices.messagesHistoryUploadBodyBytes get() = 3L shl 20
 /**
+ * History records sent in one upload: the server's most (api §4C). On a slow link single ones go instead: the records of 100 short texts
+ * are 79 KB, which `messagesRequestTimeout` cuts off at 20 kbit/s, and a text waits behind whatever is on the link.
+ */
+val FixedChoices.messagesHistoryUpload get() = 100
+/**
+ * After a cut-off, uploads grow a step (`messagesSmallerPages`) only when one arrived within this. One short record needs longer at 20
+ * kbit/s, so there they stay single and hold a text up for a second at most; on a quick link three steps bring the whole size back.
+ */
+val FixedChoices.messagesUploadQuick get() = 500.milliseconds
+/**
+ * A POST since the last upload took longer than this: the next starts with single records, as after a cut-off. A text takes 1.4 s at 20
+ * kbit/s; a good link never comes near it.
+ */
+val FixedChoices.messagesSlowPost get() = 1.seconds
+/**
+ * A quick POST says that the link is good only from this size: the smallest bundle of a text is just above it, while an acknowledgement has
+ * 15 bytes and is quick at 20 kbit/s too.
+ */
+val FixedChoices.messagesQuickPostBytes get() = 2000
+/**
+ * Single history records one phone sends in an hour, then batches of `messagesHistorySmallBatch`. The server takes 1,200 writes an hour for
+ * the whole account, its other phones and what it forgets included.
+ */
+val FixedChoices.messagesHistorySingles get() = 300
+/** Two hold a text up for 1.6 s at most at 10 kbit/s, three for 2.2 s. */
+val FixedChoices.messagesHistorySmallBatch get() = 2
+/**
+ * Between two such batches: 300 an hour at most, so with the single records a slow phone takes half of what the server allows the account.
+ */
+val FixedChoices.messagesHistoryBatchPause get() = 12.seconds
+/** The longest wait after the server refused an upload as too many: its window is an hour. */
+val FixedChoices.messagesHistoryLimitWait get() = 1.hours
+/** After a cut-off upload none starts for this long: what was handed over goes on leaving the phone and holds up every text. */
+val FixedChoices.messagesHistoryCutPause get() = 1.minutes
+/**
+ * Texts go before history, but after this long one record goes beside them, so a chat without a gap or a text that never gets through
+ * cannot hold it back for good.
+ */
+val FixedChoices.messagesHistoryHoldLimit get() = 10.seconds
+/**
  * An item the outbox could not deliver for this long shows "Not Delivered" with Retry instead of "Sending" forever. The server refuses a
  * bundle older than 30 days anyway; a person wants to know within minutes.
  */
 val FixedChoices.messagesOutboxGiveUpAfter get() = 10.minutes
+/**
+ * Own messages with a try the server never answered and a later one it refused, remembered until their own copy comes. Such a pair is rare,
+ * so this many is months of bad links, while the list stays under 60 KB, read with each own message that arrives.
+ */
+val FixedChoices.messagesUnansweredSends get() = 200
+/**
+ * Receipts go after what else is due, but one goes after this many sends in a row, so they always get through. At 5 kbit/s a receipt takes
+ * about 2 s: a text waits for that at most once in five.
+ */
+val FixedChoices.messagesSendsBeforeReceipt get() = 5
 /**
  * DMs still waiting for an accept that each connect asks the server about, since this phone may have missed the accept. A bound, so an
  * account with many unanswered requests asks a few small questions per connect; the window moves on each time (newest first), so an older
@@ -134,6 +227,16 @@ val FixedChoices.messagesWaitingReplyKeep get() = 30.days
  * short).
  */
 val FixedChoices.messagesQueuePage get() = 200
+/** History records asked for per page (api §4C: at most 500; 200 is the server's default). */
+val FixedChoices.messagesHistoryPage get() = 200
+/**
+ * The sizes after a page the link cut off. A request may last 60 s: 200 short texts (227 KB) do not come at 20 kbit/s, 25 do, and 7 come at
+ * 5 kbit/s. Big steps, because each try that fails can cost the whole 60 s; down to one, because one large row is about 22 KB.
+ */
+val FixedChoices.messagesSmallerPages get() = messagesSmallerPagesValue
+private val messagesSmallerPagesValue = listOf(25, 7, 1)
+/** A page grows only to a size that would arrive within this at the speed just seen: half the 60 s, since rows differ in size. */
+val FixedChoices.messagesPageRoom get() = 30.seconds
 /** The "visible" signal's period while a conversation is on screen (api §7: a 15 s signal, repeated every 10 s). */
 val FixedChoices.messagesVisibleInterval get() = 10.seconds
 /**
@@ -183,6 +286,26 @@ val FixedChoices.messagesHeldCommitMaxAge get() = 30.days
  * days an Accept may take; past this the server is filling the device, and the rest show as messages that couldn't be opened.
  */
 val FixedChoices.messagesHeldEnvelopesPerConversation get() = 1000
+/**
+ * Envelopes of one sender that may wait for conversations this phone does not hold: as many as one conversation may hold, so one account
+ * never takes the others' room.
+ */
+val FixedChoices.messagesHeldEnvelopesPerSender get() = 1000
+/**
+ * Envelopes that may wait for all conversations this phone does not hold: five full ones, about 5 MB of text. Accounts this
+ * person accepted have a room of this size, with the same limits inside, and all others one of theirs. Past it a row is refused as one of a
+ * conversation the account is not in.
+ */
+val FixedChoices.messagesHeldEnvelopesOfAbsentGroups get() = 5000
+/** Messages of accepted accounts that came with their room full: the header alone waits. One more full conversation, about 0.5 MB. */
+val FixedChoices.messagesHeldMarksOfFriends get() = 1000
+/** Commit rows that may wait for all conversations this phone does not hold: more than an account's groups begin at once. */
+val FixedChoices.messagesHeldCommitsOfAbsentGroups get() = 1000
+/**
+ * When the store's log is wiped after a chat was deleted: at once, then again while a read still needs it, within the 5 s of storage S10.4.
+ */
+val FixedChoices.messagesLogWipeWaits get() = messagesLogWipeWaitsValue
+private val messagesLogWipeWaitsValue = listOf(Duration.ZERO, 50.milliseconds, 250.milliseconds, 1.seconds, 3.seconds)
 
 /**
  * How long an accepted batch waits before it goes up to the history log, so a burst of stream rows is one upload. The log only matters to
@@ -302,6 +425,15 @@ val FixedChoices.messagesAutoLoadVideoBytes get() = 25L shl 20
  */
 val FixedChoices.messagesSendsEndLook get() = 500.milliseconds
 /**
+ * After Plain left the screen, a failed send whose next try comes within this long still holds the app's background time: the ladder's first
+ * steps. The later ones outlast what the system gives.
+ */
+val FixedChoices.messagesSendsEndNextTry get() = 5.seconds
+/**
+ * The longest a send without a photo or file holds that time: about what the system gives, so the wait ends by itself where the system does not.
+ */
+val FixedChoices.messagesSendsEndLimit get() = 30.seconds
+/**
  * The larger videos that load by themselves while their chat is open on a free network: the newest ones only. They are what someone
  * opening a chat came to see, at most 100 MB each, and a chat with years of videos must not fill the phone. Older ones load on a tap.
  */
@@ -314,12 +446,75 @@ val FixedChoices.messagesMaxDownloads get() = 3
  */
 val FixedChoices.messagesTransferRetries get() = messagesTransferRetriesValue
 private val messagesTransferRetriesValue = listOf(2.seconds, 10.seconds, 30.seconds, 2.minutes, 10.minutes)
+/**
+ * A download that got this much further than ever before starts that ladder over, so on a link that keeps breaking it goes on as long as it
+ * gets anywhere: 4 KB is 7 s at 5 kbit/s.
+ */
+val FixedChoices.messagesDownloadStep get() = 4096
+/**
+ * A download may hear nothing for this long. Its bytes come in sealed records of up to 16 KB, of which nothing shows before the last byte:
+ * 27 s at 5 kbit/s, and 14 s for a new connection.
+ */
+val FixedChoices.messagesDownloadSilence get() = 45.seconds
+/**
+ * A download that was cut uses its address again for this long, which saves a round trip and at 5 kbit/s about 10 s. The server signs it
+ * for 5 minutes; the rest is for the connection.
+ */
+val FixedChoices.messagesDownloadAddressKeep get() = 4.minutes
+/**
+ * Parts of downloads that nobody went on with are kept this long, and this much and this many of them in all, the newest first: three
+ * videos of the largest size, as many as load at once. The number keeps the folder quick to read.
+ */
+val FixedChoices.messagesIncomingKeep get() = 7.days
+val FixedChoices.messagesIncomingMaxBytes get() = 300L shl 20
+val FixedChoices.messagesIncomingMaxFiles get() = 100
+/**
+ * Earlier devices of this phone kept to leave out of its next list: more than the 5 an account's list can hold, so only tries that never
+ * landed are ever dropped for the limit.
+ */
+val FixedChoices.messagesRetiringDevices get() = 8
 
 /**
  * One upload or download may run this long: a 100 MB video over a slow cellular link (about 2 Mbit/s) takes about 7 minutes; past an hour
  * it is stuck, and its retry starts over.
  */
 val FixedChoices.messagesTransferTimeout get() = 1.hours
+/**
+ * A photo or file on the server that ends within this time goes up again before its message is written: a message without an answer is sent
+ * by itself for this long, and names the object.
+ */
+val FixedChoices.messagesUploadedObjectMargin get() = messagesOutboxAutoRetryWithin
+/**
+ * Sealed files kept between two tries, for a request the server may have taken, are this large in all: one of the largest size. Past it the
+ * oldest goes, and its item is sealed and reserved anew.
+ */
+val FixedChoices.messagesOpenReservesMaxBytes get() = messagesVideoMaxBytes
+/**
+ * An upload of [bytes] may hear nothing for this long: a whole photo may be taken at once, and nothing is heard while it drains, so the
+ * limit is the time it needs at 20 kbit/s. No less than any request's; no more than 2 minutes, since a dead link holds the chat's later
+ * messages that long at each try (its address lives 5).
+ */
+fun FixedChoices.messagesUploadTimeout(bytes: Long): Duration =
+    maxOf(messagesRequestTimeout, (bytes / 2_500.0).seconds).coerceAtMost(2.minutes)
+/**
+ * A bundle, profile or report of [bytes] may hear nothing for this long, for the same reason: the time it needs at 5 kbit/s (600 bytes a
+ * second beside the packet headers), and 8 s for the round trip and the answer. Up to 7,200 bytes, as every usual text, it is any request's
+ * limit, so a dead link shows as early. No more than the 60 s the whole request has, after which the server gives up too: on a dead link a
+ * larger bundle holds the later messages of every chat that long, not 20 s.
+ */
+fun FixedChoices.messagesRequestTimeout(bytes: Long): Duration =
+    maxOf(messagesRequestTimeout, 8.seconds + (bytes / 600.0).seconds).coerceAtMost(messagesRequestTimeout * 3)
+/**
+ * A card, profile or group picture of [bytes] may hear nothing for this long: a bundle's time (above) within [messagesUploadTimeout]'s
+ * bounds. 64 KB, the largest profile or group picture, take 79 s at 8 kbit/s and 124 s at 5, silent for less of it.
+ */
+fun FixedChoices.messagesPictureUploadTimeout(bytes: Long): Duration =
+    maxOf(messagesUploadTimeout(bytes), 8.seconds + (bytes / 600.0).seconds).coerceAtMost(2.minutes)
+/**
+ * How long a profile or group picture goes up beside the texts, as long as any request may take. After it the picture goes on only until a
+ * text is sent.
+ */
+val FixedChoices.messagesPictureUploadShare get() = 1.minutes
 /**
  * Minimum time between consecutive download progress callbacks when progress moved by at least `messagesDownloadProgressMinDelta` (~8 Hz
  * max): smooth for a progress ring without spawning an actor hop per TCP chunk.
@@ -359,6 +554,16 @@ val FixedChoices.messagesTypingTimeout get() = 10.seconds
  * half a second more covers two requests that arrive closer together than they left. A "stopped" inside the gap waits for its end.
  */
 val FixedChoices.messagesTypingMinGap get() = 3500.milliseconds
+/**
+ * The next "typing" waits this many times as long as the last signal's request took, so typing has a quarter of a slow link at most. Up to
+ * 1.25 s a request, `messagesTypingRefresh` is longer and nothing changes. One without an answer counts as `messagesRequestTimeout`.
+ */
+val FixedChoices.messagesTypingSlowRest get() = 4.0
+/**
+ * But never longer than this: one lost signal must not keep typing silent for over a minute on a link that is good again. One signal in 30
+ * s is little even at 5 kbit/s.
+ */
+val FixedChoices.messagesTypingLongestRest get() = 30.seconds
 
 // Batching, caching and cleanup bounds (Messages performance).
 

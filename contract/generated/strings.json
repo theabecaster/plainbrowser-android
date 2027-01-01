@@ -2,10 +2,10 @@
  "counts": {
   "AppShortcuts": 12,
   "InfoPlist": 7,
-  "Localizable": 1617,
+  "Localizable": 1620,
   "nothing to translate": 11,
   "plurals": 49,
-  "with Spanish": 1606,
+  "with Spanish": 1609,
   "with a counted part": 6
  },
  "strings": {
@@ -3639,7 +3639,7 @@
    "catalog": "Localizable",
    "comment": "A person added this account and others to a group; the list names \"you\" in place",
    "en": "%1$@ added %2$@.",
-   "es": "%1$@ agregó al grupo a %2$@.",
+   "es": "%1$@ agregó al grupo %2$@.",
    "key": "group.added.withYou"
   },
   "s_group_list_person_a6a7ee8b": {
@@ -3682,7 +3682,7 @@
    "catalog": "Localizable",
    "comment": "A person removed this account and others from a group; the list names \"you\" in place",
    "en": "%1$@ removed %2$@.",
-   "es": "%1$@ quitó del grupo a %2$@.",
+   "es": "%1$@ quitó del grupo %2$@.",
    "key": "group.removed.withYou"
   },
   "s_guitar_c5050e5b": {
@@ -4461,13 +4461,6 @@
    "es": "Te uniste",
    "key": "Joined"
   },
-  "s_just_the_page_60a81850": {
-   "arguments": [],
-   "catalog": "Localizable",
-   "en": "Just the *page*",
-   "es": "Solo la *página*",
-   "key": "Just the *page*"
-  },
   "s_know_when_friends_message_you_c7cb9f20": {
    "arguments": [],
    "catalog": "Localizable",
@@ -4815,6 +4808,13 @@
    "es": "Los Servicios de ubicación están desactivados",
    "key": "Location Services are off"
   },
+  "s_location_services_are_off_turn_them_on_i_aeacb283": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "Location Services are off. Turn them on in Settings.",
+   "es": "Los Servicios de ubicación están desactivados. Actívalos en Configuración.",
+   "key": "Location Services are off. Turn them on in Settings."
+  },
   "s_looking_2eaf1f9c": {
    "arguments": [],
    "catalog": "Localizable",
@@ -5133,12 +5133,12 @@
    "es": "Los mensajes de tus amigos aparecen aquí.",
    "key": "Messages from friends show up here."
   },
-  "s_messages_from_people_youve_accepted_noti_eb5f7d3a": {
+  "s_messages_from_people_youve_accepted_noti_c61802dd": {
    "arguments": [],
    "catalog": "Localizable",
-   "en": "Messages from people you've accepted notify you. Requests arrive quietly.",
-   "es": "Recibes avisos de los mensajes de las personas que aceptaste. Las solicitudes llegan sin sonido.",
-   "key": "Messages from people you've accepted notify you. Requests arrive quietly."
+   "en": "Messages from people you've accepted notify you, and so do new friend requests.",
+   "es": "Recibes avisos de los mensajes de las personas que aceptaste y de las nuevas solicitudes de amistad.",
+   "key": "Messages from people you've accepted notify you, and so do new friend requests."
   },
   "s_messages_is_on_too_many_devices_046b64fa": {
    "arguments": [],
@@ -6443,6 +6443,13 @@
    "es": "Abrir ubicación",
    "key": "Open Location"
   },
+  "s_open_page_f7dd3c02": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "Open Page",
+   "es": "Abrir página",
+   "key": "Open Page"
+  },
   "s_open_passport_f6756ebc": {
    "arguments": [],
    "catalog": "Localizable",
@@ -6798,6 +6805,13 @@
    "en": "Paper: ink ring on cream paper",
    "es": "Papel: anillo de tinta sobre papel crema",
    "key": "Paper: ink ring on cream paper"
+  },
+  "s_paper_plane_eb8df953": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "Paper plane",
+   "es": "Avión de papel",
+   "key": "Paper plane"
   },
   "s_passkeys_arent_available_in_plain_yet_us_dfdf2fad": {
    "arguments": [],
@@ -7514,6 +7528,20 @@
    "es": "Reproducir",
    "key": "Play"
   },
+  "s_play_again_82959974": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "Play Again",
+   "es": "Jugar de nuevo",
+   "key": "Play Again"
+  },
+  "s_play_instead_2d5b72f8": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "Play Instead",
+   "es": "Jugar mientras tanto",
+   "key": "Play Instead"
+  },
   "s_play_video_1e3dd26d": {
    "arguments": [],
    "catalog": "Localizable",
@@ -7781,13 +7809,6 @@
    "en": "Push the address bar down to hide controls",
    "es": "Empuja la barra de direcciones hacia abajo para ocultar los controles",
    "key": "Push the address bar down to hide controls"
-  },
-  "s_push_the_address_bar_off_the_screen_or_t_29e0b195": {
-   "arguments": [],
-   "catalog": "Localizable",
-   "en": "Push the address bar off the screen, or tap Hide Controls in More: the clock and every control go away. Tap the bottom edge to bring them back.",
-   "es": "Empuja la barra de direcciones fuera de la pantalla, o toca Ocultar controles en Más: se van la hora y todos los controles. Toca el borde inferior para que vuelvan.",
-   "key": "Push the address bar off the screen, or tap Hide Controls in More: the clock and every control go away. Tap the bottom edge to bring them back."
   },
   "s_push_the_address_bar_up_to_hide_controls_92006d3e": {
    "arguments": [],
@@ -11011,13 +11032,6 @@
    "es": "Este sitio redirige una y otra vez.",
    "key": "This site keeps redirecting."
   },
-  "s_this_site_only_7afe9e05": {
-   "arguments": [],
-   "catalog": "Localizable",
-   "en": "This Site Only",
-   "es": "Solo este sitio",
-   "key": "This Site Only"
-  },
   "s_this_sites_connection_isnt_private_ef750e83": {
    "arguments": [],
    "catalog": "Localizable",
@@ -12618,6 +12632,13 @@
    "en": "Your Site",
    "es": "Tu sitio",
    "key": "Your Site"
+  },
+  "s_youre_back_online_ea43bef7": {
+   "arguments": [],
+   "catalog": "Localizable",
+   "en": "You're back online.",
+   "es": "Vuelves a tener conexión.",
+   "key": "You're back online."
   },
   "s_youre_in_0fbb72da": {
    "arguments": [],

@@ -84,6 +84,8 @@ asset	ios	ready	contract/soundtrack/vibes.m4a	Packages/PlainKit/Sources/Soundtra
 asset	ios	ready	contract/docs/messages-protocol.md	docs/messages-protocol.md	iOS	-	05	-	-	-
 asset	ios	ready	contract/docs/messages-api.md	docs/messages-api.md	iOS	-	05	-	-	-
 asset	ios	ready	contract/docs/messages-auth.md	docs/messages-auth.md	iOS	-	05	-	-	-
+asset	ios	ready	contract/docs/messages-storage.md	docs/messages-storage.md	iOS	-	05	-	-	-
+asset	ios	ready	contract/docs/messages-account-data.md	docs/messages-account-data.md	iOS	-	05	-	-	-
 asset	ios	ready	contract/docs/state-rules.md	docs/state-rules.md	iOS	-	03	-	-	-
 asset	ios	ready	contract/docs/ui-reference.md	docs/ui-reference.md	iOS	-	03	-	-	-
 asset	ios	ready	contract/docs/ui-motion.md	docs/ui-motion.md	iOS	-	03	-	-	-
@@ -95,7 +97,9 @@ asset	ios	ready	contract/blocklists/manifest.json	Packages/PlainKit/Sources/Cont
 asset	ios	ready	contract/blocklists/trackers.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/trackers.txt	iOS	-	02	-	02 7.0b	-
 asset	ios	ready	contract/blocklists/tracker-exceptions.json	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/tracker-exceptions.json	iOS	-	02	-	02 7.0b	-
 asset	ios	ready	contract/blocklists/NOTICE.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/NOTICE.txt	iOS	-	02	-	02 7.0b	-
+asset	ios	ready	contract/blocklists/GPL-3.0.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/BlockLists/GPL-3.0.txt	iOS	-	02	-	02 7.0b	-
 asset	ios	ready	contract/blocklists/rules.json	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/rules.json	iOS	-	02	-	02 7.12	-
+asset	ios	ready	contract/blocklists/rulesets.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/rulesets.txt	iOS	-	02	-	02 7.12	-
 asset	ios	ready	contract/blocklists/rules-NOTICE.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/NOTICE.txt	iOS	-	02	-	02 7.12	-
 asset	ios	ready	contract/blocklists/autoconsent.js	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/autoconsent.js	iOS	-	02	-	02 7.0a, 02 7.12	-
 asset	ios	ready	contract/blocklists/MPL-2.0.txt	Packages/PlainKit/Sources/ContentBlocking/Resources/CookieBanners/MPL-2.0.txt	iOS	-	02	-	02 7.12	-
@@ -295,6 +299,25 @@ asset	overlay	ready	contract/test-pages/count-in-turn-2-3.html	-	pages PlainUITe
 asset	overlay	ready	contract/test-pages/fresh-in-turn-1-3.html	-	pages PlainUITests	-	01	-	F4.2	-
 asset	overlay	ready	contract/test-pages/fresh-in-turn-1-5.html	-	pages PlainUITests	-	01	-	F4.2	-
 asset	overlay	ready	contract/test-pages/long-count-in-turn-2-4.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-instagram-LONG123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-instagram-SHORT123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-instagram-WAIT123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-tiktok-7000000000000000000.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-tiktok-7255379108241198378.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/embed-x-20.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/heavy-tab1-900.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/heavy-tab1-900-second.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held-dropped.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held-later.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held-link.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held-sheet.css	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/held-style.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.instagram.com-p-LONG123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.instagram.com-p-SHORT123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.instagram.com-p-WAIT123.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.tiktok.com--plain-video-7000000000000000000.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-www.tiktok.com--plain-video-7255379108241198378.html	-	pages PlainUITests	-	01	-	F4.2	-
+asset	overlay	ready	contract/test-pages/post-x.com-plain-status-20.html	-	pages PlainUITests	-	01	-	F4.2	-
 vector	overlay	ready	contract/vectors/browser/site-keys.json	-	simulator WebEngineTests	-	02	-	02 7.6, 02 7.8	swift
 vector	overlay	ready	contract/vectors/browser/control-rules.json	-	mac BrowserCoreTests	-	03	-	C1.3	swift
 vector	overlay	ready	contract/vectors/browser/launch-rules.json	-	mac BrowserCoreTests	-	04	-	C1.2	swift
@@ -407,6 +430,8 @@ vector	overlay	ready	contract/vectors/messages/wire-more.json	-	mac MessagesCore
 vector	overlay	ready	contract/vectors/messages/outbox-answers.json	-	mac MessagesTests	-	05	M3	05 M5	swift
 vector	overlay	ready	contract/vectors/messages/client-errors.json	-	mac MessagesTests	:engine:messages ServerErrorTests	05	M5.1	05 M5	swift
 vector	overlay	ready	contract/vectors/messages/reconnect.json	-	mac MessagesTests	:engine:messages StreamLifeTests	05	M5.1	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/friend-wait.json	-	mac MessagesTests	-	05	M5	05 M5	swift
+vector	overlay	ready	contract/vectors/messages/waiting-rooms.json	-	mac MessagesTests	-	05	M5	05 M5	swift
 vector	overlay	ready	contract/vectors/messages/stream-life.json	-	mac MessagesTests	:engine:messages StreamLifeTests	05	M5.1	05 M5	swift
 vector	overlay	ready	contract/vectors/messages/account-data.json	-	mac MessagesCoreTests	:core:messages-core AccountDataTests	05	M5	05 M2.7, 05 M5.6	swift
 vector	overlay	ready	contract/vectors/messages/profile-seal.json	-	mac MessagesCoreTests	:core:messages-core ProfileSealTests	05	M5	05 M2.7	swift
@@ -465,6 +490,11 @@ vector	overlay	ready	contract/vectors/browser/summary-fixtures/prompts.json	-	ma
 vector	overlay	ready	contract/vectors/browser/translate-fixtures/pages.json	-	simulator WebEngineTests	-	02	-	SP-16, 02 7.22	swift
 vector	overlay	ready	contract/vectors/browser/splash.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
 vector	overlay	ready	contract/vectors/browser/splash-pictures.json	-	mac FeatureUITests	-	03	-	03 P3-31	swift
+vector	overlay	ready	contract/vectors/browser/ink.json	-	mac FeatureUITests	-	03	-	03 2.9.3	swift
+vector	overlay	ready	contract/vectors/browser/lost-page.json	-	mac FeatureUITests	-	03	-	03 P3-66	swift
+vector	overlay	ready	contract/vectors/browser/default-browser-asks.json	-	mac FeatureUITests	-	03	-	03 2.9.14	swift
+vector	overlay	ready	contract/vectors/browser/page-appearance.json	-	mac BrowserCoreTests	-	02	-	-	swift
+vector	overlay	ready	contract/vectors/browser/suggestion-policy.json	-	mac BrowserCoreTests	-	04	-	-	swift
 vector	overlay	ready	contract/vectors/browser/notice-paper.json	-	mac FeatureUITests	-	05	-	05 M22.2	swift
 asset	ios	ready	contract/summary-fixtures/article.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/article.html	iOS	-	02	-	SP-16, 02 7.23	-
 asset	ios	ready	contract/summary-fixtures/challenge.html	Packages/PlainKit/Tests/IntelligenceTests/Fixtures/challenge.html	iOS	-	02	-	SP-16, 02 7.23	-

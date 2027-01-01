@@ -39,7 +39,6 @@ object MessagesRules {
     const val queueTTLMs: ULong = 30u * dayMs
     const val recipientMaxAgeMs: ULong = 61u * dayMs
     const val replayRecordTTLMs: ULong = 61u * dayMs
-    const val pendingVerificationTTLMs: ULong = 7u * dayMs
 
     /** A removal learned from elsewhere than the queue is final this long after it was learned. */
     const val pendingRemovalFinalMs: ULong = 30u * dayMs

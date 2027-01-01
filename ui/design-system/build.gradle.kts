@@ -9,6 +9,7 @@ android {
         kotlin.directories += "src/test/shared/kotlin"
         assets.directories += rootDir.resolve("contract/vectors/browser").path
         assets.directories += rootDir.resolve("contract-android/paper").path
+        assets.directories += rootDir.resolve("parity/held").path
     }
 }
 
@@ -27,7 +28,7 @@ dependencies {
 
 // The iPhone's colours, motion and paper and the table of glyphs: a new one runs the tests again.
 tasks.withType<Test>().configureEach {
-    inputs.files(rootDir.resolve("contract/generated/palette.json"), rootDir.resolve("contract/generated/motion.json"), rootDir.resolve("contract/vectors/browser/paper-tile.json"), rootDir.resolve("contract/vectors/browser/system-colors.json"), rootDir.resolve("contract/vectors/browser/splash.json"), rootDir.resolve("contract/vectors/browser/splash-pictures.json"), rootDir.resolve("scripts/glyphs.tsv"))
+    inputs.files(rootDir.resolve("contract/generated/palette.json"), rootDir.resolve("contract/generated/motion.json"), rootDir.resolve("contract/vectors/browser/paper-tile.json"), rootDir.resolve("contract/vectors/browser/system-colors.json"), rootDir.resolve("parity/held/vectors/browser/splash.json"), rootDir.resolve("parity/held/vectors/browser/splash-pictures.json"), rootDir.resolve("scripts/glyphs.tsv"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(fileTree("src/main/res"), fileTree("src/main/assets")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -62,13 +62,16 @@ class TestServerTests {
             val first = answers.getValue("first")
             // "second" is the same request once more, to the same server.
             val asFirst = (route["as_first"] as List<String>?).orEmpty()
+            val waits = request.startsWith("/held") || request.startsWith("/embed/")
             for (variant in answers.keys + asFirst) TestServer().use { server ->
                 // These two take 6 s and 30 s; the parts and the pauses are the same code for each variant.
                 if (variant != "first" && (request == "/dl/big.zip" || request == "/dl/slow.zip")) return@use
-                if (request.startsWith("/held")) server.releaseHeld(after = 100.milliseconds)
+                // Before, there is no answer to save.
+                if (request == "/held-dropped") server.stopDroppingHeld()
+                if (waits) server.releaseHeld(after = 100.milliseconds)
                 if (variant == "second") {
                     server.ask(request)
-                    if (request.startsWith("/held")) server.releaseHeld(after = 100.milliseconds)
+                    if (waits) server.releaseHeld(after = 100.milliseconds)
                 }
                 server.hold(server.ask(request, variant), answers[variant] ?: first, "$request, $variant")
             }
@@ -122,6 +125,22 @@ class TestServerTests {
         assertTrue(start.elapsedNow() in 700.milliseconds..2.seconds)
     }
 
+    @Test fun whichAnswersWait() = TestServer().use { server ->
+        fun raw(route: String) = Socket("127.0.0.1", server.port).use { socket ->
+            socket.getOutputStream().apply { write("GET $route HTTP/1.1\r\n\r\n".toByteArray()) }.flush()
+            socket.getInputStream().readBytes().size
+        }
+        fun tookWithRelease(route: String): Duration {
+            server.releaseHeld(after = 500.milliseconds)
+            return server.ask(route).took
+        }
+        assertEquals(0, raw("/held-dropped"))
+        server.stopDroppingHeld()
+        for (route in listOf("/held-dropped", "/held-sheet.css", "/embed/instagram/WAIT123", "/embed/tiktok/7000000000000000000")) assertTrue(tookWithRelease(route) >= 400.milliseconds, route)
+        for (route in listOf("/held-style", "/held-link", "/embed/instagram/LONG123", "/held-later")) assertTrue(server.ask(route).took < 400.milliseconds, route)
+        assertTrue(tookWithRelease("/held-later") >= 400.milliseconds)
+    }
+
     /** Families of addresses of which the iPhone's answers show a few. */
     @Test fun addressesWithANumberOrAName() = TestServer().use { server ->
         fun body(route: String) = server.ask(route).body.decodeToString()
@@ -129,7 +148,10 @@ class TestServerTests {
         assertTrue("<h1>Titled 7</h1><p>Field notes 7: " in body("/titled7"))
         assertTrue("<title>swift - How" in body("/longtitle6") && "<h1>Long title 6</h1>" in body("/longtitle6"))
         assertTrue("Post Website XYZ9<" in body("/post/x.com/a/status/XYZ9"))
-        assertTrue("href=\"/post/www.tiktok.com/p/QQ1/\"" in body("/embed/tiktok/QQ1") && "MEASURE" in body("/embed/tiktok/QQ1"))
+        assertTrue("<title>Player 77</title>" in body("/embed/tiktok/77"))
+        assertTrue("href=\"/post/www.threads.com/p/QQ1/\"" in body("/embed/threads/QQ1") && "MEASURE" in body("/embed/threads/QQ1"))
+        assertTrue("href=\"/post/x.com/plain/status/31\"" in body("/embed/x/31") && "420px" in body("/embed/x/31") && "Last line of 31<" in body("/embed/x/31"))
+        assertTrue("Heavy 3</h1><h2>Load 1<" in body("/heavy-tab3-50") && "Load 2<" in body("/heavy-tab3-50") && "'Holding 50 MB'" in body("/heavy-tab3-50") && ">= 50 / 10" in body("/heavy-tab3-50"))
         assertTrue("query=a=1&b=%20<" in body("/echo?a=1&b=%20"))
         assertEquals("404 Not Found", server.ask("/somewhere-else").status)
     }

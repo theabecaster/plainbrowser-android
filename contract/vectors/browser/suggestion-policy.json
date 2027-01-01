@@ -1,0 +1,539 @@
+{
+  "_note": "Whether typed text may go to the search engine for suggestions, by the pinned Swift (SuggestionPolicy.swift). typed: one character more each time; the answers are for the first 1, 2, 3 ... characters.",
+  "texts": [
+    {
+      "text": "",
+      "may_be_sent": false
+    },
+    {
+      "text": "   ",
+      "may_be_sent": false
+    },
+    {
+      "text": "github.com",
+      "may_be_sent": false
+    },
+    {
+      "text": "github.com/apple/swift",
+      "may_be_sent": false
+    },
+    {
+      "text": "github.",
+      "may_be_sent": false
+    },
+    {
+      "text": "github.c",
+      "may_be_sent": false
+    },
+    {
+      "text": "www.",
+      "may_be_sent": false
+    },
+    {
+      "text": "www.goo",
+      "may_be_sent": false
+    },
+    {
+      "text": "nas.local",
+      "may_be_sent": false
+    },
+    {
+      "text": "https://example.com/private?token=1",
+      "may_be_sent": false
+    },
+    {
+      "text": "https://x.example/a look at this",
+      "may_be_sent": false
+    },
+    {
+      "text": "about:config",
+      "may_be_sent": false
+    },
+    {
+      "text": "mailto:me@example.com",
+      "may_be_sent": false
+    },
+    {
+      "text": "localhost",
+      "may_be_sent": false
+    },
+    {
+      "text": "localhost:3000",
+      "may_be_sent": false
+    },
+    {
+      "text": "intranet/",
+      "may_be_sent": false
+    },
+    {
+      "text": "intranet?q=1",
+      "may_be_sent": false
+    },
+    {
+      "text": "wiki/team",
+      "may_be_sent": false
+    },
+    {
+      "text": "nas:8080",
+      "may_be_sent": false
+    },
+    {
+      "text": "[::1]",
+      "may_be_sent": false
+    },
+    {
+      "text": "[fe80::1]:80",
+      "may_be_sent": false
+    },
+    {
+      "text": "192.168.1.1",
+      "may_be_sent": false
+    },
+    {
+      "text": "192.168.",
+      "may_be_sent": false
+    },
+    {
+      "text": "10.0.0",
+      "may_be_sent": false
+    },
+    {
+      "text": "8.8.8.8",
+      "may_be_sent": false
+    },
+    {
+      "text": "::1",
+      "may_be_sent": false
+    },
+    {
+      "text": "fe80::1%en0",
+      "may_be_sent": false
+    },
+    {
+      "text": "localhost/private note",
+      "may_be_sent": false
+    },
+    {
+      "text": "localhost login",
+      "may_be_sent": false
+    },
+    {
+      "text": "nas:8080 login",
+      "may_be_sent": false
+    },
+    {
+      "text": "10.0.0.1 router",
+      "may_be_sent": false
+    },
+    {
+      "text": "::1 admin",
+      "may_be_sent": false
+    },
+    {
+      "text": "example.com?token=secret note",
+      "may_be_sent": false
+    },
+    {
+      "text": "example.com#private note",
+      "may_be_sent": false
+    },
+    {
+      "text": "wiki/team notes",
+      "may_be_sent": false
+    },
+    {
+      "text": "swift",
+      "may_be_sent": true
+    },
+    {
+      "text": "swift ui",
+      "may_be_sent": true
+    },
+    {
+      "text": "c++",
+      "may_be_sent": true
+    },
+    {
+      "text": "define:",
+      "may_be_sent": true
+    },
+    {
+      "text": "3.14",
+      "may_be_sent": true
+    },
+    {
+      "text": "v1.2",
+      "may_be_sent": true
+    },
+    {
+      "text": "how to use github.com",
+      "may_be_sent": true
+    },
+    {
+      "text": "U.S. election",
+      "may_be_sent": true
+    },
+    {
+      "text": "caf\u00e9",
+      "may_be_sent": true
+    },
+    {
+      "text": "what is 192 168",
+      "may_be_sent": true
+    },
+    {
+      "text": "github.com down",
+      "may_be_sent": true
+    },
+    {
+      "text": "and/or examples",
+      "may_be_sent": true
+    },
+    {
+      "text": "AC/DC",
+      "may_be_sent": true
+    },
+    {
+      "text": "24/7 pharmacy",
+      "may_be_sent": true
+    },
+    {
+      "text": "1/2 cup in grams",
+      "may_be_sent": true
+    },
+    {
+      "text": "tcp/ip",
+      "may_be_sent": true
+    },
+    {
+      "text": "w/o",
+      "may_be_sent": true
+    },
+    {
+      "text": "write to ana@example.com today",
+      "may_be_sent": false
+    },
+    {
+      "text": "@ana ben@",
+      "may_be_sent": false
+    },
+    {
+      "text": "ana@example.com\u000a",
+      "may_be_sent": false
+    },
+    {
+      "text": "(ana@example.com)",
+      "may_be_sent": false
+    },
+    {
+      "text": "user:pass@host",
+      "may_be_sent": false
+    },
+    {
+      "text": "4242-4242-4242-4242",
+      "may_be_sent": false
+    },
+    {
+      "text": "4242 - 4242 4",
+      "may_be_sent": false
+    },
+    {
+      "text": "+1 555 123 4567",
+      "may_be_sent": false
+    },
+    {
+      "text": "card 4242 4242 4242 4242 visa",
+      "may_be_sent": false
+    },
+    {
+      "text": "555\u2011123\u20114567",
+      "may_be_sent": false
+    },
+    {
+      "text": "4242\u00a04242\u00a04242",
+      "may_be_sent": false
+    },
+    {
+      "text": "+1 (555) 123-4567",
+      "may_be_sent": false
+    },
+    {
+      "text": "call (555)123-4567",
+      "may_be_sent": false
+    },
+    {
+      "text": "call 555.123.4567",
+      "may_be_sent": false
+    },
+    {
+      "text": "\u0664\u0662\u0664\u0662\u0664\u0662\u0664\u0662\u0664",
+      "may_be_sent": false
+    },
+    {
+      "text": "1,234,567,890",
+      "may_be_sent": true
+    },
+    {
+      "text": "12\u2007345\u20076789",
+      "may_be_sent": false
+    },
+    {
+      "text": "\ud835\udfcf23456789",
+      "may_be_sent": false
+    },
+    {
+      "text": "\u00b223456789",
+      "may_be_sent": true
+    },
+    {
+      "text": "@name",
+      "may_be_sent": true
+    },
+    {
+      "text": "who is @name",
+      "may_be_sent": true
+    },
+    {
+      "text": "@",
+      "may_be_sent": true
+    },
+    {
+      "text": "a @ b",
+      "may_be_sent": true
+    },
+    {
+      "text": "@ana @ben",
+      "may_be_sent": true
+    },
+    {
+      "text": "events 2026-12-30",
+      "may_be_sent": true
+    },
+    {
+      "text": "war 1939 - 1945",
+      "may_be_sent": true
+    },
+    {
+      "text": "12345678",
+      "may_be_sent": true
+    },
+    {
+      "text": "1984 book 1949 author",
+      "may_be_sent": true
+    },
+    {
+      "text": "10 20 30 40",
+      "may_be_sent": true
+    },
+    {
+      "text": "12345 a 67890",
+      "may_be_sent": true
+    },
+    {
+      "text": "windows 11 24h2",
+      "may_be_sent": true
+    },
+    {
+      "text": "2026-12-30 weather 2026-12-31",
+      "may_be_sent": true
+    },
+    {
+      "text": "iphone 17 (2026)",
+      "may_be_sent": true
+    },
+    {
+      "text": "python 3.14.2",
+      "may_be_sent": true
+    },
+    {
+      "text": "ios 27.2.1 (24B8117)",
+      "may_be_sent": true
+    },
+    {
+      "text": "born 12345. 67890",
+      "may_be_sent": true
+    },
+    {
+      "text": "from 1234...56789",
+      "may_be_sent": true
+    },
+    {
+      "text": "12345/67890",
+      "may_be_sent": false
+    },
+    {
+      "text": "12345+67890",
+      "may_be_sent": true
+    },
+    {
+      "text": "12345_67890",
+      "may_be_sent": true
+    }
+  ],
+  "typed": [
+    {
+      "text": "ana@example.com",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "mail ana@example.com",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "user:pass@host",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "4242 4242 4242 4242",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "555-123-4567",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "(555) 123-4567",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "call 555.123.4567",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "text": "1939-1945 war",
+      "may_be_sent": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

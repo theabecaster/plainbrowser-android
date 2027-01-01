@@ -123,6 +123,7 @@ object PaletteRoles {
             Role("Mark.atmosphere", Palette.Mark.atmosphere),
             Role("Mark.shadow", Palette.Mark.shadow),
             Role("Mark.fold", Palette.Mark.fold),
+            Role("Mark.foldShade", Palette.Mark.foldShade),
         ),
     )
 }

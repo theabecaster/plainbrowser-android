@@ -22,6 +22,16 @@ val FixedChoices.framelessPushDistance get() = 24.0
 val FixedChoices.framelessPushRoomShare get() = 0.7
 /** But never less than this, in points: a slipping tap moves about 10. */
 val FixedChoices.framelessPushLeast get() = 12.0
+/** The paper is made once nobody has touched the window for this long, in seconds: after a lift, and before the next thing done. */
+val FixedChoices.framelessPaperRest get() = 500.milliseconds
+/**
+ * The moment is looked for this often, in seconds, and so many times: 20 s. After that whatever ends (a load, a scroll, a field's focus)
+ * asks again, and nothing wakes up for a page that never comes to rest.
+ */
+val FixedChoices.framelessPaperLook get() = 250.milliseconds
+val FixedChoices.framelessPaperLooks get() = 80
+/** Memory was short: the paper is made again after this long at the earliest, in seconds, when whatever needed the memory has had it. */
+val FixedChoices.framelessPaperAfterWarning get() = 5.seconds
 /** Or let go this fast that way, in points per second; the same speed back cancels. The bar's other flick, the switcher's. */
 val FixedChoices.framelessPushFlick get() = galleryFlickSpeed
 /**

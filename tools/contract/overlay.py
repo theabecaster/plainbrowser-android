@@ -37,6 +37,8 @@ ANDROID, OPENED = "contract-android/", "contract-android/opened-by-ios.json"
 SEALED, OWN = {"enc": "enc", "ct": "sealed", "blob": "sealed", "sig": "sig"}, "sealed by the app's own code"      # members of a seal
 TESTS, OURS = "Packages/PlainKit/Tests", "PlainContract"      # every file of ours begins with this name, and no file of iOS does
 RUNS = {"mac": (VECTORS, "contract/web-scripts/"), "simulator": (VECTORS, "contract/web-scripts/"), "pages": ("contract/test-pages/",), "server": (VECTORS,)}      # and the folders a run may write in
+# The top folders of iOS that a run never reads: no Swift of ours opens a file there, and the Go server is tested from its own folder alone.
+UNREAD = {"docs", "scripts", "server", "tools"}
 PAGES, RULES = SOURCES + "/pages.json", SOURCES + "/rules.json"
 SECONDS = {"compile": 780, "test": 420}
 CORES = max(1, min(4, (os.cpu_count() or 2) // 2))       # others work on this Mac too
@@ -232,13 +234,23 @@ def take(root, pin, rows, old_files, old_pin):
         return {}
     files, faults, old = {}, set(waits_wrongly(root, rows)), stale(root, pin, rows)
     believed = old_pin == pin and (root / MADE_BY).is_file() and digest((root / MADE_BY).read_bytes()) == old_files.get(MADE_BY)
+    held = {}
+    def holds(run, made):
+        """A run counts for its own commit, and for a later one that changed nothing the run reads."""
+        if made == pin:
+            return True
+        if (run, made) not in held:
+            held[run, made] = same_for(root, run, made, pin)
+            if held[run, made]:
+                print("overlay: %s was made at iOS %s; nothing that it reads is different at %s" % (run, made[:9], pin[:9]))
+        return held[run, made]
     for row in of_overlay(rows):
         if waiting(row):
             continue
         run, target = writer(row)
         made, here = root / EXPORTS / "made" / run, root / row.destination
         about = json.loads((made / "made-by.json").read_text()) if (made / "made-by.json").is_file() else {"ios": None, "targets": {}}
-        if about["ios"] == pin and about["targets"].get(target) == fingerprint(root, target, run, left_out(root, rows, target)) and (made / row.destination).is_file():
+        if holds(run, about["ios"]) and about["targets"].get(target) == fingerprint(root, target, run, left_out(root, rows, target)) and (made / row.destination).is_file():
             data = (made / row.destination).read_bytes()
             if digest(data) == about.get("files", {}).get(row.destination):
                 files[row.destination] = data
@@ -284,6 +296,25 @@ def verify(root, tree, pin):
     def ours(path): return path.name == ".DS_Store" or path == tree / "build" or (path.name.startswith(OURS) and path.parent.parent == tests)
     if hashlib.sha1(b"commit %d\0" % len(data) + data).hexdigest() != pin or not named or tree_hash(tree, ours) != bytes.fromhex(named[1].decode()):
         raise Fault(".ios-ref/%s is not the pinned tree any more: run scripts/contract-sync.sh %s first" % (pin, pin[:9]))
+
+
+def same_for(root, run, made, pin):
+    """Whether a run that was made at another commit would read the same files of iOS at this one. Both copies are here and whole."""
+    if not isinstance(made, str) or not re.fullmatch("[0-9a-f]{40}", made) or not all((root / EXPORTS / commit).is_dir() for commit in (made, pin)):
+        return False
+    parts = []
+    for commit in (made, pin):
+        tree = root / EXPORTS / commit
+        verify(root, tree, commit)
+        tests = tree / TESTS
+        def ours(path): return path.name == ".DS_Store" or path == tree / "build" or (path.name.startswith(OURS) and path.parent.parent == tests)
+        if run == "server":
+            parts.append(tree_hash(tree / "server", ours) if (tree / "server").is_dir() else None)
+        else:
+            # `swift test` builds the package alone, never the app's UI tests. The pages come from there.
+            unread = UNREAD | ({"PlainUITests"} if run == "mac" else set())
+            parts.append(tree_hash(tree, lambda path: ours(path) or (path.parent == tree and path.name in unread)))
+    return parts[0] is not None and parts[0] == parts[1]
 
 
 def borrowed(tree, ours):

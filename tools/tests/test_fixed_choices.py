@@ -265,6 +265,15 @@ val FixedChoices.language: String?
         self.android(self.KOTLIN + "val FixedChoices.mine: Int get() = 1\n", Android_only={"mine": "Android asks for it."})
         self.passes()
 
+    def test_a_value_and_a_function_of_one_name_are_both_asked_for(self):
+        both, one = "Int = 1\n    public static func big(bytes: Int) -> Int { bytes }", "Int = 1"
+        self.with_big(both, "1\n    fun big(bytes: Int): Int = bytes")
+        self.passes()
+        self.with_big(both, "1")
+        self.fails("big(bytes:): missing")
+        self.with_big(one, "1\n    fun big(bytes: Int): Int = bytes")
+        self.fails("big(: ")
+
     def test_a_difference_needs_both_values_and_a_reason(self):
         self.write()
         other = self.KOTLIN.replace("350", "400")

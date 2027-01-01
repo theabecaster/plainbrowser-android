@@ -58,7 +58,7 @@ class BodyVectorTests {
     private fun teamBodies(file: Row) {
         val sent = file.rows("team_sent").associate { e -> (e.text("name") to e.text("body")).also { e.done() } }
         val report = TeamReport("r1", "Blank\u0007 page/e\u0301", "w".repeat(12), "1.0", 2_612_091_530u, "27.2", "phone-large", "en")
-        fun consent(state: TeamBodies.Consent) = TeamBodies.consent("openai", 1u, state, 3u)
+        fun consent(state: TeamBodies.Consent) = TeamBodies.consent("openai", 1u, state, 3u, after = 0u)
         val ours = mapOf(
             "report" to TeamBodies.report(report, 12, 10),
             "question" to TeamBodies.question("q1", "how do I", 5u, "en", "openai", 2u, 100u, 500),

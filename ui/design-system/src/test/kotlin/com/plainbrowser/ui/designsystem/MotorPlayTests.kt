@@ -16,10 +16,10 @@ internal val PIXEL = MotorTraits(mapOf(Primitive.Tick to 5.milliseconds, Primiti
 internal val PLAIN = MotorTraits(null, hasOwnEffects = true)
 internal val BARE = MotorTraits(null, hasOwnEffects = false)
 
-/** The cues that the pinned iPhone wrote down (`contract/vectors/browser/splash.json`), at the splash's own pace. */
+/** The cues that the pinned iPhone wrote down (`parity/held/vectors/browser/splash.json`), at the splash's own pace. */
 internal fun iPhoneCue(name: HapticCue.Name): HapticCue {
     val all = Regex("""\{"name": "(\w+)", "slow": "1.0", "whole": (\w+), "taps": \[(.*?)]]}""")
-    val json = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "contract/vectors/browser/splash.json") }.first { it.exists() }
+    val json = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "parity/held/vectors/browser/splash.json") }.first { it.exists() }
         .readText().replace(Regex("\\s+"), " ").replace("[ ", "[").replace(" ]", "]").replace("{ ", "{").replace(" }", "}")
     val found = all.findAll(json).first { it.groupValues[1] == name.name.replaceFirstChar(Char::lowercase) }
     val taps = Regex("""\["([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"""").findAll(found.groupValues[3]).map { tap ->

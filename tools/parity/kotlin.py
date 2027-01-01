@@ -96,10 +96,13 @@ def members(root, wanted):
             raise Fault(found[0].path, found[0].line, "%s has no object" % wanted)
         return None
     names = {}
-    for one in found:
-        if one.name in names and not (one.kind == names[one.name].kind == "fun"):
-            raise Fault(one.path, one.line, "%s is declared in %s too" % (one.name, names[one.name].path))
-        names[one.name] = one
+    for one in sorted(found, key=lambda one: one.kind == "fun"):
+        name = one.name
+        if name in names and one.kind == "fun" and names[name].kind == "val":
+            name += "("                 # a value and a function of one name: the value keeps it
+        if name in names and not (one.kind == names[name].kind == "fun"):
+            raise Fault(one.path, one.line, "%s is declared in %s too" % (one.name, names[name].path))
+        names[name] = one
     for one in found:
         for name in one.asks or ():
             if waits(name, names, set()):

@@ -83,10 +83,14 @@ func undate(_ pdf: inout Data) {
 func requests(in source: String) throws -> [String] {
     let examples = [
         "/tab": ["/tab1", "/tab2", "/tab9", "/tabs"], "/titled": ["/titled1", "/titled2"], "/longtitle": (1 ... 5).map { "/longtitle\($0)" },
-        "/carrier/": ["/carrier/www.ups.com/track"], "/post/": ["/post/www.instagram.com/p/ABC123/", "/post/www.instagram.com/p/GONE99/"],
-        "/embed/": ["/embed/instagram/ABC123", "/embed/instagram/GONE99"], "/place/": ["text", "short", "images", "columns"].map { "/place/" + $0 },
+        "/carrier/": ["/carrier/www.ups.com/track"], "/post/": ["ABC123", "GONE99", "LONG123", "SHORT123", "WAIT123"].map { "/post/www.instagram.com/p/\($0)/" }
+            + ["/post/x.com/plain/status/20"] + ["7255379108241198378", "7000000000000000000"].map { "/post/www.tiktok.com/@plain/video/\($0)" },
+        "/embed/": ["instagram/ABC123", "instagram/GONE99", "instagram/LONG123", "instagram/SHORT123", "instagram/WAIT123", "x/20",
+                    "tiktok/7255379108241198378", "tiktok/7000000000000000000"].map { "/embed/" + $0 },
+        "/place/": ["text", "short", "images", "columns"].map { "/place/" + $0 },
         "/echo": ["/echo", "/echo?q=plain&utm_source=test"], "/place-note?": ["/place-note?%7B%7D"], "/file.txt": ["/file.txt"], "/media-clip.mp4": ["/media-clip.mp4"],
-        "/dl/": ["/dl/report.pdf?attachment", "/dl/nothing.txt"], "/slow": ["/slow"], "/held": ["/held"], "/launch-slow": ["/launch-slow"],
+        "/dl/": ["/dl/report.pdf?attachment", "/dl/nothing.txt"], "/slow": ["/slow"], "/held": ["/held", "/held-sheet.css"], "/held-style": ["/held-style"], "/held-link": ["/held-link"],
+        "/held-dropped": ["/held-dropped"], "/held-later": ["/held-later"], "/heavy-tab": ["/heavy-tab1-900"], "/launch-slow": ["/launch-slow"],
         "/frameless-hop?": ["/frameless-hop?http://localhost/a"], "/frameless-hop-on?": ["/frameless-hop-on?http://localhost/a"],
     ]
     var found = Set(["/nothing", "/keep?set=1", "/long?reload=slow", "/frameless-link?http%3A%2F%2Flocalhost%2Fa", "/frameless-link?+http%3A%2F%2Flocalhost%2Fa",
@@ -118,7 +122,8 @@ func first(_ a: Ask, twice: Bool) throws -> Answer {
 }
 
 func once(_ server: TestServer, _ a: Ask) throws -> Answer {
-    if a.request.hasPrefix("/held") { server.releaseHeld(after: 0.05) }
+    if a.request.hasPrefix("/held-dropped") { server.stopDroppingHeld() }      // before, there is no answer to save
+    if a.request.hasPrefix("/held") || a.request.hasPrefix("/embed/") { server.releaseHeld(after: 0.05) }
     return try ask(server.port, a)
 }
 
@@ -148,7 +153,16 @@ let byHand: [(String, String)] = [
         /media-clip.mp4..., /dl/... and the redirects, which are answered before. A /held... one counts, but only its release or its 600 s say when it is answered; a \
         /slow... or /launch-slow... one that is late for this waits 3 s and no longer
         """, "if path.contains(\"reload=slow\") {\nself.slowReloads += 1\nif self.slowReloads > 1 { delay = 3 }\n}\nlet send: @Sendable () -> Void = {"),
-    ("a request for /held... never waits for reload=slow", "if path.hasPrefix(\"/held\") {\nself.heldCount += 1\nlet id = self.heldCount\nself.held[id] = send"),
+    ("/held-style... and /held-link... are not held. An /embed/... with WAIT123 or 7000000000000000000 in it is held as /held... is", """
+        if path.hasPrefix("/held") && !path.hasPrefix("/held-style") && !path.hasPrefix("/held-link")
+        || path.hasPrefix("/embed/") && (path.contains("WAIT123") || path.contains("7000000000000000000")) {
+        if path
+        """),
+    ("/held-dropped... is closed without an answer until the test calls stopDroppingHeld; from then on it is held, and that answer is the saved one",
+     "if path.hasPrefix(\"/held-dropped\"), self.dropsHeld { return connection.cancel() }"),
+    ("the first /held-later... of a server is answered at once, the later ones are held",
+     "if path.hasPrefix(\"/held-later\"), self.answersNextHeld {\nself.answersNextHeld = false\nreturn send()\n}"),
+    ("a request that is held never waits for reload=slow", "return send()\n}\nself.heldCount += 1\nlet id = self.heldCount\nself.held[id] = send"),
     ("/held... answers when the test releases it", "func releaseHeld(after seconds: Double)"),
     ("/held... answers by itself after 600 s", "heldLimit: Double = 600"),
     ("/dl/big.zip comes in 60 parts, one each 0.1 s", "chunks = 60\npause = 0.1"),

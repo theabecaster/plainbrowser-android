@@ -141,6 +141,10 @@ After a sync with a newer public suffix list run `tools/parity/public-suffix.py`
 `tools/parity/idna-data.py` (its head says which files it wants), and compare with the iPhone's answers again: `AddressTraceTests`.
 The numerals of every script come from what Swift itself answers: record `whole-numbers.txt` again (the decision "Small rules (C1.6)"), then `tools/parity/whole-numbers.py`.
 
+When a new pin changes a file of `contract/` and our code follows in a later step, the old file stays for its tests in `parity/held/`, under the same path, with a row in
+`parity/held/held.tsv`: the iOS commit, the SHA-256 and the step that ends it. That step takes the file and the row away and points its tests at `contract/` again. The
+lint refuses a held file that was edited, or that is the pinned one.
+
 A generator that stops with a file and a line met Swift in a form it does not know. Teach it the form, with a test in `tools/tests/`.
 A value that differs from iOS on purpose goes in `parity/*-overrides.json` with its reason. A plain number on iOS that is a length of time, and so a `Duration` here, is marked
 there under `time` with its unit. A word that iOS translates is `Localized("Settings")` in the Kotlin `FixedChoices`.
@@ -158,6 +162,8 @@ Some test data exists only as Swift code on iOS. Our export tests in `tools/ios-
    ```
 
 3. `scripts/contract-sync.sh <iOS commit>` again takes the files into `contract/vectors/`. Do not start it while the run goes on.
+   A run also counts for a later commit when nothing that it reads has changed: for the Swift runs all but `docs`, `scripts`, `server` and `tools`
+   (for `mac` also but `PlainUITests`), for the server's run its own folder. Both copies have to be in `.ios-ref/`; the sync says so.
 
 A new file needs a row in the manifest (source `overlay`, writer `mac <Target>`). A changed export test fails the lint until the run was
 done again. The keys in these files come from a fixed text and are for tests only. CryptoKit's signatures and ephemeral keys are random:

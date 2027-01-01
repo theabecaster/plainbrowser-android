@@ -9,7 +9,7 @@ import java.nio.ByteBuffer
 import java.security.MessageDigest
 import kotlin.math.abs
 
-/** `contract/vectors/browser/splash-pictures.json`, given as text: samples of what the pinned iPhone paints. For the JVM and for a phone. */
+/** `parity/held/vectors/browser/splash-pictures.json`, given as text: samples of what the pinned iPhone paints. For the JVM and for a phone. */
 @Suppress("UNCHECKED_CAST")
 internal class SplashPicturesFile(text: String) {
     class Set(val icon: AppIconChoice, val layout: SplashLayout, private val pictures: Map<String, Map<String, Any?>>) {

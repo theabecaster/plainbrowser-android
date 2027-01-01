@@ -1,5 +1,5 @@
 {
- "count": 627,
+ "count": 631,
  "names": {
   "Stale intent dropped": {
    "constant": "staleIntentDropped",
@@ -1487,6 +1487,22 @@
   },
   "page.language": {
    "constant": "pageLanguage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.lostPage": {
+   "constant": "lostPage",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.lostPageMake": {
+   "constant": "lostPageMake",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.lostPageMakeRun": {
+   "constant": "lostPageMakeRun",
+   "file": "PerfSignposts/Signposts.swift"
+  },
+  "page.lostPageTakeOff": {
+   "constant": "lostPageTakeOff",
    "file": "PerfSignposts/Signposts.swift"
   },
   "page.print": {

@@ -290,6 +290,14 @@ object Signposts {
     val readerShow get() = Signpost("reader.show")
     /** Event: the button on a page that can't show (crashed, failed, form waiting): Reload or Try Again. The message says which. */
     val pageStateAction get() = Signpost("page.stateAction")
+    /** Event: the lost page on an error page ("start", "puff", "end", "pause", "resume"). */
+    val lostPage get() = Signpost("page.lostPage")
+    /** Interval: the lost page's still world, from the error page's first layout until it shows. */
+    val lostPageMake get() = Signpost("page.lostPageMake")
+    /** Interval: what only a run needs (the strips, the plane's poses), drawn right after the still world. */
+    val lostPageMakeRun get() = Signpost("page.lostPageMakeRun")
+    /** Interval: Play Instead or Play Again pressed, until the frame with the plane off the ground. */
+    val lostPageTakeOff get() = Signpost("page.lostPageTakeOff")
     /** Event: Show Reader or Hide Reader from the page menu (or Back closing the reader). */
     val readerToggle get() = Signpost("page.reader")
     /**

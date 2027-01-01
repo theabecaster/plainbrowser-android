@@ -1,0 +1,927 @@
+{
+  "migrations": [
+    "m1.initial",
+    "m2.engine",
+    "m3.groups",
+    "m4.pending_prekeys",
+    "m4.trust",
+    "m4.account-data",
+    "m5.key-notice",
+    "m6.history-wait",
+    "m5.key-notice-quiet",
+    "m7.name-versions",
+    "m8.profile-photos",
+    "m9.media-send",
+    "m10.deleted-for-me",
+    "m11.accept-proof",
+    "m12.hidden",
+    "m13.group-photo",
+    "m14.mentions",
+    "m15.list-time",
+    "m16.comment-mentions",
+    "m17.comment-mention-client-at-enqueue",
+    "perf_message_indexes",
+    "m18.countdowns",
+    "m19.countdown-effects",
+    "countdown-journal",
+    "m20.gallery",
+    "m21.gallery-pin-time",
+    "m22.countdown-unsent-seq",
+    "m23.countdown-short-label",
+    "m24.plain-team",
+    "m25.empty-chat-list-time",
+    "m26.friends-and-deletes",
+    "m27.package-mentions",
+    "m28.reaction-evidence"
+  ],
+  "objects": [
+    [
+      "index",
+      "attachment_on_message",
+      "attachment",
+      "CREATE INDEX attachment_on_message ON attachment(message_id)"
+    ],
+    [
+      "index",
+      "attachment_on_open",
+      "attachment",
+      "CREATE INDEX attachment_on_open ON attachment(state, expires_at) WHERE state IN (0, 1, 3, 10, 11, 12)"
+    ],
+    [
+      "index",
+      "attachment_on_server",
+      "attachment",
+      "CREATE INDEX attachment_on_server ON attachment(server_id) WHERE server_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "comment_mention_on_recipient",
+      "comment_mention",
+      "CREATE INDEX comment_mention_on_recipient ON comment_mention(recipient_account, created_at)"
+    ],
+    [
+      "index",
+      "conversation_on_list",
+      "conversation",
+      "CREATE INDEX conversation_on_list ON conversation(state, last_activity_at)"
+    ],
+    [
+      "index",
+      "conversation_on_pin",
+      "conversation",
+      "CREATE UNIQUE INDEX conversation_on_pin ON conversation(pin_order) WHERE pin_order IS NOT NULL"
+    ],
+    [
+      "index",
+      "countdown_action_by_key",
+      "countdown_action",
+      "CREATE INDEX countdown_action_by_key ON countdown_action (account_tag, key, lc)"
+    ],
+    [
+      "index",
+      "countdown_action_client",
+      "countdown_action",
+      "CREATE UNIQUE INDEX countdown_action_client ON countdown_action (account_tag, client_id)"
+    ],
+    [
+      "index",
+      "countdown_action_expiry",
+      "countdown_action",
+      "CREATE INDEX countdown_action_expiry ON countdown_action (expires_at_ms)"
+    ],
+    [
+      "index",
+      "countdown_action_unread",
+      "countdown_action",
+      "CREATE INDEX countdown_action_unread ON countdown_action (account_tag, key) WHERE unread = 1"
+    ],
+    [
+      "index",
+      "countdown_event_on_target",
+      "countdown_event",
+      "CREATE INDEX countdown_event_on_target ON countdown_event(conversation_id, target_sender, target_client)"
+    ],
+    [
+      "index",
+      "countdown_known_on_conversation",
+      "countdown_known",
+      "CREATE INDEX countdown_known_on_conversation ON countdown_known(conversation_id)"
+    ],
+    [
+      "index",
+      "countdown_on_sender",
+      "countdown",
+      "CREATE INDEX countdown_on_sender ON countdown(conversation_id, sender_account)"
+    ],
+    [
+      "index",
+      "draft_on_reply_to",
+      "draft",
+      "CREATE INDEX draft_on_reply_to ON draft(reply_to_id) WHERE reply_to_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "gallery_link_on_conversation",
+      "gallery_link",
+      "CREATE INDEX gallery_link_on_conversation ON gallery_link(conversation_id, sort_key, message_id, position)"
+    ],
+    [
+      "index",
+      "gallery_link_todo_on_conversation",
+      "gallery_link_todo",
+      "CREATE INDEX gallery_link_todo_on_conversation ON gallery_link_todo(conversation_id)"
+    ],
+    [
+      "index",
+      "held_commit_on_conversation",
+      "held_commit",
+      "CREATE INDEX held_commit_on_conversation ON held_commit(conversation_server_id, queue_number)"
+    ],
+    [
+      "index",
+      "held_envelope_on_received",
+      "held_envelope",
+      "CREATE INDEX held_envelope_on_received ON held_envelope(received_at)"
+    ],
+    [
+      "index",
+      "held_envelope_on_sender",
+      "held_envelope",
+      "CREATE INDEX held_envelope_on_sender ON held_envelope(sender_account)"
+    ],
+    [
+      "index",
+      "history_inbox_on_conversation",
+      "history_inbox",
+      "CREATE INDEX history_inbox_on_conversation ON history_inbox(conversation_server_id, seq)"
+    ],
+    [
+      "index",
+      "history_wait_on_sender",
+      "history_wait",
+      "CREATE INDEX history_wait_on_sender ON history_wait(sender_account, ready)"
+    ],
+    [
+      "index",
+      "key_notice_on_contact",
+      "key_notice",
+      "CREATE INDEX key_notice_on_contact ON key_notice(contact_id) WHERE accepted_at IS NULL"
+    ],
+    [
+      "index",
+      "key_notice_on_conversation",
+      "key_notice",
+      "CREATE INDEX key_notice_on_conversation ON key_notice(conversation_id, sort_key)"
+    ],
+    [
+      "index",
+      "member_on_contact",
+      "member",
+      "CREATE INDEX member_on_contact ON member(contact_id)"
+    ],
+    [
+      "index",
+      "message_evidence_on_keep",
+      "message_evidence",
+      "CREATE INDEX message_evidence_on_keep ON message_evidence(keep_until)"
+    ],
+    [
+      "index",
+      "message_evidence_on_message",
+      "message_evidence",
+      "CREATE INDEX message_evidence_on_message ON message_evidence(message_id, seq)"
+    ],
+    [
+      "index",
+      "message_on_card_url",
+      "message",
+      "CREATE INDEX message_on_card_url ON message(card_url) WHERE kind = 2 AND card_url IS NOT NULL"
+    ],
+    [
+      "index",
+      "message_on_client",
+      "message",
+      "CREATE UNIQUE INDEX message_on_client ON message(conversation_id, author_id, client_id)"
+    ],
+    [
+      "index",
+      "message_on_conversation_author_seq",
+      "message",
+      "CREATE INDEX message_on_conversation_author_seq ON message(conversation_id, author_id, seq)"
+    ],
+    [
+      "index",
+      "message_on_conversation_client",
+      "message",
+      "CREATE INDEX message_on_conversation_client ON message(conversation_id, client_id)"
+    ],
+    [
+      "index",
+      "message_on_conversation_seq",
+      "message",
+      "CREATE INDEX message_on_conversation_seq ON message(conversation_id, seq)"
+    ],
+    [
+      "index",
+      "message_on_conversation_sort",
+      "message",
+      "CREATE INDEX message_on_conversation_sort ON message(conversation_id, sort_key)"
+    ],
+    [
+      "index",
+      "message_on_file",
+      "message",
+      "CREATE INDEX message_on_file ON message(conversation_id, sort_key) WHERE kind = 6"
+    ],
+    [
+      "index",
+      "message_on_media",
+      "message",
+      "CREATE INDEX message_on_media ON message(conversation_id, sort_key) WHERE kind = 1"
+    ],
+    [
+      "index",
+      "message_on_mentions",
+      "message",
+      "CREATE INDEX message_on_mentions ON message(conversation_id, sort_key) WHERE mentions_me = 1"
+    ],
+    [
+      "index",
+      "message_on_reply_to",
+      "message",
+      "CREATE INDEX message_on_reply_to ON message(reply_to_id) WHERE reply_to_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "message_on_unresolved_reply",
+      "message",
+      "CREATE INDEX message_on_unresolved_reply ON message(conversation_id, reply_to_author_id, reply_to_client_id) WHERE reply_to_id IS NULL AND reply_to_client_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "outbox_on_conversation",
+      "outbox",
+      "CREATE INDEX outbox_on_conversation ON outbox(conversation_id, id)"
+    ],
+    [
+      "index",
+      "outbox_on_due",
+      "outbox",
+      "CREATE INDEX outbox_on_due ON outbox(state, next_attempt_at)"
+    ],
+    [
+      "index",
+      "outbox_on_message",
+      "outbox",
+      "CREATE INDEX outbox_on_message ON outbox(message_id) WHERE message_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "package_mention_on_message",
+      "package_mention",
+      "CREATE INDEX package_mention_on_message ON package_mention(message_id)"
+    ],
+    [
+      "index",
+      "pending_effect_on_sent",
+      "pending_effect",
+      "CREATE INDEX pending_effect_on_sent ON pending_effect(sent_at)"
+    ],
+    [
+      "index",
+      "pending_effect_on_target",
+      "pending_effect",
+      "CREATE INDEX pending_effect_on_target ON pending_effect(conversation_id, target_author_id, target_client_id)"
+    ],
+    [
+      "index",
+      "queue_hold_on_attachment",
+      "queue_hold",
+      "CREATE INDEX queue_hold_on_attachment ON queue_hold(attachment_id)"
+    ],
+    [
+      "index",
+      "reaction_on_client_id",
+      "reaction",
+      "CREATE INDEX reaction_on_client_id ON reaction(client_id)"
+    ],
+    [
+      "index",
+      "receive_failure_on_at",
+      "receive_failure",
+      "CREATE INDEX receive_failure_on_at ON receive_failure(at)"
+    ],
+    [
+      "index",
+      "receive_failure_on_message",
+      "receive_failure",
+      "CREATE INDEX receive_failure_on_message ON receive_failure(message_id) WHERE message_id IS NOT NULL"
+    ],
+    [
+      "index",
+      "replay_on_sent",
+      "replay",
+      "CREATE INDEX replay_on_sent ON replay(sent_at)"
+    ],
+    [
+      "index",
+      "sent_record_on_conversation",
+      "sent_record",
+      "CREATE INDEX sent_record_on_conversation ON sent_record(conversation_id)"
+    ],
+    [
+      "index",
+      "sent_record_on_sent",
+      "sent_record",
+      "CREATE INDEX sent_record_on_sent ON sent_record(sent_at)"
+    ],
+    [
+      "index",
+      "sqlite_autoindex_contact_1",
+      "contact",
+      null
+    ],
+    [
+      "index",
+      "sqlite_autoindex_conversation_1",
+      "conversation",
+      null
+    ],
+    [
+      "index",
+      "sqlite_autoindex_grdb_migrations_1",
+      "grdb_migrations",
+      null
+    ],
+    [
+      "index",
+      "sqlite_autoindex_outbox_1",
+      "outbox",
+      null
+    ],
+    [
+      "table",
+      "account",
+      "account",
+      "CREATE TABLE account (\u000a  id INTEGER PRIMARY KEY CHECK (id = 1),\u000a  account_id TEXT NOT NULL,\u000a  device_id TEXT NOT NULL,\u000a  device_key_hash BLOB NOT NULL,\u000a  self_contact_id INTEGER NOT NULL,\u000a  handle TEXT NOT NULL,\u000a  member_number INTEGER,\u000a  read_receipts INTEGER NOT NULL DEFAULT 1,\u000a  device_list_version INTEGER NOT NULL DEFAULT 0,\u000a  queue_committed INTEGER NOT NULL DEFAULT 0,\u000a  queue_acked INTEGER NOT NULL DEFAULT 0,\u000a  created_at INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "attachment",
+      "attachment",
+      "CREATE TABLE attachment (\u000a  id INTEGER PRIMARY KEY,\u000a  message_id INTEGER REFERENCES message(id) ON DELETE CASCADE,\u000a  server_id TEXT,\u000a  position INTEGER NOT NULL DEFAULT 0,\u000a  kind INTEGER NOT NULL,\u000a  direction INTEGER NOT NULL,\u000a  byte_size INTEGER NOT NULL,\u000a  sha256 BLOB,\u000a  key BLOB,\u000a  mime TEXT,\u000a  width INTEGER,\u000a  height INTEGER,\u000a  duration_ms INTEGER,\u000a  state INTEGER NOT NULL,\u000a  file_name TEXT,\u000a  expires_at INTEGER,\u000a  attempts INTEGER NOT NULL DEFAULT 0,\u000a  updated_at INTEGER NOT NULL\u000a, title TEXT, thumb BLOB, prepared INTEGER NOT NULL DEFAULT 1, next_attempt_at INTEGER NOT NULL DEFAULT 0, auto INTEGER NOT NULL DEFAULT 0)"
+    ],
+    [
+      "table",
+      "block",
+      "block",
+      "CREATE TABLE block (\u000a  account_id TEXT PRIMARY KEY NOT NULL,\u000a  blocked_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "chat_delete",
+      "chat_delete",
+      "CREATE TABLE chat_delete (\u000a  conversation TEXT NOT NULL,\u000a  delete_id TEXT NOT NULL,\u000a  through INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (conversation, delete_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "comment_mention",
+      "comment_mention",
+      "CREATE TABLE \"comment_mention\" (\u000a  comment_id TEXT NOT NULL,\u000a  host TEXT NOT NULL,\u000a  page TEXT,\u000a  created_at INTEGER NOT NULL,\u000a  last_attempt_at INTEGER NOT NULL,\u000a  recipient_account TEXT NOT NULL,\u000a  client_id BLOB,\u000a  state INTEGER NOT NULL,\u000a  post_unknown INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (comment_id, recipient_account)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "comment_mention_removed",
+      "comment_mention_removed",
+      "CREATE TABLE comment_mention_removed (\u000a  comment_id TEXT PRIMARY KEY NOT NULL,\u000a  removed_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "comment_retraction",
+      "comment_retraction",
+      "CREATE TABLE comment_retraction (\u000a  comment_id TEXT PRIMARY KEY NOT NULL,\u000a  host TEXT NOT NULL,\u000a  tapped_at INTEGER NOT NULL,\u000a  phase INTEGER NOT NULL DEFAULT 0,\u000a  unknown INTEGER NOT NULL DEFAULT 0,\u000a  needs_mine INTEGER NOT NULL DEFAULT 0,\u000a  last_sent_at INTEGER,\u000a  unsends_done INTEGER NOT NULL DEFAULT 0\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "contact",
+      "contact",
+      "CREATE TABLE contact (\u000a  id INTEGER PRIMARY KEY,\u000a  account_id TEXT NOT NULL UNIQUE,\u000a  handle TEXT,\u000a  display_name TEXT,\u000a  avatar_attachment_id INTEGER,\u000a  account_key BLOB,\u000a  key_state INTEGER NOT NULL DEFAULT 0,\u000a  device_list_version INTEGER NOT NULL DEFAULT 0,\u000a  device_list BLOB,\u000a  candidate_list BLOB,\u000a  candidate_q INTEGER,\u000a  state INTEGER NOT NULL DEFAULT 0,\u000a  updated_at INTEGER NOT NULL\u000a, verified_at INTEGER, verified_method INTEGER, trust_record BLOB, name_at INTEGER NOT NULL DEFAULT 0, photo_at INTEGER NOT NULL DEFAULT 0, photo_pending_id INTEGER)"
+    ],
+    [
+      "table",
+      "contact_device",
+      "contact_device",
+      "CREATE TABLE contact_device (\u000a  contact_id INTEGER NOT NULL REFERENCES contact(id) ON DELETE CASCADE,\u000a  device_id TEXT NOT NULL,\u000a  signing_key BLOB NOT NULL,\u000a  added_in INTEGER NOT NULL,\u000a  removed INTEGER NOT NULL DEFAULT 0,\u000a  removed_at_q INTEGER,\u000a  removal_learned_at INTEGER,\u000a  PRIMARY KEY (contact_id, device_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "contact_list",
+      "contact_list",
+      "CREATE TABLE contact_list (\u000a  contact_id INTEGER NOT NULL REFERENCES contact(id) ON DELETE CASCADE,\u000a  list_hash BLOB NOT NULL,\u000a  version INTEGER NOT NULL,\u000a  list BLOB NOT NULL,\u000a  current_chain INTEGER NOT NULL DEFAULT 1,\u000a  PRIMARY KEY (contact_id, list_hash)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "conversation",
+      "conversation",
+      "CREATE TABLE conversation (\u000a  id INTEGER PRIMARY KEY,\u000a  server_id TEXT NOT NULL UNIQUE,\u000a  kind INTEGER NOT NULL,\u000a  state INTEGER NOT NULL,\u000a  title TEXT,\u000a  avatar_attachment_id INTEGER,\u000a  membership_version INTEGER NOT NULL DEFAULT 0,\u000a  send_version INTEGER NOT NULL DEFAULT 0,\u000a  ingest_seq INTEGER NOT NULL DEFAULT 0,\u000a  request_generation INTEGER,\u000a  last_seq INTEGER NOT NULL DEFAULT 0,\u000a  read_seq INTEGER NOT NULL DEFAULT 0,\u000a  read_seq_sent INTEGER NOT NULL DEFAULT 0,\u000a  cleared_seq INTEGER NOT NULL DEFAULT 0,\u000a  unread_count INTEGER NOT NULL DEFAULT 0,\u000a  unread_badge INTEGER NOT NULL DEFAULT 0,\u000a  unread_pings INTEGER NOT NULL DEFAULT 0,\u000a  summary_unread INTEGER NOT NULL DEFAULT 0,\u000a  summary_last_seq INTEGER NOT NULL DEFAULT 0,\u000a  marked_unread INTEGER NOT NULL DEFAULT 0,\u000a  pin_order INTEGER,\u000a  muted_until INTEGER,\u000a  last_activity_at INTEGER NOT NULL,\u000a  preview_message_id INTEGER,\u000a  push_ref TEXT,\u000a  created_at INTEGER NOT NULL\u000a, peer_contact_id INTEGER, outgoing_request INTEGER NOT NULL DEFAULT 0, profile_sent INTEGER NOT NULL DEFAULT 0, added_by_contact_id INTEGER, title_seq INTEGER NOT NULL DEFAULT 0, profile_photo_ref BLOB, profile_photo_hash BLOB, profile_photo_expires INTEGER, accept_proven INTEGER NOT NULL DEFAULT 0, accept_owed INTEGER NOT NULL DEFAULT 0, accepted_contact_id INTEGER NOT NULL DEFAULT 0, accept_refused INTEGER NOT NULL DEFAULT 0, hides_media INTEGER NOT NULL DEFAULT 0, photo_pending_id INTEGER, photo_seq INTEGER NOT NULL DEFAULT 0, photo_hash BLOB, photo_by INTEGER, photo_repeat INTEGER NOT NULL DEFAULT 0, photo_fresh_until INTEGER NOT NULL DEFAULT 0)"
+    ],
+    [
+      "table",
+      "countdown",
+      "countdown",
+      "CREATE TABLE countdown (\u000a  message_id INTEGER PRIMARY KEY REFERENCES message(id) ON DELETE CASCADE,\u000a  conversation_id INTEGER NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  duration_s INTEGER NOT NULL,\u000a  line INTEGER,\u000a  void INTEGER NOT NULL DEFAULT 0\u000a, unsent_seq INTEGER, short_label TEXT, short_label_source TEXT)"
+    ],
+    [
+      "table",
+      "countdown_account_meta",
+      "countdown_account_meta",
+      "CREATE TABLE countdown_account_meta (\u000a  account_tag TEXT PRIMARY KEY,\u000a  read_lc INTEGER NOT NULL DEFAULT -1,\u000a  full_read_lc INTEGER NOT NULL DEFAULT -1\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_action",
+      "countdown_action",
+      "CREATE TABLE countdown_action (\u000a  account_tag TEXT NOT NULL,\u000a  lc INTEGER NOT NULL,\u000a  key TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  value INTEGER NOT NULL,\u000a  moment_ms INTEGER,\u000a  tapped_at_ms INTEGER NOT NULL,\u000a  sent_state INTEGER NOT NULL,\u000a  sent_seq INTEGER,\u000a  post_end INTEGER NOT NULL DEFAULT 0,\u000a  unread INTEGER NOT NULL DEFAULT 0,\u000a  from_row INTEGER NOT NULL DEFAULT 0,\u000a  expires_at_ms INTEGER NOT NULL,\u000a  target_conversation_id TEXT,\u000a  target_sender TEXT,\u000a  target_client_id TEXT,\u000a  PRIMARY KEY (account_tag, lc)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_card_local",
+      "countdown_card_local",
+      "CREATE TABLE countdown_card_local (\u000a  account_tag TEXT NOT NULL DEFAULT '',\u000a  key TEXT NOT NULL,\u000a  activity_id TEXT NOT NULL,\u000a  is_local INTEGER NOT NULL DEFAULT 0,\u000a  seen INTEGER NOT NULL DEFAULT 0,\u000a  verified INTEGER NOT NULL DEFAULT 0,\u000a  ending INTEGER NOT NULL DEFAULT 0,\u000a  stop_end_open INTEGER NOT NULL DEFAULT 0,\u000a  seen_drain INTEGER, seen_lc INTEGER,\u000a  PRIMARY KEY (account_tag, key, activity_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_chat_cut",
+      "countdown_chat_cut",
+      "CREATE TABLE countdown_chat_cut (\u000a  account_tag TEXT NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  leaves_seen INTEGER NOT NULL DEFAULT 0,\u000a  leaves_cut INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (account_tag, conversation_server_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_cut",
+      "countdown_cut",
+      "CREATE TABLE countdown_cut (\u000a  account_tag TEXT NOT NULL,\u000a  key TEXT NOT NULL,\u000a  cut_lc INTEGER NOT NULL,\u000a  provisional_at_ms INTEGER,\u000a  expires_at_ms INTEGER NOT NULL,\u000a  PRIMARY KEY (account_tag, key)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_event",
+      "countdown_event",
+      "CREATE TABLE countdown_event (\u000a  account TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  conversation_id INTEGER NOT NULL,\u000a  target_sender TEXT NOT NULL,\u000a  target_client BLOB NOT NULL,\u000a  kind INTEGER NOT NULL,\u000a  answer TEXT,\u000a  seq INTEGER,\u000a  at INTEGER, author_device TEXT,\u000a  PRIMARY KEY (account, client_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_known",
+      "countdown_known",
+      "CREATE TABLE countdown_known (\u000a  conversation_id INTEGER NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  created_at INTEGER,\u000a  PRIMARY KEY (conversation_id, sender_account, client_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "countdown_local",
+      "countdown_local",
+      "CREATE TABLE \"countdown_local\" (\u000a  account_tag TEXT NOT NULL DEFAULT '',\u000a  key TEXT NOT NULL,\u000a  scheduled_for INTEGER,\u000a  fired INTEGER NOT NULL DEFAULT 0,\u000a  activity_id TEXT,\u000a  activity_boot INTEGER,\u000a  dismissed INTEGER NOT NULL DEFAULT 0,\u000a  suppressed INTEGER NOT NULL DEFAULT 0,\u000a  rem_state INTEGER NOT NULL DEFAULT 0,\u000a  rem_fire_ms INTEGER,\u000a  rem_arming_fire_ms INTEGER,\u000a  rem_redacted INTEGER NOT NULL DEFAULT 0,\u000a  rem_decided_consumed INTEGER NOT NULL DEFAULT 0,\u000a  verification_end_ms INTEGER,\u000a  stop_mark INTEGER NOT NULL DEFAULT 0,\u000a  stop_remove_open INTEGER NOT NULL DEFAULT 0,\u000a  seen_boot INTEGER,\u000a  gone_boot INTEGER,\u000a  delivered_end_ms INTEGER,\u000a  chat_opened INTEGER NOT NULL DEFAULT 0,\u000a  row_answered_nothing INTEGER NOT NULL DEFAULT 0,\u000a  start_intent TEXT, stop_lc INTEGER, cant_rem_applied_lc INTEGER,\u000a  PRIMARY KEY (account_tag, key)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "draft",
+      "draft",
+      "CREATE TABLE draft (\u000a  conversation_id INTEGER PRIMARY KEY REFERENCES conversation(id) ON DELETE CASCADE,\u000a  body TEXT NOT NULL,\u000a  reply_to_id INTEGER REFERENCES message(id) ON DELETE SET NULL,\u000a  attachments BLOB,\u000a  updated_at INTEGER NOT NULL\u000a, mentions TEXT)"
+    ],
+    [
+      "table",
+      "engine_value",
+      "engine_value",
+      "CREATE TABLE engine_value (\u000a  key TEXT PRIMARY KEY NOT NULL,\u000a  value BLOB NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "file_removal",
+      "file_removal",
+      "CREATE TABLE file_removal (name TEXT PRIMARY KEY NOT NULL) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "friend",
+      "friend",
+      "CREATE TABLE friend (\u000a  account_id TEXT PRIMARY KEY,\u000a  handle TEXT NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "gallery_link",
+      "gallery_link",
+      "CREATE TABLE gallery_link (\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  position INTEGER NOT NULL,\u000a  conversation_id INTEGER NOT NULL,\u000a  sort_key INTEGER NOT NULL,\u000a  url TEXT NOT NULL,\u000a  PRIMARY KEY (message_id, position)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "gallery_link_todo",
+      "gallery_link_todo",
+      "CREATE TABLE gallery_link_todo (\u000a  message_id INTEGER PRIMARY KEY REFERENCES message(id) ON DELETE CASCADE,\u000a  conversation_id INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "gallery_pin",
+      "gallery_pin",
+      "CREATE TABLE gallery_pin (\u000a  conversation TEXT NOT NULL,\u000a  item TEXT NOT NULL,\u000a  pinned_order INTEGER NOT NULL,\u000a  local_only INTEGER NOT NULL DEFAULT 0, pinned_at INTEGER,\u000a  PRIMARY KEY (conversation, item)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "gallery_pin_gone",
+      "gallery_pin_gone",
+      "CREATE TABLE gallery_pin_gone (\u000a  conversation_id INTEGER NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  PRIMARY KEY (conversation_id, client_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "grdb_migrations",
+      "grdb_migrations",
+      "CREATE TABLE grdb_migrations (identifier TEXT NOT NULL PRIMARY KEY)"
+    ],
+    [
+      "table",
+      "held_commit",
+      "held_commit",
+      "CREATE TABLE held_commit (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  actor_account TEXT NOT NULL,\u000a  change BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "held_envelope",
+      "held_envelope",
+      "CREATE TABLE held_envelope (\u000a  id INTEGER PRIMARY KEY,\u000a  queue_number INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  sender_device TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  reason INTEGER NOT NULL,\u000a  plaintext BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a, server_at INTEGER)"
+    ],
+    [
+      "table",
+      "hidden_mark",
+      "hidden_mark",
+      "CREATE TABLE hidden_mark (\u000a  conversation TEXT NOT NULL,\u000a  message TEXT NOT NULL,\u000a  local_only INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (conversation, message)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_forget",
+      "history_forget",
+      "CREATE TABLE history_forget (\u000a  record_id BLOB PRIMARY KEY NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_inbox",
+      "history_inbox",
+      "CREATE TABLE history_inbox (\u000a  record_id BLOB PRIMARY KEY NOT NULL,\u000a  conversation_server_id TEXT NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  record BLOB NOT NULL,\u000a  received_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_out",
+      "history_out",
+      "CREATE TABLE history_out (\u000a  record_id BLOB PRIMARY KEY NOT NULL,\u000a  record BLOB NOT NULL,\u000a  created_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_ref",
+      "history_ref",
+      "CREATE TABLE history_ref (\u000a  target BLOB NOT NULL,\u000a  record_id BLOB NOT NULL,\u000a  PRIMARY KEY (target, record_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_seed",
+      "history_seed",
+      "CREATE TABLE history_seed (\u000a  message_id INTEGER PRIMARY KEY NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "history_seen",
+      "history_seen",
+      "CREATE TABLE history_seen (\u000a  record_id BLOB PRIMARY KEY NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "history_wait",
+      "history_wait",
+      "CREATE TABLE history_wait (\u000a  record_id BLOB PRIMARY KEY NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  record BLOB NOT NULL,\u000a  ready INTEGER NOT NULL DEFAULT 0,\u000a  parked_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "key_notice",
+      "key_notice",
+      "CREATE TABLE key_notice (\u000a  id INTEGER PRIMARY KEY,\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  contact_id INTEGER NOT NULL REFERENCES contact(id) ON DELETE CASCADE,\u000a  sort_key INTEGER NOT NULL,\u000a  at INTEGER NOT NULL,\u000a  devices INTEGER NOT NULL DEFAULT 0,\u000a  accepted_at INTEGER\u000a, quiet INTEGER NOT NULL DEFAULT 0)"
+    ],
+    [
+      "table",
+      "member",
+      "member",
+      "CREATE TABLE member (\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  contact_id INTEGER NOT NULL REFERENCES contact(id),\u000a  joined_version INTEGER NOT NULL,\u000a  left_version INTEGER,\u000a  role INTEGER NOT NULL DEFAULT 0,\u000a  delivered_seq INTEGER NOT NULL DEFAULT 0,\u000a  read_seq INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (conversation_id, contact_id, joined_version)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "membership_change",
+      "membership_change",
+      "CREATE TABLE membership_change (\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  version INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  received INTEGER NOT NULL DEFAULT 1,\u000a  actor_id INTEGER NOT NULL REFERENCES contact(id),\u000a  commit_hash BLOB NOT NULL,\u000a  change BLOB NOT NULL,\u000a  PRIMARY KEY (conversation_id, version, seq)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "message",
+      "message",
+      "CREATE TABLE message (\u000a  id INTEGER PRIMARY KEY,\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  author_id INTEGER NOT NULL REFERENCES contact(id),\u000a  client_id BLOB NOT NULL,\u000a  seq INTEGER,\u000a  sort_key INTEGER NOT NULL,\u000a  membership_version INTEGER NOT NULL,\u000a  sent_at INTEGER NOT NULL,\u000a  server_at INTEGER,\u000a  kind INTEGER NOT NULL,\u000a  state INTEGER NOT NULL,\u000a  body TEXT,\u000a  card_url TEXT,\u000a  card_title TEXT,\u000a  card_caption TEXT,\u000a  card_author TEXT,\u000a  card_data BLOB,\u000a  reply_to_id INTEGER REFERENCES message(id) ON DELETE SET NULL,\u000a  reply_to_author_id INTEGER,\u000a  reply_to_client_id BLOB,\u000a  notify INTEGER NOT NULL DEFAULT 0,\u000a  mentions_me INTEGER NOT NULL DEFAULT 0,\u000a  counted INTEGER NOT NULL DEFAULT 0,\u000a  edit_count INTEGER NOT NULL DEFAULT 0,\u000a  edited_at INTEGER,\u000a  last_effect_seq INTEGER NOT NULL DEFAULT 0\u000a, delivered INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, author_device TEXT, snapshot_seq INTEGER NOT NULL DEFAULT 0, mentions TEXT, team TEXT)"
+    ],
+    [
+      "table",
+      "message_deleted",
+      "message_deleted",
+      "CREATE TABLE message_deleted (\u000a  target BLOB PRIMARY KEY NOT NULL,\u000a  seq INTEGER NOT NULL DEFAULT 0,\u000a  at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "message_edit",
+      "message_edit",
+      "CREATE TABLE message_edit (\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  edit_index INTEGER NOT NULL,\u000a  body TEXT,\u000a  card_url TEXT,\u000a  card_title TEXT,\u000a  card_caption TEXT,\u000a  card_author TEXT,\u000a  card_data BLOB,\u000a  edited_at INTEGER NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  PRIMARY KEY (message_id, edit_index)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "message_evidence",
+      "message_evidence",
+      "CREATE TABLE message_evidence (\u000a  id INTEGER PRIMARY KEY,\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  seq INTEGER NOT NULL,\u000a  author_device TEXT NOT NULL,\u000a  evidence BLOB NOT NULL,\u000a  keep_until INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "message_exclusion",
+      "message_exclusion",
+      "CREATE TABLE message_exclusion (\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  contact_id INTEGER NOT NULL REFERENCES contact(id) ON DELETE CASCADE,\u000a  content BLOB,\u000a  copy_client_id BLOB,\u000a  copy_seq INTEGER,\u000a  delivered INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (message_id, contact_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "message_search",
+      "message_search",
+      "CREATE VIRTUAL TABLE message_search USING fts5(\u000a  body, card_title, card_caption, card_author,\u000a  content='message', content_rowid='id',\u000a  tokenize='unicode61 remove_diacritics 2', prefix='1 2 3'\u000a)"
+    ],
+    [
+      "table",
+      "message_search_config",
+      "message_search_config",
+      "CREATE TABLE 'message_search_config'(k PRIMARY KEY, v) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "message_search_data",
+      "message_search_data",
+      "CREATE TABLE 'message_search_data'(id INTEGER PRIMARY KEY, block BLOB)"
+    ],
+    [
+      "table",
+      "message_search_docsize",
+      "message_search_docsize",
+      "CREATE TABLE 'message_search_docsize'(id INTEGER PRIMARY KEY, sz BLOB)"
+    ],
+    [
+      "table",
+      "message_search_idx",
+      "message_search_idx",
+      "CREATE TABLE 'message_search_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "outbox",
+      "outbox",
+      "CREATE TABLE outbox (\u000a  id INTEGER PRIMARY KEY,\u000a  client_id BLOB NOT NULL UNIQUE,\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  message_id INTEGER REFERENCES message(id) ON DELETE CASCADE,\u000a  kind INTEGER NOT NULL,\u000a  content BLOB NOT NULL,\u000a  membership_version INTEGER,\u000a  bundle BLOB,\u000a  bundle_hash BLOB,\u000a  state INTEGER NOT NULL,\u000a  attempts INTEGER NOT NULL DEFAULT 0,\u000a  next_attempt_at INTEGER NOT NULL,\u000a  last_error TEXT,\u000a  source INTEGER NOT NULL DEFAULT 0,\u000a  created_at INTEGER NOT NULL\u000a, countdown_action_lc INTEGER)"
+    ],
+    [
+      "table",
+      "own_prekey",
+      "own_prekey",
+      "CREATE TABLE own_prekey (\u000a  prekey_id BLOB PRIMARY KEY NOT NULL,\u000a  public_key BLOB NOT NULL,\u000a  not_before INTEGER NOT NULL,\u000a  not_after INTEGER NOT NULL,\u000a  state INTEGER NOT NULL,\u000a  retired_at INTEGER,\u000a  watermark INTEGER,\u000a  delete_by INTEGER NOT NULL\u000a, signed_pk BLOB, signed_sig BLOB) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "package_mention",
+      "package_mention",
+      "CREATE TABLE package_mention (\u000a  key TEXT NOT NULL,\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  conversation_id INTEGER NOT NULL,\u000a  sort_key INTEGER NOT NULL,\u000a  PRIMARY KEY (key, message_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "package_mention_todo",
+      "package_mention_todo",
+      "CREATE TABLE package_mention_todo (\u000a  message_id INTEGER PRIMARY KEY REFERENCES message(id) ON DELETE CASCADE\u000a)"
+    ],
+    [
+      "table",
+      "peer_prekey",
+      "peer_prekey",
+      "CREATE TABLE peer_prekey (\u000a  contact_id INTEGER NOT NULL,\u000a  device_id TEXT NOT NULL,\u000a  not_before INTEGER NOT NULL,\u000a  not_after INTEGER NOT NULL,\u000a  prekey_id BLOB NOT NULL,\u000a  signed_prekey BLOB NOT NULL,\u000a  fetched_at INTEGER NOT NULL,\u000a  PRIMARY KEY (contact_id, device_id, not_before),\u000a  FOREIGN KEY (contact_id, device_id) REFERENCES contact_device(contact_id, device_id) ON DELETE CASCADE\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "pending_effect",
+      "pending_effect",
+      "CREATE TABLE pending_effect (\u000a  id INTEGER PRIMARY KEY,\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  target_author_id INTEGER NOT NULL,\u000a  target_client_id BLOB NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  sent_at INTEGER NOT NULL,\u000a  effect BLOB NOT NULL\u000a, parked_at INTEGER NOT NULL DEFAULT 0)"
+    ],
+    [
+      "table",
+      "pending_rebind",
+      "pending_rebind",
+      "CREATE TABLE pending_rebind (\u000a  id INTEGER PRIMARY KEY CHECK (id = 1),\u000a  device_id TEXT NOT NULL,\u000a  device_key_hash BLOB NOT NULL,\u000a  idempotency_key BLOB NOT NULL,\u000a  request BLOB NOT NULL,\u000a  created_at INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "table",
+      "queue_hold",
+      "queue_hold",
+      "CREATE TABLE queue_hold (\u000a  queue_number INTEGER NOT NULL,\u000a  attachment_id INTEGER NOT NULL REFERENCES attachment(id) ON DELETE CASCADE,\u000a  since INTEGER NOT NULL,\u000a  PRIMARY KEY (queue_number, attachment_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "reaction",
+      "reaction",
+      "CREATE TABLE reaction (\u000a  message_id INTEGER NOT NULL REFERENCES message(id) ON DELETE CASCADE,\u000a  reactor_id INTEGER NOT NULL REFERENCES contact(id),\u000a  emoji TEXT,\u000a  client_id BLOB NOT NULL,\u000a  seq INTEGER NOT NULL,\u000a  sent_at INTEGER NOT NULL, answer TEXT, evidence BLOB, keep_until INTEGER,\u000a  PRIMARY KEY (message_id, reactor_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "receive_failure",
+      "receive_failure",
+      "CREATE TABLE receive_failure (\u000a  conversation_server_id TEXT NOT NULL,\u000a  sender_account TEXT NOT NULL,\u000a  sender_device TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  result INTEGER NOT NULL,\u000a  message_id INTEGER REFERENCES message(id) ON DELETE SET NULL,\u000a  at INTEGER NOT NULL,\u000a  resend_requests INTEGER NOT NULL DEFAULT 0,\u000a  last_request_at INTEGER,\u000a  PRIMARY KEY (conversation_server_id, sender_account, sender_device, client_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "replay",
+      "replay",
+      "CREATE TABLE replay (\u000a  sender_account TEXT NOT NULL,\u000a  sender_device TEXT NOT NULL,\u000a  client_id BLOB NOT NULL,\u000a  sent_at INTEGER NOT NULL,\u000a  PRIMARY KEY (sender_account, sender_device, client_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "report_outbox",
+      "report_outbox",
+      "CREATE TABLE report_outbox (\u000a  report_id BLOB PRIMARY KEY NOT NULL,\u000a  request BLOB NOT NULL,\u000a  attempts INTEGER NOT NULL DEFAULT 0,\u000a  next_attempt_at INTEGER NOT NULL,\u000a  created_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "sent_audience",
+      "sent_audience",
+      "CREATE TABLE sent_audience (\u000a  client_id BLOB NOT NULL REFERENCES sent_record(client_id) ON DELETE CASCADE,\u000a  device_id TEXT NOT NULL,\u000a  answers INTEGER NOT NULL DEFAULT 0,\u000a  PRIMARY KEY (client_id, device_id)\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "sent_record",
+      "sent_record",
+      "CREATE TABLE sent_record (\u000a  client_id BLOB PRIMARY KEY NOT NULL,\u000a  conversation_id INTEGER NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,\u000a  target_client_id BLOB,\u000a  header BLOB NOT NULL,\u000a  body BLOB NOT NULL,\u000a  sent_at INTEGER NOT NULL\u000a) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "team_send",
+      "team_send",
+      "CREATE TABLE team_send (\u000a  client_id BLOB PRIMARY KEY,\u000a  state INTEGER NOT NULL,\u000a  at INTEGER NOT NULL\u000a, server_at INTEGER) WITHOUT ROWID"
+    ],
+    [
+      "table",
+      "trust_state",
+      "trust_state",
+      "CREATE TABLE trust_state (\u000a  id INTEGER PRIMARY KEY CHECK (id = 1),\u000a  generation INTEGER NOT NULL\u000a)"
+    ],
+    [
+      "trigger",
+      "attachment_file_ad",
+      "attachment",
+      "CREATE TRIGGER attachment_file_ad AFTER DELETE ON attachment WHEN old.file_name IS NOT NULL BEGIN\u000a  INSERT OR IGNORE INTO file_removal (name) VALUES (old.file_name);\u000aEND"
+    ],
+    [
+      "trigger",
+      "attachment_file_au",
+      "attachment",
+      "CREATE TRIGGER attachment_file_au AFTER UPDATE OF file_name ON attachment\u000a  WHEN old.file_name IS NOT NULL AND (new.file_name IS NULL OR new.file_name != old.file_name) BEGIN\u000a  INSERT OR IGNORE INTO file_removal (name) VALUES (old.file_name);\u000aEND"
+    ],
+    [
+      "trigger",
+      "countdown_remember_insert",
+      "countdown",
+      "CREATE TRIGGER countdown_remember_insert AFTER INSERT ON countdown BEGIN\u000a  INSERT OR IGNORE INTO countdown_known (conversation_id, sender_account, client_id, created_at)\u000a  VALUES (\u000a    NEW.conversation_id,\u000a    NEW.sender_account,\u000a    NEW.client_id,\u000a    (SELECT server_at FROM message WHERE id = NEW.message_id)\u000a  );\u000aEND"
+    ],
+    [
+      "trigger",
+      "countdown_remember_server_at",
+      "message",
+      "CREATE TRIGGER countdown_remember_server_at AFTER UPDATE OF server_at ON message\u000a  WHEN NEW.server_at IS NOT NULL BEGIN\u000a  UPDATE countdown_known\u000a  SET created_at = NEW.server_at\u000a  WHERE conversation_id = NEW.conversation_id\u000a    AND client_id = NEW.client_id\u000a    AND sender_account = (SELECT account_id FROM contact WHERE id = NEW.author_id);\u000aEND"
+    ],
+    [
+      "trigger",
+      "gallery_link_ai",
+      "message",
+      "CREATE TRIGGER gallery_link_ai AFTER INSERT ON message\u000a  WHEN new.state != 4 AND (new.kind = 2 OR instr(new.body, '.') > 0 OR instr(new.body, '://') > 0)\u000aBEGIN\u000a  INSERT OR IGNORE INTO gallery_link_todo (message_id, conversation_id) VALUES (new.id, new.conversation_id);\u000aEND"
+    ],
+    [
+      "trigger",
+      "gallery_link_au",
+      "message",
+      "CREATE TRIGGER gallery_link_au AFTER UPDATE OF body, card_url, sort_key, state, mentions ON message\u000aBEGIN\u000a  INSERT OR IGNORE INTO gallery_link_todo (message_id, conversation_id)\u000a    SELECT new.id, new.conversation_id WHERE new.state != 4 AND (\u000a      new.kind = 2 OR instr(new.body, '.') > 0 OR instr(new.body, '://') > 0\u000a      OR EXISTS (SELECT 1 FROM gallery_link WHERE message_id = new.id));\u000a  DELETE FROM gallery_link WHERE message_id = new.id;\u000aEND"
+    ],
+    [
+      "trigger",
+      "gallery_pin_gone_deleted",
+      "message",
+      "CREATE TRIGGER gallery_pin_gone_deleted AFTER DELETE ON message\u000a  WHEN EXISTS (SELECT 1 FROM conversation c JOIN gallery_pin p ON p.conversation = c.server_id WHERE c.id = old.conversation_id)\u000aBEGIN\u000a  INSERT OR IGNORE INTO gallery_pin_gone (conversation_id, client_id) VALUES (old.conversation_id, old.client_id);\u000aEND"
+    ],
+    [
+      "trigger",
+      "gallery_pin_gone_unsent",
+      "message",
+      "CREATE TRIGGER gallery_pin_gone_unsent AFTER UPDATE OF state ON message\u000a  WHEN new.state = 4 AND old.state != 4\u000a    AND EXISTS (SELECT 1 FROM conversation c JOIN gallery_pin p ON p.conversation = c.server_id WHERE c.id = new.conversation_id)\u000aBEGIN\u000a  INSERT OR IGNORE INTO gallery_pin_gone (conversation_id, client_id) VALUES (new.conversation_id, new.client_id);\u000aEND"
+    ],
+    [
+      "trigger",
+      "message_search_ad",
+      "message",
+      "CREATE TRIGGER message_search_ad AFTER DELETE ON message BEGIN\u000a  INSERT INTO message_search(message_search, rowid, body, card_title, card_caption, card_author)\u000a  VALUES ('delete', old.id, old.body, old.card_title, old.card_caption, old.card_author);\u000aEND"
+    ],
+    [
+      "trigger",
+      "message_search_ai",
+      "message",
+      "CREATE TRIGGER message_search_ai AFTER INSERT ON message BEGIN\u000a  INSERT INTO message_search(rowid, body, card_title, card_caption, card_author)\u000a  VALUES (new.id, new.body, new.card_title, new.card_caption, new.card_author);\u000aEND"
+    ],
+    [
+      "trigger",
+      "message_search_au",
+      "message",
+      "CREATE TRIGGER message_search_au AFTER UPDATE OF body, card_title, card_caption, card_author ON message BEGIN\u000a  INSERT INTO message_search(message_search, rowid, body, card_title, card_caption, card_author)\u000a  VALUES ('delete', old.id, old.body, old.card_title, old.card_caption, old.card_author);\u000a  INSERT INTO message_search(rowid, body, card_title, card_caption, card_author)\u000a  VALUES (new.id, new.body, new.card_title, new.card_caption, new.card_author);\u000aEND"
+    ],
+    [
+      "trigger",
+      "package_mention_ai",
+      "message",
+      "CREATE TRIGGER package_mention_ai AFTER INSERT ON message\u000a  WHEN new.state != 4 AND new.body GLOB '*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*'\u000aBEGIN\u000a  INSERT OR IGNORE INTO package_mention_todo (message_id) VALUES (new.id);\u000aEND"
+    ],
+    [
+      "trigger",
+      "package_mention_au",
+      "message",
+      "CREATE TRIGGER package_mention_au AFTER UPDATE OF body, state, sort_key ON message\u000aBEGIN\u000a  DELETE FROM package_mention WHERE message_id = new.id;\u000a  INSERT OR IGNORE INTO package_mention_todo (message_id)\u000a    SELECT new.id WHERE new.state != 4 AND new.body GLOB '*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*[0-9]*';\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_account_au",
+      "account",
+      "CREATE TRIGGER trust_account_au AFTER UPDATE OF account_id, device_id, handle ON account BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_ad",
+      "contact",
+      "CREATE TRIGGER trust_contact_ad AFTER DELETE ON contact BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_ai",
+      "contact",
+      "CREATE TRIGGER trust_contact_ai AFTER INSERT ON contact BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_au",
+      "contact",
+      "CREATE TRIGGER trust_contact_au AFTER UPDATE ON contact BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_device_ad",
+      "contact_device",
+      "CREATE TRIGGER trust_contact_device_ad AFTER DELETE ON contact_device BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_device_ai",
+      "contact_device",
+      "CREATE TRIGGER trust_contact_device_ai AFTER INSERT ON contact_device BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_contact_device_au",
+      "contact_device",
+      "CREATE TRIGGER trust_contact_device_au AFTER UPDATE ON contact_device BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_conversation_ad",
+      "conversation",
+      "CREATE TRIGGER trust_conversation_ad AFTER DELETE ON conversation BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_conversation_ai",
+      "conversation",
+      "CREATE TRIGGER trust_conversation_ai AFTER INSERT ON conversation BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_conversation_au",
+      "conversation",
+      "CREATE TRIGGER trust_conversation_au AFTER UPDATE OF kind, state, title, avatar_attachment_id, membership_version, muted_until, push_ref ON conversation BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_member_ad",
+      "member",
+      "CREATE TRIGGER trust_member_ad AFTER DELETE ON member BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_member_ai",
+      "member",
+      "CREATE TRIGGER trust_member_ai AFTER INSERT ON member BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ],
+    [
+      "trigger",
+      "trust_member_au",
+      "member",
+      "CREATE TRIGGER trust_member_au AFTER UPDATE ON member BEGIN\u000a  UPDATE trust_state SET generation = generation + 1 WHERE id = 1;\u000aEND"
+    ]
+  ]
+}

@@ -1,5 +1,5 @@
 {
- "count": 1528,
+ "count": 1619,
  "plans with the hosted tests": [
   "Check",
   "Smoke"
@@ -43,6 +43,13 @@
   "AddFriendsCaptureTests/testCapture6Motion": {
    "file": "Features/Messages/AddFriendsCaptureTests.swift",
    "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "AddressFieldFoldTests/testTheTextStaysInTheMiddleWhenTheDuoUnfolds": {
+   "file": "Features/Shell/AddressFieldFoldTests.swift",
+   "kind": "behavior",
    "plans": [
     "Smoke"
    ]
@@ -833,6 +840,62 @@
     "Smoke"
    ]
   },
+  "ChatFileOpenTests/testAFileFromInfoStaysOpenInAHideMediaChat": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAFileInAHideMediaChatStaysOpen": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAFileOpenedWhileTypingStaysOpen": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAFileStaysOpen": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAFileThatLoadsFirstStaysOpen": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAShownHiddenFileClosesInTheBackground": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatFileOpenTests/testAShownHiddenFileStaysOpen": {
+   "file": "Features/Messages/ChatFileOpenTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "ChatFullScreenCaptureTests/testAudit01Rest": {
    "file": "Features/Messages/ChatFullScreenTests.swift",
    "kind": "capture",
@@ -1015,6 +1078,13 @@
     "Smoke"
    ]
   },
+  "ChatFullScreenTests/testEveryRowIsInItsPlaceAfterFullWidthAndBack": {
+   "file": "Features/Messages/ChatFullScreenTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "ChatFullScreenTests/testMoreOverAFullWidthChatBringsThePageForwardOnlyForPageItems": {
    "file": "Features/Messages/ChatFullScreenTests.swift",
    "kind": "behavior",
@@ -1179,6 +1249,55 @@
    "file": "Features/Messages/ChatGalleryUITests.swift",
    "kind": "behavior",
    "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testALinkCardOpensANewTab": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testALinkCardTappedAgainNeverBringsBackTheClosedPage": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testALinkFromAPrivateWindowStaysPrivate": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testALinkFromTheStartScreenIsTheOnlyTab": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testALinkThatEndsInAnAppLeavesNoTab": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testATextLinkOpensANewTabAfterOneWasClosed": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ChatLinksTests/testQuickTapsOpenOneTabAndTheWayBackIsKept": {
+   "file": "Features/Messages/ChatLinksTests.swift",
+   "kind": "behavior",
    "plans": [
     "Smoke"
    ]
@@ -1984,6 +2103,13 @@
     "Smoke"
    ]
   },
+  "DarkPagesUITests/testTheFirstPickStaysOnItsSite": {
+   "file": "Features/Pages/DarkPagesUITests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "DarkPagesUITests/testTurnOnMakesDarkTheDefaultAndASiteKeepsItsOwnChoice": {
    "file": "Features/Pages/DarkPagesUITests.swift",
    "kind": "behavior",
@@ -1994,6 +2120,20 @@
   "DefaultAskCaptureTests/testCaptureLaterAsks": {
    "file": "Features/AddressBar/DefaultAskTests.swift",
    "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DefaultAskCaptureTests/testCaptureStuckPhone": {
+   "file": "Features/AddressBar/DefaultAskTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DefaultAskTests/testAStuckPhoneSeesTheRowInBothProfiles": {
+   "file": "Features/AddressBar/DefaultAskTests.swift",
+   "kind": "behavior",
    "plans": [
     "Smoke"
    ]
@@ -2026,7 +2166,7 @@
     "Smoke"
    ]
   },
-  "DefaultAskTests/testTheLastAskShowsOnlyBesideACopiedLink": {
+  "DefaultAskTests/testTheFreshSearchAfterHoursAwayHasTheRow": {
    "file": "Features/AddressBar/DefaultAskTests.swift",
    "kind": "behavior",
    "plans": [
@@ -2042,6 +2182,76 @@
   },
   "DefaultAskTests/testTypingOrDictatingEndsTheRowForThatOpening": {
    "file": "Features/AddressBar/DefaultAskTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testASendWhileAway": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testAVideosSoundStops": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testManyHeavyTabs": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testMemoryOverTheSession": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testPhoneState": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testPictureInPictureAndBack": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testPictureInPictureBackIntoItsPage": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testStickerAndBarSwipeFrames": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testTenMinuteSession": {
+   "file": "Features/Device/DevicePassTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "DevicePassTests/testTwentyColdLaunches": {
+   "file": "Features/Device/DevicePassTests.swift",
    "kind": "behavior",
    "plans": [
     "Smoke"
@@ -2480,6 +2690,13 @@
     "Smoke"
    ]
   },
+  "FramelessTests/testACutUnderThePrivateShieldLeavesNothing": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "FramelessTests/testAFailedPageAndStartHaveTheBarsForAWhile": {
    "file": "Features/Shell/FramelessTests.swift",
    "kind": "behavior",
@@ -2536,6 +2753,13 @@
     "Smoke"
    ]
   },
+  "FramelessTests/testAPushThatBeatsThePaperGetsItOnItsWay": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "FramelessTests/testAPushUnderTheLessonsWordsBringsTheHint": {
    "file": "Features/Shell/FramelessTests.swift",
    "kind": "behavior",
@@ -2578,7 +2802,28 @@
     "Smoke"
    ]
   },
+  "FramelessTests/testCaptureThePaperOfEveryPrivatePush": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "FramelessTests/testCaptureThePaperOfEveryPush": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "FramelessTests/testCutOffCrossfadesNeverHoldTheBar": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "FramelessTests/testCutOffFoldsNeverHoldTheBar": {
    "file": "Features/Shell/FramelessTests.swift",
    "kind": "behavior",
    "plans": [
@@ -2656,6 +2901,13 @@
    ]
   },
   "FramelessTests/testTheAddressKeepsItsTapAndItsSwipes": {
+   "file": "Features/Shell/FramelessTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "FramelessTests/testTheFirstPushHasItsPaper": {
    "file": "Features/Shell/FramelessTests.swift",
    "kind": "behavior",
    "plans": [
@@ -3530,6 +3782,13 @@
    ]
   },
   "HelpPlaceTests/testTabsMenu": {
+   "file": "Features/Messages/HelpPlaceTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "HelpPlaceTests/testTabsMenuWithTheOnlyTabClosed": {
    "file": "Features/Messages/HelpPlaceTests.swift",
    "kind": "behavior",
    "plans": [
@@ -4968,6 +5227,13 @@
     "Smoke"
    ]
   },
+  "LaunchReliefCaptureTests/testCaptureFolds": {
+   "file": "Capture/LaunchReliefCaptureTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "LaunchReliefCaptureTests/testCaptureIcons": {
    "file": "Capture/LaunchReliefCaptureTests.swift",
    "kind": "capture",
@@ -5189,6 +5455,34 @@
   },
   "ListenUITests/testSpeedStaysOpenWhileItReads": {
    "file": "Features/Pages/ListenUITests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "LostPageTests/testCaptureLostPage": {
+   "file": "Features/Pages/LostPageTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "LostPageTests/testCapturePrivateLostPage": {
+   "file": "Features/Pages/LostPageTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "LostPageTests/testFilmLostPage": {
+   "file": "Features/Pages/LostPageTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "LostPageTests/testOnlyPlayInsteadStartsAndReloadComesBack": {
+   "file": "Features/Pages/LostPageTests.swift",
    "kind": "behavior",
    "plans": [
     "Smoke"
@@ -5605,6 +5899,13 @@
     "Smoke"
    ]
   },
+  "MessagesCaptureTests/testCapture13FriendAway": {
+   "file": "Features/Messages/MessagesCaptureTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "MessagesCaptureTests/testCapture1ListAndConversation": {
    "file": "Features/Messages/MessagesCaptureTests.swift",
    "kind": "capture",
@@ -5676,6 +5977,20 @@
    ]
   },
   "MessagesCaptureTests/testCapture9FriendName": {
+   "file": "Features/Messages/MessagesCaptureTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "MessagesCaptureTests/testCaptureSentMark": {
+   "file": "Features/Messages/MessagesCaptureTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "MessagesCaptureTests/testCaptureSentMarkComes": {
    "file": "Features/Messages/MessagesCaptureTests.swift",
    "kind": "capture",
    "plans": [
@@ -6619,6 +6934,69 @@
     "Smoke"
    ]
   },
+  "PageGroundTests/testALinkInANewPrivateTab": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testAPDF": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testAPageWaitingForItsStyle": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testAPrivateTabAfterARelaunch": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testATabLeftBeforeItsPagePaints": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testATypedAddress": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testAWindowAScriptOpened": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testAWindowItsOpenerWritesInto": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PageGroundTests/testTryAgainAfterAnError": {
+   "file": "Features/Pages/PageGroundTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "PagePackageTests/testAPrivateTabNeverOffersIt": {
    "file": "Features/Pages/PagePackageTests.swift",
    "kind": "behavior",
@@ -6757,49 +7135,72 @@
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testDeleteAccountIsLastApartAndAsksFirst": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testEmailAccountCancelAtTheCode": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testEmailAccountWrongCodeThenTheRightOne": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testOfflineSaysSoAndStaysUsable": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
+   ]
+  },
+  "PassportDeleteAccountTests/testOnlyTheCodesDigitsCount": {
+   "file": "Features/Messages/PassportDeleteAccountTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testReviewAccountDeletesWithItsFixedCode": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDeleteAccountTests/testSlowNetworkNeverLeavesADeadScreen": {
    "file": "Features/Messages/PassportDeleteAccountTests.swift",
    "kind": "behavior",
    "plans": [
-    "Smoke"
+    "Smoke",
+    "Wide"
+   ]
+  },
+  "PassportDeleteAccountTests/testTheCodesKeysLeaveTheAlertFree": {
+   "file": "Features/Messages/PassportDeleteAccountTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke",
+    "Wide"
    ]
   },
   "PassportDialogAnchorTests/testBannedSignOutAndDeleteAskFromTheirButtons": {
@@ -7569,6 +7970,30 @@
     "Smoke"
    ]
   },
+  "PlainTeamReportTests/testANewAccountsRowComesWithItsHello": {
+   "file": "Features/Messages/PlainTeamReportTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PlainTeamReportTests/testAfterStartFreshPlainTeamHasItsRow": {
+   "file": "Features/Messages/PlainTeamReportTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PlainTeamReportTests/testAnAnswerAndTheChatOfferReport": {
+   "file": "Features/Messages/PlainTeamReportTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "PlainTeamStatesCaptureTests/testCaptureAQuestionBeforeTheTrustIsKnown": {
    "file": "Features/Messages/PlainTeamStatesCaptureTests.swift",
    "kind": "behavior",
@@ -7722,6 +8147,14 @@
    ]
   },
   "PlainTeamTests/testSendToTeam": {
+   "file": "Features/Messages/PlainTeamTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PlainTeamTests/testTheAllowedLineTurnsItOff": {
    "file": "Features/Messages/PlainTeamTests.swift",
    "kind": "behavior",
    "only in": "DEBUG",
@@ -7974,6 +8407,13 @@
     "Smoke"
    ]
   },
+  "PostViewTests/testCaptureAppearanceQuestionWaits": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "PostViewTests/testCaptureCrossfades": {
    "file": "Features/Pages/PostViewTests.swift",
    "kind": "capture",
@@ -7995,7 +8435,42 @@
     "Smoke"
    ]
   },
+  "PostViewTests/testCaptureUnderBar": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PostViewTests/testCaptureUnderBarInViewer": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PostViewTests/testCaptureViewerRightToLeft": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PostViewTests/testCaptureViewerWaiting": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "PostViewTests/testFallbackRecordsOneVisit": {
+   "file": "Features/Pages/PostViewTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PostViewTests/testLongPostEndsAboveTheBar": {
    "file": "Features/Pages/PostViewTests.swift",
    "kind": "behavior",
    "plans": [
@@ -8115,6 +8590,13 @@
    ]
   },
   "PrivateLockTests/testCaptureReturnMotion": {
+   "file": "Features/Private/PrivateLockTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PrivateLockTests/testCaptureTheAskThenTheInk": {
    "file": "Features/Private/PrivateLockTests.swift",
    "kind": "capture",
    "plans": [
@@ -8383,6 +8865,20 @@
     "Smoke"
    ]
   },
+  "PrivateModeTests/testShiftCommandNStaysPrivate": {
+   "file": "Features/Private/PrivateModeTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PrivateModeTests/testShowAllTabsKeyStaysPrivate": {
+   "file": "Features/Private/PrivateModeTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "PrivateModeTests/testStartScreenLeavesPrivate": {
    "file": "Features/Private/PrivateModeTests.swift",
    "kind": "behavior",
@@ -8412,6 +8908,13 @@
    ]
   },
   "PrivateStatusBarTests/testCaptureTheFieldAcrossModes": {
+   "file": "Features/Shell/PrivateStatusBarTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "PrivateStatusBarTests/testCaptureTheInk": {
    "file": "Features/Shell/PrivateStatusBarTests.swift",
    "kind": "capture",
    "plans": [
@@ -8590,6 +9093,30 @@
     "Smoke"
    ]
   },
+  "ReactionMotionCaptureTests/testCaptureReactionOnAPicture": {
+   "file": "Features/Messages/ReactionMotionCaptureTests.swift",
+   "kind": "capture",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReactionMotionCaptureTests/testCaptureReactionRightToLeft": {
+   "file": "Features/Messages/ReactionMotionCaptureTests.swift",
+   "kind": "capture",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReactionMotionCaptureTests/testCaptureReactions": {
+   "file": "Features/Messages/ReactionMotionCaptureTests.swift",
+   "kind": "capture",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "ReactionsCardCaptureTests/testCaptureTheCardsMotion": {
    "file": "Features/Messages/ReactionsCardCaptureTests.swift",
    "kind": "behavior",
@@ -8659,6 +9186,34 @@
    ]
   },
   "ReadingPlaceTests/testATurnKeepsTheLine": {
+   "file": "Features/Shell/ReadingPlaceTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReadingPlaceTests/testATurnKeepsTheLineAmongImages": {
+   "file": "Features/Shell/ReadingPlaceTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReadingPlaceTests/testATurnKeepsTheLineInColumns": {
+   "file": "Features/Shell/ReadingPlaceTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReadingPlaceTests/testATurnKeepsTheLineNearTheEndOfAShortPage": {
+   "file": "Features/Shell/ReadingPlaceTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReadingPlaceTests/testATurnKeepsTheLineNearTheTop": {
    "file": "Features/Shell/ReadingPlaceTests.swift",
    "kind": "behavior",
    "plans": [
@@ -8739,6 +9294,13 @@
   },
   "ReturnScrollTests/testThePageScrollsAfterTheFreshSearchIsClosedByATapOnThePage": {
    "file": "Features/Launch/ReturnScrollTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "ReviewWalkTests/testFromTheIntroToTheEmailSignIn": {
+   "file": "Features/Launch/ReviewWalkTests.swift",
    "kind": "behavior",
    "plans": [
     "Smoke"
@@ -8904,6 +9466,13 @@
    ]
   },
   "SearchSheetTests/testTheFirstAllowDictates": {
+   "file": "Features/AddressBar/SearchSheetTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SearchSheetTests/testThePageIsOutOfReachWhileTheSheetIsOpen": {
    "file": "Features/AddressBar/SearchSheetTests.swift",
    "kind": "behavior",
    "plans": [
@@ -9585,6 +10154,14 @@
     "Smoke"
    ]
   },
+  "SignedOutPassportTests/testTheCodesKeysLeaveTheFormFree": {
+   "file": "Features/Messages/SignedOutPassportTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke",
+    "Wide"
+   ]
+  },
   "SiteClaimTests/testCaptureClaimStates": {
    "file": "Features/Messages/SiteClaimTests.swift",
    "kind": "capture",
@@ -9660,6 +10237,78 @@
   "SiteCommentsCaptureTests/testVoiceOverLabels": {
    "file": "Features/Messages/SiteCommentsCaptureTests.swift",
    "kind": "capture",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testADragFromTheGreyPostMovesTheThread": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testAGreyPostOpensNothingBehindIt": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testPostDeleteAndPostAgain": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testPostStillPosts": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testTheCounterLikesNothingBehindIt": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testTheFieldAfterADeleteBetweenTwoTripsToAnotherApp": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testTheFieldAfterADeleteFromAHoldWithTheKeyboardUp": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testTheFieldAfterADeleteFromTheButton": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SiteCommentsComposerTests/testTheFieldAfterARefusedDelete": {
+   "file": "Features/Messages/SiteCommentsComposerTests.swift",
+   "kind": "behavior",
    "only in": "DEBUG",
    "plans": [
     "Smoke"
@@ -10343,6 +10992,13 @@
     "Smoke"
    ]
   },
+  "SwipeBackFoldTests/testSettingsGoesBackClosedUnfoldedAndClosedAgain": {
+   "file": "Features/Gestures/SwipeBackFoldTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "SwipeBackTests/testAboutPagesEdgeSwipePop": {
    "file": "Features/Gestures/SwipeBackTests.swift",
    "kind": "behavior",
@@ -10416,6 +11072,14 @@
    ]
   },
   "SwipeBackTests/testSidePaneConversationGoesBackBeforeTheSwipeClosesThePane": {
+   "file": "Features/Gestures/SwipeBackTests.swift",
+   "kind": "behavior",
+   "only in": "DEBUG",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SwipeBackTests/testStripBesideSettingsClosesOnATapAndHasNoSwipeOnTheFirstPage": {
    "file": "Features/Gestures/SwipeBackTests.swift",
    "kind": "behavior",
    "only in": "DEBUG",
@@ -10531,6 +11195,13 @@
    ]
   },
   "SystemAccessTests/testLocationOffSaysSoOncePerSite": {
+   "file": "Features/System/SystemAccessTests.swift",
+   "kind": "behavior",
+   "plans": [
+    "Smoke"
+   ]
+  },
+  "SystemAccessTests/testLocationServicesOffHasNoWayToPlainsSettings": {
    "file": "Features/System/SystemAccessTests.swift",
    "kind": "behavior",
    "plans": [
@@ -10905,6 +11576,13 @@
     "Smoke"
    ]
   },
+  "TopBandHostCaptureTests/testCaptureCollapse": {
+   "file": "Features/Shell/TopBandHostCaptureTests.swift",
+   "kind": "capture",
+   "plans": [
+    "Smoke"
+   ]
+  },
   "TopBarOrderTests/testBackLeadsForwardThroughALayoutSwitch": {
    "file": "Wide/TopBarOrderTests.swift",
    "kind": "behavior",
@@ -11031,13 +11709,6 @@
    ]
   },
   "UpdateIntroTests/testContinueWithAppleStartsTheSignIn": {
-   "file": "Features/Launch/UpdateIntroTests.swift",
-   "kind": "behavior",
-   "plans": [
-    "Smoke"
-   ]
-  },
-  "UpdateIntroTests/testFramelessDoneEndsInTheSearch": {
    "file": "Features/Launch/UpdateIntroTests.swift",
    "kind": "behavior",
    "plans": [

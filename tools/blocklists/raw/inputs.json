@@ -1,5 +1,5 @@
 {
-  "iosCommit": "3c617c6c90ff8148c701e5174496b06161bc4ca3",
+  "iosCommit": "2e15fdeab678915fb86c30fac1e9bc31561edba8",
   "sameAsIOS": false,
   "why": "The iOS run of 2026-11-29 left its downloads in no cache, so this snapshot was fetched once by itself (docs/plan/02, 2.4, \"Refresh rule\"). It is newer than the lists the iPhone has.",
   "fetched": "2026-12-28T05:29:33Z",

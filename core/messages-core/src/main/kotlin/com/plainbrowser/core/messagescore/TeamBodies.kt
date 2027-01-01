@@ -124,8 +124,11 @@ object TeamBodies {
     /** The person deleted the chat: Plain Team deletes its copy. */
     fun forget(): ByteArray = body("team_forget")
 
-    fun consent(provider: String, cardVersion: ULong, state: Consent, epoch: ULong): ByteArray =
-        body("team_consent", "provider" to jsonOf(provider), "card_v" to jsonOf(cardVersion), "state" to jsonOf(state.wireName), "epoch" to jsonOf(epoch))
+    /** [after] is the epoch of the newest no that this phone knew of, 0 without one: so Plain Team tells a new yes from an old one that is sent again. */
+    fun consent(provider: String, cardVersion: ULong, state: Consent, epoch: ULong, after: ULong): ByteArray = body(
+        "team_consent", "provider" to jsonOf(provider), "card_v" to jsonOf(cardVersion), "state" to jsonOf(state.wireName), "epoch" to jsonOf(epoch),
+        "after" to jsonOf(after),
+    )
 
     private fun body(t: String, vararg members: Pair<String, JSONValue?>): ByteArray = objectOf("t" to jsonOf(t), "v" to jsonOf(1uL), *members).serialized()
 

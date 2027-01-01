@@ -24,7 +24,7 @@ import UIKit
             try Contract.require(color.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a), "a color without red, green and blue")
             return .string([a, r, g, b].map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined())
         }
-        let asked: [(String, UIColor)] = [("label", .label), ("secondaryLabel", .secondaryLabel), ("placeholderInk", Palette.placeholderInk), ("systemRed", .systemRed)]
+        let asked: [(String, UIColor)] = [("label", .label), ("secondaryLabel", .secondaryLabel), ("tertiaryLabel", .tertiaryLabel), ("placeholderInk", Palette.placeholderInk), ("systemRed", .systemRed)]
         var colors: [ContractValue] = []
         for (name, color) in asked {
             var all: [(String, ContractValue)] = [("name", .string(name))]

@@ -630,7 +630,6 @@
     <string name="s_join_e2e81f15">Join %1$s</string>
     <string name="s_join_fd30fe68">Join</string>
     <string name="s_joined_69318b0c">Joined</string>
-    <string name="s_just_the_page_60a81850">Just the *page*</string>
     <string name="s_know_when_friends_message_you_c7cb9f20">Know when friends message you.</string>
     <string name="s_know_when_replies_c462a084">Know when %1$s replies.</string>
     <string name="s_know_when_the_group_replies_5cd909e0">Know when the group replies.</string>
@@ -680,6 +679,7 @@
     <string name="s_location_is_off_for_plain_6799c086">Location is off for Plain</string>
     <string name="s_location_is_restricted_60b5b3f5">Location is restricted</string>
     <string name="s_location_services_are_off_ff3dbad4">Location Services are off</string>
+    <string name="s_location_services_are_off_turn_them_on_i_aeacb283">Location Services are off. Turn them on in Settings.</string>
     <string name="s_looking_2eaf1f9c">Looking…</string>
     <string name="s_looking_for_an_article_761ad9c0">Looking for an article…</string>
     <string name="s_looking_for_your_messages_035ccd3c">Looking for your messages</string>
@@ -730,7 +730,7 @@
     <string name="s_messages_and_the_key_on_this_are_deleted_77e2ab43">Messages and the key on this %1$s are deleted.</string>
     <string name="s_messages_cant_be_reached_right_now_b20a6129">Messages can\'t be reached right now.</string>
     <string name="s_messages_from_friends_show_up_here_f4776963">Messages from friends show up here.</string>
-    <string name="s_messages_from_people_youve_accepted_noti_eb5f7d3a">Messages from people you\'ve accepted notify you. Requests arrive quietly.</string>
+    <string name="s_messages_from_people_youve_accepted_noti_c61802dd">Messages from people you\'ve accepted notify you, and so do new friend requests.</string>
     <string name="s_messages_is_on_too_many_devices_046b64fa">Messages is on too many devices.</string>
     <string name="s_messages_is_on_too_many_devices_98535d5a">Messages is on too many devices</string>
     <string name="s_messages_is_on_too_many_devices_sign_out_44b77751">Messages is on too many devices. Sign out on one you don\'t use, then try again.</string>
@@ -908,6 +908,7 @@
     <string name="s_open_in_private_tab_45b7513b">Open in Private Tab</string>
     <string name="s_open_links_from_every_app_in_plain_with_f5ce67dd">Open links from every app in Plain, with blocking on.</string>
     <string name="s_open_location_665905c6">Open Location</string>
+    <string name="s_open_page_f7dd3c02">Open Page</string>
     <string name="s_open_passport_f6756ebc">Open Passport</string>
     <string name="s_open_plain_9ead1904">Open Plain</string>
     <string name="s_open_plain_full_screen_to_scan_78192347">Open Plain full screen to scan.</string>
@@ -958,6 +959,7 @@
     <string name="s_pages_you_visit_show_up_here_0fb0d3e5">Pages you visit show up here.</string>
     <string name="s_paper_35045eff">Paper</string>
     <string name="s_paper_ink_ring_on_cream_paper_0dc34e6a">Paper: ink ring on cream paper</string>
+    <string name="s_paper_plane_eb8df953">Paper plane</string>
     <string name="s_passkeys_arent_available_in_plain_yet_us_dfdf2fad">Passkeys aren\'t available in Plain yet. Use your password.</string>
     <string name="s_passport_3173c1c8">Passport</string>
     <string name="s_passport_row_off_10f477f9">Off</string>
@@ -1060,6 +1062,8 @@
     <string name="s_plain_stopped_looking_5ea308d5">Plain stopped looking.</string>
     <string name="s_plains_ad_and_tracker_blocking_stopped_t_1d531863">Plain\'s ad and tracker blocking stopped this page.</string>
     <string name="s_play_436e6101">Play</string>
+    <string name="s_play_again_82959974">Play Again</string>
+    <string name="s_play_instead_2d5b72f8">Play Instead</string>
     <string name="s_play_video_1e3dd26d">Play Video</string>
     <string name="s_playing_deaf6f9d">Playing</string>
     <string name="s_plays_the_example_again_470b5279">Plays the example again</string>
@@ -1096,7 +1100,6 @@
     <string name="s_public_comments_by_plain_users_not_703c66e2">Public comments by Plain users, not %1$s.</string>
     <string name="s_public_comments_from_people_who_use_plai_c0deed53">Public comments from people who use Plain. %1$s can hide comments.</string>
     <string name="s_push_the_address_bar_down_to_hide_contro_e8fb4941">Push the address bar down to hide controls</string>
-    <string name="s_push_the_address_bar_off_the_screen_or_t_29e0b195">Push the address bar off the screen, or tap Hide Controls in More: the clock and every control go away. Tap the bottom edge to bring them back.</string>
     <string name="s_push_the_address_bar_up_to_hide_controls_92006d3e">Push the address bar up to hide controls</string>
     <string name="s_questions_768249ea">Questions: %1$s</string>
     <string name="s_quiet_trails_near_the_coast_b98e0252">quiet trails near the coast</string>
@@ -1551,7 +1554,6 @@
     <string name="s_this_site_cant_be_claimed_7b403756">This site can\'t be claimed.</string>
     <string name="s_this_site_is_restricted_on_this_device_15255e45">This site is restricted on this device.</string>
     <string name="s_this_site_keeps_redirecting_27da08c9">This site keeps redirecting.</string>
-    <string name="s_this_site_only_7afe9e05">This Site Only</string>
     <string name="s_this_sites_connection_isnt_private_ef750e83">This site\'s connection isn\'t private.</string>
     <string name="s_this_sites_owner_turned_off_site_comment_eabff6ff">This site\'s owner turned off Site Comments.</string>
     <string name="s_this_week_017cb568">This Week</string>
@@ -1774,6 +1776,7 @@
     <string name="s_your_profile_7289f8ec">Your Profile</string>
     <string name="s_your_shoes_shipped_0ec40149">Your shoes shipped!</string>
     <string name="s_your_site_b8ff4c62">Your Site</string>
+    <string name="s_youre_back_online_ea43bef7">You\'re back online.</string>
     <string name="s_youre_in_0fbb72da">You\'re in</string>
     <string name="s_youre_offline_check_your_connection_then_8a534675">You\'re offline. Check your connection, then try again.</string>
     <string name="s_youre_offline_connect_to_get_a_code_895ea0c0">You\'re offline. Connect to get a code.</string>

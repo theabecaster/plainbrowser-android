@@ -4,6 +4,13 @@ import org.junit.jupiter.api.Test
 
 /** What typed text may go to the search engine (BrowserCoreTests/SuggestionPrivacyTests.swift, SuggestionPolicyTests). */
 class SuggestionPolicyTests {
+    /** The iPhone's answers, whole texts and texts on their way: `browser/suggestion-policy.json`. */
+    @Test fun everyRecordedText() {
+        val recorded = contractFile("suggestion-policy.json")
+        compareContract(recorded.list("texts"), "may_be_sent") { SuggestionPolicy.allowsRemote(it.text("text")!!) }
+        compareContract(recorded.list("typed"), "may_be_sent") { case -> case.text("text")!!.let { text -> List(text.length) { SuggestionPolicy.allowsRemote(text.take(it + 1)) } } }
+    }
+
     @Test fun addressesStayLocal() {
         for (text in listOf(
             // Addresses, typed or on the way.

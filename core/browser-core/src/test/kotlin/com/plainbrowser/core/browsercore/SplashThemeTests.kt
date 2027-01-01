@@ -11,7 +11,7 @@ class SplashThemeTests {
     private fun numbers(value: Any?): Any = if (value is List<*>) value.map(::numbers) else value.toString().toDouble()
 
     @Test fun everyIconHasTheIPhonesColors() {
-        val rows = contractFile("splash.json").list("themes")
+        val rows = heldContractFile("splash.json").list("themes")
         assertEquals(rows.map { it["icon"] }, AppIconChoice.entries.map { it.name })
         for ((row, icon) in rows.zip(AppIconChoice.entries)) {
             val theme = SplashTheme.of(icon)

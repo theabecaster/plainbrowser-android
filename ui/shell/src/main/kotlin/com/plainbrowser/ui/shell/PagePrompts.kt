@@ -18,7 +18,6 @@ import android.widget.TextView
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HostDisplay
 import com.plainbrowser.core.browsercore.SitePermission
-import com.plainbrowser.core.browsercore.pageTextLimit
 import com.plainbrowser.platform.strings.R.string
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import kotlin.reflect.KMutableProperty0
@@ -104,7 +103,7 @@ class PagePrompts(private val context: () -> Context, /** The window is not abou
         if (site == null) return
         val name = TextView(context)
         name.setTextAppearance(android.R.style.TextAppearance_Material_DialogWindowTitle)
-        name.text = HostDisplay.address(site).take(FixedChoices.pageTextLimit)
+        name.text = HostDisplay.address(site).take(FixedChoices.dialogTextLimit)
         name.textDirection = View.TEXT_DIRECTION_LTR
         name.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         name.isAccessibilityHeading = true

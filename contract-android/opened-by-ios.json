@@ -1,13 +1,13 @@
 {
-  "ios": "3c617c6c90ff8148c701e5174496b06161bc4ca3",
+  "ios": "2e15fdeab678915fb86c30fac1e9bc31561edba8",
   "files": {
     "contract-android/messages/device-join.json": {
       "sha256": "95bdce3511d34bada1660e4b5f656814e988e7a71c9043eacaa33454992cb4b5",
-      "tests": "29308fdac6c6d6c3cccb2c9ec48cec6bdd2571caba974b3b2e87a65d6877a7db"
+      "tests": "afe165f80f6218a8e64fde346367959662029989a1e7bc8d9e1ed4b1859ee8d2"
     },
     "contract-android/messages/hpke-seal.json": {
       "sha256": "7e9d211c5e556e32c032e6249c2a1c4d607680c1dbfea0ce0155690b4f55ca87",
-      "tests": "29308fdac6c6d6c3cccb2c9ec48cec6bdd2571caba974b3b2e87a65d6877a7db"
+      "tests": "afe165f80f6218a8e64fde346367959662029989a1e7bc8d9e1ed4b1859ee8d2"
     }
   }
 }

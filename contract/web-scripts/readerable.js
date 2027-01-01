@@ -122,6 +122,9 @@ if (typeof module === "object") {
 }
 
 ;(() => {
+  // Once per document, whoever asked first (`checkLoadedPage`).
+  if (globalThis.__plainReaderChecked) return;
+  globalThis.__plainReaderChecked = true;
   let available = false;
   try { available = !!document.body && isProbablyReaderable(document); } catch (e) {}
   window.webkit.messageHandlers.plainReaderAvailability.postMessage(available);

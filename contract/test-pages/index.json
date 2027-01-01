@@ -1777,6 +1777,192 @@
       ]
     },
     {
+      "request": "/embed/instagram/LONG123",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-instagram-LONG123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/instagram/SHORT123",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-instagram-SHORT123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/instagram/WAIT123",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-instagram-WAIT123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/tiktok/7000000000000000000",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-tiktok-7000000000000000000.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/tiktok/7255379108241198378",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-tiktok-7255379108241198378.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/embed/x/20",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "embed-x-20.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
       "request": "/file.txt",
       "answers": [
         {
@@ -2858,6 +3044,57 @@
       ]
     },
     {
+      "request": "/heavy-tab1-900",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "heavy-tab1-900.html"
+          }
+        },
+        {
+          "when": "second",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "heavy-tab1-900-second.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload"
+      ]
+    },
+    {
       "request": "/held",
       "answers": [
         {
@@ -2879,6 +3116,161 @@
           ],
           "body": {
             "file": "held.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held-dropped",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held-dropped.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held-later",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held-later.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held-link",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held-link.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held-sheet.css",
+      "answers": [
+        {
+          "when": "first",
+          "status": "404 Not Found",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held-sheet.css"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/held-style",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "held-style.html"
           }
         }
       ],
@@ -4658,6 +5050,192 @@
       ]
     },
     {
+      "request": "/post/www.instagram.com/p/LONG123/",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.instagram.com-p-LONG123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.instagram.com/p/SHORT123/",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.instagram.com-p-SHORT123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.instagram.com/p/WAIT123/",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.instagram.com-p-WAIT123.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.tiktok.com/@plain/video/7000000000000000000",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.tiktok.com--plain-video-7000000000000000000.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/www.tiktok.com/@plain/video/7255379108241198378",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-www.tiktok.com--plain-video-7255379108241198378.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
+      "request": "/post/x.com/plain/status/20",
+      "answers": [
+        {
+          "when": "first",
+          "status": "200 OK",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ],
+          "body": {
+            "file": "post-x.com-plain-status-20.html"
+          }
+        }
+      ],
+      "as_first": [
+        "desktop",
+        "reload",
+        "second"
+      ]
+    },
+    {
       "request": "/schemes",
       "answers": [
         {
@@ -5805,7 +6383,10 @@
     "/slow... answers after 8 s",
     "/launch-slow... answers after 5 s from the second request on",
     "a request with reload=slow in it answers after 3 s from the second one on. All paths count together, in one counter of the server. Not counted and not late: /media-clip.mp4..., /dl/... and the redirects, which are answered before. A /held... one counts, but only its release or its 600 s say when it is answered; a /slow... or /launch-slow... one that is late for this waits 3 s and no longer",
-    "a request for /held... never waits for reload=slow",
+    "/held-style... and /held-link... are not held. An /embed/... with WAIT123 or 7000000000000000000 in it is held as /held... is",
+    "/held-dropped... is closed without an answer until the test calls stopDroppingHeld; from then on it is held, and that answer is the saved one",
+    "the first /held-later... of a server is answered at once, the later ones are held",
+    "a request that is held never waits for reload=slow",
     "/held... answers when the test releases it",
     "/held... answers by itself after 600 s",
     "/dl/big.zip comes in 60 parts, one each 0.1 s",

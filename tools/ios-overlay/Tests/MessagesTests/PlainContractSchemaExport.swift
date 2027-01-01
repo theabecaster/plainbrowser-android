@@ -15,7 +15,7 @@ import Testing
             return (objects, try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid"))
         }
         try Contract.require(migrations == MessagesStore.migrator.identifiers, "a migration did not run")
-        try Contract.require(migrations.last == "m28.reaction-evidence", "the last migration is another one: \(migrations.last ?? "none")")
+        try Contract.require(migrations.last == "m29.queue-count", "the last migration is another one: \(migrations.last ?? "none")")
         try Contract.write("messages/store/schema.json", [
             "migrations": ContractValue(migrations),
             "objects": .array(objects.map { row in .array(row.map { ContractValue($0) }) }),

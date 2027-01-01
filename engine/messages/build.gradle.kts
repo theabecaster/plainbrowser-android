@@ -40,7 +40,7 @@ tasks.test {
     val folder: FileCollection = files(hostSQLite)
     inputs.files(folder).withPathSensitivity(PathSensitivity.RELATIVE)
     // What the pinned iPhone code wrote down: a new file there runs the tests again.
-    val contract = listOf("contract/vectors/messages", "contract/messages-fixtures").map { fileTree(rootDir.resolve(it)) }
+    val contract = listOf("contract/vectors/messages", "contract/messages-fixtures", "parity/held/vectors/messages").map { fileTree(rootDir.resolve(it)) }
     inputs.files(contract).withPathSensitivity(PathSensitivity.RELATIVE)
     // More walks than those of every run, and from which seed on: -Pplain.walkSeeds=20000 on a test Mac.
     for (name in listOf("plain.walkSeeds", "plain.walkFrom")) providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }

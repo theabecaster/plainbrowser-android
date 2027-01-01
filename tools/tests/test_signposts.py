@@ -128,9 +128,9 @@ class Signposts(ParityCase):
         self.put(self.ios, "Packages/PlainKit/Sources/WebEngine/A.swift", 'typealias S =\n    Signposts\n')
         self.refuses("A.swift:")
 
-    def test_the_pin_has_627(self):
+    def test_the_pin_has_631(self):
         made = json.loads((ROOT / "contract/generated/signposts.json").read_text())
-        self.assertEqual((made["count"], len(made["names"])), (627, 627))
+        self.assertEqual((made["count"], len(made["names"])), (631, 631))
         for name in ("launch", "nearby.toggle", "wallet.show", "messages.banNotice"):
             self.assertIn(name, made["names"])
 

@@ -39,6 +39,8 @@ FROM_IOS = {"ios", "fixture"}                  # copied as they are; "fixture" i
 FROM_ANDROID = {"android", "android-only"}     # in contract-android/, written by Kotlin
 DESIGN = "design"                             # of something the pin does not have: written by us from the plan's design
 AFTER, BY_HAND = "after the pin", "tools/contract/after-the-pin/"      # iOS changed a rule after the pin; until the pin has it, the cases are ours, by hand
+# Files of an earlier pin that tests still read, until the step that brings our code to the new ones: parity/held/<path in contract/>.
+HELD, HELD_LIST, HELD_COLUMNS = "parity/held", "parity/held/held.tsv", ["file", "ios", "sha256", "ended by"]
 DIRECTIONS = {"swift", "kotlin", "both", "none"}
 GENERATORS = {
     "contract/generated/signposts.json": "parity/signposts.py",
@@ -163,6 +165,27 @@ def by_hand(root, row):
     return path.read_bytes()
 
 
+def held(root):
+    """Faults of what is held back. It is as it was pinned, the pin has another one by now, and a row says which step ends it."""
+    here = [name for name in present(root, HELD) if name != HELD_LIST] if (root / HELD).is_dir() else []
+    path = root / HELD_LIST
+    if not path.is_file():
+        return ["%s: no %s" % (name, HELD_LIST) for name in here]
+    first, *lines = path.read_text().splitlines() or [""]
+    rows = [line.split("\t") for line in lines]
+    if first.split("\t") != HELD_COLUMNS or any(len(row) != len(HELD_COLUMNS) or not all(row) for row in rows):
+        return ["%s has the columns %s" % (HELD_LIST, ", ".join(HELD_COLUMNS))]
+    faults = []
+    for file, ios, sha, _ in rows:
+        name, now = HELD + "/" + file, root / "contract" / file
+        if name not in here or not re.fullmatch("[0-9a-f]{40}", ios) or digest((root / name).read_bytes()) != sha:
+            faults.append("%s is not the file of the earlier pin" % name)
+        elif not now.is_file() or digest(now.read_bytes()) == sha:
+            faults.append("%s: contract/%s is no newer one, so nothing is held back" % (name, file))
+    listed = [HELD + "/" + row[0] for row in rows]
+    return faults + ["%s has no row, or two, in %s" % (name, HELD_LIST) for name in sorted(set(here) | set(listed)) if listed.count(name) != 1]
+
+
 def lint(root):
     faults = []
     pin, files, sources = read_lock(root)
@@ -189,6 +212,7 @@ def lint(root):
     faults += ["%s is not as in %s: run scripts/contract-sync.sh" % (row.destination, BY_HAND) for row in rows
                if row.state == AFTER and by_hand(root, row) != ((root / row.destination).read_bytes() if (root / row.destination).is_file() else None)]
     faults += overlay.lint(root, pin, rows)
+    faults += held(root)
     if faults:
         raise Fault("\n".join(faults))
     print("contract: %d files are as pinned at iOS %s" % (len(files), pin[:9]))
