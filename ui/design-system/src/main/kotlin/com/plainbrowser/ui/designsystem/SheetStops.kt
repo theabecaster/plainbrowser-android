@@ -30,11 +30,12 @@ internal class SheetStops(private val window: Float, private val top: Float, pri
     /** The content is laid out this high, whichever stop it is at. */
     val height = if (isCard) content ?: (window - top) else window - highest
 
-    fun place(stop: SheetStop): Float = if (isCard) top else when (stop) {
+    /** A whole pixel: between two, every line and letter in the sheet would be blurred. */
+    fun place(stop: SheetStop): Float = (if (isCard) top else when (stop) {
         SheetStop.Medium -> maxOf(top, window * MEDIUM)
         SheetStop.Large -> top
         SheetStop.Fitted -> fitted
-    }
+    }).roundToInt().toFloat()
 
     /** How much of the content lies under the window's edge at [stop]. */
     fun under(stop: SheetStop) = if (isCard) 0f else place(stop) - highest

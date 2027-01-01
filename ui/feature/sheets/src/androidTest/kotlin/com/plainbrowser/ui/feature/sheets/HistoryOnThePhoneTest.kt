@@ -1,0 +1,285 @@
+package com.plainbrowser.ui.feature.sheets
+
+import android.graphics.Rect
+import android.os.Bundle
+import android.view.MotionEvent
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.ComponentActivity
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.storage.HistoryVisit
+import java.io.IOException
+import java.time.ZoneId
+import java.util.TimeZone
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.emptyFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
+    private val now = Instant.parse("2026-12-10T20:00:00Z")
+    private val some = listOf(
+        Triple("https://www.example.com/birds", "Birds of the coast", 1), Triple("https://example.org/", "Example", 14), Triple("https://news.example.com/world/a-long-address-of-a-page", "A page whose title is far too long for one line of a phone", 40),
+        Triple("https://example.com/quiet", "", 24 * 60), Triple("https://example.net/recipes/bread", "Bread", 25 * 60), Triple("https://example.com/old", "Last year's page", 400 * 24 * 60),
+    ).mapIndexed { at, (url, title, ago) -> HistoryVisit(url, title, now - ago.minutes, id = 100L - at) }
+
+    private class Store(@Volatile var visits: List<HistoryVisit>) : HistoryStore {
+        @Volatile var fails = false
+        @Volatile var deletes = 0
+        override fun changes() = emptyFlow<Unit>()
+        override suspend fun visits(text: String, limit: Int) = if (fails) throw IOException() else visits.filter { text in it.url }.take(limit)
+        override suspend fun delete(url: String) {
+            deletes++
+            if (fails) throw IOException() else visits = visits.filter { it.url != url }
+        }
+        override suspend fun clear(start: Instant?) { if (fails) throw IOException() else visits = if (start == null) emptyList() else visits.filter { it.visitedAt < start } }
+    }
+
+    private fun inSheet(store: Store = Store(some), isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en-US", fontScale: Float = 1f, test: (ComponentActivity) -> Unit) =
+        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> historySheet(place, "history", menu, HistoryModel(store, scope, { now }, { ZoneId.of("America/New_York") }), actions) }, test)
+
+    private fun type(text: String) = check(waitFor("the field") { byId("history.search").firstOrNull() }.performAction(
+        AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) },
+    ))
+
+    /** The times go by the zone of the days, whatever the phone's own is. */
+    @Test fun visitsStandUnderTheirDays() {
+        val before = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
+        try { inSheet { _ -> daysAndTimes() } } finally { TimeZone.setDefault(before) }
+    }
+
+    private fun daysAndTimes() {
+        val said = said()
+        for (text in listOf("Today", "Birds of the coast", "example.com/birds", "2:59 PM", "Yesterday", "example.com/quiet", "Clear…", "Done")) assertTrue("$text in $said", said.any { it.replace('\u202F', ' ') == text })
+        assertTrue("$said", said.any { "2025" in it })
+    }
+
+    /** 68 on the iPhone, whose lines of text are a point higher together. */
+    @Test fun aRowIsAsHighAsTheIPhones() = inSheet { activity ->
+        val place = Rect().also(row("Example")::getBoundsInScreen)
+        assertEquals(67.5f, place.height() / activity.resources.displayMetrics.density, 1f)
+    }
+
+    @Test fun aTapOpensThePageAndDoneCloses() = inSheet { _ ->
+        assertTrue(row("Birds of the coast").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        press("Done")
+        assertEquals(listOf("open https://www.example.com/birds", "done"), onMain { asked.toList() })
+    }
+
+    @Test fun aSearchNarrowsTheListAndSaysWhenNothingMatches() = inSheet { _ ->
+        type("org")
+        hasNot("Birds of the coast")
+        has("Example")
+        type("dinosaurs")
+        has("No matches")
+        press("Clear")
+        has("Birds of the coast")
+    }
+
+    @Test fun theMenuOfARowCopiesAndDeletes() = inSheet { _ ->
+        assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        has("Open")
+        press("Copy Link")
+        until("the copy") { onMain { asked.toList() } == listOf("copy https://example.org/") }
+        assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        press("Delete")
+        hasNot("Example")
+        has("Birds of the coast")
+    }
+
+    /** What a swipe does, for whoever cannot swipe. */
+    @Test fun talkBackDeletesARowWithoutASwipe() = inSheet { _ ->
+        val row = generateSequence(row("Example")) { it.parent }.first { node -> node.actionList.any { "${it.label}" == "Delete" } }
+        assertTrue(row.performAction(row.actionList.first { "${it.label}" == "Delete" }.id))
+        hasNot("Example")
+    }
+
+    @Test fun aSwipeShowsDeleteAndATapBesideItClosesIt() = inSheet { activity ->
+        val row = row("Example")
+        val place = Rect().also(row::getBoundsInScreen)
+        drags(row, -0.25f)
+        frames()
+        picture(activity, "swiped")
+        tapOn(place.left + place.width() / 4, place.centerY())
+        frames()
+        assertEquals("it opened no page", emptyList<String>(), onMain { asked.toList() })
+        assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertEquals(listOf("open https://example.org/"), onMain { asked.toList() })
+    }
+
+    @Test fun theButtonBehindARowDeletesIt() = inSheet { _ ->
+        val row = row("Example")
+        val place = Rect().also(row::getBoundsInScreen)
+        drags(row, -0.25f)
+        frames()
+        tapOn(place.right - place.width() / 20, place.centerY())
+        hasNot("Example")
+    }
+
+    /** Past the line, but no finger lifted there: the row goes back. A finger that rests there and lifts deletes (`aLongSwipeDeletesAtOnceAndTheOtherWayDoesNothing`). */
+    @Test fun aSwipeThatAndroidTakesAwayDeletesNothing() {
+        val store = Store(some)
+        inSheet(store) { _ ->
+            val place = Rect().also(row("Example")::getBoundsInScreen)
+            drags(row("Example"), -0.75f, ends = MotionEvent.ACTION_CANCEL)
+            frames()
+            assertEquals(0, store.deletes)
+            // It is back in its place: a tap opens the page.
+            tapOn(place.centerX(), place.centerY())
+            until("the page") { onMain { asked.toList() } == listOf("open https://example.org/") }
+        }
+    }
+
+    private val many = List(40) { HistoryVisit("https://example.com/$it", "Page $it", now - it.minutes, id = 100L - it) }
+
+    /** The list scrolls while the row still moves, which closes it. */
+    @Test fun aDeleteThatWasTappedOutlivesItsMotion() {
+        val store = Store(many)
+        inSheet(store) { _ ->
+            val place = tapsDelete("Page 3")
+            tapOn(place.right - place.width() / 20, place.centerY())
+            goes(place.exactCenterX(), place.exactCenterY() + 3 * place.height(), place.exactCenterX(), place.exactCenterY())
+            until("deleted") { store.deletes > 0 }
+            hasNot("Page 3")
+            assertEquals("once", 1, store.deletes)
+            assertEquals(39, store.visits.size)
+        }
+    }
+
+    /** The sheet closes in the same moment. */
+    @Test fun aDeleteThatWasTappedOutlivesItsRow() {
+        val store = Store(many)
+        inSheet(store) { activity ->
+            val _ = tapsDelete("Page 3")
+            onMain { activity.setContentView(View(activity)) }
+            until("deleted") { store.deletes > 0 }
+            frames()
+            assertEquals("once", 1, store.deletes)
+        }
+    }
+
+    private fun tapsDelete(title: String): Rect {
+        val row = row(title)
+        val place = Rect().also(row::getBoundsInScreen)
+        drags(row, -0.25f)
+        frames()
+        tapOn(place.right - place.width() / 20, place.centerY())
+        return place
+    }
+
+    @Test fun aLongSwipeDeletesAtOnceAndTheOtherWayDoesNothing() {
+        val store = Store(some)
+        inSheet(store) { _ ->
+            drags(row("Example"), 0.7f)
+            frames()
+            has("Example")
+            drags(row("Example"), -0.75f)
+            until("deleted") { store.deletes == 1 }
+            hasNot("Example")
+            has("Birds of the coast")
+        }
+    }
+
+    /** The way back was quick, and the finger rested after it: past the line only its place counts. */
+    @Test fun aFingerThatRestedPastTheLineDeletes() {
+        val store = Store(some)
+        inSheet(store) { _ ->
+            dragsAndRests(row("Example"), -0.8f, -0.65f, still = 1_000)
+            // A row that is pushed aside has no words for the reader either: the store knows.
+            until("deleted") { store.deletes == 1 }
+            hasNot("Example")
+            has("Birds of the coast")
+        }
+    }
+
+    /** The same way without the rest: it is on its way back, and the row stays. */
+    @Test fun aFingerThatFliesBackDeletesNothing() {
+        val store = Store(some)
+        inSheet(store) { _ ->
+            dragsAndRests(row("Example"), -0.8f, -0.65f, still = 0)
+            frames()
+            assertEquals(0, store.deletes)
+        }
+    }
+
+    @Test fun clearAsksFirst() = inSheet { activity ->
+        press("Clear…")
+        press("Today")
+        has("Clear today's history?")
+        frames()
+        picture(activity, "question")
+        press("Cancel")
+        hasNot("Clear today's history?")
+        has("Birds of the coast")
+        press("Clear…")
+        press("Today")
+        press("Clear Today")
+        hasNot("Birds of the coast")
+        has("example.com/quiet")
+        press("Clear…")
+        press("All History")
+        press("Clear All History")
+        has("Pages you visit show up here.")
+        assertTrue("nothing to search or clear", words("Clear…").isEmpty() && byId("history.search").isEmpty())
+    }
+
+    @Test fun aDeleteThatFailsSaysSo() {
+        val store = Store(some)
+        inSheet(store) { _ ->
+            store.fails = true
+            assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+            press("Delete")
+            has("Plain couldn't change your history. Try again.")
+            store.fails = false
+            press("OK")
+            hasNot("Plain couldn't change your history. Try again.")
+        }
+    }
+
+    @Test fun aListThatCannotBeReadOffersAnotherTry() {
+        val store = Store(some).apply { fails = true }
+        inSheet(store) { activity ->
+            has("Plain couldn't load your history.")
+            frames()
+            picture(activity, "failed")
+            store.fails = false
+            press("Try Again")
+            has("Birds of the coast")
+        }
+    }
+
+    // --- Pictures ---
+
+    @Test fun day() = inSheet { picture(it, "day") }
+    @Test fun night() = inSheet(isDark = true) { picture(it, "night") }
+    @Test fun coal() = inSheet(isPrivate = true) { picture(it, "private") }
+    @Test fun spanish() = inSheet(language = "es-ES") { activity ->
+        assertTrue("${said()}", said().any { it == "Hoy" })
+        frames()
+        picture(activity, "spanish")
+    }
+    @Test fun largeText() = inSheet(fontScale = 2f) { picture(it, "large-text") }
+    @Test fun largeQuestion() = inSheet(fontScale = 2f) { activity ->
+        press("Clear…")
+        press("Last Hour")
+        has("Clear the last hour of history?")
+        frames()
+        picture(activity, "large-question")
+    }
+    @Test fun rowMenu() = inSheet { activity ->
+        assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        has("Copy Link")
+        frames()
+        picture(activity, "row-menu")
+    }
+    @Test fun empty() = inSheet(Store(emptyList())) { activity ->
+        has("Pages you visit show up here.")
+        frames()
+        picture(activity, "empty")
+    }
+}

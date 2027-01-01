@@ -4,7 +4,7 @@
 
     scripts/sheet-parts-mutants.py [<words of a break's name> ...]    a build job; "fitted", "presence", "menu", "place", "label", "stops", "foot", "button",
                                                                       "held", "covers", "room", "keyboard"
-    scripts/sheet-parts-mutants.py compose [<words> ...]              those of :ui:design-system-compose: "header", "rows", "question"
+    scripts/sheet-parts-mutants.py compose [<words> ...]              those of :ui:design-system-compose: "header", "rows", "question", "swipe"
 """
 import pathlib
 import sys
@@ -15,7 +15,7 @@ import mutants
 FITTED, PRESENCE, MENU, PLACE, LABEL = (name + ".kt" for name in ("FittedSheet", "MenuPresence", "Menu", "MenuPlacement", "LargeLabel"))
 STOPS, BUTTON = "SheetStops.kt", "BorderedButton.kt"
 HELD, COVER, ROOM, KEYS = (name + ".kt" for name in ("HeldFinger", "Cover", "SheetRoom", "KeyboardMove"))
-HEADER, ROWS, QUESTION = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question"))
+HEADER, ROWS, QUESTION, SWIPE = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question", "SwipeRules"))
 
 VIEWS = [
     ("fitted: a low window has the gap", FITTED, "if (isCompactHeight) room * FixedChoices.compactHeightSheetFraction else ", ""),
@@ -128,6 +128,7 @@ VIEWS = [
     ("stops: nothing bounces", STOPS, "Motion.sidePaneSettle(isFlick(speed))", "Motion.sidePaneSettle(false)"),
     ("stops: leaves at the finger's speed", STOPS, "return speed * 2 * give * give / ((past + 2 * give) * (past + 2 * give))", "return speed"),
     ("stops: nothing lies under the edge", STOPS, "if (isCard) 0f else place(stop) - highest", "0f"),
+    ("stops: it rests between two pixels", STOPS, "}).roundToInt().toFloat()", "})"),
     ("stops: a card moves", STOPS, "other in kinds && place(one) != place(other)", "other in kinds && one != other"),
     ("stops: moves to one it does not have", STOPS, "one in kinds && other in kinds && ", ""),
     ("foot: the next opening has the last keyboard", STOPS, "        next = 0\n        now = 0\n", ""),
@@ -170,11 +171,19 @@ COMPOSE = [
     ("question: twice", QUESTION, "        if (isOver) return\n        isOver = true", "        isOver = true"),
     ("question: pulled down says nothing", QUESTION, "(answer ?: question.cancelled)()", "answer?.invoke()"),
     ("question: a sheet too late", QUESTION, "fontScale >= SHEET_FROM", "fontScale > SHEET_FROM"),
+    ("swipe: a throw acts", SWIPE, "abs(at) >= width * ACTS_FROM", "abs(at + speed * GOES_ON) >= width * ACTS_FROM"),
+    ("swipe: acts on its way back", SWIPE, " && speed * at.sign >= 0", ""),
+    ("swipe: acts too early", SWIPE, "ACTS_FROM = 0.6f", "ACTS_FROM = 0.59f"),
+    ("swipe: a throw does not count", SWIPE, "(at + speed * GOES_ON) * at.sign", "at * at.sign"),
+    ("swipe: opens only wholly", SWIPE, ">= button / 2", ">= button"),
+    ("swipe: a row in its place opens", SWIPE, "at == 0f || button <= 0f", "button < 0f"),
+    ("swipe: opens without an action", SWIPE, "if (hasEnd) -width else 0f", "-width"),
+    ("swipe: opens without an action, at its start", SWIPE, "if (hasStart) width else 0f", "width"),
 ]
 
 if sys.argv[1:2] == ["compose"]:
     del sys.argv[1]
-    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"]},
+    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"]},
                           "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
 sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
                                                      PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],

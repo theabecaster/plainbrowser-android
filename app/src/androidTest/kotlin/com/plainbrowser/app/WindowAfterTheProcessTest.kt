@@ -1,11 +1,17 @@
 package com.plainbrowser.app
 
+import android.app.Activity
+import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.OpenSheet
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.engine.browserimport.ImportContents
 import com.plainbrowser.engine.browserimport.ImportFile
 import com.plainbrowser.engine.browserimport.ImportReader
 import com.plainbrowser.platform.android.importFolder
+import com.plainbrowser.ui.shell.HISTORY_SHEET
 import java.util.concurrent.CountDownLatch
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +42,72 @@ class WindowAfterTheProcessTest {
 
     private fun addresses(window: BrowserActivity) = onMain { windows.store.window(window.id)!!.tabIDs.map { windows.store.tabs.getValue(it).url } }
 
+    /** The other profile's window has Heron in its history, and the ordinary profile Egret. */
+    @Test fun aWindowOfAnotherProfileIsLeft() {
+        val window = start("TestEntry", flags = 0, listOf(TestIsolation.TEST_STORE, TestIsolation.RESET))
+        eventually("the store") { true.takeIf { windows.isLoaded } }
+        val services = (instrumentation.targetContext.applicationContext as PlainApplication).services
+        onMain {
+            fun visits(address: String, title: String, profile: ProfileID?) {
+                val tab = windows.store.open(address, window = window.id, profile = profile)
+                services.visits.visited(windows.store.tabs[tab]!!, address, title, VisitKind.Typed)
+            }
+            visits(egret, "Egret", null)
+            visits(heron, "Heron", checkNotNull(windows.store.addProfile("Birds")))
+        }
+        runBlocking { services.visits.flush() }
+        assertEquals("Birds", profileName(window))
+        onMain { window.moveTaskToBack(true) }
+        val store = checkNotNull(TestIsolation.directory)
+        assertNotNull("the window is written", waitFor {
+            val files = store.walkTopDown().filter { it.isFile }.map { it.readBytes().toString(Charsets.ISO_8859_1) }.toList()
+            true.takeIf { listOf(heron, "Birds").all { word -> files.any { word in it } } }
+        })
+    }
+
+    private fun profileName(window: BrowserActivity) = onMain { windows.store.window(window.id)?.profileID?.let(windows.store::profile)?.name }
+
+    /** History was open in it. The database is late, and until it says whose window this is, there is no history to show. */
+    @Test fun itsHistoryComesBackAndNoOther() {
+        val isOver = holdUp()
+        val app = instrumentation.targetContext.applicationContext as Application
+        // An Activity writes down its sheet as it goes. Behind it, as Android would bring it.
+        val brings = object : Watch() {
+            override fun onActivityDestroyed(activity: Activity) {
+                if (activity is BrowserActivity) windows.memory.values(activity.id, isPrivate = false).sheet = OpenSheet(HISTORY_SHEET)
+            }
+        }
+        val window = try {
+            val made = start("TestEntry", flags = 0, listOf(TestIsolation.TEST_STORE))
+            app.registerActivityLifecycleCallbacks(brings)
+            made.madeAnew().also {
+                app.unregisterActivityLifecycleCallbacks(brings)
+                Thread.sleep(1_000)
+                assertFalse("nothing is read yet", onMain { windows.isLoaded })
+                assertFalse("so nothing is shown", onMain { it.screen.isSheetOpen })
+            }
+        } finally { isOver.countDown() }
+        eventually("the sheet") { true.takeIf { window.screen.isSheetOpen } }
+        assertEquals("Birds", profileName(window))
+        fun words(): List<String> {
+            automation.clearCache()
+            return automation.rootInActiveWindow?.all()?.flatMap { listOf("${it.text}", "${it.contentDescription}") }?.toList().orEmpty()
+        }
+        assertNotNull("its own page", waitFor { true.takeIf { words().any { "Heron" in it } } })
+        assertEquals("and none of the ordinary profile", emptyList<String>(), words().filter { "Egret" in it })
+        onMain { window.finishAndRemoveTask() }
+    }
+
+    /** Keeps every thread busy that could open the database, until the latch is counted down. */
+    private fun holdUp(): CountDownLatch {
+        val threads = maxOf(2, Runtime.getRuntime().availableProcessors())
+        val busy = CountDownLatch(threads)
+        val isOver = CountDownLatch(1)
+        repeat(threads) { val _ = CoroutineScope(Job() + Dispatchers.Default).launch { busy.countDown(); isOver.await() } }
+        busy.await()
+        return isOver
+    }
+
     @Test fun oneWindowIsLeftWithTwoTabs() {
         val window = start("TestEntry", flags = 0, listOf(TestIsolation.TEST_STORE, TestIsolation.RESET))
         onMain { for (address in listOf(heron, egret)) windows.store.open(address, window = window.id) }
@@ -53,11 +125,7 @@ class WindowAfterTheProcessTest {
 
     /** Every thread that could open the database is busy until the window has been used. */
     @Test fun aLateDatabaseHoldsNothingUpAndBothTabsComeBack() {
-        val threads = maxOf(2, Runtime.getRuntime().availableProcessors())
-        val busy = CountDownLatch(threads)
-        val isOver = CountDownLatch(1)
-        repeat(threads) { val _ = CoroutineScope(Job() + Dispatchers.Default).launch { busy.countDown(); isOver.await() } }
-        busy.await()
+        val isOver = holdUp()
         // An import that begins before the clearing of the start, and is still being copied when that has run.
         val isCleared = CountDownLatch(1)
         lateinit var import: Deferred<ImportContents>

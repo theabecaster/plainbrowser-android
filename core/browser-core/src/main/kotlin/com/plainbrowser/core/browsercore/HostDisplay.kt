@@ -64,6 +64,12 @@ object HostDisplay {
         return host.withoutStart(WWW) + (address.port?.let { ":$it" } ?: "") + address.path.takeIf { it != "/" }.orEmpty()
     }
 
+    /** An address in a list of pages (`HistoryModel.displayAddress`): the host without `www.` and the path without its last slash, no port. */
+    fun page(url: String): String {
+        val host = host(url) ?: return url
+        return host.withoutStart(WWW) + WebAddress.of(url)!!.path.trimEnd('/')
+    }
+
     internal fun split(host: String): HostParts {
         val lowered = host.swiftLowercase()
         // "example.com." with the root's dot is the same site: looked up without it, shown with it.

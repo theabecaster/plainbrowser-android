@@ -6,7 +6,7 @@
 #
 # With "app" only the tests inside Plain: check.sh runs the other two with their modules, and needs no APK of theirs.
 # The folder holds app.apk (Plain Dev, debug), app-test.apk, platform-test.apk and compose-test.apk. It refuses a device that has one of these apps: its data
-# is somebody's. It installs them, runs the tests in twelve processes, and takes away what it installed. It changes no setting and opens nothing else.
+# is somebody's. It installs them, runs the tests in a process for each line of `runs`, and takes away what it installed. It changes no setting and opens nothing else.
 # About 2 to 3 minutes; each process ends after 2 minutes, and one whose first frame came before its record was read is tried three times. Exit 1: something is not as it must be. Exit 2: refused.
 set -u
 zmodload zsh/datetime
@@ -24,6 +24,8 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.WindowOnThePhoneTest 17"
   "app-test.apk $app.test com.plainbrowser.app.OutsideIntentTests 5"
   "app-test.apk $app.test com.plainbrowser.app.ShareOnThePhoneTest 13"
+  "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#aWindowOfAnotherProfileIsLeft 1"
+  "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#itsHistoryComesBackAndNoOther 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#oneWindowIsLeftWithTwoTabs 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#aLateDatabaseHoldsNothingUpAndBothTabsComeBack 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#twoWindowsAreLeft 1"

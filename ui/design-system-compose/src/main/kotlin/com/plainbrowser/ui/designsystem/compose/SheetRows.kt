@@ -24,11 +24,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,15 +34,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -58,10 +53,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.plainbrowser.ui.designsystem.BorderedButton
-import com.plainbrowser.ui.designsystem.Edge
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.GlyphSize
-import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.Metrics
@@ -71,6 +64,7 @@ import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.isLargestText
+import kotlin.math.roundToInt
 
 // The rows of Plain's sheets (FeatureUI/Style.swift). A list is a LazyColumn with [SheetList]'s margins; a card is a run of rows, each with its own part
 // of the card's ground, so a long card is as lazy as its rows.
@@ -92,7 +86,9 @@ object SheetList {
     const val inset = 20f
     const val corner = 26f
     /** What the words of a row have over and under them. */
-    const val upright = 11f
+    const val upright = 15f
+    /** The lowest row: one line of words. */
+    const val lowest = 52f
 }
 
 /** A row's place in its card: the first and the last one have the card's corners, and all but the last a line under them. */
@@ -106,6 +102,17 @@ enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean
 
 @Composable internal fun style(style: TextStyle, color: PlainColor) = ComposeTextStyle(color = color.color, fontSize = style.sp.sp, fontWeight = FontWeight(style.weight))
 
+internal fun cardShape(place: CardPlace): RoundedCornerShape {
+    val top = if (place.isFirst) SheetList.corner.dp else 0.dp
+    val bottom = if (place.isLast) SheetList.corner.dp else 0.dp
+    return RoundedCornerShape(top, top, bottom, bottom)
+}
+
+/** A card's name, over it. */
+@Composable fun CardTitle(name: String, modifier: Modifier = Modifier) = Text(
+    name, modifier.fillMaxWidth().padding(start = SheetList.inset.dp, end = SheetList.inset.dp, bottom = 10.dp).semantics { heading() }, style = style(TextStyle.Headline, Palette.ink),
+)
+
 /**
  * A row on its part of a card.
  *
@@ -116,8 +123,7 @@ enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean
     place: CardPlace, modifier: Modifier = Modifier, lineFrom: Float = SheetList.inset, id: String? = null, isEnabled: Boolean = true,
     onLongPress: (() -> Unit)? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
 ) {
-    val round = SheetList.corner.dp
-    val shape = RoundedCornerShape(if (place.isFirst) round else 0.dp, if (place.isFirst) round else 0.dp, if (place.isLast) round else 0.dp, if (place.isLast) round else 0.dp)
+    val shape = cardShape(place)
     val line = Palette.paperHairline.color
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val touches = remember { MutableInteractionSource() }
@@ -135,13 +141,15 @@ enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean
                 if (isPressed || isFocused) drawRect(wash)
                 drawContent()
                 if (!place.isLast) {
-                    val thick = Edge.pixels(density).toFloat()
+                    // A list's own line is a whole point, not a pixel, and ends as far from the card's end as its words.
+                    val thick = 1.dp.toPx().roundToInt().toFloat()
                     val from = lineFrom.dp.toPx()
-                    drawRect(line, Offset(if (isMirrored) 0f else from, size.height - thick), Size(size.width - from, thick))
+                    val end = SheetList.inset.dp.toPx()
+                    drawRect(line, Offset(if (isMirrored) end else from, size.height - thick), Size(size.width - from - end, thick))
                 }
             }
             .then(if (id != null) Modifier.testTag(id) else Modifier).then(press)
-            .heightIn(min = Metrics.tapTarget.dp).padding(horizontal = SheetList.inset.dp, vertical = SheetList.upright.dp),
+            .heightIn(min = SheetList.lowest.dp).padding(horizontal = SheetList.inset.dp, vertical = SheetList.upright.dp),
         Alignment.CenterStart,
     ) { content() }
 }
@@ -230,20 +238,15 @@ private const val COLUMN = 28f
 @Composable fun <Choice> ChoiceRow(
     place: CardPlace, name: String, glyph: Glyph, choices: List<Choice>, title: (Choice) -> String, chosen: Choice, id: String? = null, choose: (Choice) -> Unit,
 ) {
-    val menu = LocalPlainMenu.current
-    var there by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var opening by remember { mutableStateOf<PlainMenu.Opening?>(null) }
     // The menu is this row's, and offers these choices. The row goes, becomes another in the same place, or has others to choose from: the menu goes.
-    DisposableEffect(menu, id, name, choices) { onDispose { opening?.close() } }
+    val anchor = rememberMenuAnchor(id, name, choices)
     CardRow(place, lineFrom = glyphRowLine(), id = id, onClick = {
         val rows = choices.map { MenuItem.Action(title(it), isOn = it == chosen) { choose(it) } }
-        opening = menu?.open(Menu(listOf(MenuSection(rows))), name) { place ->
-            there?.takeIf { it.isAttached }?.boundsInWindow()?.run { place.set(left, top, right, bottom) } != null
-        }
+        anchor.open(listOf(MenuSection(rows)), name)
     }) {
         GlyphRow(glyph) {
             Labeled(name) {
-                Row(Modifier.onGloballyPositioned { there = it }, Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
+                Row(Modifier.anchors(anchor), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
                     Text(title(chosen), style = style(TextStyle.Body, Palette.accentOnPaper))
                     PlainGlyph(Glyph.Expand, GlyphSize.Status, null, color = Palette.accentOnPaper.color)
                 }
@@ -260,7 +263,7 @@ private const val COLUMN = 28f
 @Composable fun SheetSearchRow(state: TextFieldState, prompt: String, clear: String, modifier: Modifier = Modifier, id: String? = null) {
     val ink = Palette.ink.color
     // The field is 36 high, as on the iPhone, and takes a finger on 48.
-    Box(Modifier.fillMaxWidth().heightIn(min = Metrics.tapTarget.dp), Alignment.Center) {
+    Box(modifier.fillMaxWidth().heightIn(min = Metrics.tapTarget.dp), Alignment.Center) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.07f)).heightIn(min = 36.dp).padding(start = 10.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
@@ -268,7 +271,7 @@ private const val COLUMN = 28f
             val isPrivate = isPrivateHere
             PlainGlyph(if (isPrivate) Glyph.PrivateMark else Glyph.Search, GlyphSize.inline(TextStyle.Body), null, color = (if (isPrivate) Palette.privateAccent else Palette.inkSecondary).color)
             BasicTextField(
-                state, modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
+                state, Modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
                 textStyle = style(TextStyle.Body, Palette.ink), cursorBrush = SolidColor(Palette.accentOnPaper.color), lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 decorator = { field ->

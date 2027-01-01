@@ -2,6 +2,7 @@ package com.plainbrowser.ui.shell
 
 import android.content.Context
 import com.plainbrowser.core.signposts.Signpost
+import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.SheetContent
 
 /**
@@ -13,11 +14,25 @@ fun interface FeatureSheets {
     fun of(name: String): FeatureSheet?
 }
 
+/** What the page sheet opens by its row. */
+const val HISTORY_SHEET = "history"
+
 /**
  * One of them: History, Settings, a report.
  *
  * @property title what TalkBack says when it comes: a string of :platform:strings
  * @property signpost marks that it was asked for
- * @property content made for each opening; `name` is that of the sheet, and `close` lets it go
+ * @property content made for each opening
  */
-class FeatureSheet(val title: Int, val signpost: Signpost, val content: (context: Context, name: String, close: () -> Unit) -> SheetContent)
+class FeatureSheet(val title: Int, val signpost: Signpost, val content: (context: Context, place: SheetPlace) -> SheetContent)
+
+/**
+ * What the window gives to the content of a feature's sheet.
+ *
+ * @property name the sheet's own
+ * @property menu the window's one menu, which lies over the sheet
+ */
+class SheetPlace internal constructor(val name: String, val menu: PlainMenu, private val leave: ((() -> Unit)?) -> Unit) {
+    /** @param then runs once the sheet has gone, and not when something else is opened meanwhile: a page that was tapped, another sheet */
+    fun close(then: (() -> Unit)? = null) = leave(then)
+}

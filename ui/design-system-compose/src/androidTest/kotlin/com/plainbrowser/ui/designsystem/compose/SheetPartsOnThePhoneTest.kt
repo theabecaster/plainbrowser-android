@@ -42,8 +42,11 @@ class SheetPartsOnThePhoneTest {
     }
 
     /** All that has words, in the order of the tree. */
+    /** One reader for the whole class: asked for with other flags, Android connects it anew, and it sees no window for a while. */
+    private val reader get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+
     private fun seen(): List<Seen> {
-        val root = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).rootInActiveWindow ?: return emptyList()
+        val root = reader.rootInActiveWindow ?: return emptyList()
         val all = mutableListOf<Seen>()
         fun walk(node: AccessibilityNodeInfo) {
             val words = node.text ?: node.contentDescription
@@ -203,7 +206,7 @@ class SheetPartsOnThePhoneTest {
             assertTrue("the question can be read: ${title.place}", title.place.height() >= 20 * density)
             fun lists() = mutableListOf<AccessibilityNodeInfo>().also { all ->
                 fun walk(node: AccessibilityNodeInfo) { if (node.isScrollable) all += node; for (at in 0 until node.childCount) node.getChild(at)?.let(::walk) }
-                instrumentation.uiAutomation.rootInActiveWindow?.let(::walk)
+                reader.rootInActiveWindow?.let(::walk)
             }
             val end = System.nanoTime() + 10_000_000_000
             while (seen().none { it.words == "Cancel" && it.place.height() >= 20 * density } && System.nanoTime() < end) { lists().lastOrNull()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); frames(10) }

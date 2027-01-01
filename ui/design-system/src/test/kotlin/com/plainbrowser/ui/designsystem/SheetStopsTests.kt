@@ -19,6 +19,14 @@ class SheetStopsTests {
         assertEquals(300f, fitted.height, 0f)
     }
 
+    /** Between two pixels every line and letter in it would be blurred. */
+    @Test fun itRestsOnAWholePixel() {
+        val uneven = SheetStops(window = 1001f, top = 100.25f, kinds = listOf(SheetStop.Medium, SheetStop.Large), content = null, density = 2.625f)
+        assertEquals(listOf(501f, 100f), listOf(SheetStop.Medium, SheetStop.Large).map(uneven::place))
+        assertEquals(901f, uneven.height, 0f)
+        assertEquals("a card", 100f, SheetStops(1001f, 100.25f, listOf(SheetStop.Large), 300f, 2.625f, isCard = true).place(SheetStop.Large), 0f)
+    }
+
     @Test fun aSlowReleaseGoesToTheNearestStop() {
         assertEquals(SheetStop.Medium, both.release(at = 480f, speed = 0f, canClose = true))
         assertEquals(SheetStop.Large, both.release(at = 250f, speed = 0f, canClose = true))

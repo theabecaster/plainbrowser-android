@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.testTag
@@ -105,6 +107,25 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
     layout(width, first + second) {
         upper.place(0, 0)
         lower.place(0, first)
+    }
+}
+
+/**
+ * [question] over the sheet that asks it, in a window of its own, which scrolls at the largest text.
+ *
+ * @param gone takes it off the screen; the answer runs after that
+ */
+@Composable fun AskQuestion(question: Question, gone: () -> Unit) {
+    val turns = remember(question) {
+        lateinit var turns: QuestionTurns
+        turns = QuestionTurns(question) {
+            gone()
+            turns.gone()
+        }
+        turns
+    }
+    PlainDialog(turns::cancel) {
+        QuestionContent(question, turns, Modifier.widthIn(max = 360.dp).clip(RoundedCornerShape(SheetList.corner.dp)).background(Palette.paperCard.color))
     }
 }
 

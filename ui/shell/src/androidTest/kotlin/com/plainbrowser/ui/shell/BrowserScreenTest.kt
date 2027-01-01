@@ -34,7 +34,9 @@ import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.OpenSheet
 import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageSheetCell
 import com.plainbrowser.core.browsercore.PageSheetItem
+import com.plainbrowser.core.browsercore.PageSheetRow
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
@@ -47,6 +49,9 @@ import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.GlassView
 import com.plainbrowser.ui.designsystem.LargeLabelled
+import com.plainbrowser.ui.designsystem.Menu
+import com.plainbrowser.ui.designsystem.MenuItem
+import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
@@ -57,6 +62,7 @@ import java.lang.reflect.Proxy
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,7 +104,7 @@ class BrowserScreenTest {
         override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets = super.dispatchApplyWindowInsets(this.insets())
     }
 
-    private fun inScreen(edge: Edge = Edge(32, 0, 24, 30), isFirstFrameDrawn: Boolean = true, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, more: FakeMore = FakeMore(), values: WindowValues? = null, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen, FirstFrame) -> Unit) = inWindow { activity: ComponentActivity ->
+    private fun inScreen(edge: Edge = Edge(32, 0, 24, 30), isFirstFrameDrawn: Boolean = true, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, more: FakeMore = FakeMore(), values: WindowValues? = null, arePlacesReady: Boolean = true, begins: (WindowValues) -> Unit = {}, test: (BrowserScreen, FirstFrame) -> Unit) = inWindow { activity: ComponentActivity ->
         val frame = FirstFrame()
         val screen = onMain {
             val density = activity.resources.displayMetrics.density
@@ -107,6 +113,7 @@ class BrowserScreenTest {
             val screen = BrowserScreen(
                 activity.looking(fontScale = fontScale, isPrivate = isPrivate), (values ?: WindowMemory().values(UUID.randomUUID(), isPrivate = isPrivate)).also(begins), frame, KeyHandOff { act -> activity.window.decorView.post(act) }, actions, more = more, features = features,
             )
+            screen.arePlacesReady = arePlacesReady
             screen.coverChanged = { covers += it }
             val root = Told(activity) {
                 WindowInsets.Builder()
@@ -1670,7 +1677,7 @@ class BrowserScreenTest {
 
     // --- The sheet behind More ---
 
-    private fun withMore(isPageThere: Boolean = true, more: FakeMore = FakeMore(), fontScale: Float = 1f, test: (BrowserScreen, FakeMore) -> Unit) = inScreen(fontScale = fontScale, more = more) { screen, _ ->
+    private fun withMore(isPageThere: Boolean = true, more: FakeMore = FakeMore(), fontScale: Float = 1f, arePlacesReady: Boolean = true, test: (BrowserScreen, FakeMore) -> Unit) = inScreen(fontScale = fontScale, more = more, arePlacesReady = arePlacesReady) { screen, _ ->
         onMain { if (isPageThere) screen.show(onPage, page) else screen.show(ChromeState(hasTab = true), PillPage()) }
         screen.press(R.id.browserMore)
         eventually("the sheet", true) { screen.isSheetOpen }
@@ -1747,15 +1754,18 @@ class BrowserScreenTest {
         assertFalse(onMain { screen.isFieldShown })
     }
 
-    /** By the shell's own rule. Without one row there would be a sheet of bare paper. */
+    /** By the shell's own rule: the app's places are there without a page too. */
     @Test
-    fun moreIsThereWithSomethingBehindIt() = inScreen(more = FakeMore(isThere = null)) { screen, _ ->
-        fun isMoreThere() = onMain { screen.findViewById<View>(R.id.browserMore)?.isClickable == true }
-        onMain { screen.show(ChromeState(hasTab = true), PillPage()) }
-        frames(20)
-        assertFalse("nothing to offer without a page", isMoreThere())
-        onMain { screen.show(onPage, page) }
-        eventually("and back with one", true) { screen.findViewById<View>(R.id.browserMore)?.isClickable == true }
+    fun moreIsThereWithoutAPage() = withMore(isPageThere = false, more = FakeMore(isThere = null), arePlacesReady = false) { _, more ->
+        assertEquals(listOf(PageSheetRow.One(PageSheetCell(PageSheetItem.History, isEnabled = false))), onMain { more.model.value.rows })
+    }
+
+    @Test
+    fun thePlacesWakeInAnOpenSheet() = withMore(arePlacesReady = false) { screen, more ->
+        fun history() = more.model.value.rows.filterIsInstance<PageSheetRow.One>().single { it.cell.item == PageSheetItem.History }.cell
+        assertFalse(onMain { history().isEnabled })
+        onMain { screen.arePlacesReady = true }
+        assertTrue(onMain { history().isEnabled })
     }
 
     /** What changes on the page while it is open moves no row under a finger. */
@@ -1911,11 +1921,13 @@ class BrowserScreenTest {
 
     // --- The sheets of the features ---
 
-    private var closeFeature: () -> Unit = {}
+    private var closeFeature: ((() -> Unit)?) -> Unit = {}
+    private var menuOfFeature: PlainMenu? = null
     /** A list with a search in it. */
     private val features = FeatureSheets { name ->
-        if (name != "birds") null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, _, close ->
-            closeFeature = close
+        if (name != "birds" && name != HISTORY_SHEET) null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
+            closeFeature = place::close
+            menuOfFeature = place.menu
             object : SheetContent {
                 override val view = EditText(context).apply { setText("birds") }
                 override fun setFoot(pixels: Int) = Unit
@@ -1936,7 +1948,7 @@ class BrowserScreenTest {
         }
         frames(30)
         onMain {
-            closeFeature()
+            closeFeature(null)
             assertFalse("while the first still leaves", screen.present("birds") { asked += "never" })
         }
         eventually("told once", listOf("closed")) { asked.toList() }
@@ -1959,6 +1971,53 @@ class BrowserScreenTest {
         }
         eventually("in its place", listOf("true")) { asked.toList() }
         assertTrue(onMain { screen.birds()?.isOpen == true })
+    }
+
+    @Test
+    fun historyComesOnceThePageSheetHasGone() = withMore { screen, more ->
+        onMain {
+            more.actions.chosen(PageSheetItem.History)
+            assertNull("not over it", screen.birds())
+        }
+        eventually("in its place", true) { screen.birds()?.isOpen == true }
+    }
+
+    /** A page that was tapped in it loads once it has gone, and not if something else was opened meanwhile. */
+    @Test
+    fun whatWasChosenInAFeaturesSheetWaitsUntilItHasGone() {
+        for (isCommand in listOf(false, true)) inScreen { screen, _ ->
+            asked.clear()
+            onMain { screen.show(onPage, page); assertTrue(screen.present("birds") { asked += "closed" }) }
+            frames(30)
+            onMain {
+                closeFeature { asked += "page" }
+                closeFeature { asked += "never" }
+                assertEquals("not over it", emptyList<String>(), asked)
+                if (isCommand) screen.clear { asked += "command" }
+            }
+            eventually("gone", 0) { screen.covers().size }
+            assertEquals(if (isCommand) setOf("closed", "command") else setOf("page", "closed"), onMain { asked.toSet() })
+        }
+    }
+
+    /** The bar's menu may have been made long before the sheet. Back takes the menu first. */
+    @Test
+    fun theMenuOfAFeaturesSheetLiesOverIt() = inScreen { screen, _ ->
+        onMain { screen.show(onPage, page, HistoryReach(back = true)); screen.find(R.id.browserBack).performLongClick() }
+        eventually("the bar's", 1) { screen.covers().size }
+        assertTrue(onMain { screen.back() })
+        eventually("gone", 0) { screen.covers().size }
+        onMain { assertTrue(screen.present("birds")) }
+        frames(30)
+        val menu = onMain { menuOfFeature!! }
+        onMain {
+            menu.open(Menu(listOf(MenuSection(listOf(MenuItem.Action("Today") {})))), "Clear") { it.set(10f, 200f, 90f, 260f); true }
+            assertTrue("over it", screen.indexOfChild(menu) > screen.indexOfChild(screen.birds()))
+            assertNotNull("Back is told", screen.backState(BackState()).menu)
+            assertTrue(screen.back())
+            assertFalse(menu.isOpen)
+            assertTrue("the sheet stays", screen.birds()!!.isOpen)
+        }
     }
 
     /** What ends as a sheet comes may ask for one itself. The place is taken: the later one is told so, whichever sheet it is that comes. */
@@ -2016,6 +2075,41 @@ class BrowserScreenTest {
             onMain { screen.keep() }
         }
         assertNull(values.sheet)
+    }
+
+    /** It shows what a profile has, and a window whose store is late does not know its own. */
+    @Test
+    fun aFeaturesSheetWaitsUntilTheWindowIsKnown() = inScreen(isFirstFrameDrawn = false, arePlacesReady = false, begins = { it.sheet = OpenSheet("birds") }) { screen, frame ->
+        onMain(frame::drawn)
+        frames(10)
+        onMain {
+            assertNull("nothing of it is made", screen.birds())
+            assertFalse("nor by its name", screen.present("birds"))
+            screen.keep()
+            screen.arePlacesReady = true
+            assertNull("not in the same turn: the window may get another screen in it", screen.birds())
+        }
+        eventually("it comes", true) { screen.birds()?.isOpen == true }
+    }
+
+    /** More leads to the same places. */
+    @Test
+    fun thePageSheetWaitsUntilTheWindowIsKnown() = inScreen(isFirstFrameDrawn = false, arePlacesReady = false, begins = { it.sheet = OpenSheet(BrowserScreen.SHEET, "Large") }) { screen, frame ->
+        onMain(frame::drawn)
+        frames(10)
+        assertFalse(onMain { screen.isSheetOpen })
+        onMain { screen.arePlacesReady = true }
+        eventually("it comes", true) { screen.isSheetOpen }
+    }
+
+    @Test
+    fun aSheetThatComesBackLateStaysAwayFromAnOpenField() = inScreen(arePlacesReady = false, begins = { it.sheet = OpenSheet("birds") }) { screen, _ ->
+        frames(10)
+        screen.press(R.id.browserAddress)
+        eventually("the field", true) { screen.isFieldFocused }
+        onMain { screen.arePlacesReady = true }
+        frames(10)
+        assertNull(onMain { screen.birds() })
     }
 
     /** From another version of Plain. */

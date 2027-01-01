@@ -11,12 +11,12 @@ import org.junit.After
 import org.junit.Before
 
 /** What the tests of real pages in Plain's own windows share (docs/plan/02, step 7.3). The pages come from here and never from the network. */
-abstract class PagesTest {
+abstract class PagesTest(private val hasFieldSheet: Boolean = true) {
     protected lateinit var first: BrowserActivity
         private set
     protected val services get() = (instrumentation.targetContext.applicationContext as PlainApplication).services
 
-    @Before fun begin() { first = launch() }
+    @Before fun begin() { first = launch(hasFieldSheet = hasFieldSheet) }
 
     @After fun end() = onMain {
         for (window in windows.store.windows) {

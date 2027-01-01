@@ -17,6 +17,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.coroutines.core)
 
+    testImplementation(libs.junit4)
+
     // The window of the tests on a phone.
     debugApi(libs.androidx.activity)
     androidTestImplementation(project(":testing:phone"))

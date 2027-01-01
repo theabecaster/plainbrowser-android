@@ -69,8 +69,8 @@ internal fun checkOursInFront() {
 }
 
 /** A window in a task of its own. The first one comes through the tests' entry, and makes the process an isolated run. */
-internal fun launch(entry: String = "TestEntry"): BrowserActivity =
-    start(entry, Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf(TestIsolation.IN_MEMORY, "-PlainFieldSheet"))
+internal fun launch(entry: String = "TestEntry", hasFieldSheet: Boolean = true): BrowserActivity =
+    start(entry, Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOfNotNull(TestIsolation.IN_MEMORY, "-PlainFieldSheet".takeIf { hasFieldSheet }))
 
 /** Without [flags] as the launcher starts Plain: the task that is there comes to the front. */
 internal fun start(entry: String, flags: Int, arguments: List<String>): BrowserActivity {
@@ -166,9 +166,19 @@ internal fun BrowserActivity.openSheet() {
 }
 
 /** This node and all below it. Compose answers no search by text, only node by node. */
-private fun AccessibilityNodeInfo.all(): Sequence<AccessibilityNodeInfo> = sequence {
+internal fun AccessibilityNodeInfo.all(): Sequence<AccessibilityNodeInfo> = sequence {
     yield(this@all)
     for (index in 0 until childCount) getChild(index)?.let { yieldAll(it.all()) }
+}
+
+/** Presses what has this id in the sheet, once it is there and awake. */
+internal fun pressInSheet(id: String) {
+    val found = waitFor {
+        // What was read before may be old: Compose need not tell this reader of every change.
+        automation.clearCache()
+        automation.rootInActiveWindow?.all()?.firstOrNull { it.viewIdResourceName == id && it.isEnabled }
+    }
+    check(checkNotNull(found) { "no $id among ${automation.rootInActiveWindow?.all()?.mapNotNull { it.viewIdResourceName }?.toList()}" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { id }
 }
 
 /** The field in Compose, as a screen reader finds it. Compose puts the name of a field on a node of its own below it. */

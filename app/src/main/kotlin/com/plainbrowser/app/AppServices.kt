@@ -10,7 +10,9 @@ import android.os.Process
 import android.os.SystemClock
 import com.plainbrowser.core.browsercore.BackgroundWork
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.Idna
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SharedPage
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
@@ -53,6 +55,8 @@ import com.plainbrowser.platform.android.storeFolder
 import com.plainbrowser.platform.android.systemAccess
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.feature.sheets.HistoryModel
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.time.Clock
@@ -270,6 +274,13 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
 
     internal val visits by lazyVisits
+
+    /**
+     * For one opening of the History screen. A delete goes on when the window has gone.
+     *
+     * @param profile null: the window has none that is known. Then every read and change fails, and none falls to another profile.
+     */
+    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { core().databases.database(checkNotNull(profile) { "no window" }) }, main, cleared = { Haptics.play(HapticKind.Success) })
 
     /** A window leaves the screen, and Plain may end at any moment. */
     internal fun writeOwed() {

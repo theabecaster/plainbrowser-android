@@ -82,11 +82,17 @@ import com.plainbrowser.ui.designsystem.PlainWindow
 import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.withPrivateLook
+import com.plainbrowser.ui.feature.sheets.PageListActions
+import com.plainbrowser.ui.feature.sheets.historySheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
+import com.plainbrowser.ui.shell.FeatureSheet
+import com.plainbrowser.ui.shell.FeatureSheets
+import com.plainbrowser.ui.shell.HISTORY_SHEET
 import com.plainbrowser.ui.shell.PageStateView
 import com.plainbrowser.ui.shell.PageStep
 import com.plainbrowser.ui.shell.SearchDrawings
+import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.WindowReader
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
@@ -296,6 +302,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** The stored tabs are read, or this start goes on without them. */
     private fun settle() {
+        arePlacesReady = true
+        screen.arePlacesReady = true
         // Coal ends now, also when no tab could be read and so none has said so.
         windows.nextScreen(windows.store.window(id), isPrivate, values)?.let(::change)
         search.storeChanged()
@@ -327,7 +335,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         this.isPrivate = isPrivate
         picture.shows(isPrivate)
         values = windows.memory.values(id, isPrivate)
-        screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet))
+        screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet), features)
+        screen.arePlacesReady = arePlacesReady
         screen.coverChanged = { backTurns() }
         screen.fieldFocusChanged = ::tellKeys
         screen.source = search
@@ -673,6 +682,26 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             nothingThere()
             screen.say(Toast(getString(Words.string.s_that_window_was_closed_92893cbb)))
         }
+    }
+
+    // --- The app's places ---
+
+    private var arePlacesReady = false
+    /** The window's, once it is known; never the ordinary one in its place. */
+    private val profile get() = windows.store.window(id)?.profileID
+    private val features = FeatureSheets { name ->
+        when (name) {
+            HISTORY_SHEET -> FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
+                historySheet(context, place.name, place.menu, services.history(profile), PagesOf(place))
+            }
+            else -> null
+        }
+    }
+
+    private inner class PagesOf(private val sheet: SheetPlace) : PageListActions {
+        override fun open(url: String) = sheet.close { load(url) }
+        override fun copy(url: String) = asked.copy(url)
+        override fun done() = sheet.close()
     }
 
     private val shape = Configuration()

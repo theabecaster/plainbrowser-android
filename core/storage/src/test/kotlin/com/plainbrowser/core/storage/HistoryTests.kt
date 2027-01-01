@@ -8,6 +8,10 @@ import com.plainbrowser.core.browsercore.HistoryQuery
 import com.plainbrowser.core.browsercore.VisitKind
 import kotlin.time.Duration.Companion.microseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -310,6 +314,19 @@ class HistoryTests {
 
     private companion object {
         const val DAY = 86_400
+    }
+
+    @Test fun historyTellsOfItsChangesAndOfNoOtherList() = inMemory { database ->
+        val told = Channel<Unit>(Channel.UNLIMITED)
+        val watch = launch { database.historyChanges().collect(told::send) }
+        told.receive()
+        database.apply(change("https://a.example/", "A"))
+        withTimeout(5_000) { told.receive() }
+        database.addFavorite("https://a.example/", "A")
+        assertNull(withTimeoutOrNull(200) { told.receive() })
+        database.history.deleteHistory("https://a.example/")
+        withTimeout(5_000) { told.receive() }
+        watch.cancel()
     }
 
     @Test fun aLimitOfNothingFindsNothing() = inMemory { database ->

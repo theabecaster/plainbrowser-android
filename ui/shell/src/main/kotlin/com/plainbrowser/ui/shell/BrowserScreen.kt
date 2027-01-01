@@ -190,7 +190,10 @@ class BrowserScreen(
     private val sheet by lazySheet
 
     /** A feature's sheet, from [present] until it is gone. */
-    private class Feature(val name: String, val sheet: PlainSheet)
+    private class Feature(val name: String, val sheet: PlainSheet) {
+        /** What was chosen in it, which it leaves for. */
+        var then: (() -> Unit)? = null
+    }
     private var feature: Feature? = null
 
     /** The sheet that lies over the page, if one does: there is never a second one. */
@@ -215,7 +218,10 @@ class BrowserScreen(
 
     private val lazyMenu = lazy(LazyThreadSafetyMode.NONE) {
         PlainMenu(context).also {
-            it.changed = { coversChanged() }
+            it.changed = {
+                if (it.isOpen) menuOpening = nextOpening()
+                coversChanged()
+            }
             it.clearPart = room.clear
             addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
@@ -264,7 +270,13 @@ class BrowserScreen(
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.pressed = ::pressed
-        bar.pill.setOnClickListener { firstFrame.after { openField() } }
+        bar.pill.setOnClickListener {
+            firstFrame.after {
+                // A sheet that comes back late would lie over what they type now.
+                waiting = null
+                openField()
+            }
+        }
         bar.pill.onReload = { firstFrame.after(actions::reload) }
         bar.pill.onStop = { firstFrame.after(actions::stop) }
         bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
@@ -385,7 +397,6 @@ class BrowserScreen(
     private fun openMenu(menu: Menu, button: BarButton) {
         if (menu.sections.isEmpty() || isCovered) return
         val plain = lazyMenu.value
-        menuOpening = nextOpening()
         button.handTo(plain::follow)
         bar.gate.menuOpened()
         val opening = plain.open(menu, button) {
@@ -980,14 +991,20 @@ class BrowserScreen(
     private var fieldOpening: UUID? = null
     private fun nextOpening() = UUID(0, ++openings)
 
+    /** The first frame has come. */
+    private var mayReopen = false
+
     private fun reopen() {
         if (!isAttachedToWindow) return
+        mayReopen = true
         // The field first: the sheet lies over it, and takes the keys from it.
         values.address?.let {
             values.address = null
             // A field that is open has newer words.
             if (!isFieldOpen) openField(it)
         }
+        // Every sheet: each shows or leads to what the window's profile has, and nobody knows that before.
+        if (!arePlacesReady) return
         val was = waiting ?: return
         val feature = features.of(was.id)
         if (feature == null) open(SheetStop.entries.firstOrNull { it.name == was.stop } ?: more.stops.first()) else open(was.id, feature)
@@ -1032,14 +1049,14 @@ class BrowserScreen(
 
     /**
      * Opens the feature's sheet [name] over all of the screen, a card where the window is wide. Under another sheet, also one that still leaves, it does not come: what a sheet leads to is asked for
-     * once that has gone.
+     * once that has gone. Nor before the window's store is read: until then nobody knows whose history it would show.
      *
      * @param closed runs once it is gone, whatever closed it; not in a window that Android has made anew meanwhile
      * @return whether it opens
      */
     fun present(name: String, closed: () -> Unit = {}): Boolean {
         val feature = features.of(name) ?: return false
-        if (isPlaceTaken || isSheetShown || this.feature != null || !isAttachedToWindow) return false
+        if (!arePlacesReady || isPlaceTaken || isSheetShown || this.feature != null || !isAttachedToWindow) return false
         Signposter.event(feature.signpost)
         open(name, feature, closed)
         return true
@@ -1049,13 +1066,27 @@ class BrowserScreen(
         waiting = null
         // On its first page, whatever an opening before remembered: also one that comes back.
         values.forget(name)
-        lateinit var sheet: PlainSheet
-        val content = feature.content(context, name) { sheet.close() }
-        sheet = PlainSheet(context, content, listOf(SheetStop.Large), context.getString(feature.title))
-        this.feature = Feature(name, sheet)
+        lateinit var opened: Feature
+        val menu = lazyMenu.value
+        val content = feature.content(context, SheetPlace(name, menu) { then ->
+            if (opened.sheet.isOpen) {
+                opened.then = then
+                opened.sheet.close()
+            }
+        })
+        val sheet = PlainSheet(context, content, listOf(SheetStop.Large), context.getString(feature.title))
+        opened = Feature(name, sheet)
+        this.feature = opened
         // As a window goes, its sheet's content has left it before the sheet, and nobody closed anything.
-        join(sheet) { if (content.view.isAttachedToWindow) closed() }
+        join(sheet) {
+            if (content.view.isAttachedToWindow) {
+                opened.then?.invoke()
+                closed()
+            }
+        }
         rise(sheet)
+        // Made before the sheet, it would lie under it.
+        Cover.bringToFront(menu)
     }
 
     private val inWindow = IntArray(2)
@@ -1074,8 +1105,19 @@ class BrowserScreen(
     /** What was chosen in the sheet, which goes first. */
     private var afterSheet: (() -> Unit)? = null
 
+    /** The app's places dim until the window's store has been read. */
+    var arePlacesReady = false
+        set(value) {
+            if (field == value) return
+            field = value
+            // A place that waits under a finger comes alive where it stands.
+            if (isSheetOpen && feature == null) pageSheet.value = sheetModel()
+            // Not at once: whoever tells it may put another screen here in the same turn.
+            if (value && mayReopen) post(::reopen)
+        }
+
     /** Without storage behind it yet: marks, profiles and the site's choices come with their steps. */
-    private fun sheetModel() = PageSheetModel.of(rules, page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, site = site) } ?: PageSheetFacts(), isBuiltForSite = more::has)
+    private fun sheetModel() = PageSheetModel.of(rules, page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, site = site, arePlacesReady = arePlacesReady) } ?: PageSheetFacts(arePlacesReady = arePlacesReady), isBuiltForSite = more::has)
 
     private inner class SheetTaps : PageSheetActions {
         /** What leads elsewhere waits until the sheet has gone. */
@@ -1089,6 +1131,7 @@ class BrowserScreen(
                 PageSheetItem.Reload -> close(actions::reload)
                 PageSheetItem.Stop -> close(actions::stop)
                 PageSheetItem.Share -> close(actions::share)
+                PageSheetItem.History -> close { val _ = present(HISTORY_SHEET) }
                 else -> error("${item.name} waits for ${item.waitsFor}")
             }
         }
@@ -1119,7 +1162,6 @@ class BrowserScreen(
         val menu = lazyMenu.value
         // Made before the sheet, it would lie under it.
         Cover.bringToFront(menu)
-        menuOpening = nextOpening()
         siteOpening = menu.open(siteMenu(), null, closed = ::gone) { sheet.place(PageSheetItem.SiteSettings.id, it) }
     }
 
@@ -1139,6 +1181,7 @@ class BrowserScreen(
     fun keep() {
         // Its page may be another one by the time the sheet has gone.
         afterSheet = null
+        feature?.then = null
         val text = field?.text?.takeIf { isFieldOpen }
         // Without a field of ours, one that waits for the first frame is still wanted.
         if (field != null) values.address = text?.let { FieldText("${it.text}", maxOf(it.selectionStart, 0), maxOf(it.selectionEnd, 0)) }
@@ -1160,6 +1203,7 @@ class BrowserScreen(
     override fun clear(then: () -> Unit) {
         waiting = null
         afterSheet = null
+        feature?.then = null
         dropLabel()
         leaveField()
         if (!isSheetShown && !isMenuShown) return then()

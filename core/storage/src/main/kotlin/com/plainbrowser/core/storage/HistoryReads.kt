@@ -9,7 +9,9 @@ import com.plainbrowser.core.browsercore.correctionHistoryPages
 import com.plainbrowser.core.sqlite.Database
 import com.plainbrowser.core.sqlite.StatementArguments
 import com.plainbrowser.core.sqlite.arguments
+import com.plainbrowser.core.sqlite.observe
 import com.plainbrowser.core.sqlite.questionMarks
+import kotlinx.coroutines.flow.Flow
 
 // What is read of history, beside the address bar's search (iOS: Storage/History.swift). None of them waits for what is not written yet.
 
@@ -18,6 +20,9 @@ suspend fun AppDatabase.recentVisits(limit: Int): List<HistoryVisit> = if (limit
 
 private fun newestVisits(db: Database, limit: Int): List<HistoryVisit> =
     HistoryVisit.fetchAll(db, """SELECT ${HistoryVisit.table.projection} FROM "historyVisit" ORDER BY "visitedAt" DESC LIMIT ?""", arguments(limit))
+
+/** Once as it begins, then after each change of the visits. */
+fun AppDatabase.historyChanges(): Flow<Unit> = writer.observe(setOf("historyVisit")) {}
 
 /**
  * For the History screen, the newest first: every visit for an empty text, else those to pages whose title or address has a word beginning with

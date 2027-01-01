@@ -47,7 +47,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     // Another tab cannot be reached before the switcher.
     NewTab("more.newTab", "03 P3-20"),
     AllTabs("more.allTabs", "03 P3-20"),
-    History("menu.history", "03 P3-40"),
+    History("menu.history"),
     ReadingList("menu.readingList", "03 P3-40"),
     Packages("menu.packages", "03 P3-41"),
     Favorites("menu.editFavorites", "03 P3-40"),
