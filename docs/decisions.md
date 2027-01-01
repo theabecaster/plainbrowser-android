@@ -777,6 +777,8 @@ decides the rest.
 - **In higher contrast the word that deletes is ours:** a quarter of the way to black by day and to white by night, so it has 4.5 to 1 and more on its button and on paper. On menus and cards it stays the iPhone's red.
 - **A toast's long action keeps the iPhone's 8 dp to the paper's edge,** where the sentence has 16. No action of the iPhone is long enough to show it.
 - **The iPhone's palette row in Listen's menu is not in our menu yet.** It comes with Listen.
+- **A lift past half of a row does what the button at its start says,** and from there on the row resists. The button at its end, which deletes, does that only after a pull over nearly the whole row (`SwipeRules.END_ACTS_FROM`), and its word goes to the row's side where the lift would do it. A button as wide as half of a narrow row moves these lines, or the open row would act at the next touch.
+- **A row's button comes in its own time,** once the finger has pulled the row 50 dp, and grows with the row after that. A lift from 20 dp on opens a shut row, with or without the button in sight.
 - **Nothing lies over a row that stands open.** It takes the closing tap itself, and its button is one of its own for TalkBack, Switch Access and Voice Access. A surface over the row would hide both from them.
 
 ## 2026-12-28: Our own sheet (SP-11, P3-05)

@@ -13,6 +13,7 @@ import com.plainbrowser.core.sqlite.arguments
 import com.plainbrowser.core.sqlite.decode
 import com.plainbrowser.core.sqlite.decodeOrNull
 import com.plainbrowser.core.sqlite.doubleOrNull
+import com.plainbrowser.core.sqlite.observe
 import java.io.ByteArrayOutputStream
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
@@ -21,6 +22,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -150,6 +152,9 @@ suspend fun AppDatabase.readingList(text: String = "", limit: Int = FixedChoices
         )
     }
 }
+
+/** Once at the start, then after each change of the list, whoever made it. */
+fun AppDatabase.readingListChanges(): Flow<Unit> = writer.observe(setOf("readingListItem")) {}
 
 suspend fun AppDatabase.hasUnreadReadingList(): Boolean =
     writer.read { db -> db.fetchOne("SELECT EXISTS (SELECT 1 FROM readingListItem WHERE readAt IS NULL)") { it.long(0) } == 1L }

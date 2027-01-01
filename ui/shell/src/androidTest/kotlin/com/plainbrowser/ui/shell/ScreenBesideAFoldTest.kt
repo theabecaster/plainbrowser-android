@@ -47,6 +47,7 @@ class ScreenBesideAFoldTest {
         override fun held(address: String) = com.plainbrowser.core.browsercore.HeldPage(address, null, null)
         override fun marks(page: com.plainbrowser.core.browsercore.HeldPage, then: (com.plainbrowser.core.browsercore.PageMarks?) -> Unit) = then(null)
         override fun setFavorite(page: com.plainbrowser.core.browsercore.HeldPage, isOne: Boolean) = {}
+        override fun setSaved(page: com.plainbrowser.core.browsercore.HeldPage, isOne: Boolean) = {}
         override fun share(page: com.plainbrowser.core.browsercore.HeldPage) = Unit
         override fun back() = Unit
         override fun forward() = Unit

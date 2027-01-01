@@ -22,7 +22,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     Share("menu.share"),
 
     Favorite("menu.favorite"),
-    ReadLater("menu.readLater", "03 P3-40"),
+    ReadLater("menu.readLater"),
     Package("menu.savePackage", "02 7.22"),
     Send("menu.sendInPlain", "05"),
     Comments("menu.siteComments", "03 P3-45"),
@@ -47,7 +47,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     NewTab("more.newTab", "03 P3-20"),
     AllTabs("more.allTabs", "03 P3-20"),
     History("menu.history"),
-    ReadingList("menu.readingList", "03 P3-40"),
+    ReadingList("menu.readingList"),
     Packages("menu.packages", "03 P3-41"),
     Favorites("menu.editFavorites"),
     Settings("menu.settings", "03 P3-40"),

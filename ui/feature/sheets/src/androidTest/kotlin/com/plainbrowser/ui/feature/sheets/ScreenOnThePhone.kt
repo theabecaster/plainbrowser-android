@@ -136,12 +136,18 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
         goes(from, place.exactCenterY(), from + place.width() * by, place.exactCenterY(), ends)
     }
 
+    /** From just beside Back's zone at the right edge to the left edge of the screen, over nearly all of the row at [place]. */
+    protected fun pullsAcross(place: Rect, density: Float, ends: Int = MotionEvent.ACTION_UP, lift: Float = 1f, isTold: Boolean = false, holds: () -> Unit = {}) =
+        goes(place.right - 20 * density, place.exactCenterY(), 2 * density, place.exactCenterY(), ends, lift = lift, isTold = isTold, holds = holds)
+
     /**
      * @param ends [MotionEvent.ACTION_CANCEL]: Android takes the gesture away, and no finger lifts
      * @param second where a second finger comes down beside the first once that rests, and how far it goes down before it lifts again
+     * @param lift the part of the way where it lifts, back from the end
+     * @param isTold moves lead back there; else only the lift itself says so
      * @param holds runs before that
      */
-    protected fun goes(fromX: Float, fromY: Float, toX: Float, toY: Float, ends: Int = MotionEvent.ACTION_UP, second: Pair<Float, Float>? = null, holds: () -> Unit = {}) {
+    protected fun goes(fromX: Float, fromY: Float, toX: Float, toY: Float, ends: Int = MotionEvent.ACTION_UP, second: Pair<Float, Float>? = null, lift: Float = 1f, isTold: Boolean = false, holds: () -> Unit = {}) {
         val down = SystemClock.uptimeMillis()
         fun touch(action: Int, part: Float) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, fromX + (toX - fromX) * part, fromY + (toY - fromY) * part, 0).run {
             source = InputDevice.SOURCE_TOUCHSCREEN
@@ -150,35 +156,44 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
         }
         // The speed of a finger, and none at its lift.
         fun paces() = Thread.sleep(16)
-        touch(MotionEvent.ACTION_DOWN, 0f)
-        for (step in 1..20) {
-            touch(MotionEvent.ACTION_MOVE, step / 20f)
-            paces()
-        }
-        repeat(8) { touch(MotionEvent.ACTION_MOVE, 1f); paces() }
-        second?.let { (y, by) ->
-            fun both(action: Int, at: Float) {
-                val fingers = Array(2) { id -> MotionEvent.PointerProperties().also { it.id = id; it.toolType = MotionEvent.TOOL_TYPE_FINGER } }
-                val places = listOf(toY, at).map { place -> MotionEvent.PointerCoords().also { it.x = toX; it.y = place; it.pressure = 1f; it.size = 1f } }.toTypedArray()
-                MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 2, fingers, places, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).run {
-                    assertTrue(instrumentation.uiAutomation.injectInputEvent(this, true))
-                    recycle()
-                }
+        lifts({ touch(MotionEvent.ACTION_CANCEL, 1f) }) {
+            touch(MotionEvent.ACTION_DOWN, 0f)
+            for (step in 1..20) {
+                touch(MotionEvent.ACTION_MOVE, step / 20f)
                 paces()
             }
-            val other = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
-            both(MotionEvent.ACTION_POINTER_DOWN or other, y)
-            for (step in 1..20) both(MotionEvent.ACTION_MOVE, y + by * step / 20)
-            both(MotionEvent.ACTION_POINTER_UP or other, y + by)
+            repeat(8) { touch(MotionEvent.ACTION_MOVE, 1f); paces() }
+            second?.let { (y, by) ->
+                fun both(action: Int, at: Float) {
+                    val fingers = Array(2) { id -> MotionEvent.PointerProperties().also { it.id = id; it.toolType = MotionEvent.TOOL_TYPE_FINGER } }
+                    val places = listOf(toY, at).map { place -> MotionEvent.PointerCoords().also { it.x = toX; it.y = place; it.pressure = 1f; it.size = 1f } }.toTypedArray()
+                    MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 2, fingers, places, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).run {
+                        assertTrue(instrumentation.uiAutomation.injectInputEvent(this, true))
+                        recycle()
+                    }
+                    paces()
+                }
+                val other = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+                both(MotionEvent.ACTION_POINTER_DOWN or other, y)
+                for (step in 1..20) both(MotionEvent.ACTION_MOVE, y + by * step / 20)
+                both(MotionEvent.ACTION_POINTER_UP or other, y + by)
+            }
+            holds()
+            if (isTold) for (step in 1..10) { touch(MotionEvent.ACTION_MOVE, 1 + (lift - 1) * step / 10); paces() }
         }
-        holds()
-        touch(ends, 1f)
+        touch(ends, lift)
+    }
+
+    /** A finger that a red case leaves on the screen makes Android refuse every touch of the cases behind it. */
+    private fun lifts(cancel: () -> Unit, gesture: () -> Unit) = try { gesture() } catch (red: Throwable) {
+        val _ = runCatching(cancel)
+        throw red
     }
 
     /** A finger on the row's middle that goes quickly through the places [by], parts of its width, then stands still without a word for [still] and lifts. */
     protected fun dragsAndRests(row: AccessibilityNodeInfo, vararg by: Float, still: Long) {
         val place = Rect().also(row::getBoundsInScreen)
-        val from = place.right - place.width() * 0.15f
+        val from = if (by.first() < 0) place.right - place.width() * 0.15f else place.left + place.width() * 0.15f
         val down = SystemClock.uptimeMillis()
         // Each move says 8 ms, however long the device takes to hear it: else a slow one has no speed to forget.
         var time = down
@@ -187,11 +202,13 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
             assertTrue(instrumentation.uiAutomation.injectInputEvent(this, true))
             recycle()
         }
-        touch(MotionEvent.ACTION_DOWN, 0f)
         var at = 0f
-        for (next in by) {
-            for (step in 1..6) { Thread.sleep(8); time += 8; touch(MotionEvent.ACTION_MOVE, at + (next - at) * step / 6) }
-            at = next
+        lifts({ touch(MotionEvent.ACTION_CANCEL, at) }) {
+            touch(MotionEvent.ACTION_DOWN, 0f)
+            for (next in by) {
+                for (step in 1..6) { Thread.sleep(8); time += 8; touch(MotionEvent.ACTION_MOVE, at + (next - at) * step / 6) }
+                at = next
+            }
         }
         Thread.sleep(still)
         time += 8 + still

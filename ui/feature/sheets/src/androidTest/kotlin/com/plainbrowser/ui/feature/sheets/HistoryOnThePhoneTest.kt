@@ -178,9 +178,9 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
     /** Past the line, but no finger lifted there: the row goes back. A finger that rests there and lifts deletes (`aLongSwipeDeletesAtOnceAndTheOtherWayDoesNothing`). */
     @Test fun aSwipeThatAndroidTakesAwayDeletesNothing() {
         val store = Store(some)
-        inSheet(store) { _ ->
+        inSheet(store) { activity ->
             val place = Rect().also(row("Example")::getBoundsInScreen)
-            drags(row("Example"), -0.75f, ends = MotionEvent.ACTION_CANCEL)
+            pullsAcross(place, activity.resources.displayMetrics.density, ends = MotionEvent.ACTION_CANCEL)
             frames()
             assertEquals(0, store.deletes)
             // It is back in its place: a tap opens the page.
@@ -228,36 +228,20 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
 
     @Test fun aLongSwipeDeletesAtOnceAndTheOtherWayDoesNothing() {
         val store = Store(some)
-        inSheet(store) { _ ->
+        inSheet(store) { activity ->
             drags(row("Example"), 0.7f)
             frames()
             has("Example")
+            val place = Rect().also(row("Example")::getBoundsInScreen)
             drags(row("Example"), -0.75f)
-            until("deleted") { store.deletes == 1 }
-            hasNot("Example")
-            has("Birds of the coast")
-        }
-    }
-
-    /** The way back was quick, and the finger rested after it: past the line only its place counts. */
-    @Test fun aFingerThatRestedPastTheLineDeletes() {
-        val store = Store(some)
-        inSheet(store) { _ ->
-            dragsAndRests(row("Example"), -0.8f, -0.65f, still = 1_000)
-            // A row that is pushed aside has no words for the reader either: the store knows.
-            until("deleted") { store.deletes == 1 }
-            hasNot("Example")
-            has("Birds of the coast")
-        }
-    }
-
-    /** The same way without the rest: it is on its way back, and the row stays. */
-    @Test fun aFingerThatFliesBackDeletesNothing() {
-        val store = Store(some)
-        inSheet(store) { _ ->
-            dragsAndRests(row("Example"), -0.8f, -0.65f, still = 0)
             frames()
-            assertEquals(0, store.deletes)
+            assertEquals("three quarters of the row", 0, store.deletes)
+            tapOn(place.left + place.width() / 20, place.centerY())
+            frames()
+            pullsAcross(place, activity.resources.displayMetrics.density)
+            until("deleted") { store.deletes == 1 }
+            hasNot("Example")
+            has("Birds of the coast")
         }
     }
 

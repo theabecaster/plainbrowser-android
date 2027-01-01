@@ -124,6 +124,8 @@ interface BrowserActions {
 
     /** Saves it at once. @return what the person feels of it, for when the sheet has gone */
     fun setFavorite(page: HeldPage, isOne: Boolean): () -> Unit
+    /** The same for the reading list. */
+    fun setSaved(page: HeldPage, isOne: Boolean): () -> Unit
 
     /** The pages that the one on screen can go back or forward to, nearest first. It may be fewer than there are, or none. */
     fun history(forward: Boolean): List<PageStep>
@@ -1091,7 +1093,9 @@ class BrowserScreen(
         if (!arePlacesReady) return
         val was = waiting ?: return
         val feature = features.of(was.id)
-        if (feature == null) open(SheetStop.entries.firstOrNull { it.name == was.stop } ?: more.stops.first()) else open(was.id, feature)
+        if (feature != null) return open(was.id, feature)
+        // The field that came back may lie under it.
+        openWithMarks(SheetStop.entries.firstOrNull { it.name == was.stop } ?: more.stops.first()) { waiting === was }
     }
 
     /** A sheet is on its way in. What ends for it may ask for another one, which does not come. */
@@ -1107,20 +1111,20 @@ class BrowserScreen(
     private var shown: Shown? = null
     private var reading: Any? = null
 
-    /** The sheet opens complete: whether the page is a favorite is read first, which is one row by its index. */
-    private fun openWithMarks() {
+    /** The sheet opens complete: whether the page is kept is read first, which is one row by its index. */
+    private fun openWithMarks(stop: SheetStop = more.stops.first(), isWanted: () -> Boolean = { !hasCover }) {
         reading = null
         val held = page.address?.let(actions::held)
-        if (held == null || !rules.favorite || !arePlacesReady) return open(more.stops.first())
+        if (held == null || !(rules.favorite || rules.readLater) || !arePlacesReady) return open(stop)
         val asks = Any()
         reading = asks
         actions.marks(held) { found ->
             // A second tap, or something that lies over the page by now: no sheet comes late over that.
             if (reading !== asks) return@marks
             reading = null
-            if (!isAttachedToWindow || hasCover) return@marks
+            if (!isAttachedToWindow || !isWanted()) return@marks
             // Another page came meanwhile: the answer is not its.
-            if (page.address == held.address) open(more.stops.first(), held, found) else open(more.stops.first())
+            if (page.address == held.address) open(stop, held, found) else open(stop)
         }
     }
 
@@ -1243,7 +1247,9 @@ class BrowserScreen(
                 PageSheetItem.Share -> shown?.page.let { held -> close { held?.let(actions::share) } }
                 // Saved at the tap: a window that Android makes anew while the sheet leaves forgets what waits for that.
                 PageSheetItem.Favorite -> shown?.run { if (page != null && marks != null) close(actions.setFavorite(page, isOne = !marks.isFavorite)) }
+                PageSheetItem.ReadLater -> shown?.run { if (page != null && marks != null) close(actions.setSaved(page, isOne = !marks.isSaved)) }
                 PageSheetItem.History -> close { val _ = present(HISTORY_SHEET) }
+                PageSheetItem.ReadingList -> close { val _ = present(READING_LIST_SHEET) }
                 PageSheetItem.Favorites -> close { val _ = present(FAVORITES_SHEET) }
                 else -> error("${item.name} waits for ${item.waitsFor}")
             }

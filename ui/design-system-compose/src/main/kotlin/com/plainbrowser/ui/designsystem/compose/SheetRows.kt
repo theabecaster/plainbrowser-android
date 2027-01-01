@@ -205,8 +205,8 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
 }
 
 /** A page in a list that has no times: its name and its address. One thing for TalkBack. */
-@Composable fun PageRowLabel(name: String, address: String, modifier: Modifier = Modifier) = Column(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
-    Text(name, style = style(TextStyle.Body, Palette.ink).asHigh(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+@Composable fun PageRowLabel(name: String, address: String, modifier: Modifier = Modifier, titleLines: Int = 1) = Column(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
+    Text(name, style = style(TextStyle.Body, Palette.ink).asHigh(), maxLines = titleLines, overflow = TextOverflow.Ellipsis)
     Text(address, style = style(TextStyle.Footnote, Palette.inkHalf).asHigh(), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 

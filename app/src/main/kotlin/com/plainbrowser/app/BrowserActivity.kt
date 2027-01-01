@@ -104,6 +104,7 @@ import com.plainbrowser.ui.designsystem.withPrivateLook
 import com.plainbrowser.ui.feature.sheets.PageListActions
 import com.plainbrowser.ui.feature.sheets.favoritesSheet
 import com.plainbrowser.ui.feature.sheets.historySheet
+import com.plainbrowser.ui.feature.sheets.readingListSheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.DidYouMeanView
@@ -112,6 +113,7 @@ import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
 import com.plainbrowser.ui.shell.PagePrompts
+import com.plainbrowser.ui.shell.READING_LIST_SHEET
 import com.plainbrowser.ui.shell.PageStateView
 import com.plainbrowser.ui.shell.PageStep
 import com.plainbrowser.ui.shell.SearchDrawings
@@ -950,8 +952,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun held(address: String) = HeldPage(address, titleOf(address), profile)
         override fun share(page: HeldPage) = sharePage(page)
         override fun marks(page: HeldPage, then: (PageMarks?) -> Unit) = services.marks(page, then)
-        /** A page that was still loading may have got its title since. */
-        override fun setFavorite(page: HeldPage, isOne: Boolean) = services.setFavorite(page.copy(title = page.title ?: titleOf(page.address)), isOne)
+        override fun setFavorite(page: HeldPage, isOne: Boolean) = services.setFavorite(titled(page), isOne)
+        override fun setSaved(page: HeldPage, isOne: Boolean) = services.setSaved(titled(page), isOne)
         override fun back() = goBack()
         override fun forward() { watched?.goForward() }
         override fun reload() { watched?.reload() }
@@ -999,11 +1001,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun titleOf(address: String): String? =
         watched?.takeIf { state.condition == PageCondition.Loaded && it.state.value.address == address }?.let { windows.store.tabs[it.id] }?.title?.ifBlank { null }
 
-    /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */
+    /** A page that was still loading may have got its title since. */
+    private fun titled(page: HeldPage) = page.copy(title = page.title ?: titleOf(page.address))
+
+    /** The page's title heads the system's sheet: the newest one, as long as the page is still on screen. A page that failed has only the address that was tried. */
     private fun sharePage(page: HeldPage) {
         Signposter.event(Signposts.share)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(page.address, LinkTracking.Use.Sharing))
-        (page.title ?: titleOf(page.address))?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
+        (titleOf(page.address) ?: page.title)?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
         privateCover.rule.ourSheetOpens()
         startActivity(Intent.createChooser(send, null))
     }
@@ -1075,6 +1080,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         when (name) {
             HISTORY_SHEET -> FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
                 historySheet(context, place.name, place.menu, services.history(profile), PagesOf(place), profile)
+            }
+            READING_LIST_SHEET -> FeatureSheet(Words.string.s_reading_list_227df04f, Signposts.readingListShow) { context, place ->
+                readingListSheet(context, place.name, place.menu, services.readingList(profile), PagesOf(place), profile)
             }
             FAVORITES_SHEET -> FeatureSheet(Words.string.s_favorites_7a1f2a83, Signposts.favoritesEditorOpen) { context, place ->
                 favoritesSheet(context, place.name, place.menu, services.favorites(profile), PagesOf(place), profile)

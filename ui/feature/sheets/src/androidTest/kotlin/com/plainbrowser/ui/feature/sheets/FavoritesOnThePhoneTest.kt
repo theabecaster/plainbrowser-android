@@ -58,7 +58,7 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
     private fun dragsHandle(title: String, by: Float, ends: Int = MotionEvent.ACTION_UP, second: Pair<Float, Float>? = null, holds: () -> Unit = {}) {
         val place = row(title).place()
         val x = place.right - 32 * instrumentation.targetContext.resources.displayMetrics.density
-        goes(x, place.exactCenterY(), x, place.exactCenterY() + by, ends, second, holds)
+        goes(x, place.exactCenterY(), x, place.exactCenterY() + by, ends, second, holds = holds)
     }
     private fun field() = waitFor("the field") { byId("question.field").firstOrNull() }
     /** Returns as the caret stands behind the words: a picture in the half second from then on has it. */

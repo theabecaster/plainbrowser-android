@@ -36,6 +36,7 @@ import com.plainbrowser.core.storage.KeyLosses
 import com.plainbrowser.core.storage.LaunchMemory
 import com.plainbrowser.core.storage.MemoryRelease
 import com.plainbrowser.core.storage.RestoreGate
+import com.plainbrowser.core.storage.SavedPage
 import com.plainbrowser.core.storage.SealedFiles
 import com.plainbrowser.core.storage.ShareAnswer
 import com.plainbrowser.core.storage.ShareListAnswer
@@ -47,6 +48,8 @@ import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.marks
 import com.plainbrowser.core.storage.removeFavorite
+import com.plainbrowser.core.storage.removeFromReadingList
+import com.plainbrowser.core.storage.saveForLater
 import com.plainbrowser.core.storage.setIn
 import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.referencedTabIDs
@@ -85,6 +88,7 @@ import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
 import com.plainbrowser.ui.feature.sheets.HistoryModel
+import com.plainbrowser.ui.feature.sheets.ReadingListModel
 import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.UUID
@@ -357,15 +361,22 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val _ = main.launch { then(kept(page.profile) { it.marks(page.address) }?.run { PageMarks(isFavorite, isSaved) }) }
     }
 
-    /** @return plays how it ended, once it has */
+    /** Saves it at once. @return plays how it ended, once it has */
     internal fun setFavorite(page: HeldPage, isOne: Boolean): () -> Unit {
         Signposter.event(Signposts.favoriteToggle)
-        val isDone = main.async {
-            kept(page.profile) {
-                if (isOne) it.addFavorite(page.address, page.title?.trim()?.ifEmpty { null }) else it.removeFavorite(page.address)
-                true
-            } == true
+        return keep(page) { if (isOne) it.addFavorite(page.address, page.title?.trim()?.ifEmpty { null }) else it.removeFavorite(page.address) }
+    }
+
+    /** As [setFavorite], in the reading list. */
+    internal fun setSaved(page: HeldPage, isOne: Boolean): () -> Unit {
+        if (!isOne) Signposter.event(Signposts.readingListRemove)
+        return keep(page) {
+            if (isOne) Signposter.interval(Signposts.readingListSave) { it.saveForLater(SavedPage(page.address, page.title)) } else it.removeFromReadingList(page.address)
         }
+    }
+
+    private fun keep(page: HeldPage, change: suspend (AppDatabase) -> Unit): () -> Unit {
+        val isDone = main.async { kept(page.profile) { change(it); true } == true }
         return { val _ = main.launch { Haptics.play(if (isDone.await()) HapticKind.Success else HapticKind.NothingThere) } }
     }
 
@@ -378,6 +389,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** For one opening of the Favorites screen. A change goes on when the window has gone. */
     internal fun favorites(profile: ProfileID?) = FavoritesModel(FavoritesOfProfile { store(profile) }, main)
+
+    /** For one opening of the Reading List screen. A change goes on when the window has gone. */
+    internal fun readingList(profile: ProfileID?) = ReadingListModel(ReadingListOfProfile { store(profile) }, main)
 
     /** For one opening of the History screen. A delete goes on when the window has gone. */
     internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, cleared = { Haptics.play(HapticKind.Success) })

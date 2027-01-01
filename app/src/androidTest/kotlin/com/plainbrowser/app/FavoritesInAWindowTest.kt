@@ -5,7 +5,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.PageMarks
-import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.favorites
 import com.plainbrowser.core.storage.removeFavorite
@@ -75,8 +74,7 @@ class FavoritesInAWindowTest : PagesTest(hasFieldSheet = false) {
             val _ = onMain { windows.store.deleteProfile(work) }
             val _ = first.madeAnew()
             // No question lies over the list, and the next one begins with the row's own name.
-            pressInSheet("favorites.edit")
-            pressInSheet("favoriteRow")
+            opensTheQuestion()
             says("Heron")
         } finally { onMain { val _ = windows.store.deleteProfile(work) } }
     }
@@ -89,22 +87,25 @@ class FavoritesInAWindowTest : PagesTest(hasFieldSheet = false) {
         assertEquals(listOf<PageMarks?>(null), said)
     }
 
-    private fun loads(tab: TabID, address: String) =
-        eventually("the page has loaded", { "${tab(tab).state.value}" }) { true.takeIf { tab(tab).state.value.run { this.address == address && !isLoading && failure == null } } }
-
     private fun field() = checkNotNull(waitFor {
         automation.clearCache()
         automation.rootInActiveWindow?.all()?.firstOrNull { it.viewIdResourceName == "question.field" }
     }) { "no question" }
     private fun says(text: String) { val _ = checkNotNull(waitFor { true.takeIf { "${field().text}" == text } }) { "the question says ${field().text}" } }
 
+    /** Until the list is drawn for editing, a tap on a row opens its page. Then the button that began it is gone. */
+    private fun opensTheQuestion() {
+        pressInSheet("favorites.edit")
+        checkNotNull(waitFor { automation.clearCache(); true.takeIf { automation.rootInActiveWindow?.all()?.none { it.viewIdResourceName == "favorites.edit" } == true } }) { "the list is not edited" }
+        pressInSheet("favoriteRow")
+    }
+
     /** In the question about the first row, which stays open. */
     private fun typesEgret() {
         first.clearForPage()
         first.openSheet()
         pressInSheet("menu.editFavorites")
-        pressInSheet("favorites.edit")
-        pressInSheet("favoriteRow")
+        opensTheQuestion()
         check(field().performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Egret") }))
         says("Egret")
     }

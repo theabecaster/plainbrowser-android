@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later"
 """
 import pathlib
 import sys
@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY = "HistoryModel.kt"
+HISTORY, LATER = "HistoryModel.kt", "ReadingListModel.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -37,6 +37,25 @@ BREAKS = [
     ("history: the day does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.zone != zone"),
     ("history: the zone does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.today != today(zone)"),
     ("history: every minute reads", HISTORY, "state.isLoaded && (state.zone != zone || state.today != today(zone))", "state.isLoaded"),
+    ("later: a page is read again each time", LATER, "!FixedChoices.readingListMarksReadOnOpen || row.isRead", "!FixedChoices.readingListMarksReadOnOpen"),
+    ("later: an opened page stays unread", LATER, "if (!FixedChoices.readingListMarksReadOnOpen || row.isRead) return", "if (FixedChoices.readingListMarksReadOnOpen) return"),
+    ("later: a second window's date counts", LATER, "store.opened(row.url, date)", "store.setRead(row.id, date)"),
+    ("later: a mark brings back a page that has gone", LATER, "change({ it.marked(row.id, !row.isRead) })", "change({ all -> all.without(row.id).run { if (row.isRead) copy(unread = listOf(row.copy(isRead = false)) + unread) else copy(read = listOf(row.copy(isRead = true)) + read) } })"),
+    ("later: an answer that was overtaken shows", LATER, "                currentCoroutineContext().ensureActive()\n", ""),
+    ("later: a watch that breaks is over", LATER, "!= null) return@launch", "!= null || shown.value.isLoaded) return@launch"),
+    ("later: what was missed without a watch stays outside", LATER, "            readAgain()\n            val _ = tried", "            val _ = tried"),
+    ("later: a change waits for nobody", LATER, "if (turns.withLock { tried { save() } } == null)", "if (tried { save() } == null)"),
+    ("later: a read overtakes a change", LATER, "turns.withLock { tried { store.items(text, FixedChoices.readingListLimit) } }", "tried { store.items(text, FixedChoices.readingListLimit) }"),
+    ("later: a failure is kept quiet", LATER, "shown.update { it.copy(couldNotChange = true) }", "Unit"),
+    ("later: a failure is told for ever", LATER, "it.copy(couldNotChange = false)", "it"),
+    ("later: a page stays where it was", LATER, "        shown.update(show)\n", ""),
+    ("later: a failed read is an empty list", LATER, "hasFailed = found == null", "hasFailed = false"),
+    ("later: the spaces around a search count", LATER, "typed.trim()", "typed"),
+    ("later: every letter asks", LATER, "readAgain(FixedChoices.historySearchDelay)", "readAgain()"),
+    ("later: what others save stays outside", LATER, "if (tried { store.changes().collect { readAgain() } }", "if (tried { store.changes().collect { } }"),
+    ("later: it follows for ever", LATER, "        follows?.cancel()\n", ""),
+    ("later: an empty title is one", LATER, "item.title?.trim()?.ifEmpty { null } ?: address", "item.title ?: address"),
+    ("later: www. is a site's name", LATER, """?.removePrefix("www.")""", ""),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], LATER: ["ReadingListModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

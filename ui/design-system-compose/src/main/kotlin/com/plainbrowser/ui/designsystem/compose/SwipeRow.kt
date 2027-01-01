@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.designsystem.compose
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -8,13 +9,17 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -26,6 +31,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,21 +39,28 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.plainbrowser.ui.designsystem.Glyph
@@ -94,7 +107,7 @@ class SwipedRows {
 }
 
 /**
- * A [CardRow] that a finger moves sideways to what lies behind it: a button, and past most of the row the lift does it at once.
+ * A [CardRow] that a finger moves sideways to what lies behind it: a button, and past a part of the row ([SwipeRules]) the lift does it at once.
  *
  * @param key the row's own in its list
  * @param next the key of the row under it in the same card, which takes the line between them away while it stands open
@@ -108,6 +121,7 @@ class SwipedRows {
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val at = remember(key) { Animatable(0f) }
     var width by remember { mutableFloatStateOf(0f) }
+    var high by remember { mutableIntStateOf(0) }
     /** The width of the button that was laid out last, and its side: that of the other one says nothing. */
     var button by remember { mutableFloatStateOf(0f) }
     var buttonSide by remember { mutableFloatStateOf(0f) }
@@ -123,8 +137,19 @@ class SwipedRows {
     val startNow by rememberUpdatedState(start)
     val endNow by rememberUpdatedState(end)
 
+    /** A finger is on the row, and has not let it go yet. */
+    var isPulled by remember(key) { mutableStateOf(false) }
+    val comesAt = with(LocalDensity.current) { SwipeRules.COMES_AT.dp.toPx() }
+    /** How much of the button is there. It comes in its own time, and not with the finger's way. */
+    val there = remember(key) { Animatable(0f) }
+    val isThere by remember(at, comesAt) { derivedStateOf { rows.open == key && (!isPulled || abs(at.value) >= comesAt) } }
+    LaunchedEffect(there, isThere) { val _ = there.animateTo(if (isThere) 1f else 0f, Motion.content.spec(0.01f)) }
+
+    /** The word of the button at the end goes to the row's side: now the lift deletes. */
+    val isPastTheEnd by remember(at) { derivedStateOf { at.value < 0 && SwipeRules.isPast(at.value, width, if (buttonSide < 0) button else 0f) } }
+
     val taken = remember(key) { TakenAction() }
-    val eventAt = remember { longArrayOf(0) }
+    val heard = remember { arrayOfNulls<PointerEvent>(1) }
     // The list may take the row away while it still moves, or before it began to.
     DisposableEffect(taken) { onDispose(taken::run) }
 
@@ -141,6 +166,11 @@ class SwipedRows {
                 if (rows.open == key) rows.close()
             }
         }
+    }
+
+    fun goesBack() {
+        rows.close()
+        moves.launch { val _ = at.animateTo(0f, settle) }
     }
 
     LaunchedEffect(at, rows.open) { if (rows.open != key && at.value != 0f) { val _ = at.animateTo(0f, settle) } }
@@ -160,21 +190,33 @@ class SwipedRows {
 
     val names = listOfNotNull(start, end)
     Box(
-        modifier.fillMaxWidth().onSizeChanged { width = it.width.toFloat() }
-            .semantics { customActions = names.map { CustomAccessibilityAction(it.name) { it.action(); true } } }
-            // Before the row's own gesture, which hears of a lift but not of its time.
+        modifier.fillMaxWidth().onSizeChanged {
+            // The pull was made on a row of another width: where its lines lie now, the finger never went.
+            if (isPulled && it.width.toFloat() != width) {
+                isPulled = false
+                goesBack()
+            }
+            width = it.width.toFloat()
+            high = it.height
+        }.semantics { customActions = names.map { CustomAccessibilityAction(it.name) { it.action(); true } } }
+            // Before the row's own gesture, which hears of a lift but not of its time and place.
             .then(if (!isSwiped || names.isEmpty()) Modifier else Modifier.pointerInput(at) {
-                awaitPointerEventScope { while (true) eventAt[0] = awaitPointerEvent(PointerEventPass.Initial).changes.maxOf { it.uptimeMillis } }
+                awaitPointerEventScope { while (true) heard[0] = awaitPointerEvent(PointerEventPass.Initial) }
             }.pointerInput(at, isMirrored) {
                 val speed = VelocityTracker()
                 val turn = if (isMirrored) -1 else 1
+                var pulled = 0f
                 var place = 0f
-                var isHeld = false
+                var wasShut = true
                 var movedAt = 0L
                 var rests: Job? = null
-                fun goesBack() {
-                    rows.close()
-                    moves.launch { val _ = at.animateTo(0f, settle) }
+                fun goes(finger: PointerInputChange, by: Float) {
+                    pulled += by * turn
+                    for (past in finger.historical) speed.addPosition(past.uptimeMillis, Offset(pulled + (past.position.x - finger.position.x) * turn, 0f))
+                    speed.addPosition(finger.uptimeMillis, Offset(pulled, 0f))
+                    place = SwipeRules.held(pulled, width, if (buttonSide > 0) button else 0f, density, startNow != null, endNow != null)
+                    val now = place
+                    moves.launch { at.snapTo(now) }
                 }
                 // It tells a lift from a gesture that Android took away: only a lift may act.
                 detectHorizontalDragGestures(
@@ -183,42 +225,56 @@ class SwipedRows {
                         rests?.cancel()
                         if (at.value == 0f) button = 0f
                         place = at.value
-                        isHeld = !taken.isWaiting
-                        if (isHeld && rows.open != key) rows.open = key
+                        pulled = place
+                        wasShut = rows.open != key
+                        isPulled = !taken.isWaiting
+                        if (isPulled && rows.open != key) rows.open = key
                     },
-                    onDragCancel = { if (isHeld) goesBack() },
+                    onDragCancel = {
+                        if (isPulled) goesBack()
+                        isPulled = false
+                    },
                     onDragEnd = {
+                        val lift = heard[0]?.changes?.lastOrNull { it.changedToUpIgnoreConsumed() }
+                        val by = lift?.run { position.x - previousPosition.x } ?: 0f
+                        if (isPulled && lift != null && by != 0f) goes(lift, by)
                         // A finger that rested has no speed, whatever its last move had.
-                        val now = if (eventAt[0] - movedAt > RESTS) 0f else speed.calculateVelocity().x * turn
+                        val now = if (lift != null && lift.uptimeMillis - movedAt > RESTS) 0f else speed.calculateVelocity().x
                         val end = place
+                        val across = width
+                        val wasPulled = isPulled
+                        isPulled = false
                         when {
-                            !isHeld -> Unit
+                            !wasPulled -> Unit
                             end == 0f -> goesBack()
-                            SwipeRules.acts(end, now, width) -> (if (end > 0) startNow else endNow)?.let(::act)
                             // The button that it goes to may not be laid out yet, after a quick finger.
                             else -> rests = moves.launch {
                                 val wide = buttonAt(end.sign)
                                 if (rows.open != key) return@launch
-                                if (SwipeRules.rest(end, now, width, wide) == SwipeRest.Open) { val _ = at.animateTo(wide * end.sign, settle) } else goesBack()
+                                if (width != across) return@launch goesBack()
+                                when (if (wasShut) SwipeRules.rest(end, now, width, wide, SwipeRules.OPENS_FROM * density) else SwipeRules.rest(end, now, width, wide)) {
+                                    SwipeRest.Acts -> (if (end > 0) startNow else endNow)?.let(::act)
+                                    SwipeRest.Open -> { val _ = at.animateTo(wide * end.sign, settle) }
+                                    SwipeRest.Closed -> goesBack()
+                                }
                             }
                         }
                     },
                 ) { finger, by ->
-                    speed.addPointerInputChange(finger)
                     movedAt = finger.uptimeMillis
-                    if (isHeld) {
-                        place = SwipeRules.held(place + by * turn, width, startNow != null, endNow != null)
-                        val now = place
-                        moves.launch { at.snapTo(now) }
-                    }
+                    if (isPulled) goes(finger, by)
                 }
             }),
     ) {
         if (shown != null) Box(Modifier.matchParentSize(), if (side > 0) Alignment.CenterStart else Alignment.CenterEnd) {
             val here = side
             SwipeButton(
-                shown,
-                Modifier.fillMaxHeight().layout { measured, room ->
+                shown, with(LocalDensity.current) { high.toDp() }, isPastTheEnd,
+                Modifier.fillMaxHeight().graphicsLayer {
+                    alpha = there.value.coerceIn(0f, 1f)
+                    scaleX = there.value
+                    scaleY = there.value
+                }.layout { measured, room ->
                     val own = measured.maxIntrinsicWidth(room.maxHeight).coerceAtMost(room.maxWidth)
                     button = own.toFloat()
                     buttonSide = here
@@ -253,21 +309,34 @@ private fun Modifier.shutsOnATap(rows: SwipedRows) = pointerInput(rows) {
     }
 }
 
-/** The iPhone's: it lies on the sheet's paper, with a gap to the card's side and to the row. */
-@Composable private fun SwipeButton(action: SwipeAction, modifier: Modifier) {
-    val glyph = action.glyph
-    if (glyph == null) {
-        Box(
-            modifier.padding(horizontal = GAP.dp, vertical = UPRIGHT.dp).clip(RoundedCornerShape(CORNER.dp)).background(action.ground.color).padding(horizontal = INSET.dp),
-            Alignment.Center,
-        ) { Text(action.name, style = style(TextStyle.Footnote, action.ground).copy(color = Color.White), maxLines = 1, softWrap = false) }
-        return
-    }
-    Column(modifier.padding(horizontal = GAP.dp, vertical = UPRIGHT.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().widthIn(min = CAPSULE_WIDTH.dp).heightIn(min = CAPSULE_HEIGHT.dp).clip(CircleShape).background(action.ground.color), Alignment.Center) {
-            PlainGlyph(glyph, GlyphSize.Row, null, color = Palette.ink.color)
+/**
+ * The iPhone's: it lies on the sheet's paper, with a gap to the card's side and to the row. Its words grow less than the row's, and its sign does not.
+ *
+ * @param high the row's height
+ * @param isAtFront a word without a sign stands at the row's side, and not in the middle
+ */
+@Composable private fun SwipeButton(action: SwipeAction, high: Dp, isAtFront: Boolean, modifier: Modifier) {
+    val front by animateFloatAsState(if (isAtFront) 1f else 0f, Motion.quick.spec())
+    val density = LocalDensity.current
+    val inside = modifier.padding(horizontal = GAP.dp, vertical = UPRIGHT.dp)
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, WORD_CAP))) {
+        val glyph = action.glyph
+        if (glyph == null) Box(inside, Alignment.Center, propagateMinConstraints = true) {
+            val box = (high - (2 * UPRIGHT).dp).coerceAtMost(HIGHEST.dp)
+            val inset = INSET.dp + ((box - INSET_FROM.dp) / 2).coerceAtLeast(0.dp)
+            Box(Modifier.wrapContentHeight().height(box).clip(RoundedCornerShape(CORNER.dp)).background(action.ground.color).padding(horizontal = inset), BiasAlignment(-front, 0f)) {
+                Text(action.name, Modifier.offset(x = ((AT_FRONT - INSET) * front).dp), style = style(TextStyle.Footnote, action.ground).copy(color = Color.White), maxLines = 1, softWrap = false)
+            }
         }
-        Text(action.name, Modifier.padding(top = UNDER.dp), style = style(TextStyle.Footnote, Palette.textSecondary).asHigh(), maxLines = 1, softWrap = false)
+        // Dark on the accent, by day and by night.
+        val sign = if (LocalLook.current.isPrivate) Palette.coalDeep else Palette.galleryModeInk
+        if (glyph != null) Column(inside, Arrangement.spacedBy(UNDER.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+            Box(
+                Modifier.weight(1f, fill = false).heightIn(max = CAPSULE_HIGHEST.dp).fillMaxHeight().fillMaxWidth().widthIn(min = CAPSULE_WIDTH.dp).clip(CircleShape).background(action.ground.color),
+                Alignment.Center,
+            ) { CompositionLocalProvider(LocalDensity provides Density(density.density)) { PlainGlyph(glyph, GlyphSize.Row, null, color = sign.color) } }
+            Text(action.name, style = style(TextStyle.Footnote, Palette.textSecondary).asHigh(), maxLines = 1, softWrap = false)
+        }
     }
 }
 
@@ -275,10 +344,17 @@ private fun Modifier.shutsOnATap(rows: SwipedRows) = pointerInput(rows) {
 private const val GAP = 10f
 private const val UPRIGHT = 4f
 private const val CORNER = 16f
+/** Beside the word, in a box of [INSET_FROM] or less. A higher one has half of what it is higher on each side more. */
 private const val INSET = 12.5f
+private const val INSET_FROM = 60f
+/** From the button's edge to a word at its front. */
+private const val AT_FRONT = 17f
+private const val HIGHEST = 80f
 private const val CAPSULE_WIDTH = 60f
-private const val CAPSULE_HEIGHT = 40f
+private const val CAPSULE_HIGHEST = 50f
 private const val UNDER = 4f
+/** As far as the button's words grow with the phone's text size. */
+private const val WORD_CAP = 1.27f
 
 /** What was asked of a row, from the lift or the tap until it has run: once. */
 internal class TakenAction {

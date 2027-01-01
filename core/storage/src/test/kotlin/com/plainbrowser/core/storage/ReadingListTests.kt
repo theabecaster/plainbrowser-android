@@ -12,7 +12,10 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -104,6 +107,19 @@ class ReadingListTests {
         assertFalse(database.readingListItem(url)!!.isRead)
         database.removeReadingListItem(item.id)
         assertEquals(0, database.readingList().size)
+    }
+
+    @Test fun tellsOfItsChangesAndOfNoOtherList() = inMemory { database ->
+        val told = Channel<Unit>(Channel.UNLIMITED)
+        val watch = launch { database.readingListChanges().collect(told::send) }
+        told.receive()
+        val item = database.saveForLater(page("a", "Alpha"))
+        withTimeout(5_000) { told.receive() }
+        database.addFavorite(url, "A")
+        assertNull(withTimeoutOrNull(200) { told.receive() })
+        database.removeReadingListItem(item.id!!)
+        withTimeout(5_000) { told.receive() }
+        watch.cancel()
     }
 
     @Test fun marksReadBothListsInOneRead() = inMemory { database ->
