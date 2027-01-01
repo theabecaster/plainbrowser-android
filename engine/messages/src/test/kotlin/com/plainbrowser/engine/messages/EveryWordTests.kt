@@ -25,6 +25,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -156,7 +157,7 @@ class EveryWordTests {
         @Volatile var isArmed = false
         @Volatile var saidAt = -1
         @Volatile var failure: Throwable? = null
-        var given: Job? = null
+        @Volatile var given: Job? = null
         lateinit var plain: AccountPhone
         val problems = ArrayList<String>()
 
@@ -250,9 +251,8 @@ class EveryWordTests {
         private fun named() = try { sessionFile(plain.phone.messages).read()?.tokenID } catch (_: IOException) { null }
 
         fun say() {
-            saidAt = steps.get()
             isFirstHere = named() == a1.id.uuidString
-            given = scope.launch {
+            val giving = scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     when (word) {
                         Word.BARE -> hears("")
@@ -275,6 +275,10 @@ class EveryWordTests {
                     if (fault != Fault.CANCELS || error !is CancellationException) failure = error
                 }
             }
+            // In this order: whoever sees that it was said waits for it.
+            given = giving
+            saidAt = steps.get()
+            giving.start()
         }
 
         private suspend fun hears(says: String, at: Int = 0) {
