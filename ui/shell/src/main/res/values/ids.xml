@@ -8,6 +8,7 @@
     <item name="browserForward" type="id" />
     <item name="browserMessages" type="id" />
     <item name="browserMore" type="id" />
+    <item name="browserPageAppearance" type="id" />
     <item name="browserReload" type="id" />
     <item name="pageStateMessage" type="id" />
     <item name="pageStateButton" type="id" />
@@ -18,6 +19,9 @@
     <item name="didYouMeanReload" type="id" />
     <item name="fieldClear" type="id" />
     <item name="fieldCopy" type="id" />
+    <item name="pageAppearanceSuggestion" type="id" />
+    <item name="pageAppearanceNoThanks" type="id" />
+    <item name="pageAppearanceTurnOn" type="id" />
     <item name="pillNewTab" type="id" />
     <item name="pillNextTab" type="id" />
     <item name="pillPreviousTab" type="id" />

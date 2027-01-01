@@ -27,6 +27,7 @@ object WriteSites {
     // The iPhone keeps quiet about these.
     val allowList get() = WriteSite("contentBlocking.allowList")
     val openedPages get() = WriteSite("contentBlocking.openedPages")
+    val pageAppearanceSuggestion get() = WriteSite("hints.pageAppearance")
 
     /** The sealed file of the private tabs. */
     val privateTabs get() = WriteSite("tabs.private")

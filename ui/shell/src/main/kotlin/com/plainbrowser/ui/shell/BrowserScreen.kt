@@ -50,6 +50,7 @@ import com.plainbrowser.core.browsercore.PageSheetFacts
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetModel
 import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SearchSheetGeometry
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
@@ -117,6 +118,9 @@ interface BrowserActions {
 
     /** Takes hold of the page on screen, which has this [address]. */
     fun held(address: String): HeldPage
+
+    /** Whose window it is. */
+    val profile: ProfileID? get() = null
 
     /** To another app. */
     fun share(page: HeldPage)
@@ -329,6 +333,7 @@ class BrowserScreen(
         followPhonesLook { phonesLook = it; showSigns() }
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.pressed = ::pressed
+        bar.placed = ::placeSuggestion
         bar.pill.setOnClickListener {
             firstFrame.after {
                 // A sheet that comes back late would lie over what they type now.
@@ -340,6 +345,7 @@ class BrowserScreen(
         bar.pill.onStop = { firstFrame.after(actions::stop) }
         bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
         bar.pill.onReloadMenu = { button -> firstFrame.after { openMenu(reloadMenu(), button) } }
+        bar.pill.onAppearanceMenu = { button -> firstFrame.after { openAppearance(button) } }
         bar.opensHistory = { kind, button -> firstFrame.after { openHistory(kind, button) } }
         bar.pill.accessibilityDelegate = PillActions()
         // Closed on its way out: what its content remembered then is no longer wanted.
@@ -395,6 +401,7 @@ class BrowserScreen(
                     hasGrabber = false,
                     isLoading = now.condition == PageCondition.Loading,
                     tabs = if (tabs == 0) null else resources.getQuantityString(Words.plurals.s_tabs_806d939b, tabs, tabs),
+                    appearance = more.pageAppearance(rules), isAppearanceOwn = now.pageAppearanceIsOwn,
                 ),
                 history = HistoryMenus.of(reach, rules),
                 isOverDark = isPageDark,
@@ -505,7 +512,10 @@ class BrowserScreen(
         // On its way out it keeps its room, or the rows would move under the eye.
         underRows = maxOf(keyboard, insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
         if (isFieldOpen) search?.underRows = underRows
-        if (keyboard > 0) intervals.arrived(Signposts.urlBarKeyboardStart, rising)
+        if (keyboard > 0) {
+            intervals.arrived(Signposts.urlBarKeyboardStart, rising)
+            hideSuggestion()
+        }
         placeToast()
         val was = this.insets
         this.insets = Edges(
@@ -556,6 +566,7 @@ class BrowserScreen(
         field?.let { search?.place(searchTop(height), it.bottom, searchLeft, searchRight) }
         show(way.value)
         placeToast()
+        placeSuggestion()
     }
 
     /** The search keeps to the half beside a fold, as a sheet does. */
@@ -993,6 +1004,7 @@ class BrowserScreen(
         PaperToastView(context).also {
             it.didLeave = ::nextToast
             it.placementChanged = ::placeToast
+            it.willShow = ::hideSuggestion
             it.opensMenusIn { lazyMenu.value }
             addView(it, indexOfChild(field ?: bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
@@ -1022,6 +1034,52 @@ class BrowserScreen(
         val pill = bar.top + bar.pill.top
         toast.setRoom(room.left + side, width - room.right - side, if (field?.visibility == VISIBLE) minOf(pill, height - keyboard) else pill)
     }
+
+    // --- The suggestion of a page appearance ---
+
+    private val lazySuggestion = lazy(LazyThreadSafetyMode.NONE) {
+        PageAppearanceCard(context).also { addView(it, indexOfChild(bar) + 1, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)) }
+    }
+    private val suggestion by lazySuggestion
+
+    /** Nothing of Plain's stands where the suggestion would, and its page is there to be seen. */
+    val hasRoomForSuggestion get() = isPageBare && bar.visibility == VISIBLE && keyboard == 0 && !(lazyToast.isInitialized() && toast.isOnScreen)
+
+    /** @return false: one is up already, or all of it has no room above the pill. Then nothing was seen. */
+    fun suggest(offer: PageAppearanceOffer): Boolean {
+        if (!hasRoomForSuggestion || suggestion.isShowing) return false
+        suggestion.say(offer.theme)
+        if (!measureSuggestion() || !suggestion.show(offer)) return false
+        requestLayout()
+        return true
+    }
+
+    /** Without an answer: its page left the screen, or something else came. */
+    fun hideSuggestion() { if (lazySuggestion.isInitialized()) suggestion.hide() }
+
+    private val suggestionBottom get() = bar.top + bar.pill.top - (Spacing.s * density).roundToInt()
+    private val suggestionLane get() = width - room.left - room.right
+
+    /** As wide as the pill, within limits; at the largest texts as the window less its margins, or its words would break. @return whether all of it fits above the pill */
+    private fun measureSuggestion(): Boolean {
+        val widest = (PageAppearanceCard.WIDEST * density).roundToInt()
+        val wide = minOf(widest, if (PageAppearanceCard.isLarge(context)) suggestionLane - 2 * (Spacing.l * density).roundToInt() else bar.pill.width)
+        suggestion.measure(MeasureSpec.makeMeasureSpec(maxOf(0, wide), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        return suggestion.measuredHeight <= suggestionBottom - insets.top
+    }
+
+    private fun placeSuggestion() {
+        if (!lazySuggestion.isInitialized() || suggestion.visibility == GONE) return
+        // The window became too low for it. Not in the middle of a layout.
+        if (!measureSuggestion() && suggestion.isShowing) post(::leaveWithoutRoom)
+        val pill = bar.pill
+        val middle = if (PageAppearanceCard.isLarge(context)) room.left + suggestionLane / 2 else bar.left + pill.left + pill.width / 2
+        val left = middle - suggestion.measuredWidth / 2
+        val bottom = suggestionBottom
+        suggestion.layout(left, bottom - suggestion.measuredHeight, left + suggestion.measuredWidth, bottom)
+    }
+
+    private fun leaveWithoutRoom() { if (suggestion.isShowing && !measureSuggestion()) hideSuggestion() }
 
     // --- The launch ---
 
@@ -1075,6 +1133,7 @@ class BrowserScreen(
     private val isCovered get() = hasCover || isLabelShown
     private fun coversChanged() {
         if (isLabelShown && (isMenuOpen || isFieldOpen && !isLabelOfSheet || isSheetOpen != isLabelOfSheet)) return dropLabel()
+        if (isCovered) hideSuggestion()
         coverChanged?.invoke(isCovered)
         showSigns()
     }
@@ -1299,7 +1358,20 @@ class BrowserScreen(
         siteOpening = menu.open(siteMenu(), null, closed = ::gone) { sheet.place(PageSheetItem.SiteSettings.id, it) }
     }
 
-    private fun isSameSite() = siteOf.address == PageOrigin.of(page.address.orEmpty()).address
+    private fun isSameSite(with: PageOrigin = siteOf) = with.address == PageOrigin.of(page.address.orEmpty()).address
+
+    /** The menu of the pill's glyph. A choice counts for the site that it was opened on, from any of its tabs, while the window has the same profile. One that turned private has another screen. */
+    private fun openAppearance(button: BarButton) {
+        val of = PageOrigin.of(page.address.orEmpty())
+        val profile = actions.profile
+        val rows = SiteSettingsMenu(MenuWords.Of(context)) { choice ->
+            if (isSameSite(of) && isAttachedToWindow && actions.profile == profile) {
+                choice.haptic?.let(Haptics::play)
+                actions.site(choice, of)
+            }
+        }
+        openMenu(rows.ofPageAppearance(rules, site), button)
+    }
 
     /** A step of the zoom shows in the open menu. Any other choice is saved at once as well, and seen and felt when the sheet has gone. */
     private fun siteChosen(choice: SiteChoice) {

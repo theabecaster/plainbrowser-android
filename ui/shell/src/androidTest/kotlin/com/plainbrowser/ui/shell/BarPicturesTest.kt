@@ -114,6 +114,22 @@ class BarPicturesTest {
     /** On its side, at half the density ([besideLandscape]). */
     @Test fun listLandscape() = screen("list-landscape", width = 874, height = 402, density = 0.5f) { it.findViewById<View>(R.id.browserBack).performLongClick() }
 
+    /** Page Appearance in the pill, and its choices. */
+    @Test fun appearance() = appearance("appearance")
+    @Test fun appearanceByNight() = appearance("appearance-night", isDark = true)
+    @Test fun appearancePrivate() = appearance("appearance-private", isPrivate = true)
+    @Test fun appearanceInSpanish() = appearance("appearance-spanish", language = "es", width = 375)
+    @Test fun appearanceLargeText() = appearance("appearance-large-text", fontScale = 2f)
+
+    private fun appearance(name: String, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en", width: Int = 402) =
+        screen(name, isDark, isPrivate, fontScale, language, width, isWebPage = true, appearance = PageAppearance.Dark) { it.findViewById<View>(R.id.browserPageAppearance).performClick() }
+
+    /** The suggestion of a page appearance: dark colors are offered Dark, light ones Light. */
+    @Test fun suggestion() = screen("suggestion", opensList = false) { assertTrue("it has room", it.suggest(PageAppearanceOffer(PageAppearance.Light) {})) }
+    @Test fun suggestionByNight() = screen("suggestion-night", isDark = true, opensList = false) { assertTrue("it has room", it.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
+    @Test fun suggestionInSpanish() = screen("suggestion-spanish", isDark = true, language = "es", width = 375, opensList = false) { assertTrue("it has room", it.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
+    @Test fun suggestionLargeText() = screen("suggestion-large-text", isDark = true, fontScale = 2f, opensList = false) { assertTrue("it has room", it.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
+
     /** Every row, over a sheet of bare paper. */
     @Test fun site() = siteSettings("site")
     @Test fun siteByNight() = siteSettings("site-night", isDark = true)
@@ -155,7 +171,8 @@ class BarPicturesTest {
 
     /** @param typed the field is open, with this in it */
     private fun screen(
-        name: String, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en", width: Int = 402, height: Int = 800, density: Float = 1f, typed: String? = null, isWebPage: Boolean = false,
+        name: String, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en", width: Int = 402, height: Int = 800, density: Float = 1f, typed: String? = null, isWebPage: Boolean = false, opensList: Boolean = typed == null,
+        appearance: PageAppearance = PageAppearance.Off,
         then: (BrowserScreen, ComponentActivity) -> Unit = { _, _ -> }, act: (BrowserScreen) -> Unit,
     ) = inWindow { activity ->
         val screen = onMain {
@@ -163,7 +180,7 @@ class BarPicturesTest {
             val screen = BrowserScreen(place, WindowMemory().values(UUID.randomUUID(), isPrivate), FirstFrame().apply { drawn() }, KeyHandOff { act -> activity.window.decorView.post(act) }, Nothing, more = more)
             fun px(dp: Int) = (dp * place.resources.displayMetrics.density).roundToInt()
             activity.setContentView(FrameLayout(activity).apply { setBackgroundColor(Color.GRAY); addView(screen, FrameLayout.LayoutParams(px(width), px(height), Gravity.CENTER_HORIZONTAL)) })
-            screen.show(ChromeState(hasTab = true, hasPage = true, isWebPage = isWebPage, canGoBack = true, listCount = 2, others = 1), PillPage("https://birds.example/", isPrivate = isPrivate), HistoryReach(back = true), site)
+            screen.show(ChromeState(hasTab = true, hasPage = true, isWebPage = isWebPage, canGoBack = true, listCount = 2, others = 1, pageAppearance = appearance, pageAppearanceIsOwn = appearance != PageAppearance.Off), PillPage("https://birds.example/", isPrivate = isPrivate), HistoryReach(back = true), site)
             screen
         }
         eventually("the screen stands", true) { screen.width > 0 && activity.hasWindowFocus() }
@@ -173,7 +190,7 @@ class BarPicturesTest {
         }
         // Whoever asks for a list and gets none would have a picture of nothing.
         onMain { act(screen) }
-        if (typed == null) assertTrue("the list is open", (0 until screen.childCount).any { screen.getChildAt(it) is PlainMenu })
+        if (opensList) assertTrue("the list is open", (0 until screen.childCount).any { screen.getChildAt(it) is PlainMenu })
         // The springs come to rest, and the keyboard is up.
         frames(90)
         activity.picture().keep("screen-$name")

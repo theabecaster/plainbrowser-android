@@ -50,7 +50,7 @@ class PageAppearanceChoices(
 
 /**
  * The one suggestion to choose a page appearance: shown on a page that could use it until the user answers it. One answer covers both
- * directions. Kept through Clear History and Data: it records an answer, not browsing.
+ * directions. Clear History and Data keeps the answer, and takes the site out of it ([DarkPagesSuggestionRecord.withoutSite]).
  */
 sealed interface DarkPagesSuggestion {
     data object NeverAsked : DarkPagesSuggestion
@@ -116,4 +116,7 @@ data class DarkPagesSuggestionRecord(
     /** An answer is final: once answered, nothing moves it back. */
     fun answer(accepted: Boolean): DarkPagesSuggestionRecord =
         if (state.isAnswered) this else copy(state = if (accepted) DarkPagesSuggestion.Accepted else DarkPagesSuggestion.Declined)
+
+    /** After Clear History and Data, of whatever time: no site is named, so in a later session every site may have the suggestion. */
+    fun withoutSite(): DarkPagesSuggestionRecord = if (state is DarkPagesSuggestion.Ignored) copy(state = state.copy(site = "")) else this
 }

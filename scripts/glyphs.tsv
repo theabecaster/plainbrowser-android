@@ -119,6 +119,7 @@ location	location	near_me	-	-	629	53
 darkPage	moon.fill	dark_mode+	-	-	672	-
 lightPage	sun.max.fill	light_mode+	-	-	719	-
 pageAsMade	circle.slash	hide_source	-	-	678	55
+pageAppearance	circle.lefthalf.filled	half(circle)	-	-	678	55
 # The search field's rows (SearchSheet.swift).
 openTab	square.on.square	own(squares)	-	-	702	54
 # The share sheet's (PlainShare/ShareViews.swift).

@@ -1,10 +1,13 @@
 package com.plainbrowser.ui.shell
 
+import android.content.Context
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.Localized
 import com.plainbrowser.core.browsercore.PageAppearance
+import com.plainbrowser.core.browsercore.PageAppearanceIndicator
+import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetFacts
 import com.plainbrowser.core.browsercore.PageSheetModel
 import com.plainbrowser.core.browsercore.SiteAppearance
@@ -14,6 +17,7 @@ import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,6 +54,21 @@ class SiteSettingsMenuTests {
     private fun List<MenuSection>.choose(id: String) = chosen.also { it.clear(); (id(id) as MenuItem.Action).action() }.toList()
 
     private val appearance = "appearance[[-dark (light_sites_turn_dark), -light (dark_sites_turn_light), +off (as_the_site_made_it)]]"
+
+    /** Nothing applies a choice yet: neither the row nor the pill's glyph, which has the same ones, is in a normal build. */
+    @Test fun aNormalBuildHasNoPageAppearance() {
+        val rules = ControlRules(page.copy(pageAppearance = PageAppearance.Dark, pageAppearanceIsOwn = true))
+        assertEquals(PageAppearanceIndicator.Dark, rules.pageAppearanceIndicator)
+        assertEquals(PageAppearanceIndicator.Hidden, Normal.pageAppearance(rules))
+        val site = SiteFacts(appearance = SiteAppearance(PageAppearance.Dark, isOwn = true))
+        val rows = SiteSettingsMenu(Names) {}.of(PageSheetModel.of(rules, PageSheetFacts(site = site)).siteSettings, rules, site).sections.all()
+        assertTrue("the others are there", rows.isNotEmpty())
+        assertEquals(emptyList<String>(), rows.mapNotNull { it.id }.filter { "ageAppearance" in it })
+    }
+
+    private object Normal : MoreSheet {
+        override fun content(context: Context, name: String, model: StateFlow<PageSheetModel>, actions: PageSheetActions) = error("it is not opened")
+    }
 
     @Test fun aPageWithNothingOfItsOwn() {
         val menu = menu()
@@ -123,6 +142,25 @@ class SiteSettingsMenuTests {
         assertEquals(listOf(SiteChoice.Popups(true)), menu.choose("menu.popups"))
         assertEquals(HapticKind.Selection, chosen.single().haptic)
         assertEquals(listOf(SiteChoice.Appearance(PageAppearance.Dark)), menu.choose("pageAppearance.dark"))
+    }
+
+    private fun pill(site: SiteAppearance, state: ChromeState = page) = SiteSettingsMenu(Names) { chosen += it }.ofPageAppearance(ControlRules(state), SiteFacts(appearance = site))
+
+    @Test fun thePillsMenuSaysInItsTitleWhoseChoiceItIs() {
+        assertEquals("page_appearance", pill(SiteAppearance()).title)
+        assertEquals("page_appearance · all_sites", pill(SiteAppearance(PageAppearance.Dark, hasDefault = true)).title)
+        assertEquals("page_appearance · this_site", pill(SiteAppearance(PageAppearance.Light, isOwn = true, hasDefault = true)).title)
+    }
+
+    @Test fun thePillsMenuHasTheRowsOfSiteSettings() {
+        val picks = listOf("-dark (light_sites_turn_dark)", "+light (dark_sites_turn_light)", "-off (as_the_site_made_it)")
+        val own = SiteAppearance(PageAppearance.Light, isOwn = true)
+        assertEquals(listOf(picks, listOf("use_for_all_sites")), pill(own).sections.said())
+        assertEquals("a private tab's choice stays in it", listOf(picks), pill(own, page.copy(isPrivate = true)).sections.said())
+        assertEquals("the default is nobody's to spread", listOf(picks), pill(SiteAppearance(PageAppearance.Light, hasDefault = true)).sections.said())
+        assertEquals(listOf(SiteChoice.Appearance(PageAppearance.Off)), pill(own).sections.choose("pageAppearance.off"))
+        assertEquals(listOf(SiteChoice.AppearanceForAllSites), pill(own).sections.choose("pageAppearance.useForAll"))
+        assertEquals(HapticKind.Selection, chosen.single().haptic)
     }
 
     @Test fun whatOpensSomethingIsNotFelt() {

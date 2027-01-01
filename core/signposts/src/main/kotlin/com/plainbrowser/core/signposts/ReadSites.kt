@@ -19,4 +19,5 @@ object ReadSites {
     // The iPhone keeps quiet about these.
     val tabSession get() = ReadSite("tabs.session")
     val privateTabs get() = ReadSite("tabs.readPrivate")
+    val pageAppearanceSuggestion get() = ReadSite("hints.readPageAppearance")
 }

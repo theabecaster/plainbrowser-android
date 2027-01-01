@@ -84,6 +84,9 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
     /** A long press on a button that lists pages. */
     var opensHistory: ((BarButtonKind, BarButton) -> Unit)? = null
 
+    /** The pill has its place anew, also in each frame in which it grows or shrinks. */
+    var placed: (() -> Unit)? = null
+
     private var model = PhoneBarModel()
     private var look = Look.Day
     private var shape = Shape(model.shown, model.isBesidePill)
@@ -339,6 +342,7 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
             }
         }
         glowUnder()
+        placed?.invoke()
     }
 
     private fun leadingIndex(kind: BarButtonKind) = if (kind == BarButtonKind.Forward && BarButtonKind.Back in shape.shown) 1 else 0
@@ -402,8 +406,7 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
             val view = slot.view
             if (slot.isIn && x >= view.left && x < view.right && y >= 0 && y < height) return (view as? BarButton)?.large ?: (view as? ToggleCircleButton)?.large
         }
-        val reload = pill.labelled ?: return null
-        return reload.large.takeIf { x >= pill.left + reload.left && x < pill.left + reload.right && y >= 0 && y < height }
+        return if (y >= 0 && y < height) pill.labelled(x - pill.left)?.large else null
     }
 
     /** From the left as they are read: Back, Forward, the address, Messages, More. TalkBack and the Tab key both go by it. Android says which of them may be read: none under a sheet. */

@@ -23,6 +23,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HistoryMenus
 import com.plainbrowser.core.browsercore.PillFit
 import com.plainbrowser.core.browsercore.PillGlyphs
+import com.plainbrowser.core.browsercore.PageAppearanceIndicator
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.PillReloadFace
 import com.plainbrowser.core.browsercore.PillWords
@@ -293,6 +294,48 @@ class PhoneBarViewTest {
         eventually("each its own", listOf("reload", "stop")) { asked.toList() }
         show(start)
         onMain { assertEquals(View.GONE, button.visibility) }
+    }
+
+    @Test
+    fun pageAppearanceStandsAtThePillsStart() = inRow(onPage()) {
+        var opened = 0
+        onMain {
+            bar.pill.onAppearanceMenu = { opened += 1 }
+            assertNull("not made before a page needs it", bar.findViewById(R.id.browserPageAppearance))
+        }
+        show(onPage(appearance = PageAppearanceIndicator.Dark, isAppearanceOwn = true))
+        val glyph = bar.findViewById<View>(R.id.browserPageAppearance)!!
+        onMain {
+            assertTrue("at once: ${glyph.left} to ${glyph.right}", glyph.left == 0 && glyph.width >= 44 * glyph.resources.displayMetrics.density && glyph.height == bar.pill.height)
+            assertEquals("Page Appearance", "${glyph.contentDescription}")
+            assertEquals("Dark, this site", "${glyph.stateDescription}")
+            assertTrue("what a tap does", glyph.createAccessibilityNodeInfo().actionList.any { "${it.label}" == "Shows Dark, Light and Off for this site." })
+            assertEquals("its name can be shown large", "Page Appearance", "${bar.labelled(bar.pill.left + glyph.width / 2f, 1f)?.label}")
+            assertNull("the address has none", bar.labelled(bar.pill.left + bar.pill.width / 2f, 1f))
+        }
+        tap(glyph)
+        eventually("a tap opens its menu", 1) { opened }
+        onMain { assertTrue("and a long press", glyph.performLongClick()) }
+        assertEquals(2, opened)
+        show(onPage(appearance = PageAppearanceIndicator.Off))
+        onMain { assertEquals("Off, all sites", "${glyph.stateDescription}") }
+        show(onPage(appearance = PageAppearanceIndicator.Light))
+        onMain { assertEquals("Light, all sites", "${glyph.stateDescription}") }
+        show(onPage())
+        onMain { assertEquals(View.GONE, glyph.visibility) }
+    }
+
+    @Test
+    fun aLongHostTakesPageAppearancesRoom() = inRow(onPage(appearance = PageAppearanceIndicator.Dark), width = 360) {
+        val glyph = bar.findViewById<View>(R.id.browserPageAppearance)!!
+        onMain { assertEquals("the control", View.VISIBLE, glyph.visibility) }
+        show(onPage(host = "a-very-long-host-name-for-one-site.com", appearance = PageAppearanceIndicator.Dark))
+        onMain { assertEquals(View.GONE, glyph.visibility) }
+    }
+
+    @Test
+    fun inArabicPageAppearanceIsAtTheRight() = inRow(onPage(appearance = PageAppearanceIndicator.Dark), isMirrored = true) {
+        onMain { bar.findViewById<View>(R.id.browserPageAppearance)!!.let { assertEquals(bar.pill.width, it.right) } }
     }
 
     @Test

@@ -210,6 +210,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     DarkPage("moon.fill", R.drawable.glyph_dark_page),
     LightPage("sun.max.fill", R.drawable.glyph_light_page),
     PageAsMade("circle.slash", R.drawable.glyph_page_as_made),
+    /** The setting itself: its row in Settings and its suggestion. */
+    PageAppearance("circle.lefthalf.filled", R.drawable.glyph_page_appearance),
 
     // --- The search field's rows (the iPhone names it where it shows it) ---
 
@@ -295,6 +297,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val PageButton = GlyphSize(19f, GlyphScale.Large, isSemibold = false, growsWithText = false)
         /** Reload and Stop in the address pill: beside its text, and as that text no larger than the iPhone's largest usual size. */
         val PillControl = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true, most = PILL_MOST)
+        /** Page Appearance in the address pill. It ends where subheadline text does at the iPhone's largest usual size. */
+        val PillPage = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false, most = 21f)
         /** A sign in the pill's text. */
         val PillSign = GlyphSize(TextStyle.Body.sp, GlyphScale.Small, isSemibold = false, most = PILL_MOST)
         /** A row's leading symbol. */
@@ -303,6 +307,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Suggestion = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false, most = PILL_MOST)
         /** A button in the page sheet's address row. */
         val SheetButton = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = false)
+        /** Before the title of a card over the page. */
+        val CardSign = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Large, isSemibold = false)
         /** Over the word of a page sheet's tile. */
         val Tile = GlyphSize(TextStyle.Title2.sp, GlyphScale.Medium, isSemibold = false)
         /** A row's status mark: muted, waiting, not sent. */

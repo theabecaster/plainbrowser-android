@@ -101,13 +101,25 @@ internal class SiteSettingsMenu(private val words: MenuWords, private val choose
         count, Glyph.HideItems, item.id,
     )
 
-    /** Its second line says whose choice the check mark shows. A private tab's choice never becomes everybody's. */
-    private fun appearance(item: SiteSettingsItem, rules: ControlRules, site: SiteFacts): MenuItem {
+    /** The menu of the pill's glyph: its title says whose choice the check mark shows. */
+    fun ofPageAppearance(rules: ControlRules, site: SiteFacts): Menu {
+        val title = words.text(string.s_page_appearance_950e8f6a)
+        return Menu(appearances(rules, site), whose(site)?.let { "$title · $it" } ?: title)
+    }
+
+    /** Its second line says whose choice the check mark shows. */
+    private fun appearance(item: SiteSettingsItem, rules: ControlRules, site: SiteFacts) =
+        MenuItem.More(words.text(string.s_appearance_3907fa7f), appearances(rules, site), whose(site), site.appearance.current.glyph, item.id)
+
+    private fun whose(site: SiteFacts) =
+        (if (site.appearance.isOwn) string.s_this_site_31dae24b else if (site.appearance.hasDefault) string.s_all_sites_cc1ca559 else null)?.let { words.text(it) }
+
+    /** A private tab's choice never becomes everybody's. */
+    private fun appearances(rules: ControlRules, site: SiteFacts): List<MenuSection> {
         val now = site.appearance
         val picks = PICKS.map { (pick, name, does) -> row("pageAppearance.${pick.storedText}", name, pick.glyph, SiteChoice.Appearance(pick), words.text(does), isOn = pick == now.current) }
         val all = if (now.isOwn && !rules.state.isPrivate) listOf(row("pageAppearance.useForAll", string.s_use_for_all_sites_b32f8069, Glyph.OpenTab, SiteChoice.AppearanceForAllSites)) else emptyList()
-        val whose = if (now.isOwn) string.s_this_site_31dae24b else if (now.hasDefault) string.s_all_sites_cc1ca559 else null
-        return MenuItem.More(words.text(string.s_appearance_3907fa7f), listOf(MenuSection(picks), MenuSection(all)), whose?.let { words.text(it) }, now.current.glyph, item.id)
+        return listOf(MenuSection(picks), MenuSection(all)).filter { it.items.isNotEmpty() }
     }
 
     private val PageAppearance.glyph get() = when (this) {

@@ -17,6 +17,7 @@ RECORDS, RECORDER, READS, SEARCH, PICKS, REPORT = "HistoryRecords.kt", "HistoryR
 
 FAVORITES, READING, SETTINGS, STORE, KINDS, CHOICES = "Favorites.kt", "ReadingList.kt", "SettingRows.kt", "SettingsStore.kt", "SiteChoiceKinds.kt", "SiteChoices.kt"
 PERMISSIONS, DOWNLOADS, ICONS, UPKEEP = "SitePermissions.kt", "Downloads.kt", "Favicons.kt", "Maintenance.kt"
+NOTES = "SuggestionNotes.kt"
 CLEARER, MARK, GENERATION, TABLES, KEYS = "BrowsingDataClearer.kt", "ClearMark.kt", "ClearGeneration.kt", "BrowsingDataTables.kt", "SettingKey.kt"
 
 # Name, file, the line as it is, the line broken.
@@ -145,6 +146,20 @@ STORAGE = [
     ("setting: a written one is not there", STORE, "                        stored = it\n", ""),
     ("setting: one's own engine is on offer once it is written", STORE, "next.searchEngine.takeIf { it.isCustom } ?: customEngine", "customEngine"),
     # Choices for sites
+    ("suggestion: what nobody has read is known", NOTES, "MutableStateFlow<DarkPagesSuggestionRecord?>(null)", "MutableStateFlow<DarkPagesSuggestionRecord?>(DarkPagesSuggestionRecord())"),
+    ("suggestion: what comes before the read is lost", NOTES, "early.fold(stored) { record, change -> change(record) }", "stored"),
+    ("suggestion: an early change is not written", NOTES, "put(stored, early.fold", "put(early.fold(stored) { record, change -> change(record) }, early.fold"),
+    ("suggestion: a second read starts anew", NOTES, "                if (state.value != null) return@synchronized\n", ""),
+    ("suggestion: nothing is written", NOTES, "if (after != before) writes.add(after)", ""),
+    ("suggestion: a damaged answer is one", NOTES, "lines.size == 4 && lines[1]", "lines.size >= 4 && lines[1]"),
+    ("suggestion: a damaged answer loses the session", NOTES, "lines[0].toIntOrNull() ?: 0", "if (state == null) 0 else lines[0].toIntOrNull() ?: 0"),
+    ("suggestion: a clear takes it", TABLES, "    clearSitePermissions(db)\n", "    clearSitePermissions(db)\n    db.execute(\"DELETE FROM androidHints\")\n"),
+    ("suggestion: a clear leaves the site in memory", NOTES, "else state.value = known", "else state.value = state.value"),
+    ("suggestion: a clear leaves the stored site", NOTES, "else if (encode(next) != stored) HintKey", "else if (false) HintKey"),
+    ("suggestion: a clear leaves a damaged record", NOTES, "encode(next) != stored", "next != decode(stored)"),
+    ("suggestion: a clear leaves what is no text", NOTES, "HintKey.PageAppearanceSuggestion.remove(db)", "Unit"),
+    ("suggestion: a clear before the read is forgotten", NOTES, "val next = known ?: decode(stored).withoutSite()", "val next = known ?: decode(stored)"),
+    ("suggestion: a failed write brings the site back", NOTES, "writes.startAfter({ true })", "writes.startAfter({ false })"),
     ("choice: a zoom is taken as it is", KINDS, "?.let(PageZoom::nearestStep)", ""),
     ("choice: a zoom without end is one", KINDS, ".takeIf(Double::isFinite)", ".takeIf { true }"),
     ("choice: actual size is a choice", KINDS, "?.takeIf { it != PageZoom.ACTUAL_SIZE }", ""),
@@ -275,10 +290,12 @@ STORAGE = [
 HISTORY = ["HistoryTests", "HistoryRecorderTests", "HistorySearchTests"]
 CLEAR = ["BrowsingDataClearerTests"]
 CHOICE = ["SiteChoicesTests"]
+NOTED = ["SuggestionNotesTests"]
 STORAGE_TESTS = {file: HISTORY for file in (RECORDS, SEARCH, PICKS, REPORT)} | {
     RECORDER: [*HISTORY, "MaintenanceTests", *CLEAR], READS: [*HISTORY, "FavoritesTests"], FAVORITES: ["FavoritesTests"], READING: ["ReadingListTests"],
     SETTINGS: ["SettingsTests", *CHOICE], STORE: ["SettingsTests"], KINDS: CHOICE, CHOICES: [*CHOICE, *CLEAR], PERMISSIONS: CHOICE, DOWNLOADS: ["DownloadsTests"],
-    ICONS: ["FaviconsTests"], UPKEEP: ["MaintenanceTests"], CLEARER: CLEAR, MARK: CLEAR, GENERATION: CLEAR, TABLES: CLEAR, KEYS: CLEAR,
+    ICONS: ["FaviconsTests"], UPKEEP: ["MaintenanceTests"], CLEARER: CLEAR, MARK: CLEAR, GENERATION: CLEAR, TABLES: [*CLEAR, *NOTED], KEYS: CLEAR,
+    NOTES: NOTED,
 }
 
 FAVORITE, QUERY, ZOOM, HIDDEN, PRIVACY = "FavoriteQuery.kt", "HistoryQuery.kt", "PageZoom.kt", "HiddenItemsChoices.kt", "PrivacyReport.kt"

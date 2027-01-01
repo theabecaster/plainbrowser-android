@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Insets
+import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.provider.Settings
@@ -18,6 +19,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
@@ -26,21 +28,26 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
 import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.FieldText
 import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.OpenSheet
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageSheetCell
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetRow
 import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.ProfileID
+import com.plainbrowser.core.browsercore.SiteAppearance
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.SiteSettingsItem
@@ -90,7 +97,9 @@ class BrowserScreenTest {
 
     /** The storage: it answers at once, unless a test holds the answer. */
     private var answersMarks: ((PageMarks?) -> Unit) -> Unit = { it(PageMarks(isFavorite = false, isSaved = false)) }
+    private var profile: ProfileID? = null
     private val actions = object : BrowserActions {
+        override val profile get() = this@BrowserScreenTest.profile
         override fun goTo(text: String): Boolean { asked += "go $text"; return true }
         override fun copy(address: String) { asked += "copy $address" }
         override fun share(page: HeldPage) { asked += "share ${page.address}, ${page.title}" }
@@ -117,7 +126,7 @@ class BrowserScreenTest {
     }
 
     /** What a phone tells its window, in dp. */
-    private class Edge(val mandatory: Int, val tappable: Int, val drawn: Int, val sides: Int, val keyboard: Int = 0)
+    private class Edge(val mandatory: Int, val tappable: Int, val drawn: Int, val sides: Int, var keyboard: Int = 0)
 
     /** Gives the screen the insets that the test wants, and never the phone's own. */
     private class Told(context: Context, private val insets: () -> WindowInsets) : FrameLayout(context) {
@@ -151,6 +160,132 @@ class BrowserScreenTest {
         }
         eventually("the screen stands", true) { screen.height > 0 && screen.findViewById<View>(R.id.browserAddress).width > 0 && activity.hasWindowFocus() }
         test(screen, frame)
+    }
+
+    /** The suggestion stands above the pill and as wide, each answer comes once, and what comes over the page takes it away. */
+    @Test
+    fun theSuggestionStandsAboveThePill() = inScreen { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        fun card() = screen.find(R.id.pageAppearanceSuggestion)
+        fun suggest(theme: PageAppearance) {
+            onMain { assertTrue("there is room", screen.suggest(PageAppearanceOffer(theme) { told += it })) }
+            eventually("it stands", 0f to true) { card().translationY to (card().isShown && card().height > 0) }
+        }
+        onMain { screen.show(onPage, page) }
+        suggest(PageAppearance.Dark)
+        // The bar's buttons are still coming, and the pill shrinks for them.
+        eventually("as wide as the pill", true) { card().width == minOf(screen.find(R.id.browserAddress).width, (420 * screen.resources.displayMetrics.density).toInt()) }
+        onMain {
+            fun edges(view: View) = IntArray(2).also(view::getLocationInWindow).let { Rect(it[0], it[1], it[0] + view.width, it[1] + view.height) }
+            val (card, pill) = edges(card()) to edges(screen.find(R.id.browserAddress))
+            assertEquals("over its middle", pill.centerX(), card.centerX())
+            assertEquals(8f, (pill.top - card.bottom) / screen.resources.displayMetrics.density, 0.6f)
+        }
+        screen.press(R.id.pageAppearanceTurnOn)
+        screen.press(R.id.pageAppearanceNoThanks)
+        assertEquals("one answer", listOf(PageAppearanceCard.Outcome.TurnOn), told)
+        eventually("it is gone", View.GONE) { card().visibility }
+        suggest(PageAppearance.Light)
+        val second = PageAppearanceOffer(PageAppearance.Dark) { error("it never showed") }
+        onMain { assertFalse("a second one is refused", screen.suggest(second)) }
+        assertEquals("and the first goes on", 1, told.size)
+        onMain { screen.say(Toast("heron")) }
+        assertEquals("a toast takes its place", PageAppearanceCard.Outcome.Hidden, told.last())
+        eventually("no room under a toast", false) { screen.hasRoomForSuggestion }
+    }
+
+    @Test
+    fun answersUnderEachOtherHaveTheWholeLine() = inScreen(width = 320, fontScale = 2f) { screen, _ ->
+        onMain { screen.show(onPage, page); assertTrue(screen.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
+        eventually("it stands", true) { screen.find(R.id.pageAppearanceSuggestion).let { it.isShown && it.height > 0 } }
+        onMain {
+            val (no, yes) = screen.find(R.id.pageAppearanceNoThanks) to screen.find(R.id.pageAppearanceTurnOn)
+            val density = screen.resources.displayMetrics.density
+            assertEquals("No Thanks first, and room between them", 4f, (yes.top - no.bottom) / density, 0.6f)
+            assertEquals("the same line for both", no.left to no.right, yes.left to yes.right)
+            assertEquals("all of the card's", (320 - 2 * 16 - 16 - 8).toFloat(), no.width / density, 1.1f)
+        }
+    }
+
+    /** Cut off it could not be answered, so it is not shown at all, and leaves when the window becomes that low. */
+    @Test
+    fun theSuggestionNeedsRoomForAllOfIt() = inScreen(width = 320, fontScale = 2f) { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        fun offer() = PageAppearanceOffer(PageAppearance.Dark) { told += it }
+        fun low(dp: Int) {
+            val high = if (dp < 0) dp else (dp * screen.resources.displayMetrics.density).toInt()
+            onMain { screen.layoutParams = screen.layoutParams.apply { height = high } }
+            eventually("the window's height", true) { if (dp < 0) screen.height == (screen.parent as View).height else screen.height == high }
+        }
+        onMain { screen.show(onPage, page); assertTrue(screen.suggest(offer())) }
+        eventually("all of it is seen", true) { screen.find(R.id.pageAppearanceTurnOn).let { it.height > 0 && it.getGlobalVisibleRect(Rect()) } }
+        low(360)
+        eventually("it leaves", listOf(PageAppearanceCard.Outcome.Hidden)) { told.toList() }
+        eventually("it is gone", View.GONE) { screen.find(R.id.pageAppearanceSuggestion).visibility }
+        onMain { assertFalse("no room", screen.suggest(offer())) }
+        assertEquals("nobody saw it", View.GONE, onMain { screen.find(R.id.pageAppearanceSuggestion).visibility })
+        low(-1)
+        onMain { assertTrue("room again", screen.suggest(offer())) }
+    }
+
+    @Test
+    fun theKeyboardTakesTheSuggestionAway() {
+        val edge = Edge(32, 0, 24, 30)
+        inScreen(edge) { screen, _ ->
+            val told = mutableListOf<PageAppearanceCard.Outcome>()
+            onMain { screen.show(onPage, page); assertTrue(screen.suggest(PageAppearanceOffer(PageAppearance.Dark) { told += it })) }
+            // A field of the page has it: nothing of Plain's opens.
+            edge.keyboard = 300
+            onMain { screen.requestApplyInsets() }
+            eventually("it goes unanswered", listOf(PageAppearanceCard.Outcome.Hidden)) { told.toList() }
+            onMain { assertFalse("none while it is up", screen.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
+        }
+    }
+
+    @Test
+    fun aScreenThatIsTakenAwayEndsItsSuggestion() = inScreen { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        onMain { screen.show(onPage, page); assertTrue(screen.suggest(PageAppearanceOffer(PageAppearance.Dark) { told += it })) }
+        onMain {
+            val root = screen.parent as ViewGroup
+            root.removeView(screen)
+            assertEquals(listOf(PageAppearanceCard.Outcome.Hidden), told)
+            root.addView(screen)
+            assertEquals("nothing of it comes back", View.GONE, screen.find(R.id.pageAppearanceSuggestion).visibility)
+            screen.find(R.id.pageAppearanceTurnOn).performClick()
+        }
+        assertEquals("no late answer", 1, told.size)
+    }
+
+    /** With TalkBack there is no clock. Switched off, the card has its whole time again. */
+    @Test
+    fun talkBackStopsTheSuggestionsClock() = inScreen { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val reader = screen.context.getSystemService(AccessibilityManager::class.java)
+        fun explore(isOn: Boolean) {
+            val flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+            automation.serviceInfo = automation.serviceInfo.apply { flags = if (isOn) flags or flag else flags and flag.inv() }
+            eventually("a finger explores", isOn) { reader.isTouchExplorationEnabled }
+        }
+        onMain { screen.show(onPage, page); assertTrue(screen.suggest(PageAppearanceOffer(PageAppearance.Dark) { told += it })) }
+        try {
+            explore(true)
+            val eight = FixedChoices.darkPagesSuggestionDuration.inWholeMilliseconds
+            pass(eight + 1_000)
+            assertEquals("it waits for its answer", 0, told.size)
+            explore(false)
+            pass(eight / 2)
+            assertEquals("its whole time, not what was left", 0, told.size)
+            eventually("its time is over", listOf(PageAppearanceCard.Outcome.TimedOut)) { told.toList() }
+        } finally {
+            explore(false)
+        }
+    }
+
+    private fun pass(ms: Long) {
+        val end = SystemClock.uptimeMillis() + ms
+        while (SystemClock.uptimeMillis() < end) frames(1)
     }
 
     private val onPage = ChromeState(hasTab = true, hasPage = true, canGoBack = true, canGoForward = true, listCount = 2, others = 1)
@@ -2741,6 +2876,46 @@ class BrowserScreenTest {
             screen.find(R.id.browserBack).performLongClick()
         }
         eventually("forward above, under its own word", listOf("Forward", "Fourth", "example.com", "en.example.org", "Second", "example.com")) { screen.menu() }
+    }
+
+    private val darkened = onPage.copy(isWebPage = true, pageAppearance = PageAppearance.Dark, pageAppearanceIsOwn = true)
+    private val ownDark = SiteFacts(appearance = SiteAppearance(PageAppearance.Dark, isOwn = true))
+
+    @Test
+    fun pageAppearancesTapOpensItsChoices() = inScreen(more = FakeMore(builds = setOf(SiteSettingsItem.Appearance))) { screen, _ ->
+        val glyph = onMain {
+            screen.show(darkened, page, site = ownDark)
+            screen.find(R.id.browserPageAppearance).also { it.performClick() }
+        }
+        eventually("its choices under whose it is", listOf("Page Appearance · This Site", "Dark", "Light sites turn dark", "Light", "Dark sites turn light", "Off", "As the site made it", "Use for All Sites")) { screen.menu() }
+        frames(30)
+        val row = onMain { screen.withText("Light")!! }
+        touch(MotionEvent.ACTION_DOWN, row)
+        touch(MotionEvent.ACTION_UP, row)
+        eventually("asked for this site", listOf("Appearance(pick=Light)")) { asked.toList() }
+        eventually("closed", emptyList<String>()) { screen.menu() }
+        // Another site by the time of the choice: that one was not meant.
+        onMain { glyph.performClick() }
+        eventually("open again", true) { screen.menu().isNotEmpty() }
+        frames(30)
+        val off = onMain {
+            screen.show(darkened, PillPage("https://elsewhere.example/"), site = ownDark)
+            screen.withText("Off")!!
+        }
+        touch(MotionEvent.ACTION_DOWN, off)
+        touch(MotionEvent.ACTION_UP, off)
+        eventually("closed", emptyList<String>()) { screen.menu() }
+        assertEquals(listOf("Appearance(pick=Light)"), asked)
+        // The same site, but the window has another profile by then.
+        onMain { screen.show(darkened, page, site = ownDark); glyph.performClick() }
+        eventually("open once more", true) { screen.menu().isNotEmpty() }
+        frames(30)
+        profile = UUID.randomUUID()
+        val last = onMain { screen.withText("Off")!! }
+        touch(MotionEvent.ACTION_DOWN, last)
+        touch(MotionEvent.ACTION_UP, last)
+        eventually("closed", emptyList<String>()) { screen.menu() }
+        assertEquals(listOf("Appearance(pick=Light)"), asked)
     }
 
     @Test

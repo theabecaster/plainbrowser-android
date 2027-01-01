@@ -157,6 +157,18 @@ class DarkPagesRulesTests {
     // The iPhone keeps the answer in its user defaults and reads it back in both tests below. Here the record is a value, and writing it down
     // belongs to the settings of :core:storage (plan 04, D8), whose tests read it back.
 
+    @Test fun aClearForgetsTheSiteAndNotTheSession() {
+        val cleared = DarkPagesSuggestionRecord(session = 4).shown("a.example").withoutSite()
+        assertEquals(DarkPagesSuggestion.Ignored(site = "", session = 4), cleared.state)
+        for (site in listOf("a.example", "b.example")) {
+            assertEquals(false, cleared.state.mayShow(site, cleared.session), "not in the same session")
+            assertEquals(true, cleared.beginSession().let { it.state.mayShow(site, it.session) }, "in a later one on any site")
+        }
+        for (record in listOf(DarkPagesSuggestionRecord(session = 4), DarkPagesSuggestionRecord(session = 4).answer(true), DarkPagesSuggestionRecord(session = 4).answer(false))) {
+            assertEquals(record, record.withoutSite())
+        }
+    }
+
     @Test fun storeRemembersAndAnswersOnce() {
         var record = DarkPagesSuggestionRecord()
         expect(record.state == DarkPagesSuggestion.NeverAsked)

@@ -16,6 +16,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.ControlVisibility.Dimmed
 import com.plainbrowser.core.browsercore.ControlVisibility.Hidden
 import com.plainbrowser.core.browsercore.ControlVisibility.Shown
+import com.plainbrowser.core.browsercore.PageAppearanceIndicator
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.PillReloadFace
 import com.plainbrowser.ui.designsystem.R as Theme
@@ -110,7 +111,8 @@ internal val start = PhoneBarModel()
 internal fun onPage(
     host: String = "developer.apple.com", canGoBack: Boolean = true, canGoForward: Boolean = false, hasMessages: Boolean = false, isLoading: Boolean = false,
     page: PillPage = PillPage("https://$host/"), hasGrabber: Boolean = false,
+    appearance: PageAppearanceIndicator = PageAppearanceIndicator.Hidden, isAppearanceOwn: Boolean = false,
 ) = PhoneBarModel(
     back = if (canGoBack) Shown else Dimmed, forward = if (canGoForward) Shown else Hidden, messages = if (hasMessages) Shown else Hidden, isBesidePill = false,
-    pill = PillModel(page, if (isLoading) PillReloadFace.Stop else PillReloadFace.Reload, hasGrabber, isLoading, "3 tabs"),
+    pill = PillModel(page, if (isLoading) PillReloadFace.Stop else PillReloadFace.Reload, hasGrabber, isLoading, "3 tabs", appearance, isAppearanceOwn),
 )

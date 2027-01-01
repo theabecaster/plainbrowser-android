@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import com.plainbrowser.core.browsercore.ChromeGeometry
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PageAppearanceIndicator
 import com.plainbrowser.core.browsercore.PillFace
 import com.plainbrowser.core.browsercore.PillFit
 import com.plainbrowser.core.browsercore.PillGlyphs
@@ -48,13 +49,16 @@ internal data class PillModel(
     val isLoading: Boolean = false,
     /** What TalkBack says after the address: how many tabs are open. Null: nothing. */
     val tabs: String? = null,
+    val appearance: PageAppearanceIndicator = PageAppearanceIndicator.Hidden,
+    /** What [appearance] says is the site's own choice, not the one for all sites. */
+    val isAppearanceOwn: Boolean = false,
 )
 
 /**
- * The address pill at rest (ShellUI/AddressPill.swift): a paper-tinted glass capsule with the page's host, Reload or Stop, the load's line and the grabber. What it
+ * The address pill at rest (ShellUI/AddressPill.swift): a paper-tinted glass capsule with the page's host, Page Appearance, Reload or Stop, the load's line and the grabber. What it
  * shows is `PillFit`'s; here it is drawn. The field that a tap opens is not in it.
  *
- * TalkBack finds one control, the address, and Reload beside it.
+ * TalkBack finds one control, the address, with Page Appearance and Reload beside it.
  */
 @SuppressLint("ViewConstructor")
 internal class PillView(context: Context) : ViewGroup(context) {
@@ -72,6 +76,7 @@ internal class PillView(context: Context) : ViewGroup(context) {
 
     // Made when a page first needs them: the start screen has neither.
     private var reload: BarButton? = null
+    private var appearance: BarButton? = null
     private var line: ProgressBarView? = null
 
     private var model = PillModel()
@@ -101,8 +106,12 @@ internal class PillView(context: Context) : ViewGroup(context) {
     var onReloadMenu: ((BarButton) -> Unit)? = null
     var onReloadFromOrigin: (() -> Unit)? = null
 
-    /** The control under a finger, for the large label; null over the address, whose long press is the page sheet's. */
-    val labelled: BarButton? get() = reload?.takeIf { it.visibility == VISIBLE }
+    /** A tap or a long press on Page Appearance. */
+    var onAppearanceMenu: ((BarButton) -> Unit)? = null
+
+    /** The control under a finger at [x], for the large label; null over the address, whose long press is the page sheet's. */
+    fun labelled(x: Float): BarButton? = appearance.at(x) ?: reload.at(x)
+    private fun BarButton?.at(x: Float) = this?.takeIf { it.visibility == VISIBLE && x >= it.left && x < it.right }
 
     init {
         id = R.id.browserAddress
@@ -132,11 +141,12 @@ internal class PillView(context: Context) : ViewGroup(context) {
         val was = model
         model = next
         this.restWidth = restWidth
-        val made = fit.face(next.page, restWidth, PillGlyphs(), next.reload)
+        val made = fit.face(next.page, restWidth, PillGlyphs(appearance = next.appearance != PageAppearanceIndicator.Hidden), next.reload)
         if (made != face) {
             face = made
             letter()
         }
+        showAppearance(made.glyphs.appearance)
         showReload(made.showsReload)
         showLoad(was)
         if (next.page != was.page || next.tabs != was.tabs) speak()
@@ -154,6 +164,38 @@ internal class PillView(context: Context) : ViewGroup(context) {
         val address = page.address?.take(MOST_SPOKEN)
         val lead = if (address == null) null else page.lead?.let { context.getString(it.wordInPhonesLanguage) }
         stateDescription = listOfNotNull(lead, address, model.tabs).joinToString(", ").ifEmpty { null }
+    }
+
+    // --- Page Appearance ---
+
+    private fun showAppearance(isShown: Boolean) {
+        val (glyph, word) = when (model.appearance) {
+            PageAppearanceIndicator.Dark -> Glyph.DarkPage to Words.string.s_dark_60acc53f
+            PageAppearanceIndicator.Light -> Glyph.LightPage to Words.string.s_light_dbcd5e7b
+            PageAppearanceIndicator.Off, PageAppearanceIndicator.Hidden -> Glyph.PageAsMade to Words.string.s_off_ca7981b4
+        }
+        if (isShown) (appearance ?: makeAppearance(glyph)).let {
+            it.show(glyph, it.contentDescription)
+            // In the accent while Plain changes the page.
+            it.ink = if (model.appearance == PageAppearanceIndicator.Off) Palette.textPrimary else Palette.accentOnGlass
+            it.stateDescription = context.getString(if (model.isAppearanceOwn) Words.string.s_this_site_99344126 else Words.string.s_all_sites_4fa08c11, context.getString(word))
+        }
+        val seen = if (isShown) VISIBLE else GONE
+        appearance?.let { if (it.visibility != seen) it.visibility = seen }
+    }
+
+    private fun makeAppearance(glyph: Glyph) = BarButton(context, glyph, GlyphSize.PillPage, context.getString(Words.string.s_page_appearance_950e8f6a)).also {
+        it.id = R.id.browserPageAppearance
+        it.setOnClickListener { _ -> onAppearanceMenu?.invoke(it) }
+        it.opensMenu = { onAppearanceMenu?.invoke(it) }
+        it.accessibilityDelegate = object : AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, context.getString(Words.string.s_shows_dark_light_and_off_for_this_site_3500ebf3)))
+            }
+        }
+        appearance = it
+        addView(it)
     }
 
     // --- Reload and Stop share one place ---
@@ -248,6 +290,12 @@ internal class PillView(context: Context) : ViewGroup(context) {
             it.layout(if (isRtl) 0 else width - room, 0, if (isRtl) room else width, height)
             val fromEnd = (PillFit.GLYPH_INSET + PillFit.GLYPH / 2).toFloat() * density
             it.glyphX = if (isRtl) fromEnd else room - fromEnd
+        }
+        appearance?.let {
+            val room = ((PillFit.GLYPH_INSET + PillFit.GLYPH) * density).roundToInt()
+            it.layout(if (isRtl) width - room else 0, 0, if (isRtl) width else room, height)
+            val fromStart = (PillFit.GLYPH_INSET + PillFit.GLYPH / 2).toFloat() * density
+            it.glyphX = if (isRtl) room - fromStart else fromStart
         }
         line?.let {
             // Inside the capsule's straight part, and a little into its curves.

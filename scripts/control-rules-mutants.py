@@ -4,7 +4,7 @@
 scripts/control-rules-mutants.py [part of a name ...]
 
 Runs in the job queue. It takes about half a minute for each rule. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (window, bar, tabs, page, start, messages, pages, gallery, intro, dark, lock, keys, back), to run one alone.
+The names begin with the part they belong to (window, bar, tabs, page, start, messages, pages, gallery, intro, dark, sites, lock, keys, back), to run one alone.
 """
 import pathlib
 import sys
@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
 RULES, MESSAGES, PAGES, GALLERY = "ControlRules.kt", "ControlRulesMessages.kt", "ControlRulesPages.kt", "GalleryRules.kt"
+SITES = "SitePageAppearances.kt"
 INTRO, DARK, LOCK, KEYS, BACK, STATE, WINDOW = "IntroRules.kt", "DarkPagesRules.kt", "PrivateLockRules.kt", "KeyShortcuts.kt", "BackRules.kt", "ChromeState.kt", "WindowChrome.kt"
 
 # Name, file, the line as it is, the line broken.
@@ -152,7 +153,18 @@ BREAKS = [
     ("dark: the card before the settings", DARK, "at.settingsLoaded && at.isBarShowing", "at.isBarShowing"),
     ("dark: the card without a pill", DARK, "at.settingsLoaded && at.isBarShowing", "at.settingsLoaded"),
     ("dark: the card over something", DARK, "at.isBarShowing && !at.isBusy &&", "at.isBarShowing &&"),
+    ("dark: a clear leaves the site", DARK, "copy(state = state.copy(site = \"\"))", "this"),
+    ("dark: a clear forgets that it was shown", DARK, "copy(state = state.copy(site = \"\"))", "copy(state = DarkPagesSuggestion.NeverAsked)"),
     ("dark: an answer changes", DARK, "if (state.isAnswered) this else copy(", "copy("),
+    ("sites: a private pick is written", SITES, "if (!isPrivate) return store(", "return store("),
+    ("sites: a private pick shows in every tab", SITES, "if (isPrivate) privately.value else emptyMap()", "privately.value"),
+    ("sites: a private tab ignores its picks", SITES, "if (isPrivate) privately.value else emptyMap()", "emptyMap<String, PageAppearance?>()"),
+    ("sites: what shows already is a private choice", SITES, "pick.takeUnless { isNone }", "pick"),
+    ("sites: a private choice goes as the default says it", SITES, "pick == now.appearance(site) && !now.hasOwnChoice(site)", "pick == (now.defaultAppearance ?: PageAppearance.Off)"),
+    ("sites: a private session leaves its picks", SITES, "fun forgetPrivate() = synchronized(this) { privately.value = emptyMap() }", "fun forgetPrivate() = Unit"),
+    ("sites: the site keeps its own beside the default", SITES, "        store(site, null)\n        return pick\n", "        return pick\n"),
+    ("sites: the copy outlives a new default", SITES, "it.stored === stored && it.default == default", "it.stored === stored"),
+    ("sites: copied for each question", SITES, "made?.takeIf { it.stored === stored && it.default == default }?.choices ?: ", ""),
     ("lock: nothing to hide locks", LOCK, "FixedChoices.privateTabsLock && hasPrivatePages && canAuthenticate", "FixedChoices.privateTabsLock && canAuthenticate"),
     ("lock: it locks for good", LOCK, "FixedChoices.privateTabsLock && hasPrivatePages && canAuthenticate", "FixedChoices.privateTabsLock && hasPrivatePages"),
     ("keys: two actions on one chord", KEYS, "Localized(\"History\"), ctrl('y')", "Localized(\"History\"), ctrl('d')"),
@@ -207,6 +219,7 @@ BAR = [
 TESTS = {
     RULES: BAR, MESSAGES: BAR, PAGES: BAR, GALLERY: BAR, STATE: BAR, INTRO: BAR,
     DARK: ["DarkPagesRulesTests", "ControlRulesTests"],
+    SITES: ["SitePageAppearancesTests"],
     LOCK: ["PrivateLockRulesTests"],
     KEYS: ["KeyShortcutsTests", "KeyTableTests", "ControlRulesGapsTests"],
     BACK: ["BackRulesTests"],

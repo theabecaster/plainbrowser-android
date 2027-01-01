@@ -15,6 +15,7 @@ import com.plainbrowser.ui.designsystem.LargeLabelled
 import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.PlainColor
 import com.plainbrowser.ui.designsystem.followLook
 import kotlin.math.roundToInt
 
@@ -33,6 +34,14 @@ internal class BarButton(context: Context, glyph: Glyph, private val size: Glyph
         strokeWidth = RING * density
     }
     private var look = Look.Day
+
+    /** The glyph's colour while it can act. */
+    var ink: PlainColor = BarInk.glyph
+        set(value) {
+            if (field === value) return
+            field = value
+            color()
+        }
 
     private var glyph = glyph
 
@@ -122,7 +131,7 @@ internal class BarButton(context: Context, glyph: Glyph, private val size: Glyph
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
-        drawing.setTint((if (isEnabled) BarInk.glyph else BarInk.glyphDimmed)[look])
+        drawing.setTint((if (isEnabled) ink else BarInk.glyphDimmed)[look])
         drawing.alpha = if (isPressed) PRESSED else 255
         invalidate()
     }

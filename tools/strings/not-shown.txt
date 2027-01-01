@@ -379,6 +379,7 @@ platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.k
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Latn	the code of a script, compared and never shown
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Cyrl	the code of a script, compared and never shown
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/Composing.kt	Grek	the code of a script, compared and never shown
+ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/PageAppearanceMoment.kt	Page	the name of a class, in place of what it holds
 core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	does not read	a line of the log
 core/signposts/src/main/kotlin/com/plainbrowser/core/signposts/WriteFailures.kt	queue row  () : 	a line of the log
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreChains.kt	reason = 	part of an SQL statement: no screen shows it

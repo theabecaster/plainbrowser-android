@@ -958,6 +958,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
             Haptics.play(HapticKind.Success)
         }
+        override val profile get() = this@BrowserActivity.profile
         override fun held(address: String) = HeldPage(address, titleOf(address), profile)
         override fun share(page: HeldPage) = sharePage(page)
         override fun marks(page: HeldPage, then: (PageMarks?) -> Unit) = services.marks(page, then)
