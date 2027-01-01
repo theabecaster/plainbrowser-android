@@ -22,11 +22,13 @@ class BlockerFilesTest {
         assertEquals(1, blockerFaults(isDebug = false, isWithout = true, setOf(arm), files, "mac").size)
     }
 
-    /** What ships comes from the Mac that signs. */
+    /** What ships has the files of the computer that builds it. */
     @Test fun onlyADebugBuildTakesTheLinuxBoxs() {
         for (other in listOf("linux", null)) {
             assertEquals(emptyList<String>(), blockerFaults(isDebug = true, isWithout = false, setOf(arm, intel), files, other))
             assertEquals(true, "run engine/content-blocking/rust/build.sh" in blockerFaults(isDebug = false, isWithout = false, setOf(arm), files, other).single())
         }
+        assertEquals(emptyList<String>(), blockerFaults(isDebug = false, isWithout = false, setOf(arm), files, "linux", wanted = "linux"))
+        assertEquals(1, blockerFaults(isDebug = false, isWithout = false, setOf(arm), files, "mac", wanted = "linux").size)
     }
 }

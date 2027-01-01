@@ -26,7 +26,7 @@ PLANS = ("Check", "Wide", "Smoke", "Perf", "Proofs")
 # One run of an emulator, and what its start takes of it.
 EMULATOR_LIMIT_S, EMULATOR_START_S = 290, 20
 # No test of their own: the lint reads these, or nothing of the app does.
-NO_TESTS = ["docs/**", "*.md", "**/*.md", "LICENSE*", "scripts/**", "tools/**", "spikes/**", "parity/**", ".gitignore", "**/.gitignore", ".claude/**",
+NO_TESTS = ["docs/**", "*.md", "**/*.md", "LICENSE*", "scripts/**", "tools/**", "spikes/**", "parity/**", ".gitignore", "**/.gitignore", ".claude/**", ".github/**",
             "build-logic/**", "contract.lock", "contract/manifest.tsv", "contract/docs/**", "contract/tools/**", f"{UI}/features.json", f"{UI}/quarantine.txt",
             f"{UI}/plans/suites.tsv", f"{UI}/plans/app-phone.tsv", f"{UI}/plans/Smoke.txt", f"{UI}/plans/Perf.txt", f"{UI}/plans/Proofs.txt", f"{UI}/android-15.txt", "benchmark/**", "baselineprofile/**",
             "gradle/*.tsv", "gradle/plugins.txt", "gradle/module-graph.json"]

@@ -23,6 +23,8 @@ parts=(
   "python3 scripts/lib/layout_bans.py"
   "python3 scripts/lib/test_sleeps.py"
   "python3 scripts/lib/profile_drives.py ."
+  "python3 scripts/lib/play_lint.py"
+  "python3 scripts/lib/play_rules.py notes"
 )
 for test in tools/tests/test_*.py; do parts+=("python3 $test"); done
 out=$(mktemp -d) || exit 1

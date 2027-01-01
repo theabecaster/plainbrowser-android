@@ -23,6 +23,11 @@ private val engines = listOf("network.engine", "pages.engine", "cookies.engine")
 /** All that the app opens by name. `tools/blocklists/identity.py` has looked into them before Gradle takes them. */
 private val rules = engines + listOf("index.tsv", "easylist.txt", "easyprivacy.txt", "fanboy-cookiemonster.txt")
 
+/** What ships takes the files of the computer that builds it: a Mac, or for Google Play the runner, whose workflow says `-Pplain.blockerMadeOn=linux`. */
+private fun Project.blockerMadeOn() = providers.gradleProperty("plain.blockerMadeOn").getOrElse("mac").also {
+    if (it !in setOf("mac", "linux")) throw GradleException("plain.blockerMadeOn is mac or linux, not \"$it\"")
+}
+
 /** `-Pplain.blocker=none`: the person who builds says that this app blocks nothing. */
 internal fun Project.isWithoutBlocker() = providers.gradleProperty("plain.blocker").orNull == "none"
 
@@ -30,12 +35,13 @@ internal fun Project.isWithoutBlocker() = providers.gradleProperty("plain.blocke
  * What is wrong with the blocker's files in a build. Without them an app would start and block nothing, and nobody would be told.
  * @param libraries "<abi>/<name>" of every native library
  * @param madeOn the kind of computer that built them, `mac` or `linux`, as build.sh wrote it down
+ * @param wanted the kind whose files every build but debug takes
  */
-internal fun blockerFaults(isDebug: Boolean, isWithout: Boolean, libraries: Set<String>, assets: Set<String>, madeOn: String?): List<String> {
+internal fun blockerFaults(isDebug: Boolean, isWithout: Boolean, libraries: Set<String>, assets: Set<String>, madeOn: String?, wanted: String = "mac"): List<String> {
     if (isWithout) return if (isDebug) emptyList() else listOf("only a debug build may be without the blocker: take -Pplain.blocker=none away")
     val processors = if (isDebug) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
     return processors.map { "$it/$LIBRARY" }.filter { it !in libraries }.map { "it has no $it" } + rules.filter { it !in assets }.map { "it has no assets/$it" } +
-        listOfNotNull("its files were made on ${madeOn ?: "a computer they do not name"}, and every build but debug takes a Mac's: run engine/content-blocking/rust/build.sh on this Mac".takeIf { !isDebug && madeOn != "mac" })
+        listOfNotNull("its files were made on ${madeOn ?: "a computer they do not name"}, and this build takes those of ${if (wanted == "mac") "a Mac" else wanted}: run engine/content-blocking/rust/build.sh on this ${if (wanted == "mac") "Mac" else "computer"}".takeIf { !isDebug && madeOn != wanted })
 }
 
 /** The app maps its engines out of the APK, which it can do with an entry that is stored as it is (docs/plan/02, 2.4). */
@@ -51,6 +57,7 @@ internal fun Project.holdsBlocker(variant: ApplicationVariant, name: String) {
         build.set(variant.name)
         debug.set(variant.buildType == "debug")
         without.set(isWithout)
+        wanted.set(blockerMadeOn())
         libraries.set(variant.artifacts.get(SingleArtifact.MERGED_NATIVE_LIBS))
         assets.set(variant.artifacts.get(SingleArtifact.ASSETS))
     }
@@ -75,13 +82,14 @@ abstract class RequireBlocker : DefaultTask() {
     @get:Input abstract val build: Property<String>
     @get:Input abstract val debug: Property<Boolean>
     @get:Input abstract val without: Property<Boolean>
+    @get:Input abstract val wanted: Property<String>
     // Files, not a directory: an app without any library or asset has no such folder, and that is what is to be said.
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val libraries: DirectoryProperty
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val assets: DirectoryProperty
 
     @TaskAction fun check() {
         val natives = libraries.get().asFileTree.files.map { "${it.parentFile.name}/${it.name}" }.toSet()
-        val faults = blockerFaults(debug.get(), without.get(), natives, assets.get().asFile.list().orEmpty().toSet(), assets.get().file(MADE_ON).asFile.takeIf { it.isFile }?.readText()?.trim())
+        val faults = blockerFaults(debug.get(), without.get(), natives, assets.get().asFile.list().orEmpty().toSet(), assets.get().file(MADE_ON).asFile.takeIf { it.isFile }?.readText()?.trim(), wanted.get())
         if (faults.isNotEmpty()) throw GradleException(
             "${build.get()} and the content blocker:\n" + faults.joinToString("\n") { "  - $it" } +
                 "\n`python3 tools/blocklists/store.py find` says where its files should come from (docs/development.md, \"The content blocker's Rust\").",

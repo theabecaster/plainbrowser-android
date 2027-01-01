@@ -46,15 +46,15 @@ The same model as the iPhone repo.
 
 - **Branches.** `main` is production: what is live on Google Play, nothing else. `dev` is what is on the test track and the work after it. `release/<version>` is one Play version, named with the full version number, made when its store build is cut. Only one release is in the making at a time: a bug found in production is fixed in `dev` and ships with the next release. No separate patch line, unless the owner asks for one.
 - **How a release goes:**
-  1. **Build it.** Work lands on `dev`, and test-track builds come from `dev`.
+  1. **Build it.** Work lands on `dev`, and every push that changes the app goes to internal testing.
   2. **Cut.** When everything planned is on `dev` and the owner says it is ready, create `release/<version>` from `dev` at the commit the store build is made of, not before. It takes only fixes the release needs, and each goes back to `dev` at once. New features go to `dev`, for the release after.
   3. **Test everything.** The full regression runs on the release branch, on the commit that will be submitted: all tests (`scripts/check.sh --all`), the full screen matrix, the speed comparison and the device pass. What it finds is fixed there, and only what the fix can reach is tested again.
-  4. **Build and submit.** The store build is started by hand on `release/<version>`, and the owner approves it on GitHub. It goes to a test track first. Sending it to Google's review is a separate step, after the owner's yes. A fix from review is committed on the release branch and goes back to `dev`.
+  4. **Build and submit.** The store build is started by hand on `release/<version>`, and the owner approves it on GitHub. It ends as a draft in production, or first in closed testing. Starting its roll-out and sending it to Google's review are a separate step in the Play Console, after the owner's yes. A fix from review is committed on the release branch and goes back to `dev`.
   5. **Release.** Once the version is live on Google Play, merge `release/<version>` into `main` and tag `main` `v<version>`. `main` never moves before the version is out.
   6. **Bring it back.** Merge `main` into `dev`, and raise `plain.versionName` in `gradle.properties` **in the same push**.
-- **Not there yet:** the Google Play account, the signing and upload keys, and the workflow that builds and uploads. `docs/development.md`, "Google Play", says what is and what is planned.
+- **Google Play:** `.github/workflows/play.yml` builds and uploads, once it is switched on. `docs/development.md`, "Google Play", says how, and what is set up once.
 - A change made on `main` itself (a link, a doc) goes back to `dev` at once.
-- The release branch and its tag stay after the release: they are the record of what shipped. Until the first release `main` holds no version.
+- The release branch and its tag stay after the release: they are the record of what shipped. Until the first release `main` holds no version. One file there is no part of a live version: `.github/workflows/play.yml`, for GitHub starts a workflow by hand only if its file is on the default branch.
 - **Signing and upload keys live in GitHub environments only,** limited to their branches. Never as a repository secret, and never put a secret, a cache or a pull request trigger near a workflow that uses them.
 - Work branches start from `dev`, merge back into `dev`, and are deleted, with their worktrees, once merged. They stay local: only `dev` and release branches are pushed, and `main` at a release, by the lead (the maintainer who merges).
 - Commit small and often.

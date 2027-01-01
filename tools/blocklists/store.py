@@ -41,7 +41,7 @@ def find(root, name):
 
 
 def of_a_mac(folder):
-    """What ships is built on the Mac that signs it (docs/decisions.md)."""
+    """A Mac's files go before the Linux box's: a build on a Mac ships with them (docs/decisions.md)."""
     made = folder / "assets/made-on.txt"
     return made.is_file() and made.read_text().strip() == "mac"
 

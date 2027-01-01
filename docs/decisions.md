@@ -117,7 +117,7 @@ Six points, now in the plan as they are built (01, 2.4 and 2.5; 03, 2.8; 05, 2.1
 3. **`:core:signposts` is below all other modules,** because `:core:sqlite` and `:core:http` call its `MainThreadGuard`. It depends on nothing, so nothing looks upward. A guard module of its own would be one more module for one function.
 4. **The composition lists add up:** a base per edition and ML Kit switch, plus Cast's, plus the spike's. Reason: one file for each combination would repeat Cast's list four times. `composition.json` has a hash per file.
 5. **`com.google.android.odml` is a closed group:** ML Kit brings its `image`. `com.google.android.play` and all of `com.google.android.libraries` count too.
-6. **Gradle leaves `prodRelease` unsigned.** The release script signs it on the lead's Mac, so no build needs the upload key.
+6. **Gradle leaves `prodRelease` unsigned.** It is signed after the build (`scripts/play-sign.sh`), so no build needs the upload key.
 
 ## 2026-12-27: The pinned iOS files and lists (F2.1, F1.1, F1.3)
 
@@ -835,8 +835,8 @@ decides the rest.
   the raw lists. It is in the library and in the index. Gradle compares both with the checkout before it packs them, and the library refuses engines of another build.
 - **No app without its files (7.8).** They come from one folder of the main checkout, named by the checksum of what they were built from. A build that misses them stops. `-Pplain.blocker=none` is for debug
   alone. This Mac or the Linux box may build them, and their bytes may differ: the name is that of the
-  inputs. What ships takes this Mac's, which signs: every build but debug refuses
-  the box's. The library is also built for x86_64, for the emulators of the Linux box; only debug builds hold it.
+  inputs. What ships takes those of the computer that builds it: every build but debug refuses
+  the box's, and the workflow of Google Play makes its own. The library is also built for x86_64, for the emulators of the Linux box; only debug builds hold it.
 - **Hiding goes by the frame's own address, the switches by the site in the tab (7.8).** The frame's own is what the lists mean.
 - **The engine files' sha256 is checked at packing and not at every start.** The plan had it at every start. There it proves nothing more: the index lies beside the
   files in the same signed app, and the crate has a checksum over the whole file, which found one changed byte in each of four places tried. It is one of the steps the first page
@@ -2413,3 +2413,13 @@ How `HeldPopups` works here:
 - **Large text grows as the phone has it.** Android enlarges large letters less than small ones: at 200 % a row's 17 sp are 29 dp, its footer's 13 are 25. The person chose that in the phone, so Plain adds
   nothing to it, and the iPhone's sizes above that have no counterpart.
 - **A part that is not built has no row.**
+
+## 2027-01-01: Uploads to Google Play come from GitHub
+
+- **As on the iPhone:** a push to `dev` gives a test build, a run on `release/<version>` a draft in the store after the owner's approval. `development.md`, "Google Play", has the whole way.
+- **The build and the key are in two jobs.** Gradle, its plugins and the crates run where there is no secret and no way to Google; the job with both looks into the bundle again with its own checkout, signs and uploads it.
+- **The uploader is ours,** with Python's standard library: the few calls are less to read than an action or a plugin that would hold the key and the token.
+- **Google is asked not to review and not to cancel a review** (`changesNotSentForReview`, `ERROR_IF_IN_REVIEW`). By its default a commit takes the changes that are in review back and sends everything anew. Where Google Play refuses the first word the run stops: no switch sends a release that may be reviewed.
+- **Two service accounts,** because Google Play's permission for a production draft is also the one to roll it out.
+- **The number comes before the build and is asked from no store:** the job that builds has no way to Google. Time and the tags make it rise, and the highest number of all tracks at Google Play is compared right before the upload. A build there without its tag stops every other one: the tags are all we know of what people have.
+- **The lint of the workflow is the sum of the file,** not a reader of YAML or a list of lines: each of those could be led around. A change has to be read again, and that is all a lint here can ask for.

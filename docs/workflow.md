@@ -18,7 +18,7 @@ Reviews run on Codex (`codex exec -m gpt-6.3-astra`) and, for risky changes, als
 3. **Verify.** The touched test suites and, for UI, the touched rows of the screen matrix (`device-matrix.md`). Motion is proved with a recording or two shots apart. Missed perf budgets are logged, not blocking.
 4. **Review.** Code/perf and design reviews in parallel; findings tagged blocking or polish.
 5. **Iterate.** Fix blocking findings; back to step 3.
-6. **Land.** The lead merges into `dev` and pushes `dev`, then everyone cleans up (below). Once the Play workflow exists, a merge that changes the app gives a build for the test track (`development.md`, "Google Play").
+6. **Land.** The lead merges into `dev` and pushes `dev`, then everyone cleans up (below). Once uploads are on, a push that changes the app gives a build for the test track (`development.md`, "Google Play").
 
 ## Before a push
 

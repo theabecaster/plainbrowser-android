@@ -12,6 +12,8 @@ captures/
 # Signing and local values: never commit
 *.jks
 *.keystore
+*.p12
+*.aab
 keystore.properties
 scripts/local.env
 google-services.json

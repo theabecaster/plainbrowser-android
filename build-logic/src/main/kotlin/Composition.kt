@@ -39,9 +39,10 @@ data class Switches(val mlkit: Boolean, val cast: Boolean, val referrerSpike: Bo
             "plain.withoutTiming",
             "plain.walkFrom", "plain.walkSeeds", "plain.fuzz", "plain.eventOrders",
             "plain.pages",
-            "plain.blocker",
+            "plain.blocker", "plain.blockerMadeOn",
             "plain.trafficFixture",
             "plain.profile",
+            "plain.playEdition",
         )
 
         fun of(project: Project): Switches {

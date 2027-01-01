@@ -44,9 +44,11 @@ A build is `<env><Edition><Type>`: `dev` or `prod`, `Full` or `Browser`, `Debug`
 | `plain.fuzz` | The long run of the made files of `:engine:import`: so many texts for the JSON tests, a 20th or a 40th of it for each other reader. Without it a short run (`testing.md`) |
 | `plain.pages` | How many pages of history `HistorySearchTests` counts with what a search reads, and prints it; without it a small number, and only the limit is checked |
 | `plain.blocker` | Not needed: every build finds the content blocker's files by itself ("The content blocker's Rust"). A folder made by `engine/content-blocking/rust/build.sh` is taken instead. `none` makes a debug build that blocks nothing and says so in its log (`Plain`); every other build refuses it |
-| `plain.versionName`, `plain.versionCode` | the release script passes the real number |
+| `plain.blockerMadeOn` | `linux` for the workflow of Google Play, which builds the blocker's files itself; without it every build but debug takes a Mac's |
+| `plain.versionName`, `plain.versionCode` | the coming version; the workflow of Google Play passes the real number |
+| `plain.playEdition` | `Browser` or `Full`: what goes to Google Play. No build reads it, only the workflow |
 
-**Signing.** Debug, Traffic, Benchmark and Preview use the machine's own debug key. `dev…Release` needs the Dev key, which is never in the repo: the four `PLAIN_DEV_…` lines of `scripts/local.env.example`, in the environment (`source` the file first). The last one is the key's fingerprint; another key and a debug key are refused, and the finished APK is checked. No key exists yet, so such a build fails and says so. `prod…Release` comes out unsigned: it is signed outside Gradle (plan 06, 4.1). Only `prod…Release` makes a bundle; every other `bundle…` task is refused.
+**Signing.** Debug, Traffic, Benchmark and Preview use the machine's own debug key. `dev…Release` needs the Dev key, which is never in the repo: the four `PLAIN_DEV_…` lines of `scripts/local.env.example`, in the environment (`source` the file first). The last one is the key's fingerprint; another key and a debug key are refused, and the finished APK is checked. No key exists yet, so such a build fails and says so. `prod…Release` comes out unsigned: it is signed outside Gradle (`scripts/play-sign.sh`). Only `prod…Release` makes a bundle; every other `bundle…` task is refused.
 
 **Preview.** `:app:assembleDevBrowserPreview` is for looking at Plain on a phone while there is no Dev key: the code of `devBrowserRelease`, held to the same look for test code, with the id `com.plainbrowser.app.dev.preview` and the name "Plain Preview". It stands beside Plain Dev and the test scripts do not meet it. Its version ends in `-preview-not-for-release`; it makes no bundle and is never uploaded. `scripts/preview-phone.py` tries it on a phone, also beside another phone script.
 
@@ -73,37 +75,128 @@ cp carry/profile/*-prof.txt app/src/main/baselineProfiles/
 
 ## Google Play
 
-**Nothing uploads yet.** What exists: `:app:bundleProdBrowserRelease` and `:app:bundleProdFullRelease` make an unsigned bundle, with `verifyComposition`, `nativeTrafficCheck` and
-the manifest check in the same build. What does not exist: the Google Play account and its app entry, the signing and upload keys, the workflow, and the notes for testers. The rest of this section is
-how it is to work, after the iPhone repo's TestFlight and App Store builds. Whoever builds it changes this text to what it then does.
+`.github/workflows/play.yml` builds and uploads, on GitHub's machines. **Uploads are off until the switch below is on.**
 
-### Test-track builds, from `dev`
+| Job | Holds | What it does |
+|---|---|---|
+| plan | a read-only token | Ship, nothing to ship, switched off, or stop with the reason (`scripts/lib/play_rules.py`) |
+| build | nothing | The blocker's files, the unsigned bundle, and a look into it (`scripts/lib/play_bundle.py`) |
+| upload | the upload key in its signing step; the way to Google | Looks into the bundle again, signs (`scripts/play-sign.sh`) and uploads (`scripts/lib/play_upload.py`). It compiles nothing |
+| record | a token that can write to the repository | The tag on the commit: `play/test/<number>` from `dev`, `play/store/<number>` from a release |
 
-- They come from `dev` alone, on GitHub's machines, and carry the version in `gradle.properties` (`plain.versionName`) with a higher `plain.versionCode` each. Google Play takes no number twice and none that is lower than the one people have.
-- They ship when the tests pass; the speed comparison runs alongside and never holds one. A bug testers hit gets a small lane: the fix, `dev`, a new build.
-- They always use the production server. A build must not reach testers before the server it needs.
-- A push that changed only docs, tools, scripts or tests makes none.
+- **Which app:** `plain.playEdition` in `gradle.properties`. `Browser` is for the test tracks until Messages is ready. Production takes `Full` alone, and `Full` goes nowhere without `plain.mlkit=true`. Both have the id `com.plainbrowser.android`.
+- **The number** (`versionCode`) is the time in UTC, years since 2020 and then MMddHHmm, or more than the highest number of a tag if that is higher. From `dev` it is even, from a release odd, so two runs of one minute differ. A higher one on any track of Google Play stops the upload, for people get the highest number of the tracks they are on: start a new run. It fits under Google's 2,100,000,000 until the end of 2040. **The version** is `plain.versionName`.
+- **The checks of a build** are those of the bundle task (`verifyComposition`, `nativeTrafficCheck`, the manifest), then the finished file is opened: id, number, version, edition, no debug build, arm64 alone, the blocker, R8's mapping, which Google Play reads from the bundle. The lint and the tests are not in it: they run before a merge.
+
+### Test builds, from `dev`
+
+- **Every push to `dev` that changes the app** goes to Google Play's internal testing. One that changed only docs, tools, scripts or tests makes none; `play_rules.py` has the list, and a path it does not know ships. `python3 scripts/lib/play_rules.py before` says what a push would do.
+- One run at a time, never stopped half way. GitHub keeps one waiting, the newest, and its build holds everything since the last one. A run whose commit is not `dev`'s head any more, at its start or right before the upload, ends green without a build: newer code is there, its own run ships.
+- **Again, by hand:** "Re-run all jobs", or `gh workflow run play.yml --ref dev`. "Re-run failed jobs" is only for the tag: a build needs a new number. A commit older than a build that testers have stops.
+- Builds use the production server. A build must not reach testers before the server it needs; nothing here checks that.
 
 ### Play Store build, from `release/<version>`
 
-- It is started by hand on the release branch, after the branch is pushed. The branch's name must be the version in `gradle.properties`, and the run must be of the branch's pushed head.
-- The owner approves the run on GitHub, once a build. Then the bundle is signed and goes to a test track.
-- No code sends it to Google's review or releases it. The owner does both, in the Play Console.
-- Once it is live: `release/<version>` into `main`, the tag `v<version>` on `main`, `main` back into `dev` with the next `plain.versionName` in the same push (`AGENTS.md`, "Git").
+```sh
+gh workflow run play.yml --ref release/<version>                    # a draft in production
+gh workflow run play.yml --ref release/<version> -f track=closed    # a draft in closed testing (alpha)
+```
+
+- The branch's name must be the version in `gradle.properties`, and the run must be of the branch's pushed head.
+- The owner approves it on GitHub, once a build: **Review deployments**, tick `production`, **Approve and deploy**. An approval may take up to 14 days; then the branch must still be where it was, and a newer number at Google Play asks for a new run. **Reject a run that waits before you start another build:** until then the new one does not begin. A `dry-run` or `access` does not wait for it.
+- **It ends as a draft, always.** It takes the place of a draft that is there, and the releases that people have stay as they are. The roll-out and the review are started in the Play Console, by the owner.
+- The commit sets `changesNotSentForReview`. In Google's words: "When a rejection happens, the parameter will make sure that the changes in this edit won't be reviewed until they are explicitly sent for review from within the Google Play Console UI." If Google Play refuses the word, the run stops and nothing is changed; no switch goes around it ("When it does not go through"). Managed publishing in the Play Console is the second lock.
+- People get the highest number of the tracks they are on. After the roll-out an internal tester may have the release in place of a newer test build; the next push to `dev` brings them forward.
+- Once it is live: `AGENTS.md`, "Git", steps 5 and 6.
+
+### Notes
+
+`docs/releases/next.md`, each sentence in English and in Spanish (`en-US`, `es-419`). A merge that testers can notice adds its sentence under Testers; a build tells those that the last one did not have. The Store part is what the release says. Google Play takes 500 characters in each language: a longer list for testers ends with "And more small changes.", a longer Store part fails the lint. After a release both parts are emptied, with the new `plain.versionName`.
+
+### When it does not go through
+
+- **Google Play changes only at the commit,** the last step. An edit that ended too early, or an answer that did not arrive: the script begins a new edit and first looks whether the build has arrived. So a build that arrived is not sent again by the same run. A new run is a new build with its own number.
+- **While Google reviews a change of the app** an upload stops, for it would take that change out of the review. Re-run all jobs when it is over.
+- **An app whose set-up in the Play Console is not finished** may take only drafts. Then the build goes up as a draft, the run warns, and somebody starts it in the Play Console.
+- **Google Play would review a release by itself:** make it by hand. Load the unsigned bundle of the run (`gh run download <run> -n unsigned`), sign it on the Mac that has the key (`scripts/play-sign.sh --keychain unsigned.aab signed.aab`), and make the draft in the Play Console. Look under "Publishing overview" first. Then set its tag: `git push origin <commit>:refs/tags/play/store/<number>`.
+- **If the tag is missing** no other build goes up until it is set; the run says by which command. A run of the other branch may be setting it just now. What the internal track holds needs a tag `play/test/<number>`, whatever a release has. Without it nobody knows which code the testers have, and an older commit could go out after a newer one.
+
+### The switch
+
+The repository's variable `PLAY_UPLOADS` (Settings, Secrets and variables, Actions, Variables). `test` lets `dev` upload, `test production` both. Without the word a run ends green with a notice, and nothing is built. Only the owner's account can change it. It is asked again after an approval.
+
+Two things work without it, started by hand:
+
+```sh
+gh workflow run play.yml --ref dev -f mode=dry-run   # builds and checks; needs no environment. Its unsigned bundle is at the run for 3 days
+gh workflow run play.yml --ref dev -f mode=access    # does Google Play let the workflow in? Changes nothing
+```
 
 ### The keys, and who may reach them
 
-- **Two keys:** Google holds the key that signs what people install (Play App Signing); ours is the upload key, which can be replaced. With it goes the account that may upload.
-- **Two GitHub environments and nowhere else:** one for the test track, open to the branch `dev` alone, and one for the store, open to `release/*` alone with the owner as required reviewer. Never a repository secret: any workflow on any branch could read one.
-- **Never near a pull request trigger.** A run for a pull request, `pull_request_target` too, has no part in the workflow that uses the keys. It has no cache, its actions are pinned to a commit, and only the step that signs or uploads sees a key.
-- An environment that is missing would be made by GitHub, open to every branch, by the first job that names it. So the workflow asks for it first and refuses one without its limits.
-- **The log is public.** Tools that print paths, accounts or fingerprints write to a file that goes with the runner.
-- The keys of development are apart from these: Plain Dev has its own ("Building the app", "Signing"), and a debug key is each machine's own.
+- **Google holds the key that signs what people install** (Play App Signing). Ours is the **upload key**: a lost one is replaced in the Play Console. It and its password are the only secrets, `PLAY_UPLOAD_KEY` and `PLAY_UPLOAD_PASSWORD`.
+- **Two GitHub environments and nowhere else:** `play-test`, open to the branch `dev` alone, and `production`, open to `release/*` alone with the owner as required reviewer. Never a repository secret: any workflow on any branch could read one. GitHub would make a missing environment, open to every branch, for the first job that names it, so `plan` looks first and refuses one without its limits.
+- **No key for Google.** The upload job gets GitHub's signed word about itself (OIDC), and Google changes it for a token of 15 minutes if the repository's number, the environment, the branch, the event and the workflow file are the right ones (Workload Identity Federation). The token stays in one process, and each try of an upload takes a new one.
+- **The bundle goes up in one piece** (`uploadType=media`), which Google allows for its size. A broken upload begins again from its start; an upload in parts would be more code that holds the token.
+- **Two service accounts, one for each environment:** Google Play has no permission for production drafts alone, whoever may make one may also roll out. So the account of `dev` has no right to production at all. That the other one only makes drafts is a property of our code and of the approval.
+- **What a leak would allow:** the upload key alone nothing, without a way into Google Play.
+- **Who can reach it:** whoever can push to `dev`, and for production the one who approves.
+- **The log is public,** and so is the unsigned bundle of a run. Java's signing tool names the key's owner, so its words stay on the runner. The names of the secrets and variables are no secret: the workflow names them in public.
+- **`scripts/lib/play_lint.py`** holds the sum of `play.yml`. After a change it is red until somebody has read the file again and sets the new sum, which it prints. Beside it a few rules say why: no pull request trigger, actions pinned to a commit, who may see a secret, write or ask for a token. It is part of the lint. It stops slips, not a person who may push to `dev`.
+- **The upload job signs with the Java that GitHub's runner brings** (`JAVA_HOME_17_X64` of `ubuntu-24.04`).
+- The keys of development are apart from these ("Building the app", "Signing").
+
+### Setting it up, once
+
+**1. GitHub.** Settings, Environments: `play-test` with "Selected branches and tags", the branch `dev`; `production` with the branch `release/*` and the owner as required reviewer. Under Rules, Rulesets: the tags `play/*` may not be changed or deleted. GitHub starts a workflow by hand only when its file is on the default branch too, so `play.yml` goes to `main` once, as a commit of its own; what runs is the file of the branch that is named. It is the one file on `main` that is not of a live version (`AGENTS.md`, "Git").
+
+**2. The upload key.** The owner runs `scripts/play-secrets-setup.sh` on a Mac. It asks nothing, makes the key if there is none, and sends it to both environments without showing it.
+
+**3. The first bundle, by hand.** Google's API needs an app that has one. Take the unsigned bundle of a dry run (`gh run download <run> -n unsigned`), sign it on the same Mac with `scripts/play-sign.sh --keychain unsigned.aab signed.aab`, and upload it in the Play Console under Internal testing. Its certificate is from then on the upload key that Google expects. Then set its tag, or the first upload stops: `git push origin <commit of the dry run>:refs/tags/play/test/<number>`. In the store's listing add the translation "Spanish (Latin America)", or Google Play may refuse the Spanish notes.
+
+**4. Google Cloud.** A project of its own, and a service account for each environment. Their names are free: here `play-uploader` for `dev` and `play-production` for the releases. `gcloud` in the Cloud Shell:
+
+```sh
+P=<project id>
+TEST=play-uploader STORE=play-production
+S=<owner>/<repository>             # as GitHub writes it
+R=<number of the repository>       # gh api repos/{owner}/{repo} -q .id
+O=<number of its owner>            # gh api repos/{owner}/{repo} -q .owner.id
+N=$(gcloud projects describe $P --format='value(projectNumber)')
+gcloud config set project $P
+gcloud services enable androidpublisher.googleapis.com iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com
+
+gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+gcloud iam workload-identity-pools providers create-oidc play --location=global --workload-identity-pool=github \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.environment=assertion.environment" \
+  --attribute-condition="assertion.repository_id=='$R' && assertion.repository_owner_id=='$O' && assertion.workflow_ref=='$S/.github/workflows/play.yml@'+assertion.ref && (has(assertion.job_workflow_ref) ? assertion.job_workflow_ref==assertion.workflow_ref : true) && ((assertion.environment=='play-test' && assertion.ref=='refs/heads/dev' && assertion.event_name in ['push','workflow_dispatch']) || (assertion.environment=='production' && assertion.ref.startsWith('refs/heads/release/') && assertion.event_name=='workflow_dispatch'))"
+
+for a in $TEST $STORE; do gcloud iam service-accounts describe $a@$P.iam.gserviceaccount.com >/dev/null 2>&1 || gcloud iam service-accounts create $a; done
+bind() { gcloud iam service-accounts add-iam-policy-binding $1@$P.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$N/locations/global/workloadIdentityPools/github/attribute.environment/$2"; }
+bind $TEST play-test
+bind $STORE production
+echo "projects/$N/locations/global/workloadIdentityPools/github/providers/play"
+```
+
+The accounts get no other role in the project, and no key is ever made for them. The condition compares the whole name of the workflow file with the run's own branch: a branch whose name holds the path of `play.yml` does not pass. GitHub documents `job_workflow_ref` only for a reusable workflow, so it is compared where it is there. After a rename of the repository the condition needs the new name. **No second provider ever goes into this pool:** the accounts trust the whole pool by the environment's name, so another provider's `production` would be let in too.
+
+**5. Play Console.** Publishing overview: turn **Managed publishing on**, so nothing that Google approves goes live by itself. Google does not allow it while the app's set-up in the Play Console is not finished ("You can't turn on managed publishing right now"). Turn it on as soon as it does, and before the first change is sent to Google's review; until then a test build's commit has nothing that could go live, for "Send app for review" is closed too. It does not cover internal testing. A test build's commit does not set `changesNotSentForReview`, so changes that wait in the Play Console unsent may go to review with it; with Managed publishing on they still do not go live. Then Users and permissions, Invite new users, the address of each service account. Nothing under Account permissions. Under App permissions, Plain alone:
+
+| Account | Permissions |
+|---|---|
+| of `play-test` | View app information (read-only); Release apps to testing tracks |
+| of `production` | the same, and Release to production, exclude devices, and use Play App Signing |
+
+**6. GitHub again.** In each environment two variables, no secrets: `PLAY_PROVIDER`, the last line that step 4 printed, and `PLAY_ACCOUNT`, the whole address of its service account.
+
+**7. Try it:** the run with `mode=access` from `dev`. Then the switch.
 
 ### Other workflows
 
 There is none. The iPhone repo's `ci.yml` is a job for its own test queue on GitHub's Macs, started by hand; nothing here would use a twin of it. A check on pull requests would be a new workflow with a
-read-only token and no secret, apart from the one above. `scripts/check.sh --lint` is what fits.
+read-only token and no secret, apart from the one above, and a trigger that `play_lint.py` must learn to allow for it alone. `scripts/check.sh --lint` is what fits.
 
 ## Adding a module
 
@@ -575,8 +668,8 @@ Rust. So they are built once for each change of those, and the others do nothing
 - **On another computer** there is no main checkout: `store.py carry` puts them into `carry/blocker`, which goes along. `scripts/linux/job.py` does it by itself.
 - **This Mac or the Linux box may build them.** The box has the same Rust in `~/plain-android/rust` (`scripts/linux/setup.sh`), and `BlockerNativeTests` run there with its library:
   `scripts/linux/job.py --back build/blocker <lane> 'engine/content-blocking/rust/build.sh'`, then `python3 tools/blocklists/store.py put <the folder that it names>/build/blocker`.
-  **What ships takes the files of the Mac that signs:** run `build.sh` there first; its files take the place of the box's in the store, never the other way around.
-  `made-on.txt` beside the engines says `mac` or `linux`, and every build but debug refuses the box's.
+  **What ships takes the files of the computer that builds it.** For Google Play the workflow makes them on its runner (`-Pplain.blockerMadeOn=linux`). For a build on a Mac run `build.sh` there first; its files take the place of the box's in the store, never the other way around.
+  `made-on.txt` beside the engines says `mac` or `linux`, and without that switch every build but debug refuses the box's.
 - An old folder of the store may be deleted when no branch has its lists any more; it is about 30 MB.
 
 ```sh

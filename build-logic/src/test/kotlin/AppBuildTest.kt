@@ -110,6 +110,9 @@ class AppBuildTest {
         for (build in listOf("assembleDevBrowserPreview", "assembleDevBrowserBenchmark", "bundleProdBrowserRelease")) fails("run engine/content-blocking/rust/build.sh on this Mac", ":app:$build")
         assertEquals(emptyList<File>(), files("app/build/outputs", "apk").filter { "debug" !in it.name } + files("app/build/outputs", "aab"))
         runner(":app:assembleDevBrowserDebug").build()
+        // As .github/workflows/play.yml builds it, with the property that gradle.properties holds for it.
+        runner(":app:bundleProdBrowserRelease", "-Pplain.playEdition=Browser", "-Pplain.versionCode=701011200", "-Pplain.blockerMadeOn=linux").build()
+        fails("plain.blockerMadeOn is mac or linux", ":app:bundleProdBrowserRelease", "-Pplain.blockerMadeOn=windows", "--dry-run")
         write("$module/src/main/assets/made-on.txt", "mac\n")
         val built = runner(":app:assembleDevBrowserDebug", ":app:assembleDevBrowserPreview", ":app:bundleProdBrowserRelease").build()
         for (name in listOf("DevBrowserDebug", "DevBrowserPreview")) assertEquals(TaskOutcome.SUCCESS, built.task(":app:verifyBlocker$name")?.outcome, name)
