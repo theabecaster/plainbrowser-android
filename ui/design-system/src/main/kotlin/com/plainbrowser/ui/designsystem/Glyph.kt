@@ -45,8 +45,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     Reply("arrowshape.turn.up.left", R.drawable.glyph_reply),
     Copy("doc.on.doc", R.drawable.glyph_copy),
     CopyLink("link", R.drawable.glyph_copy_link),
-    /** The field's Copy Link for a moment after it copied. */
-    Copied("checkmark", R.drawable.glyph_copied),
+    /** The field's Copy Link for a moment after it copied, and Done in the tab gallery. */
+    Copied("checkmark", R.drawable.glyph_copied, R.drawable.glyph_copied_semibold),
     Share("square.and.arrow.up", R.drawable.glyph_share),
     /** Save to Photos or Files (the media viewer's Save). */
     Save("square.and.arrow.down", R.drawable.glyph_save),
@@ -186,7 +186,7 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     SidePane("sidebar.trailing", R.drawable.glyph_side_pane),
     OtherWindows("macwindow.on.rectangle", R.drawable.glyph_other_windows),
     Downloads("arrow.down.circle", R.drawable.glyph_downloads),
-    NewTab("plus", R.drawable.glyph_new_tab),
+    NewTab("plus", R.drawable.glyph_new_tab, R.drawable.glyph_new_tab_semibold),
     AllTabs("square.grid.2x2", R.drawable.glyph_all_tabs),
     PreviousTab("chevron.backward.square", R.drawable.glyph_previous_tab),
     NextTab("chevron.forward.square", R.drawable.glyph_next_tab),
@@ -222,6 +222,12 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
 
     /** Words that another app shares, beside [CopyLink] for a link. */
     SharedText("text.quote", R.drawable.glyph_shared_text),
+
+    // --- The tab gallery ---
+
+    ReopenTab("arrow.uturn.backward", R.drawable.glyph_reopen_tab),
+    /** In the place of a site's letter, for an address without a host. */
+    Website("globe", R.drawable.glyph_website),
 
     // --- Settings ---
 
@@ -295,6 +301,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         fun inDisc(size: Float) = GlyphSize(size, GlyphScale.Medium, isSemibold = false, growsWithText = false)
         /** A page button in a bar. The iPhone's is 19 pt in the large scale, which is a button's own, at every size of text: a long press shows it large. */
         val PageButton = GlyphSize(19f, GlyphScale.Large, isSemibold = false, growsWithText = false)
+        /** A button in the tab gallery's bar: it grows with the text up to the iPhone's 21 (`applyGlyphSize` in GalleryChrome.swift). */
+        val GalleryBar = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = true, most = 21f)
         /** Reload and Stop in the address pill: beside its text, and as that text no larger than the iPhone's largest usual size. */
         val PillControl = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true, most = PILL_MOST)
         /** Page Appearance in the address pill. It ends where subheadline text does at the iPhone's largest usual size. */

@@ -3,6 +3,7 @@ package com.plainbrowser.ui.designsystem
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.ToastPlace
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
 
 /** What [ToastTurns] moves. Shares run from 0 to 1, and a spring that bounces passes them by a little. */
 internal interface ToastPaper {
@@ -59,6 +60,7 @@ internal class ToastTurns(
     var met: Showing? = null
         private set
     private var stopClock: (() -> Unit)? = null
+    private var goesAt = 0L
     private var isTouched = false
     /** Whose menu is open. */
     private var menu: Showing? = null
@@ -109,6 +111,11 @@ internal class ToastTurns(
     val isShowing get() = phase == Phase.Up
     val isOnScreen get() = phase != Phase.Hidden
     val message get() = if (isShowing) toast?.text else null
+    /** When it goes by itself, on the stage's clock; null when none is up, when it stays, and when its moment has come. One that waits has its whole time before it. */
+    val ends: Long? get() {
+        val toast = toast?.takeIf { isShowing } ?: return null
+        return (if (stopClock == null) endOf(toast) else goesAt)?.takeIf { it > stage.clock.now() }
+    }
     val isFree get() = phase == Phase.Hidden && place.isFree
     val isBusy get() = place.isBusy
 
@@ -274,14 +281,20 @@ internal class ToastTurns(
     private fun runClock() {
         stopClock()
         val own = showing ?: return
-        val toast = own.toast
-        val stay = toast.stay as? Toast.Stay.Timed ?: return
         if (phase != Phase.Up || waits(own)) return
-        stopClock = later.after(maxOf(stay.duration, lasting(toast, stay.duration))) {
+        goesAt = endOf(own.toast) ?: return
+        stopClock = later.after((goesAt - stage.clock.now()).coerceAtLeast(0).nanoseconds) {
             stopClock = null
             place.left()
             go(animated = true, comesBack = true, next = true)
         }
+    }
+
+    /** When [toast] goes, if its time begins now. */
+    private fun endOf(toast: Toast) = when (val stay = toast.stay) {
+        is Toast.Stay.Timed -> stage.clock.now() + maxOf(stay.duration, lasting(toast, stay.duration)).inWholeNanoseconds
+        is Toast.Stay.Until -> stay.end
+        else -> null
     }
 
     /** The app takes it down (a screen comes over it). One that stays is put aside until [goOn]. */

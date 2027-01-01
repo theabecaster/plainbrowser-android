@@ -4,7 +4,6 @@ import android.content.Context
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.HapticKind
-import com.plainbrowser.core.browsercore.Localized
 import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageAppearanceIndicator
 import com.plainbrowser.core.browsercore.PageSheetActions
@@ -25,16 +24,6 @@ import org.junit.Test
 
 /** Site Settings in each state, with every row built, as the iPhone has them. A text is said by the name of its resource. */
 class SiteSettingsMenuTests {
-    private object Names : MenuWords {
-        private val names = listOf(com.plainbrowser.platform.strings.R.string::class.java, com.plainbrowser.platform.strings.R.plurals::class.java)
-            .flatMap { it.fields.toList() }.associate { it.getInt(null) to it.name.removePrefix("s_").substringBeforeLast('_') }
-
-        override fun text(id: Int, vararg arguments: Any) = (listOf(names.getValue(id)) + arguments).joinToString(" ")
-        override fun count(id: Int, count: Int) = "$count ${names.getValue(id)}"
-        override fun percent(whole: Int) = "$whole%"
-        override fun read(word: Localized) = word.english
-    }
-
     private val chosen = mutableListOf<SiteChoice>()
     private val page = ChromeState(hasTab = true, hasPage = true, isWebPage = true, listCount = 1)
 

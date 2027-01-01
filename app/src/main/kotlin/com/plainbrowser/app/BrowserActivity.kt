@@ -13,6 +13,7 @@ import android.os.PersistableBundle
 import android.provider.Settings
 import android.view.Choreographer
 import android.view.MotionEvent
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
@@ -61,6 +62,7 @@ import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.browsercore.WindowValues
 import com.plainbrowser.core.browsercore.chromeState
@@ -191,7 +193,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
         override fun handleOnBackPressed() {
             if (hold.release(backState) == null) return
-            if (!screen.back()) this@BrowserActivity.goBack()
+            if (gallery.isOpen) gallery.back() else if (!screen.back()) this@BrowserActivity.goBack()
         }
     }
 
@@ -225,12 +227,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // From the first frame on beside the fold. A phone without a hinge does not pay for the library before that frame: [begun] asks then.
         if (packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)) followFolds()
         onBackPressedDispatcher.addCallback(this, back)
-        whileStarted(windows.flows.window(id)) { now ->
-            windows.nextScreen(now, isPrivate, values)?.let(::change)
-            // In the same turn: no frame shows the page under a search that is still to open.
-            if (windows.isLoaded) settleLaunch()
-            showPages()
-        }
+        whileStarted(windows.flows.window(id), ::follow)
         // Another window may take its tabs while nobody sees this one, and what it showed must not count as shown.
         lifecycleScope.launch { windows.flows.window(id).collect { if (it == null) showPages() } }
         // The pill names a search by the engine's own page.
@@ -348,7 +345,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override suspend fun drawn() = suspendCancellableCoroutine { wait -> firstFrame.after { if (wait.isActive) wait.resume(Unit) } }
 
-    override suspend fun clearScreen() = clearOf { screen }
+    override suspend fun clearScreen() {
+        gallery.leave()
+        clearOf { screen }
+    }
 
     /** 03 P3-16 puts the others on the screen. */
     override fun perform(command: PlainCommand) = TestIsolation.note("command ${command.signpostName}")
@@ -388,6 +388,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Coal ends now, also when no tab could be read and so none has said so.
         windows.nextScreen(windows.store.window(id), isPrivate, values)?.let(::change)
         search.storeChanged()
+        gallery.follow()
         settleLaunch()
     }
 
@@ -427,24 +428,58 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private fun show(isPrivate: Boolean) {
         this.isPrivate = isPrivate
-        picture.shows(isPrivate)
         values = windows.memory.values(id, isPrivate)
         screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet), features)
         screen.arePlacesReady = arePlacesReady
         screen.coverChanged = { backTurns() }
         screen.fieldFocusChanged = ::tellKeys
         screen.source = search
+        screen.isUnderGallery = gallery.isOpen
         showBars()
-        setContentView(screen)
-        privateCover.follow(isPrivate)
+        put(screen)
+        hideFromOthers()
         if (engines != null) joinEngine()
-        screen.signsChanged = { isOverDark -> window.insetsController?.setSystemBarsAppearance(if (isOverDark) 0 else APPEARANCE_LIGHT_STATUS_BARS, APPEARANCE_LIGHT_STATUS_BARS) }
+        screen.signsChanged = {
+            isStatusDark = it
+            showSystemBars()
+        }
         screen.followLook { look ->
             ground = Paper.flat(look)
             window.setBackgroundDrawable(ColorDrawable(ground))
-            // The window's ground lies under that bar, and the page's under the other.
-            window.insetsController?.setSystemBarsAppearance(if (look.isDark) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS, APPEARANCE_LIGHT_NAVIGATION_BARS)
+            isDark = look.isDark
+            showSystemBars()
         }
+    }
+
+    /** In the place of the one before. A gallery that is there stays over it. */
+    private fun put(screen: BrowserScreen) {
+        if (!gallery.isThere) return setContentView(screen)
+        val root = findViewById<ViewGroup>(android.R.id.content)
+        root.removeViewAt(0)
+        root.addView(screen, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    /** The window's ground lies under the navigation bar, and the page's under the status bar. The gallery is dark under both. */
+    private var isDark = false
+    private var isStatusDark = false
+    private fun showSystemBars() {
+        val status = if (isStatusDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_STATUS_BARS
+        val navigation = if (isDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(status or navigation, APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS)
+    }
+
+    /** Neither Recents nor another window sees a private tab, be it the page or a card. */
+    private fun hideFromOthers() {
+        val hides = isPrivate || gallery.showsPrivateTabs
+        picture.shows(hides)
+        privateCover.follow(hides)
+    }
+
+    private fun follow(now: TabWindow?) {
+        windows.nextScreen(now, isPrivate, values)?.let(::change)
+        // In the same turn: no frame shows the page under a search that is still to open.
+        if (windows.isLoaded) settleLaunch()
+        showPages()
     }
 
     private fun change(isPrivate: Boolean) {
@@ -929,7 +964,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private var layout = 0L
 
     private fun backTurns() {
-        backState = screen.backState(page)
+        backState = screen.backState(page).copy(gallery = gallery.opening)
         if (hold.ends(backState)) screen.backCancelled()
         back.isEnabled = BackRules.next(backState) != null
     }
@@ -981,7 +1016,12 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun stop() { watched?.stop() }
         override fun previousTab() = step(-1)
         override fun nextTab() = step(1)
-        override fun newTab() { windows.store.open(window = id, isPrivate = isPrivate) }
+        override fun newTab() {
+            GalleryTabs(id, isPrivate) { windows.store }.new()
+            follow(windows.store.window(id))
+            val _ = screen.focusField()
+        }
+        override fun showAllTabs() = gallery.open()
         /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
         override fun site(choice: SiteChoice, of: PageOrigin): (() -> Unit)? {
             if (choice is SiteChoice.Permission) return choose(choice, of)
@@ -1079,6 +1119,24 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
     }
 
+    // --- The gallery ---
+
+    internal val gallery: WindowGallery by lazy(LazyThreadSafetyMode.NONE) {
+        WindowGallery(this, id, object : GalleryHost {
+            override val store get() = windows.store
+            override val showsPrivate get() = isPrivate
+            override fun followStore() = follow(windows.store.window(id))
+            override fun search() { val _ = screen.focusField() }
+            override fun say(toast: Toast) = screen.say(toast)
+            override fun galleryChanged() {
+                screen.isUnderGallery = gallery.isOpen
+                showSystemBars()
+                hideFromOthers()
+                backTurns()
+            }
+        })
+    }
+
     // --- The app's places ---
 
     private var arePlacesReady = false
@@ -1122,7 +1180,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (what and ActivityInfo.CONFIG_UI_MODE != 0) noteLook()
         if (what and ActivityInfo.CONFIG_SCREEN_SIZE != 0) turns() else newLayout()
         // Size and look the views follow by themselves. Words and sizes of text they were made with.
-        if (what and MADE_WITH != 0) change(isPrivate)
+        if (what and MADE_WITH != 0) {
+            change(isPrivate)
+            gallery.remake()
+        }
         // The folds come in dp. The library tells them again to whoever asks anew.
         if (what and ActivityInfo.CONFIG_DENSITY != 0 && folding != null) followFolds()
     }
@@ -1280,6 +1341,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onDestroy() {
         screen.keep()
         search.closed()
+        gallery.end()
         privateCover.end()
         engines?.leave(isForGood = isFinishing)
         window.decorView.viewTreeObserver.removeOnDrawListener(frames)

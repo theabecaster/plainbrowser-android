@@ -141,24 +141,25 @@ class PageSheetModelTests {
     // --- Today ---
 
     /** A step that builds an item takes its reason away and changes what these say. */
-    @Test fun todayAPageHasItsAddressAndShare() {
+    @Test fun todayAPageHasItsAddressShareAndTheTabs() {
         val sheet = today(article.copy(isForeignLanguage = true, hasDownloads = true, canGoForward = true))
         assertEquals(listOf("Back", "Forward", "CopyLink", "Reload"), sheet.head())
         assertEquals("Share", sheet.tiles())
-        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "History ReadingList Favorites Settings"), sheet.said())
+        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(false, sheet.isEmpty)
     }
 
-    @Test fun thePlacesAreThereWithoutAPage() {
-        for (state in listOf(start, start.copy(isPrivate = true), ChromeState())) assertEquals(listOf("History ReadingList Favorites Settings"), today(state).said())
+    @Test fun todayANewTabHasTheTabsAndThePlaces() {
+        for (state in listOf(start, start.copy(isPrivate = true))) assertEquals(listOf("NewTab AllTabs", "History ReadingList Favorites Settings"), today(state).said())
+        assertEquals(listOf("NewTab History ReadingList Favorites Settings"), today(ChromeState()).said(), "no tab, no card")
         assertEquals(true, PageSheetModel.of(ControlRules(start), PageSheetFacts(), { false }).isEmpty)
     }
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {
         assertEquals(listOf(listOf(SiteSettingsItem.Blocking)), today(page).siteSettings)
-        assertEquals(listOf("History ReadingList Favorites Settings"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
+        assertEquals(listOf("NewTab AllTabs", "History ReadingList Favorites Settings"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
         val sheet = PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { it == SiteSettingsItem.DesktopSite })
-        assertEquals(listOf("SiteSettings", "History ReadingList Favorites Settings"), sheet.said())
+        assertEquals(listOf("SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(listOf(listOf(SiteSettingsItem.DesktopSite)), sheet.siteSettings)
     }
 

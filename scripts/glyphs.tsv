@@ -21,7 +21,7 @@ frameless	viewfinder	crop_free	-	-	651	54
 reply	arrowshape.turn.up.left	own(answer)	-	yes	716	52
 copy	doc.on.doc	own(pages)	-	-	835	53
 copyLink	link	own(link)	-	-	706	55
-copied	checkmark	own(tick)	-	-	573	62
+copied	checkmark	own(tick)	yes	-	573/594	62/92
 share	square.and.arrow.up	ios_share	-	-	746	53
 save	square.and.arrow.down	place_item	-	-	711	54
 files	folder	own(folder)	-	-	753	53
@@ -100,7 +100,7 @@ otherPane	rectangle.split.2x1	own(halves)	-	yes	784	54
 sidePane	sidebar.trailing	own(side)	-	yes	784	53
 otherWindows	macwindow.on.rectangle	own(windows)	-	-	826	54
 downloads	arrow.down.circle	arrow_circle_down	-	-	678	56
-newTab	plus	add	-	-	549	59
+newTab	plus	add	yes	-	549/562	59/87
 allTabs	square.grid.2x2	grid_view	-	-	612	47
 previousTab	chevron.backward.square	own(tab_back)	-	yes	612	54
 nextTab	chevron.forward.square	own(tab_forward)	-	yes	612	54
@@ -124,6 +124,9 @@ pageAppearance	circle.lefthalf.filled	half(circle)	-	-	678	55
 openTab	square.on.square	own(squares)	-	-	702	54
 # The share sheet's (PlainShare/ShareViews.swift).
 sharedText	text.quote	own(quote)	-	-	668	54
+# The tab gallery's (GalleryChrome.swift, SiteIconView.swift, TabGalleryViewController.swift).
+reopenTab	arrow.uturn.backward	undo	-	yes	632	59
+website	globe	language	-	-	678	44
 # Settings and About (SettingsView.swift, AboutView.swift).
 appearance	paintpalette	palette	-	-	800	56
 about	info.circle	info	-	-	678	56

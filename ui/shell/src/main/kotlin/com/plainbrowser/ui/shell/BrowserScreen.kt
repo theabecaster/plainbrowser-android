@@ -63,6 +63,7 @@ import com.plainbrowser.core.signposts.OpenIntervals
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.BarButton
 import com.plainbrowser.ui.designsystem.Cover
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.Haptics
@@ -85,6 +86,7 @@ import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.ToastQueue
 import com.plainbrowser.ui.designsystem.ViewStage
+import com.plainbrowser.ui.designsystem.atTheBottom
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.followPhonesLook
 import com.plainbrowser.ui.designsystem.isPrivateLook
@@ -108,7 +110,9 @@ interface BrowserActions {
     fun stop()
     fun previousTab()
     fun nextTab()
+    /** With its field open. */
     fun newTab()
+    fun showAllTabs()
 
     /** The page's address, for others: without what follows a person from site to site. */
     fun copy(address: String)
@@ -345,8 +349,8 @@ class BrowserScreen(
         bar.pill.onStop = { firstFrame.after(actions::stop) }
         bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
         bar.pill.onReloadMenu = { button -> firstFrame.after { openMenu(reloadMenu(), button) } }
+        bar.opensMenu = { kind, button -> firstFrame.after { if (kind == BarButtonKind.More) openMenu(tabsMenu(MenuWords.Of(context), rules, actions), button) else openHistory(kind, button) } }
         bar.pill.onAppearanceMenu = { button -> firstFrame.after { openAppearance(button) } }
-        bar.opensHistory = { kind, button -> firstFrame.after { openHistory(kind, button) } }
         bar.pill.accessibilityDelegate = PillActions()
         // Closed on its way out: what its content remembered then is no longer wanted.
         if (waiting?.id != SHEET) values.forget(SHEET)
@@ -397,13 +401,14 @@ class BrowserScreen(
                 isBesidePill = rules.barBesidePill,
                 pill = PillModel(
                     page = page, reload = rules.pillReload,
-                    // With the switcher (P3-20): until then it would promise what a swipe does not do.
+                    // With the swipe up (P3-22): until then it would promise what a swipe does not do.
                     hasGrabber = false,
                     isLoading = now.condition == PageCondition.Loading,
                     tabs = if (tabs == 0) null else resources.getQuantityString(Words.plurals.s_tabs_806d939b, tabs, tabs),
                     appearance = more.pageAppearance(rules), isAppearanceOwn = now.pageAppearanceIsOwn,
                 ),
                 history = HistoryMenus.of(reach, rules),
+                moreHoldsTabs = rules.tabsSlotIsGrabber,
                 isOverDark = isPageDark,
             ),
         )
@@ -504,10 +509,8 @@ class BrowserScreen(
     // --- Its place ---
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        fun dp(pixels: Int) = pixels / density.toDouble()
         reader.insets(insets)
         val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        val sides = insets.getInsets(WindowInsets.Type.systemGestures())
         keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
         // On its way out it keeps its room, or the rows would move under the eye.
         underRows = maxOf(keyboard, insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
@@ -520,12 +523,7 @@ class BrowserScreen(
         val was = this.insets
         this.insets = Edges(
             bars.top, bars.left, bars.right,
-            BottomInset(
-                mandatoryGestures = dp(insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom),
-                tappable = dp(insets.getInsets(WindowInsets.Type.tappableElement()).bottom),
-                navigationBar = dp(insets.getInsets(WindowInsets.Type.navigationBars()).bottom),
-                sideGestures = dp(maxOf(sides.left, sides.right)),
-            ),
+            insets.atTheBottom(density),
         )
         // The keyboard tells of itself here too, and nothing may be laid out while the search moves.
         if (this.insets != was) requestLayout()
@@ -1012,12 +1010,24 @@ class BrowserScreen(
     private val toast by lazyToast
     private val toasts by lazy(LazyThreadSafetyMode.NONE) { ToastQueue(toast) }
 
+    /** The tab gallery lies over it: the toast that shows goes, and those that come wait until the gallery leaves. A suggestion for the page goes too. */
+    var isUnderGallery = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) return nextToast()
+            if (lazyToast.isInitialized()) toast.hide(animated = false)
+            hideSuggestion()
+        }
+
+    private val isToastCovered get() = isSheetOpen || isUnderGallery
+
     /**
      * Over the page and over the search; under a sheet it waits.
      *
      * @param isStill asked as it is shown: whether it still speaks of what is on the screen
      */
-    fun say(toast: Toast, isFailure: Boolean = false, isStill: () -> Boolean = { true }) = toasts.show(isCovered = isSheetOpen, toast.id, isFailure) { if (isStill()) this.toast.show(toast) }
+    fun say(toast: Toast, isFailure: Boolean = false, isStill: () -> Boolean = { true }) = toasts.show(isToastCovered, toast.id, isFailure) { if (isStill()) this.toast.show(toast) }
 
     /** What [id] tells is over, shown or waiting. */
     fun unsay(id: String) { if (lazyToast.isInitialized()) toasts.remove(id) }
@@ -1025,7 +1035,7 @@ class BrowserScreen(
     /** Nothing of Plain's lies over the page. */
     val isPageBare get() = !hasCover
 
-    private fun nextToast() { if (lazyToast.isInitialized()) toasts.goOn(isCovered = isSheetOpen, isSearchOpen = field?.visibility == VISIBLE) }
+    private fun nextToast() { if (lazyToast.isInitialized()) toasts.goOn(isToastCovered, isSearchOpen = field?.visibility == VISIBLE) }
 
     /** Over the place where the pill rests, and with the search open over the keyboard too: it speaks of the field, which nobody leaves to read it. */
     private fun placeToast() {
@@ -1043,7 +1053,7 @@ class BrowserScreen(
     private val suggestion by lazySuggestion
 
     /** Nothing of Plain's stands where the suggestion would, and its page is there to be seen. */
-    val hasRoomForSuggestion get() = isPageBare && bar.visibility == VISIBLE && keyboard == 0 && !(lazyToast.isInitialized() && toast.isOnScreen)
+    val hasRoomForSuggestion get() = isPageBare && !isUnderGallery && bar.visibility == VISIBLE && keyboard == 0 && !(lazyToast.isInitialized() && toast.isOnScreen)
 
     /** @return false: one is up already, or all of it has no room above the pill. Then nothing was seen. */
     fun suggest(offer: PageAppearanceOffer): Boolean {
@@ -1318,6 +1328,8 @@ class BrowserScreen(
                 PageSheetItem.Reload -> close(actions::reload)
                 PageSheetItem.Stop -> close(actions::stop)
                 PageSheetItem.Share -> shown?.page.let { held -> close { held?.let(actions::share) } }
+                PageSheetItem.NewTab -> close(actions::newTab)
+                PageSheetItem.AllTabs -> close(actions::showAllTabs)
                 // Saved at the tap: a window that Android makes anew while the sheet leaves forgets what waits for that.
                 PageSheetItem.Favorite -> shown?.run { if (page != null && marks != null) close(actions.setFavorite(page, isOne = !marks.isFavorite)) }
                 PageSheetItem.ReadLater -> shown?.run { if (page != null && marks != null) close(actions.setSaved(page, isOne = !marks.isSaved)) }

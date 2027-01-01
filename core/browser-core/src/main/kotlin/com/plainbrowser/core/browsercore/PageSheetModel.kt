@@ -43,9 +43,8 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
 
     LeavePrivate("more.leavePrivate", "03 P3-17"),
     Downloads("menu.downloads", "02 7.19"),
-    // Another tab cannot be reached before the switcher.
-    NewTab("more.newTab", "03 P3-20"),
-    AllTabs("more.allTabs", "03 P3-20"),
+    NewTab("more.newTab"),
+    AllTabs("more.allTabs"),
     History("menu.history"),
     ReadingList("menu.readingList"),
     Packages("menu.packages", "03 P3-41"),

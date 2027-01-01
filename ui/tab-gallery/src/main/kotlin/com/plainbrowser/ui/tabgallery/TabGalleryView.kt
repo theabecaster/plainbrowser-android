@@ -1,0 +1,330 @@
+package com.plainbrowser.ui.tabgallery
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.drawable.Drawable
+import android.view.ContextThemeWrapper
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import com.plainbrowser.core.browsercore.GalleryRules
+import com.plainbrowser.core.browsercore.GalleryState
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Glyph
+import com.plainbrowser.core.browsercore.HapticKind
+import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.designsystem.LargeLabelPopup
+import com.plainbrowser.ui.designsystem.PaperToastView
+import com.plainbrowser.ui.designsystem.Spacing
+import com.plainbrowser.ui.designsystem.Toast
+import com.plainbrowser.ui.designsystem.atTheBottom
+import com.plainbrowser.ui.designsystem.followLook
+import com.plainbrowser.ui.designsystem.withPrivateLook
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+
+/**
+ * The tab gallery: every open tab of one list as a card (TabGalleryViewController.swift). It lies over the whole window and is always dark; a private list stands on Coal. It owns
+ * no tab: [source] does.
+ *
+ * It is made for one list. Whoever shows the other one makes another gallery.
+ *
+ * @param scope of the window. What the gallery waits for ends when it leaves the window, and then it does not come back.
+ */
+@SuppressLint("ViewConstructor")
+class TabGalleryView(context: Context, private val source: TabGallerySource, scope: CoroutineScope) : ViewGroup(context) {
+    private val own = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
+    private val density = resources.displayMetrics.density
+    private val isPrivate = source.isPrivate
+    private val inside = context.dark().withPrivateLook(isPrivate)
+    private val ground = GalleryGround(inside, isPrivate, source, own)
+    private val cards = CardsView(inside, source, own)
+    private val dots = PageDots(inside)
+    private val bar = GalleryBar(inside)
+    private val empty = EmptyGallery(inside, isPrivate)
+    private val toast = PaperToastView(inside)
+    private val largeLabel = LargeLabelPopup(inside)
+    private var isLeavingEmpty = false
+
+    /** On its way out the finger and TalkBack are the page's again: it is no more than a picture, and nothing in it acts. */
+    var isLeaving = false
+        set(value) {
+            field = value
+            cards.isLeaving = value
+            importantForAccessibility = if (value) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+
+    /** The plain mark, for an empty tab and an empty list. */
+    var mark: Drawable? = null
+        set(value) {
+            field = value
+            cards.mark = value
+            empty.mark = value
+        }
+
+    init {
+        clipChildren = false
+        // One touch does one thing, however many fingers it has.
+        isMotionEventSplittingEnabled = false
+        // A finger beside everything is no page's.
+        isClickable = true
+        // The keys come here while nothing in it has them, for Escape.
+        isFocusableInTouchMode = true
+        accessibilityPaneTitle = inside.getString(if (isPrivate) Words.string.s_gallery_private_44ecd75e else Words.string.s_tabs_8e5ea509)
+        for (view in listOf(ground, cards, dots, empty, bar, toast, largeLabel)) addView(view)
+        cards.opened = ::open
+        cards.closed = ::close
+        cards.leaves = { if (cards.count > 0) leave() }
+        cards.dragBegan = { toast.hide(animated = true) }
+        cards.paged = dots::show
+        bar.newTab.setOnClickListener { newTab() }
+        empty.button.setOnClickListener { newTab() }
+        bar.done.setOnClickListener { done() }
+        ground.fades = { alpha == 1f }
+        followLook {
+            cards.pageLook = it
+            ground.pageLook = it
+        }
+    }
+
+    // --- The list ---
+
+    /**
+     * As it opens: the tab on screen in the middle, nothing on its way.
+     *
+     * @param middle another card for the middle
+     * @param read the card that TalkBack stood on in the gallery before this one
+     */
+    fun prepareToShow(middle: TabID? = null, read: TabID? = null) {
+        toast.hide(animated = false)
+        isLeavingEmpty = false
+        cards.open(source.tabs, source.selected, middle, read)
+        chrome()
+    }
+
+    /** For a gallery that takes this one's place: its card in the middle, the one that TalkBack stands on, and until when Reopen Tab is offered. */
+    val middle get() = cards.focused
+    val read get() = cards.read
+    val offerEnds get() = toast.ends
+
+    /** The tabs changed elsewhere. */
+    fun reload(animated: Boolean) = reload(animated, done = null)
+
+    private fun reload(animated: Boolean, done: (() -> Unit)?) {
+        cards.show(source.tabs, source.selected, animated, done)
+        chrome()
+    }
+
+    private val isSelectedInList get() = source.selected.let { selected -> selected != null && cards.tab(selected) != null }
+
+    private fun state() = GalleryState(listCount = cards.count, isPrivateList = isPrivate, selectionInList = isSelectedInList)
+
+    private fun chrome() {
+        ground.show(source.selected?.let(cards::tab))
+        val isEmpty = cards.count == 0
+        empty.visibility = if (isEmpty && !isLeavingEmpty) VISIBLE else GONE
+        if (empty.visibility == VISIBLE && cards.read != null) {
+            val _ = empty.button.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+            cards.readElsewhere()
+        }
+        // Its New Tab is the empty list's own.
+        bar.visibility = if (isEmpty) INVISIBLE else VISIBLE
+        val rules = GalleryRules(state())
+        bar.setShown(newTab = rules.newTabButton, done = rules.done)
+        if (isEmpty) toast.hide(animated = false)
+        requestLayout()
+    }
+
+    // --- What a person does ---
+
+    private fun open(id: TabID) {
+        if (isLeaving) return
+        toast.hide(animated = true)
+        source.open(id)
+    }
+
+    private fun leave() {
+        Signposter.event(Signposts.galleryBack)
+        done()
+    }
+
+    /** Back to the tab on screen, without a choice: Done, the space beside the cards, and Back. */
+    fun done() {
+        if (isLeaving) return
+        toast.hide(animated = true)
+        source.returnToPage()
+    }
+
+    private fun newTab() {
+        if (isLeaving) return
+        Signposter.event(Signposts.galleryNewTab)
+        toast.hide(animated = false)
+        source.newTab()
+    }
+
+    private fun close(id: TabID) {
+        if (isLeaving) return
+        val interval = Signposter.begin(Signposts.galleryCardClose)
+        // It is over once the card has gone and the gap is closed.
+        var parts = 2
+        val ended = { if (--parts == 0) Signposter.end(Signposts.galleryCardClose, interval) }
+        Haptics.play(HapticKind.Close)
+        val offersReopen = GalleryRules(state()).reopenToastAfterClose(cardHasPage = cards.tab(id)?.url != null)
+        cards.throwAway(id, ended)
+        source.close(id)
+        if (source.tabs.isEmpty()) {
+            isLeavingEmpty = true
+            reload(animated = false, ended)
+            return source.lastClosed(offersReopen)
+        }
+        reload(animated = true, ended)
+        if (offersReopen) offerReopen() else toast.hide(animated = true)
+    }
+
+    /** Also for the last tab of the other list. */
+    fun offerReopen(stay: Toast.Stay = Toast.Stay.Timed()) = toast.show(reopenToast(context, stay, ::reopen))
+
+    private fun reopen() {
+        if (isLeaving) return
+        Signposter.event(Signposts.galleryReopen)
+        toast.hide(animated = true)
+        val id = source.reopen() ?: return
+        reload(animated = true)
+        Haptics.play(HapticKind.Tap)
+        cards.scrollTo(id, animated = true)
+    }
+
+    // --- Layout ---
+
+    private var top = 0
+    private var left = 0
+    private var bottom = 0
+    private var right = 0
+    private var camera = 0
+
+    /** It comes into a window that stands already, and Android tells such a view of no insets by itself. */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        requestApplyInsets()
+    }
+
+    /** TalkBack stands on something in it now, and goes nowhere by itself. */
+    override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) cards.readElsewhere()
+        return super.onRequestSendAccessibilityEvent(child, event)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        own.cancel()
+    }
+
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        left = safe.left
+        top = safe.top
+        right = safe.right
+        bottom = px(insets.atTheBottom(density).safeBottom.toFloat())
+        // A camera at the upper edge only: one at the side is in the insets.
+        camera = insets.displayCutout?.boundingRectTop?.bottom ?: 0
+        requestLayout()
+        return insets
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+
+    private val titles = listOf(true, false).associateWith { titlePaint(inside, isCompact = it) }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val (wide, high) = r - l to b - t
+        if (wide == 0 || high == 0) return
+        for (view in listOf(ground, cards, toast, largeLabel)) place(view, 0, 0, wide, high)
+        ground.stand(left, top, right)
+        val middle = (left + wide - right) / 2
+        bar.measure(MeasureSpec.makeMeasureSpec(wide - left - right - px(Spacing.m) * 2, MeasureSpec.AT_MOST), 0)
+        val barBottom = high - max(bottom, px(Spacing.l))
+        bar.layout(middle - bar.measuredWidth / 2, barBottom - bar.measuredHeight, middle - bar.measuredWidth / 2 + bar.measuredWidth, barBottom)
+        // In the middle of the margin between the cards and the bar.
+        val dot = px(PageDots.SIDE)
+        val dotsTop = bar.top - (px(TabGalleryMetrics.margin.toFloat()) + dot) / 2
+        place(dots, left, dotsTop, wide - right, dotsTop + dot)
+        empty.measure(MeasureSpec.makeMeasureSpec(min(wide - px(Spacing.xl) * 2, px(EMPTY_WIDTH)), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        val emptyTop = (high - empty.measuredHeight) / 2
+        empty.layout(middle - empty.measuredWidth / 2, emptyTop, middle + empty.measuredWidth / 2, emptyTop + empty.measuredHeight)
+        toast.setRoom(left + px(Spacing.l), wide - right - px(Spacing.l), bar.top)
+        val isCompact = TabGalleryMetrics.isCompact(dp(wide), dp(high))
+        val title = titles.getValue(isCompact)
+        cards.stand(
+            TabGalleryMetrics(
+                width = dp(wide), height = dp(high), safeTop = dp(top), safeLeft = dp(left), safeBottom = dp(bottom), safeRight = dp(right),
+                isCompactWidth = isCompact, titleLineHeight = dp(title.lineHeight.roundToInt()), bottomChrome = max(0.0, dp(high - bottom - bar.top)),
+                pageTopInset = if (isCompact) TabGalleryMetrics.cascadeTopInset(dp(wide), dp(high), dp(top)) else 0.0,
+                occludedTop = if (camera < high / 4) min(dp(camera), dp(high) / 5) else 0.0,
+            ),
+            title,
+        )
+    }
+
+    private fun place(view: View, l: Int, t: Int, r: Int, b: Int) {
+        view.measure(MeasureSpec.makeMeasureSpec(r - l, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(b - t, MeasureSpec.EXACTLY))
+        view.layout(l, t, r, b)
+    }
+
+    private fun px(dp: Float) = (dp * density).roundToInt()
+    private fun dp(px: Int) = px / density.toDouble()
+
+    // --- The name of a control, large ---
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (isLeaving) return false
+        if (largeLabel.touch(event) { x, y -> if (bar.visibility == VISIBLE) bar.labelledAt(x - bar.left, y - bar.top) else null }) {
+            val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+            return true
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (super.dispatchKeyEvent(event)) return true
+        if (event.keyCode != KeyEvent.KEYCODE_ESCAPE) return false
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) done()
+        return true
+    }
+
+    companion object {
+        private const val EMPTY_WIDTH = 360f
+
+        /** For the page too, where the gallery has gone with its last card. */
+        fun reopenToast(context: Context, stay: Toast.Stay, action: () -> Unit) = Toast(
+            "", button = Toast.Button(context.getString(Words.string.s_reopen_tab_c948b8c6), Glyph.ReopenTab, identifier = "reopenTab"),
+            stay = stay, announcement = context.getString(Words.string.s_tab_closed_1d881d84), action = action,
+        )
+
+        /** The night's look whatever the phone's is, and text up to the size that the cards' rows hold. */
+        private fun Context.dark(): Context {
+            val own = Configuration(resources.configuration)
+            own.uiMode = own.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or Configuration.UI_MODE_NIGHT_YES
+            own.fontScale = min(own.fontScale, MOST_TEXT)
+            return object : ContextThemeWrapper(this, 0) {}.apply { applyOverrideConfiguration(own) }
+        }
+
+        /** The iPhone's largest usual size over its normal one. */
+        private const val MOST_TEXT = 1.35f
+    }
+}

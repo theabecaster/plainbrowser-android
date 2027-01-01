@@ -28,6 +28,7 @@ import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.PillReloadFace
 import com.plainbrowser.core.browsercore.PillWords
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.BarButton
 import com.plainbrowser.ui.designsystem.BarInk
 import com.plainbrowser.ui.designsystem.ChromeScrim
 import com.plainbrowser.ui.designsystem.GlassView

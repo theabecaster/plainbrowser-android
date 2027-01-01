@@ -2218,7 +2218,7 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 
 ## 2026-12-31: The page sheet (P3-10)
 
-- **One rule for More: a sheet without a single row is not offered, and then the bar has no More** (`MoreSheet.isThere`). The iPhone's Start page always has the places in it. Here they come one by one with their steps, and More comes back by itself with the first of them.
+- **One rule for More: a sheet without a single row is not offered, and then the bar has no More** (`MoreSheet.isThere`). On the phone's bar New Tab is always behind it, also on a start screen.
 - **The whole order of the iPhone's sheet is in the model from the start.** An item whose part is missing names the step that builds it (`waitsFor`). Tests check the full order and what stands today, so a step changes one line and one case.
 - **The sheet keeps the model and the page it opened with,** as on the iPhone: nothing in it changes under a finger, also when another page comes beneath it. Favorite, Copy Link, Share and Site
   Settings act on that page (`HeldPage`); Back, Forward, Reload and Stop act on the tab.
@@ -2283,6 +2283,27 @@ How `HeldPopups` works here:
 - **`SealedBundle.request` is the body of the request, always the same bytes.** Sealed anew it is another bundle with another hash. What becomes of the old one is for the outbox to decide (second part).
 - **A group's name or picture names the commit that it is sealed at,** so it is written into the body when it is sealed, not when somebody typed it.
 - **Not shown by a case:** that the copy of the body in `BundleSealer` is cleared after use.
+
+## 2026-12-31: The tab gallery
+
+- **One view for each list.** Its context is dark whatever the phone's look is, and private views have a look of their own, so the other list is another `TabGalleryView` and not a repainted one.
+- **It stands beside `BrowserScreen` in the window, over it,** because every change of mode makes a new screen. The new one comes in under the gallery.
+- **Cards have no scrolled container.** Each stands at its place in the window by translation and scale, so a card that flies away stays in its place while the rest scrolls. A card swallows `requestLayout`: nothing in it
+  has another size without the gallery saying so.
+- **It fades in and out.** Behind the regular cards lies the page they came from, blurred and dimmed as on the iPhone: made once of the tab's own picture, at one pixel for 6 dp, and drawn large, so neither the opening
+  nor a scroll blurs anything. Its numbers are measured on the iPhone (`galleryGroundBlur` and its neighbours). A tab without a picture has the page's paper there, dimmed the same. Behind private cards it is Coal.
+- **A phone on its side shows the cascade, the largest ones the grid** (`galleryGridHeight`), as iOS's width classes give it. A window needs both the width and the height for the grid.
+- **A card of the cascade is shorter than the page by the status bar,** as on the iPhone, which counts that bar in the page's covered top too (`pageTopInset`). The page's last lines are left out of its picture.
+- **New Tab and Done stand at the bar's end from the start,** where they are beside the switch between Private and Tabs, so that nothing moves when it comes. The bar's two colours (`Frost.onPaper`) are those of the iPhone's glass in a picture.
+- **A swipe up closes a card by the iPhone's numbers** (`CardSwipe`), measured in the card's own size. The direction is found after Android's own touch slop, and the card pays that way back over the next 12 dp.
+- **While the old picture fades over new places the cards take no finger.** Where motion is reduced a tap would else close the tab that came under it. While cards slide, a tap counts where the card shows, as on the iPhone.
+- **One touch does one thing,** however many fingers it has: no group of the gallery splits a touch.
+- **TalkBack goes on with the next card after a close,** else with the one before, and with the empty list's button after the last. Android gives the focus to no neighbour by itself.
+- **On its way out the gallery is a picture:** out of TalkBack's tree, and without actions, before the page gets its access back.
+- **After the last card the window is at rest without a tab.** On the iPhone an empty tab of Plain's own stands there; the two look alike.
+- **A long press on More opens the tabs menu.** New Private Tab, the closing rows and the second lines that name a gesture come with
+  what they open.
+- **A private list hides the window from Recents as a private page does,** also over a regular page, by `RecentsPicture` and `PrivateCover`.
 
 ## 2026-12-31: Pages ask for the camera, the microphone, the location and for files
 

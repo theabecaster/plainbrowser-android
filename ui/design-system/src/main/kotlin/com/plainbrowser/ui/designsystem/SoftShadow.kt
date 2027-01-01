@@ -12,4 +12,4 @@ internal fun shadowReach(radius: Float) = radius * 3
  * A soft shadow of what is drawn with this paint, drawn with it by the graphics chip (hardware layers know no `BlurMaskFilter`). With a clear paint only
  * the shadow is drawn; its [color] must let something through then, or Android takes the paint's own alpha.
  */
-internal fun Paint.setSoftShadow(radius: Float, down: Float, color: Int) = setShadowLayer(shadowBlur(radius), 0f, down, color)
+fun Paint.setSoftShadow(radius: Float, down: Float, color: Int) = setShadowLayer(shadowBlur(radius), 0f, down, color)

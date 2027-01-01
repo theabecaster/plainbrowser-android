@@ -394,6 +394,21 @@ val FixedChoices.caretBlink get() = 500.milliseconds
  */
 val FixedChoices.popupsLeadAnywhere get() = true
 
+/**
+ * A wide window shows the gallery's grid from this height on, a lower one the cascade. iOS gives a phone on its side a regular width only on its largest phones: 440 points high, while those of up
+ * to 420 stay compact.
+ */
+val FixedChoices.galleryGridHeight get() = 430.0
+
+/**
+ * The page behind the tab gallery's regular cards, as iOS's thin dark material makes it: blurred by this many dp, with colours this many times as strong, of which this
+ * share is left over a grey of so many steps of 255. Measured on pictures of the iPhone, by day and by night: they come within one step on average.
+ */
+val FixedChoices.galleryGroundBlur get() = 30.0
+val FixedChoices.galleryGroundSaturation get() = 1.4
+val FixedChoices.galleryGroundShare get() = 0.366
+val FixedChoices.galleryGroundGrey get() = 31.0
+
 /** Windows whose last page is kept for the next start. Android tells of no window that went while Plain was not running, so the oldest records go. */
 val FixedChoices.launchWindows get() = 25
 

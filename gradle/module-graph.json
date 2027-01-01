@@ -48,7 +48,7 @@
  ":ui:shell": {"dir": "ui/shell", "kind": "android", "uses": [":core:browser-core", ":core:shared", ":core:signposts", ":core:storage", ":engine:content-blocking", ":engine:import", ":engine:intelligence", ":engine:listen", ":engine:reader", ":engine:web", ":platform:android", ":platform:strings", ":testing:phone", ":ui:design-system", ":ui:tab-gallery"]},
  ":ui:soundtrack": {"dir": "ui/soundtrack", "kind": "android", "uses": [":core:signposts", ":ui:soundtrack-rules"]},
  ":ui:soundtrack-rules": {"dir": "ui/soundtrack-rules", "kind": "jvm", "uses": [":core:browser-core"]},
- ":ui:tab-gallery": {"dir": "ui/tab-gallery", "kind": "android", "uses": [":core:browser-core", ":core:signposts", ":engine:web", ":platform:strings", ":ui:design-system"]},
+ ":ui:tab-gallery": {"dir": "ui/tab-gallery", "kind": "android", "uses": [":core:browser-core", ":core:signposts", ":engine:web", ":platform:strings", ":testing:phone", ":ui:design-system"]},
  ":ui:widget": {"dir": "ui/widget", "kind": "android", "uses": [":core:shared", ":platform:strings", ":ui:design-system"]},
  ":uitests": {"dir": "uitests", "kind": "test", "uses": [":app", ":core:browser-core", ":testing:phone", ":testing:support"]}
 }

@@ -164,6 +164,7 @@ class BarPicturesTest {
         override fun previousTab() = Unit
         override fun nextTab() = Unit
         override fun newTab() = Unit
+        override fun showAllTabs() = Unit
         override fun site(choice: com.plainbrowser.core.browsercore.SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) = null
         override fun reloadFromOrigin() = Unit
         override fun history(forward: Boolean) = listOf(PageStep("The grey heron", "https://birds.example/heron", -1) {}, PageStep("Birds of the shallow water, and where they stand", "https://birds.example/", -2) {})

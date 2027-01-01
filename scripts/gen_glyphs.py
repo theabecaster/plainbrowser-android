@@ -543,7 +543,7 @@ SIGNS = {
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
     "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
-    "tick": lambda _: [(ticked(480, 480, 600), LINE, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
+    "tick": lambda line: [(ticked(480, 480, 600), line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
     "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),

@@ -1,4 +1,4 @@
-package com.plainbrowser.ui.shell
+package com.plainbrowser.ui.designsystem
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -8,23 +8,14 @@ import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
-import com.plainbrowser.ui.designsystem.BarInk
-import com.plainbrowser.ui.designsystem.Glyph
-import com.plainbrowser.ui.designsystem.GlyphSize
-import com.plainbrowser.ui.designsystem.LargeLabelled
-import com.plainbrowser.ui.designsystem.Look
-import com.plainbrowser.ui.designsystem.Metrics
-import com.plainbrowser.ui.designsystem.Palette
-import com.plainbrowser.ui.designsystem.PlainColor
-import com.plainbrowser.ui.designsystem.followLook
 import kotlin.math.roundToInt
 
 /**
- * A glyph on the bar's glass (`BarButton` in ShellUI/ButtonBar.swift). The view is as big as what a finger may take; the glyph stands where [glyphX] says, which
+ * A glyph on a bar's glass (`BarButton` in ShellUI/ButtonBar.swift). The view is as big as what a finger may take; the glyph stands where [glyphX] says, which
  * need not be its middle. It draws itself: an `ImageButton` brings a background with ripples, which costs the first frame.
  */
 @SuppressLint("ViewConstructor")
-internal class BarButton(context: Context, glyph: Glyph, private val size: GlyphSize, name: CharSequence) : View(context) {
+class BarButton(context: Context, glyph: Glyph, private val size: GlyphSize, name: CharSequence, ink: PlainColor = BarInk.glyph) : View(context) {
     private val density = resources.displayMetrics.density
     private var drawing: Drawable = glyph.load(context, size)
     private val side = size.pixels(context)
@@ -36,7 +27,7 @@ internal class BarButton(context: Context, glyph: Glyph, private val size: Glyph
     private var look = Look.Day
 
     /** The glyph's colour while it can act. */
-    var ink: PlainColor = BarInk.glyph
+    var ink: PlainColor = ink
         set(value) {
             if (field === value) return
             field = value

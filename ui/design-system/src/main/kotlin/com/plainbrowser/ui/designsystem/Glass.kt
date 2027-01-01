@@ -32,6 +32,9 @@ internal data class GlassConditions(val blursAcrossWindows: Boolean, val savesBa
 internal object Frost {
     val tint = PlainColor.of(light = Palette.cardGlassTint, dark = PlainColor.of(0x0B2235, 0.97))
     val privateTint = Palette.coalRaised.thinned(0.99)
+    /** Over a ground that is dark and blurred: the iPhone's shows some of it. */
+    val onPaper = PlainColor.of(light = Palette.glassTintOnPaper, dark = PlainColor.of(0x223D52, 0.97))
+    val privateOnPaper = PlainColor.of(0x242424, 0.97)
 }
 
 /** The search over a page: opaque, as the iPhone's look in a picture (docs/decisions.md, "The address field"). [Palette] has the tints that go into those. */
@@ -47,7 +50,7 @@ enum class GlassTint(
     /** A floating control. */
     Control(Palette.glassTint, Frost.tint, Palette.privateGlassTint, Frost.privateTint),
     /** Glass over the paper itself, where the full tint doubles the paper and reads as gold. The paper is plain, so it needs no firmer one. */
-    OnPaper(Palette.glassTintOnPaper, Palette.glassTintOnPaper, Palette.privateGlassTintOnPaper),
+    OnPaper(Palette.glassTintOnPaper, Frost.onPaper, Palette.privateGlassTintOnPaper, Frost.privateOnPaper),
     /** A card of sentences. */
     Card(Palette.cardGlassTint, Palette.cardGlassTint, Palette.privateGlassTint),
     /** The band across the top of a wide screen. */

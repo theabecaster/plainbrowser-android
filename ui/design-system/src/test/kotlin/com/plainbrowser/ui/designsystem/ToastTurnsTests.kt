@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -177,6 +178,44 @@ class ToastTurnsTests {
         assertEquals("the fade is not begun again", ink, paper.words, 0f)
         later.pass(40.milliseconds)
         assertEquals("Three", paper.filled)
+    }
+
+    private fun left() = turns.ends?.let { (it - stage.now()).nanoseconds }
+
+    @Test fun itKnowsWhenItGoes() {
+        assertNull(left())
+        turns.show(toast())
+        later.pass(1.seconds)
+        assertEquals(FixedChoices.toastDuration - 1.seconds, left())
+        turns.touchDown(turns.met)
+        assertEquals("held, it gets its whole time again", FixedChoices.toastDuration, left())
+        turns.touchCancelled()
+        later.pass(FixedChoices.toastDuration + 1.milliseconds)
+        assertNull("it is over while it still fades", left())
+        rest()
+        turns.show(toast(stay = Toast.Stay.UntilTouched))
+        assertNull(left())
+    }
+
+    /** As in a window that is made anew: another paper, and the phone's wish for a longer time is in the end already. */
+    @Test fun whatGoesOnInAnotherPlaceKeepsItsEnd() {
+        stretch = { _, asked -> asked * 5 }
+        turns.show(toast())
+        later.pass(FixedChoices.toastDuration * 4)
+        val end = turns.ends!!
+        assertEquals(FixedChoices.toastDuration, left())
+        turns.hide(animated = false)
+        turns.show(toast(stay = Toast.Stay.Until(end)))
+        assertEquals(end, turns.ends)
+        later.pass(FixedChoices.toastDuration - 1.milliseconds)
+        assertTrue(turns.isShowing)
+        turns.touchDown(turns.met)
+        later.pass(2.milliseconds)
+        assertTrue("held", turns.isShowing)
+        assertNull("nothing is left of it", turns.ends)
+        turns.touchCancelled()
+        later.pass(1.milliseconds)
+        assertFalse("no second helping", turns.isShowing)
     }
 
     @Test fun aNewToastHasItsWholeTime() {

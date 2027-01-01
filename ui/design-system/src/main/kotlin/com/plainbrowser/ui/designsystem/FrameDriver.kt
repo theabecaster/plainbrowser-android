@@ -55,7 +55,7 @@ interface MotionStage {
  *
  * Main thread only.
  */
-abstract class FrameDriver internal constructor() {
+abstract class FrameDriver {
     private var stage: MotionStage? = null
     /** The clock that owes this driver a frame. */
     private var asked: FrameClock? = null

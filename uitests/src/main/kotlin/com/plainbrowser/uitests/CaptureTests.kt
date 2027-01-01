@@ -13,7 +13,9 @@ import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
+import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.testing.support.TestServer
 import com.plainbrowser.uitests.IsolatedApp.Companion.ID
@@ -64,10 +66,8 @@ class CaptureTests {
     }
 
     /** The bar alone, read from the row's side. Plain lies in its new place a moment after the screen has turned. */
-    private fun IsolatedApp.toTheBar(hasPage: Boolean = true) {
+    private fun IsolatedApp.toTheBar() {
         closeField()
-        // Without a page there is nothing behind More yet, and it is away (docs/decisions.md, "The page sheet"). The address then has the row, and no side.
-        if (!hasPage) return check(device.wait(Until.hasObject(By.res(ID, "browserAddress")), IsolatedApp.waitMs)) { "no bar" }
         checkNotNull(IsolatedApp.waitFor {
             val more = device.findObject(By.res(ID, "browserMore"))?.visibleBounds
             // Half opened like a book, the bar keeps to the left one of two equal halves.
@@ -140,7 +140,7 @@ class CaptureTests {
         checkNotNull(device.wait(Until.findObject(IsolatedApp.FIELD), IsolatedApp.waitMs)) { "no address field" }
         checkNotNull(IsolatedApp.waitFor { true.takeIf { isKeyboardUp() } }) { "the keyboard did not come with the field" }
         picture("start")
-        app.toTheBar(hasPage = false)
+        app.toTheBar()
         // Paper alone, and the bar at its edge.
         picture("bar", isEmpty = true)
     }
@@ -159,6 +159,28 @@ class CaptureTests {
             device.setCompressedLayoutHierarchy(true)
             check(device.wait(Until.gone(By.res(ID, "browserMore")), IsolatedApp.waitMs)) { "the sheet did not open" }
             picture("more")
+        }
+    }
+
+    /** Three pages, and the last is the one on screen. */
+    @Test fun theTabs() {
+        assumeTrue("this phone's WebView opens no page of Plain", given.getString("matrixPages") == "yes")
+        val app = launched()
+        TestServer().use { server ->
+            for ((path, heading) in listOf("/longtitle1" to "Long title 1", "/titled1" to "Titled 1", "/titled2" to "Titled 2")) {
+                open("http://${server.address(path)}")
+                check(device.wait(Until.hasObject(By.text(heading)), IsolatedApp.waitMs)) { "the page did not come" }
+            }
+            app.toTheBar()
+            app.tap("browserMore")
+            val allTabs = By.res(PageSheetItem.AllTabs.id)
+            // On a small screen the row lies below the sheet's edge. The finger starts above the strip that Android keeps for the way home.
+            if (!device.wait(Until.hasObject(allTabs), IsolatedApp.waitMs)) {
+                device.findObject(By.res("pageSheet"))?.apply { setGestureMarginPercentage(0.25f) }?.scrollUntil(Direction.DOWN, Until.hasObject(allTabs))
+            }
+            checkNotNull(device.findObject(allTabs)) { "no All Tabs in the sheet" }.click()
+            check(device.wait(Until.hasObject(By.res(ID, "tabCard")), IsolatedApp.waitMs)) { "no cards" }
+            picture("tabs")
         }
     }
 

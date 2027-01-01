@@ -19,6 +19,7 @@ import com.plainbrowser.core.browsercore.PhoneBarSlots
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.BarButton
 import com.plainbrowser.ui.designsystem.ChromeScrim
 import com.plainbrowser.ui.designsystem.GlassView
 import com.plainbrowser.ui.designsystem.Glyph
@@ -43,6 +44,8 @@ internal data class PhoneBarModel(
     val pill: PillModel = PillModel(),
     /** Which buttons list pages at a long press. */
     val history: HistoryMenus = HistoryMenus(),
+    /** A long press on More opens the tabs menu. */
+    val moreHoldsTabs: Boolean = false,
     /** The page under the glass is dark. */
     val isOverDark: Boolean = false,
 ) {
@@ -81,8 +84,8 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
     /** A button was pressed. */
     var pressed: ((BarButtonKind) -> Unit)? = null
 
-    /** A long press on a button that lists pages. */
-    var opensHistory: ((BarButtonKind, BarButton) -> Unit)? = null
+    /** A long press on a button that has a menu. */
+    var opensMenu: ((BarButtonKind, BarButton) -> Unit)? = null
 
     /** The pill has its place anew, also in each frame in which it grows or shrinks. */
     var placed: (() -> Unit)? = null
@@ -181,8 +184,13 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
         if (!rule.isVisible) return
         val view = button(kind).view
         if (view.isEnabled != rule.isEnabled) view.isEnabled = rule.isEnabled
-        val lists = kind == BarButtonKind.Back && model.history.back || kind == BarButtonKind.Forward && model.history.forward
-        (view as? BarButton)?.run { if (lists != (opensMenu != null)) opensMenu = if (lists) ({ opensHistory?.invoke(kind, this) }) else null }
+        val hasMenu = when (kind) {
+            BarButtonKind.Back -> model.history.back
+            BarButtonKind.Forward -> model.history.forward
+            BarButtonKind.More -> model.moreHoldsTabs
+            BarButtonKind.Messages -> false
+        }
+        (view as? BarButton)?.run { if (hasMenu != (opensMenu != null)) opensMenu = if (hasMenu) ({ this@PhoneBarView.opensMenu?.invoke(kind, this) }) else null }
     }
 
     private fun button(kind: BarButtonKind) = buttons.getOrPut(kind) {

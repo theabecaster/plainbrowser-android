@@ -73,6 +73,8 @@ class PaperToastView(context: Context) : ViewGroup(context) {
     val isShowing get() = turns.isShowing
     /** Until it is gone, its fade included. */
     val isOnScreen get() = turns.isOnScreen
+    /** When it goes, on the clock of `System.nanoTime`, unless something holds it; null when none is up or it does not go by itself. */
+    val ends get() = turns.ends
     /** What it says now. */
     val message get() = turns.message
     /** Nothing is on screen, and nothing waits to come back. */

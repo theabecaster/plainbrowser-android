@@ -42,6 +42,8 @@ class Toast(
     sealed interface Stay {
         /** Gone by itself after this long. */
         data class Timed(val duration: Duration = FixedChoices.toastDuration) : Stay
+        /** Gone at this moment of `System.nanoTime`, for one that goes on in another place: the phone's wish for a longer time is in it already. */
+        data class Until(val end: Long) : Stay
         /** Up until the person touches it (a closed account). */
         data object UntilTouched : Stay
         /** Up while the work it names goes on, until [PaperToastView.remove] or its result. */
@@ -56,7 +58,7 @@ class Toast(
 
     class Choice(val title: String, val symbol: Glyph? = null, val subtitle: String? = null, val identifier: String? = null, val action: () -> Unit)
 
-    internal val stays get() = stay !is Stay.Timed
+    internal val stays get() = stay == Stay.UntilTouched || stay == Stay.WhileWorking
 
     companion object {
         /** As many as [ToastButton] has names for. */

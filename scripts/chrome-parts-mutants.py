@@ -25,6 +25,8 @@ BREAKS = [
     ("toast: moves although less movement is asked for", TURNS, "        if (stage.reducesMotion) {\n            val from", "        if (false) {\n            val from"),
     ("toast: arrives late", TURNS, "if (animated) arrive() else stand()", "arrive()"),
     ("toast: the phone's wish shortens its time", TURNS, "maxOf(stay.duration, lasting(toast, stay.duration))", "lasting(toast, stay.duration)"),
+    ("toast: in another place it stays longer", TURNS, "is Toast.Stay.Until -> stay.end", "is Toast.Stay.Until -> stage.clock.now() + lasting(toast, (stay.end - stage.clock.now()).nanoseconds).inWholeNanoseconds"),
+    ("toast: one whose moment has come is still offered", TURNS, "?.takeIf { it > stage.clock.now() }", ""),
     ("toast: goes under an open menu", TURNS, "isFocused || menu != null ||", "isFocused ||"),
     ("toast: a second clock beside the first", TURNS, "    private fun runClock() {\n        stopClock()\n", "    private fun runClock() {\n"),
     ("toast: one that was sent away comes back", TURNS, "canComeBack = canComeBack && comesBack", "canComeBack = canComeBack || comesBack"),

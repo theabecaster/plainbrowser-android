@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The iPhone's accessibility identifiers. -->
+    <item name="tabGallery" type="id" />
+    <item name="tabCard" type="id" />
+    <item name="closeTab" type="id" />
+    <item name="galleryNewTab" type="id" />
+    <item name="galleryDone" type="id" />
+    <item name="emptyNewTab" type="id" />
+</resources>

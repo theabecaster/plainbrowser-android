@@ -120,6 +120,7 @@ class BrowserScreenTest {
         override fun previousTab() { asked += "previous" }
         override fun nextTab() { asked += "next" }
         override fun newTab() { asked += "new" }
+        override fun showAllTabs() { asked += "all" }
         override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += "$choice"; keptFor += of.address; return { asked += "seen" } }
         override fun reloadFromOrigin() { asked += "fresh" }
         override fun history(forward: Boolean) = if (forward) ahead else behind
@@ -240,6 +241,22 @@ class BrowserScreenTest {
             eventually("it goes unanswered", listOf(PageAppearanceCard.Outcome.Hidden)) { told.toList() }
             onMain { assertFalse("none while it is up", screen.suggest(PageAppearanceOffer(PageAppearance.Dark) {})) }
         }
+    }
+
+    @Test
+    fun noSuggestionIsUnderTheGallery() = inScreen { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        fun offer() = PageAppearanceOffer(PageAppearance.Dark) { told += it }
+        onMain {
+            screen.show(onPage, page)
+            assertTrue(screen.suggest(offer()))
+            screen.isUnderGallery = true
+        }
+        eventually("it goes unanswered", listOf(PageAppearanceCard.Outcome.Hidden)) { told.toList() }
+        eventually("it is gone", View.GONE) { screen.find(R.id.pageAppearanceSuggestion).visibility }
+        onMain { assertFalse("nobody would see it", screen.suggest(offer())) }
+        onMain { screen.isUnderGallery = false }
+        onMain { assertTrue("the page is there again", screen.suggest(offer())) }
     }
 
     @Test
@@ -1994,15 +2011,15 @@ class BrowserScreenTest {
         assertFalse(onMain { screen.isFieldShown })
     }
 
-    /** By the shell's own rule: the app's places are there without a page too. */
+    /** By the shell's own rule: the tabs and the app's places are there without a page too. */
     @Test
     fun moreIsThereWithoutAPage() = withMore(isPageThere = false, more = FakeMore(isThere = null), arePlacesReady = false) { _, more ->
-        assertEquals(listOf(PageSheetRow.Chips(listOf(PageSheetItem.History, PageSheetItem.ReadingList, PageSheetItem.Favorites).map { PageSheetCell(it, isEnabled = false) })), onMain { more.model.value.rows })
+        assertEquals(PageSheetRow.Chips(listOf(PageSheetItem.History, PageSheetItem.ReadingList, PageSheetItem.Favorites, PageSheetItem.Settings).map { PageSheetCell(it, isEnabled = false) }), onMain { more.model.value.rows.last() })
     }
 
     @Test
     fun thePlacesWakeInAnOpenSheet() = withMore(arePlacesReady = false) { screen, more ->
-        fun history() = more.model.value.rows.filterIsInstance<PageSheetRow.Chips>().single().cells.single { it.item == PageSheetItem.History }
+        fun history() = more.model.value.rows.filterIsInstance<PageSheetRow.Chips>().flatMap { it.cells }.single { it.item == PageSheetItem.History }
         assertFalse(onMain { history().isEnabled })
         onMain { screen.arePlacesReady = true }
         assertTrue(onMain { history().isEnabled })
@@ -2588,12 +2605,13 @@ class BrowserScreenTest {
 
     private fun BrowserScreen.label() = (0 until childCount).map(::getChildAt).filterIsInstance<com.plainbrowser.ui.designsystem.LargeLabelPopup>().firstOrNull()?.takeIf { it.isShowing }
 
-    private fun holdMore(test: (BrowserScreen) -> Unit) = inScreen(fontScale = 2f) { screen, _ ->
+    /** Forward lists no page here: a button with a menu shows that instead. */
+    private fun holdForward(test: (BrowserScreen) -> Unit) = inScreen(fontScale = 2f) { screen, _ ->
         onMain { screen.show(onPage, page) }
-        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserForward))
         eventually("its name, large", true) { screen.label() != null }
         test(screen)
-        touch(MotionEvent.ACTION_UP, screen.find(R.id.browserMore))
+        touch(MotionEvent.ACTION_UP, screen.find(R.id.browserForward))
         frames(5)
         onMain {
             assertNull("no label", screen.label())
@@ -2604,21 +2622,21 @@ class BrowserScreenTest {
     }
 
     @Test
-    fun backTakesTheLargeLabelFirst() = holdMore { screen ->
+    fun backTakesTheLargeLabelFirst() = holdForward { screen ->
         assertEquals("the window's Back is told of it", listOf(true), covers)
         assertTrue(onMain { screen.back() })
         assertNull(onMain { screen.label() })
     }
 
     @Test
-    fun escapeTakesTheLargeLabelAway() = holdMore { screen ->
+    fun escapeTakesTheLargeLabelAway() = holdForward { screen ->
         onMain { assertTrue(screen.requestFocus()) }
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
         eventually("no label", true) { screen.label() == null }
     }
 
     @Test
-    fun aCommandTakesTheLargeLabelAway() = holdMore { screen ->
+    fun aCommandTakesTheLargeLabelAway() = holdForward { screen ->
         assertEquals(0, screen.leftAtTheAnswer())
         assertNull(onMain { screen.label() })
     }
@@ -2626,15 +2644,15 @@ class BrowserScreenTest {
     /** Nothing changes its place under the finger that goes from name to name, until it lifts. */
     @Test
     fun theBarStandsStillUnderTheLargeLabelsFinger() = inScreen(fontScale = 2f) { screen, _ ->
-        onMain { screen.show(onPage, page, HistoryReach(back = true, forward = true)) }
+        onMain { screen.show(onPage, page) }
         val back = screen.find(R.id.browserBack)
         val forward = screen.find(R.id.browserForward)
         assertTrue("the control: Forward is there", onMain { forward.isClickable })
-        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        touch(MotionEvent.ACTION_DOWN, forward)
         eventually("its name, large", true) { screen.label() != null }
         touch(MotionEvent.ACTION_MOVE, back)
         frames(5)
-        onMain { screen.show(onPage.copy(canGoForward = false), page, HistoryReach(back = true)) }
+        onMain { screen.show(onPage.copy(canGoForward = false), page) }
         frames(20)
         assertTrue("it stays while the finger is down", onMain { forward.isClickable })
         touch(MotionEvent.ACTION_UP, back)
@@ -2650,7 +2668,7 @@ class BrowserScreenTest {
 
     private fun theFieldOpensUnderAFinger(shows: Boolean) = inScreen(fontScale = 2f) { screen, _ ->
         onMain { screen.show(onPage, page) }
-        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserForward))
         if (shows) eventually("its name, large", true) { screen.label() != null }
         onMain { screen.focusField() }
         // Longer than a hold.
@@ -2670,7 +2688,7 @@ class BrowserScreenTest {
     fun aFingerInTheFieldGoesOnWhileThePageChanges() = inScreen(fontScale = 2f) { screen, _ ->
         // The large label is there from an earlier hold.
         onMain { screen.show(onPage, page) }
-        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserMore))
+        touch(MotionEvent.ACTION_DOWN, screen.find(R.id.browserForward))
         eventually("its name, large", true) { screen.label() != null }
         onMain { screen.focusField() }
         touch(MotionEvent.ACTION_UP, screen.field)
@@ -2833,6 +2851,26 @@ class BrowserScreenTest {
         eventually("Back closes it", emptyList<String>()) { screen.menu() }
         eventually("the window hears of both", listOf(true, false)) { covers.toList() }
         assertEquals(emptyList<String>(), asked)
+    }
+
+    @Test
+    fun aLongPressOnMoreOpensTheTabsMenu() = inScreen { screen, _ ->
+        for ((title, says) in listOf("Next Tab" to "next", "Show All Tabs" to "all", "New Tab" to "new")) {
+            onMain {
+                screen.show(onPage.copy(listCount = 3, others = 2, hasNext = true), page)
+                assertTrue(screen.find(R.id.browserMore).performLongClick())
+            }
+            eventually("the rows", listOf("New Tab", "Previous Tab", "Next Tab", "Show All Tabs")) { screen.menu() }
+            onMain { screen.withText(title)!!.let { row -> generateSequence<View>(row) { it.parent as? View }.first { it.isClickable }.performClick() } }
+            eventually(title, listOf(says)) { asked.toList() }
+            eventually("and the menu is gone", emptyList<String>()) { screen.menu() }
+            asked.clear()
+        }
+        // A start screen has More too, and its long press.
+        onMain {
+            screen.show(ChromeState(), PillPage())
+            assertTrue(screen.find(R.id.browserMore).isLongClickable)
+        }
     }
 
     @Test
