@@ -145,8 +145,7 @@ class DefaultBrowserOnAnEmulatorTest {
         showPage(isPrivate = false)
         ask()
         questionIsThere()
-        Thread.sleep(500)
-        assertTrue("${share(SHADED)}", share(SHADED) > 0.05)
+        eventually("the page is seen beside the question", { "${share(SHADED)}" }) { true.takeIf { share(SHADED) > 0.05 } }
         press("button2")
         backInPlain()
     }

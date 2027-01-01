@@ -1,4 +1,5 @@
 1 app/src/androidTest/kotlin/com/plainbrowser/app/CommandOnThePhoneTest.kt
+1 app/src/androidTest/kotlin/com/plainbrowser/app/DefaultBrowserOnAnEmulatorTest.kt
 4 app/src/androidTest/kotlin/com/plainbrowser/app/HapticsOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/KeysOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/LocalNetworkBesideSettingsTest.kt
