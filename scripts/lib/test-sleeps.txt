@@ -28,10 +28,14 @@
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/TestSite.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewBlockingTests.kt
 3 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewCosts.kt
+1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewDownloadsTests.kt
+1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewFileOwnersTests.kt
 2 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewHidingTests.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewPressesTests.kt
+2 engine/web/src/test/kotlin/com/plainbrowser/engine/web/DownloadsTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageCoverTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageTrackerCountTests.kt
+1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/WebDownloadsTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/CardKeyOnTheEmulatorTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/KeystoreOnALockedPhoneTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/SecretsAcrossARestartTests.kt

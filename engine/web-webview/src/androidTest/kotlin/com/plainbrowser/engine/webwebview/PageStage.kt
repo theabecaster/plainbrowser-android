@@ -216,7 +216,7 @@ internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.
     }
 }
 
-internal suspend fun until(what: String, limit: Duration = 10.seconds, isTrue: () -> Boolean) {
+internal suspend fun until(what: String, limit: Duration = 10.seconds, isTrue: suspend () -> Boolean) {
     repeat((limit / 50.milliseconds).toInt()) {
         if (isTrue()) return
         // The interval of a bounded wait: the engine's words come when they come.

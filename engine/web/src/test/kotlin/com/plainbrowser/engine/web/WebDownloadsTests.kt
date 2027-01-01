@@ -101,6 +101,7 @@ class WebDownloadsTests {
             val bringing = source.accept(wish)
             assertEquals(setOf(Asker.AnotherSite, Asker.ItsSite), read.toSet(), "the session may be over by then")
             val file = async(Dispatchers.IO) { runCatching { bringing.use { it.bring(folder.resolve("staged"), heads::add, counts::add) } } }
+            // Nothing reports a request that is not made, so this is a pause in which it would come.
             delay(100)
             assertEquals(0, asked.size)
             val _ = says.complete(word)

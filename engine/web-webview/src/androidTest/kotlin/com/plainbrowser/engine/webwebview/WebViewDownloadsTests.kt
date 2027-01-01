@@ -22,7 +22,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -234,6 +233,7 @@ class WebViewDownloadsTests {
             val answered = times.getValue("/nothing")
             until("the engine has heard it") { !told.now.isLoading }
             val heard = TimeSource.Monotonic.markNow()
+            // Plain's second passes on the phone's own clock, and nothing says that it is over.
             delay(FixedChoices.downloadFormGrace + 500.milliseconds - answered.elapsedNow())
             val _ = page.scripts.evaluate(page.scripts.mainFrame!!, ScriptWorld.PAGE, "location.href = '/file'; true", 5.seconds)
             val file = told.file()
@@ -361,7 +361,7 @@ class WebViewDownloadsTests {
         fun held() = "JSON.stringify([...globalThis.__plainFiles.values()].map(it => it?.size))"
         suspend fun says(script: String) = (page.scripts.evaluate(page.scripts.mainFrame!!, ScriptWorld.ENGINE, script, 5.seconds) as ScriptAnswer.Value).json
         // The word of the close is on its way to the page.
-        withTimeout(5.seconds) { while (says(held()) != "\"[20000000]\"") delay(50.milliseconds) }
+        until("only the second is held") { says(held()) == "\"[20000000]\"" }
         val _ = says("dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}))")
         assertEquals("\"[]\"", says(held()))
         assertNull(second.read(0))
@@ -369,18 +369,18 @@ class WebViewDownloadsTests {
 
     /** As most pages do it: the address is gone as soon as the click is over. */
     @Test fun aLargeFileThatThePageLetsGoOfComesInPieces() = led(
-        "const a = document.links[0], all = new Uint8Array(1000003).map((_, at) => at * 7); a.href = URL.createObjectURL(new Blob([all])); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)",
+        "const a = document.links[0], all = new Uint8Array(1000003).map((_, at) => at * 7); a.href = URL.createObjectURL(new Blob([all])); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); document.title = 'let go' }, 1000)",
         "<a download=large.bin href='#'>Go</a>",
-    ) { _, told, _ ->
+    ) { page, told, _ ->
         until("a file") { told.files.isNotEmpty() }
         val pieces = told.files.single().inPage!!
         assertEquals(1_000_003L, pieces.open()!!.size)
-        delay(1500)
+        until("the page lets go of it") { (page.view as WebView).title == "let go" }
         val all = java.io.ByteArrayOutputStream()
         while (all.size() < 1_000_003) all.write(pieces.read(all.size().toLong())!!.also { assertTrue(it.size in 1..FixedChoices.downloadPieceBytes) })
         assertArrayEquals(ByteArray(1_000_003) { (it * 7).toByte() }, all.toByteArray())
         pieces.close()
-        withTimeout(10.seconds) { while (pieces.read(0) != null) delay(50) }
+        until("nothing of it is held") { pieces.read(0) == null }
     }
 
     @Test fun whatStandsInItsAddressComesWhole() = led("document.links[0].click()", "<a download=notes.txt href='data:text/plain,Made%20here'>Go</a>") { _, told, _ ->

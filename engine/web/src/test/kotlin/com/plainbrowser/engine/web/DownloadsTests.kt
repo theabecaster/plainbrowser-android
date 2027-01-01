@@ -13,9 +13,10 @@ import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.ContinuationInterceptor
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -31,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -107,6 +109,9 @@ class DownloadsTests {
     private val flaky = ConcurrentHashMap.newKeySet<String>()
     private val brought = CopyOnWriteArrayList<String>()
 
+    /** What runs for the list. */
+    private val jobs = SupervisorJob()
+
     /** The sessions that files hold, one for each. */
     private val sessions = CopyOnWriteArrayList<ClientGroup>()
     private val source = DownloadSource { wish ->
@@ -116,9 +121,16 @@ class DownloadsTests {
             override suspend fun bring(into: File, begun: (DownloadHead) -> Unit, moved: (Long) -> Unit) = bring(wish, into, begun, moved)
         }
     }
+    private val asksForServed = CountDownLatch(2)
+    /** Said to both who ask at the same moment, the row and its end: else the row may have it in time by luck, and nobody sees whether the end asks. */
+    private fun servedName(): String {
+        asksForServed.countDown()
+        val _ = asksForServed.await(5, TimeUnit.SECONDS)
+        return "served.txt"
+    }
     private suspend fun bring(wish: DownloadWish, into: File, begun: (DownloadHead) -> Unit, moved: (Long) -> Unit) {
         if (wish.address.endsWith("/none")) throw IOException("no answer")
-        begun(DownloadHead("text/plain", 5) { it ?: if (wish.address == SERVED) "served.txt" else wish.address.substringAfterLast('/') })
+        begun(DownloadHead("text/plain", 5) { it ?: if (wish.address == SERVED) servedName() else wish.address.substringAfterLast('/') })
         into.writeText("no")
         moved(2)
         brought += wish.address
@@ -130,7 +142,7 @@ class DownloadsTests {
     }
 
     private fun run(body: suspend (Downloads) -> Unit) = runBlocking {
-        val scope = CoroutineScope(coroutineContext + SupervisorJob())
+        val scope = CoroutineScope(coroutineContext + jobs)
         val events = object : DownloadEvents {
             override fun started(download: Download) { said += "started ${download.name}" }
             override fun ended(download: Download) { said += "${download.state} ${download.name}" }
@@ -147,7 +159,12 @@ class DownloadsTests {
     }
 
     private fun wish(address: String, linkName: Deferred<String?>? = null) = DownloadWish(address, ClientGroup.Profile("one"), WebSource(null, "agent") { _, _ -> null }, linkName = linkName)
+    // The interval of a wait that the case's own time bounds.
     private suspend fun until(what: () -> Boolean) { while (!what()) delay(1) }
+    /** All that was begun has ended, and whoever watches the list has heard of it. */
+    private suspend fun untilAllIsDone() { until { jobs.children.none() }; yield() }
+    /** No file but those that were brought is asked for. Nothing reports that, so this is a pause in which it would come. */
+    private suspend fun noneFollows() = delay(50)
     private fun Downloads.start(address: String, isPrivate: Boolean = false, mayAsk: Boolean = true) = start(wish(address), tab, isPrivate, mayAsk)
     private suspend fun Downloads.ends(address: String, isPrivate: Boolean = false): Download {
         start(address, isPrivate)
@@ -167,7 +184,8 @@ class DownloadsTests {
         open -= tab
         downloads.tabHasClosed(tab)
         until { brought.isNotEmpty() }
-        delay(50)
+        // The server's word is on its way to the list since before that.
+        yield()
         assertEquals(emptyList<Download>(), downloads.list.value)
         name.complete(null)
         until { store.rows.isNotEmpty() }
@@ -185,7 +203,7 @@ class DownloadsTests {
         downloads.start(wish(addresses[addresses.size - 2], name), tab, isPrivate = false)
         downloads.start(addresses.last())
         until { brought.size == FixedChoices.downloadsAtOnce }
-        delay(50)
+        noneFollows()
         assertEquals(addresses.dropLast(1).toSet(), brought.toSet())
         assertEquals(listOf("f0.txt", "f1.txt", "f3.txt"), downloads.list.value.map { it.name })
         name.complete("mine.txt")
@@ -199,7 +217,7 @@ class DownloadsTests {
     @Test fun whatFailsBeforeItsNameIsToldWithIt() = run { downloads ->
         val name = CompletableDeferred<String?>()
         downloads.start(wish("https://a.com/none", name), tab, isPrivate = false)
-        delay(50)
+        until { sessions.isEmpty() }
         assertEquals(listOf("started none"), said)
         name.complete("mine.txt")
         until { said.size == 2 }
@@ -212,8 +230,7 @@ class DownloadsTests {
         val name = CompletableDeferred<String?>()
         flaky += SERVED
         downloads.start(wish(SERVED, name), tab, isPrivate = false)
-        until { brought.isNotEmpty() }
-        delay(50)
+        until { sessions.isEmpty() }
         name.complete(null)
         until { said.size == 2 }
         assertEquals("Failed served.txt", said.last())
@@ -229,15 +246,15 @@ class DownloadsTests {
             flaky += "https://a.com/cut"
             downloads.start(wish("https://a.com/cut", other), tab, isPrivate = false)
             downloads.start(wish("https://a.com/form", form), tab, isPrivate = false, mayAsk = false)
-            until { brought.size == 2 }
-            delay(50)
+            until { brought.size == 2 && sessions.size == 1 }
+            yield()
             assertEquals(emptyList<Any>(), seen.toList())
             assertEquals(2, said.size)
             name.complete("mine.txt")
             other.complete("its.txt")
             form.complete("sent.txt")
             until { store.rows.isNotEmpty() && said.size == 5 }
-            delay(50)
+            untilAllIsDone()
             watch.cancel()
         }
         assertEquals(setOf("mine.txt", "its.txt", "sent.txt"), seen.map { it.first }.toSet())
@@ -296,7 +313,7 @@ class DownloadsTests {
         assertEquals(1, downloads.list.value.size)
         downloads.look()
         downloads.deleteFile(downloads.list.value.single().id)
-        delay(50)
+        untilAllIsDone()
         assertEquals(1, downloads.list.value.size)
         assertEquals(1, store.rows.size)
     }
@@ -316,7 +333,8 @@ class DownloadsTests {
         store.failsClear = true
         downloads.load()
         downloads.clear()
-        delay(FixedChoices.storeReadRetryDelay + 500.milliseconds)
+        assertEquals(1, jobs.children.count(), "the read that goes again")
+        untilAllIsDone()
         assertEquals(emptyList<Download>(), downloads.list.value)
         assertEquals(1, store.reads)
         assertEquals(1, store.rows.size, "the clear could not write")
@@ -326,7 +344,7 @@ class DownloadsTests {
     @Test fun aClearWhileThePhoneIsAskedLeavesTheListEmpty() = run { downloads ->
         val _ = entry(file(1).number)
         val asked = CompletableDeferred<Unit>()
-        val goOn = java.util.concurrent.CountDownLatch(1)
+        val goOn = CountDownLatch(1)
         place.finding = { asked.complete(Unit); goOn.await() }
         coroutineScope {
             launch { downloads.load() }
@@ -369,7 +387,7 @@ class DownloadsTests {
         for (address in all) gates[address] = CompletableDeferred()
         all.forEach { downloads.start(it) }
         until { brought.size == FixedChoices.downloadsAtOnce }
-        delay(50)
+        noneFollows()
         assertEquals(all.take(FixedChoices.downloadsAtOnce).toSet(), brought.toSet())
         assertEquals(all.size, downloads.list.value.count { it.state == Download.State.Running })
         // One that waits needs no turn to be cancelled, and leaves its place to the next.
@@ -516,7 +534,7 @@ class DownloadsTests {
         val row = downloads.ends(NOTES)
         place.isStuck = true
         downloads.deleteFile(row.id)
-        delay(50)
+        untilAllIsDone()
         assertEquals(1, downloads.list.value.size)
         place.isStuck = false
         // Another file is under its number by now.
@@ -564,7 +582,7 @@ class DownloadsTests {
             store.saving!!.complete(Unit)
         }
         until { store.rows.isNotEmpty() }
-        delay(50)
+        untilAllIsDone()
         assertEquals(listOf("running"), store.rows.map { it.fileName })
         store.failsClear = true
         assertTrue(runCatching { downloads.forget() }.exceptionOrNull() is IOException, "the clear has to come again")
@@ -609,7 +627,7 @@ class DownloadsTests {
 
     @Test fun aCancelInTheMiddleOfTheCopyTakesTheFileBack() = run { downloads ->
         val copying = CompletableDeferred<Unit>()
-        val goOn = java.util.concurrent.CountDownLatch(1)
+        val goOn = CountDownLatch(1)
         place.copying = { copying.complete(Unit); goOn.await() }
         downloads.start(NOTES)
         copying.await()

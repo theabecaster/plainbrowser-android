@@ -13,6 +13,8 @@ import com.plainbrowser.engine.web.PageFile
 import com.plainbrowser.engine.web.WebDownloads
 import com.plainbrowser.engine.web.scripts.ScriptWorld
 import java.net.ServerSocket
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -454,8 +456,10 @@ class WebViewFileOwnersTests {
 
     /** The page's clicks after it, which it refused all, take no place from a link whose file is on its way. */
     @Test fun refusedClicksTakeNoNameAway() {
-        on({ "<a download=first.txt href=/odd>Go</a>" }, first = { path -> if (path == "/odd") odd.also { Thread.sleep(1500) } else null }) { case ->
+        val clicked = CountDownLatch(1)
+        on({ "<a download=first.txt href=/odd>Go</a>" }, first = { path -> if (path == "/odd") odd.also { val _ = clicked.await(10, TimeUnit.SECONDS) } else null }) { case ->
             val _ = case.runs("const a = document.links[0]; a.click(); navigation.addEventListener('navigate', event => event.preventDefault()); for (let i = 0; i < 100; i++) { a.href = '/other' + i; a.click(); }")
+            clicked.countDown()
             assertEquals("first.txt", case.file().wanted())
         }
     }
@@ -463,6 +467,7 @@ class WebViewFileOwnersTests {
     /** The page is asked about the first file, which has no name, and answers only when nobody waits any more. Its link was for the second one. */
     @Test fun aCallThatComesTooLateTakesNoName() {
         val times = AtomicInteger()
+        // How long the server takes is what the case is about: the first answer comes before the page is busy, and the second after its word.
         on({ "<a download=report.txt href=/odd>Go</a>" }, first = { path -> if (path == "/odd") odd.also { Thread.sleep(if (times.getAndIncrement() == 0) 500 else 4000) } else null }) { case ->
             val _ = case.runs("location.href = '/odd'; setTimeout(() => document.links[0].click(), 200); setTimeout(() => { const end = Date.now() + 2000; while (Date.now() < end); }, 300)")
             until("two files") { case.told.files.size == 2 }
