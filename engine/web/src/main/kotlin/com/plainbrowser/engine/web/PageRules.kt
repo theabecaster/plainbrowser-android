@@ -23,8 +23,22 @@ interface PageRules {
     /** The trackers among [loads] that were stopped on [page]. Not on the main thread. */
     fun trackers(loads: List<BlockedLoad>, page: PageOrigin): List<BlockedTracker?> = loads.map { null }
 
+    /** What the document at [address] hides, for the page at [source]. Waits, so never on the main thread. Null: nothing. */
+    fun hides(address: String, source: PageOrigin): PageHiding? = null
+
     object None : PageRules {
         override val hasAny get() = false
         override fun stops(address: String) = false
     }
+}
+
+/** What one document hides. Never on the main thread. */
+interface PageHiding {
+    val selectors: List<String>
+
+    /** Whether [named] may have more. */
+    val asksForNames: Boolean
+
+    /** More selectors, for classes and ids that are on the page. */
+    fun named(classes: List<String>, ids: List<String>): List<String>
 }

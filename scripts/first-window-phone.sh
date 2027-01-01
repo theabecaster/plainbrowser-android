@@ -101,7 +101,7 @@ for run in $runs; do
     (( failures++ ))
     print "FAILED $what: $(print -r -- $output | grep '^Tests run:' || print 'it did not end')"
     # A status code is the end of a test, or 1 as it begins.
-    print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
+    print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : code[2] < -2 ? "  skipped " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
     print -r -- $output | grep -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED' | cut -c1-400 | head -20
   fi
   print -r -- $output | sed -n 's/^INSTRUMENTATION_STATUS: plainNote=/       /p'

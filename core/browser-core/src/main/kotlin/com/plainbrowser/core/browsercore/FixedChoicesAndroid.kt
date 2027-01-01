@@ -200,6 +200,21 @@ val FixedChoices.pageBlurWait get() = 100.milliseconds
 /** A page may change its background at every frame. Its colour is read and told at most once in this time (`ground.js`), and the last one always. */
 val FixedChoices.pageGroundWait get() = 250.milliseconds
 
+/** How many classes and ids a page asks about at once (`hide.js`). The rest follows with the next picture after the answer. */
+val FixedChoices.hideNamesPerQuestion get() = 500
+
+/**
+ * How many a document asks about in all, so that one which makes new names without an end keeps no thread of the app busy for ever. What is hidden by then stays hidden. Far above
+ * any page: the specification of HTML, all of it on one page, has 74,000, and news sites and shops have up to 21,000 with all that their style sheets name.
+ */
+val FixedChoices.hideNamesPerPage get() = 400_000
+
+/** A longer class or id is in no rule, and nobody asks about it. The longest one in the lists has 89 characters. */
+val FixedChoices.hideNameLength get() = 1024
+
+/** How often a page gets the sheet of hide rules back after it threw it out with its own (`hide.js`). One that goes on would do so at every change. */
+val FixedChoices.hideSheetReturns get() = 10
+
 /** What a page may keep in `sessionStorage`, in characters, to get it back with its tab (`place.js`). With more it gets nothing back: a part could mislead it. */
 val FixedChoices.pageStorageLimit get() = 1_000_000
 

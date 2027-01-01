@@ -57,6 +57,7 @@ import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageAgent
 import com.plainbrowser.engine.web.PageDecisions
+import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageFailures
 import com.plainbrowser.engine.web.PageGround
 import com.plainbrowser.engine.web.PageHistory
@@ -191,10 +192,16 @@ class WebViewPage internal constructor(
     /** Plain or a link leads somewhere, and no start was told since. It may stay on too long: then a stop also ends the pictures of the page, and no page comes over a sentence. */
     private var isAhead = false
 
-    /** The error page of a try over https is the entry that is there, under a cover: it must not show. */
+    /** The engine's own error page is the entry that is there, also that of a try over https under its cover: it must not show. */
     private var isOnErrorPage = false
 
+    /** What is there is no page to go back to: the engine's error page, or one behind the cover of the rules. */
+    private val hasNoPage: Boolean get() = isOnErrorPage || decisions.isRefused
+
     private val answers = FormAnswers<Navigation>(::afterAForm)
+    private val hides = PageHides(rules) { scripts.mainFrame }
+    /** What the frames were asked for the load of the app that the engine has not begun yet. */
+    private var askedAhead: FormWords.Question? = null
     private val forms = FormWords { document, json -> others.received(document, FormWords.HANDLER, json) }
 
     private val decisions = PageDecisions(
@@ -218,7 +225,7 @@ class WebViewPage internal constructor(
                 }
                 // Nothing comes in the place of the error page, and Back leads to the page before it.
                 if (isOnErrorPage) cover(false)
-                failures.refused(address, isThere || isOnErrorPage)
+                failures.refused(address, isThere || hasNoPage)
                 tell()
                 events.refused(address, isThere)
             }
@@ -471,11 +478,13 @@ class WebViewPage internal constructor(
     /** What was asked for leads nowhere, and a load that it called off may have been the one that the cover of the error page waited for. */
     private fun leadsNowhere() { if (showsErrorPage()) tell() }
 
-    /** Nothing comes in the place of the engine's error page any more: what is said of it shows, and nobody goes back to it. @return it was covered */
+    /** Nothing comes in the place of what is no page any more: what is said stands for that entry, and nobody goes back to it. @return a cover went */
     private fun showsErrorPage(): Boolean {
-        if (!isOnErrorPage || loads.isAwaited || underWay.isNotEmpty()) return false
-        tries.over()
+        if (!hasNoPage || loads.isAwaited || underWay.isNotEmpty()) return false
         failures.standsForEntry()
+        // That of the rules stays.
+        if (!isOnErrorPage) return false
+        tries.over()
         return isCovered.also { cover(false) }
     }
 
@@ -483,6 +492,7 @@ class WebViewPage internal constructor(
         leads()
         leading.asked()
         onTheirWay.began(address)
+        askedAhead = askFrames()
         web.loadUrl(address)
     }
 
@@ -496,8 +506,11 @@ class WebViewPage internal constructor(
         tell()
     }
 
+    /** It failed without an entry, and the engine's reload would ask for the one that is there. Only the engine's list knows that one: nothing is told of the error page of a try over https. */
+    private fun isOfAnother(failure: PageFailure) = failure.isOverPage || hasNoPage && failure.address != web.copyBackForwardList().currentItem?.url
+
     override fun reload() {
-        failures.shown?.let { if (it.isOverPage || isOnErrorPage) return load(it.address) }
+        failures.shown?.let { if (isOfAnother(it)) return load(it.address) }
         isNewestMove()
         leads()
         web.reload()
@@ -579,7 +592,7 @@ class WebViewPage internal constructor(
 
     /** WebView has no reload from the origin. What comes is kept again, and the files of other sites stay. */
     override fun reloadFromOrigin() {
-        failures.shown?.let { if (it.isOverPage || isOnErrorPage) return loadFromOrigin(it.address) }
+        failures.shown?.let { if (isOfAnother(it)) return loadFromOrigin(it.address) }
         isNewestMove()
         wantNothingFromTheCache()
         leads()
@@ -657,13 +670,14 @@ class WebViewPage internal constructor(
     }
 
     /** What somebody typed in a frame, as in that of a payment provider: the frame goes with its page and does not hear that before. The load goes on meanwhile. */
-    private fun askFrames() {
+    private fun askFrames(): FormWords.Question {
         val question = forms.ask()
         for (frame in question.frames) scope.launch {
             val answer = scripts.evaluate(frame, ScriptWorld.AUTO_FILL, "__plainLeaving()", FixedChoices.bridgeReplyTimeout) as? ScriptAnswer.Value ?: return@launch
             val words = try { JSONArray(answer.json) } catch (_: JSONException) { return@launch }
             forms.answered(question, frame, List(words.length()) { words.optString(it) })
         }
+        return question
     }
 
     /** The engine does not say that such a page has ended. */
@@ -713,7 +727,9 @@ class WebViewPage internal constructor(
             failures.started(navigation)
             if (isSeen) progress.started()
             refresh.started(navigation, isAsked = isByApp && (navigation.isReload || !isNew))
-            askFrames()
+            // A load of the app has asked them before it went out. Asked again they would have to answer again, and in less time. One of the page may have asked since.
+            if (isNew || !forms.isOpen(askedAhead)) { val _ = askFrames() }
+            askedAhead = null
             tell()
         }
 
@@ -756,10 +772,11 @@ class WebViewPage internal constructor(
                 )
                 visits.came(history.here, navigation.url, isAnother && !navigation.isReload, isInside = navigation.isSameDocument, loads.isLoading, hasFailed = navigation.didCommitErrorPage())
             }
+            // The page stays, so nothing of it was sent: after a load that came to nothing, or a jump of the app's within the page. Of a jump that the page makes itself
+            // nobody was asked. Another load may be on its way still, and the form went with that.
+            if ((!navigation.didCommit() || navigation.isSameDocument && loads.isAsked(navigation)) && underWay.isEmpty()) forms.drop()
             when {
                 !navigation.didCommit() -> {
-                    // Another one may be on its way still, and the form went with that.
-                    if (underWay.isEmpty()) forms.drop()
                     if (underWay.isEmpty() && !isSentOver) leadsTo = null
                     decisions.ended()
                     loads.ended(navigation)
@@ -773,7 +790,7 @@ class WebViewPage internal constructor(
                 }
                 else -> {
                     loads.committed(navigation, navigation.url, navigation.page)
-                    isOnErrorPage = false
+                    isOnErrorPage = navigation.didCommitErrorPage()
                     progress.came()
                     trackers.committed(navigation.url, navigation.page)
                     decisions.committed(navigation.url, navigation.isHistory)
@@ -876,10 +893,12 @@ class WebViewPage internal constructor(
             return if (stops) refused(asked) else null
         }
 
-        /** WebView's own answer, given here to hear of it: a form is not sent again unasked (docs/plan/02, 2.18), and no load begins. */
+        /** WebView's own answer, given here to hear of it: a form is not sent again unasked (docs/plan/02, 2.18). */
         override fun onFormResubmission(view: WebView, dontResend: Message, resend: Message) {
             refresh.over()
             dontResend.sendToTarget()
+            // No answer to it is there where the rules refused the page: what is asked for again is the address of that one.
+            if (decisions.isRefused) failures.shown?.let { load(it.address) }
         }
 
         /** Always true: otherwise Android ends the app. Every view of that process hears it for itself, and none can be used again. */
@@ -897,7 +916,7 @@ class WebViewPage internal constructor(
 
     /** The features, and behind them what only the tests hear. */
     private inner class Messages(shipped: Set<String>, isDebug: Boolean) : ScriptMessages {
-        private val features = ScriptFeatures(listOf(Media(), Under(), Places(), forms), shipped, isDebug)
+        private val features = ScriptFeatures(listOf(Media(), Under(), Places(), forms, hides), shipped, isDebug)
 
         override fun received(document: FrameDocument, handler: String, json: String) {
             features.received(document, handler, json)
@@ -905,7 +924,8 @@ class WebViewPage internal constructor(
             if (handler != FormWords.HANDLER) others.received(document, handler, json)
         }
 
-        override suspend fun reply(document: FrameDocument, handler: String, json: String) = others.reply(document, handler, json)
+        /** Without rules the features have no answer, and a script that gets none does nothing. */
+        override suspend fun reply(document: FrameDocument, handler: String, json: String) = (if (handler == PageHides.HANDLER && rules.hasAny) features else others).reply(document, handler, json)
         override fun heldBack(document: FrameDocument, popup: HeldPopup) {
             events.heldBack(document, popup)
             others.heldBack(document, popup)

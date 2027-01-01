@@ -106,6 +106,7 @@ internal class WebViewEngine(private val scripts: ShippedScripts, private val te
         override fun load(address: String) = page.load(address)
         override fun back() = page.goBack()
         override fun forward() = page.goForward()
+        override fun stop() = page.stop()
         override fun close() {
             checkProfile(page.view as WebView, kind)
             (page.view.parent as? android.view.ViewGroup)?.removeView(page.view)
@@ -139,6 +140,7 @@ internal class WebViewEngine(private val scripts: ShippedScripts, private val te
         override fun load(address: String) = web.loadUrl(address)
         override fun back() = web.goBack()
         override fun forward() = web.goForward()
+        override fun stop() = web.stopLoading()
         override fun close() {
             checkProfile(web, kind)
             page.close()
@@ -193,6 +195,7 @@ internal class WebViewEngine(private val scripts: ShippedScripts, private val te
         override fun load(address: String) = webView.loadUrl(address)
         override fun back() = webView.goBack()
         override fun forward() = webView.goForward()
+        override fun stop() = webView.stopLoading()
         override fun close() {
             scripts.close()
             scope.cancel()

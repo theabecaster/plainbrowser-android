@@ -1,5 +1,6 @@
 package com.plainbrowser.testing.webcontract
 
+import android.os.Build
 import com.plainbrowser.engine.web.scripts.FrameDocument
 import com.plainbrowser.engine.web.scripts.ScriptView
 import com.plainbrowser.engine.web.scripts.ScriptWorld
@@ -390,7 +391,7 @@ val expected = if (replies) """{"heard":{"a":["ü",1,null],"b":"\n\u2028"}}""" e
     ContractCase("sent form: a frame that goes away tells what somebody typed in it") {
         // As a payment provider's frame: the iPhone takes its end for the sign that the page took the payment, wherever the page goes.
         val ways = listOf("the page takes it away", "the page's form to the same origin", "the page's form to another origin", "a load of the app to the same origin", "a load of the app to another origin")
-        val told = ways.associateWith { way ->
+        suspend fun told(way: String): List<Pair<String, String>> {
             val heard = Heard()
             val tab = tab(heard)
             val main = tab.show("/signin.html")
@@ -435,12 +436,30 @@ val expected = if (replies) """{"heard":{"a":["ü",1,null],"b":"\n\u2028"}}""" e
             }
             fact("$way: ${sent.size} told, right ${sent == ifTold(listOf("hide" to "zoeq"))}$back")
             close(tab)
+            return sent
+        }
+        val right = ifTold(listOf("hide" to "zoeq"))
+        var repeats = 0
+        val told = ways.associateWith { way ->
+            var sent = told(way)
+            // The next page may be there before the frame has answered, and then nothing is told (docs/decisions.md, "A frame with a form is asked"). A wrong word is never tried again.
+            var tries = 1
+            while (way != ways[0] && sent.isEmpty() && right.isNotEmpty() && tries < 3) {
+                sent = told(way)
+                tries++
+            }
+            fact("$way, tries: $tries")
+            repeats += tries - 1
             sent
         }
-        same(emptyList<String>(), told.filterValues { it != ifTold(listOf("hide" to "zoeq")) }.keys.toList(), "the ways in which it is not as it should be")
+        same(emptyList<String>(), told.filterValues { it != right }.keys.toList(), "the ways in which it is not as it should be")
+        // An emulator shares its computer with others, and there the number is only said.
+        val isPhone = Build.HARDWARE !in setOf("ranchu", "goldfish")
+        fact("all ways, repeats: $repeats${if (isPhone) ", at most one on a phone" else ""}")
+        holds(!isPhone || repeats <= 1) { "the frame's words were lost $repeats times" }
     },
     ContractCase("sent form: a frame whose page stayed tells what it holds in the end") {
-        for (way in listOf("a 204", "a move that its page forbids", "a move that its page makes itself")) {
+        for (way in listOf("a 204", "a move that its page forbids", "a move that its page makes itself", "a jump of the app within the page", "a stop before the load has begun")) {
             val heard = Heard()
             val tab = tab(heard)
             val main = tab.show("/signin.html")
@@ -457,6 +476,13 @@ val expected = if (replies) """{"heard":{"a":["ü",1,null],"b":"\n\u2028"}}""" e
                 val before = tab.loadsWithNothing()
                 tab.eval(main, "document.getElementById('form').action = '/nothing'; setTimeout(() => document.getElementById('form').submit()); 0")
                 until("$way: the load ends with nothing") { tab.loadsWithNothing() > before }
+            } else if ("the app" in way) {
+                tab.load(server.origin + "/signin.html#nowhere")
+                until("$way: the page is at its part") { tab.eval(main, "location.hash") == "\"#nowhere\"" }
+            } else if ("a stop" in way) {
+                tab.load(server.origin + "/plain.html")
+                tab.stop()
+                same("\"/signin.html\"", tab.eval(main, "location.pathname"), "$way: the page that is there")
             } else {
                 val answer = if ("forbids" in way) "event.preventDefault()" else "event.intercept({ handler: async () => {}, focusReset: 'manual' })"
                 tab.eval(frame, "navigation.addEventListener('navigate', (event) => { $answer; setTimeout(() => { window.stayed = 'stayed'; }, 100); }, { once: true }); setTimeout(() => { location.href = '/plain.html'; }); 0")

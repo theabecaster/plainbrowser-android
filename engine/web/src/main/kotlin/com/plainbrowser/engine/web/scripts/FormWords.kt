@@ -7,8 +7,8 @@ import java.util.WeakHashMap
  * forms hold as the page sets out (`leaving`), and here that waits until the page has really gone. Then it counts as the iPhone's word of a form that went with
  * its page (`sent`, `hide`). It waits in memory alone, and the script never puts a password in it.
  *
- * A frame does not hear that the page around it sets out. So it says once that somebody typed in it (`typed`), and when a load of the page has begun it is asked
- * ([ask], [answered]). No load waits for that, and an answer counts for the load it was asked for alone.
+ * A frame does not hear that the page around it sets out. So it says once that somebody typed in it (`typed`), and it is asked before a load of the app goes out, and
+ * when one of the page has begun ([ask], [answered]). No load waits for that, and an answer counts for the load it was asked for alone.
  *
  * @param on step 7.24 reads it
  */
@@ -27,6 +27,9 @@ class FormWords(private val on: (document: FrameDocument, json: String) -> Unit)
         internal val sent = HashSet<Pair<FrameDocument, String>>()
     }
     private var open: Question? = null
+
+    /** Its answers still count: no load has asked since, and nothing has ended that made them old. */
+    fun isOpen(question: Question?) = question != null && question === open
 
     /** The documents that went, with the forms that were told of then. A word of theirs may come after that, and tells of a form that was not. */
     private val gone = WeakHashMap<FrameDocument, MutableSet<String>>()

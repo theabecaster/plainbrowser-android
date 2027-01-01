@@ -10,6 +10,7 @@ import com.plainbrowser.engine.contentblocking.LoadKind
 import com.plainbrowser.engine.contentblocking.PageBlocker
 import com.plainbrowser.engine.contentblocking.of
 import com.plainbrowser.engine.web.LocalAddress
+import com.plainbrowser.engine.web.PageHiding
 import com.plainbrowser.engine.web.PageRules
 import java.io.IOException
 import java.io.InputStream
@@ -25,6 +26,13 @@ fun PageBlocker.rules(isPrivate: Boolean): PageRules = object : PageRules {
         return true
     }
     override fun trackers(loads: List<BlockedLoad>, page: PageOrigin) = judge.trackers(loads, page)
+    override fun hides(address: String, source: PageOrigin): PageHiding? = this@rules.hides(address, source, isPrivate).takeIf { it.isNotEmpty() }?.let { rules ->
+        object : PageHiding {
+            override val selectors = rules.flatMap { it.selectors }
+            override val asksForNames = rules.any { it.asksForNames }
+            override fun named(classes: List<String>, ids: List<String>) = rules.flatMap { hideByName(it, classes, ids) }
+        }
+    }
 }
 
 /** One request, on a thread of the engine. WebView copies the headers each time that they are read, so they are read once, and only by whoever needs them. */

@@ -249,7 +249,8 @@ class WebViewBlockingTests {
                 until("$word is done") { told.now.run { title == "done $word" && !isLoading } }
                 assertEquals(word, 0, site.count("$AD?$word"))
             }
-            page.isDone(told, "http://$ALLOWED:${site.port}/quiet?own")
+            // It names its page: one that does not may come before the word of the commit, and is nobody's then.
+            page.isDone(told, "http://$ALLOWED:${site.port}/named?own")
             assertEquals("on the site itself it goes out", 1, site.count("$AD?own"))
             page.close()
         }

@@ -28,7 +28,11 @@ class PageBlockerTests {
             asked += "${LoadKind.entries[kind]} ${source.decodeToString()} $switches"
             return answer.ordinal
         }
-        override fun hideRules(page: ByteArray, switches: Int): ByteArray? = null
+        override fun hideRules(page: ByteArray, switches: Int): ByteArray? {
+            asked += "HIDE ${page.decodeToString()} $switches"
+            // Of the first switch: more by name, and one selector.
+            return "\u0000\u0002.ad\u0000\u0000\u0000\u0000\u0000".encodeToByteArray()
+        }
         override fun hideByName(cookieBanners: Boolean, names: ByteArray, exceptions: ByteArray): ByteArray? = null
     }
     private val index = "build\tB\n" + listOf("network", "pages", "cookies").joinToString("") { "$it.engine\tx\t1\n" }
@@ -73,6 +77,17 @@ class PageBlockerTests {
         // A page's load is the page's, whatever its headers say.
         blocker.decide(load, "GET", mapOf("Origin" to "https://www.shop.example"), PageOrigin.unknown, isPrivate = false)
         assertEquals(listOf("SCRIPT_OR_FETCH https://www.shop.example/ 2", "SCRIPT_OR_FETCH https://other.example/ 3", "SCRIPT_OR_FETCH  3", "SCRIPT_OR_FETCH  3"), asked)
+    }
+
+    @Test fun `what a frame hides goes by the choices for the page around it`() {
+        val blocker = blocker().ready()
+        stored[0] += "shop.example"
+        assertEquals(listOf(listOf(".ad")), blocker.hides("https://ad.example/frame", page, isPrivate = false).map { it.selectors })
+        choices.cookieBannersOff.set("shop.example", isIn = true, isPrivate = true)
+        blocker.hides("https://ad.example/frame", page, isPrivate = true)
+        blocker.hides("https://www.shop.example/a", PageOrigin.of("https://other.example/"), isPrivate = false)
+        assertEquals(listOf("HIDE https://ad.example/frame 2", "HIDE https://ad.example/frame 0", "HIDE https://www.shop.example/a 3"), asked)
+        assertEquals(emptyList<HideRules>(), blocker { throw FileNotFoundException(it) }.ready().hides("https://ad.example/", page, isPrivate = false))
     }
 
     @Test fun `the first page waits for the rules and the choices, and the main thread for nothing`() {

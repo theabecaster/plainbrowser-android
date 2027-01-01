@@ -44,9 +44,9 @@ MOVED = {24: "default client", 28: "PlainCookieBanners", 29: "PlainCookieBanners
 # Checked like the others and in no app: 37, since a pop-up is not opened again from its page (2.17), and 9, the relay of 8, whose event has one name for all documents.
 NOT_SHIPPED = {37, 9}
 # The document scripts that Plain has only here, after the iPhone's in every tab: their world, when they run, in which frames, and their handler.
-OURS = {"ground.js": ("PlainEngine", DS, "main", "plainGround"), "place.js": ("PlainEngine", DS, "main", "plainPlace")}
-# iOS answers these two (WKScriptMessageHandlerWithReply).
-REPLIES = {"plainCookieBanners", "plainTranslate"}
+OURS = {"hide.js": ("PlainEngine", DS, "all", "plainHide"), "ground.js": ("PlainEngine", DS, "main", "plainGround"), "place.js": ("PlainEngine", DS, "main", "plainPlace")}
+# iOS answers the first two (WKScriptMessageHandlerWithReply).
+REPLIES = {"plainCookieBanners", "plainTranslate", "plainHide"}
 
 ANDROID_AGENT = r"!/\bAndroid\b/.test(navigator.userAgent)"
 CHANGES = {
@@ -357,14 +357,18 @@ def numbers(root):
     features = re.search(r"FEATURES_READ_LIMIT = ([\d_]+)", popup)
     place = re.search(r"FixedChoices\.pageStorageLimit get\(\) = ([\d_]+)", choices)
     kept = re.search(r"FixedChoices\.keptPlaceWait get\(\) = (\d+)\.seconds", choices)
-    if not (seconds and ground and blur and features and place and kept):
-        raise Fault("bridgeReplyTimeout, pageGroundWait, pageBlurWait, pageStorageLimit, keptPlaceWait or FEATURES_READ_LIMIT is not where the script tool reads it")
+    names = re.search(r"FixedChoices\.hideNamesPerQuestion get\(\) = (\d+)", choices)
+    most = re.search(r"FixedChoices\.hideNamesPerPage get\(\) = ([\d_]+)", choices)
+    longest = re.search(r"FixedChoices\.hideNameLength get\(\) = (\d+)", choices)
+    returns = re.search(r"FixedChoices\.hideSheetReturns get\(\) = (\d+)", choices)
+    if not (seconds and ground and blur and features and place and kept and names and most and longest and returns):
+        raise Fault("bridgeReplyTimeout, pageGroundWait, pageBlurWait, pageStorageLimit, keptPlaceWait, hideNamesPerQuestion, hideNamesPerPage, hideNameLength, hideSheetReturns or FEATURES_READ_LIMIT is not where the script tool reads it")
     fill = (root / "contract/web-scripts/autofill.js").read_text()
     skipped = re.search(r"const SKIP = new Set\(\[([^\]]*)\]\);", fill)
     if not skipped:
         raise Fault("autofill.js: the kinds of field it leaves out are not where fields.js reads them")
     return {"skipped": re.findall(r"'([\w-]+)'", skipped[1]), "wait": int(seconds[1]) * 1000, "ground_wait": int(ground[1]), "blur_wait": int(blur[1]), "place_limit": int(place[1].replace("_", "")), "kept_wait": int(kept[1]) * 1000, "url_limit": fixed["popupMaxURLLength"]["value"],
-            "features_limit": int(features[1].replace("_", "")),
+            "hide_names": int(names[1]), "hide_most": int(most[1].replace("_", "")), "hide_longest": int(longest[1]), "hide_returns": int(returns[1]), "features_limit": int(features[1].replace("_", "")),
             "windows": fixed["popupsCountedPerPage"]["value"], "notice_limit": 6 * (fixed["popupMaxURLLength"]["value"] + int(features[1].replace("_", ""))) + 6}
 
 

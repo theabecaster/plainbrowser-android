@@ -1,6 +1,8 @@
 package com.plainbrowser.engine.web.scripts
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class FormWordsTests {
@@ -129,6 +131,18 @@ class FormWordsTests {
         words.ask()
         words.ended(frame)
         assertEquals(0, heard.size)
+    }
+
+    /** The load before it ends with nothing while the app's own is on its way out, or one of the page begins meanwhile: the frames are to be asked again. */
+    @Test fun onlyTheLoadThatHasAskedGoesWithoutAQuestion() {
+        typedIn()
+        assertFalse(words.isOpen(null))
+        val app = words.ask()
+        assertTrue(words.isOpen(app))
+        val page = words.ask()
+        assertEquals(listOf(false, true), listOf(app, page).map(words::isOpen))
+        words.drop()
+        assertEquals(listOf(false, false, false), listOf(app, page, null).map(words::isOpen))
     }
 
     /** The first one is not over when the second begins, so nobody drops anything. */

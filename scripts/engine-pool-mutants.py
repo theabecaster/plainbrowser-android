@@ -426,6 +426,7 @@ BREAKS = [
     ("forms: an answer after the end counts", FORMS, "question !== open || document !in inUse", "question !== open"),
     ("forms: an answer to an older load counts", FORMS, "question !== open || document !in inUse", "document !in inUse"),
     ("forms: a load that came to nothing is still open", FORMS, "        open = null\n", ""),
+    ("forms: a load goes by the question of another", FORMS, "question != null && question === open", "question != null && open != null"),
     ("forms: the answer to the load before stays", FORMS, "        held -= inUse\n", ""),
     ("forms: a new load forgets a page's own word", FORMS, "        held -= inUse\n", "        held.clear()\n"),
     ("forms: a form that was sent is told again", FORMS, "        held[document]?.remove(key)\n", ""),

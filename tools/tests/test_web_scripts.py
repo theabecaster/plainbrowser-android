@@ -182,12 +182,13 @@ class TheOutput(unittest.TestCase):
 
     def test_our_own_document_script_is_the_last_in_every_tab(self):
         for line in self.read("orders.tsv").splitlines():
-            self.assertTrue(line.endswith(",ground,place"), line)
+            self.assertTrue(line.endswith(",hide,ground,place"), line)
         self.assertIn("PlainEngine\tplainGround\t-", self.read("handlers.tsv").splitlines())
+        self.assertIn("PlainEngine\tplainHide\treplies", self.read("handlers.tsv").splitlines())
         self.assertIn(["ground", "PlainEngine", "document start", "main", "plainGround"], [line.split("\t")[:5] for line in self.read("index.tsv").splitlines()])
 
     def test_no_slot_is_left(self):
-        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js") + self.read("scripts/place.js"))
+        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js") + self.read("scripts/hide.js") + self.read("scripts/place.js"))
         self.assertEqual(re.findall(r"\{\{\w+\}\}", self.read("kept.js")), ["{{kept}}"])
         left = set(re.findall(r"\{\{\w+\}\}", self.read("bridge.js") + self.read("page.js")))
         self.assertEqual(left, {"{{object}}", "{{asks}}", "{{offers}}", "{{handlers}}", "{{scripts}}", "{{token_asks}}", "{{token_offers}}", "{{others}}", "{{wake}}"})
@@ -313,6 +314,167 @@ class TheOutput(unittest.TestCase):
       return said.at(-1);
     };
     """
+
+    HIDE = r"""
+    const print_ = globalThis.print || ((text) => console.log(text)), checks = [], settle = () => new Promise((done) => { let turns = 20; const turn = () => (turns-- ? Promise.resolve().then(turn) : done()); turn(); });
+    const check = (what, found, wanted) => { if (JSON.stringify(found) !== JSON.stringify(wanted)) checks.push(`${what}: ${JSON.stringify(found)}, not ${JSON.stringify(wanted)}`); };
+    class Element { constructor(names = {}, below = []) { Object.assign(this, { nodeType: 1, names, below }); } getAttribute(name) { return this.names[name] ?? null; } querySelectorAll() { return this.below; } }
+    const open = (address, more = {}) => {
+      const asked = [], heard = {}, frames = [], observers = [], root = new Element({}, more.elements ?? []);
+      const at = { asked, root, answers: more.answers ?? { selectors: [], names: true }, fails: more.fails ?? false };
+      const document = at.document = { contentType: more.type ?? 'text/html', documentElement: root, adoptedStyleSheets: [], querySelector: () => at.content ?? null };
+      const world = {
+        document, Element, location: { href: address, protocol: address.slice(0, address.indexOf(':') + 1), ancestorOrigins: more.around ?? [] }, addEventListener: (type, act) => { heard[type] = act; },
+        requestAnimationFrame: (act) => { frames.push(act); }, CSSStyleSheet: class { cssRules = []; insertRule(rule) { if (rule.startsWith('bad')) throw new Error(rule); this.cssRules.push(rule); } },
+        MutationObserver: class { constructor(act) { this.act = act; } observe() { observers.push(this); } disconnect() { observers.splice(observers.indexOf(this), 1); } },
+        webkit: { messageHandlers: { plainHide: { postMessage: (question) => { asked.push(question); const fails = at.fails, answers = at.answers; return (at.waits ?? Promise.resolve()).then(() => { if (fails) throw new Error('gone'); return answers; }); } } } },
+      };
+      at.changes = async (...changes) => { for (const one of [...observers]) one.act(changes); await settle(); };
+      at.adds = (...nodes) => at.changes({ type: 'childList', addedNodes: nodes });
+      at.picture = async () => { for (const act of frames.splice(0)) act(); await settle(); };
+      at.fires = async (type, event = {}) => { heard[type]({ isTrusted: true, ...event }); await settle(); };
+      at.back = (event = {}) => at.fires('pageshow', { persisted: true, ...event });
+      at.rules = () => document.adoptedStyleSheets.flatMap((one) => one.cssRules ?? []);
+      new Function(...Object.keys(world), SCRIPT)(...Object.values(world));
+      return at;
+    };
+    """
+
+    def hide(self, steps):
+        path = Path(self.folder.name, "hide-case.js")
+        path.write_text(f"const SCRIPT = {json.dumps(self.read('scripts/hide.js'))};\n{self.HIDE}\n(async () => {{\n{steps}\n}})().catch((error) => checks.push(String(error))).then(() => print_(JSON.stringify(checks)));")
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_who_asks_what_to_hide(self):
+        self.hide("""
+        for (const [what, at, asks] of [
+          ['a page', open('https://a.com/b'), [['https://a.com/b']]],
+          ['XHTML', open('http://a.com/', { type: 'application/xhtml+xml' }), [['http://a.com/']]],
+          ['what the blocker stopped', open('https://ad.com/', { type: 'text/plain' }), []],
+          ['a picture', open('https://a.com/b.png', { type: 'image/png' }), []],
+          ['a file', open('file:///a.html'), []],
+          ['an empty frame', open('about:blank', { around: ['https://a.com'] }), []],
+          ['a window without a page', open('about:blank'), []],
+        ]) { await settle(); check(what, at.asked, asks); }
+        for (const [address, around, asks] of [['about:srcdoc', ['https://a.com', 'https://top.com'], [['https://a.com']]], ['about:blank', ['https://a.com'], [['https://a.com']]], ['about:srcdoc', ['null'], []]]) {
+          const at = open(address, { around });
+          await at.adds(at.root);
+          check(address + ' has its root alone', at.asked, []);
+          at.content = new Element();
+          await at.adds(at.content);
+          await at.adds(at.content);
+          check(address + ' with content, in ' + around, at.asked, asks);
+        }
+        """)
+
+    def test_each_name_is_asked_for_once(self):
+        self.hide("""
+        const form = new Element({ id: 'sent', class: ' ad  box\\n' });
+        form.id = form.classList = new Element();
+        const at = open('https://a.com/', { elements: [form, new Element({ class: 'ad' }), new Element()], answers: { selectors: ['bad', '.ad'], names: true } });
+        await settle();
+        check('at the load', at.asked, [['https://a.com/'], ['https://a.com/', ['ad', 'box'], ['sent']]]);
+        check('a selector that cannot be read', at.rules(), ['.ad{display:none!important}', '.ad{display:none!important}']);
+        await at.adds(new Element({ class: 'box' }), { nodeType: 3 });
+        await at.picture();
+        check('nothing new', at.asked.length, 2);
+        await at.adds(new Element({ class: 'late' }, [new Element({ id: 'below' })]));
+        await at.changes({ type: 'attributes', target: new Element({ class: 'box changed' }) });
+        check('before the next picture', at.asked.length, 2);
+        await at.picture();
+        check('with it', at.asked[2], ['https://a.com/', ['late', 'changed'], ['below']]);
+        await at.adds(...Array.from({ length: 1201 }, (_, n) => new Element({ class: 'n' + n })));
+        for (let n = 0; n < 5; n++) await at.picture();
+        check('many', at.asked.slice(3).map((one) => one[1].length), [500, 500, 201]);
+        const still = open('https://a.com/', { elements: [form], answers: { selectors: ['#a'], names: false } });
+        await settle();
+        check('a page with its own rules alone', [still.asked.length, still.rules()], [1, ['#a{display:none!important}']]);
+        still.document.adoptedStyleSheets = [];
+        await still.fires('load');
+        check('its sheet is there again once the page is', still.rules(), ['#a{display:none!important}']);
+        """)
+
+    def test_a_page_that_makes_names_without_an_end(self):
+        most = tool.numbers(ROOT)["hide_most"]
+        self.hide(f"const MOST = {most};" + """
+        let go;
+        const at = open('https://a.com/', { answers: { selectors: ['.ad'], names: true } });
+        await settle();
+        at.waits = new Promise((done) => { go = done; });
+        await at.adds(...Array.from({ length: 1201 }, (_, n) => new Element({ class: 'n' + n })));
+        for (let n = 0; n < 5; n++) { await at.picture(); await at.adds(new Element({ class: 'm' + n })); }
+        check('one question at a time', at.asked.slice(1).map((one) => one[1].length), [500]);
+        at.waits = null;
+        go();
+        await settle();
+        for (let n = 0; n < 5; n++) await at.picture();
+        check('and then the next', at.asked.slice(1).map((one) => one[1].length), [500, 500, 206]);
+        await at.adds(new Element({ class: 'x'.repeat(1025) + ' ' + 'y'.repeat(1024) }));
+        await at.picture();
+        check('a name that no rule can have', at.asked.at(-1)[1].map((name) => name.length), [1024]);
+        for (let n = 0; n < MOST; n += 1000) await at.adds(new Element({ class: Array.from({ length: 1000 }, (_, i) => `k${n + i}`).join(' ') }));
+        for (let n = 0; n < MOST / 500 + 5; n++) await at.picture();
+        check('the most', new Set(at.asked.slice(1).flatMap((one) => one[1])).size, MOST);
+        check('what is hidden stays', at.document.adoptedStyleSheets.length, 1);
+        """)
+
+    def test_a_question_that_gets_no_answer_stops_nobody(self):
+        self.hide("""
+        const at = open('https://a.com/', { answers: { selectors: [], names: true } });
+        await settle();
+        at.fails = true;
+        await at.adds(...Array.from({ length: 700 }, (_, n) => new Element({ class: 'n' + n })));
+        for (let n = 0; n < 5; n++) await at.picture();
+        check('not again by itself', at.asked.length, 2);
+        at.fails = false;
+        await at.adds(new Element({ class: 'late' }));
+        await at.picture();
+        check('the others go first', [at.asked[2][1][0], at.asked[2][1].length], ['n500', 500]);
+        await at.picture();
+        check('and all of them have gone', new Set(at.asked.slice(2).flatMap((one) => one[1])).size, 701);
+        """)
+
+    def test_a_page_that_says_it_is_back(self):
+        self.hide("""
+        const at = open('https://a.com/', { fails: true });
+        await settle();
+        for (let n = 0; n < 5; n++) await at.back({ isTrusted: false });
+        check('by itself', at.asked.length, 1);
+        await at.back({ persisted: false });
+        check('at its first show', at.asked.length, 1);
+        await at.back();
+        check('the engine', at.asked.length, 2);
+        """)
+
+    def test_a_page_that_comes_back_or_changes_its_sheets(self):
+        self.hide("""
+        const at = open('https://a.com/', { elements: [new Element({ class: 'ad' })], fails: true });
+        await settle();
+        check('it went before the answer', at.asked.length, 1);
+        await at.back();
+        at.fails = false;
+        at.answers = { selectors: ['.ad'], names: true };
+        await at.back();
+        check('it asks anew', at.asked.slice(2), [['https://a.com/'], ['https://a.com/', ['ad'], []]]);
+        at.fails = true;
+        await at.adds(new Element({ class: 'late' }));
+        await at.picture();
+        at.fails = false;
+        await at.back();
+        await at.picture();
+        check('names without an answer', at.asked.slice(4).map((one) => one[1]), [['late'], ['late']]);
+        await at.back();
+        await at.picture();
+        check('nothing is open', at.asked.length, 6);
+        let returns = 0;
+        for (let n = 0; n < 20; n++) {
+          at.document.adoptedStyleSheets = [{}];
+          await at.changes();
+          returns += at.document.adoptedStyleSheets.length - 1;
+        }
+        check('the sheet comes back', returns, 10);
+        """)
 
     def ground(self, steps):
         path = Path(self.folder.name, "ground-case.js")

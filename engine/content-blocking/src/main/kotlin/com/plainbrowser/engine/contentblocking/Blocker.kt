@@ -1,6 +1,8 @@
 package com.plainbrowser.engine.contentblocking
 
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.hideNameLength
 import com.plainbrowser.core.signposts.MainThreadGuard
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
@@ -120,7 +122,7 @@ class Blocker internal constructor(private val files: RuleFiles, private val wor
             part.forEach { it.clear() }
         }
         for ((n, names) in listOf(classes, ids).withIndex()) for (name in names) {
-            if (name.isEmpty() || name.length > LONGEST_NAME || name.any { it == '\n' || it == '\r' || it == '\u0000' }) continue
+            if (name.isEmpty() || name.length > FixedChoices.hideNameLength || name.any { it == '\n' || it == '\r' || it == '\u0000' }) continue
             if (part.sumOf { it.length } + name.length >= MOST_NAMES) ask()
             if (part[n].isNotEmpty()) part[n].append('\n')
             part[n].append(name)
@@ -197,8 +199,6 @@ class Blocker internal constructor(private val files: RuleFiles, private val wor
         /** Characters in one question: at three bytes each less than `MOST_NAMES` in rust/jni/src/lib.rs. */
         const val MOST_NAMES = 64 * 1024
 
-        /** The longest one in the lists of 2026-12-28 has 89. */
-        const val LONGEST_NAME = 1024
         val ENGINES = listOf("network.engine", "pages.engine", "cookies.engine")
         const val COOKIE_LIST = "fanboy-cookiemonster.txt"
 

@@ -159,10 +159,10 @@ class PageCases(private val phone: Instrumentation, private val engine: EngineRu
         } }
     }
 
+    /** It fails at the address that was asked for, like one without a network, and the page before is still there. */
     fun aBlockedRequest() = inWindow { window ->
         val page = engine.page(window)
         page.read("told.html?1")
-        val before = page.now
         val asked = server.nothings
         rule.stopped = at("nothing")
         try {
@@ -175,7 +175,7 @@ class PageCases(private val phone: Instrumentation, private val engine: EngineRu
         }
         same(listOf(at("nothing") to false), page.refused.toList(), "what was refused, and whether it is there")
         same(asked, server.nothings, "requests of the refused page")
-        same(before.run { address to title }, page.now.run { address to title }, "the page before")
+        same(listOf(at("nothing"), LoadFailure.BlockedByPlain, true), page.now.run { listOf(address, failure?.reason, failure?.isOverPage) }, "its address, the reason, and whether the page before is there")
         // The control: without the rule the server is asked.
         page.tell { load(at("nothing")) }
         page.until("the server is asked") { server.nothings == asked + 1 }

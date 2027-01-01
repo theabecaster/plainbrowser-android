@@ -8,6 +8,7 @@
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateCoverOnThePhoneTest.kt
 2 app/src/androidTest/kotlin/com/plainbrowser/app/SettingsInAWindowTest.kt
+1 app/src/androidTest/kotlin/com/plainbrowser/app/StoppedPagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/Window.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/WindowAfterTheProcessTest.kt
 1 app/src/test/kotlin/com/plainbrowser/app/HistoryOfProfileTests.kt
@@ -26,6 +27,7 @@
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/TestSite.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewBlockingTests.kt
 3 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewCosts.kt
+2 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewHidingTests.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewPressesTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageCoverTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageTrackerCountTests.kt

@@ -43,10 +43,10 @@ elif [[ ${2:-} == settings ]]; then tests=com.plainbrowser.app.SettingsInAWindow
 begun=$(on date +%s.000 | tr -d '\r')
 isBad=0
 judge() {
-  print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
+  print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : code[2] < -2 ? "  skipped " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
   if print -r -- $output | grep -q '^OK ('; then print "passed: $(print -r -- $output | grep '^OK (')"; return; fi
   isBad=1
-  print -r -- $output | grep -A6 -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^INSTRUMENTATION_RESULT' | cut -c1-300 | head -60
+  print -r -- $output | grep -A6 -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^INSTRUMENTATION_RESULT' | cut -c1-4000 | head -60
 }
 output=$(run 8 $tests); judge
 [[ -n $sheets ]] && { on am force-stop $app; output=$(run 5 $sheets); judge }

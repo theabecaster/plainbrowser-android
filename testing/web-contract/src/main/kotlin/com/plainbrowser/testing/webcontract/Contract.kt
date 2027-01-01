@@ -46,6 +46,7 @@ interface ContractTab {
     fun load(address: String)
     fun back()
     fun forward()
+    fun stop()
 
     fun close()
 

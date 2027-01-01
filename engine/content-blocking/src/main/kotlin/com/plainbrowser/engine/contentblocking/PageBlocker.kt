@@ -64,6 +64,11 @@ class PageBlocker internal constructor(private val blocker: Blocker, val choices
         return blocker.decide(address, from, LoadKind.ofWebView(isForMainFrame = false, method, address, headers), choices.on(from, isPrivate))
     }
 
+    /** What a page or a frame at [address] hides. Never on the main thread. @param source the page in the tab, whose site the person's choices are for */
+    fun hides(address: String, source: PageOrigin, isPrivate: Boolean): List<HideRules> = if (isThere() == true) blocker.hideRules(address, choices.on(source, isPrivate)) else emptyList()
+
+    fun hideByName(rules: HideRules, classes: Collection<String>, ids: Collection<String>) = blocker.hideByName(rules, classes, ids)
+
     /** Null: on the main thread, and nobody knows yet. */
     private fun isThere(): Boolean? {
         if (now.read() == Rules.AWAITED) {

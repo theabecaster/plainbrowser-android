@@ -43,8 +43,10 @@ classes=(WebViewPageTests WebViewTabStateTests WebViewGroundTests WebViewDecisio
 for class in $classes; do
   # -r names each test as it begins and ends, so a run that is cut short says how far it came.
   output=$(perl $here/lib/limit.pl 6 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w ${@:3} -e class com.plainbrowser.engine.webwebview.$class $id/androidx.test.runner.AndroidJUnitRunner </dev/null 2>&1 | tr -d '\r')
-  print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
+  print -r -- $output | awk -F= '/^INSTRUMENTATION_STATUS: test=/ { name = $2 } /^INSTRUMENTATION_STATUS_CODE: / { split($0, code, ": "); if (code[2] == 1) begun = name; else if (code[2] < 1) { print (code[2] == 0 ? "  passed " : code[2] < -2 ? "  skipped " : "  FAILED ") name; begun = "" } } END { if (begun) print "  NOT ENDED " begun }'
   [[ $class == WebView*Costs* || $class == WebViewDecisionsTests* || ${2:-} == (WebView|EngineContractTests)* ]] && print -r -- $output | grep '^# '
+  # A case that may try a load again says how often it did.
+  [[ $class == WebViewContractTests* && ${2:-} == contract ]] && print -r -- $output | grep '^# .* tries: '
   if [[ $output == *$'\nOK ('* ]]; then
     print "ok     $class: $(print -r -- $output | grep '^OK (')"
   else

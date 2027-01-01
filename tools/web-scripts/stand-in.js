@@ -76,7 +76,7 @@ const standIn = (() => {
   const all = (selector) => (/(^|,\s*)(p|article)\b/.test(selector) ? [paragraph] : []);
   const document = Object.assign(new Node(), {
     nodeType: 9, documentElement: root, body, head: new Element('head'), readyState: 'complete', adoptedStyleSheets: [], styleSheets: [], baseURI: 'https://example.com/page',
-    URL: 'https://example.com/page', title: 'A page', visibilityState: 'visible', hidden: false, activeElement: body, designMode: 'off', location: null, scrollingElement: root,
+    URL: 'https://example.com/page', title: 'A page', visibilityState: 'visible', hidden: false, activeElement: body, designMode: 'off', contentType: 'text/html', location: null, scrollingElement: root,
     documentURI: 'https://example.com/page', firstChild: root, childNodes: [root], children: [root], characterSet: 'UTF-8', compatMode: 'CSS1Compat', isConnected: true,
     fonts: { ready: Promise.resolve() }, getElementById: (id) => (id === 'embed' ? embed : null), querySelector: (s) => all(s)[0] ?? null, querySelectorAll: all,
     getElementsByTagName: (tag) => (tag === '*' ? [root, body, paragraph] : all(tag)), elementsFromPoint: () => [paragraph, body, root], elementFromPoint: () => paragraph,
@@ -155,6 +155,7 @@ const standIn = (() => {
     'popup-watch.js': [() => { for (let i = 0; i < 130; i++) if (globalThis.open('/next?' + i, '_blank', 'noopener') !== null) faults.push('open no longer says null'); }, { type: 'popup', url: 'https://example.com/next?0', features: 'noopener' }],
     'translate-start.js': [() => {}, { type: 'string' }],
     'ground.js': [() => document.dispatchEvent(new Event_('DOMContentLoaded')), '#102030'],
+    'hide.js': [() => {}, (asked) => asked.length === 1 && asked[0] === location.href],
     'place.js': [send('pageshow', { persisted: true }), (told) => told.length === 3 && told[1] === 0],
   };
   const values = { url: 'https://example.com/a', query: 'sentence', limit: 100, context: 20, chunk: 1000, topInset: 0, holds: false, fraction: 0.5, anchor: null, links: 'a[href]', ads: '.ad', max: 5, titleLength: 80, index: 0,

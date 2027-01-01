@@ -10,10 +10,12 @@ import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.scripts.ScriptWorld
 import com.plainbrowser.testing.webcontract.tell
+import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.launch
@@ -156,6 +158,107 @@ class WebViewHttpsTests {
         }
     }
 
+    private suspend fun WebViewPage.sendsAForm(address: String) {
+        val _ = scripts.evaluate(checkNotNull(scripts.mainFrame), ScriptWorld.PAGE, "setTimeout(() => { const form = document.createElement('form'); form.method = 'post'; form.action = '$address'; document.body.append(form); form.submit(); }); 0", 5.seconds)
+    }
+
+    /** What is there is the engine's error page, or a page behind the cover of the rules. Back from the next failure leads to the page before, as on the iPhone. */
+    @Test fun aFailureAfterAFailureLeadsBackToThePage() = run(listed) { servers ->
+        val untrusted = "https://127.0.0.1:${servers.secure.port}/there"
+        for (isStoppedThere in listOf(false, true)) for ((next, reason) in listOf(servers.address("listed") to LoadFailure.BlockedByPlain, untrusted to LoadFailure.NotPrivate)) {
+            val what = "${if (isStoppedThere) "a stopped page" else "an error page"}, then $next"
+            val told = Told()
+            val page = page(told)
+            // The engine's Back passes a page by that sent its form without a touch.
+            val back = if (isStoppedThere) "landed" else "before"
+            for (address in listOf(servers.address("landed"), servers.before("good"))) {
+                page.load(address)
+                until("$what: $address") { told.now.run { !isLoading && this.address == address && failure == null } }
+            }
+            if (isStoppedThere) page.sendsAForm(servers.address("listed")) else page.load("http://localhost:${servers.closed}/first")
+            until("$what: the first failure") { told.now.run { !isLoading && failure?.reason == if (isStoppedThere) LoadFailure.BlockedByPlain else LoadFailure.Refused } }
+            val first = checkNotNull(told.now.failure)
+            assertFalse("$what: the first has an entry", first.isOverPage)
+            for (way in listOf<() -> Unit>({ page.load(next) }, { page.reload() })) {
+                val before = told.now.failure?.number
+                way()
+                until("$what: the next failure") { told.now.run { !isLoading && failure?.reason == reason && failure?.number != before } }
+                assertEquals("$what: its address", next, told.now.failure?.address)
+                assertFalse("$what: nothing to show lies under it", page.leaveFailure())
+            }
+            assertTrue("$what: there is a way back", told.now.canGoBack)
+            page.goBack()
+            until("$what: Back") { told.now.run { title == back && !isLoading && failure == null } }
+            assertEquals("$what: nothing covers it", null, page.view.foreground)
+            end(page)
+        }
+    }
+
+    /** The page under the error page of a try has the address at which the rules stop what comes in its place. Reload asks for that one, and not for the error page's. */
+    @Test fun aReloadAfterATryAsksForTheAddressThatIsSaid() = run(listed) { servers ->
+        val told = Told()
+        val page = pageBefore(told, servers)
+        page.sendsAForm(servers.address("listed"))
+        until("the page before is a stopped one: ${told.now}") { told.now.run { !isLoading && address == servers.address("listed") && failure?.isOverPage == false } }
+        page.load(servers.address("blocked"))
+        until("what comes instead is stopped there too: ${told.now}") { servers.plain.count("/blocked") == 1 && told.now.run { !isLoading && address == servers.address("listed") && failure != null } }
+        for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+            val before = told.now.failure?.number
+            way()
+            until("it is asked for again: ${told.now}") { told.now.run { !isLoading && failure != null && failure?.number != before } }
+            still()
+            assertEquals(Triple(servers.address("listed"), LoadFailure.BlockedByPlain, 1), Triple(told.now.failure?.address, told.now.failure?.reason, servers.plain.count("/blocked")))
+            assertEquals("nothing covers it", null, page.view.foreground)
+        }
+        end(page)
+    }
+
+    /** A page that answered a form, or failed to, is not asked for again. Of one that the rules refused the address is, and nobody who led there hears of it. */
+    @Test fun aReloadAfterAFormAsksOnlyForWhatTheRulesRefused() {
+        val isListed = AtomicBoolean(true)
+        val rules = object : PageRules {
+            override val hasAny = true
+            override fun stops(address: String) = isListed.get() && address.endsWith("/listed")
+        }
+        TestSite(onward = { if (it == "/on") 307 to "/listed" else null }) { path -> if (path == "/broken") throw IOException("no answer") else "<title>${path.drop(1)}</title><p>Plain." }.use { site ->
+            fun at(path: String) = "http://127.0.0.1:${site.port}/$path"
+            onStage(rules = rules) {
+                suspend fun sends(path: String, told: Told) = page(told).also { page ->
+                    page.load(at("before"))
+                    until("$path: the page before") { told.now.run { title == "before" && !isLoading } }
+                    page.sendsAForm(at(path))
+                }
+                for (path in listOf("answered", "broken")) {
+                    val told = Told()
+                    val page = sends(path, told)
+                    until("$path: it has ended: ${told.now}") { told.now.run { !isLoading && address == at(path) && (failure != null) == (path == "broken") } }
+                    val asked = site.count("/$path")
+                    for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+                        way()
+                        still()
+                        assertEquals("$path: nothing more is asked for", "POST" to asked, site.last("/$path").substringBefore(' ') to site.count("/$path"))
+                    }
+                    end(page)
+                }
+                val told = Told()
+                val page = sends("on", told)
+                until("it is refused where it was sent on to") { told.now.run { !isLoading && failure?.address == at("listed") && failure?.reason == LoadFailure.BlockedByPlain } }
+                val asked = site.count("/listed")
+                for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+                    val before = told.now.failure?.number
+                    way()
+                    until("it is refused again") { told.now.run { !isLoading && failure?.address == at("listed") && failure?.number != before } }
+                    assertEquals("nobody is asked", 1 to asked, site.count("/on") to site.count("/listed"))
+                }
+                isListed.set(false)
+                page.reload()
+                until("the rules let it through now") { told.now.run { !isLoading && title == "listed" && failure == null } }
+                assertEquals("by its address", Triple(1, asked + 1, "GET"), Triple(site.count("/on"), site.count("/listed"), site.last("/listed").substringBefore(' ')))
+                end(page)
+            }
+        }
+    }
+
     /** Another app takes the address that was to come in the place of the error page, and the person asks for a step that there is not. */
     @Test fun anAppThatTakesThePageOnTheWayBackLeavesNoCover() = run { servers ->
         val told = Told()
@@ -179,7 +282,7 @@ class WebViewHttpsTests {
             page.tellsOrder(told)
             page.load(servers.address("listed"))
             until("it is stopped") { told.refused.size == 1 && told.now.failure != null }
-            val _ = page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, "setTimeout(() => { const form = document.createElement('form'); form.method = 'post'; form.action = '$address'; document.body.append(form); form.submit(); }); 0", 5.seconds)
+            page.sendsAForm(address)
             try { until("$address: why it failed") { told.now.failure?.reason == reason } } catch (never: AssertionError) { throw AssertionError("${never.message}: ${told.now.failure}, ${told.order}") }
             InstrumentationRegistry.getInstrumentation().tell("a form that fails: ${told.order}")
             end(page)
