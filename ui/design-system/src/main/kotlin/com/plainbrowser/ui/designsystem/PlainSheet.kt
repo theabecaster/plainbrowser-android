@@ -525,8 +525,12 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     /** Of the finger that lifts. Without its number Android may answer for one that has long gone. */
     private fun speed(lift: MotionEvent): Float = speeds?.run { computeCurrentVelocity(1000); getYVelocity(lift.getPointerId(0)) } ?: 0f
 
+    /** Thrown, it is out of sight before its spring rests, and never comes back: what lies under it has the finger from there on. Without a throw its edge is seen to the end. */
+    private val isPastTheEnd get() = !isOpen && !popover.isIt && panel.translationY >= height
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) hasFinger = isOpen
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && isPastTheEnd) return false
         if (!hasFinger) return true
         track(event)
         isDispatching = true

@@ -810,6 +810,7 @@ decides the rest.
   it sees. Where it goes is decided by the finger's speed; the spring gets the paper's, which past an end is less.
 - **One opening leaves nothing to the next** (`PlainSheet.endAll`). A sheet opened again while it leaves ends first, tells so, and comes from below to its first stop, with no keyboard, no finger and no frame rate vote of the last. Its content is told too
   (`SheetContent.gone`): Compose ends its effects there, and is composed anew with the next opening.
+- **A leaving sheet takes every touch for as long as any of it is seen, and none after that** (`PlainSheet.isPastTheEnd`). Only a throw close to the foot has it out of sight before its spring rests; all else of its end waits for the rest.
 - **The page under a sheet stays covered until the sheet is out of sight.** Then the focus goes back to what had it, and no keyboard comes with it. Layers over one window share what they cover (`Covers`): a view is given back with the last of them, as it was before the first. A view that comes under an open layer is covered as it comes, by the host's one
   hierarchy listener. The end has one order for sheet and menu (`Cover.end`): all of the opening is over, then the focus goes back, then `closed` and `changed` run.
 - **A sheet stands in one clear rectangle** (`SheetRoom`): each side's bars and cutouts for themselves, and beside a fold the half that its host names (`clearPart`). `BrowserScreen` names it for its own sheet and lays the search out by it; the others follow with P3-29.

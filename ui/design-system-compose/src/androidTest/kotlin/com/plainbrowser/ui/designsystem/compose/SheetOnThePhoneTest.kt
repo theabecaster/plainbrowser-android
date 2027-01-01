@@ -211,6 +211,43 @@ class SheetOnThePhoneTest {
         assertEquals(1, onMain { page.taps })
     }
 
+    /**
+     * A tap in each frame of its way out. Thrown down close to the foot it is past the window's end long before its spring rests, and from then on the page has
+     * the finger. Closed without a throw its edge is there to the end, and so is the sheet.
+     */
+    @Test fun thePageHasTheFingerOnceNothingOfTheSheetIsSeen() {
+        for (isThrown in listOf(true, false)) withSheet(listOf(SheetStop.Fitted), rows = 4) { page ->
+            var inSight = 0
+            var outOfSight = 0
+            val tapsEachFrame = object : Choreographer.FrameCallback {
+                override fun doFrame(time: Long) {
+                    if (page.sheet.visibility != View.VISIBLE) return
+                    if (!page.sheet.isOpen) {
+                        if (page.panel.translationY < page.frame.height) inSight++ else outOfSight++
+                        val now = SystemClock.uptimeMillis()
+                        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(now, now, action, page.frame.width / 4f, page.frame.height / 4f, 0).run {
+                            source = InputDevice.SOURCE_TOUCHSCREEN
+                            page.frame.dispatchTouchEvent(this)
+                            recycle()
+                        }
+                    }
+                    Choreographer.getInstance().postFrameCallback(this)
+                }
+            }
+            onMain { Choreographer.getInstance().postFrameCallback(tapsEachFrame) }
+            if (isThrown) page.flick(page.head(), 200 * page.density, Way.Screen) else onMain { page.sheet.close() }
+            eventually("gone", View.GONE) { page.sheet.visibility }
+            // A click is told with a message of its own.
+            frames(2)
+            val (seen, unseen, taps) = onMain { listOf(inSight, outOfSight, page.taps) }
+            note("the way out, thrown $isThrown: $seen taps while it was seen, $unseen after that, $taps at the page")
+            assertTrue("thrown $isThrown: taps while it is seen", seen > 0)
+            assertEquals("thrown $isThrown: some frames have nothing of it", isThrown, unseen > 0)
+            assertEquals("thrown $isThrown: the page has those and no other", unseen, taps)
+            assertEquals(1, onMain { page.closed })
+        }
+    }
+
     /** A report is on its way: no finger, tap or key takes the sheet, and the phone says that nothing happened. */
     @Test fun oneThatMayNotCloseStays() = withSheet(listOf(SheetStop.Fitted), rows = 4) { page ->
         onMain { page.sheet.canClose = false }
