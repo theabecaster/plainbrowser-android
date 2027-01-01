@@ -4,7 +4,7 @@
 scripts/tab-gallery-mutants.py [part of a name ...]
 
 Runs in the job queue. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (place, move, scroll, lift, touch, read, ground, list, close, window, menu), to run one alone.
+The names begin with the part they belong to (place, move, scroll, lift, touch, read, ground, list, close, window, menu, bar), to run one alone.
 """
 import pathlib
 import sys
@@ -14,6 +14,7 @@ import mutants  # noqa: E402
 
 PLACE, MOVE, SCROLL, LIST, GROUND, LIFT = "TabGalleryLayout.kt", "CardMotion.kt", "CardScroll.kt", "GalleryTabs.kt", "PageGround.kt", "CardLift.kt"
 TOUCH, TAB = "CardTouch.kt", "GalleryTab.kt"
+BAR_TURN, CHROME = "BarTurn.kt", "GalleryChrome.kt"
 CLOSING, GALLERY_MENU, TABS_MENU, REGISTRY, FLOWS = "TabClosing.kt", "GalleryMenu.kt", "TabsMenu.kt", "WindowRegistry.kt", "TabFlows.kt"
 
 # Name, file, the line as it is, the line broken.
@@ -108,6 +109,9 @@ LISTS = [
     ("list: the whole list does not come back", LIST, "closed = closing.closeAll(", "val _ = closing.closeAll("),
     ("list: another window's close comes back first", LIST, "reopenLastClosed(store().profileID(window), window)", "reopenLastClosed(store().profileID(window))"),
 
+    ("list: the others do not come back", LIST, "closed = closing.closeOthers(", "val _ = closing.closeOthers("),
+    ("list: the others count the close before", LIST, "lastOrNull { it.id == closed }", "lastOrNull()"),
+
     ("close: always the opener", CLOSING, "if (wentOn(tab)) ", "if (false) "),
     ("close: never the opener", CLOSING, "if (wentOn(tab)) ", ""),
     ("close: the opener is forgotten too late", CLOSING, "            if (wentOn(tab)) it.forgetOpener(tab)\n            it.close(tab)\n", "            it.close(tab)\n            if (wentOn(tab)) it.forgetOpener(tab)\n"),
@@ -125,7 +129,20 @@ WINDOWS = [
 MENU = [
     ("menu: the gallery's question is jumped over", GALLERY_MENU, "action = askToCloseAll", "action = reopen"),
     ("menu: private has the other list's words", GALLERY_MENU, "if (rules.state.isPrivateList) string", "if (false) string"),
-    ("menu: closing stands in black", GALLERY_MENU, "isDestructive = true, ", ""),
+    ("menu: an empty tab has a link", GALLERY_MENU, "if (hasPage) {", "if (true) {"),
+    ("menu: nobody hears of the swipe", GALLERY_MENU, "text(string.s_or_swipe_the_card_up_078faeb5)", "null"),
+    ("menu: a card's closing stands in black", GALLERY_MENU, '"card.closeTab", isDestructive = true', '"card.closeTab"'),
+    ("menu: closing stands in black", GALLERY_MENU, '"gallery.closeAll", isDestructive = true', '"gallery.closeAll"'),
+]
+TURN_RULES = [
+    ("bar: what comes does not wait", BAR_TURN, "callOff = after(BarTurnMotion.glideDelay) { if (mayMove()) row.arrives() else row.lands() }", "row.arrives()"),
+    ("bar: it moves under a finger", BAR_TURN, "if (!mayMove()) return row.lands()", "Unit"),
+    ("bar: a finger that comes between is not seen", BAR_TURN, "{ if (mayMove()) row.arrives() else row.lands() }", "{ row.arrives() }"),
+    ("bar: the row before comes too", BAR_TURN, "        shown = next\n        callOff()\n", "        shown = next\n"),
+    ("bar: the same row turns", BAR_TURN, "if (next == shown) return", "Unit"),
+    ("bar: its end leaves it half done", BAR_TURN, "        callOff = {}\n        row.lands()\n", "        callOff = {}\n"),
+    ("bar: the glass keeps the room of New Tab", CHROME, "if (newTab) TRAILING else", "if (true) TRAILING else"),
+    ("bar: the glass keeps the room of Done", CHROME, "if (done) 0f else Metrics", "if (true) 0f else Metrics"),
 ]
 BAR_MENU = [
     ("menu: many tabs go unasked", TABS_MENU, "if (CloseOthersWording.asks(closes.others))", "if (false)"),
@@ -142,7 +159,8 @@ if __name__ == "__main__":
                  TOUCH: ["CardTouchTests"], TAB: ["GalleryTabTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
         (LISTS, {LIST: ["GalleryTabsTests"], CLOSING: ["TabClosingTests"]}, "app", "testDevFullDebugUnitTest", "app/src/main/kotlin/com/plainbrowser/app/"),
         (WINDOWS, {REGISTRY: ["WindowRegistryTests"], FLOWS: ["TabFlowsTests"]}, "app", "testDevFullDebugUnitTest", "app/src/main/kotlin/com/plainbrowser/app/"),
-        (MENU, {GALLERY_MENU: ["GalleryMenuTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
+        (MENU, {GALLERY_MENU: ["GalleryMenuTests", "CardMenuTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
+        (TURN_RULES, {BAR_TURN: ["BarTurnTests"], CHROME: ["BarTurnTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
         (BAR_MENU, {TABS_MENU: ["TabsMenuTests"]}, "ui/shell", "testDebugUnitTest", None),
     ]
     wanted = sys.argv[1:]

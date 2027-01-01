@@ -2366,10 +2366,14 @@ How `HeldPopups` works here:
 - **A phone on its side shows the cascade, the largest ones the grid** (`galleryGridHeight`), as iOS's width classes give it. A window needs both the width and the height for the grid.
 - **A card of the cascade is shorter than the page by the status bar,** as on the iPhone, which counts that bar in the page's covered top too (`pageTopInset`). The page's last lines are left out of its picture.
 - **New Tab and Done stand at the bar's end from the start,** where they are beside the switch between Private and Tabs, so that nothing moves when it comes. The bar's two colours (`Frost.onPaper`) are those of the iPhone's glass in a picture.
+- **A control of the bar fades where it stands,** and after 0.1 s the glass takes the width of what it holds and what comes fades in (`BarTurn`). A change that comes under a finger, and one where motion is reduced, is there at once.
 - **A swipe up closes a card by the iPhone's numbers** (`CardSwipe`), measured in the card's own size. The direction is found after Android's own touch slop, and the card pays that way back over the next 12 dp.
 - **While the old picture fades over new places the cards take no finger.** Where motion is reduced a tap would else close the tab that came under it. While cards slide, a tap counts where the card shows, as on the iPhone.
 - **One touch does one thing,** however many fingers it has: no group of the gallery splits a touch.
 - **TalkBack goes on with the next card after a close,** else with the one before, and with the empty list's button after the last. Android gives the focus to no neighbour by itself.
+- **A held card's page is what stays bright,** and the row over it is dimmed with the rest. A card of the stack comes to the middle as its menu opens, and lies over the others until it is back. `HeldPlace`
+  says how the page makes room for the menu: the menu alone never gives way while there is room for both.
+- **The finger that held a card does nothing more:** it chooses no row, as on the iPhone, where going on with it takes the card along.
 - **On its way out the gallery is a picture:** out of TalkBack's tree, and without actions, before the page gets its access back.
 - **After the last card the window is at rest without a tab.** On the iPhone an empty tab of Plain's own stands there; the two look alike.
 - **A long press on More opens the tabs menu.** New Private Tab, the closing rows and the second lines that name a gesture come with

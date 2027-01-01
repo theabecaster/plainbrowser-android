@@ -236,6 +236,12 @@ internal object RowMenuMotion {
     val dimming = 0.2.seconds
 }
 
+/** The gallery's bar as its controls change. */
+object BarTurnMotion {
+    /** The glass and what comes wait until what leaves has mostly faded, so the glass never closes on a glyph that still shows. */
+    val glideDelay = 0.1.seconds
+}
+
 /** How long what is felt and heard takes, for [SpeechFloor]. No motion, and here because no other file writes a time. */
 internal object SpeechTime {
     /** A haptic's moment. */

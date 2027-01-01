@@ -13,6 +13,7 @@ import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.plainbrowser.core.browsercore.CloseAllWording
+import com.plainbrowser.core.browsercore.CloseOthersWording
 import com.plainbrowser.core.browsercore.GalleryRules
 import com.plainbrowser.core.browsercore.GalleryState
 import com.plainbrowser.core.browsercore.LayoutRect
@@ -24,6 +25,7 @@ import com.plainbrowser.platform.strings.localizedString
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.designsystem.HeldThing
 import com.plainbrowser.ui.designsystem.LargeLabelPopup
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
@@ -97,6 +99,8 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         cards.leaves = { if (cards.count > 0) leave() }
         cards.dragBegan = { toast.hide(animated = true) }
         cards.paged = dots::show
+        cards.held = ::openCardMenu
+        cards.placed = { cardsMenu?.moves() }
         bar.menu.setOnClickListener { openMenu() }
         bar.newTab.setOnClickListener { newTab() }
         empty.button.setOnClickListener { newTab() }
@@ -120,7 +124,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         toast.hide(animated = false)
         isLeavingEmpty = false
         cards.open(source.tabs, source.selected, middle, read)
-        chrome()
+        chrome(mayMove = false)
     }
 
     /** For a gallery that takes this one's place: its card in the middle, the one that TalkBack stands on, and until when Reopen Tab is offered. */
@@ -140,7 +144,10 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
 
     private fun state() = GalleryState(listCount = cards.count, closableCount = source.closable.size, hasClosed = source.canReopen, isPrivateList = isPrivate, selectionInList = isSelectedInList)
 
-    private fun chrome() {
+    /** A finger is on it. */
+    private var isTouched = false
+
+    private fun chrome(mayMove: Boolean = true) {
         ground.show(source.selected?.let(cards::tab))
         val isEmpty = cards.count == 0
         empty.visibility = if (isEmpty && !isLeavingEmpty) VISIBLE else GONE
@@ -151,7 +158,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         // Its New Tab is the empty list's own.
         bar.visibility = if (isEmpty) INVISIBLE else VISIBLE
         val rules = GalleryRules(state())
-        bar.setShown(menu = rules.more, newTab = rules.newTabButton, done = rules.done)
+        bar.setShown(menu = rules.more, newTab = rules.newTabButton, done = rules.done) { mayMove && !isTouched }
         if (isEmpty) toast.hide(animated = false)
         requestLayout()
     }
@@ -216,6 +223,44 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         menu.open(galleryMenu(rules, inside::getString, { reopen(source::reopenLast) }) { menu.open(question, bar.menu) }, bar.menu)
     }
 
+    /** At a card: it goes along with it. */
+    private var cardsMenu: PlainMenu.Opening? = null
+
+    private fun openCardMenu(id: TabID, card: HeldThing) {
+        val tab = cards.tab(id)
+        if (isLeaving || tab == null) return cards.lower(card)
+        Signposter.event(Signposts.galleryMenu)
+        val others = source.others(id)
+        val name = others.size.takeIf { it > 0 }?.let { CloseOthersWording.title(it, isPrivate).read(context::localizedString) }
+        val acts = CardActs(
+            copyLink = {
+                Signposter.event(Signposts.galleryCopyLink)
+                tab.url?.let(source::copyLink)
+                Haptics.play(HapticKind.Success)
+            },
+            share = {
+                Signposter.event(Signposts.galleryShare)
+                tab.url?.let(source::share)
+            },
+            close = { close(id) },
+            closeOthers = { if (CloseOthersWording.asks(others.size)) askToCloseOthers(name!!, id, others) else closeOthers(id, others) },
+        )
+        cardsMenu = menu.open(cardMenu(tab.url != null, name, inside::getString, acts), tab.name ?: inside.getString(Words.string.s_new_tab_b2f8fd63), card) { cards.lower(card) }
+        if (cardsMenu?.isOpen != true) cards.lower(card)
+    }
+
+    private fun askToCloseOthers(name: String, keeping: TabID, others: List<TabID>) {
+        cardsMenu = menu.open(closeQuestion(name, "confirm.closeOtherTabs") { closeOthers(keeping, others) }, name) { cards.placeAtRest(keeping, hasTitle = true, it) }
+    }
+
+    private fun closeOthers(keeping: TabID, confirmed: List<TabID>) {
+        if (isLeaving) return
+        Haptics.play(HapticKind.Close)
+        val count = source.closeOthers(keeping, confirmed)
+        reload(animated = true)
+        if (count > 0) offerReopen(count = count) else toast.hide(animated = true)
+    }
+
     private fun closeAll(confirmed: List<TabID>) {
         if (isLeaving) return
         Signposter.event(Signposts.galleryCloseAll)
@@ -228,7 +273,14 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     }
 
     /** Also for the last tab of the other list. */
-    fun offerReopen(stay: Toast.Stay = Toast.Stay.Timed()) = toast.show(reopenToast(context, stay) { reopen(source::reopen) })
+    fun offerReopen(stay: Toast.Stay = Toast.Stay.Timed(), count: Int = 1) {
+        offered = count
+        toast.show(reopenToast(context, stay, count) { reopen(source::reopen) })
+    }
+
+    /** How many tabs the last offer names. */
+    var offered = 1
+        private set
 
     private fun reopen(bringBack: () -> TabID?) {
         if (isLeaving) return
@@ -323,6 +375,10 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (isLeaving) return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> isTouched = true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> isTouched = false
+        }
         if (largeLabel.touch(event) { x, y -> if (bar.visibility == VISIBLE && !menu.isOpen) bar.labelledAt(x - bar.left, y - bar.top) else null }) {
             val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
             super.dispatchTouchEvent(cancel)
@@ -343,9 +399,9 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         private const val EMPTY_WIDTH = 360f
 
         /** For the page too, where the gallery has gone with its last card. */
-        fun reopenToast(context: Context, stay: Toast.Stay, action: () -> Unit) = Toast(
-            "", button = Toast.Button(context.getString(Words.string.s_reopen_tab_c948b8c6), Glyph.ReopenTab, identifier = "reopenTab"),
-            stay = stay, announcement = context.getString(Words.string.s_tab_closed_1d881d84), action = action,
+        fun reopenToast(context: Context, stay: Toast.Stay, count: Int = 1, action: () -> Unit) = Toast(
+            "", button = Toast.Button(CloseOthersWording.reopen(count).read(context::localizedString), Glyph.ReopenTab, identifier = "reopenTab"),
+            stay = stay, announcement = context.getString(if (count == 1) Words.string.s_tab_closed_1d881d84 else Words.string.s_tabs_closed_c37acf49), action = action,
         )
 
         /** The night's look whatever the phone's is, and text up to the size that the cards' rows hold. */

@@ -62,6 +62,28 @@ class GalleryTabsTests {
         assertEquals(emptyList<TabID>(), regular.reopen())
     }
 
+    @Test fun theOthersCloseAndComeBackTogether() {
+        val tabs = listOf("one", "two", "three").map { tab(it) }
+        val hidden = tab("hidden", isPrivate = true)
+        val asked = regular.others(tabs[1])
+        assertEquals(listOf(tabs[0], tabs[2]), asked)
+        val late = tab("late")
+        assertEquals(2, regular.closeOthers(tabs[1], asked))
+        assertEquals("one that came since stays", listOf(tabs[1], late), regular.tabs.map { it.id })
+        assertEquals(listOf(hidden), private.tabs.map { it.id })
+        assertEquals(listOf(tabs[0], tabs[2]), regular.reopen().sortedBy(tabs::indexOf))
+    }
+
+    @Test fun otherPrivateTabsAreGoneForGood() {
+        val before = tab("before")
+        regular.close(before)
+        val tabs = listOf("one", "two").map { tab(it, isPrivate = true) }
+        assertEquals("not those of the close before it", 0, private.closeOthers(tabs[0], private.others(tabs[0])))
+        assertEquals(listOf(tabs[0]), private.tabs.map { it.id })
+        assertEquals(emptyList<TabID>(), private.reopen())
+        assertEquals("the close before it is still there, and nothing else", listOf(before), store.recentlyClosed.flatMap { batch -> batch.tabs.map { it.entry.id } })
+    }
+
     @Test fun aTabThatIsGoneAlreadyTakesNoOfferWithIt() {
         val one = tab("one")
         val two = tab("two")

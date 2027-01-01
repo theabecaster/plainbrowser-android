@@ -42,11 +42,15 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     private val ink = CurveDriver()
     private val dim = CurveDriver()
     private val heldRow = HeldRow(density)
+    private val heldPlace = HeldPlace()
 
     /** The button's place in the window, asked again at each layout. */
     private var button: ((RectF) -> Boolean)? = null
     private var opening: Opening? = null
     private val buttonPlace = RectF()
+    private var thing: HeldThing? = null
+    private val thingShows = RectF()
+    private val standsAt = RectF()
     private var isBeside = false
     private var own = Look.of(context)
     private var phonesLook = Look.ofPhone(context)
@@ -137,11 +141,19 @@ class PlainMenu(context: Context) : ViewGroup(context) {
      * @param button sets its place in the window; false: it is gone, and so the menu goes
      * @return this opening, for whoever goes away before it
      */
-    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, isBeside: Boolean = false, isOverPage: Boolean = false, rowCorner: Float = HeldRow.CORNER, button: (RectF) -> Boolean): Opening {
+    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, isBeside: Boolean = false, isOverPage: Boolean = false, rowCorner: Float = HeldRow.CORNER, button: (RectF) -> Boolean): Opening =
+        open(menu, name, closed, isBeside, isOverPage, rowCorner, null, button)
+
+    /** The same beside something that was held and makes room for it. */
+    fun open(menu: Menu, name: CharSequence?, held: HeldThing, closed: (() -> Unit)? = null): Opening =
+        open(menu, name, closed, isBeside = true, isOverPage = false, held.corner, held, held::rests)
+
+    private fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)?, isBeside: Boolean, isOverPage: Boolean, rowCorner: Float, thing: HeldThing?, button: (RectF) -> Boolean): Opening {
         val opening = Opening()
         turns.open(menu) {
             this.opening = opening
             this.button = button
+            this.thing = thing
             this.isBeside = isBeside
             this.isOverPage = isOverPage
             heldRow.corner = rowCorner
@@ -225,6 +237,8 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         card.clear()
         button = null
         opening = null
+        thing?.moves(0f, 1f)
+        thing = null
         val ended = whenClosed
         whenClosed = null
         cover.end({ opening != null }, closed = ended, changed = changed)
@@ -263,6 +277,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
         override fun leave(gone: () -> Unit) {
             letGo { held.closes() }
+            thing?.moves(0f, 1f)
             card.isDone = true
             val from = card.alpha
             dim.stop()
@@ -313,6 +328,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     private val now = RectF()
 
     private fun follow() {
+        if (thing != null) invalidate()
         if (width == 0 || !finds(now) || now == buttonPlace) return
         buttonPlace.set(now)
         // With what it belongs to, and not after it.
@@ -327,17 +343,34 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         val isLargest = isLargestText(resources)
         val most = (to - from - 2 * (if (isLargest) Spacing.l else Spacing.s) * density).coerceAtLeast(0f)
         val wide = minOf((if (card.asks) (if (isLargest && !card.isShortAt((WIDE_QUESTION * density).toInt())) WIDE_QUESTION_LARGEST else WIDE_QUESTION) else if (isLargest) WIDE_LARGEST else WIDE) * density, most).toInt().toFloat()
+        val high = card.heightFor(wide.toInt()).toFloat()
+        val areaTop = maxOf(system?.top ?: 0, clearPart?.top ?: 0).toFloat()
+        val areaBottom = minOf(height - (system?.bottom ?: 0), clearPart?.bottom ?: height).toFloat()
+        standsAt.set(buttonPlace)
+        thing?.let {
+            heldPlace.place(buttonPlace.top, buttonPlace.bottom, high, areaTop, areaBottom, density, BESIDE)
+            standsAt.inset(buttonPlace.width() * (1 - heldPlace.scale) / 2, buttonPlace.height() * (1 - heldPlace.scale) / 2)
+            standsAt.offset(0f, heldPlace.down)
+            if (turns.isOpen) it.moves(heldPlace.down, heldPlace.scale)
+        }
         placement.place(
-            buttonPlace.left, buttonPlace.top, buttonPlace.right, buttonPlace.bottom, wide, card.heightFor(wide.toInt()).toFloat(),
-            from.toFloat(), maxOf(system?.top ?: 0, clearPart?.top ?: 0).toFloat(), to.toFloat(), minOf(height - (system?.bottom ?: 0), clearPart?.bottom ?: height).toFloat(), density, apart = BESIDE, covers = !isBeside && !card.asks, asks = card.asks, sideways = !isLargest,
+            standsAt.left, standsAt.top, standsAt.right, standsAt.bottom, wide, high, from.toFloat(), areaTop, to.toFloat(), areaBottom, density, apart = BESIDE, covers = !isBeside && !card.asks, asks = card.asks, sideways = !isLargest,
         )
         card.stand(placement, stage)
         invalidate()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (dimming > 0) heldRow.draw(canvas, width, height, buttonPlace, phonesLook, dimming)
+        if (dimming > 0) heldRow.draw(canvas, width, height, thing?.let(::shownNow) ?: buttonPlace, phonesLook, dimming)
         super.dispatchDraw(canvas)
+    }
+
+    private fun shownNow(thing: HeldThing): RectF {
+        // One that is nowhere any more leaves no hole.
+        if (!thing.shows(thingShows)) thingShows.setEmpty()
+        getLocationInWindow(here)
+        thingShows.offset(-here[0].toFloat(), -here[1].toFloat())
+        return thingShows
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {

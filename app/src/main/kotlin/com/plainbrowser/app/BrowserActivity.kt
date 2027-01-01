@@ -1061,8 +1061,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun goTo(text: String) = go(text)
         override fun copy(address: String) {
             Signposter.event(Signposts.copyLink)
-            // A copy goes to other people.
-            clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
+            copyLink(address, isPrivate)
             Haptics.play(HapticKind.Success)
         }
         override val profile get() = this@BrowserActivity.profile
@@ -1140,6 +1139,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
     }
 
+    /** A copy goes to other people. */
+    private fun copyLink(address: String, isPrivate: Boolean) = clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
+
     /** The first frame comes before the choices, as before the engine. */
     private fun siteFacts(address: String?): SiteFacts {
         if (engines == null || address == null) return SiteFacts()
@@ -1158,8 +1160,12 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** The page's title heads the system's sheet: the newest one, as long as the page is still on screen. A page that failed has only the address that was tried. */
     private fun sharePage(page: HeldPage) {
         Signposter.event(Signposts.share)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(page.address, LinkTracking.Use.Sharing))
-        (titleOf(page.address) ?: page.title)?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
+        share(page.address, titleOf(page.address) ?: page.title)
+    }
+
+    private fun share(address: String, title: String? = null) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(address, LinkTracking.Use.Sharing))
+        title?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
         privateCover.rule.ourSheetOpens()
         startActivity(Intent.createChooser(send, null))
     }
@@ -1233,6 +1239,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             override val showsPrivate get() = isPrivate
             override fun followStore() = follow(windows.store.window(id))
             override fun reopened(ids: List<TabID>) = cameBack(ids)
+            override fun copyLink(address: String, isPrivate: Boolean) = this@BrowserActivity.copyLink(address, isPrivate)
+            override fun share(address: String) = this@BrowserActivity.share(address)
             override fun search() { val _ = screen.focusField() }
             override val closing get() = this@BrowserActivity.closing
             override fun offerReopen(batch: UUID) = this@BrowserActivity.offerReopen(batch)

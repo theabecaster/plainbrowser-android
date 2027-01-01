@@ -49,7 +49,7 @@ interface TabGallerySource : GalleryPictures {
     fun returnToPage()
     fun newTab()
     fun close(id: TabID)
-    /** Brings back what the last [close] or [closeAll] closed, and says which tab that is. */
+    /** Brings back what the last [close], [closeOthers] or [closeAll] closed, and says which tab that is. */
     fun reopen(): TabID?
     /** What Close All closes: a pinned tab stays. */
     val closable: List<TabID>
@@ -58,6 +58,15 @@ interface TabGallerySource : GalleryPictures {
      * @return whether they can come back by [reopen]
      */
     fun closeAll(confirmed: List<TabID>): Boolean
+    /** What Close Other Tabs on the card of [id] closes. */
+    fun others(id: TabID): List<TabID>
+    /**
+     * @param confirmed as for [closeAll]
+     * @return how many of them [reopen] brings back
+     */
+    fun closeOthers(keeping: TabID, confirmed: List<TabID>): Int
+    fun copyLink(address: String)
+    fun share(address: String)
     /** There is a closed tab that [reopenLast] brings back, whoever closed it. */
     val canReopen: Boolean
     fun reopenLast(): TabID?

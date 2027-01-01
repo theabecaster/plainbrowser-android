@@ -47,6 +47,14 @@ internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean,
 
     fun closeAll(confirmed: List<TabID>) { closed = closing.closeAll(isPrivate, confirmed) }
 
+    fun others(id: TabID) = store().otherTabs(closedByCloseOthersOn = id)
+
+    /** @return how many come back by [reopen] */
+    fun closeOthers(keeping: TabID, confirmed: List<TabID>): Int {
+        closed = closing.closeOthers(keeping, confirmed)
+        return store().recentlyClosed.lastOrNull { it.id == closed }?.tabs?.size ?: 0
+    }
+
     /** Private has no closed tabs. */
     val canReopen get() = !isPrivate && store().canReopen(window)
 

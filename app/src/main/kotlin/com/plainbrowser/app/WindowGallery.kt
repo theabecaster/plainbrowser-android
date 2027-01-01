@@ -40,6 +40,9 @@ internal interface GalleryHost {
     fun followStore()
     /** As [followStore], also in the windows that the tabs came back to. */
     fun reopened(ids: List<TabID>)
+    /** @param isPrivate the list's: the screen under the gallery may have the other mode */
+    fun copyLink(address: String, isPrivate: Boolean)
+    fun share(address: String)
     /** Opens the field of the screen. */
     fun search()
     /** On the page, where the gallery has gone with its last card. */
@@ -141,7 +144,7 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         shown()
         val ends = old.offerEnds
         val gallery = put(tabs!!.isPrivate, tabs!!.closed.takeIf { ends != null }, old.middle)
-        ends?.let { gallery.offerReopen(Toast.Stay.Until(it)) }
+        ends?.let { gallery.offerReopen(Toast.Stay.Until(it), old.offered) }
     }
 
     /** Its menu goes first. */
@@ -214,6 +217,11 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         }
 
         override fun close(id: TabID) = change { list.close(id) }
+
+        override fun others(id: TabID) = list.others(id)
+        override fun closeOthers(keeping: TabID, confirmed: List<TabID>) = change { list.closeOthers(keeping, confirmed) }
+        override fun copyLink(address: String) = host.copyLink(address, isPrivate)
+        override fun share(address: String) = host.share(address)
 
         override val closable get() = list.closable
         override val canReopen get() = list.canReopen

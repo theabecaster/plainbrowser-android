@@ -14,7 +14,7 @@ import mutants
 
 FITTED, PRESENCE, MENU, PLACE, LABEL = (name + ".kt" for name in ("FittedSheet", "MenuPresence", "Menu", "MenuPlacement", "LargeLabel"))
 STOPS, BUTTON, GLASS, DIALOG = "SheetStops.kt", "BorderedButton.kt", "MenuGlass.kt", "DialogRules.kt"
-HELD, COVER, ROOM, KEYS = (name + ".kt" for name in ("HeldFinger", "Cover", "SheetRoom", "KeyboardMove"))
+HELD, HELD_PLACE, COVER, ROOM, KEYS = (name + ".kt" for name in ("HeldFinger", "HeldPlace", "Cover", "SheetRoom", "KeyboardMove"))
 HEADER, ROWS, QUESTION, SWIPE, REORDER = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question", "SwipeRules", "ReorderRules"))
 
 VIEWS = [
@@ -76,6 +76,12 @@ VIEWS = [
     ("asks: at a side without room", PLACE, "        if (!isRight && buttonLeft - needs < areaLeft) return false\n", ""),
     ("asks: always to the right", PLACE, "val isRight = buttonRight + needs <= areaRight", "val isRight = true"),
     ("asks: past the window's top", PLACE, "(middle - high / 2).coerceIn(areaTop, areaBottom - high)", "middle - high / 2"),
+    ("held: a card goes away though its menu fits under it", HELD_PLACE, "bottom + needs <= areaBottom - edge || ", ""),
+    ("held: a card goes away though its menu fits over it", HELD_PLACE, " || top - needs >= areaTop + edge", ""),
+    ("held: a card covers its menu", HELD_PLACE, "(areaBottom - areaTop - edge * 2 - needs) / own", "1f"),
+    ("held: a card gets as small as it must", HELD_PLACE, ".coerceIn(LEAST_SCALE, 1f)", ".coerceAtMost(1f)"),
+    ("held: a card gets larger", HELD_PLACE, ".coerceIn(LEAST_SCALE, 1f)", ".coerceAtLeast(LEAST_SCALE)"),
+    ("held: a card goes out at the top", HELD_PLACE, ".coerceAtLeast(areaTop + edge)", ""),
     ("held: points before it has moved", HELD, "return hasMoved && isHolding", "return isHolding"),
     ("held: points only away from its press", HELD, "abs(y - downY) > slop) hasMoved = true", "abs(y - downY) > slop) hasMoved = true else hasMoved = false"),
     ("held: any finger", HELD, "        if (id != finger) return false\n", ""),
@@ -256,5 +262,5 @@ if sys.argv[1:2] == ["compose"]:
     sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"], TURNING: ["TurningSpokesTests"]},
                           "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
 sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
-                                                     PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],
+                                                     PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], HELD_PLACE: ["HeldPlaceTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],
                                                      STOPS: ["SheetStopsTests", "SheetFootTests", "FingerTravelTests"], BUTTON: ["InkContrastTests"], GLASS: ["MenuGlassTests"], DIALOG: ["DialogRulesTests"]}, "ui/design-system", "testDebugUnitTest"))

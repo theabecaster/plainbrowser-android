@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
@@ -435,6 +436,129 @@ class GalleryOnThePhoneTest {
         eventually("one is left") { true.takeIf { ids() == listOf(two) } }
         choose("Reopen 2 Tabs")
         eventually("all are back") { true.takeIf { ids() == tabs } }
+    }
+
+    /** With one tab and none to reopen More has nothing to offer. It fades where it stands, and a finger no longer finds it. */
+    @Test fun aControlOfTheBarFadesAsItGoesAndComes() {
+        val _ = tab("One")
+        val two = tab("Two")
+        openGallery()
+        rest()
+        val more = onMain { gallery!!.findViewById<View>(Gallery.id.galleryMenu) }
+        fun seen() = Triple(more.visibility == View.VISIBLE, more.alpha, more.isClickable)
+        assertEquals("with two tabs", Triple(true, 1f, true), onMain { seen() })
+        assertEquals("it has only begun to go", Triple(true, 1f, false), onMain {
+            store.close(two)
+            store.clearRecentlyClosed()
+            gallery!!.reload(animated = true)
+            seen()
+        })
+        eventually("it is gone") { true.takeIf { seen() == Triple(false, 0f, false) } }
+        assertEquals("it has not come yet, and nobody finds it", Triple(false, 0f, false), onMain {
+            val _ = store.open(window = window.id, url = "https://three.example/")
+            seen()
+        })
+        eventually("it is back") { true.takeIf { seen() == Triple(true, 1f, true) } }
+        // Under a finger all of it is there at once.
+        val at = onMain { card("One").middle() }
+        val down = SystemClock.uptimeMillis()
+        assertEquals("under a finger", Triple(false, 0f, false), onMain {
+            touch(MotionEvent.ACTION_DOWN, at, down = down)
+            store.close(store.tabs(window.id).last().id)
+            store.clearRecentlyClosed()
+            gallery!!.reload(animated = true)
+            seen().also { touch(MotionEvent.ACTION_CANCEL, at, down = down) }
+        })
+    }
+
+    // --- A held card ---
+
+    private fun hold(name: String) = card(name).let { check(it.performLongClick()) }
+
+    /** One that is partly covered comes to the middle, its page makes room, and everything but the page is dimmed. */
+    @Test fun aHeldCardComesToTheMiddleAndOffersItsRows() {
+        for (name in listOf("One", "Two", "Three")) { val _ = tab(name) }
+        openGallery()
+        rest()
+        fun place() = onMain { card("Two").run { listOf(translationY, translationZ) to scaleX } }
+        val before = place().first
+        onMain { hold("Two") }
+        val rows = listOf("Copy Link", "Share", CLOSE, "Close 2 Other Tabs").map { offers(it) }
+        picture("card-menu")
+        val page = Rect()
+        onMain {
+            // The highest thing in it that has no parts.
+            check(card("Two").all().filter { it !is ViewGroup }.maxBy { it.height }.getGlobalVisibleRect(page))
+            assertEquals("its middle", root.width / 2f, page.exactCenterX(), 2f)
+        }
+        val at = Rect()
+        for (row in rows) {
+            row.refresh()
+            row.getBoundsInScreen(at)
+            assertTrue("${row.text} lies on the page: $at, $page", at.top >= page.bottom || at.bottom <= page.top)
+            assertTrue("${row.text} is cut", at.height() >= 42 * root.resources.displayMetrics.density - 1)
+        }
+        onMain { window.onBackPressedDispatcher.onBackPressed() }
+        val _ = gone("Copy Link")
+        rest()
+        assertNotNull("the gallery stays", onMain { gallery })
+        assertEquals("three cards, in their order", listOf("One", "Two", "Three"), names())
+        assertEquals("its own height, and whole in the middle", before to 1f, place())
+    }
+
+    /** The finger that held it opens, scrolls and lifts nothing, wherever it goes. */
+    @Test fun afterAHoldTheFingerDoesNothing() {
+        for (name in listOf("One", "Two")) { val _ = tab(name) }
+        openGallery()
+        rest()
+        val at = onMain { card("Two").middle() }
+        val down = SystemClock.uptimeMillis()
+        finger(MotionEvent.ACTION_DOWN, at.first, at.second, down)
+        val _ = offers("Copy Link")
+        rest()
+        val places = onMain { cards().map { it.translationX to it.translationY } }
+        for (step in 1..6) finger(MotionEvent.ACTION_MOVE, at.first - step * 20, at.second - step * 60, down)
+        finger(MotionEvent.ACTION_UP, at.first - 120, at.second - 360, down)
+        instrumentation.waitForIdleSync()
+        rest()
+        assertEquals("no card has moved", places, onMain { cards().map { it.translationX to it.translationY } })
+        assertNotNull("the menu stays", saying("Copy Link"))
+        assertEquals(2, titles().size)
+    }
+
+    @Test fun aHeldCardsLinkIsCopied() {
+        val _ = tab("One")
+        openGallery()
+        onMain { hold("One") }
+        choose("Copy Link")
+        val copied = eventually("the link") { window.clips.copiedInIsolation?.getItemAt(0)?.text?.toString() }
+        assertEquals("https://one.example/", copied)
+    }
+
+    /** The question stands at the card, and one Reopen brings all of them back. */
+    @Test fun theOthersOfAHeldCardCloseAfterAQuestion() {
+        val tabs = listOf("One", "Two", "Three").map { tab(it) }
+        openGallery()
+        onMain { hold("Two") }
+        choose("Close 2 Other Tabs")
+        val _ = gone("Copy Link")
+        val _ = offers("Close 2 Other Tabs")
+        picture("card-question")
+        assertEquals("nothing has closed", 3, titles().size)
+        choose("Close 2 Other Tabs")
+        eventually("one is left") { true.takeIf { ids() == listOf(tabs[1]) } }
+        choose("Reopen 2 Tabs")
+        eventually("all are back") { true.takeIf { ids() == tabs } }
+    }
+
+    @Test fun aHeldCardCloses() {
+        val tabs = listOf("One", "Two").map { tab(it) }
+        openGallery()
+        onMain { hold("One") }
+        choose(CLOSE)
+        eventually("the other is left") { true.takeIf { ids() == listOf(tabs[1]) } }
+        rest()
+        assertEquals(listOf("Two"), names())
     }
 
     @Test fun aSecondCloseWhileTheFirstCardFlies() {
@@ -881,6 +1005,10 @@ class GalleryOnThePhoneTest {
         override fun reopen(): TabID? = null
         override val closable get() = tabs.map { it.id }
         override fun closeAll(confirmed: List<TabID>) = false
+        override fun others(id: TabID) = closable - id
+        override fun closeOthers(keeping: TabID, confirmed: List<TabID>) = 0
+        override fun copyLink(address: String) = Unit
+        override fun share(address: String) = Unit
         override val canReopen = false
         override fun reopenLast(): TabID? = null
         override fun lastClosed(offersReopen: Boolean) = Unit
@@ -983,5 +1111,9 @@ class GalleryOnThePhoneTest {
         assertEquals(1, names().size)
     }
 
-    private companion object { const val MOST_CARDS = 16 }
+    private companion object {
+        const val MOST_CARDS = 16
+        /** The row of a card's menu, as it is read with its second line. */
+        const val CLOSE = "Close Tab, Or swipe the card up"
+    }
 }

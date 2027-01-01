@@ -65,6 +65,8 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
 
     var opens: () -> Unit = {}
     var closes: () -> Unit = {}
+    /** A long press, also on the ×. False: nothing came of it. */
+    var holds: () -> Boolean = { false }
 
     private val shadow = CardShadow(context)
     val face = CardFace(context)
@@ -91,6 +93,7 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
         isFocusable = true
         setOnClickListener { opens() }
         close.setOnClickListener { closes() }
+        for (view in listOf(this, close)) view.setOnLongClickListener { holds() }
     }
 
     @SuppressLint("MissingSuperCall") override fun requestLayout() = Unit
@@ -188,6 +191,7 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
         cancelPendingInputEvents()
         opens = {}
         closes = {}
+        holds = { false }
         alpha = 1f
         scaleX = 1f
         scaleY = 1f
