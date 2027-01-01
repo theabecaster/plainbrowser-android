@@ -12,6 +12,7 @@ import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileNotFoundException
 import java.util.UUID
+import kotlin.time.Instant
 
 /** Files in the cache that another app gets an address of: each in a folder of its own, whose name nobody can guess. */
 internal class HandedFolder(private val context: Context, private val name: String) {
@@ -28,7 +29,18 @@ internal class HandedFolder(private val context: Context, private val name: Stri
     fun address(file: File): Uri = Uri.Builder().scheme("content").authority("${context.packageName}${HandedFiles.SUFFIX}").appendPath(name).appendPath(file.parentFile!!.name).appendPath(file.name).build()
 
     fun delete(file: File) { if (file.parentFile?.parentFile == folder) file.parentFile!!.deleteRecursively() }
-    fun clear() { folder.deleteRecursively() }
+
+    /** False when something is still there. */
+    @IgnorableReturnValue
+    fun clear(): Boolean = folder.deleteRecursively()
+
+    /** Each file that was written up to [until], by itself: a later one stays. False when one of them is still there. */
+    fun clear(until: Instant): Boolean {
+        val all = folder.listFiles() ?: return !folder.exists()
+        return all.filter { own -> own.walk().none { it.isFile && it.lastModified() > until.toEpochMilliseconds() } }.count { !it.deleteRecursively() } == 0
+    }
+
+    val isEmpty get() = folder.list().isNullOrEmpty()
 }
 
 /**

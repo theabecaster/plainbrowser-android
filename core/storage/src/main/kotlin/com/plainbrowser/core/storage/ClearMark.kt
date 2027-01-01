@@ -10,6 +10,7 @@ import kotlin.time.Instant
 internal data class ClearPart(val kind: Kind, val profile: ProfileID? = null) {
     /** In the order of the work. */
     enum class Kind(val text: String, val hasProfile: Boolean = false) {
+        Suggestion("suggestion"),
         LaunchRecords("launch"),
         MainDatabase("main"),
         ProfileDatabase("profile", hasProfile = true),
@@ -17,7 +18,8 @@ internal data class ClearPart(val kind: Kind, val profile: ProfileID? = null) {
         TabFiles("tabs"),
         Hearts("hearts"),
         CommentMentions("mentions"),
-        AppealWords("appeals");
+        AppealWords("appeals"),
+        CopiedPicture("clip");
 
         val isDatabase get() = this == MainDatabase || this == ProfileDatabase
     }
@@ -50,10 +52,10 @@ internal data class ClearMark(val begun: Instant, val parts: List<ClearPart>) {
         private const val FORM = "1"
         private const val END = "end"
 
-        /** Null when any of it is not as [text] writes it. */
+        /** Null when any of it is not as [text] writes it. One without parts would have been deleted. */
         fun of(text: String): ClearMark? {
             val lines = text.split('\n')
-            if (lines.size < 3 || lines.first() != FORM || lines.last() != END) return null
+            if (lines.size < 4 || lines.first() != FORM || lines.last() != END) return null
             val begun = lines[1].toLongOrNull() ?: return null
             val parts = lines.subList(2, lines.size - 1).map { ClearPart.of(it) ?: return null }
             return ClearMark(Instant.fromEpochMilliseconds(begun), parts)

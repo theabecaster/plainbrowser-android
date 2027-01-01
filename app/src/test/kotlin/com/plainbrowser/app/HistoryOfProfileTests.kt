@@ -5,6 +5,8 @@ import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.storage.Databases
 import com.plainbrowser.core.storage.HistoryVisit
 import com.plainbrowser.core.storage.RestoreGate
+import com.plainbrowser.core.storage.visits
+import com.plainbrowser.ui.feature.sheets.HistoryClearRange
 import com.plainbrowser.ui.feature.sheets.HistoryModel
 import com.plainbrowser.ui.feature.sheets.HistoryState
 import java.util.concurrent.Executors
@@ -40,7 +42,7 @@ class HistoryOfProfileTests {
     private inner class Window(profile: ProfileID) {
         val reads = AtomicInteger()
         // What each read waits for first.
-        val model = HistoryModel(HistoryOfProfile({ val _ = reads.incrementAndGet() }) { databases.database(profile) }, scope)
+        val model = HistoryModel(HistoryOfProfile({ val _ = reads.incrementAndGet() }, { true }) { databases.database(profile) }, scope)
         suspend fun until(holds: (HistoryState) -> Boolean) = withTimeout(10_000) { model.state.first(holds) }
         /** None has been asked for some time. */
         suspend fun rests(): Int {
@@ -91,6 +93,22 @@ class HistoryOfProfileTests {
         visit(Profile.defaultID, "https://avocet.example/")
         val _ = here.until { "https://avocet.example/" in it.pages() }
         assertEquals("nor does a screen that has gone", closed, there.rests())
+    }
+
+    /** For every range, and first: the visits are still there. They go also when the site stays, and it is said. */
+    @Test fun aClearTakesTheSuggestionsSiteFirst() = runBlocking {
+        for (range in HistoryClearRange.entries) for (isForgotten in listOf(true, false)) {
+            visit(Profile.defaultID, HERON)
+            val database = databases.database(Profile.defaultID)!!
+            val seen = ArrayList<Int>()
+            val model = withContext(main) {
+                HistoryModel(HistoryOfProfile({}, { isForgotten.also { seen += database.visits("", 10).size } }) { database }, scope).apply { load(); clear(range) }
+            }
+            val state = withTimeout(10_000) { model.state.first { it.isEmptyHistory } }
+            assertEquals("$range", listOf(1), seen)
+            assertEquals("$range", !isForgotten, state.couldNotChange)
+            withContext(main) { model.close() }
+        }
     }
 
     private companion object {

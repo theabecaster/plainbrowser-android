@@ -1,6 +1,7 @@
 package com.plainbrowser.core.storage
 
 import com.plainbrowser.core.browsercore.ContentMode
+import com.plainbrowser.core.browsercore.DiskStep
 import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
@@ -9,6 +10,7 @@ import com.plainbrowser.core.browsercore.TabChange
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.deleteTree
+import com.plainbrowser.core.browsercore.diskWatch
 import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.core.sqlite.Database
 import java.io.File
@@ -48,6 +50,7 @@ class BrowsingDataClearerTests {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val databases = Databases(RestoreGate.NothingToRestore) { folder.resolve("databases") }
         val choices = SiteChoices(databases::main, scope)
+        val notes = SuggestionNotes(databases::main, scope)
 
         /** Called when a number that cannot be read is raised. */
         var atRaise: () -> Unit = {}
@@ -61,11 +64,15 @@ class BrowsingDataClearerTests {
 
         /** The mark of a clear that was reported as failed. */
         val failed = folder.resolve("own/clear-failed")
+        val lastStart = folder.resolve("own/last-start")
         fun owed(): ClearMark = ClearMark.of(failed.readText())!!.also { assertFalse(mark.exists()) }
 
         /** Names of the parts outside that fail. */
         val failing = HashSet<String>()
         val steps: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+        /** The ends that the copied picture was asked with. */
+        val copiedUpTo = ArrayList<Instant?>()
 
         /** Called before each step outside, in its middle and after it. */
         var at: (String) -> Unit = {}
@@ -93,9 +100,10 @@ class BrowsingDataClearerTests {
             eraseHearts = { step("hearts", "hearts") },
             clearCommentMentions = { step("mentions", "mentions") },
             forgetAppealWords = { step("appeals", "appeals") },
+            deleteCopiedPicture = { end -> step("clip", "clip"); copiedUpTo += end },
             fetchIconsAgain = { step("icons again") },
         )
-        val clearer = BrowsingDataClearer(databases, choices, generation, elsewhere, { now }) { folder.resolve("own") }
+        val clearer = BrowsingDataClearer(databases, choices, notes, generation, elsewhere, { now }) { folder.resolve("own") }
 
         suspend fun all() = listOf(databases.main(), databases.database(other)!!)
 
@@ -123,6 +131,7 @@ class BrowsingDataClearerTests {
             choices.popups.setIn(site, true)
             choices.openedPages.setIn(site, true)
             choices.flush()
+            suggested()
             main.writer.write { db ->
                 SettingKey.PendingFriend.write(db, "https://friend.example/")
                 SettingKey.TabLayout.write(db, "left")
@@ -130,6 +139,18 @@ class BrowsingDataClearerTests {
             for (name in files) folder.resolve(name).writeText("x")
             tabStates.save(openTab, isPrivate = false, openPage, generation.load())
             tabStates.flush()
+        }
+
+        /** The person passed over a suggestion on [site]. */
+        suspend fun suggested() {
+            notes.load()
+            notes.update { it.shown(site) }
+            notes.flush()
+        }
+
+        /** As if the table could not be written. */
+        suspend fun noNotes(isOn: Boolean) = databases.main().writer.write {
+            it.execute(if (isOn) "CREATE TEMP TRIGGER broken BEFORE INSERT ON main.androidHints BEGIN SELECT RAISE(ABORT, 'no room'); END" else "DROP TRIGGER temp.broken")
         }
 
         /** Every place of [fill] that still has something of before [t0]. */
@@ -142,6 +163,7 @@ class BrowsingDataClearerTests {
                     for (key in SettingKey.entries) if (key.isCleared && key.read(db) != null) add(key.text)
                 }
             }
+            if (site in databases.main().writer.read(HintKey.PageAppearanceSuggestion::read).orEmpty()) add("suggestion")
             addAll(files.filter { folder.resolve(it).exists() })
             // As before any clear, so it is the file that says what is in it and not the number beside it.
             val state = tabFiles(ClearGeneration { folder.resolve("no-clear-yet") }.also { it.load() }).read(openTab)
@@ -161,7 +183,7 @@ class BrowsingDataClearerTests {
         }
     }
 
-    private val files = listOf("website-${Profile.defaultID}", "website-$other", "tab-1", "tab-2", "hearts", "mentions", "appeals", "launch")
+    private val files = listOf("website-${Profile.defaultID}", "website-$other", "tab-1", "tab-2", "hearts", "mentions", "appeals", "clip", "launch")
     private val before = "<= '2096-10-02 07:06:40.000'"
     private val cleared = BrowsingDataTables.choices.associateWith { "1" } + mapOf(
         "historyVisit" to "visitedAt $before", "historyPlace" to "lastVisitedAt $before", "inputHistory" to "lastUsedAt $before",
@@ -192,7 +214,7 @@ class BrowsingDataClearerTests {
     @Test fun everythingGoesAndTheRestStays() = phone { phone ->
         phone.fill()
         val all = phone.left()
-        assertEquals(2 * 6 - 1 + 3 + 3 + 2 * 2 + files.size + 1, all.size, "$all")
+        assertEquals(2 * 6 - 1 + 3 + 3 + 2 * 2 + files.size + 2, all.size, "$all")
         // One visit still waits.
         phone.databases.main().history.record(visit("https://$site/late"))
         assertTrue(phone.clearer.clear())
@@ -202,7 +224,7 @@ class BrowsingDataClearerTests {
         assertFalse(phone.mark.exists() || phone.failed.exists())
         assertEquals(1L, phone.generation.current)
         assertEquals(
-            listOf("stop icons", "launch", "copies", "websites", "website ${Profile.defaultID}", "website $other", "tabs", "hearts", "mentions", "appeals", "icons again"),
+            listOf("stop icons", "launch", "copies", "websites", "website ${Profile.defaultID}", "website $other", "tabs", "hearts", "mentions", "appeals", "clip", "icons again"),
             phone.steps,
         )
         for (database in phone.all()) {
@@ -243,15 +265,19 @@ class BrowsingDataClearerTests {
         }
         assertTrue(kills.size > 50, "${kills.size}")
         var finished = 0
+        var whole = emptySet<String>()
         for ((why, copy) in kills) phone(copy, now = t0 + 60.seconds) { phone ->
             val isOwed = phone.mark.exists()
-            val all = phone.left().size
+            val before = phone.left()
+            val all = before.size
+            if (why.startsWith("0 ")) whole = before
             assertTrue(phone.clearer.finishAtStart(), why)
             val left = phone.left()
             if (isOwed) finished++
             // Without a mark it is all there or all gone.
             assertEquals(if (isOwed) 0 else all, left.size, "$why: $left")
-            assertTrue(isOwed || all == 0 || why.startsWith("0 "), "$why: $all")
+            // The site of the suggestion goes before the mark is there.
+            assertTrue(isOwed || all == 0 || before + "suggestion" == whole, "$why: $before")
             phone.assertKept(why)
             assertFalse(phone.mark.exists(), why)
             if (isOwed) assertTrue(phone.generation.load()!! >= 1, why)
@@ -263,7 +289,7 @@ class BrowsingDataClearerTests {
     @Test fun aPartThatFailsIsDoneAtTheNextStart() = inFolder { folder ->
         val parts = mapOf(
             "copies" to emptySet(), "website $other" to setOf("website-$other"), "tabs" to setOf("tab-1", "tab-2", "site data"), "hearts" to setOf("hearts"),
-            "mentions" to setOf("mentions"), "appeals" to setOf("appeals"), "launch" to setOf("launch"),
+            "mentions" to setOf("mentions"), "appeals" to setOf("appeals"), "clip" to setOf("clip"), "launch" to setOf("launch"),
         )
         for ((part, rest) in parts) {
             val place = folder.resolve(part.replace(' ', '-'))
@@ -282,7 +308,9 @@ class BrowsingDataClearerTests {
                 assertTrue(phone.clearer.finishAtStart(), part)
                 assertEquals(emptySet<String>(), phone.left(), part)
                 assertEquals(1, phone.databases.main().places().size, part)
-                assertEquals(3L, phone.generation.current, part)
+                // It was raised as the clear began. What a tab has held since then counts on.
+                assertEquals(1L, phone.generation.load(), part)
+                if (part == "clip") assertEquals(listOf<Instant?>(t0), phone.copiedUpTo)
                 assertFalse(phone.mark.exists() || phone.failed.exists(), part)
             }
         }
@@ -308,12 +336,13 @@ class BrowsingDataClearerTests {
             // A folder where the file should come.
             val wall = phone.folder.resolve("own/$name").also { it.mkdirs() }
             assertFalse(phone.clearer.clear())
-            assertEquals(all, phone.left())
+            // This alone comes before all that can fail.
+            assertEquals(all - "suggestion", phone.left())
             assertEquals(emptyList<String>(), phone.steps)
             assertFalse(phone.mark.exists() || phone.failed.exists())
             wall.delete()
             assertTrue(phone.clearer.finishAtStart())
-            assertEquals(all, phone.left())
+            assertEquals(all - "suggestion", phone.left())
         }
     }
 
@@ -326,11 +355,8 @@ class BrowsingDataClearerTests {
         val wall = phone.folder.resolve("own/${ClearGeneration.FILE}.new").also { it.mkdirs() }
         assertFalse(phone.clearer.clear())
         assertEquals(owed, phone.owed())
-        // The start cannot raise the number either: all of it waits.
-        phone.failing.clear()
-        assertFalse(phone.clearer.finishAtStart())
-        assertEquals(owed, phone.owed())
         wall.delete()
+        phone.failing.clear()
         assertTrue(phone.clearer.finishAtStart())
     }
 
@@ -360,7 +386,8 @@ class BrowsingDataClearerTests {
     /** The commit is there, but a loss of power could still take it back. */
     @Test fun aClearThatIsNotDurableIsOwed() = phone { phone ->
         phone.fill()
-        for ((database, part) in phone.all().zip(listOf(ClearPart(ClearPart.Kind.MainDatabase), ClearPart(ClearPart.Kind.ProfileDatabase, other)))) {
+        val parts = listOf(listOf(ClearPart(ClearPart.Kind.Suggestion), ClearPart(ClearPart.Kind.MainDatabase)), listOf(ClearPart(ClearPart.Kind.ProfileDatabase, other)))
+        for ((database, owed) in phone.all().zip(parts)) {
             val reading = Signal()
             val release = Signal()
             val long = CoroutineScope(Dispatchers.IO).async {
@@ -372,7 +399,7 @@ class BrowsingDataClearerTests {
             }
             reading.await()
             assertFalse(phone.clearer.clear())
-            assertEquals(listOf(part), phone.owed().parts)
+            assertEquals(owed, phone.owed().parts)
             release.fire()
             long.await()
             assertTrue(phone.clearer.finishAtStart())
@@ -454,7 +481,7 @@ class BrowsingDataClearerTests {
                 assertEquals(1L, phone.generation.current)
                 // Nobody knows the other profile when neither the mark nor the database names it. Then the mark stays as it is.
                 assertEquals(if (isDamaged) listOf("website-$other") else emptyList(), files.filter { place.resolve(it).exists() })
-                if (isDamaged) assertEquals("?", phone.failed.readText()) else assertEquals(listOf(main), phone.owed().parts)
+                if (isDamaged) assertEquals("?", phone.failed.readText()) else assertEquals(listOf(ClearPart(ClearPart.Kind.Suggestion), main), phone.owed().parts)
                 assertEquals(if (isDamaged) 1 else 0, phone.databases.database(other)!!.places().size)
             }
         }
@@ -487,6 +514,177 @@ class BrowsingDataClearerTests {
         }
     }
 
+    /** Somebody was told that it failed, and has browsed since. The mark no longer says when it began. */
+    @Test fun aDamagedMarkOfAFailedOneLeavesWhatCameLater() = inFolder { folder ->
+        val day = 86_400.seconds
+        // The mark's own date, and the start before this one. All of them mean t0.
+        val cases = listOf(
+            t0 to t0 - day,
+            t0 to null,
+            // It failed at more than one start.
+            t0 to t0 + 20.seconds,
+            // The clock was ahead as it failed, and somebody has set it right.
+            t0 + day to t0,
+        )
+        for ((at, case) in cases.withIndex()) for (text in listOf("", "1\n5\nend", "1\n5\nmain\nnew part\nend")) phone(folder.resolve("$at-${text.length}"), now = t0 + 60.seconds) { phone ->
+            val (marked, started) = case
+            phone.fill()
+            phone.databases.main().apply(change("https://later.example/", at = 30))
+            phone.failed.writeText(text)
+            assertTrue(phone.failed.setLastModified(marked.toEpochMilliseconds()))
+            phone.lastStart.delete()
+            if (started != null) {
+                phone.lastStart.writeText("")
+                assertTrue(phone.lastStart.setLastModified(started.toEpochMilliseconds()))
+            }
+            assertTrue(phone.clearer.finishAtStart(), "$case")
+            assertEquals(emptySet<String>(), phone.left(), "$case")
+            assertEquals(listOf("https://later.example/"), phone.databases.main().places().map { it.url }, "$case")
+        }
+    }
+
+    /** Dates in 2096 are the clock's here, those of a file that nobody has dated are today's. */
+    private fun File.isDated(at: Instant) = assertEquals(at.toEpochMilliseconds(), lastModified(), name)
+    private fun File.damage() {
+        val date = lastModified()
+        writeText("")
+        assertTrue(setLastModified(date))
+    }
+
+    /** Each part that is done writes the mark anew, and then it is damaged. */
+    @Test fun aMarkWrittenAnewKeepsTheTimeOfItsClear() = inFolder { folder ->
+        phone(folder) { phone ->
+            phone.fill()
+            phone.failing += listOf("hearts", "clip")
+            assertFalse(phone.clearer.clear())
+            phone.failed.isDated(t0)
+        }
+        phone(folder, now = t0 + 60.seconds) { phone ->
+            phone.databases.main().apply(change("https://later.example/", at = 30))
+            phone.failing += "clip"
+            assertFalse(phone.clearer.finishAtStart())
+            phone.failed.isDated(t0)
+            phone.failed.damage()
+        }
+        phone(folder, now = t0 + 120.seconds) { phone ->
+            assertTrue(phone.clearer.finishAtStart())
+            assertEquals(emptySet<String>(), phone.left())
+            assertEquals(listOf("https://later.example/"), phone.databases.main().places().map { it.url })
+        }
+    }
+
+    /** The new file is there, and then it is a link to nothing: that can be moved and not dated. */
+    @Test fun aMarkThatCannotBeDatedReplacesNone() = inFolder { folder ->
+        phone(folder) { phone ->
+            phone.fill()
+            phone.failing += listOf("hearts", "clip")
+            assertFalse(phone.clearer.clear())
+            phone.failing -= "hearts"
+            diskWatch = { step, file ->
+                if (step == DiskStep.Write && file.name == "clear-failed.new") {
+                    assertTrue(file.delete())
+                    val _ = Files.createSymbolicLink(file.toPath(), folder.resolve("nothing").toPath())
+                }
+            }
+            try { assertFalse(phone.clearer.finishAtStart()) } finally { diskWatch = null }
+            assertTrue(Files.isRegularFile(phone.failed.toPath()))
+            assertEquals(2, phone.owed().parts.size, "a part may run twice")
+            phone.failed.isDated(t0)
+        }
+    }
+
+    /** The mark is from a clock that was ahead, and the first start that finds it damaged cannot replace it. */
+    @Test fun theLastStartCountsUntilADamagedMarkIsReplaced() = inFolder { folder ->
+        var isReplaced = false
+        phone(folder, now = t0 + 60.seconds) { phone ->
+            phone.fill()
+            phone.databases.main().apply(change("https://later.example/", at = 30))
+            phone.failed.writeText("")
+            assertTrue(phone.failed.setLastModified((t0 + 86_400.seconds).toEpochMilliseconds()))
+            phone.lastStart.writeText("")
+            assertTrue(phone.lastStart.setLastModified(t0.toEpochMilliseconds()))
+            phone.failing += "clip"
+            diskWatch = { step, file -> if (step == DiskStep.Write && file.name == "clear-failed.new") throw IOException("full") }
+            try { assertFalse(phone.clearer.finishAtStart()) } finally { diskWatch = null }
+            phone.lastStart.isDated(t0)
+        }
+        phone(folder, now = t0 + 120.seconds) { phone ->
+            phone.at = { why ->
+                // Replaced before the work begins, and this start has its time at once.
+                if (why == "before stop icons") {
+                    assertEquals(t0, phone.owed().begun)
+                    phone.failed.isDated(t0)
+                    phone.lastStart.isDated(t0 + 120.seconds)
+                    isReplaced = true
+                }
+            }
+            assertTrue(phone.clearer.finishAtStart())
+            assertEquals(listOf("https://later.example/"), phone.databases.main().places().map { it.url })
+        }
+        assertTrue(isReplaced)
+    }
+
+    /** It cannot be replaced, but all is done and it goes. */
+    @Test fun aStartThatFinishesADamagedMarkLeavesItsTime() = phone { phone ->
+        phone.fill()
+        phone.failed.writeText("")
+        phone.lastStart.writeText("")
+        assertTrue(phone.lastStart.setLastModified(5_000))
+        diskWatch = { step, file -> if (step == DiskStep.Write && file.name == "clear-failed.new") throw IOException("full") }
+        try { assertTrue(phone.clearer.finishAtStart()) } finally { diskWatch = null }
+        phone.lastStart.isDated(t0)
+    }
+
+    /** The clock was a day ahead as it failed and at the last start. Since then it is right. */
+    @Test fun ofThreeDatesNowMayBeTheEarliest() = phone { phone ->
+        val ahead = t0 + 86_400.seconds
+        phone.fill()
+        phone.databases.main().apply(change("https://later.example/", at = 3_600))
+        phone.failed.writeText("")
+        phone.lastStart.writeText("")
+        assertTrue(phone.failed.setLastModified((ahead + 60.seconds).toEpochMilliseconds()))
+        assertTrue(phone.lastStart.setLastModified((ahead + 120.seconds).toEpochMilliseconds()))
+        assertTrue(phone.clearer.finishAtStart())
+        assertEquals(emptySet<String>(), phone.left())
+        assertEquals(listOf("https://later.example/"), phone.databases.main().places().map { it.url })
+    }
+
+    @Test fun everyStartLeavesItsTime() = phone { phone ->
+        assertTrue(phone.clearer.finishAtStart())
+        assertEquals(t0.toEpochMilliseconds(), phone.lastStart.lastModified())
+        assertTrue(phone.lastStart.setLastModified(5_000))
+        assertTrue(phone.clearer.finishAtStart())
+        assertEquals(t0.toEpochMilliseconds(), phone.lastStart.lastModified())
+    }
+
+    /** The mark has its name, and then the drive gives an error. The person hears that it failed, and browses on. */
+    @Test fun aClearThatFailsAsItBeginsLetsTheTimeCount() = phone { phone ->
+        phone.fill()
+        diskWatch = { step, file -> if (step == DiskStep.Move && file == phone.mark) throw IOException("the drive") }
+        try { assertFalse(phone.clearer.clear()) } finally { diskWatch = null }
+        assertEquals(emptyList<String>(), phone.steps)
+        assertTrue(phone.failed.exists(), "it counts as failed")
+        assertEquals(t0, phone.owed().begun)
+        phone.databases.main().apply(change("https://later.example/", at = 30))
+        assertTrue(phone.clearer.finishAtStart())
+        assertEquals(listOf("https://later.example/"), phone.databases.main().places().map { it.url })
+    }
+
+    /** The main database does not open, and the other profile still has a visit to write. */
+    @Test fun whatOneCannotWriteHoldsUpNoOther() = inFolder { folder ->
+        phone(folder) { it.fill() }
+        for (end in listOf("-wal", "-shm")) folder.resolve("databases/plain.sqlite$end").delete()
+        folder.resolve("databases/plain.sqlite").writeText("no database ".repeat(1000))
+        phone(folder) { phone ->
+            val database = phone.databases.database(other)!!
+            phone.failed.writeText(ClearMark(t0, listOf(ClearPart(ClearPart.Kind.MainDatabase), ClearPart(ClearPart.Kind.ProfileDatabase, other))).text)
+            database.history.record(visit("https://$site/late"))
+            assertFalse(phone.clearer.finishAtStart())
+            database.history.flush()
+            assertEquals(0, database.places().size)
+        }
+    }
+
     @Test fun aProfileThatIsGoneIsNotMadeAnew() = phone { phone ->
         phone.fill()
         val gone = UUID.randomUUID()
@@ -502,11 +700,62 @@ class BrowsingDataClearerTests {
         for (damaged in listOf("main x", "profile", "profile x", "website ${other.iosText} ", "nothing")) assertNull(ClearPart.of(damaged), damaged)
     }
 
+    /** The rest goes, and the next start takes the site. */
+    @Test fun aSiteOfTheSuggestionThatStaysIsOwed() = inFolder { folder ->
+        phone(folder) { phone ->
+            phone.fill()
+            phone.noNotes(true)
+            assertFalse(phone.clearer.clear())
+            assertEquals(setOf("suggestion"), phone.left())
+            assertEquals(listOf(ClearPart(ClearPart.Kind.Suggestion)), phone.owed().parts)
+        }
+        phone(folder, now = t0 + 60.seconds) { phone ->
+            assertTrue(phone.clearer.finishAtStart())
+            assertEquals(emptySet<String>(), phone.left())
+            assertFalse(phone.failed.exists())
+        }
+    }
+
+    /** Clear in History, which takes nothing else here. */
+    @Test fun theSuggestionsSiteGoesByItself() = phone { phone ->
+        phone.fill()
+        val all = phone.left()
+        assertTrue(phone.clearer.forgetSuggestion())
+        assertEquals(all - "suggestion", phone.left())
+        assertFalse(phone.mark.exists() || phone.failed.exists())
+        assertEquals(emptyList<String>(), phone.steps)
+    }
+
+    @Test fun whatCannotGoByItselfIsOwed() = inFolder { folder ->
+        val earlier = listOf(null, ClearMark(t0 - 60.seconds, listOf(ClearPart(ClearPart.Kind.Hearts))).text, "?")
+        for ((at, text) in earlier.withIndex()) phone(folder.resolve("$at")) { phone ->
+            phone.fill()
+            text?.let(phone.failed::writeText)
+            phone.noNotes(true)
+            // Twice: it is owed once.
+            repeat(2) { assertFalse(phone.clearer.forgetSuggestion()) }
+            val expected = when (at) {
+                0 -> ClearMark(t0, listOf(ClearPart(ClearPart.Kind.Suggestion))).text
+                1 -> ClearMark(t0 - 60.seconds, listOf(ClearPart(ClearPart.Kind.Hearts), ClearPart(ClearPart.Kind.Suggestion))).text
+                else -> text
+            }
+            assertTrue(phone.failed.exists(), "it is owed")
+            assertEquals(expected, phone.failed.readText())
+            val all = phone.left()
+            phone.noNotes(false)
+            if (at > 1) return@phone
+            assertTrue(phone.clearer.finishAtStart())
+            assertEquals(if (at == 0) all - "suggestion" else all - "suggestion" - "hearts", phone.left(), "and nothing else")
+            assertFalse(phone.failed.exists())
+        }
+    }
+
     /** Two windows. */
     @Test fun oneRunsAfterAnother() = phone { phone ->
         phone.fill()
         assertEquals(listOf(true, true), List(2) { async(phone) }.awaitAll())
-        assertEquals(phone.steps.take(11), phone.steps.drop(11))
+        val each = phone.steps.size / 2
+        assertEquals(phone.steps.take(each), phone.steps.drop(each))
         assertEquals(2L, phone.generation.current)
     }
 

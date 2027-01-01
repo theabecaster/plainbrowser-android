@@ -2429,6 +2429,8 @@ How `HeldPopups` works here:
 - **Large text grows as the phone has it.** Android enlarges large letters less than small ones: at 200 % a row's 17 sp are 29 dp, its footer's 13 are 25. The person chose that in the phone, so Plain adds
   nothing to it, and the iPhone's sizes above that have no counterpart.
 - **A part that is not built has no row.**
+- **One Clear History and Data for the whole app:** it goes on without its sheet and its window, and the Settings of every window shows that it runs. It clears what all windows share, so none of them can start
+  a second one meanwhile. That something is left is said once and in one window: the one that started it, or the next Settings if that one has gone (`ClearModel`). With one window it is as on the iPhone.
 
 ## 2027-01-01: Uploads to Google Play come from GitHub
 

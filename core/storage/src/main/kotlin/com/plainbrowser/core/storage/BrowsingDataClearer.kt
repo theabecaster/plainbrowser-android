@@ -4,7 +4,6 @@ import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.deleteForGood
 import com.plainbrowser.core.browsercore.prepareText
-import com.plainbrowser.core.browsercore.replaceText
 import com.plainbrowser.core.browsercore.takesPlaceOf
 import com.plainbrowser.core.signposts.WriteFailures
 import com.plainbrowser.core.signposts.WriteSites
@@ -14,6 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.FileTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +48,8 @@ class ClearedElsewhere(
     val clearCommentMentions: suspend () -> Unit,
     /** What was written for appeals that are not sent. */
     val forgetAppealWords: suspend () -> Unit,
+    /** The file behind a picture of a page that was copied, of a private one too. With an end: unless it was copied later. */
+    val deleteCopiedPicture: suspend (end: Instant?) -> Unit,
     /** The icons may be fetched again, the widgets' too. At the end, whatever happened. */
     val fetchIconsAgain: suspend () -> Unit,
 )
@@ -66,6 +68,7 @@ class ClearedElsewhere(
 class BrowsingDataClearer(
     private val databases: Databases,
     private val siteChoices: SiteChoices,
+    private val suggestion: SuggestionNotes,
     private val generation: ClearGeneration,
     private val elsewhere: ClearedElsewhere,
     private val clock: () -> Instant = Clock.System::now,
@@ -80,6 +83,8 @@ class BrowsingDataClearer(
 
     /** Clears it all. False when something is left: then say that it failed, and never that it is done. */
     suspend fun clear(): Boolean = alone {
+        // Before anything that can fail. Its part of the mark does it again, and then the disk has it.
+        val _ = tried { suggestion.forgetSite() }
         val mark = try {
             val mark = ClearMark(clock(), parts(elsewhere.otherProfiles()))
             // All that needs room comes first. Until the last step nothing is removed, and an earlier clear still owes what it owed.
@@ -89,32 +94,96 @@ class BrowsingDataClearer(
             mark
         } catch (error: Exception) {
             WriteFailures.note(WriteSites.clearData, error)
+            // It may have its name already, and only the drive has not said so.
+            report()
             return@alone false
         }
         work(mark, end = null)
     }
 
     /**
-     * Finishes a clear that was not. At every start, before the first page loads. With nothing to finish it is one look at the disk. False when something is
-     * left for the next start; the browser opens all the same.
+     * For Clear in History, with any range: the site that the suggestion of a page appearance keeps has no time. False when it is left. Then it is owed, and
+     * goes at the next start.
+     */
+    suspend fun forgetSuggestion(): Boolean = scope.async {
+        if (tried { clear(ClearPart(Kind.Suggestion), end = null) }) return@async true
+        turn.withLock { val _ = tried { owe(ClearPart(Kind.Suggestion)) } }
+        false
+    }.await()
+
+    private fun owe(part: ClearPart) {
+        val file = if (running.exists()) running else failed
+        val owed = readMark(file)
+        // A damaged one means all parts already.
+        if (owed != null && owed.mark == null) return
+        val mark = owed?.mark ?: ClearMark(clock(), emptyList())
+        if (part !in mark.parts) file.holds(mark.copy(parts = mark.parts + part))
+    }
+
+    /**
+     * Finishes a clear that was not. At every start, before the first page loads. With nothing to finish it is a look at the disk and one date there. False when
+     * something is left for the next start; the browser opens all the same.
      */
     @IgnorableReturnValue
     suspend fun finishAtStart(): Boolean = alone {
         // One that runs owes all that an earlier one did.
         val isRunning = running.exists()
-        val owed = readMark(if (isRunning) running else failed) ?: return@alone true
+        val file = if (isRunning) running else failed
+        val owed = readMark(file)
+        val lastStart = lastStart()
+        // With a damaged mark of a failed one the last start still says something, should this one be cut short.
+        if (isRunning || owed == null || owed.mark != null) startsNow()
+        if (owed == null) return@alone true
         var others: List<ProfileID>? = null
         val _ = tried { others = elsewhere.otherProfiles() }
         val known = others
-        // A file that was written before the clear and comes back late counts no more.
-        if (!tried { generation.raise() }) return@alone false.also { report() }
+        // A file that was written before the clear and comes back late counts no more. After one that failed it does: somebody has browsed since.
+        if (isRunning && !tried { generation.raise() }) return@alone false.also { report() }
         if (owed.mark == null) {
             // Nobody knows what a damaged one meant. Without the names of the other profiles it has to stay.
-            return@alone work(ClearMark(clock(), parts(known.orEmpty())), end = null, isWhole = known != null)
+            val end = if (isRunning) null else failedBy(file, lastStart)
+            val mark = ClearMark(end ?: clock(), parts(known.orEmpty()))
+            // From here on the mark says it again, and this start has its time.
+            if (!isRunning && known != null && tried { failed.holds(mark) }) startsNow()
+            val isDone = work(mark, end, isWhole = known != null)
+            if (readMark(failed).let { it == null || it.mark != null }) startsNow()
+            return@alone isDone
         }
         // A profile that is deleted by now has nothing left to clear.
         val parts = owed.mark.parts.filter { known == null || it.profile == null || it.profile == Profile.defaultID || it.profile in known }
         work(owed.mark.copy(parts = parts), end = if (isRunning) null else owed.mark.begun)
+    }
+
+    /** When the start before this one was, if it is known. */
+    private fun lastStart(): Instant? = folder().resolve(LAST_START).lastModified().takeIf { it > 0 }?.let(Instant::fromEpochMilliseconds)
+
+    private fun startsNow() {
+        val file = folder().resolve(LAST_START)
+        val now = clock().toEpochMilliseconds()
+        val _ = runCatching {
+            if (!file.setLastModified(now)) {
+                file.parentFile!!.mkdirs()
+                file.writeBytes(ByteArray(0))
+                val _ = file.setLastModified(now)
+            }
+        }
+    }
+
+    /**
+     * For a failed clear whose mark no longer says when it began: by the mark's own date. A clock that was wrong must not take more, so of dates that do not
+     * fit the earliest counts.
+     */
+    private fun failedBy(file: File, lastStart: Instant?): Instant {
+        val date = Instant.fromEpochMilliseconds(file.lastModified())
+        val now = clock()
+        return if (lastStart != null && date in lastStart..now) date else minOf(date, now, lastStart ?: now)
+    }
+
+    /** The new file has the date of its clear before it has the name, as that is all a damaged one has left to say. If it cannot get it, the old file stays. */
+    private fun File.holds(mark: ClearMark) {
+        val next = prepareText(mark.text)
+        val _ = Files.setLastModifiedTime(next.toPath(), FileTime.fromMillis(mark.begun.toEpochMilliseconds()))
+        next.takesPlaceOf(this)
     }
 
     private suspend fun alone(work: suspend () -> Boolean): Boolean = scope.async { turn.withLock { work() } }.await()
@@ -134,7 +203,7 @@ class BrowsingDataClearer(
         fun leaves(done: Set<ClearPart>) {
             left = left - done
             // If it cannot be written, the part is only done once more.
-            if (isWhole && done.isNotEmpty() && left.isNotEmpty()) { val _ = runCatching { file.replaceText(mark.copy(parts = left).text) } }
+            if (isWhole && done.isNotEmpty() && left.isNotEmpty()) { val _ = runCatching { file.holds(mark.copy(parts = left)) } }
         }
 
         val iconsStopped = tried { elsewhere.stopIconFetches() }
@@ -161,6 +230,10 @@ class BrowsingDataClearer(
     }
 
     private suspend fun clear(part: ClearPart, end: Instant?): Unit = when (part.kind) {
+        Kind.Suggestion -> {
+            suggestion.forgetSite()
+            databases.main().makeDurable()
+        }
         Kind.LaunchRecords -> elsewhere.clearLaunchRecords()
         Kind.MainDatabase -> {
             val main = databases.main()
@@ -174,6 +247,7 @@ class BrowsingDataClearer(
         Kind.Hearts -> elsewhere.eraseHearts()
         Kind.CommentMentions -> elsewhere.clearCommentMentions()
         Kind.AppealWords -> elsewhere.forgetAppealWords()
+        Kind.CopiedPicture -> elsewhere.deleteCopiedPicture(end)
     }
 
     /** Nothing is left to do when the profile was deleted, meanwhile too: its files went with it. */
@@ -196,14 +270,15 @@ class BrowsingDataClearer(
     }
 
     /** Waits for what is still being written. What cannot be written waits on, and goes with its part. */
-    private suspend fun settle(parts: List<ClearPart>) {
-        siteChoices.flush()
-        for (part in parts) when (part.kind) {
-            Kind.MainDatabase -> databases.main().history.flush()
-            Kind.ProfileDatabase -> databases.database(part.profile!!)?.history?.flush()
-            else -> Unit
-        }
-    }
+    private suspend fun settle(parts: List<ClearPart>) = eachInTurn(
+        listOf<suspend () -> Unit>(siteChoices::flush) + parts.mapNotNull { part ->
+            when (part.kind) {
+                Kind.MainDatabase -> suspend { databases.main().history.flush() }
+                Kind.ProfileDatabase -> suspend { databases.database(part.profile!!)?.history?.flush() ?: Unit }
+                else -> null
+            }
+        },
+    )
 
     private suspend fun tried(work: suspend () -> Unit): Boolean = try {
         work()
@@ -222,5 +297,10 @@ class BrowsingDataClearer(
         null
     } catch (_: IOException) {
         Owed(null)
+    }
+
+    private companion object {
+        /** Empty. Its date is all it has to say. */
+        const val LAST_START = "last-start"
     }
 }

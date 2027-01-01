@@ -7,9 +7,12 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,6 +59,61 @@ class PicturesTests {
         others.forEach(Thread::join)
         assertEquals("nobody failed", 60, places.size)
         assertEquals(1, handedFolder(context).resolve("clip").listFiles()!!.size)
+    }
+
+    @Test fun aClearTakesTheCopyOfAnyTab() {
+        for (isPrivate in listOf(false, true)) {
+            val place = pictures.toCopy(gif, "image/gif", isPrivate)
+            pictures.clearCopied(null)
+            assertThrows(FileNotFoundException::class.java) { val _ = resolver.openInputStream(place) }
+            assertFalse(handedFolder(context).resolve("clip-is-private").exists())
+        }
+        pictures.clearCopied(null)
+    }
+
+    /** A clear that is finished at a later start takes only what was there as it began. */
+    @Test fun aLaterCopyOutlivesAnEarlierClear() {
+        val place = pictures.toCopy(gif, "image/gif", isPrivate = true)
+        val copied = Instant.fromEpochMilliseconds(handedFolder(context).resolve("clip").walk().single { it.isFile }.lastModified())
+        pictures.clearCopied(copied - 1.seconds)
+        assertArrayEquals(gif, resolver.openInputStream(place)!!.use { it.readBytes() })
+        assertTrue("it still goes at the next start", handedFolder(context).resolve("clip-is-private").exists())
+        pictures.clearCopied(copied)
+        assertThrows(FileNotFoundException::class.java) { val _ = resolver.openInputStream(place) }
+    }
+
+    /** The older one could not be deleted as the next was copied. */
+    @Test fun aLaterCopyHoldsNoOlderOneBack() {
+        fun read(place: android.net.Uri) = resolver.openInputStream(place)!!.use { it.readBytes() }
+        val older = pictures.toCopy(gif, "image/gif", isPrivate = false)
+        val own = handedFolder(context).resolve("clip").listFiles()!!.single()
+        val cleared = Instant.fromEpochMilliseconds(own.listFiles()!!.single().lastModified() - 5_000)
+        assertTrue(own.listFiles()!!.single().setLastModified((cleared - 5.seconds).toEpochMilliseconds()))
+        assertTrue(own.setWritable(false))
+        val later = try {
+            pictures.toCopy(gif, "image/gif", isPrivate = true).also {
+                assertThrows("it is owed on", IOException::class.java) { pictures.clearCopied(cleared) }
+                assertArrayEquals(gif, read(older))
+                assertArrayEquals(gif, read(it))
+            }
+        } finally { assertTrue(own.setWritable(true)) }
+        pictures.clearCopied(cleared)
+        assertThrows(FileNotFoundException::class.java) { val _ = read(older) }
+        assertArrayEquals(gif, read(later))
+        assertTrue("it still goes at the next start", handedFolder(context).resolve("clip-is-private").exists())
+        pictures.clearCopied(null)
+    }
+
+    /** A folder that cannot be written keeps its files. */
+    @Test fun aCopyThatStaysIsAFailure() {
+        val place = pictures.toCopy(gif, "image/gif", isPrivate = false)
+        val clip = handedFolder(context).resolve("clip")
+        val own = clip.listFiles()!!.single()
+        assertTrue(own.setWritable(false))
+        try { assertThrows(IOException::class.java) { pictures.clearCopied(null) } } finally { assertTrue(own.setWritable(true)) }
+        assertArrayEquals(gif, resolver.openInputStream(place)!!.use { it.readBytes() })
+        pictures.clearCopied(null)
+        assertFalse(clip.exists())
     }
 
     @Test fun oneCopyAtATimeAndAPrivateOneGoesAtTheNextStart() {

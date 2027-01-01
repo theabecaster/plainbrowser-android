@@ -23,7 +23,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,8 +64,10 @@ import com.plainbrowser.ui.designsystem.compose.ComposeSheetContent
 import com.plainbrowser.ui.designsystem.compose.DisplayName
 import com.plainbrowser.ui.designsystem.compose.LeavingRow
 import com.plainbrowser.ui.designsystem.compose.LocalPlainMenu
+import com.plainbrowser.ui.designsystem.compose.MenuAnchor
 import com.plainbrowser.ui.designsystem.compose.PlainTextField
 import com.plainbrowser.ui.designsystem.compose.Question
+import com.plainbrowser.ui.designsystem.compose.RemovingRow
 import com.plainbrowser.ui.designsystem.compose.ScreenRow
 import com.plainbrowser.ui.designsystem.compose.SheetBack
 import com.plainbrowser.ui.designsystem.compose.SheetHeader
@@ -71,7 +76,9 @@ import com.plainbrowser.ui.designsystem.compose.SheetList
 import com.plainbrowser.ui.designsystem.compose.WordRow
 import com.plainbrowser.ui.designsystem.compose.color
 import com.plainbrowser.ui.designsystem.compose.composeStyle
+import com.plainbrowser.ui.designsystem.compose.rememberMenuAnchor
 import com.plainbrowser.ui.designsystem.compose.spec
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** What About says of this build, and where its pages are. */
@@ -90,14 +97,17 @@ interface SettingsActions {
  *
  * @param report the last 30 days of the window's profile
  * @param offersBrowser Plain can be made the phone's browser, and is not
+ * @param clear null while something that it has to clear cannot be cleared yet
  */
-fun settingsSheet(context: Context, name: String, menu: PlainMenu, model: SettingsModel, report: PrivacyReportModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, actions: SettingsActions): SheetContent {
+fun settingsSheet(
+    context: Context, name: String, menu: PlainMenu, model: SettingsModel, report: PrivacyReportModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, actions: SettingsActions, clear: ClearModel? = null,
+): SheetContent {
     lateinit var pages: SheetPages
     fun screen(id: String, content: @Composable (Dp) -> Unit) = ComposeSheetContent(context, id) { foot -> CompositionLocalProvider(LocalPlainMenu provides menu) { content(foot) } }
     val back = { val _ = pages.pop() }
     val first = screen(name) { foot ->
         SettingsScreen(
-            model, report, about, offersBrowser, foot, actions::askForBrowserRole, actions::done,
+            model, report, clear, about, offersBrowser, foot, actions::askForBrowserRole, actions::done,
             openEngines = { pages.push(screen("$name.searchEngine") { SearchEngineScreen(model, back, it) }) },
             openReport = { pages.push(screen("$name.privacyReport") { LastDaysScreen(report, it, back) }) },
             openAbout = { pages.push(screen("$name.about") { AboutScreen(about, actions::open, back, it) }) },
@@ -117,7 +127,7 @@ fun settingsSheet(context: Context, name: String, menu: PlainMenu, model: Settin
 private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp)) }
 
 @Composable internal fun SettingsScreen(
-    model: SettingsModel, report: PrivacyReportModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, foot: Dp, askForBrowserRole: () -> Unit, done: () -> Unit,
+    model: SettingsModel, report: PrivacyReportModel, clear: ClearModel?, about: AboutPlain, offersBrowser: StateFlow<Boolean>, foot: Dp, askForBrowserRole: () -> Unit, done: () -> Unit,
     openEngines: () -> Unit, openReport: () -> Unit, openAbout: () -> Unit,
 ) {
     val state by model.state.collectAsState()
@@ -132,6 +142,15 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
         report.load()
         onDispose(report::close)
     }
+    val clearing by remember(clear) { clear?.state ?: MutableStateFlow(ClearState()) }.collectAsState()
+    /** The count of clears as its question was opened. */
+    var askedAt by rememberSaveable { mutableStateOf<Int?>(null) }
+    val teller = remember { Any() }
+    if (clear != null) {
+        LaunchedEffect(clear, clearing) { clear.offers(teller) }
+        DisposableEffect(clear) { onDispose { clear.leaves(teller) } }
+    }
+    val clearRow = rememberMenuAnchor()
     val titles = Appearance.entries.associateWith { it.title() }
     Cards("settings", stringResource(Words.string.s_settings_74a883a0), foot, trailing = { SheetHeaderButton(stringResource(Words.string.s_done_11a6767d), isMain = true, id = "sheetDone", action = done) }) {
         if (offers) item("browser") {
@@ -161,12 +180,33 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
         }
         gap()
         item("app") { ScreenRow(CardPlace.Only, stringResource(Words.string.s_about_4efca0d1), about.version, Glyph.About, id = "settings.about", onClick = openAbout) }
+        if (clear != null) {
+            gap()
+            item("clear") { RemovingRow(CardPlace.Only, stringResource(Words.string.s_clear_history_and_data_4973ea99), clearing.isClearing, clearRow, id = "settings.clear") { askedAt = if (clear.mayAsk(teller)) clear.state.value.count else null } }
+        }
     }
 
+    if (clear != null) ClearQuestions(clear, teller, clearing.hasFailed && clearing.teller === teller, askedAt == clearing.count, clearRow) { askedAt = null }
     state.failure?.let { failure ->
         val words = stringResource(if (failure == SettingsFailure.NotRead) Words.string.s_plain_couldnt_read_your_settings_try_aga_5ba20f5b else Words.string.s_plain_couldnt_save_that_change_try_again_16a050a8)
         val ok = stringResource(Words.string.s_ok_565339bc)
         AskQuestion(remember(failure) { Question(words, null, emptyList(), ok, cancelled = model::told) }) { }
+    }
+}
+
+/** The question before Clear History and Data, and what is said when something is left. Not in the row: that one leaves the screen as the list is scrolled. */
+@Composable private fun ClearQuestions(model: ClearModel, teller: Any, saysItFailed: Boolean, asks: Boolean, row: MenuAnchor, asked: () -> Unit) {
+    if (asks) {
+        val title = stringResource(Words.string.s_clear_history_and_data_d30ff5da)
+        val words = stringResource(Words.string.s_removes_history_the_downloads_list_cooki_3dc66438)
+        val answer = stringResource(Words.string.s_clear_history_and_data_4973ea99)
+        val cancel = stringResource(Words.string.s_cancel_19766ed6)
+        AskQuestion(remember(model) { Question(title, words, listOf(Question.Answer(answer, isDestructive = true, id = "settings.clearNow", action = { model.start(teller) })), cancel) }, row, gone = asked)
+    }
+    if (saysItFailed) {
+        val words = stringResource(Words.string.s_plain_couldnt_clear_everything_try_again_f47121fd)
+        val ok = stringResource(Words.string.s_ok_565339bc)
+        AskQuestion(remember(model) { Question(words, null, emptyList(), ok, cancelled = { model.told(teller) }) }) { }
     }
 }
 

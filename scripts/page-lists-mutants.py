@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "report"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "clear", "report"
 """
 import pathlib
 import sys
@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY, LATER, TRIED, SETTINGS, REPORT = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "PrivacyReportModel.kt"
+HISTORY, LATER, TRIED, SETTINGS, CLEAR, REPORT = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "ClearModel.kt", "PrivacyReportModel.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -79,6 +79,22 @@ BREAKS = [
     ("settings: an empty field is filled again", SETTINGS, "typed ?: customEngine?.template.orEmpty()", "typed?.ifEmpty { null } ?: customEngine?.template.orEmpty()"),
     ("settings: what another window saves is not heard", SETTINGS, "source.current.collect { show() }", "show()"),
     ("settings: it follows for ever", SETTINGS, "follows?.cancel()", "Unit"),
+    ("clear: two at once", CLEAR, "        if (!mayAsk(by)) return\n", ""),
+    ("clear: the next one begins over an unread failure", CLEAR, "!isClearing && !hasFailed", "!isClearing"),
+    ("clear: an unread failure stays in the other window", CLEAR, "if (it.hasFailed) it.copy(teller = who) else it", "it"),
+    ("clear: what was cancelled inside turns for ever", CLEAR, "catch (_: Exception) {\n                    // Only", "catch (stopped: kotlinx.coroutines.CancellationException) { throw stopped } catch (_: Exception) {\n                    // Only"),
+    ("clear: what is left is kept quiet", CLEAR, "else ClearState(hasFailed = true, teller = it.teller, count = it.count)", "else ClearState(count = it.count)"),
+    ("clear: felt also when something is left", CLEAR, "if (isDone) cleared()", "cleared()"),
+    ("clear: a fault counts as done", CLEAR, "ensureActive()\n                    false", "ensureActive()\n                    true"),
+    ("clear: said for ever", CLEAR, "if (it.hasFailed && it.teller === who) ClearState(count = it.count) else it", "it"),
+    ("clear: a clear does not count", CLEAR, "count = shown.value.count + 1", "count = shown.value.count"),
+    ("clear: what is done counts from the beginning", CLEAR, "if (isDone) ClearState(count = it.count) else", "if (isDone) ClearState() else"),
+    ("clear: a late answer ends the next one", CLEAR, "if (it.hasFailed && it.teller === who)", "if (it.teller === who)"),
+    ("clear: anybody reads it", CLEAR, "if (it.hasFailed && it.teller === who)", "if (it.hasFailed)"),
+    ("clear: whoever comes says it", CLEAR, "it.hasFailed && it.teller == null", "it.hasFailed"),
+    ("clear: taken before it failed", CLEAR, "it.hasFailed && it.teller == null", "it.teller == null"),
+    ("clear: who has gone still has to say it", CLEAR, "if (it.teller === who) it.copy(teller = null) else it", "it"),
+    ("clear: anybody's end counts", CLEAR, "if (it.teller === who) it.copy(teller = null) else it", "it.copy(teller = null)"),
     ("report: an old answer lands on a new one", REPORT, "            ensureActive()\n", ""),
     ("report: a screen that has gone listens on", REPORT, "    fun close() {\n        follows?.cancel()\n", "    fun close() {\n"),
     ("report: what was deleted stays until the next answer", REPORT, "if (deletes != null && it != deletes) shown.value = PrivacyReportState()", "Unit"),
@@ -92,4 +108,4 @@ BREAKS = [
     ("report: www. says more", REPORT, ' && it != "www.$tracker"', ""),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], REPORT: ["PrivacyReportModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

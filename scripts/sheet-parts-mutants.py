@@ -4,7 +4,7 @@
 
     scripts/sheet-parts-mutants.py [<words of a break's name> ...]    a build job; "fitted", "presence", "menu", "place", "label", "stops", "foot", "button",
                                                                       "held", "covers", "room", "keyboard", "glass", "asks", "dialog"
-    scripts/sheet-parts-mutants.py compose [<words> ...]              those of :ui:design-system-compose: "header", "rows", "question", "swipe"
+    scripts/sheet-parts-mutants.py compose [<words> ...]              those of :ui:design-system-compose: "header", "rows", "question", "swipe", "turning"
 """
 import pathlib
 import sys
@@ -197,7 +197,12 @@ VIEWS = [
     ("dialog: words over the answers", DIALOG, "minOf(message, room - given)", "message"),
     ("dialog: words of less than nothing", DIALOG, "minOf(message, room - given).coerceAtLeast(0)", "minOf(message, room - given)"),
 ]
+TURNING = "TurningSign.kt"
+
 COMPOSE = [
+    ("turning: against the clock", TURNING, "Math.floorMod(step - 2 * spoke, STEPS)", "Math.floorMod(2 * spoke - step, STEPS)"),
+    ("turning: whole for one step", TURNING, "maxOf(0, since - 1)", "since"),
+    ("turning: no trail", TURNING, "1f - FADES * maxOf(0, since - 1)", "if (since < 2) 1f else 0f"),
     ("header: in the middle of its room", HEADER, "minOf(maxOf(width / 2, start + half), maxOf(start, end) - half)", "(start + end) / 2"),
     ("header: under a leading button", HEADER, "maxOf(width / 2, start + half)", "width / 2"),
     ("header: a gap without a button", HEADER, "if (leading > 0) leading + gap else 0", "leading + gap"),
@@ -243,7 +248,7 @@ COMPOSE = [
 
 if sys.argv[1:2] == ["compose"]:
     del sys.argv[1]
-    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"]},
+    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"], TURNING: ["TurningSpokesTests"]},
                           "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
 sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
                                                      PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],

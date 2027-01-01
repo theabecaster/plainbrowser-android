@@ -22,6 +22,7 @@ import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.io.File
 import java.util.Locale
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,7 +74,9 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
      * @param content the screen's content, in a window that looks as asked
      */
     protected fun inSheet(isDark: Boolean?, isPrivate: Boolean, language: String, fontScale: Float, content: (Context, PlainMenu) -> SheetContent, test: (ComponentActivity) -> Unit) {
-        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, ComponentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as ComponentActivity
+        // An intent of its own each time: for the same one Android brings the window that is there to the front and opens none over it.
+        val intent = Intent(instrumentation.targetContext, ComponentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).setIdentifier("${UUID.randomUUID()}")
+        val activity = instrumentation.startActivitySync(intent) as ComponentActivity
         try {
             val sheet = onMain {
                 activity.window.setDecorFitsSystemWindows(false)
@@ -89,7 +92,8 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
             }
             until("the window") { onMain { activity.hasWindowFocus() && (sheet.parent as View).height > 0 } }
             onMain { sheet.open() }
-            until("the screen") { byId(folder).isNotEmpty() }
+            // A question that it opens with stands in a window of its own, and hides the screen from TalkBack.
+            until("the screen") { byId(folder).isNotEmpty() || onMain { !activity.hasWindowFocus() } }
             rests(sheet)
             test(activity)
         } finally { onMain { activity.finish() } }

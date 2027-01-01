@@ -8,6 +8,7 @@ import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.signposts.MainThreadGuard
 import java.io.File
 import java.io.IOException
+import kotlin.time.Instant
 
 /** Pictures of pages, on their way to the phone's own or to its clipboard. The bytes go as they are. Not on the main thread. @param isolated in place of the phone's own, in an isolated run */
 class Pictures(private val context: Context, private val isolated: () -> File? = { TestIsolation.folder("Pictures") }) {
@@ -59,6 +60,16 @@ class Pictures(private val context: Context, private val isolated: () -> File? =
         synchronized(turn) {
             if (mark.exists()) folder.clear()
             mark.delete()
+        }
+    }
+
+    /** For Clear History and Data: also one that is not private. With [end], one that was copied later stays. What another app has pasted stays there. */
+    @Throws(IOException::class)
+    fun clearCopied(end: Instant?) {
+        MainThreadGuard.check()
+        synchronized(turn) {
+            if (!(if (end == null) folder.clear() else folder.clear(until = end))) throw IOException("the copied picture is still there")
+            if (folder.isEmpty) mark.delete()
         }
     }
 

@@ -57,6 +57,18 @@ import com.plainbrowser.ui.designsystem.TextStyle
 @Composable fun WordRow(place: CardPlace, words: String, isEnabled: Boolean = true, id: String? = null, onClick: () -> Unit) =
     CardRow(place, id = id, isEnabled = isEnabled, onClick = onClick) { Text(words, style = style(TextStyle.Body, ink(Palette.accentOnPaper, isEnabled))) }
 
+/**
+ * A row that takes something away for good: its words in red, and while that [runs] the turning sign at its end. It asks first.
+ *
+ * @param anchor its words and the room beside them, where the question points
+ */
+@Composable fun RemovingRow(place: CardPlace, words: String, runs: Boolean, anchor: MenuAnchor, id: String? = null, onClick: () -> Unit) = CardRow(place, id = id, isEnabled = !runs, onClick = onClick) {
+    Row(Modifier.fillMaxWidth().anchors(anchor), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterVertically) {
+        Text(words, Modifier.weight(1f), style = style(TextStyle.Body, Palette.destructive))
+        if (runs) TurningSign()
+    }
+}
+
 /** A text of a sheet in one of Plain's styles. */
 @Composable fun composeStyle(style: TextStyle, color: PlainColor): ComposeTextStyle = style(style, color)
 

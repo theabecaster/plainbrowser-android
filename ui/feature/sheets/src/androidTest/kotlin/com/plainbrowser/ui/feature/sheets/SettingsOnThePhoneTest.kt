@@ -1,16 +1,27 @@
 package com.plainbrowser.ui.feature.sheets
 
+import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.Appearance
 import com.plainbrowser.core.browsercore.BrowserSettings
+import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.PrivacyReportSummary
 import com.plainbrowser.core.browsercore.PrivacyReportSummary.Entry
 import com.plainbrowser.core.browsercore.SearchEngine
+import com.plainbrowser.core.browsercore.WindowMemory
+import com.plainbrowser.core.browsercore.WindowValues
 import com.plainbrowser.core.storage.StoredSettings
+import com.plainbrowser.ui.designsystem.PlainWindow
 import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -36,6 +47,9 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
 
     private val source = Source()
     private val offers = MutableStateFlow(true)
+    private var clears = 0
+    private var left = CompletableDeferred<Boolean>()
+    private var clear: ClearModel? = ClearModel(scope, { clears++; left.await() }, { asked += "cleared" })
     private val stopped = MutableStateFlow(0)
     private val report = object : PrivacyReportStore {
         override suspend fun report() = stopped.value.let { if (it == 0) PrivacyReportSummary.empty else PrivacyReportSummary(it, 1, listOf(Entry("ads.example", 1)), listOf(Entry("news.example", it))) }
@@ -48,9 +62,18 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         override fun done() { asked += "done" }
     }
     private fun inSheet(isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en-US", fontScale: Float = 1f, test: (ComponentActivity) -> Unit) =
-        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> settingsSheet(place, "settings", menu, SettingsModel(source, scope), PrivacyReportModel(report, scope), about, offers, does) }, test)
+        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> settingsSheet(Kept(place, memory), "settings", menu, SettingsModel(source, scope), PrivacyReportModel(report, scope), about, offers, does, clear) }, test)
+
+    /** What a window keeps for its next Activity. */
+    private class Kept(place: Context, override val values: WindowValues) : ContextWrapper(place), PlainWindow {
+        override val firstFrame = FirstFrame().apply { drawn() }
+    }
+    private var memory = aWindow()
+    private fun aWindow() = WindowMemory().values(UUID.randomUUID(), isPrivate = false)
 
     private fun pressId(id: String) = check(waitFor(id) { byId(id).firstOrNull() }.presses().performAction(AccessibilityNodeInfo.ACTION_CLICK)) { id }
+    /** A sign without an end has no range, only its class. */
+    private fun AccessibilityNodeInfo.turns() = all().any { "${it.className}" == "android.widget.ProgressBar" }
     private fun isThere(id: String) = until(id) { byId(id).isNotEmpty() }
     private fun isGone(id: String) = until("$id gone") { byId(id).isEmpty() }
     private fun chosen() = stored().searchEngine
@@ -189,6 +212,192 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
     }
 
     // --- Pictures ---
+
+    @Test fun theClearAsksFirstAndRunsOnce() = inSheet { _ ->
+        pressId("settings.clear")
+        has("Removes history, the Downloads list, cookies and website data. Files, tabs, favorites and your reading list stay.")
+        assertEquals("only asked", 0, onMain { clears })
+        pressId("settings.clearNow")
+        until("it runs, and the row waits") { onMain { clears } == 1 && byId("settings.clear").firstOrNull()?.isEnabled == false }
+        until("the turning sign") { byId("settings.clear").firstOrNull()?.turns() == true }
+        assertEquals("not said before it is done", emptyList<String>(), onMain { asked.toList() })
+        onMain { val _ = left.complete(true) }
+        until("the row is there again") { byId("settings.clear").firstOrNull()?.run { isEnabled && !turns() } == true }
+        assertEquals(listOf("cleared"), onMain { asked.toList() })
+    }
+
+    @Test fun aTouchBesideTheQuestionClearsNothing() = inSheet { activity ->
+        pressId("settings.clear")
+        isThere("settings.clearNow")
+        frames()
+        val window = onMain { activity.window.decorView.run { width to height } }
+        // Under the row: the question stands over it.
+        tapOn(window.first / 2, window.second * 9 / 10)
+        isGone("settings.clearNow")
+        frames()
+        assertEquals(0, onMain { clears })
+        pressId("settings.clear")
+        isThere("settings.clearNow")
+    }
+
+    @Test fun aClearThatLeavesSomethingSaysSoOnce() = inSheet { activity ->
+        val said = "Plain couldn't clear everything. Try again."
+        pressId("settings.clear")
+        pressId("settings.clearNow")
+        until("it runs") { onMain { clears } == 1 }
+        onMain { val _ = left.complete(false) }
+        has(said)
+        frames()
+        picture(activity, "clear-failed")
+        press("OK")
+        hasNot(said)
+        assertEquals(emptyList<String>(), onMain { asked.toList() })
+        assertTrue(byId("settings.clear").single().isEnabled)
+    }
+
+    /** Each [inSheet] is a window of its own, as when Settings is closed, or Android makes its window anew. */
+    @Test fun aClearGoesOnWithoutItsSheetAndTheNextOneShowsIt() {
+        inSheet { _ ->
+            pressId("settings.clear")
+            pressId("settings.clearNow")
+            until("it runs") { onMain { clears } == 1 }
+        }
+        inSheet { _ ->
+            until("it still runs") { byId("settings.clear").firstOrNull()?.run { !isEnabled && turns() } == true }
+            onMain { val _ = left.complete(true) }
+            until("the row is there again") { byId("settings.clear").firstOrNull()?.isEnabled == true }
+        }
+        assertEquals(1, onMain { clears })
+        assertEquals(listOf("cleared"), onMain { asked.toList() })
+    }
+
+    @Test fun whatFailedWithoutItsSheetIsSaidInTheNextOneAndOnlyThere() {
+        val said = "Plain couldn't clear everything. Try again."
+        inSheet { _ ->
+            pressId("settings.clear")
+            pressId("settings.clearNow")
+            until("it runs") { onMain { clears } == 1 }
+        }
+        onMain { val _ = left.complete(false) }
+        inSheet { _ ->
+            has(said)
+            press("OK")
+            hasNot(said)
+        }
+        inSheet { _ ->
+            isThere("settings.clear")
+            frames()
+            assertEquals(0, words(said).size)
+        }
+    }
+
+    /** The second window lies over the first, whose Settings stays open. */
+    @Test fun oneClearForTwoWindowsAndOneOfThemSaysThatItFailed() = inSheet { _ ->
+        val said = "Plain couldn't clear everything. Try again."
+        pressId("settings.clear")
+        pressId("settings.clearNow")
+        until("it runs") { onMain { clears } == 1 }
+        inSheet { _ ->
+            val row = waitFor("it runs here too") { byId("settings.clear").firstOrNull()?.takeIf { row -> row.turns() } }
+            assertFalse(row.isEnabled)
+            val at = Rect().also(row::getBoundsInScreen)
+            tapOn(at.centerX(), at.centerY())
+            frames()
+            assertEquals("no question for a second one", 0, byId("settings.clearNow").size)
+            onMain { val _ = left.complete(false) }
+            until("the row is there again") { byId("settings.clear").firstOrNull()?.isEnabled == true }
+            frames()
+            assertEquals("the other window says it", 0, words(said).size)
+            // Nobody has read it there, and a finger asks here.
+            pressId("settings.clear")
+            has(said)
+            assertEquals("no question before it is read", 0, byId("settings.clearNow").size)
+            press("OK")
+            hasNot(said)
+            pressId("settings.clear")
+            isThere("settings.clearNow")
+        }
+        isThere("settings.clear")
+        frames()
+        assertEquals("read in the other one", 0, words(said).size)
+        assertEquals(1, onMain { clears })
+    }
+
+    /** Another window has answered the same question. */
+    @Test fun aQuestionGoesAsAClearBegins() = inSheet { _ ->
+        pressId("settings.clear")
+        isThere("settings.clearNow")
+        onMain { clear!!.start("another window") }
+        isGone("settings.clearNow")
+        assertEquals(1, onMain { clears })
+        onMain { val _ = left.complete(true) }
+        until("the row is there again") { byId("settings.clear").firstOrNull()?.isEnabled == true }
+        frames()
+        assertEquals("it does not come back", 0, byId("settings.clearNow").size)
+    }
+
+    /** It was over before this window drew again, so nothing was ever seen to run. */
+    @Test fun aQuestionGoesAlsoWhenTheClearIsOverAtOnce() {
+        clear = ClearModel(CoroutineScope(Dispatchers.Unconfined), { clears++; true })
+        inSheet { _ ->
+            pressId("settings.clear")
+            isThere("settings.clearNow")
+            onMain { clear!!.start("another window") }
+            assertEquals(1, onMain { clears })
+            isGone("settings.clearNow")
+            pressId("settings.clear")
+            isThere("settings.clearNow")
+        }
+    }
+
+    /** The same window with its next Activity. */
+    @Test fun aWindowMadeAnewAsksOnlyWhatIsStillOpen() {
+        clear = ClearModel(CoroutineScope(Dispatchers.Unconfined), { clears++; true })
+        lateinit var old: ComponentActivity
+        inSheet { activity ->
+            old = activity
+            pressId("settings.clear")
+            isThere("settings.clearNow")
+        }
+        // As when Android makes it anew: the next one comes once this one has ended.
+        until("its end") { onMain { old.isDestroyed } }
+        // The control: without a clear the question is there again.
+        inSheet { activity ->
+            old = activity
+            isThere("settings.clearNow")
+        }
+        until("its end") { onMain { old.isDestroyed } }
+        onMain { clear!!.start("another window") }
+        inSheet { _ ->
+            isThere("settings.clear")
+            frames()
+            assertEquals(0, byId("settings.clearNow").size)
+        }
+        assertEquals(1, onMain { clears })
+    }
+
+    /** As long as something that it has to clear cannot be cleared. */
+    @Test fun withoutAClearThereIsNoRow() {
+        clear = null
+        inSheet { _ ->
+            isThere("settings.about")
+            assertEquals(0, byId("settings.clear").size)
+        }
+    }
+
+    @Test fun theClearsQuestion() = clearing(isDark = false, "clear")
+    @Test fun theClearsQuestionAtNight() = clearing(isDark = true, "clear-dark")
+
+    private fun clearing(isDark: Boolean, name: String) = inSheet(isDark) { activity ->
+        pressId("settings.clear")
+        isThere("settings.clearNow")
+        frames()
+        picture(activity, "$name-question")
+        pressId("settings.clearNow")
+        until("it runs") { onMain { clears } == 1 }
+        frames()
+        picture(activity, "$name-runs")
+    }
 
     @Test fun day() = inSheet { picture(it, "day") }
     @Test fun night() = inSheet(isDark = true) { picture(it, "night") }

@@ -427,7 +427,10 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal fun readingList(profile: ProfileID?) = ReadingListModel(ReadingListOfProfile { store(profile) }, main)
 
     /** For one opening of the History screen. A delete goes on when the window has gone. */
-    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure)) { Haptics.play(HapticKind.Success) }
+    // Nothing suggests a page appearance yet, so no site is kept. Whoever makes the app's SuggestionNotes passes BrowsingDataClearer.forgetSuggestion here.
+    internal fun history(profile: ProfileID?) = HistoryModel(
+        HistoryOfProfile(visits::flush, forgetSuggestion = { true }) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure),
+    ) { Haptics.play(HapticKind.Success) }
     private val historyFailures = HashMap<ProfileID?, HistoryFailure>()
 
     /** For one opening of the report. @param profile as in [history] */
