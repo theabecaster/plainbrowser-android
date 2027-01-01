@@ -28,6 +28,7 @@
   "CaptureTests/theBrowser": "The pictures of the screen matrix on Android's own rows (2.12); scripts/matrix.sh runs it, no plan does",
   "CaptureTests/aNetworkThatIsClosed": "The pictures of the screen matrix on Android's own rows (2.12); scripts/matrix.sh runs it, no plan does",
   "CaptureTests/aPage": "The pictures of the screen matrix on Android's own rows (2.12); scripts/matrix.sh runs it, no plan does",
+  "CaptureTests/theTabs": "The pictures of the screen matrix on Android's own rows (2.12); scripts/matrix.sh runs it, no plan does",
   "LifecycleTests/recreateKeepsAWindow": "Android ends and remakes a window in ways iOS does not (2.10)",
   "LifecycleTests/recreateInPlace": "Android ends and remakes a window in ways iOS does not (2.10)",
   "LifecycleTests/processDeathKeepsWindows": "Android ends and remakes a window in ways iOS does not (2.10)",
