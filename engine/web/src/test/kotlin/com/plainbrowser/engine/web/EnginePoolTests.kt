@@ -129,6 +129,7 @@ class EnginePoolTests {
         val slots = List(2) { AuxiliarySlot() }
         slots.forEach { pool.auxiliaryView(it, ScriptView.READER, isPrivate = true) }
         val views = engine.auxiliaries.takeLast(2).onEach { it.isOnScreen = true }
+        assertEquals(listOf(true, true), views.map { it.isPrivate })
         profiles.wiped.clear()
         // One was closed before the session ended.
         pool.release(slots[0])
@@ -2373,6 +2374,7 @@ class EnginePoolTests {
         val first = pool.auxiliaryView(page, ScriptView.READER)
         assertSame(engine.auxiliaries.single(), first)
         assertEquals(ScriptView.READER to 1, engine.auxiliaries[0].kind to pool.auxiliaryCount)
+        assertFalse(engine.auxiliaries[0].isPrivate)
         pool.auxiliaryView(page, ScriptView.READER)
         assertEquals(listOf(true, false) to 1, engine.auxiliaries.map { it.isClosed } to pool.auxiliaryCount, "a slot holds one view")
         pool.auxiliaryView(sidePane, ScriptView.PREVIEW)

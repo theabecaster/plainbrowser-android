@@ -40,9 +40,14 @@ class HideRules internal constructor(
  * | The rules cannot be made anew | memory | The load goes through, and the files are read again |
  * | A new set is refused or fails | the app's own files | The one in use stays |
  */
-class Blocker internal constructor(private val files: RuleFiles, private val worker: Executor, private val calls: BlockerCalls) {
+class Blocker internal constructor(private val files: RuleFiles, private val worker: Executor, private val library: Lazy<BlockerCalls>) {
     /** [worker] never runs on the main thread. */
-    constructor(files: RuleFiles, worker: Executor) : this(files, worker, BlockerNative)
+    constructor(files: RuleFiles, worker: Executor) : this(files, worker, lazy { BlockerNative })
+    internal constructor(files: RuleFiles, worker: Executor, calls: BlockerCalls) : this(files, worker, lazyOf(calls))
+
+    /** The first call reads the library from the disk: [prepare]'s. */
+    private val calls by library
+    internal val hasReadLibrary get() = library.isInitialized()
 
     /** After each change of the set: the old one goes, and the new one, which a panic may have made, gets its lanes for matches at the same time. */
     private val tending = Errand { calls.freeOld(); look(calls.widen()) }

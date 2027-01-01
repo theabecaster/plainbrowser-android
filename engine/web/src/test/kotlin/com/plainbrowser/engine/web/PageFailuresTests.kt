@@ -2,7 +2,9 @@ package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.LoadFailure
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** docs/plan/02, "Certificate errors: what shows" and WE-023. What WebView says in each case, and in which order: `WebViewLoadFailureTests`. */
@@ -23,6 +25,20 @@ class PageFailuresTests {
     @Test fun anErrorPageSaysWhy() {
         failsWithAPage()
         assertEquals(PageFailure("http://down.example/", LoadFailure.Refused, isOverPage = false, number = 1), failures.shown)
+    }
+
+    /** One that never came lies over the page before. One that came has an entry of its own. */
+    @Test fun aPageThatTheRulesStopped() {
+        failures.refused(bad, isThere = false)
+        assertEquals(PageFailure(bad, LoadFailure.BlockedByPlain, isOverPage = true, number = 1), failures.shown)
+        assertTrue(failures.leave())
+        assertNull(failures.shown)
+        failures.started("one")
+        failures.ended("one", bad, 403, didCommit = true, isErrorPage = false)
+        failures.refused(bad, isThere = true)
+        assertFalse(failures.leave())
+        assertFalse(failures.error(bad, LoadFailure.Other), "it breaks off, and that is no news")
+        assertEquals(LoadFailure.BlockedByPlain, reason())
     }
 
     /** The engine makes one of an error status without a page, and says no reason. */

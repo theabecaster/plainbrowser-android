@@ -1,6 +1,7 @@
 package com.plainbrowser.engine.webwebview
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.engine.web.PageRules
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -20,7 +21,7 @@ class WebViewSitesTests {
         val sites = listOf("Profile 2", "Profile 3").map { folder.resolve(it).also(File::mkdirs).resolve("Preferences") }
         sites.forEach { it.writeText("a site") }
         if (list != null) folder.resolve("pref_store").writeText(list)
-        runBlocking { WebViewProfiles(EngineAccess(isDebug = true)) { folder }.forgetSites(if (listed.isEmpty()) null else listed.toSet()) }
+        runBlocking { WebViewProfiles(EngineAccess(isDebug = true), { PageRules.None }) { folder }.forgetSites(if (listed.isEmpty()) null else listed.toSet()) }
         return sites.map { it.exists() }.distinct().single()
     }
 

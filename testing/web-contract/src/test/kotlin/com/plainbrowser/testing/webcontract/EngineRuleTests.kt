@@ -13,7 +13,7 @@ class EngineRuleTests {
     private class Factory(private val trouble: EngineTrouble? = null) : EngineFactory {
         override fun prepare(done: (EngineTrouble?) -> Unit) = done(trouble)
         override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean) = error("no view is asked for here")
-        override fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit) = error("nor here")
+        override fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, died: () -> Unit) = error("nor here")
         override fun pauseTimers(isPaused: Boolean) = Unit
     }
 

@@ -234,7 +234,7 @@ class WebViewPageTests {
     /** The reader's: no script of a tab, its own world, and the end only when it is out of its window. */
     @Test fun aViewThatIsNoTabsHasItsOwnWorldAlone() = onStage {
         var deaths = 0
-        val reader = factory.auxiliary(ScriptView.READER, factory.testProfile()) { deaths++ }
+        val reader = factory.auxiliary(ScriptView.READER, factory.testProfile(), isPrivate = false) { deaths++ }
         val parent = ground.windowContext.let { (it as ContractActivity).ground }
         reader.hostIn(ground)
         parent.addView(reader.view)

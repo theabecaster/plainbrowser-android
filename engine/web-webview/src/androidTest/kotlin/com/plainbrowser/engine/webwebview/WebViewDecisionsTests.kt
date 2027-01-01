@@ -2,8 +2,10 @@ package com.plainbrowser.engine.webwebview
 
 import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageDecisions
+import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.scripts.ScriptAnswer
 import com.plainbrowser.engine.web.scripts.ScriptWorld
@@ -64,7 +66,8 @@ class WebViewDecisionsTests {
             val page = page(told)
             page.load("$here/listed")
             until("the load is stopped") { told.refused.size == 1 }
-            assertFalse("nothing is there to go back to", page.leaveRefused())
+            assertEquals(PageFailure("$here/listed", LoadFailure.BlockedByPlain, isOverPage = true, number = 1), told.now.failure)
+            assertFalse("nothing is there to go back to", page.leaveFailure())
             page.isAt(told, "a", "$here/a")
             page.ask("setTimeout(() => { location.href = '/listed'; }); 0")
             until("the link is stopped") { told.refused.size == 2 }
@@ -73,7 +76,8 @@ class WebViewDecisionsTests {
             assertEquals(List(3) { "$here/listed" to false }, told.refused)
             still()
             assertEquals("no request went out", 0, site.count("/listed"))
-            assertTrue("the page before is still there", page.leaveRefused())
+            assertEquals("", told.now.title)
+            assertTrue("the page before is still there", page.leaveFailure())
             assertEquals("a", told.now.title)
             assertFalse(told.now.isLoading || page.isCovered)
             end(page)
@@ -96,7 +100,8 @@ class WebViewDecisionsTests {
                 assertEquals("$here/listed$status", address)
                 assertEquals("$status: a refused page that is there lies under a cover", isThere, page.isCovered)
                 InstrumentationRegistry.getInstrumentation().tell("$status: stopped ${if (isThere) "at its commit" else "on the way"}, its request went out ${site.count("/listed$status")}, its script ran ${site.count("/ran/listed$status")}")
-                assertTrue("$status: there is a page to go back to", page.leaveRefused())
+                assertEquals("$status", PageFailure(address, LoadFailure.BlockedByPlain, !isThere, number = 1), told.now.failure)
+                page.goBack()
                 until("$status: Back shows a page") { !told.now.isLoading && !page.isCovered }
                 InstrumentationRegistry.getInstrumentation().tell("$status: Back leads to \"${told.now.title}\"")
                 assertTrue("$status: Back leads to ${told.now.title}", told.now.title == "form")
@@ -118,7 +123,7 @@ class WebViewDecisionsTests {
             assertEquals("no request went out", 0, site.count("/listed"))
             assertEquals(listOf(true), told.refused.map { it.second })
             assertTrue("the empty page is covered", page.isCovered)
-            assertTrue("there is a page to go back to", page.leaveRefused())
+            page.goBack()
             until("the form is back") { told.now.title == "form" && !told.now.isLoading && !page.isCovered }
             end(page)
         }
@@ -136,7 +141,8 @@ class WebViewDecisionsTests {
                 page.ask("setTimeout(() => document.getElementById('form').submit()); 0")
                 until("it is stopped") { told.refused.isNotEmpty() }
                 still()
-                val leaves = page.leaveRefused()
+                val leaves = page.canGo(forward = false)
+                if (leaves) page.goBack()
                 still()
                 InstrumentationRegistry.getInstrumentation().tell("nobody touched the form, before it ${before ?: "nothing"}: leaves $leaves, then \"${told.now.title}\", covered ${page.isCovered}")
                 assertEquals("there is a page before the form, or none", before != null, leaves)

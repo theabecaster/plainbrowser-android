@@ -54,7 +54,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         if (!rules.hasAny) return begin(address, go)
         val mine = command
         beside {
-            val stops = asks(address)
+            val stops = asks(address) == true
             main {
                 if (command != mine) return@main
                 if (stops) page.refused(address, isThere = false) else begin(address, go)
@@ -69,8 +69,10 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
 
     /** A link or a redirect. True: it does not go there. */
     fun link(address: String, isRedirect: Boolean): Boolean {
-        if (isRedirect) lineage.hop(address) else lineage.began(address)
-        if (!rules.hasAny || !asks(address)) return false
+        val stops = if (rules.hasAny) asks(address) else false
+        // Without an answer the request that follows asks again, where it can wait.
+        if (isRedirect) lineage.hop(address, isAsked = stops != null) else lineage.began(address, isAsked = stops != null)
+        if (stops != true) return false
         lineage.ended()
         page.refused(address, isThere = false)
         return true
@@ -79,7 +81,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
     /** The first request for a page, on a thread of the engine. True: it gets an empty answer. */
     fun request(address: String): Boolean {
         val navigation = lineage.requested(address) ?: return false
-        if (!rules.hasAny || !asks(address)) return false
+        if (!rules.hasAny || asks(address) != true) return false
         if (lineage.refused(address, navigation)) main { page.sendsNothing() }
         return true
     }
@@ -99,7 +101,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
             wait = later.after(FixedChoices.pagesBackstopWait) { page.cover(false) }
         }
         beside {
-            val stops = asks(address)
+            val stops = asks(address) == true
             main {
                 if (number != asked) return@main
                 forget()

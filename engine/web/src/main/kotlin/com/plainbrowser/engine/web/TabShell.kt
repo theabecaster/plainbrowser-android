@@ -64,6 +64,9 @@ interface TabShell {
     /** The sites that may open pop-ups by themselves. */
     val popupSites: SiteLists
 
+    /** The private session is over, and with it what was chosen in it for the content blocker. */
+    fun privateSessionEnded()
+
     /**
      * The page of [tab] wanted to open a window without a tap: says so, with Open and Allow.
      *

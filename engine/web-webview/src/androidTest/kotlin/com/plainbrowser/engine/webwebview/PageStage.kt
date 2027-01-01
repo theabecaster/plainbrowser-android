@@ -148,7 +148,7 @@ internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.
         runBlocking {
             withContext(Dispatchers.Main) {
                 withTimeout(limit) {
-                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), rules, secure, mayUseLocalNetwork = mayUseLocalNetwork)
+                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rules }, secure, mayUseLocalNetwork = mayUseLocalNetwork)
                     assertNull("this WebView has all that Plain needs", suspendCancellableCoroutine { on -> factory.prepare { on.resume(it) } })
                     Stage(factory, Ground(activity), server, this).act()
                 }

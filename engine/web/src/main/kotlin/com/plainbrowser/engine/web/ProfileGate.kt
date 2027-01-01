@@ -464,21 +464,21 @@ class ProfileGate internal constructor(
         return (uuidOrNull(id) ?: return null) to (count.toIntOrNull()?.takeIf { it > 0 } ?: return null)
     }
 
-    private companion object {
-        const val TRIES = 5
+    companion object {
+        private const val TRIES = 5
 
         /** The beginning of 2026, in milliseconds. */
-        const val BEGINNING = 1_767_225_600_000
+        private const val BEGINNING = 1_767_225_600_000
 
         /** In 2060. A phone whose clock is far ahead must have counts left. */
-        const val LATEST = Int.MAX_VALUE / 2L
+        private const val LATEST = Int.MAX_VALUE / 2L
 
         /** The beginning of a name that a profile was made with, and of one that a search made. */
-        const val REGULAR = "regular."
-        const val SEARCH = "regular-search."
-        const val PRIVATE = "private-"
+        private const val REGULAR = "regular."
+        private const val SEARCH = "regular-search."
+        private const val PRIVATE = "private-"
 
         /** At the very first start. */
-        const val FIRST = "${SEARCH}0.1"
+        private const val FIRST = "${SEARCH}0.1"
     }
 }

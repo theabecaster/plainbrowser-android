@@ -160,6 +160,7 @@ class PageHeldWindowsTests {
         assertEquals(2, shell.windows.size, "it is allowed now")
         listOf(tab, child, shell.windows[1].first).forEach(pool::close)
         pool.endPrivateSession()
+        assertEquals(1, shell.sessionsEnded)
         assertFalse("a.com" in shell.popupSites.of(isPrivate = true))
     }
 }

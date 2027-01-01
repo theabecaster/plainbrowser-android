@@ -80,7 +80,7 @@ internal class WebViewEngine(private val scripts: ShippedScripts, private val te
     private inner class ShippedTab(activity: ContractActivity, private val kind: TabScripts, own: List<PageScript>, messages: ScriptMessages) : ContractTab {
         private val told = Told()
         private val ground = Ground(activity)
-        private val page = factory.view(told, profileOf(kind), own, messages)
+        private val page = factory.view(told, profileOf(kind), kind.isPrivate, own, messages)
         private var withNothing = 0
         override val view get() = page.view
         override val scripts get() = page.scripts
@@ -116,7 +116,7 @@ internal class WebViewEngine(private val scripts: ShippedScripts, private val te
 
     /** The reader's, a post's, a hidden page's, a preview's. */
     private inner class ShippedAuxiliary(activity: ContractActivity, view: ScriptView, private val kind: TabScripts, messages: ScriptMessages) : ContractTab {
-        private val page = factory.auxiliary(view, profileOf(kind), messages) {}
+        private val page = factory.auxiliary(view, profileOf(kind), kind == TabScripts.PRIVATE, messages) {}
         private val web = page.view as WebView
         private var withNothing = 0
         override val view get() = page.view

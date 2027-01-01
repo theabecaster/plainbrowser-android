@@ -107,7 +107,6 @@ class TabPagesTests {
         /** Null: it answers at once. */
         var asked: MutableList<() -> Unit>? = null
         override fun askPlace(then: () -> Unit) { asked?.add(then) ?: then() }
-        override fun leaveRefused() = false
         override fun reloadFromOrigin() = Unit
         override fun loadFromOrigin(address: String, isReturn: Boolean) = Unit
         override fun historySteps(forward: Boolean, limit: Int) = emptyList<HistoryStep>()
@@ -119,7 +118,7 @@ class TabPagesTests {
         val pages = mutableListOf<Page>()
         override fun prepare(done: (EngineTrouble?) -> Unit) = done(null)
         override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean) = Page(events).also { pages += it }
-        override fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit): AuxiliaryView = error("no page here is another than a tab's")
+        override fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, died: () -> Unit): AuxiliaryView = error("no page here is another than a tab's")
         override fun pauseTimers(isPaused: Boolean) = Unit
     }
 
@@ -130,6 +129,7 @@ class TabPagesTests {
     }
 
     private object NoShell : TabShell {
+        override fun privateSessionEnded() = Unit
         override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) = Unit
         override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}
         var opened: (EngineTab, EngineTab) -> Boolean = { _, _ -> false }

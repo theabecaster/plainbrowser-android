@@ -20,8 +20,8 @@ import kotlinx.coroutines.launch
 /**
  * What a person chose for single sites, in memory over the main database (iOS: ShellUI/SiteChoiceStores.swift). The app has one of these.
  *
- * [load] reads them at launch, and no page loads before that (docs/plan/04, D15). From then on they answer at once, on any thread. A change holds at once and is
- * written behind it. It must not come from a private tab: those keep their choices themselves.
+ * [loadFirst] and then [loadOthers] read them at launch, and the first page waits for the first ones (docs/plan/04, D15). From then on they answer at
+ * once, on any thread. A change holds at once and is written behind it. It must not come from a private tab: those keep their choices themselves.
  */
 class SiteChoices internal constructor(database: suspend () -> AppDatabase, scope: CoroutineScope, pauses: Pauses) {
     constructor(database: suspend () -> AppDatabase, scope: CoroutineScope) : this(database, scope, Pauses())
@@ -59,11 +59,22 @@ class SiteChoices internal constructor(database: suspend () -> AppDatabase, scop
     /** Actual size forgets the site. */
     fun setPageZoom(site: String, zoom: Double) = pageZooms.set(site, zoom.takeIf { it != PageZoom.ACTUAL_SIZE })
 
-    /** Returns when each was read, or failed and goes again by itself. True when all are there. */
+    private val ofFirstPage = listOf(blockingOff, cookieBannersOff, openedPages, popups)
+
+    /** Those that say what the first page may load and open. Returns when each was read, or failed and goes again by itself. True when they are there. */
     @IgnorableReturnValue
-    suspend fun load(): Boolean = coroutineScope {
-        for (store in all) launch { store.load() }
-        all
+    suspend fun loadFirst(): Boolean = load(ofFirstPage)
+
+    /** The others. One of the first that failed keeps its rest before it goes again. */
+    @IgnorableReturnValue
+    suspend fun loadOthers(): Boolean = load(all - ofFirstPage.toSet())
+
+    @IgnorableReturnValue
+    internal suspend fun load(): Boolean = load(all)
+
+    private suspend fun load(stores: List<SiteChoiceStore<*, *>>) = coroutineScope {
+        for (store in stores) launch { store.load() }
+        stores
     }.all { it.isLoaded }
 
     /** Writes what waits. Call it when the app leaves the screen. */

@@ -203,6 +203,7 @@ class WebViewCosts {
 
 /** No page here leads out of Plain. */
 internal object NoShell : TabShell {
+    override fun privateSessionEnded() = Unit
     override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) = Unit
     override fun tell(tab: EngineTab, word: PageWord) = Unit
     override fun openOutside(tab: EngineTab, address: String) = false

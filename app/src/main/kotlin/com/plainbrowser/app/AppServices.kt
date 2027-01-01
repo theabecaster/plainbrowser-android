@@ -14,6 +14,7 @@ import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.Idna
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SharedPage
+import com.plainbrowser.core.browsercore.SiteOverlay
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TestIsolation
@@ -38,6 +39,8 @@ import com.plainbrowser.core.storage.setIn
 import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.referencedTabIDs
 import com.plainbrowser.engine.browserimport.ImportReader
+import com.plainbrowser.engine.contentblocking.BlockingChoices
+import com.plainbrowser.engine.contentblocking.PageBlocker
 import com.plainbrowser.engine.systemsync.SystemSync
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.MainLater
@@ -46,6 +49,7 @@ import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.webwebview.WebViewFactory
+import com.plainbrowser.engine.webwebview.rules
 import com.plainbrowser.platform.android.CameraFiles
 import com.plainbrowser.platform.android.DefaultBrowser
 import com.plainbrowser.platform.android.KeystoreKeys
@@ -75,8 +79,10 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
@@ -95,6 +101,9 @@ private fun SiteChoiceStore<Map<String, Unit>, Unit>.asList() = object : SiteLis
     override fun contains(site: String) = site in this@asList
     override fun set(site: String, isIn: Boolean) = this@asList.setIn(site, isIn)
 }
+
+/** The same for the content blocker, whose private choices are its own. */
+private fun SiteChoiceStore<Map<String, Unit>, Unit>.asOverlay() = SiteOverlay({ choices.value.keys }, ::setIn)
 
 /** The one place where Plain's services are made and handed to each other (docs/plan/01, 2.3). Making it opens nothing. */
 class AppServices(private val context: Context, private val launch: LaunchIntervals, gate: RestoreGate = RestoreGate.NothingToRestore) {
@@ -283,12 +292,17 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val window = { tab: TabID -> windows.store.windowID(tab)?.let(windows::live) as? Activity }
         // A notice has no place on the screen before docs/plan/03, P3-15 (`WITHOUT_A_PLACE`).
         val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window) { access }, tell = { _, _ -> false })
-        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks)
+        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, blocker.choices::forgetPrivate)
     }
 
     /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */
-    private val lazySiteChoices = lazy(LazyThreadSafetyMode.NONE) { SiteChoices({ core().main }, scope) }
+    private val lazySiteChoices = lazy(LazyThreadSafetyMode.NONE) { SiteChoices(databases::main, scope) }
     internal val siteChoices by lazySiteChoices
+
+    /** Making it reads nothing. */
+    private val blocker by lazy(LazyThreadSafetyMode.NONE) {
+        PageBlocker(context.assets, siteChoices.run { BlockingChoices(blockingOff.asOverlay(), cookieBannersOff.asOverlay(), openedPages.asOverlay()) })
+    }
 
     private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
 
@@ -334,13 +348,20 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal val network by lazy(LazyThreadSafetyMode.NONE) { networkOfBuild(phoneNetwork(context)) }
 
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
-        val engine = WebViewFactory(context, main, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
+        // Beside the engine's start, so that the first page waits for as little as can be: the rules, and what the person chose for them. The other choices come after these.
+        val blocker = blocker
+        val choices = scope.async { siteChoices.loadFirst() }
+        scope.launchBeside { withContext(Dispatchers.IO) { blocker.prepare { runBlocking { val _ = choices.await() } } } }
+        scope.launchBeside {
+            choices.join()
+            siteChoices.loadOthers()
+        }
+        val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
         val pool = EnginePool(engineOfBuild(engine), MainLater(), shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) })
         val pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
         scope.launchBeside { removeLeftStates() }
         windows.follow(pages::follow)
         prepareStates()
-        scope.launchBeside { val _ = siteChoices.load() }
         pool.prepare {
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }

@@ -73,7 +73,7 @@ class WebViewPressesTests {
 
     @Test fun aLookAtALinkOpensNothingElse() = TestSite { "<title>look</title><script>alert('a'); open('/window'); setTimeout(() => { location = 'intent://x#Intent;end' }, 100); document.title = 'went on'</script>" }.use { site ->
         onStage {
-            val look = factory.auxiliary(ScriptView.PREVIEW, factory.testProfile()) {}
+            val look = factory.auxiliary(ScriptView.PREVIEW, factory.testProfile(), isPrivate = false) {}
             val web = look.view as WebView
             for (address in listOf("mailto:a@b.com", "file:///sdcard/x", "content://x/y", "javascript:1")) {
                 look.preview(address)
@@ -92,7 +92,7 @@ class WebViewPressesTests {
     /** A frame that is refused stays the empty one, which its page can look into. The engine's own error page would be another site's. */
     @Test fun norDoesAFrameInIt() = TestSite { "<title>look</title><iframe></iframe><iframe></iframe><script>const out = frames[0], here = frames[1]; out.location = 'intent://x#Intent;end'; here.location = 'data:text/html,x'; const looks = (f) => { try { return f.document ? 'empty' : '' } catch { return 'gone' } }; setTimeout(() => { document.title = looks(out) + ' ' + looks(here) }, 1500)</script>" }.use { site ->
         onStage {
-            val look = factory.auxiliary(ScriptView.PREVIEW, factory.testProfile()) {}
+            val look = factory.auxiliary(ScriptView.PREVIEW, factory.testProfile(), isPrivate = false) {}
             val web = look.view as WebView
             look.preview("http://localhost:${site.port}/")
             until("both frames have had their time: ${web.title}") { web.title?.contains(' ') == true }

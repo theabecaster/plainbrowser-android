@@ -9,6 +9,9 @@ import com.plainbrowser.core.browsercore.PageOrigin
 class PageLineage {
     private var onScreen = PageOrigin.unknown
     private var onItsWay: PageOrigin? = null
+
+    /** The engine told of the one on its way, and so it tells of its redirects. Of a form's it does not: the page that comes may be of any site. */
+    private var isTold = true
     private val asked = HashSet<String>()
 
     /** Counts navigations, for the word of the engine's thread about one that is over by then. */
@@ -17,23 +20,24 @@ class PageLineage {
     /** What the first request of the one on its way was refused with. The empty answer becomes a page, and only then it is over. */
     private var refused: String? = null
 
-    /** A navigation begins with [address], which is asked now. The one before it is over. */
-    @Synchronized fun began(address: String) {
+    /** A navigation begins with [address]. The one before it is over. @param isAsked the rules have answered, or do now */
+    @Synchronized fun began(address: String, isAsked: Boolean = true) {
         ended()
-        onItsWay = PageOrigin.of(address)
-        asked += address
+        isTold = true
+        hop(address, isAsked)
     }
 
-    /** A redirect goes to [address], which is asked now. */
-    @Synchronized fun hop(address: String) {
+    /** A redirect goes to [address]. */
+    @Synchronized fun hop(address: String, isAsked: Boolean = true) {
         onItsWay = PageOrigin.of(address)
-        asked += address
+        if (isAsked) asked += address
     }
 
     /** The request for a page goes out. A number: nobody told of it, as of a posted form, so this navigation begins here and [address] is to be asked now. */
     @Synchronized fun requested(address: String): Int? {
         if (address in asked) return null
         began(address)
+        isTold = false
         return number
     }
 
@@ -68,12 +72,15 @@ class PageLineage {
     }
 
     /**
-     * The page on screen, unless the load itself says that it comes from the one on its way: WebView tells of a commit a moment after the page has begun to load things.
-     * One that says nothing in that moment is judged as the page before.
+     * The page on screen, while no other is on its way: also for what a frame of another site loads in it. WebView tells of a commit a moment after the page has begun to
+     * load things, so until then a load has to name one of the two pages. Else it is nobody's: it may be of the next one, and must not have what is allowed on the page before.
+     * One that names nobody is theirs where both are of one site, and sure to be.
      */
-    @Synchronized fun sourceOf(headers: Map<String, String>): PageOrigin {
+    fun sourceOf(headers: Map<String, String>): PageOrigin {
+        val (onScreen, onItsWay, isTold) = synchronized(this) { Triple(onScreen, onItsWay, isTold) }
         val next = onItsWay ?: return onScreen
-        val names = headers.filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }.values
-        return if (next.host != null && names.any { PageOrigin.of(it).address == next.address }) next else onScreen
+        val names = headers.filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }.values.mapTo(HashSet()) { PageOrigin.of(it).address }
+        listOf(next, onScreen).firstOrNull { it.host != null && it.address in names }?.let { return it }
+        return if (names.isEmpty() && isTold && next.address == onScreen.address) onScreen else PageOrigin.unknown
     }
 }

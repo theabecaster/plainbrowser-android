@@ -9,9 +9,12 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-POOL, WINDOW, TAB, SLOT, TIERS, COVER, WARM, TIMERS, LOADS, MEDIA, LOCAL, HISTORY, PROGRESS, SECURITY, REFRESH, PICK, GROUND, DECISIONS, LINEAGE, FORMS, FEATURES, TAB_HISTORY, ANSWERS, KEPT = (f"{name}.kt" for name in ("EnginePool", "WindowEngines", "EngineTab", "PageSlot", "Tiers", "PageCover", "WarmPage", "PageTimers", "PageLoads", "PageMedia", "LocalAddress", "PageHistory", "PageProgress", "PageSecurity", "PageRefresh", "PagePick", "PageGround", "PageDecisions", "PageLineage", "scripts/FormWords", "scripts/ScriptFeatures", "TabHistory", "FormAnswers", "PageKept"))
+POOL, WINDOW, TAB, SLOT, TIERS, COVER, WARM, TIMERS, LOADS, MEDIA, LOCAL, HISTORY, PROGRESS, SECURITY, REFRESH, PICK, GROUND, DECISIONS, LINEAGE, FORMS, FEATURES, TAB_HISTORY, ANSWERS, KEPT, FAILURES = (f"{name}.kt" for name in ("EnginePool", "WindowEngines", "EngineTab", "PageSlot", "Tiers", "PageCover", "WarmPage", "PageTimers", "PageLoads", "PageMedia", "LocalAddress", "PageHistory", "PageProgress", "PageSecurity", "PageRefresh", "PagePick", "PageGround", "PageDecisions", "PageLineage", "scripts/FormWords", "scripts/ScriptFeatures", "TabHistory", "FormAnswers", "PageKept", "PageFailures"))
 
 BREAKS = [
+    ("stopped: one that came lies over the page before", FAILURES, "isOverPage = !isThere", "isOverPage = true"),
+    ("stopped: one that never came has an entry", FAILURES, "isOverPage = !isThere", "isOverPage = false"),
+    ("stopped: it can still break off", FAILURES, "        unread = null\n        shown = failure(address, LoadFailure.BlockedByPlain", "        shown = failure(address, LoadFailure.BlockedByPlain"),
     ("tiers: shown ones do not count", TIERS, "var kept = pages.count { it.isShown }", "var kept = 0"),
     ("tiers: a shown one goes", TIERS, "return pages.filter { !it.isShown }.sortedByDescending { it.lastUse }", "return pages.sortedByDescending { it.lastUse }"),
     ("tiers: the newest goes first", TIERS, "sortedByDescending { it.lastUse }", "sortedBy { it.lastUse }"),
@@ -244,7 +247,9 @@ BREAKS = [
     ("decisions: the older load goes too", DECISIONS, "                if (command != mine) return@main\n", ""),
     ("decisions: the end of the page before takes the load", DECISIONS, "        if (page.isLeaving) return\n        lineage.ended()\n", "        command++\n        lineage.ended()\n"),
     ("decisions: a stopped load goes", DECISIONS, "if (stops) page.refused(address, isThere = false) else begin(address, go)", "begin(address, go)"),
-    ("decisions: no link is stopped", DECISIONS, "if (!rules.hasAny || !asks(address)) return false\n        lineage", "if (true) return false\n        lineage"),
+    ("decisions: no link is stopped", DECISIONS, "        if (stops != true) return false\n", "        if (true) return false\n"),
+    ("decisions: a link nobody could answer for counts as asked", DECISIONS, "lineage.began(address, isAsked = stops != null)", "lineage.began(address)"),
+    ("decisions: a redirect nobody could answer for counts as asked", DECISIONS, "lineage.hop(address, isAsked = stops != null)", "lineage.hop(address)"),
     ("decisions: a stopped link says nothing", DECISIONS, "        lineage.ended()\n        page.refused(address, isThere = false)\n", "        lineage.ended()\n"),
     ("decisions: a refused request is a page like any", DECISIONS, "        if (lineage.refused(address, navigation)) main { page.sendsNothing() }\n", ""),
     ("decisions: refused without a cover", DECISIONS, "        page.cover(isRefused)\n", "        page.cover(false)\n"),
@@ -267,7 +272,7 @@ BREAKS = [
     ("decisions: a stop bares a refused page", DECISIONS, "        if (!isRefused) page.cover(false)\n", "        page.cover(false)\n"),
     ("decisions: a stop leaves the cover", DECISIONS, "        if (!isRefused) page.cover(false)\n", ""),
     ("decisions: rules that fail stop everything", DECISIONS, "catch (_: Exception) { false }", "catch (_: Exception) { true }"),
-    ("lineage: a hop is not asked", LINEAGE, "        onItsWay = PageOrigin.of(address)\n        asked += address\n    }\n\n    /** The request", "        onItsWay = PageOrigin.of(address)\n    }\n\n    /** The request"),
+    ("lineage: a hop is not asked", LINEAGE, "        if (isAsked) asked += address\n", ""),
     ("lineage: asked twice", LINEAGE, "        if (address in asked) return null\n", ""),
     ("lineage: every page is known", LINEAGE, "            !in asked -> Arrival.New\n", ""),
     ("lineage: an older refusal is the newer navigation's", LINEAGE, "        if (navigation != number) return false\n", ""),
@@ -276,8 +281,14 @@ BREAKS = [
     ("decisions: an older load's end takes the newer one's record", DECISIONS, "    fun ended() {\n        if (page.isLeaving) return\n", "    fun ended() {\n"),
     ("lineage: what was asked is remembered for the next", LINEAGE, "        asked.clear()\n", ""),
     ("lineage: the page on screen is the one before", LINEAGE, "        onScreen = PageOrigin.of(address)\n", ""),
-    ("lineage: everything is of the page before", LINEAGE, "== next.address }) next else onScreen", "== next.address }) onScreen else onScreen"),
-    ("lineage: everything is of the page on its way", LINEAGE, "== next.address }) next else onScreen", "== next.address }) next else next"),
+    ("lineage: everything is of the page before", LINEAGE, "listOf(next, onScreen).firstOrNull", "listOf(onScreen).firstOrNull"),
+    ("lineage: everything is of the page on its way", LINEAGE, "it.address in names }?.let { return it }", "it.address in names }.let { return it ?: next }"),
+    ("lineage: one that names neither is of the page before", LINEAGE, "it.address in names }?.let { return it }", "it.address in names }.let { return it ?: onScreen }"),
+    ("lineage: a step inside a site takes its page away", LINEAGE, "if (names.isEmpty() && isTold && next.address == onScreen.address) onScreen else PageOrigin.unknown", "PageOrigin.unknown"),
+    ("lineage: inside a site a load may name another", LINEAGE, "names.isEmpty() && isTold", "isTold"),
+    ("lineage: a form's redirects are told", LINEAGE, "        isTold = false\n", ""),
+    ("lineage: after a form nothing is told", LINEAGE, "        isTold = true\n", ""),
+    ("lineage: a frame of another site is nobody's", LINEAGE, "onItsWay ?: return onScreen\n", "onItsWay ?: onScreen\n"),
     ("forms: an older try counts", FORMS, "json == SETS_OUT -> held -= document", "json == SETS_OUT -> Unit"),
     ("forms: told while the page stays", FORMS, "if (told == null) hold(document, json) else if (told.add(keyOf(json))) on(document, asSent(json))", "on(document, asSent(json))"),
     ("forms: told twice", FORMS, "        gone[document] = words.keys.toMutableSet()\n", "        gone[document] = mutableSetOf()\n"),
@@ -438,9 +449,9 @@ ENGINE = [
     ("access: the last call instead of the first", ACCESS, "        firstCall.compareAndSet(null, what)\n", "        firstCall.set(what)\n"),
 ]
 ALL = ["EnginePoolTests"]
-TESTS = {POOL: ALL, WINDOW: ALL, TAB: ALL, SLOT: ALL, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
+TESTS = {FAILURES: ["PageFailuresTests"], POOL: ALL, WINDOW: ALL, TAB: ALL, SLOT: ALL, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
 SETS = [
-    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
+    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
     (ENGINE, {ACCESS: ["EngineAccessTests"]}, "engine/web-webview", "testDebugUnitTest", ["EngineAccessTests"]),
     (APP, {TAB_PAGES: ["TabPagesTests"], STATES: ["TabPagesTests"]}, "app", "testDevBrowserDebugUnitTest", ["TabPagesTests"]),
 ]

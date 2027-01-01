@@ -49,6 +49,12 @@ class PageFailures<N : Any> {
         return true
     }
 
+    /** The [PageRules] stopped the page at [address]. @param isThere it has an entry, and lies under a cover */
+    fun refused(address: String, isThere: Boolean) {
+        unread = null
+        shown = failure(address, LoadFailure.BlockedByPlain, isOverPage = !isThere)
+    }
+
     /** The page has everything on it. */
     fun read() { unread = null }
 

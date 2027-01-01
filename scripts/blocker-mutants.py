@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
-BLOCKER, FILES, KIND, INDEX, JUDGE, CHOICES, EXPRESSION = "Blocker.kt", "EngineFiles.kt", "LoadKind.kt", "TrackerIndex.kt", "TrackerJudge.kt", "BlockingChoices.kt", "AddressExpression.kt"
+BLOCKER, FILES, KIND, INDEX, JUDGE, CHOICES, EXPRESSION, PAGE = "Blocker.kt", "EngineFiles.kt", "LoadKind.kt", "TrackerIndex.kt", "TrackerJudge.kt", "BlockingChoices.kt", "AddressExpression.kt", "PageBlocker.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -136,9 +136,24 @@ BREAKS = [
     ("choices: an opened page is not blocked at all", CHOICES, "opensAnyway = openedPages.", "opensAnyway = blockingOff."),
     ("choices: cookie banners go with the rest", CHOICES, "!cookieBannersOff.contains", "!blockingOff.contains"),
     ("choices: a private choice outlives the session", CHOICES, "listOf(blockingOff, cookieBannersOff, openedPages)", "listOf(blockingOff, cookieBannersOff)"),
+    ("page: the choices of no site", PAGE, "choices.on(PageOrigin.of(address), isPrivate)", "choices.on(PageOrigin.unknown, isPrivate)"),
+    ("page: a load of a private tab is as any other", PAGE, "headers), choices.on(from, isPrivate)", "headers), choices.on(from, false)"),
+    ("page: a worker that says nothing has the choices of nobody asked", PAGE, "source ?: PageOrigin.of(workerSource(headers))", "source ?: PageOrigin.unknown"),
+    ("page: a load says itself where it is", PAGE, "source ?: PageOrigin.of(workerSource(headers))", "PageOrigin.of(workerSource(headers))"),
+    ("page: the method is not told", PAGE, "isForMainFrame = false, method", 'isForMainFrame = false, "GET"'),
+    ("page: nobody waits", PAGE, "if (isMain()) return null", "return null"),
+    ("page: the main thread asks before there are rules", PAGE, "if (isMain()) return null", "if (isMain()) return true"),
+    ("page: no answer yet is an answer", PAGE, "if (isMain()) return null", "if (isMain()) return false"),
+    ("page: the library is read where the blocker is made", BLOCKER, "lazy { BlockerNative }", "lazyOf<BlockerCalls>(BlockerNative)"),
+    ("page: nobody waits for the choices", PAGE, "found = Rules.THERE\n", "found = Rules.THERE\n            now.publish(found)\n"),
+    ("page: an app without rules asks", PAGE, "get() = now.read() != Rules.ABSENT", "get() = true"),
+    ("page: there are no rules until they are there", PAGE, "get() = now.read() != Rules.ABSENT", "get() = now.read() == Rules.THERE"),
+    ("page: two values say whether there are rules", PAGE, "get() = now.read() != Rules.ABSENT", "get() = now.read() == Rules.THERE || prepared.count > 0"),
+    ("page: rules without choices are none", PAGE, "            if (blocker.prepare()) found = Rules.THERE\n            readChoices()\n", "            readChoices()\n            if (blocker.prepare()) found = Rules.THERE\n"),
+    ("page: the library is asked without rules", PAGE, "        return now.read() == Rules.THERE\n", "        return true\n"),
 ]
 
-TESTS = {BLOCKER: ["BlockerTests"], FILES: ["BlockerTests"], KIND: ["LoadKindTests"], INDEX: ["TrackerIndexTests"], JUDGE: ["TrackerIndexTests"], CHOICES: ["BlockingChoicesTests"], EXPRESSION: ["AddressExpressionTests"]}
+TESTS = {BLOCKER: ["BlockerTests"], FILES: ["BlockerTests"], KIND: ["LoadKindTests"], INDEX: ["TrackerIndexTests"], JUDGE: ["TrackerIndexTests"], CHOICES: ["BlockingChoicesTests"], EXPRESSION: ["AddressExpressionTests"], PAGE: ["PageBlockerTests"]}
 
 if __name__ == "__main__":
     sys.exit(mutants.main("blocker-mutants", BREAKS, TESTS, module="engine/content-blocking", task="testDebugUnitTest"))

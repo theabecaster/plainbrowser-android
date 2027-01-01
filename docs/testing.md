@@ -72,8 +72,8 @@ twin: plan 01, 2.10.
   Its reason: `phone:37.2` was green while Plain ended on Android 15 before a window had its content.
 - **The engine contract** (`:testing:web-contract`) runs with the module tests of `:engine:web-webview`, in ordinary tabs. A change of the page scripts, and tier 3, also run its cases
   in a private tab and with the engine's optional features missing: the rows of `scripts/engine-pages-phone.sh` in `app-phone.tsv`.
-- **The engine's profiles** (`scripts/engine-profiles-phone.sh`): each person's profile is found again, a wipe takes what it says, a private session leaves nothing, also after a kill. Each case is a process of its own.
-  A change of the gate and tier 3 run it.
+- **The engine's profiles** (`scripts/engine-profiles-phone.sh`): each person's profile is found again, a wipe takes what it says, a private session leaves nothing, also after a kill, and the content blocker stops the loads of workers that an earlier launch left (`blocking`). Each case is a process of its own.
+  A change of the gate or the blocker and tier 3 run it.
 - **With each new WebView,** which comes without an update of Plain: the rows of these two scripts, on an emulator or a phone that has it. They rest on what one version of the engine does. The scripts print the version they ran on.
 - **A UI test that opens a page** stands in a class with the mark `@OpensPages`. The larger sets keep such a class off `phone:35`, where no page opens, and say so. The pool's cases
   (`EnginePoolTests`) are of this kind: the page counts its loads at the test's server, so a load that nobody saw shows in the number of the next one.

@@ -37,7 +37,7 @@ class EngineContractTests {
         @JvmStatic @BeforeClass fun open() {
             val phone = InstrumentationRegistry.getInstrumentation()
             val rule = OneRule()
-            val factory = WebViewFactory(phone.targetContext.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), rule, secure = { null })
+            val factory = WebViewFactory(phone.targetContext.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rule }, secure = { null })
             cases = PageCases(phone, EngineRule(if (WebViewContractTests.hasOptional) factory else WithoutOptional(factory)) { factory.testProfile() }, rule, WebViewContractTests::asset)
             cases.prepare()
         }

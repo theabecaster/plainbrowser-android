@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
 import com.plainbrowser.testing.webcontract.ContractActivity
 import com.plainbrowser.testing.webcontract.inWindow
 import com.plainbrowser.testing.webcontract.tell
@@ -44,7 +45,7 @@ class WebViewWipeTests {
 
     private suspend fun ContractActivity.visit(name: String, address: String, signsIn: Boolean = false, isOver: (String) -> Boolean = { it.startsWith("done") }): String {
         val web = WebView(this)
-        WebViewProfiles.give(web, name)
+        WebViewCompat.setProfile(web, name)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         var isFinished = false

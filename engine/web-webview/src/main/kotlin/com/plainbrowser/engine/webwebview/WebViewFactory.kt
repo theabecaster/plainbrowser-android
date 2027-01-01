@@ -10,7 +10,6 @@ import com.plainbrowser.core.browsercore.HttpsFirst
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.privateProfilesPerProcess
 import com.plainbrowser.engine.web.EngineFactory
-import com.plainbrowser.engine.web.EngineProfiles
 import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.PageRules
@@ -32,11 +31,11 @@ import kotlinx.coroutines.launch
  *
  * @param app the application, never a window
  * @param scope of the main thread, and as long as the process
- * @param rules what stops a page. None until step 7.8.
+ * @param rules what stops pages and loads, in private tabs and in the others
  * @param secure as in `HttpsTry`
  */
 class WebViewFactory(
-    private val app: Context, private val scope: CoroutineScope, private val rules: PageRules = PageRules.None, private val secure: (String) -> String? = HttpsFirst::of,
+    private val app: Context, private val scope: CoroutineScope, private val rules: (isPrivate: Boolean) -> PageRules = { PageRules.None }, private val secure: (String) -> String? = HttpsFirst::of,
     /** Android has a network for Plain at this moment. */
     private val isConnected: () -> Boolean = { true },
     /** The person has let Plain into the network that the phone is in. */
@@ -46,7 +45,7 @@ class WebViewFactory(
 
     private val isDebug = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     private val access = EngineAccess(isDebug)
-    internal val profiles: EngineProfiles = WebViewProfiles(access) { access.folder(app) }
+    internal val profiles = WebViewProfiles(access, rules) { access.folder(app) }
     private var texts: Texts? = null
     private var isAsked = false
     private var trouble: EngineTrouble? = null
@@ -91,23 +90,25 @@ class WebViewFactory(
     }
 
     override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean): WebViewPage =
-        view(events, profile, own = texts?.run { if (isPrivate) ofPrivate else scripts }, others = object : ScriptMessages {})
+        view(events, profile, isPrivate, own = texts?.run { if (isPrivate) ofPrivate else scripts }, others = object : ScriptMessages {})
 
     /** @param own other scripts than those of a regular tab */
-    internal fun view(events: EngineViewEvents, profile: String, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
+    internal fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
         val texts = checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }
-        return WebViewPage(app, profile, texts.bridge, own ?: texts.scripts, events, others, rules, secure, isConnected, mayUseLocalNetwork, keepsPages, isDebug, closed = { pages -= it }).also {
+        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isDebug, closed = { pages -= it }).also {
             pages += it
             settleTimers()
         }
     }
 
-    override fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit): AuxiliaryView = auxiliary(kind, profile, object : ScriptMessages {}, died)
+    override fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, died: () -> Unit): AuxiliaryView = auxiliary(kind, profile, isPrivate, object : ScriptMessages {}, died)
 
     /** @param others hears what the page's scripts say. The features that answer them come with their steps. */
-    internal fun auxiliary(kind: ScriptView, profile: String, others: ScriptMessages, died: () -> Unit): WebViewAuxiliary {
+    internal fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, others: ScriptMessages, died: () -> Unit): WebViewAuxiliary {
         require(kind != ScriptView.TAB) { "a tab's view comes from view()" }
-        return WebViewAuxiliary(app, profile, kind, checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }.bridge, others, died)
+        // A page of the reader or of a post is Plain's own.
+        val rules = if (kind == ScriptView.PREVIEW || kind == ScriptView.HIDDEN) rules(isPrivate) else PageRules.None
+        return WebViewAuxiliary(app, { profiles.give(it, profile, isPrivate) }, kind, checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }.bridge, others, rules, died)
     }
 
     override fun pauseTimers(isPaused: Boolean) {

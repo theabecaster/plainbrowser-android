@@ -212,6 +212,7 @@ class EnginePool(
         fading.clear()
         shell.permissions.privateSessionEnded()
         shell.popupSites.privateSessionEnded()
+        shell.privateSessionEnded()
     }
 
     /** A page has the file picker or the camera open: another app's window, which gives back to this process alone. */
@@ -278,7 +279,7 @@ class EnginePool(
         if (!isReady) return null
         val name = (if (isPrivate) privates.name else names.getValue(profile)) ?: return null
         lateinit var view: AuxiliaryView
-        view = factory.auxiliary(kind, name) {
+        view = factory.auxiliary(kind, name, isPrivate) {
             // One that was let go of may still fade out.
             if (auxiliary[slot] === view) {
                 release(slot)

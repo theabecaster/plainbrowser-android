@@ -67,6 +67,11 @@ class BlockerTests {
 
     private fun work() { waiting.toList().also { waiting.clear() }.forEach { it.run() } }
 
+    /** It is made on the main thread, and the library comes from the disk. */
+    @Test fun `making it reads no library`() {
+        assertFalse(Blocker({ throw FileNotFoundException(it) }) {}.hasReadLibrary)
+    }
+
     @Test fun `the engine files go to the library in its order`() {
         assertTrue(blocker.prepare())
         assertEquals(listOf("load B N P C"), said)

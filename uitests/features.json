@@ -80,9 +80,10 @@
    "inside": ["scripts/engine-pages-phone.sh"]
   },
   "the engine's profiles": {
-   "about": "Each person's profile is found again, and a private session leaves nothing.",
+   "about": "Each person's profile is found again, a private session leaves nothing, and the workers in a profile are blocked.",
    "paths": ["engine/web/src/main/**/ProfileGate.kt", "engine/web/src/main/**/ProfileNote.kt", "engine/web/src/main/**/EngineProfiles.kt", "engine/web/src/main/**/PrivateSession.kt",
-    "engine/web-webview/src/main/**/WebViewProfiles.kt", "engine/web-webview/src/main/**/EngineAccess.kt"],
+    "engine/web-webview/src/main/**/WebViewProfiles.kt", "engine/web-webview/src/main/**/EngineAccess.kt", "engine/web-webview/src/main/**/WebViewRules.kt",
+    "engine/content-blocking/src/main/**/PageBlocker.kt"],
    "classes": [],
    "inside": ["scripts/engine-profiles-phone.sh"]
   },

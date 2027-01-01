@@ -13,5 +13,6 @@ scripts/engine-profiles-phone.sh	wipe	37.2	35	phone:35 has WebView 124, and no p
 scripts/engine-profiles-phone.sh	private ab	37.2	145	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	private cd	37.2	105	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	private efgh	37.2	125	phone:35 has WebView 124, and no page opens below 147
+scripts/engine-profiles-phone.sh	blocking a	37.2	60	phone:35 has WebView 124, and no page opens below 147
 scripts/folds-emulator.sh	-	fold:37.2	40	the one emulator that folds
 scripts/folds-emulator.sh	-	37.2	20	a phone without a hinge, and the question is Android's own on 35 too

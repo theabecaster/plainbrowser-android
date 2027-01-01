@@ -75,9 +75,6 @@ interface EngineView {
     /** What a request of its page has with it. Null without a page. */
     fun source(): PageSource? = null
 
-    /** Back from a page that the [PageRules] stopped. False: there is nothing to go to, and the tab does what it does at its first page. */
-    fun leaveRefused(): Boolean
-
     /** Asks the server again for the page and everything on it, and leaves alone what is kept of other sites. */
     fun reloadFromOrigin()
 
@@ -127,7 +124,7 @@ interface EngineViewEvents {
     fun progressed(value: Double)
 
     /**
-     * The [PageRules] stopped the page at [address]. Step 7.5 shows it.
+     * The [PageRules] stopped the page at [address], and the state says so.
      *
      * @param isThere it is the page of the view by now, under a plain cover. Else the page before is still there, if there was one.
      */
@@ -270,9 +267,10 @@ interface EngineFactory {
      * As [view], for a page that is no tab's.
      *
      * @param kind any but a tab's
+     * @param isPrivate whether [profile] is that of the private session. Its name does not say it
      * @param died its process is gone: it can only be closed
      */
-    fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit): AuxiliaryView
+    fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, died: () -> Unit): AuxiliaryView
 
     /** The timers of every page in the process: there is no such call for one page. */
     fun pauseTimers(isPaused: Boolean)

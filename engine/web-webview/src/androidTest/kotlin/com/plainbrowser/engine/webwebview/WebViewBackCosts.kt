@@ -199,7 +199,7 @@ class WebViewBackCosts {
                 val words = mutableListOf<String>()
                 val gone = mutableListOf<FrameDocument>()
                 val told = Told()
-                val page = factory.view(told, factory.testProfile(), null, object : ScriptMessages {
+                val page = factory.view(told, factory.testProfile(), isPrivate = false, null, object : ScriptMessages {
                     override fun received(document: FrameDocument, handler: String, json: String) { if (handler == "plainPress") words += json }
                     override fun ended(document: FrameDocument) { gone += document }
                 }).also {

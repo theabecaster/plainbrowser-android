@@ -20,9 +20,9 @@ class PageLineageTests {
     @Test fun loadsBelongToThePageOnScreenUntilTheNextOneIsThere() {
         commit(a)
         pages.began(b)
-        assertEquals("https://a.example/", source())
         assertEquals("https://a.example/", source("Referer" to "https://a.example/"))
         pages.ended()
+        assertEquals("https://a.example/", source())
         assertEquals("https://a.example/", source("Referer" to "https://b.example/"), "B never came")
         commit(b)
         assertEquals("https://b.example/", source())
@@ -34,7 +34,39 @@ class PageLineageTests {
         pages.began(b)
         assertEquals("https://b.example/", source("referer" to "https://b.example/listed"))
         assertEquals("https://b.example/", source("Origin" to "https://b.example"))
-        assertEquals("https://a.example/", source("Referer" to "https://c.example/"), "a frame's own loads")
+    }
+
+    /** It may be of the next page, whose site has no exception. */
+    @Test fun aLoadThatNamesNeitherPageIsNobodysUntilTheNextOneIsThere() {
+        commit(a)
+        pages.began(b)
+        assertEquals("", source())
+        assertEquals("", source("Referer" to "https://c.example/"), "a frame's own loads")
+        pages.hop("https://a.example/next")
+        assertEquals("https://a.example/", source(), "both are of one site")
+        assertEquals("", source("Referer" to "https://b.example/"), "and this one is not")
+        pages.began("about:blank")
+        assertEquals("", source("Origin" to "null"))
+    }
+
+    /** What is chosen for the page holds for all that is in it. */
+    @Test fun aFrameOfAnotherSiteIsOfThePageThatStandsStill() {
+        commit(a)
+        assertEquals("https://a.example/", source("Referer" to "https://b.example/", "Origin" to "https://b.example"))
+    }
+
+    /** The engine shows no redirect of a form: it goes to A, and B may come. */
+    @Test fun afterAFormALoadHasToNameItsPage() {
+        commit(a)
+        pages.requested("https://a.example/form")
+        assertEquals("", source("Referer" to "https://b.example/"))
+        assertEquals("", source())
+        assertEquals("https://a.example/", source("Referer" to "https://a.example/story"))
+        pages.committed("https://b.example/")
+        assertEquals("https://b.example/", source())
+        commit(a)
+        pages.began("https://a.example/next")
+        assertEquals("https://a.example/", source(), "a link is no form")
     }
 
     @Test fun whatWasAskedCountsForItsOwnNavigationAlone() {

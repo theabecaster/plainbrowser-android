@@ -29,7 +29,7 @@ internal class FakeEngine : EngineFactory {
     override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean) = profiles.add(if (isPrivate) "$profile, with its scripts" else profile).let { FakePage("page ${pages.size}", said, events) }.also { pages += it }
 
     val auxiliaries = mutableListOf<FakeAuxiliary>()
-    override fun auxiliary(kind: ScriptView, profile: String, died: () -> Unit) = FakeAuxiliary(kind, died).also { auxiliaries += it }
+    override fun auxiliary(kind: ScriptView, profile: String, isPrivate: Boolean, died: () -> Unit) = FakeAuxiliary(kind, isPrivate, died).also { auxiliaries += it }
 
     override fun pauseTimers(isPaused: Boolean) {
         arePaused = isPaused
@@ -86,7 +86,7 @@ internal class FakeProfiles(old: List<String> = emptyList(), lost: Set<String> =
     override fun delete(name: String) = (name !in loaded && known.remove(name)).also { if (it) whenDeleted() }
 }
 
-internal class FakeAuxiliary(val kind: ScriptView, val died: () -> Unit) : AuxiliaryView {
+internal class FakeAuxiliary(val kind: ScriptView, val isPrivate: Boolean, val died: () -> Unit) : AuxiliaryView {
     /** A real one stays for as long as the pane has it on the screen. */
     var isOnScreen = false
     var isClosed = false
@@ -223,7 +223,6 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     fun placed(json: String, origin: String = PageKept.originOf(address!!)!!, isAsked: Boolean = false) = events.placed(PagePlace.of(json)!!, origin, isAsked)
 
     override fun source() = address?.let { PageSource(it, "agent") { to -> "for=$to" } }
-    override fun leaveRefused() = true.also { say("leaves a refused page") }
     override fun reloadFromOrigin() = say("reloads from the origin")
     override fun loadFromOrigin(address: String, isReturn: Boolean) {
         load(address, isReturn)

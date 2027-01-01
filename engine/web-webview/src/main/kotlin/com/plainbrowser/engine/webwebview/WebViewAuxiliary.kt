@@ -9,10 +9,15 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.Navigation
+import androidx.webkit.NavigationListener
+import androidx.webkit.WebViewCompat
 import com.plainbrowser.core.browsercore.OutsideLinks
 import com.plainbrowser.engine.web.AuxiliaryView
 import com.plainbrowser.engine.web.LocalAddress
+import com.plainbrowser.engine.web.PageLineage
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.scripts.ScriptMessages
 import com.plainbrowser.engine.web.scripts.ScriptView
 import com.plainbrowser.engine.webwebview.scripts.BridgeTexts
@@ -25,11 +30,14 @@ import kotlinx.coroutines.cancel
 
 /** The `WebView` of a page that is no tab's: a tab's settings, none of its scripts. What the reader and the preview answer and allow comes with their steps. */
 @SuppressLint("RequiresFeature")
-internal class WebViewAuxiliary(private val app: Context, profile: String, private val kind: ScriptView, texts: BridgeTexts, others: ScriptMessages, private val died: () -> Unit) : AuxiliaryView {
+internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Unit, private val kind: ScriptView, texts: BridgeTexts, others: ScriptMessages, private val rules: PageRules, private val died: () -> Unit) : AuxiliaryView {
     private val context = MutableContextWrapper(app)
-    private val web = WebView(context).also { WebViewProfiles.give(it, profile) }
+    private val web = WebView(context).also(give)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var isOver = false
+
+    /** Whose loads these are. A page that is asked for may never come (204), and the one before stays. */
+    private val lineage = PageLineage()
 
     init { web.settings.asATab() }
 
@@ -37,18 +45,32 @@ internal class WebViewAuxiliary(private val app: Context, profile: String, priva
     override val scripts = WebViewScriptHost(web, kind, texts, emptyList(), others, scope)
 
     init {
+        WebViewCompat.addNavigationListener(web, object : NavigationListener {
+            private val underWay = HashSet<Navigation>()
+            override fun onNavigationStarted(navigation: Navigation) { if (!navigation.isSameDocument) underWay += navigation }
+            override fun onNavigationCompleted(navigation: Navigation) {
+                if (navigation.isSameDocument) return
+                underWay -= navigation
+                if (navigation.didCommit()) { val _ = lineage.committed(navigation.url) } else if (underWay.isEmpty()) lineage.ended()
+            }
+        })
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val address = request.url.toString()
                 if (LocalAddress.isRefused(address)) return true
-                if (kind != ScriptView.PREVIEW) return false
-                return when (OutsideLinks.kind(address)) {
-                    OutsideLinks.Kind.Web -> false
-                    OutsideLinks.Kind.InPage -> request.isForMainFrame
-                    else -> true
+                if (kind == ScriptView.PREVIEW) when (OutsideLinks.kind(address)) {
+                    OutsideLinks.Kind.Web -> Unit
+                    OutsideLinks.Kind.InPage -> return request.isForMainFrame
+                    else -> return true
                 }
+                // The request of a redirect is seen here alone.
+                return request.isForMainFrame && request.isRedirect && stopsPage(address)
             }
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = refusal(request)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val asked = Asked(request)
+                val stops = LocalAddress.isRefused(asked.address) || if (request.isForMainFrame) stopsPage(asked.address) else rules.stops(asked, lineage::sourceOf)
+                return if (stops) refused(asked) else null
+            }
 
             /** Always true: otherwise Android ends the app. */
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -57,6 +79,12 @@ internal class WebViewAuxiliary(private val app: Context, profile: String, priva
                 return true
             }
         }
+    }
+
+    private fun stopsPage(address: String): Boolean {
+        if (rules.stopsPage(address)) return true
+        lineage.hop(address)
+        return false
     }
 
     override fun preview(address: String) {

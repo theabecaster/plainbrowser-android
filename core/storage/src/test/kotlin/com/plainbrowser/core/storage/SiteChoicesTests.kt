@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -52,6 +53,38 @@ class SiteChoicesTests {
     }
 
     private suspend fun AppDatabase.heals() = writer.write { db -> for (step in listOf("INSERT", "UPDATE")) db.execute("DROP TRIGGER temp.broken$step") }
+
+    /** The first page of a launch waits for these. */
+    @Test fun theChoicesOfTheFirstPageCanBeReadAlone() = inMemory { database ->
+        val first = launch(database).choices
+        choose(first, A)
+        first.load()
+        first.flush()
+        val next = launch(database).choices
+        assertTrue(next.loadFirst())
+        assertEquals(listOf(null, null, null, null) + all(first, A).drop(4), all(next, A))
+        next.load()
+        assertEquals(all(first, A), all(next, A))
+    }
+
+    /** One that failed rests: the second read must not ask it again, or the pages would wait for the same failure twice. */
+    @Test fun theSecondReadTakesOnlyWhatIsLeft() = inMemory { database ->
+        val first = launch(database).choices
+        choose(first, A)
+        first.flush()
+        val next = launch(database)
+        database.writer.write { it.execute("ALTER TABLE blockingAllowList RENAME TO away") }
+        val _ = logged { assertFalse(next.choices.loadFirst()) }
+        until { next.reads.open == listOf(5.seconds) }
+        database.writer.write { it.execute("ALTER TABLE away RENAME TO blockingAllowList") }
+        assertTrue(next.choices.loadOthers())
+        assertFalse(next.choices.blockingOff.isLoaded, "it still rests")
+        assertEquals(1.25, next.choices.pageZooms[A])
+        next.reads.end(5.seconds)
+        // The store tells of itself, and not to `until`.
+        assertTrue(withTimeoutOrNull(limit) { next.choices.blockingOff.choices.first { A in it } } != null, "it is read after its rest")
+        assertEquals(1, next.reads.lengths.size)
+    }
 
     @Test fun choicesAreRememberedAcrossARelaunch() = inMemory { database ->
         val first = launch(database).choices

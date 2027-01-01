@@ -88,7 +88,6 @@ import com.plainbrowser.engine.webwebview.scripts.BridgeTexts
 import com.plainbrowser.engine.webwebview.scripts.WebViewScriptHost
 import com.plainbrowser.engine.webwebview.scripts.replaceEmptyPage
 import com.plainbrowser.engine.webwebview.scripts.stepFromErrorPage
-import java.io.ByteArrayInputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,9 +100,9 @@ import org.json.JSONObject
 /** One tab's `WebView`, with Plain's scripts in it. [WebViewFactory] makes it, once it has seen that the engine has all that is called here. Main thread. */
 @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
 class WebViewPage internal constructor(
-    private val app: Context, profile: String, texts: BridgeTexts, own: List<PageScript>, private val events: EngineViewEvents,
+    private val app: Context, give: (WebView) -> Unit, texts: BridgeTexts, own: List<PageScript>, private val events: EngineViewEvents,
     /** Hears all that the page's scripts say, after this view. The features that answer them come with their steps. */
-    private val others: ScriptMessages, rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isDebug: Boolean, private val closed: (WebViewPage) -> Unit,
+    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isDebug: Boolean, private val closed: (WebViewPage) -> Unit,
 ) : EngineView {
     /** What the view takes for its window: one of its own, so that it can go to another and hold on to none. */
     private val context = MutableContextWrapper(app)
@@ -125,7 +124,7 @@ class WebViewPage internal constructor(
             if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in OPENING) events.tapped()
             return super.dispatchKeyEvent(event)
         }
-    }.also { WebViewProfiles.give(it, profile) }
+    }.also(give)
     private val presses = PagePresses(web) { if (!isOver) events.pressed(it) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val loads = PageLoads<Navigation, Page>()
@@ -176,6 +175,7 @@ class WebViewPage internal constructor(
                 keptIsOver()
                 loads.stopped()
                 leadsTo = null
+                failures.refused(address, isThere)
                 tell()
                 events.refused(address, isThere)
             }
@@ -478,14 +478,6 @@ class WebViewPage internal constructor(
         return loads.addressOfPage?.let { PageSource(it, web.settings.userAgentString, cookies::getCookie) }
     }
 
-    override fun leaveRefused(): Boolean {
-        // It never came: the page before is there as it was.
-        if (!decisions.isRefused) return loads.address != null
-        if (!web.canGoBack()) return false
-        goBack()
-        return true
-    }
-
     override fun goForward() {
         isNewestMove()
         web.goForward()
@@ -745,17 +737,16 @@ class WebViewPage internal constructor(
 
         /** On a thread of the engine. */
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            val asked = Asked(request)
+            val address = asked.address
             if (request.isForMainFrame) {
-                val address = request.url.toString()
                 onTheirWay.requested(address)
                 // Here and now: a word to the main thread may come after the end of a quick navigation.
                 answers.requested(address, isForm = request.method == "POST")
             }
-            return answer(request)
+            val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, decisions.lineage::sourceOf)
+            return if (stops) refused(asked) else null
         }
-
-        private fun answer(request: WebResourceRequest) =
-            refusal(request) ?: if (request.isForMainFrame && decisions.request(request.url.toString())) refused() else null
 
         /** WebView's own answer, given here to hear of it: a form is not sent again unasked (docs/plan/02, 2.18), and no load begins. */
         override fun onFormResubmission(view: WebView, dontResend: Message, resend: Message) {
@@ -864,13 +855,6 @@ private fun WebSettings.asABrowser() {
     WebSettingsCompat.setUserAgentMetadata(this, UserAgentMetadata.Builder(theirs).setBrandVersionList(PageAgent.brands(theirs.brandVersionList) { it.brand }).build())
     userAgentString = agent
 }
-
-/** For an address that no page may reach. On a thread of the engine. */
-internal fun refusal(request: WebResourceRequest) =
-    if (LocalAddress.isRefused(request.url.toString())) refused() else null
-
-/** Each load needs its own: WebView reads it to its end. */
-private fun refused() = WebResourceResponse("text/plain", "utf-8", 403, "Refused", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
 /** The keys that open a link which has the focus. */
 private val OPENING = setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER)

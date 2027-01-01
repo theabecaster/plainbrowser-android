@@ -313,6 +313,8 @@ class PageExitsTests {
 
 /** Writes down what a page wants of the shell. */
 internal class FakeShell : TabShell {
+    var sessionsEnded = 0
+    override fun privateSessionEnded() { sessionsEnded++ }
     private val said = mutableListOf<String>()
     private var answer: ((Boolean) -> Unit)? = null
     var hasApps = true

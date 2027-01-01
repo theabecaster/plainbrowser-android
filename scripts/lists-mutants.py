@@ -155,6 +155,7 @@ STORAGE = [
     ("choice: heard of before it is written", CHOICES, "        val date = pauses.clock()\n", "        state.value = next\n        val date = pauses.clock()\n"),
     ("choice: a kind that fails ends the clear", CHOICES, "        } catch (error: Exception) {\n            error\n        }", "        } catch (error: Exception) {\n            throw error\n        }"),
     ("choice: a kind that fails is passed over", CHOICES, "    failures.firstOrNull()?.let { throw it }\n", ""),
+    ("choice: the second read asks all again", CHOICES, "load(all - ofFirstPage.toSet())", "load(all)"),
     ("choice: an old answer outlives a clear", PERMISSIONS, "    if (clears != null && permissionClears.get() != clears) return@write\n", ""),
     # Downloads and icons
     ("download: the newest first", DOWNLOADS, 'ORDER BY "finishedAt"', 'ORDER BY "finishedAt" DESC'),

@@ -5,7 +5,7 @@ tests that run inside the app do not fit a shrunk one: here everything is done a
   scripts/shrunk-pages-phone.py <app-dev-browser-benchmark.apk>     ANDROID_SERIAL names the device, which is awake and unlocked
 
 The page tells a server on this computer five times a second which document it is and how much of its sound has played. In order: an address from the field
-opens a page; behind another app a quiet page stands still, and one with a sound goes on, which only the bridge's word for the sound makes so; a link opens a
+opens a page, and the one of its two scripts that is in the lists is never asked for; behind another app a quiet page stands still, and one with a sound goes on, which only the bridge's word for the sound makes so; a link opens a
 second page; `history.back()` of that page brings the first. Plain has no button for the page before yet. A phone that freezes an app sooner than others would
 fail the part with the sound. It refuses a device that has Plain Dev, installs the app and takes it away. The pages play silence. About a minute.
 Exit 1: something is not as it must be. Exit 2: refused.
@@ -30,6 +30,7 @@ const born = Date.now() % 1e6, n = 8000 * 120, d = new DataView(new ArrayBuffer(
 [...'WAVEfmt '].forEach((c, i) => d.setUint8(8 + i, c.charCodeAt())); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
 d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true);
 [...'data'].forEach((c, i) => d.setUint8(36 + i, c.charCodeAt())); d.setUint32(40, n, true); new Uint8Array(d.buffer, 44).fill(128);
+for (const listed of ['free', 'prebid-library']) document.head.append(Object.assign(document.createElement('script'), { src: `/${listed}.js?NAME` }));
 a.src = URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
 setInterval(() => fetch(`/beat?page=NAME&born=${born}&played=${Math.round(a.currentTime * 1000)}`), 200)</script>"""
 
@@ -39,6 +40,8 @@ class Pages(http.server.BaseHTTPRequestHandler):
         asked = urlsplit(self.path)
         if asked.path == "/beat":
             self.server.beats.append((time.monotonic(), dict(parse_qsl(asked.query))))
+        if asked.path.endswith(".js"):
+            self.server.scripts.add(self.path)
         text = PAGE.replace("NAME", asked.path[1:]).encode() if asked.path in ("/one", "/two") else b""
         self.send_response(200 if text or asked.path == "/beat" else 404)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -70,7 +73,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Pages)
-    server.beats = []
+    server.beats, server.scripts = [], set()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]
     phone = session.Phone(session.APP)
@@ -103,6 +106,11 @@ def main():
         phone.input("text", f"http://127.0.0.1:{port}/one")
         phone.input("keyevent", "KEYCODE_ENTER")
         first = beat("an address opens its page", lambda said: said["page"] == "one")
+        beat("its scripts were asked for", lambda said: "/free.js?one" in server.scripts)
+        time.sleep(1)
+        if "/prebid-library.js?one" in server.scripts:
+            raise Wrong("a listed script went out: the blocker does not answer in this app")
+        print("  passed: a listed script did not go out", flush=True)
         same = lambda said: said["page"] == "one" and said["born"] == first["born"]
 
         phone.input("keyevent", "KEYCODE_HOME")

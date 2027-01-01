@@ -11,6 +11,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.profileWipeTimeout
 import com.plainbrowser.engine.web.EngineProfile
 import com.plainbrowser.engine.web.EngineProfiles
+import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.placeOfMark
 import com.plainbrowser.engine.web.wipeInPasses
 import java.io.File
@@ -31,10 +32,28 @@ import org.json.JSONTokener
 
 /** The one file that asks the engine for a profile, and gives one to a view (`sourceRules`; docs/plan/02, 2.5). Main thread, once the engine has started. */
 @SuppressLint("RequiresFeature")
-internal class WebViewProfiles(private val access: EngineAccess, private val folder: () -> File) : EngineProfiles {
+internal class WebViewProfiles(private val access: EngineAccess, private val rules: (isPrivate: Boolean) -> PageRules, private val folder: () -> File) : EngineProfiles {
     override fun names() = access.profiles().allProfileNames.filterTo(LinkedHashSet()) { it != Profile.DEFAULT_PROFILE_NAME }
 
-    override fun make(name: String): EngineProfile = Of(access.profiles().getOrCreateProfile(name), access.supports(WebViewFeature.GET_COOKIE_INFO))
+    /**
+     * Its workers have the rules from the first moment on: an earlier launch may have left some. Whether it is a private session's is known only once a view gets it ([give]). Until then nobody
+     * can have chosen anything in it.
+     */
+    override fun make(name: String): EngineProfile =
+        Of(access.profiles().getOrCreateProfile(name).also { if (name !in guarded) guard(it, name, isPrivate = false) }, access.supports(WebViewFeature.GET_COOKIE_INFO))
+
+    /** Whose rules the workers of each profile have. */
+    private val guarded = HashMap<String, Boolean>()
+
+    private fun guard(profile: Profile, name: String, isPrivate: Boolean) {
+        if (guarded.put(name, isPrivate) != isPrivate) profile.serviceWorkerController.setServiceWorkerClient(WebViewWorkers(rules(isPrivate)))
+    }
+
+    /** Before anything else is done with [view]. The engine takes no name that it does not know. */
+    fun give(view: WebView, name: String, isPrivate: Boolean) {
+        access.profiles().getProfile(name)?.let { guard(it, name, isPrivate) }
+        WebViewCompat.setProfile(view, name)
+    }
 
     /** It throws for a profile that this process has loaded. */
     override fun delete(name: String) = try { access.profiles().deleteProfile(name) } catch (_: IllegalStateException) { false }
@@ -109,8 +128,5 @@ internal class WebViewProfiles(private val access: EngineAccess, private val fol
 
         /** What a reader of JSON says at the end of a text. */
         private const val NOTHING = '\u0000'
-
-        /** Before anything else is done with [view]. The engine takes no name that it does not know. */
-        fun give(view: WebView, profile: String) = WebViewCompat.setProfile(view, profile)
     }
 }

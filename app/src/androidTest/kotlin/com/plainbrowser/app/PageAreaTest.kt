@@ -48,7 +48,6 @@ class PageAreaTest {
         override fun loadFromOrigin(address: String, isReturn: Boolean) = Unit
         override fun historySteps(forward: Boolean, limit: Int) = emptyList<HistoryStep>()
         override fun go(step: HistoryStep) = Unit
-        override fun leaveRefused() = false
         override fun close() = Unit
     }
 

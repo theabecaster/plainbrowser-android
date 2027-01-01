@@ -840,6 +840,23 @@ decides the rest.
 - **Site choices for blocking follow the iPhone's `SiteKey`** (`core/browser-core`), held to its recorded answers: `www.` is dropped, and an entry covers its subdomains.
 - **Taking a site out of a list takes out every entry that covers it** (`SiteOverlay`), or the switch would do nothing on a subdomain. A private session sees the stored lists, also when
   they change later; its own choices go over them and are never written.
+- **The first page of a launch waits for the rules and for the choices, and for nothing else of the blocker** (`PageBlocker`). Both are read beside the engine's start, and
+  of the choices only the four that say what a page may load and open (`SiteChoices.loadFirst`). The question itself waits, away from the main thread, so a page, a worker and a preview cannot go past it. The main thread hears
+  "not known yet", which counts as no answer: the request that follows asks again.
+- **A service worker has the blocker from the moment Plain takes its profile** (`WebViewProfiles`), in every launch,
+  since an earlier one may have left it. It has the regular tabs' rules until a private view gets the profile. Its loads say themselves where it is. One that does not say has no
+  exception. The loads of a preview are blocked as those of a tab; the reader's and a post's pages are Plain's own.
+- **A stopped load fails as one without a network,** for a script, a picture, `fetch` and a worker alike, as on the iPhone. A page could take an answer with a status for the site's own, and sign the person out on a 403. WebView has no
+  such answer for an app; a body that cannot be opened gives it (`NoWay`). A page and a frame get an empty document instead: for an error WebView shows a page of its own, in a frame too.
+  What tells a frame from a `fetch` is the header `Upgrade-Insecure-Requests` beside an `Accept` for HTML, because WebView shows an app no `Sec-Fetch-Dest` (it is asked first).
+- **A page that a service worker fetches is judged as a page** (`WebViewWorkers`). WebView does not name it one, so its headers do, and they are the same for a frame of the worker's own site.
+  So a frame is judged as a page where the worker of its own site answers for it. An advert's frame on somebody's page meets this only if the advert's site has a worker of its own; without one it is
+  judged as a frame. A script that sets both headers by hand passes for a page too. The other way would stop pages that a worker brings, which costs more. Only a GET and a POST count, and `Sec-Fetch-Dest` decides
+  wherever WebView shows it: one that says it is a frame is judged as a load, and still gets an empty document.
+- **While a page is on its way, a load that names neither page has nobody's exceptions** (`PageLineage`). WebView tells of the new page a moment after its first loads, and a load too many
+  that is stopped on the page before is the smaller harm. One that names nobody keeps those of the site that a link stays in. After a form it does not: WebView shows no redirect of one, and the page that comes may be of any site.
+- **WebSockets and WebRTC are not judged:** `shouldInterceptRequest` hears of neither. Nor is the redirect of a load that is no page: only its first address is asked about.
+- **A page that the rules stopped is a page that failed** (`LoadFailure.BlockedByPlain`), with the page before still there or with an entry of its own, so Back needs no way of its own.
 - **The Privacy Report counts what the iPhone's can count** (`TrackerJudge`), so the numbers of both phones compare: images, scripts, styles and media that the network rules stopped,
   named by the iPhone's index. Fetches, pings, fonts and frames are left out. A load whose kind WebView leaves open counts without a type, so a few fetches are among them.
 - **The report has a matcher of its own** (`AddressExpression`). A page chooses its addresses, and `java.util.regex` goes back at every `.*`: one of 4,096 characters, made for a rule with four of them, keeps it busy for seconds.
@@ -1500,7 +1517,7 @@ Measured on WebView 159 in a view with `javaScriptEnabled = false`: no world say
 
 ## 2026-12-29: Page rules are asked beside the main thread, and what keeps the order (7.4)
 
-`PageDecisions` asks the `PageRules` of a tab's pages. Until the blocker comes (7.8) there is no rule: nothing is asked then, and no load waits for a thread.
+`PageDecisions` asks the `PageRules` of a tab's pages. They are the content blocker's (`PageBlocker`). An app without its files has none: nothing is asked then, and no load waits for a thread.
 
 **A load of the app waits for its answer before WebView hears of it.** In that moment WebView still works on what came before. So this order must hold, and step 7.5 builds on it:
 

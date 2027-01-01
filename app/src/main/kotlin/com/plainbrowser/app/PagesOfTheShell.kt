@@ -34,7 +34,8 @@ internal val WITHOUT_A_PLACE = setOf(
 )
 
 /** The shell for the pages of all tabs. Main thread. */
-internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit, override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks) : TabShell {
+internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit, override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks, private val forgetPrivate: () -> Unit) : TabShell {
+    override fun privateSessionEnded() = forgetPrivate()
     override val searchEngine get() = FixedChoices.defaultSearchEngine
     override fun openInApp(tab: EngineTab, address: String) = (window(tab.id) as? OpenWindow)?.let { links.opens(address, it) } == true
 

@@ -31,7 +31,8 @@ import org.junit.Test
 
 /** The pool over a real engine, with room for one page. A process has one pool, so the tests share it. */
 class WebViewPoolTests {
-    private class Shell : TabShell {
+    internal class Shell : TabShell {
+        override fun privateSessionEnded() = Unit
         val said = mutableListOf<String>()
         lateinit var window: WindowEngines
         var child: EngineTab? = null

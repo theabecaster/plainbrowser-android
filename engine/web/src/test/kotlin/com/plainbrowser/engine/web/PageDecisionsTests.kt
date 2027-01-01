@@ -17,7 +17,9 @@ class PageDecisionsTests {
     private val rules = object : PageRules {
         override var hasAny = true
         var fails = false
-        override fun stops(address: String): Boolean {
+        var isAwaited = false
+        override fun stops(address: String): Boolean? {
+            if (isAwaited) return null
             asked += address
             check(!fails)
             return address == listed
@@ -265,6 +267,25 @@ class PageDecisionsTests {
         assertTrue(decisions.request(listed))
         decisions.committed(listed)
         assertEquals(emptyList<String>(), pages)
+    }
+
+    /** On the main thread, while the rules are read: that is no answer, and whoever comes next asks. */
+    @Test fun anAddressNobodyCouldAnswerForIsAskedAboutAgain() {
+        rules.isAwaited = true
+        assertFalse(decisions.link(listed, isRedirect = false))
+        rules.isAwaited = false
+        assertTrue(decisions.request(listed), "its first request is refused")
+        decisions.committed(listed)
+        assertTrue(decisions.isRefused)
+        rules.isAwaited = true
+        assertFalse(decisions.link(a, isRedirect = false))
+        assertFalse(decisions.link(listed, isRedirect = true))
+        rules.isAwaited = false
+        decisions.committed(listed)
+        assertTrue(decisions.isAsking, "a redirect has no request of its own, so its page is asked about")
+        answer()
+        assertTrue(decisions.isRefused)
+        assertEquals(listOf(listed, listed), asked)
     }
 
     @Test fun rulesThatFailStopNothing() {
