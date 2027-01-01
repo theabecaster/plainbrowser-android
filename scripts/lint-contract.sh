@@ -18,6 +18,7 @@ parts=(
   "python3 tools/web-scripts/web-scripts.py check"
   "python3 tools/blocklists/snapshot.py check"
   "python3 tools/blocklists/crates.py check"
+  "python3 tools/licences/licences.py check"
   "python3 scripts/lib/select_tests.py --lint"
   "python3 scripts/lib/layout_bans.py"
   "python3 scripts/lib/test_sleeps.py"

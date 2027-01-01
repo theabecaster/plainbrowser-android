@@ -1,0 +1,25 @@
+What others made and this app contains: its name, its licence, and the file here with the text or the notice.
+
+androidx.concurrent:concurrent-futures-ktx:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.customview:customview:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.fragment:fragment:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-livedata:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-service:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.loader:loader:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.room:room-common-jvm:2.7.0	Apache-2.0	Apache-2.0-license.txt
+androidx.room:room-common:2.7.0	Apache-2.0	Apache-2.0-license.txt
+androidx.room:room-runtime-android:2.7.0	Apache-2.0	Apache-2.0-license.txt
+androidx.room:room-runtime:2.7.0	Apache-2.0	Apache-2.0-license.txt
+androidx.sqlite:sqlite-android:2.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.sqlite:sqlite-framework-android:2.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.sqlite:sqlite-framework:2.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.sqlite:sqlite:2.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.tracing:tracing-ktx:1.2.0	Apache-2.0	Apache-2.0-license.txt
+androidx.viewpager:viewpager:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.work:work-runtime:2.12.0	Apache-2.0	Apache-2.0-license.txt
+com.google.android.gms:play-services-auth-blockstore:16.4.0	Google's terms	google-licenses.txt
+com.google.android.gms:play-services-base:18.5.0	Google's terms	google-licenses.txt
+com.google.android.gms:play-services-basement:18.4.0	Google's terms	google-licenses.txt
+com.google.android.gms:play-services-tasks:18.2.0	Google's terms	google-licenses.txt
+org.bouncycastle:bcprov-jdk18on:1.87	MIT	bcprov-jdk18on-license.txt

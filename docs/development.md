@@ -597,6 +597,7 @@ build/cargo/release/examples/first tools/blocklists/raw contract/vectors/browser
   asked of them. `tests/parity.rs` turns the iPhone's compiled rules back into lines and asks engines built from those. It needs an iPhone checkout once:
   `tools/blocklists/compiled.sh <iOS checkout>`, then `cargo test --profile quick -p blocklists --test parity -- --ignored --nocapture`.
 - **A new list, a new crate version:** `snapshot.py check` and `crates.py check` run in the lint. `crates.py write` writes the licences anew, after `cargo fetch`.
+- **A new or changed library, crate, font, sound or file of somebody else:** the lint says what has no entry. `python3 tools/licences/licences.py write` makes the files of the app anew, once a build has fetched the library; what is no library and no crate gets a row in `tools/licences/own.tsv`.
   Nothing here downloads a list. A refresh follows plan 02, 2.4.
 - **After any change to the Rust, its tool or the lists build all three parts again.** They carry one name (`tools/blocklists/identity.py`), and Gradle refuses
   a library and engine files that are not of the checkout. `identity.py check build/blocker` says which part is old.

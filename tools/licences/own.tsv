@@ -1,0 +1,17 @@
+# What others made and the app contains, besides the libraries of Gradle and the crates: those are in app/gradle.lockfile and crates.tsv. Tab-separated.
+# what	licence	its text and notices, each "file in the repo > file in the app"; those without ">" are in the app under their own name	where it is: folders and files, or -
+Plain	AGPL-3.0-only	LICENSE > AGPL-3.0-license.txt	ui/feature/sheets/src/main/res/raw/help.json
+Apache License 2.0	Apache-2.0	contract/web-scripts/Apache-2.0.txt > Apache-2.0-license.txt	-
+Mozilla Public License 2.0	MPL-2.0	contract/blocklists/MPL-2.0.txt > MPL-2.0-license.txt	-
+Rust's standard library, as part of the blocker (https://github.com/rust-lang/rust)	Apache-2.0	-	-
+SQLite 3 (https://sqlite.org)	public domain	-	core/sqlite-native/src/main/c/sqlite/
+GRDB.swift 7.12, parts (https://github.com/groue/GRDB.swift)	MIT	tools/licences/texts/grdb-license.txt > grdb-license.txt	core/sqlite/src/main/kotlin/
+Public Suffix List (https://publicsuffix.org/list/)	MPL-2.0	-	contract/public-suffix/
+Unicode's tables (https://www.unicode.org)	Unicode-3.0	core/browser-core/licenses/unicode.txt > unicode-license.txt	core/browser-core/src/main/kotlin/
+Readability (https://github.com/mozilla/readability)	Apache-2.0	contract/web-scripts/NOTICE.txt > readability-notice.txt, contract/web-scripts/Readability-LICENSE.md > readability-license.txt	contract/web-scripts/
+autoconsent and its rules (https://github.com/duckduckgo/autoconsent)	MPL-2.0	contract/blocklists/rules-NOTICE.txt > autoconsent-notice.txt	contract/blocklists/
+EasyList, EasyPrivacy, EasyList Cookie List	GPL-3.0-or-later, CC-BY-3.0	tools/blocklists/GPL-3.0.txt > GPL-3.0-license.txt, tools/blocklists/raw/NOTICE.txt > block-lists-notice.txt	tools/blocklists/raw/
+The rules of Plain's own block lists	GPL-3.0-or-later	contract/blocklists/NOTICE.txt > block-rules-notice.txt	contract/blocklists/
+Plain Serif, made from Source Serif	OFL-1.1	ui/design-system/src/main/assets/licenses/source-serif.txt	ui/design-system/src/main/res/font/plain_serif.ttf, ui/design-system/src/main/assets/licenses/
+Material Symbols (https://fonts.google.com/icons)	Apache-2.0	ui/design-system/src/main/assets/licenses/material-symbols.txt	ui/design-system/src/main/assets/licenses/
+The intro's music	CC0-1.0, CC-BY-4.0	contract/soundtrack/NOTICE.txt > music-notice.txt	contract/soundtrack/

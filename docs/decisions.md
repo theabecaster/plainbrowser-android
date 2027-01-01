@@ -21,6 +21,8 @@ Plain is AGPL-3.0-only. These files come from others or are made from their work
 | 12 cases of ed25519-speccheck | `contract/vectors/messages/signatures.json` | Apache-2.0 (the text as above) |
 | Gradle's wrapper | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Apache-2.0 (the text as above) |
 
+**The app carries the texts and notices as files** (`assets/licenses`, `licenses.txt` is the list): of each library in a release, each crate of the blocker, and what this table names. No screen shows them. `tools/licences/licences.py` makes them from the lock files and `tools/licences/own.tsv`, and the lint fails when something in the app has no entry. Of a choice of licences the app takes Apache-2.0, or else MIT. A release without Google's parts has no file about them.
+
 Libraries that Gradle fetches are not in the repo: `gradle/dependency-table.tsv` and `gradle/licenses.tsv` say which may be linked. The web pages, files and pictures that tests use are made up for the tests.
 
 ## 2026-12-07: Android lives in its own repo

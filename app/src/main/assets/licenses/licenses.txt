@@ -1,0 +1,152 @@
+What others made and this app contains: its name, its licence, and the file here with the text or the notice.
+
+adblock 0.14.0	MPL-2.0	MPL-2.0-license.txt, adblock-license.txt
+addr 0.15.6	Apache-2.0	Apache-2.0-license.txt
+aho-corasick 1.1.5	MIT	aho-corasick-license.txt
+androidx.activity:activity-compose:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.activity:activity-ktx:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.activity:activity:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.annotation:annotation-experimental:1.4.1	Apache-2.0	Apache-2.0-license.txt
+androidx.annotation:annotation-jvm:1.10.0	Apache-2.0	Apache-2.0-license.txt
+androidx.annotation:annotation:1.10.0	Apache-2.0	Apache-2.0-license.txt
+androidx.arch.core:core-common:2.2.0	Apache-2.0	Apache-2.0-license.txt
+androidx.arch.core:core-runtime:2.2.0	Apache-2.0	Apache-2.0-license.txt
+androidx.autofill:autofill:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.collection:collection-jvm:1.6.0	Apache-2.0	Apache-2.0-license.txt
+androidx.collection:collection-ktx:1.6.0	Apache-2.0	Apache-2.0-license.txt
+androidx.collection:collection:1.6.0	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.animation:animation-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.animation:animation-core-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.animation:animation-core:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.animation:animation:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.foundation:foundation-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.foundation:foundation-layout-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.foundation:foundation-layout:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.foundation:foundation:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material3:material3-android:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material3:material3-ripple-android:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material3:material3-ripple:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material3:material3:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material:material-ripple-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.material:material-ripple:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-annotation-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-annotation:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-retain-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-retain:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-saveable-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime-saveable:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.runtime:runtime:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-geometry-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-geometry:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-graphics-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-graphics:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-text-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-text:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-unit-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-unit:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-util-android:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui-util:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose.ui:ui:1.13.1	Apache-2.0	Apache-2.0-license.txt
+androidx.compose:compose-bom:2026.12.00	Apache-2.0	Apache-2.0-license.txt
+androidx.concurrent:concurrent-futures:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.core:core-ktx:1.19.0	Apache-2.0	Apache-2.0-license.txt
+androidx.core:core-viewtree:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.core:core:1.19.0	Apache-2.0	Apache-2.0-license.txt
+androidx.customview:customview-poolingcontainer:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.emoji2:emoji2:1.7.0	Apache-2.0	Apache-2.0-license.txt
+androidx.graphics:graphics-path:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.graphics:graphics-shapes-android:1.0.1	Apache-2.0	Apache-2.0-license.txt
+androidx.graphics:graphics-shapes:1.0.1	Apache-2.0	Apache-2.0-license.txt
+androidx.interpolator:interpolator:1.0.0	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-common-java8:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-common-jvm:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-common:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-livedata-core:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-process:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime-android:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime-compose-android:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime-compose:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime-ktx:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-runtime:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-viewmodel-android:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.lifecycle:lifecycle-viewmodel:2.11.1	Apache-2.0	Apache-2.0-license.txt
+androidx.navigationevent:navigationevent-android:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.navigationevent:navigationevent-compose-android:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.navigationevent:navigationevent-compose:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.navigationevent:navigationevent:1.1.0	Apache-2.0	Apache-2.0-license.txt
+androidx.profileinstaller:profileinstaller:1.4.0	Apache-2.0	Apache-2.0-license.txt
+androidx.savedstate:savedstate-android:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.savedstate:savedstate-compose-android:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.savedstate:savedstate-compose:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.savedstate:savedstate-ktx:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.savedstate:savedstate:1.5.0	Apache-2.0	Apache-2.0-license.txt
+androidx.startup:startup-runtime:1.2.0	Apache-2.0	Apache-2.0-license.txt
+androidx.tracing:tracing:1.2.0	Apache-2.0	Apache-2.0-license.txt
+androidx.versionedparcelable:versionedparcelable:1.1.1	Apache-2.0	Apache-2.0-license.txt
+androidx.webkit:webkit:1.18.0	Apache-2.0	Apache-2.0-license.txt
+androidx.window:window-core-android:1.5.1	Apache-2.0	Apache-2.0-license.txt
+androidx.window:window-core:1.5.1	Apache-2.0	Apache-2.0-license.txt
+androidx.window:window:1.5.1	Apache-2.0	Apache-2.0-license.txt
+Apache License 2.0	Apache-2.0	Apache-2.0-license.txt
+arrayvec 0.7.9	Apache-2.0	Apache-2.0-license.txt
+autoconsent and its rules (https://github.com/duckduckgo/autoconsent)	MPL-2.0	autoconsent-notice.txt
+base64 0.23.1	Apache-2.0	Apache-2.0-license.txt
+bitflags 2.13.2	Apache-2.0	Apache-2.0-license.txt
+com.google.guava:listenablefuture:1.0	Apache-2.0	Apache-2.0-license.txt
+com.squareup.okhttp3:okhttp-android:5.5.1	Apache-2.0	Apache-2.0-license.txt
+com.squareup.okhttp3:okhttp:5.5.1	Apache-2.0	Apache-2.0-license.txt
+com.squareup.okio:okio-jvm:3.18.1	Apache-2.0	Apache-2.0-license.txt
+com.squareup.okio:okio:3.18.1	Apache-2.0	Apache-2.0-license.txt
+EasyList, EasyPrivacy, EasyList Cookie List	GPL-3.0-or-later, CC-BY-3.0	GPL-3.0-license.txt, block-lists-notice.txt
+either 1.19.0	Apache-2.0	Apache-2.0-license.txt
+flatbuffers 25.12.19	Apache-2.0	Apache-2.0-license.txt
+GRDB.swift 7.12, parts (https://github.com/groue/GRDB.swift)	MIT	grdb-license.txt
+idna 1.1.0	Apache-2.0	Apache-2.0-license.txt
+idna_adapter 1.0.0	Apache-2.0	Apache-2.0-license.txt
+itertools 0.14.0	Apache-2.0	Apache-2.0-license.txt
+itoa 1.0.19	Apache-2.0	Apache-2.0-license.txt
+Material Symbols (https://fonts.google.com/icons)	Apache-2.0	material-symbols.txt
+memchr 2.8.4	MIT	memchr-license.txt
+Mozilla Public License 2.0	MPL-2.0	MPL-2.0-license.txt
+org.jetbrains.kotlin:kotlin-stdlib:2.5.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-serialization-bom:1.7.3	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains:annotations:13.0	Apache-2.0	Apache-2.0-license.txt
+org.jetbrains:annotations:23.0.0	Apache-2.0	Apache-2.0-license.txt
+org.jspecify:jspecify:1.0.0	Apache-2.0	Apache-2.0-license.txt
+percent-encoding 2.3.2	Apache-2.0	Apache-2.0-license.txt
+Plain	AGPL-3.0-only	AGPL-3.0-license.txt
+Plain Serif, made from Source Serif	OFL-1.1	source-serif.txt
+psl 2.1.284	Apache-2.0	Apache-2.0-license.txt
+psl-types 2.0.11	Apache-2.0	Apache-2.0-license.txt
+Public Suffix List (https://publicsuffix.org/list/)	MPL-2.0	MPL-2.0-license.txt
+Readability (https://github.com/mozilla/readability)	Apache-2.0	readability-notice.txt, readability-license.txt
+regex 1.13.2	Apache-2.0	Apache-2.0-license.txt
+regex-automata 0.4.19	Apache-2.0	Apache-2.0-license.txt
+regex-syntax 0.8.12	Apache-2.0	Apache-2.0-license.txt
+Rust's standard library, as part of the blocker (https://github.com/rust-lang/rust)	Apache-2.0	Apache-2.0-license.txt
+rustc-hash 2.1.5	Apache-2.0	Apache-2.0-license.txt
+seahash 4.1.0	MIT	seahash-license.txt
+serde 1.0.230	Apache-2.0	Apache-2.0-license.txt
+serde_core 1.0.230	Apache-2.0	Apache-2.0-license.txt
+serde_json 1.0.157	Apache-2.0	Apache-2.0-license.txt
+smallvec 1.16.7	Apache-2.0	Apache-2.0-license.txt
+SQLite 3 (https://sqlite.org)	public domain	
+The intro's music	CC0-1.0, CC-BY-4.0	music-notice.txt
+The rules of Plain's own block lists	GPL-3.0-or-later	block-rules-notice.txt
+thiserror 1.0.69	Apache-2.0	Apache-2.0-license.txt
+Unicode's tables (https://www.unicode.org)	Unicode-3.0	unicode-license.txt
+utf8_iter 1.1.0	Apache-2.0	Apache-2.0-license.txt
+utf_types 1.0.0	Apache-2.0	Apache-2.0-license.txt
+zmij 1.0.23	MIT	zmij-license.txt
