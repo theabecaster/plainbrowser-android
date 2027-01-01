@@ -52,13 +52,15 @@ suspend fun AppDatabase.visits(text: String, limit: Int): List<HistoryVisit> {
  * The pages visited last, one for each address as the address bar counts them, for the open address bar before anything is typed. Reads the newest
  * `recentPagesScan` visits, however many there are, so a page seen many times in a row takes one place. A visit without a title has its page's.
  */
-suspend fun AppDatabase.recentPages(limit: Int): List<PageCandidate> = if (limit <= 0) emptyList() else writer.read { db ->
+suspend fun AppDatabase.recentPages(limit: Int): List<PageCandidate> = if (limit <= 0) emptyList() else writer.read { recentPages(it, limit) }
+
+internal fun recentPages(db: Database, limit: Int): List<PageCandidate> {
     val visits = newestVisits(db, FixedChoices.recentPagesScan).distinctBy { AddressBarSuggestions.addressKey(it.url) }.take(limit)
     val untitled = visits.filter { it.title.isNullOrEmpty() }.map { it.url }
     val titles = if (untitled.isEmpty()) emptyMap() else db.fetchAll(
         "SELECT url, title FROM historyPlace WHERE url IN (${questionMarks(untitled.size)})", StatementArguments.of(untitled),
     ) { it.text(0) to it.text(1) }.toMap()
-    visits.map { PageCandidate(it.url, it.title?.ifEmpty { null } ?: titles[it.url], frecency = null, isFavorite = false) }
+    return visits.map { PageCandidate(it.url, it.title?.ifEmpty { null } ?: titles[it.url], frecency = null, isFavorite = false) }
 }
 
 /**

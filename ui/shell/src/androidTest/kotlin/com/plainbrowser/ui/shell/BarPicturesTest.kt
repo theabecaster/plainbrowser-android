@@ -96,8 +96,29 @@ class BarPicturesTest {
         }
     }) {}
 
-    private class Reminding(isDone: Boolean) : SearchSource {
-        override val untyped = listOf<SearchRow>(SearchRow.DefaultBrowser(isDone))
+    // Beside the iPhone's focus-1-start-focus.png: its favorites and its recent pages.
+    @Test fun fieldUntyped() = untyped("field-untyped")
+    @Test fun fieldUntypedByNight() = untyped("field-untyped-night", isDark = true)
+    @Test fun fieldUntypedPrivate() = untyped("field-untyped-private", isPrivate = true)
+    @Test fun fieldUntypedLargeText() = untyped("field-untyped-large-text", fontScale = 2f)
+    @Test fun fieldUntypedNarrow() = untyped("field-untyped-360", width = 360)
+    @Test fun fieldUntypedMirrored() = untyped("field-untyped-arabic", language = "ar")
+    @Test fun fieldWithNothingKept() = untyped("field-first", Untyped(listOf(SearchRow.Hint(isPrivate = false)), emptyList()))
+    @Test fun fieldWithNothingKeptPrivate() = untyped("field-first-private", Untyped(listOf(SearchRow.Hint(isPrivate = true)), emptyList()), isPrivate = true)
+    private fun untyped(name: String, source: Untyped? = null, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en", width: Int = 402) {
+        fun page(title: String, address: String, isSaved: Boolean = false) = AddressBarSuggestion.Page("https://$address", title, isFavorite = false, isSaved = isSaved)
+        val favorites = listOf("Wikipedia" to "wikipedia.org", "Hacker News" to "news.ycombinator.com", "GitHub" to "github.com", "Apple Developer" to "developer.apple.com", "The Verge" to "theverge.com", "Heron" to "heron.example")
+        val recent = listOf(page("iPhone - Apple", "apple.com/iphone/"), page("A farewell to Arc", "arc.net/blog/farewell"), page("Food \u2014 The New York Times", "nytimes.com/section/food"), page("Liquid glass \u2014 Wikipedia", "en.wikipedia.org/wiki/Liquid_glass"))
+        val rows = if (isPrivate) listOf(SearchRow.Suggested(page("Saved for later", "arc.net/later", isSaved = true))) else recent.map { SearchRow.Suggested(it) } + SearchRow.Closed(UUID.randomUUID(), "https://localhost/long", "Plain Long Read", 1)
+        screen(name, isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language, width = width, height = 874, typed = "") {
+            it.source = source ?: Untyped(rows, favorites.map { (title, address) -> page(title, address) })
+            it.untypedChanged()
+        }
+    }
+
+    private class Reminding(isDone: Boolean) : Untyped(listOf(SearchRow.DefaultBrowser(isDone)), emptyList())
+
+    private open class Untyped(override val untyped: List<SearchRow>, override val favorites: List<AddressBarSuggestion.Page>) : SearchSource {
         override fun opened(comesBack: Boolean) = Unit
         override fun find(typed: String) = Unit
         override fun stop() = Unit
@@ -217,6 +238,7 @@ class BarPicturesTest {
         val screen = onMain {
             val place = activity.looking(isDark, isPrivate, fontScale, language, density)
             val screen = BrowserScreen(place, WindowMemory().values(UUID.randomUUID(), isPrivate), FirstFrame().apply { drawn() }, KeyHandOff { act -> activity.window.decorView.post(act) }, Nothing, more = more)
+            screen.layoutDirection = place.resources.configuration.layoutDirection
             fun px(dp: Int) = (dp * place.resources.displayMetrics.density).roundToInt()
             activity.setContentView(FrameLayout(activity).apply { setBackgroundColor(Color.GRAY); addView(screen, FrameLayout.LayoutParams(px(width), px(height), Gravity.CENTER_HORIZONTAL)) })
             screen.show(ChromeState(hasTab = true, hasPage = true, isWebPage = isWebPage, canGoBack = true, listCount = 2, others = 1, pageAppearance = appearance, pageAppearanceIsOwn = appearance != PageAppearance.Off), PillPage("https://birds.example/", isPrivate = isPrivate), HistoryReach(back = true), site)

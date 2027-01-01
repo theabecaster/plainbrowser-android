@@ -26,6 +26,11 @@ import kotlinx.coroutines.launch
  * @param history the one of a profile, null when that was deleted
  */
 class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.System::now, private val history: suspend (ProfileID) -> HistoryRecorder?) {
+    /** Told at once of each visit that is kept, on the thread that tells. */
+    var noted: ((profile: ProfileID, address: String, title: String) -> Unit)? = null
+    /** As [noted], of each title that came after its visit. The visit may have been deleted since. */
+    var renamed: ((profile: ProfileID, address: String, title: String) -> Unit)? = null
+
     private class Told(val profile: ProfileID, val write: (HistoryRecorder) -> Unit)
 
     private class Last(val address: String, val at: Instant, val profile: ProfileID)
@@ -56,6 +61,7 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
         val visit = HistoryVisit(address, title.ifEmpty { null }, now(), kind)
         last = Last(address, visit.visitedAt, tab.profileID)
         tell(tab.profileID) { it.record(visit) }
+        noted?.invoke(tab.profileID, address, title)
     }
 
     /** For the last visit alone, and only if it was to [address]: a title never lands on another one. */
@@ -63,6 +69,7 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
         val last = last
         if (!isKept(tab, address) || title.isEmpty() || last?.address != address || last.profile != tab.profileID) return
         tell(tab.profileID) { it.recordTitle(title, address, last.at) }
+        renamed?.invoke(tab.profileID, address, title)
     }
 
     /** A page row or a completion was taken for what was typed, and comes first for it from now on. A private tab teaches the address field nothing. */
@@ -126,6 +133,22 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
             } finally { done.complete(isWhole) }
         }
         return done.await() && isAllWritten
+    }
+
+    /** False: something that was told of [profile] is not in its database. Another one that cannot be written does not count. */
+    suspend fun settle(profile: ProfileID): Boolean {
+        if (isAllWritten) return true
+        val done = CompletableDeferred<Boolean>()
+        val _ = told.trySend {
+            var isWhole = false
+            try {
+                deliver()
+                val recorder = recorder(profile)
+                recorder?.flush()
+                isWhole = waiting.none { it.profile == profile } && recorder?.isAllWritten != false
+            } finally { done.complete(isWhole) }
+        }
+        return done.await()
     }
 
     /** For leaving: all that was told is in the database, or failed and is kept, also what another flush has begun to write. Opens none that nobody told anything. */

@@ -51,6 +51,21 @@ class HistoryTests {
         assertEquals(emptyList<Any>(), database.recentPages(0))
     }
 
+    @Test fun theEmptyFieldHasAPageInOnePlaceOnly() = inMemory { database ->
+        val _ = database.addFavorite("https://f.example/", "F")
+        database.apply(listOf("a", "b", "c", "d", "e", "f", "g").mapIndexed { at, name -> change("https://$name.example", name, at = at) })
+        for ((at, name) in listOf("old", "read", "new").withIndex()) {
+            val _ = database.saveForLater(SavedPage("https://$name.example", name), kotlin.time.Instant.fromEpochSeconds(at.toLong()))
+        }
+        val content = database.emptyFieldContent()
+        assertEquals(listOf("https://f.example/"), content.favorites.map { it.url })
+        assertEquals(listOf("g", "e", "d", "c", "b", "a"), content.recent.map { it.title }, "more than are shown")
+        assertEquals(listOf("new", "read"), content.unread.map { it.title })
+        database.markReadingListRead("https://read.example")
+        database.markReadingListRead("https://new.example")
+        assertEquals(listOf("old"), database.emptyFieldContent().unread.map { it.title })
+    }
+
     /** The iPhone's own answers, for accents, other scripts, signs and what FTS5 takes for its own words. */
     @Test fun typedTextFindsWhatItFindsOnTheIPhone() = inMemory { database ->
         val contract = storageContract("fts-normalization.json")

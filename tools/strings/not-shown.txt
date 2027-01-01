@@ -407,3 +407,4 @@ platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.k
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	default browser	the identity of a row, compared and never shown
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/MenuBehind.kt	menu glass	the name of a thread
 ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/PrivacyReportModel.kt	Row	the name of a type in a log, never shown
+ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	Closed	toString, for a log: no title of a page in it

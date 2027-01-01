@@ -440,6 +440,12 @@ def glasses():
     return [(circle(250, 480, 160) + circle(710, 480, 160) + "M410,465Q480,430 550,465M90,480H35M870,480H925", LINE, None)]
 
 
+def fieldglass():
+    """Two lenses, a tube over each that narrows to the eye, and the bridge between them."""
+    return [(circle(235, 640, 175) + circle(725, 640, 175) + "M67,590L152,265C163,222 190,200 232,200L305,200C352,200 380,228 380,275L380,540M893,590L808,265C797,222 770,200 728,200L655,200"
+             "C608,200 580,228 580,275L580,540M380,400L580,400M410,640L550,640", LINE, None)]
+
+
 def gear():
     """Eight teeth around a ring."""
     teeth, rim, root, centre = 8, 385, 300, SIDE / 2
@@ -606,7 +612,7 @@ SIGNS = {
     "answer": lambda _: answer(), "pages": lambda _: pages(), "file": lambda _: file(), "somebody": lambda _: somebody(),
     "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
-    "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
+    "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "fieldglass": lambda _: fieldglass(), "gear": lambda _: gear(),
     "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],

@@ -8,8 +8,10 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.TextPaint
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
@@ -40,6 +42,7 @@ import org.junit.runner.RunWith
 class SearchRowsTest {
     private val picks = ArrayList<SearchRow>()
     private val closes = ArrayList<SearchRow>()
+    private var edits = 0
 
     private fun page(name: String, title: String? = "About $name", isFavorite: Boolean = false, isSaved: Boolean = false) =
         SearchRow.Suggested(AddressBarSuggestion.Page("https://www.$name.com/path", title, isFavorite, isSaved))
@@ -54,7 +57,7 @@ class SearchRowsTest {
         val rows = onMain {
             val context = activity.looking(isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language)
             val density = context.resources.displayMetrics.density
-            SearchRows(context, { closes += it }) { picks += it }.also { list ->
+            SearchRows(context, { closes += it }, { edits++ }) { picks += it }.also { list ->
                 val place = FrameLayout(context)
                 // The window turns round for a language only as a whole.
                 place.layoutDirection = context.resources.configuration.layoutDirection
@@ -67,7 +70,7 @@ class SearchRowsTest {
     }
 
     private val SearchRows.content get() = getChildAt(0) as ViewGroup
-    private val SearchRows.all get() = (0 until content.childCount).map { content.getChildAt(it) as SuggestionRow }
+    private val SearchRows.all get() = (0 until content.childCount).mapNotNull { content.getChildAt(it) as? SuggestionRow }
     private fun SearchRows.row(place: Int) = all.single { it.place == place && !it.isLeaving }
     private fun SearchRows.put(vararg next: SearchRow) {
         onMain { show(next.toList()) }
@@ -470,6 +473,300 @@ class SearchRowsTest {
         list.settled(3)
         assertTrue("the control: the views stand in another order", onMain { list.all.map { it.place } } != listOf(0, 1, 2))
         assertEquals(listOf(0, 1, 2), onMain { list.heard().map { (it as SuggestionRow).place } })
+    }
+
+    // The favorites over the rows.
+
+    private val birds = listOf("heron", "egret", "stork", "crane", "ibis", "wren", "robin", "finch").map { AddressBarSuggestion.Page("https://www.$it.com/", it.replaceFirstChar(Char::uppercase), isFavorite = true) }
+    private val SearchRows.strip get() = content.findViewById<FavoritesStrip>(R.id.searchFavorites)
+    private val FavoritesStrip.tiles get() = (getChildAt(0) as ViewGroup).let { all -> (0 until all.childCount).map(all::getChildAt) }
+    private fun SearchRows.put(favorites: List<AddressBarSuggestion.Page>, vararg next: SearchRow) {
+        onMain { show(next.toList(), favorites); showNow() }
+        frames(2)
+    }
+    private fun SearchRows.drag(fromX: Float, fromY: Float, byX: Float, byY: Float, steps: Int = 10) = onMain {
+        val down = SystemClock.uptimeMillis()
+        fun tell(action: Int, share: Float, at: Long) = MotionEvent.obtain(down, at, action, fromX + byX * share, fromY + byY * share, 0).also { dispatchTouchEvent(it); it.recycle() }
+        tell(MotionEvent.ACTION_DOWN, 0f, down)
+        for (step in 1..steps) tell(MotionEvent.ACTION_MOVE, step / steps.toFloat(), down + 16L * step)
+        tell(MotionEvent.ACTION_UP, 1f, down + 16L * steps + 300)
+    }
+
+    @Test
+    fun theFavoritesHaveTheIPhonesPlaces() = showing { list ->
+        list.put(birds, page("owl"))
+        val strip = onMain { list.strip }
+        assertEquals("the strip", strip.dp(88f), strip.height.toFloat(), 0.6f)
+        assertEquals("the first row", strip.dp(88f), onMain { list.row(0).top }.toFloat(), 0.6f)
+        for (place in 0..2) {
+            val tile = onMain { strip.tiles[place] }
+            val picture = onMain { Bitmap.createBitmap(tile.width, tile.height, Bitmap.Config.ARGB_8888).also { tile.draw(Canvas(it)) } }
+            val disc = Bitmap.createBitmap(picture, 0, 0, picture.width, tile.dp(53f).toInt()).ink()!!
+            assertEquals("the disc is round", tile.dp(52f), disc.width().toFloat(), 2f)
+            assertEquals(tile.dp(52f), disc.height().toFloat(), 2f)
+            assertEquals("one every 76", tile.dp(76f * place + 34f), tile.left + disc.exactCenterX(), 2f)
+            assertEquals("under the field", tile.dp(8f), tile.top.toFloat(), 1f)
+            val name = Bitmap.createBitmap(picture, 0, tile.dp(54f).toInt(), picture.width, picture.height - tile.dp(54f).toInt()).ink()!!
+            assertTrue("the name is whole", name.bottom + tile.dp(54f) < tile.height - 1)
+        }
+    }
+
+    @Test
+    fun aFavoriteIsTakenAndHeldAndOneThatLeavesIsNeither() = showing { list ->
+        list.put(birds, page("owl"), page("kite"))
+        val y = onMain { list.dp(34f) }
+        list.finger(y, y, x = onMain { list.dp(76f + 34f) })
+        eventually("the second", listOf<SearchRow>(SearchRow.Suggested(birds[1]))) { picks.toList() }
+        val held = onMain { list.strip.tiles[0].performLongClick() }
+        assertEquals(true to 1, held to edits)
+        onMain { list.show(listOf(page("hawk"), page("lark"))); list.showNow() }
+        assertTrue("it leaves", onMain { list.strip.isLeaving })
+        assertEquals("nor by TalkBack", 1, onMain { list.strip.tiles[0].performLongClick(); list.strip.tiles[0].performClick(); edits })
+        assertEquals(1, onMain { picks.size })
+        frames(1)
+        list.finger(y, y, x = onMain { list.dp(34f) })
+        eventually("the row that stands there now", SearchRow.Suggested((page("hawk") as SearchRow.Suggested).suggestion) as SearchRow) { picks.last() }
+        list.settled(2)
+        assertEquals(View.GONE, onMain { list.strip.visibility })
+    }
+
+    /** The rows under it stand elsewhere then: they fade too, and none slides. */
+    @Test
+    fun typingAndErasingTenTimesLeavesNothingBehind() = showing { list ->
+        val typed = arrayOf<SearchRow>(page("owl"), search("owls"))
+        val untyped = listOf<SearchRow>(page("owl"), page("kite"))
+        list.put(birds, *untyped.toTypedArray())
+        val slid = ArrayList<String>()
+        val high = onMain { list.dp(52f) }
+        val stop = eachFrame {
+            for (row in list.all) if (row.isLaidOut && listOf(0f, list.dp(88f)).none { from -> abs((row.top - from) / high - ((row.top - from) / high).roundToInt()) < 0.03f }) slid += "${row.top}"
+        }
+        repeat(10) {
+            onMain { list.show(typed.toList()); list.showNow() }
+            frames(it % 4)
+            onMain { list.show(untyped, birds); list.showNow() }
+            frames(it % 3)
+        }
+        list.settled(2)
+        assertEquals("the favorites are back", listOf(1f, 0f), onMain { listOf(list.strip.alpha, list.strip.top.toFloat()) })
+        onMain { list.show(typed.toList()); list.showNow() }
+        list.settled(2)
+        stop()
+        assertEquals(emptyList<String>(), slid)
+        assertEquals(View.GONE to 0, onMain { list.strip.visibility to list.row(0).top })
+        assertEquals("nothing for TalkBack", listOf(0, 1), onMain { list.heard().map { (it as SuggestionRow).place } })
+    }
+
+    /** Each with a slant of 30 degrees. The quick one has as few moves as a finger has; the first of them only says whose it is. */
+    @Test
+    fun sidewaysIsTheFavoritesAndDownIsTheLists() = showing(high = 200) { list ->
+        list.put(birds, *many())
+        val (x, y) = onMain { list.dp(200f) to list.dp(40f) }
+        for (steps in listOf(10, 3)) {
+            onMain { list.strip.scrollTo(0, 0) }
+            list.drag(x, y, -list.dp(100f), -list.dp(57f), steps)
+            assertTrue("sideways in $steps: ${onMain { list.strip.scrollX }}", onMain { list.strip.scrollX } > 0)
+            assertEquals("and not down", 0, onMain { list.scrollY })
+        }
+        onMain { list.strip.scrollTo(0, 0) }
+        list.drag(x, y, -list.dp(20f), -list.dp(35f))
+        assertTrue("down", onMain { list.scrollY } > 0)
+        assertEquals(0, onMain { list.strip.scrollX })
+        assertEquals("no drag takes one", 0, onMain { picks.size })
+    }
+
+    @Test
+    fun ofHundredsOnlyThoseThatOneSeesAreMade() = showing { list ->
+        val many = List(400) { AddressBarSuggestion.Page("https://bird$it.example/", "Bird $it", isFavorite = true) }
+        list.put(many)
+        // 360 wide: five are seen, and two wait at each end.
+        fun views() = onMain { list.strip.tiles.size }
+        assertTrue("${views()}", views() in 5..10)
+        for (to in 0..400 step 7) {
+            onMain { list.strip.scrollTo((to * list.dp(76f)).toInt(), 0) }
+            assertTrue("${views()} at $to", views() in 5..10)
+            assertTrue("whole at $to", onMain { list.strip.run { tiles.first().left <= scrollX && tiles.last().right >= scrollX + width - dp(8f) } })
+        }
+        frames(3)
+        val made = onMain { list.strip.tiles.toSet() }
+        onMain { list.strip.scrollBy(-list.dp(76f).toInt() * 3, 0) }
+        assertTrue("they are used again", onMain { list.strip.tiles.count { it in made } } >= 5)
+        assertEquals("in the order that one sees", onMain { list.strip.tiles.map { it.left }.sorted() }, onMain { list.strip.tiles.map { it.left } })
+        onMain { list.strip.scrollTo(Int.MAX_VALUE / 2, 0) }
+        assertEquals("the last one", "favorite.399", onMain { list.strip.tiles.last().createAccessibilityNodeInfo().viewIdResourceName })
+        assertEquals("to its edge", onMain { list.strip.tiles.last().right }.toFloat(), onMain { list.strip.scrollX + list.strip.width }.toFloat(), 1f)
+        list.put(birds.take(2))
+        assertEquals(2 to 0, onMain { list.strip.tiles.size to list.strip.scrollX })
+        list.put(many)
+        onMain { list.layoutParams = list.layoutParams.apply { width = list.dp(200f).toInt() } }
+        eventually("a narrow one needs fewer", true) { list.strip.tiles.size in 3..7 }
+    }
+
+    /** One finger's events, as they come: another list may come in between. */
+    private inner class Finger(private val list: SearchRows, private val x: Float, private val y: Float) {
+        private val down = SystemClock.uptimeMillis()
+        fun tell(action: Int) = onMain { MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0).also { list.dispatchTouchEvent(it); it.recycle() } }
+    }
+    /** So long that Android would have told of a hold. */
+    private fun holdTime() {
+        val end = SystemClock.uptimeMillis() + ViewConfiguration.getLongPressTimeout() + 200
+        while (SystemClock.uptimeMillis() < end) frames(1)
+    }
+
+    /** Its place has another one when the finger lifts, or stays down. */
+    @Test
+    fun aFingerOpensTheFavoriteThatItWentDownOnOrNothing() = showing { list ->
+        list.put(birds)
+        val finger = Finger(list, onMain { list.dp(34f) }, onMain { list.dp(34f) })
+        finger.tell(MotionEvent.ACTION_DOWN)
+        list.put(birds.drop(1))
+        finger.tell(MotionEvent.ACTION_UP)
+        frames(5)
+        finger.tell(MotionEvent.ACTION_DOWN)
+        list.put(birds.drop(2))
+        holdTime()
+        finger.tell(MotionEvent.ACTION_UP)
+        frames(5)
+        assertEquals(emptyList<SearchRow>() to 0, onMain { picks.toList() to edits })
+        finger.tell(MotionEvent.ACTION_DOWN)
+        list.put(birds.drop(2).map { it.copy(title = "Another name") })
+        finger.tell(MotionEvent.ACTION_UP)
+        eventually("the same page is meant", birds[2].url) { ((picks.singleOrNull() as? SearchRow.Suggested)?.suggestion as? AddressBarSuggestion.Page)?.url }
+    }
+
+    /** Erased before the rows came: the circles are live again, and the finger of before has nothing. */
+    @Test
+    fun withTheFirstLetterTheFavoritesTakeNothingUntilTheyAreThereAnew() = showing { list ->
+        list.put(birds, page("owl"))
+        val finger = Finger(list, onMain { list.dp(34f) }, onMain { list.dp(34f) })
+        finger.tell(MotionEvent.ACTION_DOWN)
+        onMain { list.typing() }
+        assertEquals("seen, and nothing for TalkBack", true to true, onMain { list.strip.isShown to list.heard().all { it is SuggestionRow } })
+        assertTrue("its press is over", onMain { list.strip.tiles.none { it.isPressed } })
+        list.put(birds, page("owl"))
+        holdTime()
+        finger.tell(MotionEvent.ACTION_UP)
+        frames(5)
+        assertEquals(emptyList<SearchRow>() to 0, onMain { picks.toList() to edits })
+        onMain { list.typing() }
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) finger.tell(action)
+        frames(5)
+        assertEquals(0, onMain { picks.size })
+        list.put(birds, page("owl"))
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) finger.tell(action)
+        eventually("a new press", 1) { picks.size }
+        assertTrue(onMain { list.heard().any { it !is SuggestionRow } })
+    }
+
+    /** The first opens what it is on, though the second came down and lifted beside it. */
+    @Test
+    fun aSecondFingerOnTheFavoritesDoesNothing() = showing { list ->
+        list.put(birds)
+        val at = onMain { listOf(list.dp(34f), list.dp(34f + 76f)) }
+        val y = onMain { list.dp(34f) }
+        val down = SystemClock.uptimeMillis()
+        fun tell(action: Int, vararg fingers: Int) = onMain {
+            val which = Array(fingers.size) { MotionEvent.PointerProperties().apply { id = fingers[it]; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+            val where = Array(fingers.size) { MotionEvent.PointerCoords().apply { x = at[fingers[it]]; this.y = y; pressure = 1f; size = 1f } }
+            MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, fingers.size, which, where, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).also { list.dispatchTouchEvent(it); it.recycle() }
+        }
+        val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+        tell(MotionEvent.ACTION_DOWN, 0)
+        tell(MotionEvent.ACTION_POINTER_DOWN or second, 0, 1)
+        assertEquals("one is pressed", listOf(0), onMain { list.strip.tiles.indices.filter { list.strip.tiles[it].isPressed } })
+        tell(MotionEvent.ACTION_POINTER_UP or second, 0, 1)
+        tell(MotionEvent.ACTION_UP, 0)
+        eventually("the first finger's", listOf<SearchRow>(SearchRow.Suggested(birds[0]))) { picks.toList() }
+        tell(MotionEvent.ACTION_DOWN, 0)
+        tell(MotionEvent.ACTION_POINTER_DOWN or second, 0, 1)
+        tell(MotionEvent.ACTION_POINTER_UP, 0, 1)
+        tell(MotionEvent.ACTION_UP, 1)
+        frames(5)
+        assertEquals("the one that stays takes nothing", List(2) { SearchRow.Suggested(birds[0]) }, onMain { picks.toList() })
+    }
+
+    @Test
+    fun aStripThatIsGoneIsNotMeasured() = showing { list ->
+        list.put(birds, page("owl"))
+        list.put(page("owl"))
+        eventually("it is gone", View.GONE) { list.strip.visibility }
+        onMain { list.strip.requestLayout(); list.layoutParams = list.layoutParams.apply { width = list.dp(300f).toInt() } }
+        frames(3)
+        assertEquals(onMain { list.dp(360f).roundToInt() }, onMain { list.strip.measuredWidth })
+        list.put(birds, page("owl"))
+        eventually("it comes back as wide as the list", onMain { list.width }) { list.strip.width }
+    }
+
+    @Test
+    fun strangeNamesAreSigns() = showing { list ->
+        val face = "\uD83D\uDC69\u200D\uD83D\uDE80"
+        fun named(title: String?, url: String = "https://www.heron.com/") = AddressBarSuggestion.Page(url, title, isFavorite = true)
+        list.put(listOf(named(null), named("  "), named("$face moon"), named("x".repeat(65_536)), named("\u0637\u064a\u0648\u0631"), named(null, "data:,")))
+        val heard = onMain { list.strip.tiles.map { it.createAccessibilityNodeInfo().text.toString() } }
+        assertEquals("as the iPhone: a name is what is not empty", listOf("heron.com", "  ", "$face moon"), heard.take(3))
+        assertEquals("data:,", heard.last())
+        for ((place, tile) in onMain { list.strip.tiles }.withIndex()) {
+            val picture = onMain { Bitmap.createBitmap(tile.width, tile.height, Bitmap.Config.ARGB_8888).also { tile.draw(Canvas(it)) } }
+            // The disc's own colour stands beside the letter.
+            val disc = picture.getPixel(tile.width / 2, tile.dp(4f).toInt())
+            val across = (tile.width / 2 - tile.dp(14f).toInt())..(tile.width / 2 + tile.dp(14f).toInt())
+            val inked = across.sumOf { x -> (tile.dp(12f).toInt()..tile.dp(40f).toInt()).count { picture.getPixel(x, it) != disc } }
+            assertEquals("a letter on $place: $inked", place != 1, inked > 20)
+        }
+    }
+
+    /** The largest text: the names stop growing where they would leave the strip. Mirrored: the first stands at the right. */
+    @Test
+    fun largeAndMirroredTheyFit() {
+        showing(fontScale = 2f) { list ->
+            list.put(birds)
+            val tile = onMain { list.strip.tiles[1] }
+            val picture = onMain { Bitmap.createBitmap(tile.width, tile.height, Bitmap.Config.ARGB_8888).also { tile.draw(Canvas(it)) } }
+            assertTrue("the name is whole", picture.ink()!!.bottom < tile.height)
+        }
+        showing(language = "ar") { list ->
+            list.put(birds)
+            frames(3)
+            val strip = onMain { list.strip }
+            assertEquals("the first is at the right end", onMain { strip.scrollX + strip.width }, onMain { strip.tiles[0].right })
+            assertTrue("the second left of it", onMain { strip.tiles[1].right < strip.tiles[0].left })
+        }
+    }
+
+    /** Closing the reminder is the person's own act: the rows under it keep their views and move up. */
+    @Test
+    fun underAClosedRowTheOthersMoveUp() = showing { list ->
+        list.put(birds, reminds, page("owl"), page("kite"))
+        val (owl, from) = onMain { list.row(1).let { it to it.top } }
+        val seen = ArrayList<Float>()
+        val stop = eachFrame { seen += owl.y }
+        onMain { list.closesGap(); list.show(listOf(page("owl"), page("kite")), birds); list.showNow() }
+        list.settled(2)
+        eventually("at its place", onMain { list.dp(88f) }) { owl.y }
+        stop()
+        assertSame(owl, onMain { list.row(0) })
+        assertTrue("it began where it was: $seen", seen.first { it != from.toFloat() } > from - list.dp(30f))
+        assertTrue("it was seen on its way", seen.count { it < from - 2 && it > list.dp(90f) } > 1)
+        assertEquals("never back", seen.sortedDescending(), seen)
+    }
+
+    @Test
+    fun aClosedTabAndASentenceSayWhatTheyAre() = showing { list ->
+        val batch = UUID.randomUUID()
+        list.put(
+            SearchRow.Closed(batch, "https://www.heron.com/a", "Herons", 1), SearchRow.Closed(batch, "https://www.heron.com/a", "", 3),
+            SearchRow.Closed(batch, null, null, 1), SearchRow.Hint(isPrivate = false), SearchRow.Hint(isPrivate = true),
+        )
+        val nodes = onMain { (0..4).map { list.row(it).createAccessibilityNodeInfo() } }
+        assertEquals(
+            listOf(
+                "Herons, heron.com/a", "heron.com/a, and 2 more tabs", "Closed Tab", "Pages you visit and your favorites show up here.",
+                "Private tab: Plain keeps no history of the pages you visit here.",
+            ), nodes.map { it.text.toString() },
+        )
+        assertEquals(listOf("focus.closed.0", "focus.closed.1", "focus.closed.2", "focus.hint", "focus.hint"), nodes.map { it.viewIdResourceName })
+        assertEquals(listOf(true, true, true, false, false), nodes.map { it.isClickable })
+        assertEquals("Reopens the closed tab", nodes[0].actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label)
     }
 
     /** In Android's own order for TalkBack. */

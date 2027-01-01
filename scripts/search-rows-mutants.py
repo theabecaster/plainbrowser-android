@@ -4,7 +4,7 @@ what a pick teaches, which row stands nearest the field, and how one list become
 
 scripts/search-rows-mutants.py [part of a name ...]
 
-Runs in the job queue, half a minute for each rule: ask for "app:", "reminder:", "question:", "shell:" or "store:". Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
+Runs in the job queue, half a minute for each rule: ask for "app:", "empty:", "reminder:", "question:", "shell:" or "store:". Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
 """
 import pathlib
 import sys
@@ -14,6 +14,7 @@ import mutants  # noqa: E402
 
 DATES, REMINDER, REMINDS, QUESTION = "StoredBrowserAsks.kt", "BrowserReminder.kt", "ReminderRow.kt", "BrowserQuestion.kt"
 SEARCH, PAGES, TABS, WINDOWS, ROWS, TURN, HISTORY = "WindowSearch.kt", "LocalPages.kt", "OpenTabRows.kt", "WindowRegistry.kt", "SearchRow.kt", "RowTurn.kt", "HistorySearch.kt"
+EMPTY, READS, OFPROFILE, VISITS = "EmptyFieldPages.kt", "EmptyFieldReads.kt", "EmptyFieldOfProfile.kt", "Visits.kt"
 
 APP = [
     ("app: a private tab's pick is learned", SEARCH, "typed.takeIf { !isPrivate() }", "typed"),
@@ -22,7 +23,7 @@ APP = [
     ("app: an emptied field still listens", SEARCH, "        typed = null\n        pages = null\n        matches", "        pages = null\n        matches"),
     ("app: a closed field reads on", SEARCH, "        matches = emptyList()\n        local.stop()\n", "        matches = emptyList()\n"),
     ("app: nothing is read ahead", SEARCH, "try { readAhead(profile) }", "try { }"),
-    ("app: the reading ahead outlives the field", SEARCH, "        stop()\n        ahead?.cancel()\n", "        stop()\n"),
+    ("app: the reading ahead outlives the field", SEARCH, "        forget()\n        ahead?.cancel()\n", "        forget()\n"),
     ("app: a reading ahead that fails ends the app", SEARCH, "throw stopped } catch (_: Exception) { }", "throw stopped }"),
     ("app: the stored tabs are not asked again", SEARCH, "        typed?.let(::find)\n", ""),
     ("app: the empty tab stays behind", SEARCH, "store.discard(left)", "Unit"),
@@ -45,6 +46,40 @@ APP = [
     ("app: the reminder goes with the view of its field", SEARCH, "    fun end() {\n", "    fun end() {\n        reminder?.fieldClosed()\n"),
     ("app: a view that went closes the field of the next one", SEARCH, "if (!hasLeft) reminder", "reminder"),
     ("app: the reminder closes the field", SEARCH, "                reminder?.picked()\n                return false", "                reminder?.picked()\n                return true"),
+    ("empty: rows come before the pages are read", SEARCH, "+ it.rows }.orEmpty()", "+ it.rows } ?: listOfNotNull(reminder?.row)"),
+    ("empty: another owner sees the rows", SEARCH, "offered?.takeIf { it.owner == owner }", "offered"),
+    ("empty: another profile's pages never come", SEARCH, "if (owner == followed) rows.tabsChanged() else storeChanged()", "rows.tabsChanged()"),
+    ("empty: pages come before the stored tabs", SEARCH, "if (places.areTabsRead) kept", "if (true) kept"),
+    ("empty: what a delete left does not come back", SEARCH, "            now.before != null -> afterDelete(now, now.before, content)\n", ""),
+    ("empty: a delete brings other pages in between", SEARCH, "&& left.none { it.visited != null }) offer()", ") offer()"),
+    ("empty: nothing comes where a delete left nothing", SEARCH, "before.isEmpty() || before.any { it.visited != null } && left.none { it.visited != null }", "before.isEmpty()"),
+    ("empty: a close that is gone stays after a delete", SEARCH, "row !is SearchRow.Closed || store().recentlyClosed.any { it.id == row.batch }", "true"),
+    ("empty: the sentence stands while more may be there", SEARCH, "if (pages.isPart) Offered", "if (false) Offered"),
+    ("empty: a closed tab that is gone keeps the field", SEARCH, "                places.reopen(row.batch)\n", "                places.reopen(row.batch)\n                return store().recentlyClosed.any { it.id == row.batch }\n"),
+    ("empty: an open field changes under the finger", SEARCH, "            else -> return\n        }\n        places.untypedChanged()", "            else -> offer()\n        }\n        places.untypedChanged()"),
+    ("empty: what was deleted stays in an open field", SEARCH, "            pages.isPart -> offered = ", "            false -> offered = "),
+    ("empty: an edit is not seen", SEARCH, "hasEdited && now.favorites", "false && now.favorites"),
+    ("empty: an edit never ends", SEARCH, "        offered = null\n        hasEdited = false\n", "        offered = null\n"),
+    ("empty: who erases finds the old rows", SEARCH, "        if (wasTyped) offer()\n", ""),
+    ("empty: a closed field listens on", SEARCH, "        leavePages?.invoke()\n        leavePages = null\n        pagesOfOwner = null\n", ""),
+    ("empty: a private field offers closed tabs", EMPTY, "    if (isPrivate) return if", "    if (false) return if"),
+    ("empty: the page on the screen is offered", EMPTY, "    if (page != null) taken += AddressBarSuggestions.addressKey(page)\n", ""),
+    ("empty: a closed page stands there twice", EMPTY, "    closed.mapNotNullTo(taken) { row -> row.url?.let(AddressBarSuggestions::addressKey) }\n", ""),
+    ("empty: the sentence stands over a favorite", EMPTY, "closed.isEmpty() && content.favorites.isEmpty() && ", "closed.isEmpty() && "),
+    ("empty: another profile's closes", EMPTY, "it.profileID == profile && !it.isPrivate", "!it.isPrivate"),
+    ("empty: the oldest closes", EMPTY, "recentlyClosed.asReversed()", "recentlyClosed"),
+    ("empty: an old read replaces a visit", EMPTY, "while (before != turns)", "while (false)"),
+    ("empty: a read from before a delete counts", EMPTY, "                    turns++\n", ""),
+    ("empty: deleted pages wait for a read", EMPTY, "                    content?.let { put(it.copy(recent = emptyList()), isPart = true) }\n", ""),
+    ("empty: a visited favorite is recent too", EMPTY, "            if (content.favorites.any { it.isIt() }) return\n", ""),
+    ("empty: a visit without a title loses the page's", EMPTY, " ?: content.recent.firstOrNull { it.isIt() }?.title", ""),
+    ("empty: a read that fails empties the field", EMPTY, "if (!hasFailed) put(", "if (true) put("),
+    ("empty: a read that failed is the last", EMPTY, "if (hasFailed) { val _ = asks?.trySend(Unit) }", ""),
+    ("empty: a late title brings a page back", EMPTY, "content.recent.map { if (AddressBarSuggestions.addressKey(it.url) == key) it.copy(title = title) else it }", "listOf(KeptPage(address, title)) + content.recent"),
+    ("empty: what is not written counts as read", OFPROFILE, "        check(settle(profile)) { \"visits are not written\" }\n", "        val _ = settle(profile)\n"),
+    ("empty: a title is told as a visit", VISITS, "renamed?.invoke(", "noted?.invoke("),
+    ("empty: a broken profile holds up another one", VISITS, "waiting.none { it.profile == profile } && recorder?.isAllWritten != false", "isAllWritten"),
+    ("empty: a profile that could not be read never is", EMPTY, " finally { isFollowed = false }", ""),
     ("reminder: in private too", REMINDS, "if (places.isRegular && ", "if ("),
     ("reminder: in the field of a page", REMINDS, "(places.isFreshSearch || places.isEmpty) && ", ""),
     ("reminder: not in a start's search over a page", REMINDS, "(places.isFreshSearch || places.isEmpty)", "places.isEmpty"),
@@ -97,6 +132,8 @@ SHELL = [
     ("shell: rows move for a completion that is not shown", ROWS, "if (found == null || shown != null) rows else rows(null)", "rows"),
     ("shell: a row that moved keeps its view", TURN, "RowPlace(identity, place).let { here[it] ?: going[it] }", "(shown + leaving).find { row -> at(row).identity == identity }"),
     ("shell: a row on its way out is made anew", TURN, " ?: going[it]", ""),
+    ("shell: rows stay though the favorites went", TURN, "                isMoved -> next.map { null }\n", ""),
+    ("shell: under a closed row the others are made anew", TURN, "                closesGap -> shown.associateBy { at(it).identity }.let { all -> next.map(all::get) }\n", ""),
     ("shell: the list stays scrolled over another first row", TURN, "goesToTop = next.firstOrNull() != shown.firstOrNull()?.let { at(it).identity }", "goesToTop = false"),
     ("shell: each list goes to the top", TURN, "goesToTop = next.firstOrNull() != shown.firstOrNull()?.let { at(it).identity }", "goesToTop = true"),
     ("shell: the first rows fade in", TURN, "fadesIn = shown.isNotEmpty() || leaving.isNotEmpty()", "fadesIn = true"),
@@ -108,16 +145,18 @@ STORE = [
     ("store: a day that cannot be read is none", DATES, " && isWhole(it.daysSeen, \"seenAt\", it.seenAt)", ""),
     ("store: a broken date beside no count is none", DATES, "fields.containsKey(name) == (count > 0) && ", ""),
     ("store: the day Plain was met is not kept", DATES, ").also(::save)", ")"),
+    ("store: a favorite is recent too", READS, ".filter { AddressBarSuggestions.addressKey(it.url) !in keys }", ""),
+    ("store: what was read is offered as unread", READS, ".filter { !it.isRead }", ""),
     ("store: the wrong index is read ahead", HISTORY, "count(substr(block, -1)) FROM historyLead_data", "count(*) FROM historyLead_idx"),
     ("store: no search is made ahead", HISTORY, "    val _ = writer.read { HistorySearch.matches(it, HistoryQuery(HistorySearch.AHEAD_TEXT), FixedChoices.maxPageSuggestions) }\n", ""),
     ("store: the search ahead leaves the large index alone", HISTORY, 'AHEAD_TEXT = "zq"', 'AHEAD_TEXT = "z"'),
     ("store: one block is read ahead", HISTORY, "count(substr(block, -1)) FROM historyLead_data", "count(substr(block, -1)) FROM (SELECT block FROM historyLead_data LIMIT 1)"),
 ]
 SETS = [
-    (APP, {SEARCH: ["WindowSearchTests"], PAGES: ["LocalPagesTests"], TABS: ["OpenTabRowsTests"], WINDOWS: ["WindowRegistryTests"],
+    (APP, {SEARCH: ["WindowSearchTests"], EMPTY: ["EmptyFieldPagesTests"], OFPROFILE: ["EmptyFieldPagesTests"], VISITS: ["TabPagesTests"], PAGES: ["LocalPagesTests"], TABS: ["OpenTabRowsTests"], WINDOWS: ["WindowRegistryTests"],
            REMINDER: ["ReminderRowTests"], REMINDS: ["ReminderRowTests"], QUESTION: ["BrowserQuestionTests"]}, "app", "testDevFullDebugUnitTest"),
     (SHELL, {ROWS: ["FoundRowsTests"], TURN: ["RowTurnTests"]}, "ui/shell", "testDebugUnitTest"),
-    (STORE, {HISTORY: ["HistorySearchTests"], DATES: ["StoredBrowserAsksTests"]}, "core/storage", "test"),
+    (STORE, {HISTORY: ["HistorySearchTests"], READS: ["HistoryTests"], DATES: ["StoredBrowserAsksTests"]}, "core/storage", "test"),
 ]
 if __name__ == "__main__":
     # A set of which no name was asked for has nothing to do.

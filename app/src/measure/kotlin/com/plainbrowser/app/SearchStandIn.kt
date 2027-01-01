@@ -10,7 +10,7 @@ import com.plainbrowser.ui.shell.R
 import com.plainbrowser.ui.shell.SearchRow
 
 /**
- * What the measured search has in it before anything is typed, until P3-09 brings that: `search.rows` pages, as the search's own rows. With `search.holdMs` the main
+ * What the measured search has in it before anything is typed, in place of the pages a person kept: `search.rows` pages, as the search's own rows. With `search.holdMs` the main
  * thread stands still for that long in the middle of each opening.
  */
 internal class SearchStandIn private constructor(private val decor: View, private val hold: Long) : ViewTreeObserver.OnPreDrawListener {

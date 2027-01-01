@@ -12,11 +12,19 @@ internal data class RowPlace(val identity: String, val place: Int)
  */
 internal class RowTurn<Row>(val rows: List<Row?>, val leaves: List<Row>, val goesToTop: Boolean, val fadesIn: Boolean) {
     companion object {
-        /** @param leaving the rows that still fade out */
-        fun <Row> of(next: List<String>, shown: List<Row>, leaving: List<Row>, at: (Row) -> RowPlace): RowTurn<Row> {
+        /**
+         * @param leaving the rows that still fade out
+         * @param isMoved what stands over the rows came or went: each place of the list is elsewhere on the screen now, so none stays
+         * @param closesGap a row was closed by its own button: those under it keep their rows, to move up
+         */
+        fun <Row> of(next: List<String>, shown: List<Row>, leaving: List<Row>, isMoved: Boolean = false, closesGap: Boolean = false, at: (Row) -> RowPlace): RowTurn<Row> {
             val here = shown.associateBy(at)
             val going = leaving.associateBy(at)
-            val rows = next.mapIndexed { place, identity -> RowPlace(identity, place).let { here[it] ?: going[it] } }
+            val rows = when {
+                isMoved -> next.map { null }
+                closesGap -> shown.associateBy { at(it).identity }.let { all -> next.map(all::get) }
+                else -> next.mapIndexed { place, identity -> RowPlace(identity, place).let { here[it] ?: going[it] } }
+            }
             val stay = rows.filterNotNullTo(HashSet())
             return RowTurn(
                 rows, shown.filter { it !in stay },

@@ -411,6 +411,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Coal ends now, also when no tab could be read and so none has said so.
         windows.nextScreen(windows.store.window(id), isPrivate, values)?.let(::change)
         search.storeChanged()
+        // Read now, so that the next opening has it in its first frame.
+        val _ = services.emptyField.of(windows.store.profileID(id))
         gallery.follow()
         settleLaunch()
     }
@@ -1028,17 +1030,18 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun offerReopen(batch: UUID?, message: Int = Words.string.s_tab_closed_1d881d84, button: String = getString(Words.string.s_reopen_a886d1dc)) {
         if (batch == null) return screen.unsay(REOPEN)
         screen.say(Toast(getString(message), button = Toast.Button(button), id = REOPEN) {
-            // The window may have gone private since: there no closed tab comes back.
-            reopened { if (isPrivate) emptyList() else windows.store.reopenClosed(batch, fallbackWindow = id, profile = windows.store.profileID(id)) }
+            reopen(batch)
         })
     }
+
+    /** The window may have gone private since it was offered: there no closed tab comes back. */
+    private fun reopen(batch: UUID) = reopened { if (isPrivate) emptyList() else windows.store.reopenClosed(batch, fallbackWindow = id, profile = windows.store.profileID(id)) }
 
     private fun reopened(reopen: () -> List<TabID>) {
         Signposter.event(Signposts.tabReopen)
         val ids = reopen()
-        if (ids.isEmpty()) return Haptics.play(HapticKind.NothingThere)
-        Haptics.play(HapticKind.Tap)
-        cameBack(ids)
+        Haptics.play(if (ids.isEmpty()) HapticKind.NothingThere else HapticKind.Tap)
+        if (ids.isNotEmpty()) cameBack(ids)
     }
 
     private fun cameBack(ids: List<TabID>) {
@@ -1091,7 +1094,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             val _ = screen.focusField()
         }
         override fun showAllTabs() = gallery.open()
-        override fun reopenClosedTab() = reopened { windows.store.reopenLastClosed(windows.store.profileID(this@BrowserActivity.id), this@BrowserActivity.id) }
+        override fun reopenClosedTab() { reopened { windows.store.reopenLastClosed(windows.store.profileID(this@BrowserActivity.id), this@BrowserActivity.id) } }
         override val canReopen get() = windows.store.canReopen(this@BrowserActivity.id)
         override fun closes(): TabCloses? {
             val tab = windows.store.selectedTabID(id) ?: return null
@@ -1201,7 +1204,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private val search by lazy(LazyThreadSafetyMode.NONE) {
         val read: suspend (ProfileID, String) -> AddressBarCandidates? = { profile, typed -> services.core().databases.database(profile)?.addressBarCandidates(typed) }
         val readAhead: suspend (ProfileID) -> Unit = { services.core().databases.database(it)?.readAddressSearchAhead() }
-        WindowSearch(id, { isPrivate }, { windows.store }, lifecycleScope, read, readAhead, places, reminder = reminder) { screen.found(it) }
+        WindowSearch(id, { isPrivate }, { windows.store }, lifecycleScope, read, readAhead, places, reminder = reminder, kept = services.emptyField) { screen.found(it) }
     }
 
     private val places = object : SearchPlaces {
@@ -1215,6 +1218,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             nothingThere()
             screen.say(Toast(getString(Words.string.s_that_window_was_closed_92893cbb)))
         }
+        override fun address(tab: TabID) = watched?.takeIf { it.id == tab }?.state?.value?.address ?: windows.store.tabs[tab]?.url
+        override fun reopen(batch: UUID) = this@BrowserActivity.reopen(batch)
+        override fun untypedChanged() = screen.untypedChanged()
+        override fun editFavorites() { val _ = screen.present(FAVORITES_SHEET) }
+        override val areTabsRead get() = arePlacesReady
     }
 
     // --- The gallery ---

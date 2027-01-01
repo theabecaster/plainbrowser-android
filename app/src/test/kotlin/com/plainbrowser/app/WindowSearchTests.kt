@@ -12,6 +12,9 @@ import com.plainbrowser.core.storage.AddressBarCandidates
 import com.plainbrowser.platform.android.BrowserRole
 import com.plainbrowser.ui.shell.FoundRows
 import com.plainbrowser.ui.shell.SearchRow
+import com.plainbrowser.core.storage.EmptyFieldContent
+import com.plainbrowser.core.storage.KeptPage
+import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
@@ -50,6 +53,11 @@ class WindowSearchTests {
         override fun comeForward(window: WindowID) = (window in live).also { if (it) asked += "forward" }
         override fun nothingThere() { asked += "bump" }
         override fun windowIsGone() { asked += "gone" }
+        override fun address(tab: TabID) = store.tabs[tab]?.url
+        override fun reopen(batch: UUID) { asked += "reopen ${store.reopenClosed(batch).isNotEmpty()}" }
+        override fun untypedChanged() { asked += "other rows" }
+        override fun editFavorites() { asked += "edit" }
+        override var areTabsRead = true
     }
 
     private val role = MutableStateFlow<BrowserRole?>(BrowserRole.Open)
@@ -145,6 +153,221 @@ class WindowSearchTests {
         search.opened(comesBack = false)
         search.dismiss(SearchRow.DefaultBrowser(isDone = false))
         assertEquals(listOf("other rows") to emptyList<SearchRow>(), asked to search.untyped)
+    }
+
+    // What stands there before anything is typed.
+
+    private val reads = EmptyFieldStub()
+    private val kept = EmptyFieldPages(CoroutineScope(Dispatchers.Unconfined), reads)
+    private val offering by lazy {
+        WindowSearch(here, { isPrivate }, { store }, CoroutineScope(Dispatchers.Unconfined), { _, _ -> null }, {}, places, Dispatchers.Unconfined, row, kept) { told += it }
+    }
+    private val WindowSearch.said get() = favorites.map { it.url } + "|" + untyped.map { if (it is SearchRow.DefaultBrowser) "reminder" else it.said() }
+    private fun keep(vararg recent: String, favorites: List<String> = emptyList()) { reads.content = EmptyFieldContent(favorites.map(::kept), recent.map(::kept), emptyList()) }
+
+    /** The reminder would be pushed down by the favorites that come after it. */
+    @Test fun untilThePagesAreReadNothingStandsThereAndThenAllOfIt() {
+        keep("a", favorites = listOf("f"))
+        reads.gate = CompletableDeferred()
+        offering.opened(comesBack = false)
+        assertEquals(listOf("|"), offering.said)
+        reads.gate!!.complete(Unit)
+        assertEquals(listOf("other rows"), asked)
+        assertEquals(listOf(kept("f").url, "|", "reminder", "a"), offering.said)
+    }
+
+    @Test fun anOpenFieldKeepsItsRowsAndTheNextOneHasTheNewest() {
+        keep("a")
+        offering.opened(comesBack = false)
+        kept.visited(store.profileID(here), kept("b").url, null)
+        keep("c", "b", "a", favorites = listOf("f"))
+        reads.changed()
+        assertEquals("nothing moves under a finger", listOf("|", "reminder", "a"), offering.said)
+        assertEquals(emptyList<String>(), asked)
+        offering.closed()
+        offering.opened(comesBack = false)
+        assertEquals(listOf(kept("f").url, "|", "reminder", "c", "b", "a"), offering.said)
+    }
+
+    @Test fun whoErasesWhatTheyTypedFindsTheNewest() {
+        keep("a")
+        offering.opened(comesBack = false)
+        offering.find("her")
+        keep("b", "a", favorites = listOf("f"))
+        reads.changed()
+        assertEquals("nobody sees them", emptyList<String>(), asked)
+        offering.stop()
+        assertEquals(listOf(kept("f").url, "|", "b", "a"), offering.said)
+    }
+
+    @Test fun whatIsDeletedLeavesAnOpenFieldAtOnce() {
+        keep("a")
+        offering.opened(comesBack = false)
+        keep()
+        reads.gate = CompletableDeferred()
+        reads.deleted()
+        assertEquals("before anything is read again", listOf("|", "reminder"), offering.said)
+        assertEquals(listOf("other rows"), asked)
+        reads.gate!!.complete(Unit)
+        assertEquals("now it is known that nothing is left", listOf("|", "reminder", "hint"), offering.said)
+    }
+
+    /** What another window visited meanwhile does not come in between. */
+    @Test fun whatADeleteLeavesStandsInItsOrderAgain() {
+        keep("a", "b", "c", "d", "e")
+        offering.opened(comesBack = false)
+        keep("x", "a", "c", "d", "e")
+        reads.gate = CompletableDeferred()
+        reads.deleted()
+        assertEquals(listOf("|", "reminder"), offering.said)
+        reads.gate!!.complete(Unit)
+        assertEquals(listOf("|", "reminder", "a", "c", "d"), offering.said)
+        keep("e")
+        reads.deleted()
+        assertEquals("none of them is left, and another one is", listOf("|", "reminder", "e"), offering.said)
+    }
+
+    @Test fun aCloseThatIsGoneLeavesWithWhatWasDeleted() {
+        keep("a")
+        val heron = tab("heron")
+        tab("front")
+        store.close(heron)
+        offering.opened(comesBack = false)
+        assertEquals(listOf("|", "reminder", "a", "closed heron 1"), offering.said)
+        val _ = store.reopenClosed(store.recentlyClosed.last().id)
+        reads.deleted()
+        assertEquals(listOf("|", "reminder", "a"), offering.said)
+    }
+
+    /** Erased between the delete and the read after it. */
+    @Test fun whoErasesInTheMiddleOfADeleteFindsWhatIsLeft() {
+        keep("a", "b")
+        offering.opened(comesBack = false)
+        offering.find("her")
+        keep("b")
+        reads.gate = CompletableDeferred()
+        reads.deleted()
+        offering.stop()
+        assertEquals("and nothing says that there is none", listOf("|"), offering.said)
+        reads.gate!!.complete(Unit)
+        assertEquals(listOf("|", "b"), offering.said)
+    }
+
+    @Test fun pagesThatCouldNotBeReadComeIntoTheNextFieldThatOpens() {
+        reads.fails = true
+        offering.opened(comesBack = false)
+        assertEquals(listOf("|", "reminder"), offering.said)
+        offering.closed()
+        reads.fails = false
+        keep("a")
+        reads.gate = CompletableDeferred()
+        offering.opened(comesBack = false)
+        reads.gate!!.complete(Unit)
+        assertEquals("a", offering.said.last())
+    }
+
+    /** The store may say so before the window has another screen. */
+    @Test fun anotherProfileTakesItsOwnRowsAndNoneOfTheLast() {
+        keep("a", favorites = listOf("f"))
+        offering.opened(comesBack = false)
+        val before = store.profileID(here)
+        keep("w")
+        reads.gate = CompletableDeferred()
+        val _ = store.open(url = "https://front.example/", window = here, profile = store.addProfile("Work"))
+        assertTrue("the control", store.profileID(here) != before)
+        assertEquals("at once", listOf("|"), offering.said)
+        reads.gate!!.complete(Unit)
+        assertEquals(listOf("|", "reminder", "w"), offering.said)
+        asked.clear()
+        kept.visited(before, kept("z").url, null)
+        assertEquals("the one before is not heard any more", emptyList<String>(), asked)
+        assertEquals(listOf("|", "reminder", "w"), offering.said)
+    }
+
+    /** Whoever asks in the middle of a change gets nothing. */
+    @Test fun aFieldThatWentPrivateShowsNothingOfBefore() {
+        keep("a", favorites = listOf("f"))
+        offering.opened(comesBack = false)
+        isPrivate = true
+        assertEquals(listOf("|"), offering.said)
+    }
+
+    /** A window that Android brings back has its field before its tabs. */
+    @Test fun untilTheStoredTabsAreReadTheFieldTakesLettersAndHasNoRows() {
+        keep("a", favorites = listOf("f"))
+        places.areTabsRead = false
+        offering.opened(comesBack = true)
+        assertEquals(listOf("|"), offering.said)
+        assertEquals("nobody's pages are read", 0, reads.asked.size)
+        offering.find("her")
+        offering.stop()
+        assertEquals(listOf("|"), offering.said)
+        places.areTabsRead = true
+        offering.storeChanged()
+        assertEquals(listOf(kept("f").url, "|", "a"), offering.said)
+        assertEquals("other rows", asked.last())
+    }
+
+    @Test fun whoEditsTheFavoritesSeesItAlsoIfItIsWrittenLate() {
+        keep("a", favorites = listOf("f", "g"))
+        offering.opened(comesBack = false)
+        offering.editFavorites()
+        keep("b", "a", favorites = listOf("g"))
+        reads.changed()
+        assertEquals("and the rows stay", listOf(kept("g").url, "|", "reminder", "a"), offering.said)
+        offering.closed()
+        offering.opened(comesBack = false)
+        keep("b", "a", favorites = listOf("g", "h"))
+        reads.changed()
+        assertEquals("the next field has edited nothing", listOf(kept("g").url), offering.favorites.map { it.url })
+    }
+
+    @Test fun aClosedFieldIsToldNothing() {
+        keep("a")
+        offering.opened(comesBack = false)
+        offering.closed()
+        reads.deleted()
+        assertEquals(emptyList<String>(), asked)
+        assertEquals(emptyList<AddressBarSuggestion.Page>() to emptyList<SearchRow>(), offering.favorites to offering.untyped)
+    }
+
+    @Test fun thePageOnTheScreenIsNotAmongThem() {
+        keep("a", "b")
+        val _ = store.open(url = kept("a").url, window = here)
+        offering.opened(comesBack = false)
+        assertEquals(listOf("|", "reminder", "b"), offering.said)
+    }
+
+    /** What was visited and closed in ordinary tabs is not told to a private one. */
+    @Test fun aPrivateFieldHasTheFavoritesAlone() {
+        keep("a", favorites = listOf("f"))
+        val closed = tab("heron")
+        tab("front")
+        store.close(closed)
+        isPrivate = true
+        offering.opened(comesBack = false)
+        assertEquals(listOf(kept("f").url, "|"), offering.said)
+    }
+
+    @Test fun aClosedTabComesBackOnce() {
+        keep()
+        val heron = tab("heron")
+        tab("front")
+        store.close(heron)
+        offering.opened(comesBack = false)
+        val row = offering.untyped.last()
+        assertEquals(SearchRow.Closed(store.recentlyClosed.last().id, "https://heron.example/", "heron", 1), row)
+        assertTrue(offering.pick(row, null))
+        assertTrue("the field closes for one that is gone too", offering.pick(row, null))
+        assertEquals(listOf("reopen true", "reopen false"), asked)
+        assertTrue(heron in store.tabs)
+    }
+
+    @Test fun aSentenceLeadsNowhere() {
+        keep()
+        offering.opened(comesBack = false)
+        assertFalse(offering.pick(offering.untyped.last(), null))
+        assertEquals(emptyList<String>(), asked)
     }
 
     @Test fun theIndexIsReadAheadAsTheFieldOpensAndNobodyWaitsForIt() {

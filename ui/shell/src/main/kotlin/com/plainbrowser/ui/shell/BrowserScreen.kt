@@ -759,10 +759,11 @@ class BrowserScreen(
         if (typed(text) == null) {
             field?.text?.completions?.reset()
             source?.stop()
-            search?.rows?.show(source?.untyped.orEmpty())
+            showUntyped()
             return
         }
         finding = Signposter.begin(Signposts.suggestionsShown)
+        search?.rows?.typing()
         source?.find(text)
     }
 
@@ -776,8 +777,22 @@ class BrowserScreen(
 
     /** [SearchSource.untyped] is another one. It is shown unless something is typed. */
     fun untypedChanged() {
-        if (isFieldOpen && typed(field?.text?.written.orEmpty()) == null) search?.rows?.show(source?.untyped.orEmpty())
+        if (!isFieldOpen || typed(field?.text?.written.orEmpty()) != null) return
+        // The first ones may come while the search is on its way: they wait until it stands.
+        if (isSearchWhole || search?.rows?.isEmpty != true) showUntyped()
     }
+
+    private fun showUntyped() { search?.rows?.show(source?.untyped.orEmpty(), source?.favorites.orEmpty()) }
+
+    /** Edit Favorites, for the strip that was held. */
+    private fun openFavoritesMenu(strip: View) {
+        if (!isFieldOpen || isCoveredButForField) return
+        Signposter.event(Signposts.favoritesMenu)
+        val edit = MenuItem.Action(context.getString(Words.string.s_edit_favorites_ab2990b0), glyph = Glyph.Edit, id = "menu.editFavorites") { source?.editFavorites() }
+        val _ = lazyMenu.value.open(Menu(listOf(MenuSection(listOf(edit)))), strip, context.getString(Words.string.s_favorites_7a1f2a83), isBeside = true, closed = ::gone)
+    }
+
+    private val isCoveredButForField get() = isSheetShown || isMenuShown
 
     /** Whether the reminder's row is before the eyes of whoever uses this window: in a search that is open all the way, with nothing over it. */
     val showsReminder get() = isSearchWhole && isFieldOpen && !isSheetShown && !isMenuShown && !isUnderGallery && search?.rows?.showsReminder == true
@@ -796,6 +811,11 @@ class BrowserScreen(
     fun announce(words: String) { if (isFieldOpen) field?.say(words) }
 
     private enum class Finding { Cancelled }
+
+    private fun close(row: SearchRow) {
+        search?.rows?.closesGap()
+        source?.dismiss(row)
+    }
 
     private fun pick(row: SearchRow, typed: String? = field?.text?.written?.let(::typed)) {
         val source = source
@@ -857,7 +877,10 @@ class BrowserScreen(
 
     private fun arrived(at: Morph) {
         endMorph(at)
-        if (at == Morph.Open) isSearchWhole = true
+        if (at == Morph.Open) {
+            isSearchWhole = true
+            untypedChanged()
+        }
         if (at == Morph.Close) {
             field?.visibility = GONE
             search?.visibility = GONE
@@ -982,7 +1005,7 @@ class BrowserScreen(
             field = it
             it.text.setOnFocusChangeListener { _, _ -> fieldFocusChanged?.invoke() }
             // The card is under the bar that rides up on it, and the field over both.
-            search = SearchSheet(context, ::dismiss, { row -> source?.dismiss(row) }) { row -> pick(row) }.also { sheet ->
+            search = SearchSheet(context, ::dismiss, ::close, ::openFavoritesMenu) { row -> pick(row) }.also { sheet ->
                 sheet.rows.moved = ::lookAtReminder
                 addView(sheet, indexOfChild(bar), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             }

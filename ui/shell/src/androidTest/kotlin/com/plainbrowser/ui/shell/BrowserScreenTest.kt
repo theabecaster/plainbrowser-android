@@ -1121,6 +1121,8 @@ class BrowserScreenTest {
         var answers = true
         fun page(name: String) = AddressBarSuggestion.Page("https://$name.example/", null, isFavorite = false)
         override var untyped = emptyList<SearchRow>()
+        override var favorites = emptyList<AddressBarSuggestion.Page>()
+        override fun editFavorites() { asked += "edit" }
         override fun opened(comesBack: Boolean) { asked += "opened" }
         override fun dismiss(row: SearchRow) { asked += "dismiss ${row.identity}" }
         override fun find(typed: String) {
@@ -1152,6 +1154,88 @@ class BrowserScreenTest {
         onMain { source.untyped = listOf(SearchRow.DefaultBrowser(isDone = true)); screen.untypedChanged() }
         frames(3)
         assertEquals(false to false, onMain { screen.list.shown.any { it is SearchRow.DefaultBrowser } to screen.showsReminder })
+    }
+
+    /** Read late, they do not come into the motion. */
+    @Test
+    fun theFirstRowsWaitUntilTheSearchStands() = inScreen { screen, _ ->
+        val source = onMain { Source(screen).also { screen.source = it; screen.show(ChromeState(hasTab = true), PillPage()) } }
+        var early = 0
+        val stop = eachFrame { screen.findViewById<View>(R.id.searchRows)?.let { if ((it.parent as View).translationY != 0f && (it as SearchRows).shown.isNotEmpty()) early++ } }
+        onMain {
+            screen.focusField()
+            source.untyped = listOf(SearchRow.Hint(isPrivate = false))
+            source.favorites = listOf(source.page("heron"))
+            screen.untypedChanged()
+        }
+        eventually("they came", 1) { screen.list.shown.size }
+        stop()
+        assertEquals(0, early)
+        assertTrue(onMain { screen.list.findViewById<View>(R.id.searchFavorites).isShown })
+    }
+
+    /** Through the sheet, which takes a pull for itself: sideways is the strip's, and down closes the search. */
+    @Test
+    fun aDragOnTheFavoritesIsTheirsAndAPullIsTheSheets() = finding { screen, source ->
+        onMain { source.favorites = List(12) { source.page("bird$it") }; screen.untypedChanged() }
+        eventually("the favorites", true) { screen.list.findViewById<View>(R.id.searchFavorites)?.isShown == true }
+        frames(3)
+        val strip = onMain { screen.list.findViewById<View>(R.id.searchFavorites) }
+        val y = onMain { IntArray(2).also(strip::getLocationInWindow)[1] - IntArray(2).also(screen::getLocationInWindow)[1] + strip.height / 3f }
+        val slant = 0.577f
+        fun drag(byX: Float, byY: Float) = onMain {
+            val down = SystemClock.uptimeMillis()
+            fun tell(action: Int, share: Float, at: Long) = MotionEvent.obtain(down, at, action, screen.width * 0.6f + byX * share, y + byY * share, 0).apply { setSource(InputDevice.SOURCE_TOUCHSCREEN) }.also { screen.dispatchTouchEvent(it); it.recycle() }
+            tell(MotionEvent.ACTION_DOWN, 0f, down)
+            for (step in 1..10) tell(MotionEvent.ACTION_MOVE, step / 10f, down + 16L * step)
+            tell(MotionEvent.ACTION_UP, 1f, down + 500)
+        }
+        val far = onMain { screen.width * 0.4f }
+        drag(-far, far * slant)
+        assertTrue("sideways", onMain { strip.scrollX } > 0)
+        frames(5)
+        assertEquals("the sheet stays", true to 0f, onMain { screen.isFieldShown to screen.card.translationY })
+        val stood = onMain { strip.scrollX }
+        drag(far * slant, far * 2)
+        eventually("a pull closes", false) { screen.isFieldShown }
+        assertTrue("and scrolls nothing", onMain { strip.scrollX } in listOf(stood, 0))
+        assertEquals("neither opens one", emptyList<String>(), onMain { asked.filter { it.startsWith("pick") } })
+    }
+
+    /** The answer is slow. */
+    @Test
+    fun aFavoriteTakesNothingOnceALetterIsTyped() = finding { screen, source ->
+        onMain { source.answers = false; source.favorites = listOf(source.page("heron")); screen.untypedChanged() }
+        eventually("the favorites", true) { screen.list.findViewById<View>(R.id.searchFavorites)?.isShown == true }
+        instrumentation.sendStringSync("h")
+        eventually("it is asked", true) { "find h" in asked }
+        val tile = onMain { (screen.list.findViewById<ViewGroup>(R.id.searchFavorites).getChildAt(0) as ViewGroup).getChildAt(0) }
+        onMain { tile.performClick(); tile.performLongClick() }
+        frames(3)
+        assertEquals(true to emptyList<String>(), onMain { screen.isFieldShown to asked.filter { it.startsWith("pick") || it == "edit" } })
+    }
+
+    /** Held by a finger, the favorites offer to be edited, and the field stays under the menu. */
+    @Test
+    fun theFavoritesAreEditedFromTheirMenu() = finding { screen, source ->
+        onMain { source.favorites = listOf(source.page("heron")); screen.untypedChanged() }
+        eventually("the favorites", true) { screen.list.findViewById<View>(R.id.searchFavorites)?.isShown == true }
+        frames(3)
+        val (x, y) = onMain {
+            val strip = screen.list.findViewById<View>(R.id.searchFavorites)
+            val (there, here) = IntArray(2).also(strip::getLocationInWindow) to IntArray(2).also(screen::getLocationInWindow)
+            there[0] - here[0] + strip.height / 3f to there[1] - here[1] + strip.height / 3f
+        }
+        val down = SystemClock.uptimeMillis()
+        fun tell(action: Int) = onMain { MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0).apply { this.source = InputDevice.SOURCE_TOUCHSCREEN }.also { screen.dispatchTouchEvent(it); it.recycle() } }
+        tell(MotionEvent.ACTION_DOWN)
+        eventually("its menu", true) { screen.children().any { it is PlainMenu && it.isShown } }
+        tell(MotionEvent.ACTION_UP)
+        assertEquals("a hold opens none", emptyList<String>(), onMain { asked.filter { it.startsWith("pick") } })
+        frames(30)
+        assertTrue(onMain { screen.isFieldShown })
+        screen.pressRow("menu.editFavorites")
+        eventually("edits", true) { "edit" in asked }
     }
 
     /** Each turn is told once: in a search that stands open and is held by nobody, the row is in sight. */

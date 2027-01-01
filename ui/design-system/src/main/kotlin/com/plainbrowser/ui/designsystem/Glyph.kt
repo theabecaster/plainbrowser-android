@@ -230,6 +230,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     ReopenTab("arrow.uturn.backward", R.drawable.glyph_reopen_tab),
     CloseOtherTabs("xmark.rectangle", R.drawable.glyph_close_other_tabs),
     CloseAllTabs("xmark.square", R.drawable.glyph_close_all_tabs),
+    /** Nothing is there to go back to yet: the empty field of a first start. */
+    FirstPages("binoculars", R.drawable.glyph_first_pages),
     /** In the place of a site's letter, for an address without a host. */
     Website("globe", R.drawable.glyph_website),
 

@@ -131,6 +131,7 @@ sharedText	text.quote	own(quote)	-	-	668	54	-
 reopenTab	arrow.uturn.backward	undo	-	yes	632	59	-
 closeOtherTabs	xmark.rectangle	own(shut_wide)	-	-	784	54	-
 closeAllTabs	xmark.square	own(shut_square)	-	-	610	53	-
+firstPages	binoculars	own(fieldglass)	-	-	1000	-	-
 website	globe	language	-	-	678	44	-
 # Settings and About (SettingsView.swift, AboutView.swift).
 appearance	paintpalette	own(palette)	-	-	800	56	-

@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
  * is the screen's to move. It is laid out once, open; [setProgress] only moves and fades it, so no frame of the motion lays anything out.
  */
 @SuppressLint("ViewConstructor")
-internal class SearchSheet(context: Context, private val dismissed: (Dismissal) -> Unit, closed: (SearchRow) -> Unit, picked: (SearchRow) -> Unit) : ViewGroup(context) {
+internal class SearchSheet(context: Context, private val dismissed: (Dismissal) -> Unit, closed: (SearchRow) -> Unit, edits: (View) -> Unit, picked: (SearchRow) -> Unit) : ViewGroup(context) {
     /** The ways out of the search that go nowhere. */
     enum class Dismissal { Outside, Grabber, Swipe, Escape, Back }
 
@@ -38,7 +38,7 @@ internal class SearchSheet(context: Context, private val dismissed: (Dismissal) 
         contentDescription = context.getString(Words.string.s_close_search_713e7816)
         setOnClickListener { dismissed(Dismissal.Grabber) }
     }
-    val rows = SearchRows(context, closed, picked)
+    val rows = SearchRows(context, closed, edits, picked)
 
     private var cardTop = 0
     private var rowsTop = 0

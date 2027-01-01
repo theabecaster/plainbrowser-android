@@ -141,9 +141,9 @@ suspend fun AppDatabase.marks(url: String): PageMarks = writer.read { db ->
  */
 suspend fun AppDatabase.readingList(text: String = "", limit: Int = FixedChoices.readingListLimit): List<ReadingListItem> {
     if (limit <= 0) return emptyList()
-    val order = "ORDER BY r.readAt IS NOT NULL, r.readAt DESC, r.addedAt DESC LIMIT ?"
+    val order = IN_ORDER
     val columns = ReadingListItem.table.projection("r")
-    if (text.isBlank()) return writer.read { ReadingListItem.fetchAll(it, "SELECT $columns FROM readingListItem r $order", arguments(limit)) }
+    if (text.isBlank()) return writer.read { newestSaved(it, limit) }
     val pattern = HistoryQuery(text).pattern ?: return emptyList()
     return writer.read { db ->
         ReadingListItem.fetchAll(
@@ -152,6 +152,12 @@ suspend fun AppDatabase.readingList(text: String = "", limit: Int = FixedChoices
         )
     }
 }
+
+private const val IN_ORDER = "ORDER BY r.readAt IS NOT NULL, r.readAt DESC, r.addedAt DESC LIMIT ?"
+
+/** As [readingList] without a text. */
+internal fun newestSaved(db: Database, limit: Int) =
+    ReadingListItem.fetchAll(db, "SELECT ${ReadingListItem.table.projection("r")} FROM readingListItem r $IN_ORDER", arguments(limit))
 
 /** Once at the start, then after each change of the list, whoever made it. */
 fun AppDatabase.readingListChanges(): Flow<Unit> = writer.observe(setOf("readingListItem")) {}

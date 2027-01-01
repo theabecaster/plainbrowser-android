@@ -431,6 +431,14 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     internal val visits by lazyVisits
 
+    /** What each profile has for the empty field. */
+    internal val emptyField by lazy(LazyThreadSafetyMode.NONE) {
+        EmptyFieldPages(main, EmptyFieldOfProfile(visits::settle, ::store)).also {
+            visits.noted = it::visited
+            visits.renamed = it::named
+        }
+    }
+
     /** Null to [then]: not known, which is not "no favorite". */
     internal fun marks(page: HeldPage, then: (PageMarks?) -> Unit) {
         val _ = main.launch { then(kept(page.profile) { it.marks(page.address) }?.run { PageMarks(isFavorite, isSaved) }) }

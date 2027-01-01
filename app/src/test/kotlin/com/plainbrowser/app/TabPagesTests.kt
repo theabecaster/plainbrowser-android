@@ -862,6 +862,27 @@ class TabPagesTests : TabPagesCase() {
         assertEquals(setOf("https://a.example/", "https://b.example/"), databases.main().recentVisits(9).mapTo(HashSet()) { it.url })
     }
 
+    /** One whose database cannot be written holds up no other. */
+    @Test fun whatIsToldOfOneProfileSettlesAlone() = runBlocking {
+        val (here, other) = TabEntry(createdAt = began) to TabEntry(createdAt = began, profileID = UUID.randomUUID())
+        val visits = Visits(writing) { if (it == other.profileID) throw IOException("no") else databases.main().history }
+        for (tab in listOf(other, here)) visits.visited(tab, "https://a.example/", "A", VisitKind.Link)
+        assertEquals(false to true, visits.settle(other.profileID) to visits.settle(here.profileID))
+        assertEquals(1, databases.main().recentVisits(9).size)
+    }
+
+    /** The one may make a recent page, the other may not. */
+    @Test fun aVisitAndATitleAreToldApart() {
+        val told = ArrayList<String>()
+        val visits = Visits(writing) { null }
+        visits.noted = { _, address, title -> told += "visit $address $title" }
+        visits.renamed = { _, address, title -> told += "title $address $title" }
+        val tab = TabEntry(createdAt = began)
+        visits.visited(tab, "https://a.example/", "", VisitKind.Link)
+        visits.named(tab, "https://a.example/", "A")
+        assertEquals(listOf("visit https://a.example/ ", "title https://a.example/ A"), told)
+    }
+
     @Test fun aVisitAndItsLaterTitleAreWritten() {
         val id = store.open(window = window)
         show()

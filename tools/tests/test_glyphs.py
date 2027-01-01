@@ -10,7 +10,7 @@ import glyph_ink  # noqa: E402
 
 DRAWABLES = ROOT / "ui/design-system/src/main/res/drawable"
 # Wider on the iPhone than the box, at which Android cuts a drawing.
-WIDER = {"translate": 1046, "readLater": 1049}
+WIDER = {"translate": 1046, "readLater": 1049, "firstPages": 1000}
 
 
 def vector(body):
@@ -36,7 +36,7 @@ class Glyphs(unittest.TestCase):
                 wrong[glyph] = (round(glyph_ink.side(xml)), side)
         self.assertEqual(wrong, {})
 
-    def test_the_two_that_are_wider_fill_the_box(self):
+    def test_the_ones_that_are_wider_fill_the_box(self):
         self.assertEqual({glyph: side for glyph, _, side, _ in self.rows() if side and side > 960}, WIDER)
         for glyph, xml, *_ in self.rows():
             if glyph in WIDER:

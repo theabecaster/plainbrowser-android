@@ -30,6 +30,7 @@ import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Radius
 import com.plainbrowser.ui.designsystem.Spacing
+import com.plainbrowser.ui.designsystem.SpringDriver
 import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.ViewStage
 import com.plainbrowser.ui.designsystem.isLargestText
@@ -42,6 +43,8 @@ internal class RowInk(private val context: Context) {
     private val density = context.resources.displayMetrics.density
     val title = paint(TextStyle.Body)
     val detail = paint(TextStyle.Footnote)
+    /** A sentence where no page is. */
+    val hint = paint(TextStyle.Subheadline)
     val glyphSide = GlyphSize.Suggestion.pixels(context)
     private val glyphs = HashMap<Glyph, Drawable>()
     private var look: Look? = null
@@ -58,6 +61,7 @@ internal class RowInk(private val context: Context) {
         this.look = look
         title.color = Palette.textPrimary[look]
         detail.color = Palette.textSecondary[look]
+        hint.color = Palette.textSecondary[look]
         for ((glyph, drawing) in glyphs) drawing.setTint(tint(glyph)[look])
     }
 
@@ -149,10 +153,12 @@ internal class SuggestionRow(context: Context, private val ink: RowInk, private 
         name = when (row) {
             is SearchRow.DefaultBrowser -> if (row.isDone) "focus.defaultBrowser.done" else "focus.defaultBrowser"
             is SearchRow.OpenTab -> "suggestion.tab.$place"
+            is SearchRow.Closed -> "focus.closed.$place"
+            is SearchRow.Hint -> "focus.hint"
             is SearchRow.Suggested -> if (row.suggestion is AddressBarSuggestion.Page) "suggestion.page.$place" else "suggestion.search.$place"
         }
-        // The answer leads nowhere.
-        isClickable = (row as? SearchRow.DefaultBrowser)?.isDone != true
+        // The answer leads nowhere, nor does a sentence.
+        isClickable = (row as? SearchRow.DefaultBrowser)?.isDone != true && row !is SearchRow.Hint
         if (row == SearchRow.DefaultBrowser(isDone = false)) closeButton().visibility = VISIBLE else close?.visibility = GONE
     }
 
@@ -193,6 +199,16 @@ internal class SuggestionRow(context: Context, private val ink: RowInk, private 
                 val does = if (row.tab.isInOtherWindow) Words.string.s_switch_to_window_54f6ffa4 else Words.string.s_switch_to_tab_0f4a217b
                 say(row.tab.title.orEmpty().ifEmpty { address }, "${context.getString(does)} · $address", Glyph.OpenTab)
                 hint = context.getString(if (row.tab.isInOtherWindow) Words.string.s_shows_this_tab_in_its_window_973326d2 else Words.string.s_shows_this_open_tab_039854ed)
+            }
+            is SearchRow.Closed -> {
+                val address = row.url?.let(HostDisplay::address)
+                val name = row.title?.ifEmpty { null } ?: address ?: context.getString(Words.string.s_closed_tab_934ab7c2)
+                say(name, if (row.count > 1) resources.getQuantityString(Words.plurals.s_and_more_tabs_d088ce15, row.count - 1, row.count - 1) else address, Glyph.ReopenTab)
+                hint = context.getString(Words.string.s_reopens_the_closed_tab_347d3dd7)
+            }
+            is SearchRow.Hint -> {
+                val words = if (row.isPrivate) Words.string.s_private_tab_plain_keeps_no_history_of_th_f50fc0fb else Words.string.s_pages_you_visit_and_your_favorites_show_9a556561
+                say(Line(context.getString(words), null), null, if (row.isPrivate) Glyph.PrivateBrowsing else Glyph.FirstPages)
             }
             is SearchRow.Suggested -> when (val it = row.suggestion) {
                 is AddressBarSuggestion.Search -> say(it.text, null, Glyph.Search)
@@ -248,6 +264,24 @@ internal class SuggestionRow(context: Context, private val ink: RowInk, private 
         alpha = share
     }
 
+    private var slide: SpringDriver? = null
+
+    /** It is seen [way] pixels from its place, and goes there once the row that left has faded. */
+    fun slideFrom(way: Float) {
+        standStill()
+        if (way == 0f) return
+        val slide = slide ?: SpringDriver(Motion.content).also { slide = it }
+        slide.jump(way.toDouble())
+        translationY = way
+        fade.run(Motion.stepFadeOut, Curve.Linear, ViewStage(this), { slide.animate(0.0, ViewStage(this)) { translationY = it.toFloat() } }) { }
+    }
+
+    /** At its own place at once. */
+    fun standStill() {
+        slide?.jump(0.0)
+        translationY = 0f
+    }
+
     // Its words and its symbol lie beside each other, so a fade needs no layer.
     override fun hasOverlappingRendering() = isPressed
 
@@ -257,7 +291,7 @@ internal class SuggestionRow(context: Context, private val ink: RowInk, private 
         val wide = MeasureSpec.getSize(widthMeasureSpec)
         if (wide != laidAt) {
             val room = maxOf(0, wide - wordsFrom - ((if (hasRoomForClose) Spacing.xs + CLOSE + Spacing.xs else Spacing.m) * density).roundToInt())
-            title.lay(ink.title, room)
+            title.lay(if (shown is SearchRow.Hint) ink.hint else ink.title, room)
             detail?.lay(ink.detail, room, BETWEEN * density)
             unseen.forEachIndexed { at, line -> if (at == 0) line.lay(ink.title, room) else line.lay(ink.detail, room, BETWEEN * density) }
             laidAt = wide

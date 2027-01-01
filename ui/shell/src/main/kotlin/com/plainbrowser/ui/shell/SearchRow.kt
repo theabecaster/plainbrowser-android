@@ -5,6 +5,7 @@ import com.plainbrowser.core.browsercore.AddressBarSuggestions
 import com.plainbrowser.core.browsercore.InlineCompletion
 import com.plainbrowser.core.browsercore.OpenTabSearch
 import com.plainbrowser.core.browsercore.OpenTabSuggestions
+import java.util.UUID
 
 /** What one row under the field offers. */
 sealed interface SearchRow {
@@ -26,11 +27,27 @@ sealed interface SearchRow {
     data class DefaultBrowser(val isDone: Boolean) : SearchRow {
         override val identity get() = "default browser"
     }
+
+    /**
+     * A close that can be taken back.
+     *
+     * @property url of its first tab, as [title] is
+     * @property count how many tabs it holds
+     */
+    data class Closed(val batch: UUID, val url: String?, val title: String?, val count: Int) : SearchRow {
+        override val identity get() = "closed $batch"
+        override fun toString() = "Closed"
+    }
+
+    /** Says what will stand here, while nothing does. It leads nowhere. */
+    data class Hint(val isPrivate: Boolean) : SearchRow {
+        override val identity get() = "hint"
+    }
 }
 
 internal val SearchRow.address
     get() = when (this) {
-        is SearchRow.DefaultBrowser -> null
+        is SearchRow.DefaultBrowser, is SearchRow.Closed, is SearchRow.Hint -> null
         is SearchRow.OpenTab -> tab.url
         is SearchRow.Suggested -> (suggestion as? AddressBarSuggestion.Page)?.url
     }
@@ -67,6 +84,9 @@ class FoundRows(val typed: String, val tabs: List<OpenTabSearch.Match>, val sugg
 interface SearchSource {
     /** What stands under the field while nothing is typed. [BrowserScreen.untypedChanged] tells of another. */
     val untyped: List<SearchRow>
+    /** They stand over [untyped], and change with it. */
+    val favorites: List<AddressBarSuggestion.Page> get() = emptyList()
+    fun editFavorites() = Unit
     /** The field opens, and [untyped] is asked for next. @param comesBack it was open when the view before this one went */
     fun opened(comesBack: Boolean)
     /** Another text stands in the field. It is answered with [BrowserScreen.found], also again when other tabs match it. */
