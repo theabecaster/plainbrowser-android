@@ -67,6 +67,8 @@ for row in ${(f)rows}; do
   dress $pixels $dpi $settings >$out/$name/settings.log 2>&1
   shown=$pixels
   has $settings turned && shown=${pixels#*x}x${pixels%x*}
+  # What a failed run of this row left would count as a picture of this one.
+  on rm -rf /sdcard/Android/data/$tests/files/matrix/$name
   perl $here/limit.pl 2 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class com.plainbrowser.uitests.CaptureTests -e matrixRow $name -e matrixPixels $shown \
     -e matrixDpi $dpi -e matrixSettings $settings -e matrixPages $pages $tests/androidx.test.runner.AndroidJUnitRunner </dev/null 2>&1 | tr -d '\r' >$out/$name/test.log
   took=$(printf '%.0f' $(( EPOCHREALTIME - start )))

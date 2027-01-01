@@ -17,6 +17,7 @@ import com.plainbrowser.core.storage.ShareListAnswer
 import com.plainbrowser.core.storage.SharePlace
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetForm
 import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.feature.sheets.ShareCard
 import com.plainbrowser.ui.feature.sheets.shareCard
@@ -60,7 +61,7 @@ class ShareActivity : ComponentActivity() {
         setRecentsScreenshotEnabled(false)
         opening = Signposter.begin(Signposts.messagesShareOpen)
         val name = applicationInfo.loadLabel(packageManager).toString()
-        sheet = PlainSheet(this, shareCard(this, name, card, ::save) { val _ = sheet.askToClose() }, listOf(SheetStop.Fitted), name)
+        sheet = PlainSheet(this, shareCard(this, name, card, ::save) { val _ = sheet.askToClose() }, listOf(SheetStop.Fitted), name, SheetForm.Share)
         setContentView(sheet)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(enabled = true) {
             override fun handleOnBackPressed() { if (!sheet.askToClose() && !sheet.isOpen) leave() }

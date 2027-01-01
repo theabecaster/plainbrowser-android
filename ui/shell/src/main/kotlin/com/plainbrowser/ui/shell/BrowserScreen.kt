@@ -78,6 +78,7 @@ import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetForm
 import com.plainbrowser.ui.designsystem.SheetPages
 import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.designsystem.Spacing
@@ -248,9 +249,12 @@ class BrowserScreen(
     var coverChanged: ((isCovered: Boolean) -> Unit)? = null
 
     private val lazySheet = lazy {
-        PlainSheet(context, more.content(context, SHEET, pageSheet, SheetTaps()), more.stops, context.getString(Words.string.s_more_d47d7cb0)).also {
+        val isFitted = more.stops == listOf(SheetStop.Fitted)
+        PlainSheet(
+            context, more.content(context, SHEET, pageSheet, SheetTaps()), more.stops, context.getString(Words.string.s_more_d47d7cb0), if (isFitted) SheetForm.Floating else SheetForm.Edge,
+        ).also {
             // A sheet with stops of its own is a card there.
-            if (more.stops == listOf(SheetStop.Fitted)) it.anchor = ::placeOfMore
+            if (isFitted) it.anchor = ::placeOfMore
             join(it) {
                 val act = afterSheet
                 afterSheet = null

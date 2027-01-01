@@ -178,7 +178,8 @@ class CaptureTests {
             if (!device.wait(Until.hasObject(allTabs), IsolatedApp.waitMs)) {
                 device.findObject(By.res("pageSheet"))?.apply { setGestureMarginPercentage(0.25f) }?.scrollUntil(Direction.DOWN, Until.hasObject(allTabs))
             }
-            checkNotNull(device.findObject(allTabs)) { "no All Tabs in the sheet" }.click()
+            // Right after a scroll TalkBack's tree can lack the row for a moment, though the screen shows it.
+            checkNotNull(device.wait(Until.findObject(allTabs), IsolatedApp.waitMs)) { "no All Tabs in the sheet" }.click()
             check(device.wait(Until.hasObject(By.res(ID, "tabCard")), IsolatedApp.waitMs)) { "no cards" }
             picture("tabs")
         }

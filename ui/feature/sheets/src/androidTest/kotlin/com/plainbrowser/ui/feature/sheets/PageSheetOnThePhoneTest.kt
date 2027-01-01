@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.ListenFace
 import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PagePackageFace
@@ -29,13 +30,15 @@ import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetFacts
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetModel
-import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.pageSheetChipScale
 import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetForm
 import com.plainbrowser.ui.designsystem.SheetStop
+import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.io.File
 import java.util.Locale
@@ -45,6 +48,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,14 +96,14 @@ class PageSheetOnThePhoneTest {
      * @param height of the host, where it is not the window's
      */
     private fun inSheet(
-        model: PageSheetModel, isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en", fontScale: Float = 1f, width: Int? = null, button: Float? = null, height: Int? = null, test: (ComponentActivity, PlainSheet) -> Unit,
+        model: PageSheetModel, isDark: Boolean = false, isPrivate: Boolean = false, language: String? = "en", fontScale: Float = 1f, width: Int? = null, button: Float? = null, height: Int? = null, test: (ComponentActivity, PlainSheet) -> Unit,
     ) {
         val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, ComponentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as ComponentActivity
         try {
             val sheet = onMain {
                 activity.window.setDecorFitsSystemWindows(false)
                 val place = activity.looking(isDark, language, fontScale, isWide = button != null).withPrivateLook(isPrivate)
-                val sheet = PlainSheet(place, pageSheet(place, "more", MutableStateFlow(model), actions), listOf(SheetStop.Fitted), "More")
+                val sheet = PlainSheet(place, pageSheet(place, "more", MutableStateFlow(model), actions), listOf(SheetStop.Fitted), "More", SheetForm.Floating)
                 if (button != null) sheet.anchor = { spot ->
                     val density = place.resources.displayMetrics.density
                     spot.set(660 * density, button * density, 704 * density, (button + 44) * density)
@@ -126,7 +130,9 @@ class PageSheetOnThePhoneTest {
         } finally { onMain { activity.finish() } }
     }
 
-    private fun Context.looking(isDark: Boolean, language: String, scale: Float, isWide: Boolean): Context {
+    /** Without a [language] everything is the phone's own. The sheet sets its text's size over this, and of two such settings only the last one holds: a language given here is lost with large text. */
+    private fun Context.looking(isDark: Boolean, language: String?, scale: Float, isWide: Boolean): Context {
+        if (language == null) return ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_NoActionBar)
         val own = Configuration(resources.configuration).apply {
             uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or (if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
             setLocale(Locale.forLanguageTag(language))
@@ -237,6 +243,45 @@ class PageSheetOnThePhoneTest {
         assertEquals(wide.toFloat(), (columns.last() - columns.first() + 1).toFloat(), 3f)
     }
 
+    /** By the ink of the letters: a word that was cut would be wider for its size than its neighbour. */
+    @Test fun theWordsOfARowShrinkTogetherOnlyWhereOneWouldBeCut() {
+        val tiles = listOf("menu.summarize" to "Summarize", "menu.share" to "Share")
+        val places = listOf("menu.readingList" to "Reading List", "menu.history" to "History")
+        class Row(val width: Int, val model: PageSheetModel, val words: List<Pair<String, String>>, val shrinks: Boolean)
+        for (row in listOf(Row(375, all(), tiles, false), Row(375, today(), places, false), Row(360, all(), tiles, true), Row(320, today(), places, true))) inSheet(row.model, width = row.width) { activity, _ ->
+            val picture = activity.picture()
+            val density = activity.resources.displayMetrics.density
+            // A tile's edge is no ink. A word of the last row may fill its cell.
+            val edge = if (row.words === tiles) (3 * density).toInt() else 0
+            val shares = row.words.map { (id, word) ->
+                val place = android.graphics.Rect().also { node(id).getBoundsInScreen(it) }
+                val paint = Paint().apply { typeface = Typeface.create(Typeface.DEFAULT, TextStyle.Footnote.weight, false); textSize = TextStyle.Footnote.sp * density }
+                val whole = android.graphics.Rect().also { paint.getTextBounds(word, 0, word.length, it) }.width()
+                picture.inkWidth(place.left + edge, place.right - edge, place.bottom - (25 * density).toInt(), place.bottom - (6 * density).toInt()) / whole.toFloat()
+            }
+            if (row.shrinks) {
+                assertTrue("${row.width}: $shares", shares.all { it in FixedChoices.pageSheetChipScale - 0.03f..0.98f })
+                assertEquals("${row.width}: one size for both", shares[0], shares[1], 0.03f)
+            } else for (share in shares) assertEquals("${row.width}: $shares", 1f, share, 0.03f)
+        }
+    }
+
+    private fun Bitmap.inkWidth(left: Int, right: Int, top: Int, bottom: Int): Int {
+        val ground = getPixel(left, top)
+        fun isInk(x: Int, y: Int) = getPixel(x, y).let { abs(Color.red(it) - Color.red(ground)) + abs(Color.green(it) - Color.green(ground)) + abs(Color.blue(it) - Color.blue(ground)) > 90 }
+        val columns = (left until right).filter { x -> (top..bottom).any { isInk(x, it) } }
+        return columns.last() - columns.first() + 1
+    }
+
+    /** The card lies under the gesture line or the three buttons, its rows do not. Only the three buttons are higher than the gap and the space under the last row: with them it says most. */
+    @Test fun eachRowEndsOverTheSystemsButtons() = inSheet(all()) { activity, sheet ->
+        val end = onMain { IntArray(2).also(sheet::getLocationOnScreen)[1] + sheet.height - activity.window.decorView.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom }
+        assertFalse("all of it shows", node("pageSheet").isScrollable)
+        val rows = nodes().filterKeys { it.startsWith("menu.") || it.startsWith("more.") }.mapValues { (_, cell) -> android.graphics.Rect().also(cell::getBoundsInScreen) }
+        assertTrue("${rows.keys}", rows.size > 8)
+        for ((id, place) in rows) assertTrue("$id ends at ${place.bottom}, the buttons begin at $end", place.bottom <= end)
+    }
+
     /** A little too low, its rows close up and each shows; far too low, it scrolls. */
     @Test fun aSheetThatIsALittleTooLowClosesItsRowsUp() {
         var needs = 0f
@@ -263,6 +308,13 @@ class PageSheetOnThePhoneTest {
     @Test fun coal() = picture("private", all(article.copy(isPrivate = true)), isPrivate = true)
     @Test fun spanish() = picture("spanish", all(), language = "es")
     @Test fun spanishNarrow() = picture("spanish-360", all(), language = "es", width = 360)
+    @Test fun spanishNarrowNow() = picture("spanish-now-360", today(), language = "es", width = 360)
+    @Test fun spanishNarrowest() = picture("spanish-now-320", today(), language = "es", width = 320)
+    @Test fun spanishTilesNarrowest() = picture("spanish-320", all(), language = "es", width = 320)
+    @Test fun asThePhoneIsSet() = picture("phones-own-320", today(), language = null, width = 320)
+    @Test fun tilesNarrow() = picture("tiles-360", all(), width = 360)
+    @Test fun narrowNow() = picture("now-360", today(), width = 360)
+    @Test fun narrowestNow() = picture("now-320", today(), width = 320, fontScale = 2f)
     @Test fun largeText() = picture("large-text", all(), fontScale = 2f)
     @Test fun popover() = picture("popover", all(inWide), button = 60f)
     @Test fun popoverByNight() = picture("popover-night", all(inWide), isDark = true, button = 60f)
@@ -287,7 +339,7 @@ class PageSheetOnThePhoneTest {
     }
 
     private fun picture(
-        name: String, model: PageSheetModel, isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en", fontScale: Float = 1f, width: Int? = null, button: Float? = null, height: Int? = null,
+        name: String, model: PageSheetModel, isDark: Boolean = false, isPrivate: Boolean = false, language: String? = "en", fontScale: Float = 1f, width: Int? = null, button: Float? = null, height: Int? = null,
     ) = inSheet(model, isDark, isPrivate, language, fontScale, width, button, height) { activity, sheet ->
         val picture = activity.picture()
         val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "page-sheet").apply { mkdirs() }

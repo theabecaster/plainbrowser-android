@@ -3,8 +3,11 @@ package com.plainbrowser.ui.designsystem.compose
 import android.graphics.Color
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.view.Choreographer
 import android.view.FrameMetrics
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
 import android.view.Window
 import android.widget.FrameLayout
@@ -12,6 +15,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.ui.designsystem.GlassBackdrop
 import com.plainbrowser.ui.designsystem.GlassForTests
@@ -19,6 +26,9 @@ import com.plainbrowser.ui.designsystem.GlassView
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.GlyphSize
 import com.plainbrowser.ui.designsystem.PaperToastView
+import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetForm
+import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.ToggleCircleButton
 import java.io.File
@@ -91,6 +101,46 @@ class FrameTimesTest {
         text.append(measure(activity, "a toggle", 240) { at -> if (at % 40 == 0) toggle.setOn(!toggle.isOn) })
         val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "parts").apply { mkdirs() }
         File(folder, "frames.txt").writeText(text.toString())
+    }
+
+    /** Over a page that shows all around it: it comes, a finger has it below and above its rest, and it goes. */
+    @Test fun framesOfASheetFromBelow() = inWindow { activity ->
+        val sheet = onMain {
+            activity.window.setDecorFitsSystemWindows(false)
+            val content = ComposeSheetContent(activity, "sheet") { foot ->
+                Column(Modifier.padding(SheetList.side.dp, SheetList.top.dp, SheetList.side.dp, SheetList.side.dp + foot)) {
+                    repeat(8) { at -> CardRow(CardPlace.of(at, 8), lineFrom = glyphRowLine(), onClick = {}) { ValueLabel("Search Engine", "Example", glyph = Glyph.Search) } }
+                }
+            }
+            PlainSheet(activity, content, listOf(SheetStop.Fitted), "Sheet", SheetForm.Floating).also {
+                activity.setContentView(FrameLayout(activity).apply { setBackgroundColor(Color.WHITE); addView(it) })
+            }
+        }
+        eventually("there", true) { activity.hasWindowFocus() && sheet.rootView.height > 0 }
+        // The first one makes its content.
+        onMain { sheet.open() }
+        frames(60)
+        onMain { sheet.close() }
+        eventually("gone", View.GONE) { sheet.visibility }
+        val text = StringBuilder()
+        text.append(measure(activity, "a sheet that comes and goes", 360) { at -> if (at % 60 == 0) { if (sheet.isOpen) sheet.close() else sheet.open() } })
+        eventually("gone", View.GONE) { sheet.visibility }
+        onMain { sheet.open() }
+        frames(60)
+        val rest = onMain { sheet.getChildAt(1).translationY }
+        val density = activity.resources.displayMetrics.density
+        var began = 0L
+        text.append(measure(activity, "a sheet under a finger", 241) { at ->
+            val now = SystemClock.uptimeMillis()
+            if (at == 0) began = now
+            val way = 120 * density * kotlin.math.sin(at * Math.PI / 60).toFloat()
+            MotionEvent.obtain(began, now, if (at == 0) MotionEvent.ACTION_DOWN else if (at == 240) MotionEvent.ACTION_UP else MotionEvent.ACTION_MOVE, sheet.width / 4f, rest + 20 * density + way, 0).run {
+                source = InputDevice.SOURCE_TOUCHSCREEN
+                sheet.dispatchTouchEvent(this)
+                recycle()
+            }
+        })
+        File(File(instrumentation.targetContext.getExternalFilesDir(null), "parts").apply { mkdirs() }, "frames-sheet.txt").writeText(text.toString())
     }
 
     /** Does [step] in each of [count] frames and says how long the window's frames took. */

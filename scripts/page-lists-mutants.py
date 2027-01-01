@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "clear", "report"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "clear", "report", "words"
 """
 import pathlib
 import sys
@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY, LATER, TRIED, SETTINGS, CLEAR, REPORT = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "ClearModel.kt", "PrivacyReportModel.kt"
+HISTORY, LATER, TRIED, SETTINGS, CLEAR, REPORT, PAGE = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "ClearModel.kt", "PrivacyReportModel.kt", "PageSheet.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -106,6 +106,9 @@ BREAKS = [
     ("report: old rows stay under a failure", REPORT, "catch (_: Exception) { PrivacyReportState(hasFailed = true) }", "catch (_: Exception) { shown.value.copy(hasFailed = true) }"),
     ("report: the tracker's own name is a host beside it", REPORT, "it != tracker && ", ""),
     ("report: www. says more", REPORT, ' && it != "www.$tracker"', ""),
+    ("words: they shrink where they fit", PAGE, "if (own <= room) 1f", "if (own < room) 1f"),
+    ("words: they just touch", PAGE, " - 0.01f).coerceAtLeast", ").coerceAtLeast"),
+    ("words: they shrink without end", PAGE, ".coerceAtLeast(FixedChoices.pageSheetChipScale)", ""),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"], PAGE: ["WordScaleTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

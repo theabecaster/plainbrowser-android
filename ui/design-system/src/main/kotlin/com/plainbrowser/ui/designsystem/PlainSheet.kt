@@ -3,11 +3,13 @@ package com.plainbrowser.ui.designsystem
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.InputDevice
@@ -27,6 +29,7 @@ import android.widget.FrameLayout
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -62,13 +65,17 @@ interface SheetContent {
  *
  * @param stops where it rests, the first one first
  * @param name what TalkBack says when it comes: its title
+ * @param form how it is cut where it comes from below
  */
 @SuppressLint("ViewConstructor")
-class PlainSheet(context: Context, private val content: SheetContent, private val stops: List<SheetStop>, private val name: CharSequence) : ViewGroup(context) {
+class PlainSheet(context: Context, private val content: SheetContent, private val stops: List<SheetStop>, private val name: CharSequence,
+    private val form: SheetForm = SheetForm.Edge,
+) : ViewGroup(context) {
     private val density = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val scrim = View(context)
     private val panel = Panel(context)
+    private val line = FloatingLine(context)
     private val holder = FrameLayout(context)
     private val cover = Cover(this)
     private val driver = SpringDriver(Motion.sidePaneSettle(flicked = false), restDistance = 0.5 * density)
@@ -78,6 +85,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     private var places: SheetStops? = null
     private var part: SheetRoom? = null
     private val isCard get() = part?.isCard == true
+    private val isFloating get() = form.gap > 0 && !isCard
     /** A sheet that is only ever whole shows no handle, as on the iPhone; a finger pulls it down all the same. */
     private val hasGrabber = stops != listOf(SheetStop.Large)
     private var isOpening = false
@@ -118,6 +126,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         visibility = GONE
         addView(scrim)
         addView(panel)
+        if (form.gap > 0) addView(line)
         panel.addView(holder)
         holder.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, PopoverShape.CORNER * density)
@@ -133,6 +142,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         followLook { look ->
             Paper.applyTo(panel)
             panel.color(look)
+            line.color(look)
         }
         panel.accessibilityDelegate = Ways()
         setWindowInsetsAnimationCallback(Keyboard())
@@ -220,6 +230,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         isOpen = false
         endAll()
         covered = 0
+        hidden = 0
         driver.stop()
         ink.stop()
         popover.rests()
@@ -283,9 +294,18 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
 
     private fun show(at: Float) {
         panel.translationY = at
+        if (isFloating) floats(at)
         // The page behind a popover keeps its light, as on the iPhone.
         scrim.alpha = if (popover.isIt) 0f else places?.dim(at) ?: 0f
         dimmed?.invoke()
+    }
+
+    /** Under its rest the card goes as one picture; over it only its end is drawn anew. */
+    private fun floats(at: Float) {
+        val shown = places?.shown(at)?.roundToInt() ?: return
+        line.translationY = at
+        panel.end = shown
+        line.end = shown
     }
 
     /** As it fades, with the motion of the phone turned down. */
@@ -297,6 +317,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     // --- Its place ---
 
     private var covered = 0
+    /** What the keyboard takes of the sheet: it begins at the window's edge, a floating card only over its gap. */
+    private var hidden = 0
     private var foot = -1
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -310,27 +332,35 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         val safe = SheetRoom.Part(bars?.left ?: 0, bars?.top ?: 0, width - (bars?.right ?: 0), height - (bars?.bottom ?: 0))
         val part = SheetRoom(width, height, safe, clearPart?.run { SheetRoom.Part(left, top, right, bottom) }, CARD_FROM * density, LOW_WINDOW * density)
         this.part = part
+        if (!isFloating) { line.end = 0; panel.end = 0 }
         if (popover.measure(part, height)) return
         val top = part.top
-        val wide = if (isCard) minOf(CARD_WIDTH * density, part.width - 2 * Spacing.l * density).coerceAtLeast(0f).roundToInt() else part.width
+        val gap = if (isFloating) (form.gap * density).roundToInt() else 0
+        val wide = if (isCard) minOf(CARD_WIDTH * density, part.width - 2 * Spacing.l * density).coerceAtLeast(0f).roundToInt() else maxOf(0, part.width - 2 * gap)
         val bottom = part.under
-        val under = maxOf(covered - (if (isCard) 0 else bottom), 0)
+        hidden = maxOf(covered - gap, 0)
+        val under = maxOf(hidden - (if (isCard) 0 else bottom), 0)
         val free = (if (isCard) minOf(part.bottom, height - covered) else height) - top
-        val own = if (SheetStop.Fitted in stops) heightOfContent(wide, height - top) + bottom + under else null
+        val own = if (SheetStop.Fitted in stops) heightOfContent(wide, height - top - gap) + bottom + under else null
         val places = if (isCard) {
             val high = minOf(own?.toFloat() ?: Float.MAX_VALUE, CARD_HEIGHT * density, free - 2 * Spacing.l * density).coerceAtLeast(0f)
             SheetStops(height.toFloat(), top + (free - high) / 2, stops, high, density, isCard = true)
         } else {
-            val room = height - top
-            val fitted = own?.let { FittedSheet.height(it.toDouble() / density, room.toDouble() / density, part.isLow, belowSystemItems = null) * density }
-            SheetStops(height.toFloat(), top + SheetStops.TOP_GAP * density, stops, fitted?.toFloat(), density)
+            // What the system takes at the foot lies inside a floating card and is no part of its share.
+            val inset = if (isFloating) bottom else 0
+            val room = height - top - gap - inset
+            val fitted = own?.let { FittedSheet.height((it - inset).toDouble() / density, room.toDouble() / density, part.isLow, belowSystemItems = null) * density + inset }
+            SheetStops(height.toFloat(), top + SheetStops.TOP_GAP * density, stops, fitted?.toFloat(), density, form = form, gap = gap.toFloat())
         }
+        val before = this.places
         this.places = places
-        // The paper goes on under the window's edge, so a sheet that a finger or a bounce lifts shows no end of it.
-        panel.measure(exactly(wide), exactly(if (isCard) places.height.roundToInt() else height))
+        if (isDragged && before?.endsAs(places) == false) hold(driver.value.toFloat())
+        // The paper goes on under the window's edge, so a sheet that a finger or a bounce lifts shows no end of it, however far over the window its head goes.
+        panel.measure(exactly(wide), exactly(if (isCard) places.height.roundToInt() else height + ceil(2 * form.give * density).toInt()))
         // Before the content is measured: it is laid out once, with the right foot. The view's own height is still that of the last layout here.
         updateFoot()
-        holder.measure(exactly(wide), exactly(maxOf(0, places.height.roundToInt() - (if (isCard) 0 else covered))))
+        holder.measure(exactly(wide), exactly(maxOf(0, places.height.roundToInt() - (if (isCard) 0 else hidden))))
+        if (isFloating) line.measure(exactly(wide + 2 * line.around), exactly(panel.measuredHeight + 2 * line.around))
     }
 
     /** Without its foot, whose change it may answer only with its next layout. */
@@ -340,8 +370,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         return content.view.measuredHeight - foot
     }
 
-    /** The keyboard lies over what the window's end keeps. */
-    private fun ownFoot() = if (covered > 0) 0 else part?.under ?: 0
+    /** What the window's end keeps, as far as no keyboard lies over it. */
+    private fun ownFoot() = maxOf((part?.under ?: 0) - hidden, 0)
 
     private fun updateFoot() {
         val places = places ?: return
@@ -366,6 +396,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         if (popover.isIt) return popover.layout(places.place(stop))
         panel.layout(from, 0, from + panel.measuredWidth, panel.measuredHeight)
         holder.layout(0, 0, holder.measuredWidth, holder.measuredHeight)
+        if (isFloating) line.layout(from - line.around, -line.around, from - line.around + line.measuredWidth, line.measuredHeight - line.around)
         val to = places.place(stop)
         when {
             !isOpen -> show(driver.value.toFloat())
@@ -391,6 +422,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
             changed -> { driver.jump(to.toDouble()); show(to) }
             driver.value != to.toDouble() -> settle(speed = 0f)
         }
+        // Also where it stays at its place: it may have been a card, or have another height.
+        if (isFloating) floats(panel.translationY)
     }
 
     private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
@@ -466,10 +499,14 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
 
     private fun take() {
         if (isDragged) return
-        val at = driver.stop().toFloat()
+        hold(driver.stop().toFloat())
+        isDragged = true
+    }
+
+    /** From here on the finger has the edge [at] this place, also when the sheet's ends have moved under it. */
+    private fun hold(at: Float) {
         out = places?.farOut(at, canClose) ?: 0f
         wanted = places?.wanted(at, canClose, out) ?: at
-        isDragged = true
     }
 
     /** The finger has gone beyond the slop. That much it needed to be a drag; the rest is the sheet's at once, so the edge starts under it with no jump. */
@@ -793,7 +830,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         }
     }
 
-    /** The paper, with round corners at its head; the card's are round all about. A popover's is one shape with its arrow, and has a shadow and an edge. */
+    /** The paper, with round corners at its head; the card's and a floating one's are round all about. A popover's is one shape with its arrow, and has a shadow and an edge. */
     private inner class Panel(context: Context) : FrameLayout(context) {
         private val shape = RectF()
         private val grabber = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -801,19 +838,32 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
+        /** Where a floating one's paper ends, from its head. */
+        var end = 0
+            set(value) {
+                if (field == value) return
+                field = value
+                invalidateOutline()
+            }
+        private val grip get() = form.grabber
+
         init {
             clipToOutline = true
             setWillNotDraw(false)
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
-                    val corner = CORNER * density
-                    outline.setRoundRect(0, 0, view.width, view.height + if (isCard) 0 else corner.roundToInt(), corner)
+                    val corner = (if (isCard) SheetForm.Edge else form).corner * density
+                    outline.setRoundRect(0, 0, view.width, if (isFloating) end else view.height + if (isCard) 0 else corner.roundToInt(), corner)
                 }
             }
         }
 
         fun color(look: Look) {
-            grabber.color = Palette.sheetGrabber[look]
+            grabber.color = when (form) {
+                SheetForm.Edge -> Palette.sheetGrabber
+                SheetForm.Share -> Palette.shareGrabber
+                SheetForm.Floating -> Palette.floatingGrabber
+            }[look]
             shadow.color = Paper.flat(look)
             shadow.setSoftShadow(SHADOW_RADIUS * density, SHADOW_DOWN * density, Palette.floatingShadow[look].withAlpha(SHADOW_INK))
             edge.color = Palette.paperHairline[look]
@@ -835,7 +885,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
             super.draw(canvas)
         }
 
-        fun holds(x: Float, y: Float) = x >= left && x < right && y >= translationY && y < translationY + height
+        fun holds(x: Float, y: Float) = x >= left && x < right && y >= translationY && y < translationY + if (isFloating) end else height
 
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
@@ -846,15 +896,56 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
             super.onDrawForeground(canvas)
             if (popover.isIt) canvas.drawPath(outline, edge)
             if (isCard || !hasGrabber) return
-            val half = GRABBER_WIDTH * density / 2
-            val high = GRABBER_HEIGHT * density
-            shape.set(width / 2f - half, GRABBER_TOP * density, width / 2f + half, GRABBER_TOP * density + high)
+            val half = grip.width * density / 2
+            val high = grip.height * density
+            shape.set(width / 2f - half, grip.top * density, width / 2f + half, grip.top * density + high)
             canvas.drawRoundRect(shape, high / 2, high / 2, grabber)
         }
 
         // The sheet measures and lays out the holder: its height is the sheet's, not the paper's.
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
         override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) = Unit
+    }
+
+    /** A hairline just outside a floating card's paper, stronger at its sides than at its head and foot. The paper's own view cannot draw it: it is cut at its edge. */
+    private inner class FloatingLine(context: Context) : View(context) {
+        /** In pixels: what this view is larger than the paper, on each side. */
+        val around = ceil(density).toInt()
+        private val wide = LINE * density
+        private val corner = form.corner * density
+        private val shape = RectF()
+        private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = wide }
+        private var sides = 0
+        private var ends = 0
+        var end = 0
+            set(value) {
+                if (field == value) return
+                field = value
+                shade()
+            }
+
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+        fun color(look: Look) {
+            sides = Palette.floatingLine[look]
+            ends = Palette.floatingLineEnds[look]
+            shade()
+        }
+
+        /** From the one ink to the other along the corners. */
+        private fun shade() {
+            invalidate()
+            if (end <= 0) return
+            val bend = (corner / end).coerceAtMost(0.5f)
+            ink.shader = LinearGradient(0f, around.toFloat(), 0f, (around + end).toFloat(), intArrayOf(ends, sides, sides, ends), floatArrayOf(0f, bend, 1 - bend, 1f), Shader.TileMode.CLAMP)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (end <= 0) return
+            val out = around - wide / 2
+            shape.set(out, out, width - out, around + end + wide / 2)
+            canvas.drawRoundRect(shape, corner + wide / 2, corner + wide / 2, ink)
+        }
     }
 
     private companion object {
@@ -871,10 +962,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         const val SHADOW_INK = 0.18
         /** In dp: Android's compact height class. */
         const val LOW_WINDOW = 480f
-        const val CORNER = 28f
-        const val GRABBER_WIDTH = 36f
-        const val GRABBER_HEIGHT = 5f
-        const val GRABBER_TOP = 5f
+        const val LINE = 0.5f
         /** In dp from its edge: a drag that begins here is the sheet's, whatever lies there. */
         const val HEAD = 64f
     }

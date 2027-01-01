@@ -205,6 +205,16 @@ object Palette {
     }
     /** The search sheet's handle, about 3:1 on the card. */
     val sheetGrabber = thinInk(regular = 0.42 to 0.5, high = 0.65 to 0.75)
+    /** The handle of a sheet that floats, as it lies on the iPhone's paper in pictures. Private has none: it is as far from Coal as the night's from its paper. */
+    val floatingGrabber = each {
+        rgb(if (it.isPrivate) if (it.isHighContrast) 0x939393 else 0x5A5A5A else if (it.isDark) if (it.isHighContrast) 0x8BA2BA else 0x50677C else if (it.isHighContrast) 0x776F64 else 0xC5BCAE)
+    }
+    /** The share card's handle. */
+    val shareGrabber = inkSecondary.thinned(0.35)
+    /** The fine line around a sheet that floats, at its sides. */
+    val floatingLine = each { rgb(0x000000, if (!it.isDark) 0.43 else if (it.isHighContrast) 0.93 else 0.66) }
+    /** The same at its head and foot: at night there is none. */
+    val floatingLineEnds = each { rgb(0x000000, if (it.isDark) 0.0 else 0.13) }
     /** Over the page while the address field is open. */
     val sheetScrim = outside(of(light = of(INK, 0.22), dark = of(0x000000, 0.36)), of(0x000000, 0.4))
 

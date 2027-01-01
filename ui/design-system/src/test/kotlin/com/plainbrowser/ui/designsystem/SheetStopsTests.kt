@@ -60,6 +60,32 @@ class SheetStopsTests {
         assertTrue("one that may not close resists", both.follow(900f, canClose = false) < 700f)
     }
 
+    private val floating = SheetStops(window = 1000f, top = 100f, kinds = listOf(SheetStop.Fitted), content = 300f, density = 1f, form = SheetForm.Floating, gap = 8f)
+
+    @Test fun aFloatingOneRestsOverItsGap() {
+        assertEquals(692f, floating.place(SheetStop.Fitted), 0f)
+        assertEquals("its paper ends over the gap", 300f, floating.height, 0f)
+        assertEquals("no higher than its room", 892f, SheetStops(1000f, 100f, listOf(SheetStop.Fitted), 5000f, 1f, form = SheetForm.Floating, gap = 8f).height, 0f)
+    }
+
+    /** Upward its foot stays and it grows; downward it goes as it is. */
+    @Test fun aFloatingOneGrowsUpward() {
+        assertEquals(300f, floating.shown(692f), 0f)
+        assertEquals(351f, floating.shown(641f), 0f)
+        assertEquals(300f, floating.shown(900f), 0f)
+    }
+
+    /** The iPhone's, as filmed: a finger that goes up by 41, 81, 121 and 150 takes it up by 21, 36, 46 and 51, read to about one. Every other sheet gives less. */
+    @Test fun aFloatingOneGivesAsOnTheIPhone() {
+        fun up(by: Float) = 692f - floating.follow(692f - by, canClose = true)
+        for ((finger, paper) in listOf(41f to 21f, 81f to 36f, 121f to 46f, 150f to 51f)) assertEquals("$finger", paper, up(finger), 1.5f)
+        assertEquals(42f, 700f - fitted.follow(550f, canClose = true), 0.5f)
+        // Caught there it stays under the finger, and leaves with the paper's own speed.
+        val at = floating.follow(542f, canClose = true)
+        assertEquals(542f, floating.wanted(at, canClose = true), 0.01f)
+        assertEquals((floating.follow(541f, canClose = true) - at) * 1000, floating.speed(542f, -1000f, canClose = true), 2f)
+    }
+
     @Test fun theScrimFollowsTheSheetUnderItsLowestStop() {
         assertEquals(1f, both.dim(100f), 0f)
         assertEquals(1f, both.dim(500f), 0f)

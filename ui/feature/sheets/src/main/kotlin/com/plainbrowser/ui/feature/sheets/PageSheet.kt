@@ -158,8 +158,11 @@ private class Taps(private val context: Context, val actions: PageSheetActions) 
 ) {
     model.address?.let { AddressRow(it, taps) }
     if (model.tiles.isNotEmpty()) {
-        // One height for all, also when one has a second line.
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(Spacing.s.dp)) { for (cell in model.tiles) Tile(cell, taps, Modifier.weight(1f).fillMaxHeight()) }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val scale = scaleFor(model.tiles, maxWidth, gap = Spacing.s.dp, inset = Spacing.xs.dp)
+            // One height for all, also when one has a second line.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(Spacing.s.dp)) { for (cell in model.tiles) Tile(cell, taps, scale, Modifier.weight(1f).fillMaxHeight()) }
+        }
     }
     for (row in model.rows) when (row) {
         is PageSheetRow.One -> FullRow(row.cell, taps)
@@ -270,35 +273,38 @@ private const val DIMMED = 0.35f
 
 // --- Tiles, chips and rows ---
 
-@Composable private fun Tile(cell: PageSheetCell, taps: Taps, modifier: Modifier) {
+@Composable private fun Tile(cell: PageSheetCell, taps: Taps, scale: Float, modifier: Modifier) {
     val face = face(cell.item, cell.isOn)
     Column(
         modifier.heightIn(min = TILE_HEIGHT.dp).card(isOn = cell.isOn).cell(cell, taps).padding(Spacing.xs.dp, Spacing.m.dp, Spacing.xs.dp, Spacing.s.dp),
         Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally,
     ) {
         PlainGlyph(face.glyph, GlyphSize.Tile, null, color = cell.ink(off = Palette.ink.color))
-        Words(stringResource(face.caption), TextStyle.Footnote, cell.ink(off = Palette.inkSecondary.color))
+        Words(stringResource(face.caption), TextStyle.Footnote, cell.ink(off = Palette.inkSecondary.color), scale = scale)
     }
 }
 
 @Composable private fun ChipsRow(cells: List<PageSheetCell>, taps: Taps) = BoxWithConstraints(Modifier.fillMaxWidth().card().padding(Spacing.xs.dp)) {
     val isByWords = cells.size > EVEN_CHIPS
-    val scale = if (isByWords) scaleFor(cells.map { stringResource(face(it.item, it.isOn).caption) }, maxWidth) else 1f
+    val scale = scaleFor(cells, maxWidth, gap = if (isByWords) Spacing.xs.dp else 0.dp, isByWords = isByWords)
     SharedRow(Modifier.fillMaxWidth(), isByWords) { Chips(cells, taps, scale) }
 }
 
-/** One size for all words of a row, so that none is cut while they could all be a little smaller. */
-@Composable private fun scaleFor(words: List<String>, width: Dp): Float {
+/** One size for all words of a row, so that none is cut while they could all be a little smaller. Cells of one width have [inset] at each side of their word. */
+@Composable private fun scaleFor(cells: List<PageSheetCell>, width: Dp, gap: Dp, inset: Dp = 0.dp, isByWords: Boolean = false): Float {
+    val words = cells.map { stringResource(face(it.item, it.isOn).caption) }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(words, width, density) {
         val style = androidx.compose.ui.text.TextStyle(fontSize = TextStyle.Footnote.sp.sp, fontWeight = FontWeight(TextStyle.Footnote.weight))
-        val own = words.sumOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }
-        val room = with(density) { width.toPx() - Spacing.xs.dp.toPx() * (words.size - 1) }
-        // Letters do not shrink evenly: a hair less than what would just fit.
-        if (own <= room) 1f else (room / own - 0.01f).coerceAtLeast(FixedChoices.pageSheetChipScale)
+        val own = words.map { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }
+        val room = with(density) { width.roundToPx() - gap.roundToPx() * (words.size - 1) }
+        if (isByWords) wordScale(own.sum(), room) else wordScale(own.max(), room / words.size - with(density) { inset.roundToPx() } * 2)
     }
 }
+
+/** Letters do not shrink evenly: a hair less than what would just fit. */
+internal fun wordScale(own: Int, room: Int): Float = if (own <= room) 1f else (room.toFloat() / own - 0.01f).coerceAtLeast(FixedChoices.pageSheetChipScale)
 
 @Composable private fun Chips(cells: List<PageSheetCell>, taps: Taps, scale: Float) {
     for (cell in cells) {

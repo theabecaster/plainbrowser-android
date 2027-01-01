@@ -404,7 +404,7 @@ val FixedChoices.messagesFailuresPerAccount get() = 1000
 val FixedChoices.messagesDeletionsNotHere get() = 1000
 
 /**
- * How far the words under five chips of the page sheet shrink, all alike, before one is cut. Many Android phones are 360 dp wide, 15 less than the narrowest
+ * How far the words of a row of tiles or chips of the page sheet shrink, all alike, before one is cut. Many Android phones are 360 dp wide, 15 less than the narrowest
  * iPhone: "Guardar paquete" and its four neighbours need 0.93 there.
  */
 val FixedChoices.pageSheetChipScale get() = 0.85f

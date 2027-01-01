@@ -135,6 +135,7 @@ class InkContrastTests {
         val roles = listOf(
             Palette.accent, Palette.accentOnGlass, Palette.accentOnPaper, Palette.pressed, Palette.surface, Palette.paperCard, Palette.onAccent,
             Palette.onAccentOnPaper, Palette.ink, Palette.inkSecondary, Palette.inkDisabled, Palette.placeholderInk, Palette.paperHairline, Palette.sheetGrabber,
+            Palette.floatingGrabber, Palette.shareGrabber,
             Palette.tabPlateEdge, Palette.cardEdge, Palette.iconTileEdge, Palette.iconLetterFill, Palette.iconTileForDarkMark, Palette.sheetScrim, Palette.drawerScrim,
         )
         for (more in high) for (role in roles) neutral(role[Look(isDark = true, isPrivate = true, isHighContrast = more)])
@@ -165,7 +166,7 @@ class InkContrastTests {
         for (look in listOf(Look.Day, Look.Night, Look.Coal)) {
             val stronger = Look(look.isDark, look.isPrivate, isHighContrast = true)
             val ground = rgb(Paper.flat(look))
-            for (role in listOf(Palette.inkSecondary, Palette.inkDisabled, Palette.paperHairline, Palette.sheetGrabber)) {
+            for (role in listOf(Palette.inkSecondary, Palette.inkDisabled, Palette.paperHairline, Palette.sheetGrabber, Palette.floatingGrabber)) {
                 assertTrue(role.on(ground, stronger) > role.on(ground, look))
             }
         }

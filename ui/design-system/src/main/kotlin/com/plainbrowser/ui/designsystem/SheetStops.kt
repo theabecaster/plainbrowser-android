@@ -20,15 +20,21 @@ enum class SheetStop {
  * @param top the highest place a sheet may have
  * @param content the height of a fitted sheet, its foot included
  * @param isCard a card in the middle of a wide window: it has one place, [top], and is as high as [content]
+ * @param gap what it keeps free under its foot where it rests
  */
-internal class SheetStops(private val window: Float, private val top: Float, private val kinds: List<SheetStop>, content: Float?, private val density: Float, private val isCard: Boolean = false) {
-    private val fitted = maxOf(top, window - (content ?: window))
+internal class SheetStops(private val window: Float, private val top: Float, private val kinds: List<SheetStop>, content: Float?, private val density: Float, private val isCard: Boolean = false,
+    private val form: SheetForm = SheetForm.Edge, private val gap: Float = 0f,
+) {
+    private val fitted = maxOf(top, window - gap - (content ?: window))
     /** Its highest place. */
     val highest = kinds.minOf(::place)
     private val lowest = kinds.maxOf(::place)
 
     /** The content is laid out this high, whichever stop it is at. */
-    val height = if (isCard) content ?: (window - top) else window - highest
+    val height = if (isCard) content ?: (window - top) else window - gap - highest
+
+    /** How much of a floating one's paper shows with its edge [at] a place. Its foot never leaves its rest upward: pulled past its height it grows. */
+    fun shown(at: Float) = maxOf(height, window - gap - at)
 
     /** A whole pixel: between two, every line and letter in the sheet would be blurred. */
     fun place(stop: SheetStop): Float = (if (isCard) top else when (stop) {
@@ -93,16 +99,18 @@ internal class SheetStops(private val window: Float, private val top: Float, pri
     /** How fast the paper goes under a finger of this [speed] that wants the edge at [to]: past an end it is the slower one. */
     fun speed(to: Float, speed: Float, canClose: Boolean, out: Float = 0f): Float {
         val past = if (to < upper(out)) upper(out) - to else if (to > lower(out) && !canClose) to - lower(out) else return speed
-        val give = GIVE * density
-        return speed * 2 * give * give / ((past + 2 * give) * (past + 2 * give))
+        return speed * soft * give / ((past + soft) * (past + soft))
     }
 
-    private fun resisted(by: Float): Float = GIVE * density * by / (by + GIVE * density * 2)
+    private val give = form.give * density
+    private val soft = give * form.stiffness
 
-    private fun unresisted(by: Float): Float {
-        val give = GIVE * density
-        return 2 * give * by / (give - by)
-    }
+    private fun resisted(by: Float): Float = give * by / (by + soft)
+
+    private fun unresisted(by: Float): Float = soft * by / (give - by)
+
+    /** A finger finds the same ends, and the same give past them. */
+    fun endsAs(other: SheetStops) = highest == other.highest && lowest == other.lowest && give == other.give && soft == other.soft
 
     /** From the one stop to the other it moves. All stops of a card are one place. */
     fun differs(one: SheetStop, other: SheetStop) = one in kinds && other in kinds && place(one) != place(other)
@@ -120,8 +128,6 @@ internal class SheetStops(private val window: Float, private val top: Float, pri
         private const val BACK = 0.25f
         /** In dp a second. From here on the finger throws it out of the window, past any stop. */
         private const val STRONG = 4000f
-        /** In dp: the most it goes past an end, however far the finger goes. */
-        private const val GIVE = 96f
     }
 }
 

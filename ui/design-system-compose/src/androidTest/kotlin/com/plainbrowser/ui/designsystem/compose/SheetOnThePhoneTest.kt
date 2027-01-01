@@ -3,6 +3,7 @@ package com.plainbrowser.ui.designsystem.compose
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.Choreographer
@@ -36,8 +37,10 @@ import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.PlainSheet
 import com.plainbrowser.ui.designsystem.SheetContent
+import com.plainbrowser.ui.designsystem.SheetForm
 import com.plainbrowser.ui.designsystem.SheetStop
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -79,7 +82,7 @@ class SheetOnThePhoneTest {
         val density = activity.resources.displayMetrics.density
     }
 
-    private fun withSheet(stops: List<SheetStop>, rows: Int = 40, isMirrored: Boolean = false, isOpen: Boolean = true, test: (Page) -> Unit) = inWindow { activity ->
+    private fun withSheet(stops: List<SheetStop>, rows: Int = 40, isMirrored: Boolean = false, isOpen: Boolean = true, form: SheetForm = SheetForm.Edge, test: (Page) -> Unit) = inWindow { activity ->
         val page = onMain {
             activity.window.setDecorFitsSystemWindows(false)
             val seen = mutableListOf<String>()
@@ -88,7 +91,7 @@ class SheetOnThePhoneTest {
             }.apply { setBackgroundColor(Color.WHITE); layoutDirection = if (isMirrored) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
             val behind = View(activity).apply { contentDescription = "The page" }
             val content = Content(activity, rows)
-            val sheet = PlainSheet(activity, content, stops, "Settings")
+            val sheet = PlainSheet(activity, content, stops, "Settings", form)
             frame.addView(behind)
             frame.addView(sheet)
             activity.setContentView(frame)
@@ -201,6 +204,149 @@ class SheetOnThePhoneTest {
         val bar = onMain { page.frame.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom }
         assertEquals(page.frame.height - 5 * (56 * page.density).toInt() - bar.toFloat(), page.top(), 2f)
         assertFalse("nothing to scroll", onMain { page.content.list.canScrollVertically(1) })
+    }
+
+    private fun floating(rows: Int = 6, isOpen: Boolean = true, test: (Page) -> Unit) = withSheet(listOf(SheetStop.Fitted), rows, isOpen = isOpen, form = SheetForm.Floating, test = test)
+
+    /** What the paper is cut to, in the sheet's own pixels, and how round. */
+    private fun Page.card() = onMain {
+        val outline = Outline().also { panel.outlineProvider.getOutline(panel, it) }
+        val card = Rect().also { assertTrue("one round shape", outline.getRect(it)) }
+        card.offset(panel.left, panel.translationY.roundToInt())
+        card to outline.radius / density
+    }
+
+    /** 8 free at both sides and under it, and round all about. Its content has what is left, and ends over what the system takes at the foot. */
+    @Test fun aFloatingOneKeepsThePageInSightAllAround() = floating { page ->
+        val gap = (8 * page.density).roundToInt()
+        val (card, corner) = page.card()
+        assertEquals(listOf(gap, page.frame.width - gap, page.frame.height - gap), listOf(card.left, card.right, card.bottom))
+        assertEquals(20f, corner, 0.01f)
+        val bar = onMain { page.frame.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom }
+        assertEquals("as high as its content", 7 * (56 * page.density).toInt() + bar, card.height())
+        val last = page.content.rows.getChildAt(page.content.rows.childCount - 1)
+        assertEquals("the last row", card.bottom - bar, onMain { IntArray(2).also(last::getLocationInWindow)[1] + last.height })
+    }
+
+    /** As on the iPhone: 150 of the finger are 51, its foot stays, and nothing in it is laid out. */
+    @Test fun aFloatingOneGrowsAsItIsPulledUp() = floating { page ->
+        val (card, _) = page.card()
+        val before = onMain { page.content.layouts }
+        val slop = onMain { android.view.ViewConfiguration.get(page.activity).scaledTouchSlop }
+        page.swipe(page.head(), page.head() - 150 * page.density - slop, frames = 20, lifts = false)
+        val (pulled, _) = page.card()
+        assertEquals(51f, (card.top - pulled.top) / page.density, 1f)
+        assertEquals("its foot", card.bottom, pulled.bottom)
+        assertEquals(before, onMain { page.content.layouts })
+        page.lift?.invoke()
+        page.rests("back")
+        assertEquals(card, page.card().first)
+    }
+
+    /** Down it goes as it is, its foot under the window's edge. */
+    @Test fun aFloatingOneGoesDownWhole() = floating { page ->
+        val (card, _) = page.card()
+        page.swipe(page.head(), page.head() + 100 * page.density, frames = 20, lifts = false)
+        val (pulled, _) = page.card()
+        assertTrue("${pulled.top} under ${card.top}", pulled.top > card.top + 80 * page.density)
+        assertEquals(listOf(card.left, card.right, card.height()), listOf(pulled.left, pulled.right, pulled.height()))
+    }
+
+    /** The strip under it is the page that it dims: a tap there closes it, and the page hears nothing. */
+    @Test fun aTapUnderAFloatingOneClosesIt() = floating { page ->
+        page.tap(page.frame.height - 3 * page.density)
+        eventually("gone", View.GONE) { page.sheet.visibility }
+        assertEquals(listOf(1, 0), onMain { listOf(page.closed, page.taps) })
+    }
+
+    /** A phone on its side: it floats there too, and takes four fifths of what the bar at the top and its gap leave. */
+    @Test fun aFloatingOneFloatsInALowWindowToo() = floating(rows = 40, isOpen = false) { page ->
+        onMain { page.sheet.open() }
+        page.windowOf(640, 360)
+        page.rests("open")
+        val (card, _) = page.card()
+        val gap = (8 * page.density).roundToInt()
+        val (height, width) = onMain { page.sheet.height to page.sheet.width }
+        val insets = onMain { page.frame.rootWindowInsets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()) }
+        assertEquals(listOf(gap, width - gap, height - gap), listOf(card.left, card.right, card.bottom))
+        assertEquals((height - insets.top - gap - insets.bottom) * 0.8f + insets.bottom, card.height().toFloat(), 2f)
+    }
+
+    /** Over the keyboard its content ends where the keys begin, which cover the gap too. */
+    @Test fun theKeyboardCoversTheGapOfAFloatingOne() = floating { page ->
+        val keys = (300 * page.density).toInt()
+        onMain { page.sheet.dispatchApplyWindowInsets(WindowInsets.Builder().setInsets(WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, keys)).build()) }
+        page.rests("over the keys")
+        val (card, _) = page.card()
+        assertEquals("its foot is where it was", page.frame.height - (8 * page.density).roundToInt(), card.bottom)
+        val last = page.content.rows.getChildAt(page.content.rows.childCount - 1)
+        assertEquals("the last row", (page.frame.height - keys).toFloat(), onMain { IntArray(2).also(last::getLocationInWindow)[1] + last.height }.toFloat(), 1f)
+    }
+
+    /** Nothing but its paper is over the foot, also with the head far over the window. */
+    @Test fun howeverFarItIsPulledItsPaperGoesDownToItsFoot() = pulledFar(SheetForm.Floating)
+    @Test fun howeverFarItIsPulledItsPaperGoesDownToTheWindowsEdge() = pulledFar(SheetForm.Edge)
+
+    private fun pulledFar(form: SheetForm) = withSheet(listOf(SheetStop.Fitted), form = form) { page ->
+        page.swipe(page.head(), -2000 * page.density, frames = 20, lifts = false)
+        assertTrue("the control: the head is over the window by more than the gap: ${page.top()}", page.top() < -(form.gap + 1) * page.density)
+        val foot = page.frame.height - form.gap * page.density
+        assertTrue("paper to ${page.top() + page.panel.height} of $foot", page.top() + page.panel.height >= foot - 1)
+    }
+
+    /** Another window under a finger that holds the sheet past its end: the sheet stays where it is, and goes on from there. */
+    @Test fun aWindowThatChangesUnderAFingerMakesNoJump() = floating { page ->
+        val y = page.head() - 250 * page.density
+        val start = page.swipe(page.head(), y, frames = 20, lifts = false)
+        val before = page.top()
+        page.windowOf((page.frame.width / page.density).roundToInt(), (page.frame.height / page.density).roundToInt() - 100)
+        frames(2)
+        assertEquals("the control: it stays", before, page.top(), 1f)
+        page.touch(MotionEvent.ACTION_MOVE, y, start)
+        assertEquals(before, page.top(), 1f)
+        page.touch(MotionEvent.ACTION_UP, y, start)
+    }
+
+    /** The strip under it is the page also while the card comes back to its height. */
+    @Test fun aTapUnderAFloatingOneThatMovesClosesIt() = floating { page ->
+        val rest = page.top()
+        page.swipe(page.head(), page.head() - 400 * page.density, frames = 12)
+        val from = SystemClock.uptimeMillis()
+        page.touch(MotionEvent.ACTION_DOWN, page.frame.height - 3 * page.density, from)
+        assertTrue("it is still on its way: ${page.top()} over $rest", page.top() < rest - 2)
+        page.touch(MotionEvent.ACTION_UP, page.frame.height - 3 * page.density, from)
+        eventually("gone", View.GONE) { page.sheet.visibility }
+        assertEquals(listOf(1, 0), onMain { listOf(page.closed, page.taps) })
+    }
+
+    /** A keyboard that covers no more than the gap takes nothing from the foot. */
+    @Test fun aLowKeyboardLeavesTheLastRowOverTheSystemsBar() = floating(rows = 40) { page ->
+        val bar = onMain { page.frame.rootWindowInsets.getInsets(WindowInsets.Type.systemBars()).bottom }
+        onMain { page.sheet.dispatchApplyWindowInsets(WindowInsets.Builder().setInsets(WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, (4 * page.density).toInt())).build()) }
+        page.rests("over the keys")
+        val last = page.content.rows.getChildAt(page.content.rows.childCount - 1)
+        onMain { page.content.list.scrollTo(0, 1_000_000) }
+        assertEquals(page.card().first.bottom - bar, onMain { IntArray(2).also(last::getLocationInWindow)[1] + last.height })
+    }
+
+    /** From a card in a wide window to a half of it that is clear, with its head at the same height: it is cut anew all the same. */
+    @Test fun aCardThatBeginsToFloatInItsPlaceIsCutAnew() = withSheet(listOf(SheetStop.Fitted), rows = 0, isOpen = false, form = SheetForm.Floating) { page ->
+        val gap = (8 * page.density).roundToInt()
+        val height = (780 * page.density).toInt()
+        // So high that the lower end of the one and the middle of the other give one place.
+        val free = onMain { page.frame.rootWindowInsets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()) }.let { height - it.top - it.bottom }
+        val content = free - gap - ((free - 620 * page.density) / 2).roundToInt()
+        // Wide before it opens: one that has floated before would still have the right end from then.
+        page.windowOf(900, 780, isUp = false)
+        onMain { page.content.field.layoutParams = page.content.field.layoutParams.also { it.height = content }; page.sheet.open() }
+        page.rests("a card")
+        assertEquals("a card", 540f, page.panel.width / page.density, 1f)
+        val before = page.top()
+        onMain { page.sheet.clearPart = Rect(0, 0, (400 * page.density).toInt(), page.sheet.height) }
+        eventually("it floats", 384) { (page.panel.width / page.density).roundToInt() }
+        frames(3)
+        assertEquals("the control: at the same height", before, page.top(), 0f)
+        assertEquals(height - gap, page.card().first.bottom)
     }
 
     @Test fun aTapBesideItClosesItAndNeverReachesThePage() = withSheet(both) { page ->
@@ -431,6 +577,7 @@ class SheetOnThePhoneTest {
         assertTrue("$field over the keys", field <= page.frame.height - keys())
         val listEnd = onMain { IntArray(2).also(page.content.list::getLocationInWindow)[1] + page.content.list.height }
         assertEquals("the list ends at the keys", (page.frame.height - keys()).toFloat(), listEnd.toFloat(), 2f)
+        assertEquals("the keys lie over what the system's bar took", 0, page.foot())
         // A finger drags sheet and all: the content keeps its height, and the keys stay.
         val high = onMain { page.content.list.height }
         val dragged = onMain { page.content.layouts }
@@ -886,6 +1033,12 @@ class SheetOnThePhoneTest {
         onMain { page.sheet.dispatchApplyWindowInsets(WindowInsets.Builder().setInsets(WindowInsets.Type.ime(), keys).build()) }
         eventually("over the keyboard", true) { page.panel.height < before }
         assertEquals("a card", 540f, page.panel.width / page.density, 1f)
+        page.rests("over the keyboard")
+        val end = page.top() + page.panel.height
+        assertTrue("it ends at $end, the keys begin at ${page.sheet.height - keys.bottom}", end <= page.sheet.height - keys.bottom)
+        val last = page.content.rows.getChildAt(page.content.rows.childCount - 1)
+        onMain { page.content.list.scrollTo(0, 1_000_000) }
+        assertEquals("the last row", end, onMain { IntArray(2).also(last::getLocationInWindow)[1] + last.height }.toFloat(), 1f)
     }
 
     /** The smallest phone on its side, whose text is as large as it gets: the last row can be reached, and a finger at the head takes the sheet away. */
