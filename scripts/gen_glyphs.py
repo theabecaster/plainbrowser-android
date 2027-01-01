@@ -1,40 +1,52 @@
 #!/usr/bin/env python3
-"""Makes Plain's glyphs (docs/plan/03, TD-041) from scripts/glyphs.tsv: vector drawables of 24 dp in :ui:design-system.
+"""Makes Plain's glyphs from scripts/glyphs.tsv: vector drawables of 24 dp in :ui:design-system.
 
     python3 scripts/gen_glyphs.py
 
 Google's Material Symbols Rounded (Apache-2.0) come from their repo at one commit, Plain's own marks from the pinned iPhone app. Weights:
 an SF Symbol beside body text has lines of 1.44 dp (regular) and 1.93 dp (semibold) in a box of 24 dp, by the iPhone's own mark, which was
-drawn to sit among them. Material's weights 300 and 400 have 1.5 and 2. The paper plane, the verified seal, the two chevrons, the three dots,
-the reload arrow, the two squares and the two bubbles are drawn here, anew: Apple's symbols are never copied, traced or converted, their licence does not allow it. Those of the bar have the
-size and the weight that the iPhone's show in a picture of its bar: Material's chevron is little more than half as high.
+drawn to sit among them. Material's weights 300 and 400 have 1.5 and 2. Where Material draws another thing than the iPhone shows, Plain draws its own
+here, from the idea of the sign and numbers of its own: Apple's symbols are never copied, traced or converted, their licence does not allow it. Those
+of the bar have the weight that the iPhone's show in a picture of its bar.
+
+Each drawing is then as large as the iPhone's sign, and its lines are as thick: glyphs.tsv records both.
 """
+import functools
 import math
 import os
 import pathlib
 import re
 import subprocess
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts/lib"))
+import glyph_ink  # noqa: E402
+
 IOS = pathlib.Path(os.environ.get("PLAIN_IOS_REPO", pathlib.Path.home() / "plainbrowser"))
 OUT = ROOT / "ui/design-system/src/main/res/drawable"
 LICENSE = ROOT / "ui/design-system/src/main/assets/licenses/material-symbols.txt"
 MATERIAL = "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
-WEIGHTS = {"": "_wght300", "_semibold": ""}               # Material leaves its 400 out of a file's name
+WEIGHTS = {"": ("_wght300", "_wght200"), "_semibold": ("", "_wght300")}  # the usual one, and one whose lines are too thin. Material leaves its 400 out of a file's name
+WIDTHS = {"_wght200": 40, "_wght300": 60, "": 80}          # of the lines in Google's weights
 OWN = {"": "Regular", "_semibold": "Semibold"}
 # Plain's own marks have a drawing for each of the three scales of a symbol. The first letter is the template's; the number is the box beside the medium one's
 # (GlyphSize in Glyph.kt), so each drawing fills its box as the medium one does.
 SCALES = {"": ("M", 1), "_small": ("S", 1 / 1.264), "_large": ("L", 1.61 / 1.264)}
 SIDE = 960
+MOST = 950                                                # of the ink: Android cuts a drawing at its box, and two of the iPhone's signs are wider
 LINE = 60                                                 # of Material's weight 300
-CHEVRON = {"": 74, "_semibold": 84}                       # a page button's is the iPhone's medium: its regular line is thinner than that
-RELOAD = {"": 62, "_semibold": 75}
+CHEVRON = {"": 64, "_semibold": 80}                       # between a row's and a page button's, which is the iPhone's medium
 DOT = {"": 84, "_semibold": 90}
+BOLD = {"": LINE, "_semibold": 80}                        # of every other drawing of ours that has two weights
+USUAL = {"": 54, "_semibold": 80}                         # of the iPhone's, where a sign has too few lines to measure
+GAP = 55                                                  # between a shape and the line of what stands before it
 MARK, DRAWN, GOOGLE = "Plain's own mark, from the iPhone app.", "Plain's own drawing.", "Google's Material Symbols Rounded, Apache-2.0"
 
 
+@functools.lru_cache(None)
 def material(name, weight):
     """The symbol's path; a + asks for the filled form."""
     fill = name.endswith("+")
@@ -43,7 +55,8 @@ def material(name, weight):
     text = urllib.request.urlopen(url, timeout=30).read().decode()
     paths = re.findall(r'android:pathData="([^"]+)"', text)
     assert len(paths) == 1 and f'viewportWidth="{SIDE}"' in text, f"{name} has another form"
-    return paths[0]
+    # Some have a lone point, which a line around it would show.
+    return "".join(part for part in re.findall(r"M[^M]*", paths[0]) if len(set(re.findall(r"-?[\d.]+,-?[\d.]+", part))) > 1 or "H" in part or "V" in part)
 
 
 def moved(path, scale, dx, dy):
@@ -127,6 +140,296 @@ def reload():
     return f"M{x + r},{y}A{r},{r} 0 1 1 {x},{y - r}H{x + tip}M{x + tip - arm},{y - r - arm}L{x + tip},{y - r}L{x + tip - arm},{y - r + arm}"
 
 
+def circle(x, y, r, turn=1):
+    """[turn]: 0 runs the other way round, which makes a hole in what is around it."""
+    return f"M{x - r},{y}A{r},{r} 0 1 {turn} {x + r},{y}A{r},{r} 0 1 {turn} {x - r},{y}Z"
+
+
+def box(left, top, right, bottom, r, lean=0, turn=1):
+    """A rectangle with round corners, leaning by degrees around its middle."""
+    x, y, a = (left + right) / 2, (top + bottom) / 2, math.radians(lean)
+    at = lambda px, py: (x + (px - x) * math.cos(a) - (py - y) * math.sin(a), y + (px - x) * math.sin(a) + (py - y) * math.cos(a))
+    way = [(left + r, top), (right - r, top), (right, top + r), (right, bottom - r), (right - r, bottom), (left + r, bottom), (left, bottom - r), (left, top + r)]
+    way = [at(*p) for p in (way if turn else way[1::-1] + way[:1:-1])]
+    path = f"M{points(way[0])}"
+    for i in range(1, 9):
+        path += f"L{points(way[i % 8])}" if i % 2 else f"A{r},{r} 0 0 {turn} {points(way[i % 8])}"
+    return path + "Z"
+
+
+def outside(hole):
+    """A clip that leaves out [hole], whose path runs the other way round."""
+    return f"M0,0H{SIDE}V{SIDE}H0Z{hole}"
+
+
+def page(left, top, right, bottom, fold, r=70, turn=1):
+    """A sheet of paper whose upper right corner is folded, without the line of the fold."""
+    if turn:
+        return (f"M{left + r},{top}H{right - fold}L{right},{top + fold}V{bottom - r}A{r},{r} 0 0 1 {right - r},{bottom}H{left + r}"
+                f"A{r},{r} 0 0 1 {left},{bottom - r}V{top + r}A{r},{r} 0 0 1 {left + r},{top}Z")
+    return (f"M{left + r},{top}A{r},{r} 0 0 0 {left},{top + r}V{bottom - r}A{r},{r} 0 0 0 {left + r},{bottom}H{right - r}"
+            f"A{r},{r} 0 0 0 {right},{bottom - r}V{top + fold}L{right - fold},{top}Z")
+
+
+def folded(right, top, fold):
+    return f"M{right - fold},{top}V{top + fold - 50}A50,50 0 0 0 {right - fold + 50},{top + fold}H{right}"
+
+
+def link():
+    """Two links of a chain that hang in each other, along a slope. Each is open where the other lies over it."""
+    r, half, apart, aside = 125, 110, 150, 42
+    s = math.sqrt(0.5)
+    path = ""
+    for side in (1, -1):
+        # Along the slope and across it; the second link is the first one turned round.
+        at = lambda x, y: points((SIDE / 2 + side * (x + y) * s, SIDE / 2 + side * (y - x) * s))
+        near, far, top, foot, lean = apart - half, apart + half, aside - r, aside + r, math.radians(20)
+        path += (f"M{at(near + half + 10, top)}L{at(far, top)}A{r},{r} 0 0 1 {at(far, foot)}L{at(near, foot)}"
+                 f"A{r},{r} 0 0 1 {at(near - r * math.sin(lean), aside - r * math.cos(lean))}")
+    return [(path, LINE, None)]
+
+
+def star(x, y, r):
+    corners = [(x + (r if i % 2 == 0 else 0.45 * r) * math.sin(i * math.pi / 5), y - (r if i % 2 == 0 else 0.45 * r) * math.cos(i * math.pi / 5)) for i in range(10)]
+    return f"M{points(corners[0])}" + "".join(f"L{points(c)}" for c in corners[1:]) + "Z"
+
+
+def favorites():
+    """The two squares with a star on the one in front."""
+    return [(squares(), LINE, None), (star(588, 600, 150), None, None), (star(588, 600, 150), 30, None)]
+
+
+def warning():
+    """The two bubbles, and the one in front calls out."""
+    return bubbles(False) + [("M662,425V530", 64, None), (circle(662, 612, 36), None, None)]
+
+
+def letters():
+    """A small A and a large one on one line."""
+    return [("M85,735L210,405L335,735M128,622H292M450,735L660,215L870,735M524,552H796", LINE, None)]
+
+
+SQUARE = (145, 145, 815, 815, 140)
+
+
+def turn_page(tip):
+    """A chevron in a square. [tip]: as of chevron()."""
+    return [(box(*SQUARE), LINE, None), (f"M{480 - tip * 75},330L{480 + tip * 75},480L{480 - tip * 75},630", LINE, None)]
+
+
+def leave():
+    """An arrow that climbs to the right, in a square."""
+    return [(box(*SQUARE), LINE, None), ("M345,615L605,355M405,345H615V555", LINE, None)]
+
+
+def cards():
+    """Two windows that lean away from each other."""
+    front = (270, 395, 860, 805, 90, 6)
+    behind = (115, 165, 690, 565, 90, -10)
+    left, top, right, bottom, r, lean = front
+    return [(box(*behind), LINE, outside(box(left - GAP, top - GAP, right + GAP, bottom + GAP, r + GAP, lean, 0))), (box(*front), LINE, None)]
+
+
+def answer():
+    """A broad arrow that bends back to the left."""
+    return [("M95,425L400,145V305C690,320 850,510 872,810C760,640 610,555 400,550V705Z", LINE, None)]
+
+
+def pages():
+    """A page over another, both with a folded corner."""
+    fold = 150
+    near, far = (150, 290, 590, 865), (370, 95, 810, 670)
+    hole = page(near[0] - GAP, near[1] - GAP, near[2] + GAP, near[3] + GAP, fold + 20, turn=0)
+    return [(page(*far, fold) + folded(far[2], far[1], fold), LINE, outside(hole)), (page(*near, fold) + folded(near[2], near[1], fold), LINE, None)]
+
+
+def file():
+    """A page with a folded corner and an arrow down on it."""
+    return [(page(185, 90, 775, 870, 210) + folded(775, 90, 210), LINE, None), ("M480,430V725M370,620L480,730L590,620", LINE, None)]
+
+
+def somebody(clip=None):
+    """A person in a circle; the shoulders end on its line."""
+    shoulders = "M219,742C262,628 360,560 480,560C600,560 698,628 741,742A370,370 0 0 1 219,742Z"
+    return [(circle(480, 480, 370), LINE, clip), (circle(480, 385, 125), None, clip), (shoulders, None, clip)]
+
+
+def badge(sign, x, y, r=200):
+    """A disc with [sign], an outline, cut out of it."""
+    return circle(x, y, r) + sign, "evenOdd", None
+
+
+def asks(x, y):
+    """The outline of a question mark: three quarters of a ring that end in a stem, and the dot under it."""
+    r, half = 62, 23
+    out, in_ = math.sqrt((r + half) ** 2 - half ** 2), math.sqrt((r - half) ** 2 - half ** 2)
+    top, cap = y - 45, f"A{half},{half} 0 0 1 "
+    return (f"M{x - r - half},{top}A{r + half},{r + half} 0 1 1 {points((x + half, top + out))}V{y + 62}{cap}{x - half},{y + 62}V{points((0, top + in_)).split(',')[1]}"
+            f"A{r - half},{r - half} 0 1 0 {x - r + half},{top}{cap}{x - r - half},{top}Z" + circle(x, y + 122, 29))
+
+
+def cross(x, y, arm, half):
+    way = [(-half, -arm), (half, -arm), (half, -half), (arm, -half), (arm, half), (half, half), (half, arm), (-half, arm), (-half, half), (-arm, half), (-arm, -half), (-half, -half)]
+    return "M" + "L".join(f"{x + a},{y + b}" for a, b in way) + "Z"
+
+
+def known(sign):
+    """A person in a circle with a badge at the lower left."""
+    x, y = 245, 735
+    keep = outside(circle(x, y, 200 + GAP, 0))
+    mark = check(*tick(x, y, 185), 52) if sign == "check" else asks(x, y)
+    return somebody(keep) + [badge(mark, x, y)]
+
+
+def newcomer(line):
+    """The outline of a person with a plus at the lower right."""
+    x, y = 690, 700
+    keep = outside(circle(x, y, 195 + GAP, 0))
+    body = "M105,770C105,620 235,545 410,545C585,545 715,620 715,770C715,805 690,825 655,825H165C130,825 105,805 105,770Z"
+    return [(circle(410, 270, 150), line, None), (body, line, keep), badge(cross(x, y, 108, line * 0.42), x, y, 195)]
+
+
+def bubble(clip=None):
+    """One round bubble, its tail at the lower left."""
+    return ("M306,715A370,300 0 1 0 177,622C192,700 172,765 128,812C212,812 268,772 306,715Z", LINE, clip)
+
+
+def unread():
+    return [bubble(outside(circle(765, 215, 130 + GAP, 0))), (circle(765, 215, 130), None, None)]
+
+
+def waves():
+    """A dot that sends to both sides."""
+    path = ""
+    for r, wide in ((180, 48), (305, 46), (430, 44)):
+        x, y = r * math.cos(math.radians(wide)), r * math.sin(math.radians(wide))
+        for side in (1, -1):
+            path += f"M{points((480 + side * x, 480 - y))}A{r},{r} 0 0 {1 if side > 0 else 0} {points((480 + side * x, 480 + y))}"
+    return [(path, LINE, None), (circle(480, 480, 66), None, None)]
+
+
+def pile():
+    """A card, and the edges of two behind it."""
+    return [(box(125, 385, 835, 845, 110) + "M200,255H760M280,130H680", LINE, None)]
+
+
+def short():
+    """Lines of text, and an arrow beside them that goes on under them."""
+    head = "M715,670V830L845,750Z"
+    return [("M150,165V600A150,150 0 0 0 300,750H715M345,165H775M345,335H775M345,505H590", LINE, None), (head, None, None), (head, LINE, None)]
+
+
+def clock():
+    """Nine o'clock."""
+    return [(circle(480, 480, 370) + "M480,255V480H315", LINE, None)]
+
+
+def text_page():
+    """A page with three lines, its corners round."""
+    return [(box(190, 95, 770, 865, 115), LINE, None), ("M330,290H630M330,430H630M330,570H480", 52, None)]
+
+
+def folder():
+    """A folder with a tab, and the edge of its front."""
+    return [("M90,695V290A105,105 0 0 1 195,185H330C395,185 400,275 465,275H765A105,105 0 0 1 870,380V695A105,105 0 0 1 765,800H195A105,105 0 0 1 90,695Z", LINE, None),
+            ("M205,410H755", 50, None)]
+
+
+def remark():
+    """A round bubble with two lines of text, its tail at the lower left."""
+    return [("M250,125H710A150,150 0 0 1 860,275V545A150,150 0 0 1 710,695H490L335,835V695H250A150,150 0 0 1 100,545V275A150,150 0 0 1 250,125Z", LINE, None),
+            ("M300,335H660M300,490H555", 52, None)]
+
+
+def sliders():
+    """Three lines, each with a round knob on it."""
+    path = ""
+    for y, x in ((215, 655), (480, 305), (745, 655)):
+        path += f"M110,{y}H{x - 95}M{x + 95},{y}H850" + box(x - 95, y - 65, x + 95, y + 65, 65)
+    return [(path, LINE, None)]
+
+
+def desktop():
+    """A screen on its foot: the picture is grey, the edge under it full."""
+    edge = "M85,620H875V650A80,80 0 0 1 795,730H165A80,80 0 0 1 85,650Z"
+    return [(box(85, 150, 875, 730, 80), "grey", None), (box(85, 150, 875, 730, 80), LINE, None), (edge, None, None),
+            ("M400,730H560V835H400Z", None, None), ("M375,845H585", LINE, None)]
+
+
+def bar(x1, y1, x2, y2, half):
+    """The outline of a straight line with round ends, run the other way round: a hole."""
+    away = math.hypot(x2 - x1, y2 - y1) / half
+    dx, dy = (x2 - x1) / away, (y2 - y1) / away
+    arc = f"A{half},{half} 0 0 0 "
+    return f"M{points((x1 + dy, y1 - dx))}{arc}{points((x1 - dy, y1 + dx))}L{points((x2 - dy, y2 + dx))}{arc}{points((x2 + dy, y2 - dx))}Z"
+
+
+def languages():
+    """Two bubbles, each with a sign of another script, the one in front full. Its sign is left out of it, one line after the other."""
+    near = "M530,385H805A120,120 0 0 1 925,505V640A120,120 0 0 1 805,760V865L690,760H530A120,120 0 0 1 410,640V505A120,120 0 0 1 530,385Z"
+    hole = f"M530,{385 - 85}A205,205 0 0 0 {410 - 85},505V640A205,205 0 0 0 530,{760 + 85}H805A205,205 0 0 0 {925 + 85},640V505A205,205 0 0 0 805,{385 - 85}Z"
+    far = "M155,95H505A120,120 0 0 1 625,215V430A120,120 0 0 1 505,550H290L165,665V550H155A120,120 0 0 1 35,430V215A120,120 0 0 1 155,95Z"
+    holes = tuple(outside(bar(*line, 24)) for line in ((667, 445, 667, 470), (560, 522, 775, 522), (722, 530, 580, 690), (612, 530, 755, 690)))
+    return [(far, LINE, outside(hole)), ("M125,450L210,205L295,450M158,365H262", 52, None), (near, None, holes), (near, LINE, holes)]
+
+
+WINDOW = (85, 180, 875, 780, 125)
+
+
+def halves():
+    return [(box(*WINDOW) + "M480,180V780", LINE, None)]
+
+
+def side():
+    """A window with a column at its end."""
+    return [(box(*WINDOW) + "M610,180V780", LINE, None), ("M705,325H780M705,440H780M705,555H780", 50, None)]
+
+
+def windows():
+    """A window with its three buttons over another."""
+    near = (245, 345, 885, 825, 110)
+    hole = box(near[0] - GAP, near[1] - GAP, near[2] + GAP, near[3] + GAP, near[4] + GAP, 0, 0)
+    return [(box(75, 135, 715, 615, 110), LINE, outside(hole)), (box(*near), LINE, None), (circle(375, 470, 34) + circle(475, 470, 34) + circle(575, 470, 34), None, None)]
+
+
+def quote():
+    """Two quotation marks where the text begins, and its lines."""
+    marks = [part for x in (185, 385) for part in ((circle(x, 335, 78), None, None), (f"M{x - 50},330C{x - 50},240 {x - 15},180 {x + 50},160", 54, None))]
+    return marks + [("M575,200H850M575,365H850M130,560H850M130,745H850", LINE, None)]
+
+
+def swap():
+    return [("M125,305H835M270,160L125,305L270,450M125,655H835M690,510L835,655L690,800", LINE, None)]
+
+
+def glasses():
+    return [(circle(265, 505, 165) + circle(695, 505, 165) + "M427,475C450,435 510,435 533,475M103,475L45,455M857,475L915,455", LINE, None)]
+
+
+def gear():
+    """Eight teeth around a ring."""
+    teeth, rim, root, centre = 8, 385, 300, SIDE / 2
+    at = lambda r, degrees: points((centre + r * math.sin(math.radians(degrees)), centre - r * math.cos(math.radians(degrees))))
+    path = f"M{at(root, -15)}"
+    for i in range(teeth):
+        turn = i * 360 / teeth
+        path += f"L{at(rim, turn - 9)}A{rim},{rim} 0 0 1 {at(rim, turn + 9)}L{at(root, turn + 15)}A{root},{root} 0 0 1 {at(root, turn + 30)}"
+    return [(path + "Z", LINE, None), (circle(480, 480, 130), LINE, None)]
+
+
+def photo():
+    """Hills under a sun, in a frame."""
+    return [("M85,720L320,505Q350,480 380,505L490,605L640,455Q670,425 700,455L875,625V790H85Z", None, box(*WINDOW)), (circle(305, 365, 70), None, None), (box(*WINDOW), LINE, None)]
+
+
+def play(line):
+    return [("M335,265V695L705,480Z", None, None), ("M335,265V695L705,480Z", line, None)]
+
+
+def down(line):
+    return [("M195,345L480,625L765,345", line, None)]
+
+
 def seal():
     """A round seal with ten soft lobes and the check cut out of it. Each lobe runs into the next through a hollow that touches both circles."""
     lobes, lobe, hollow, centre = 10, 105, 60, SIDE / 2
@@ -139,7 +442,7 @@ def seal():
     path = f"M{points(touch(0, -1))}"
     for i in range(lobes):
         path += f"A{lobe},{lobe} 0 0 1 {points(touch(i, 1))}A{hollow},{hollow} 0 0 0 {points(touch(i + 1, -1))}"
-    return path + "Z" + check((326, 492), (436, 602), (640, 382), LINE * 1.15)
+    return path + "Z" + check(*tick(480, 480, 340), LINE * 1.1)
 
 
 def check(start, corner, end, line):
@@ -161,57 +464,172 @@ def check(start, corner, end, line):
             f"L{points(plus(corner, outer2))}A{points((half, half))} 0 0 1 {points(plus(corner, outer1))}L{points(plus(start, outer1))}{end_cap}{points(plus(start, inner1))}Z")
 
 
-def layers(ours, bold, scale):
-    """[(path, fill type, width of its line or None, clip or None)] and who drew them."""
+def tick(x, y, size):
+    """A check mark around a point: the corner low and left of the middle, the long arm steep. (start, corner, end)"""
+    return (x - 0.42 * size, y + 0.1 * size), (x - 0.12 * size, y + 0.47 * size), (x + 0.42 * size, y - 0.47 * size)
+
+
+def ticked(x, y, size):
+    return "M" + "L".join(points(p) for p in tick(x, y, size))
+
+
+DISC = "M480,80A400,400 0 1 1 480,880A400,400 0 1 1 480,80Z"
+
+
+def shield():
+    top = "M480,95L770,200Q810,215 810,258V450C810,655 680,800 480,870C280,800 150,655 150,450V258Q150,215 190,200Z"
+    return [(top, LINE, None), (ticked(480, 480, 300), LINE, None)]
+
+
+def slashed(parts):
+    """A line from corner to corner, and a gap between it and the rest."""
+    return [(path, kind, outside(bar(165, 165, 815, 815, LINE / 2 + GAP))) for path, kind, _ in parts] + [("M150,150L810,810", LINE, None)]
+
+
+def needle(isFilled):
+    """A pin from the side: a cap, a waist, a collar that widens in a curve, and the point."""
+    body = "M345,120H615C640,120 650,150 630,170L580,215L600,420C690,455 735,520 735,590H225C225,520 270,455 360,420L380,215L330,170C310,150 320,120 345,120Z"
+    return ([(body, None, None)] if isFilled else []) + [(body, LINE, None), ("M480,590V855", LINE, None)]
+
+
+def banner():
+    """A flag in the wind on its pole."""
+    return [("M200,870V165C330,95 430,115 530,155C620,190 700,190 775,160V560C690,595 610,590 520,555C420,515 320,505 200,570", LINE, None)]
+
+
+def ring(isFilled):
+    """A bell: its dome runs out into a brim, and the clapper hangs under it."""
+    dome = "M480,140C340,140 265,245 260,385C255,530 225,590 165,660C145,685 155,715 190,715H770C805,715 815,685 795,660C735,590 705,530 700,385C695,245 620,140 480,140Z"
+    clapper = "M375,775A110,110 0 0 0 585,775Z" if isFilled else "M370,715A110,110 0 0 0 590,715"
+    return ([(dome, None, None)] if isFilled else []) + [(dome, LINE, None), (clapper, None if isFilled else LINE, None), ("M435,135A45,45 0 0 1 525,135", LINE, None)]
+
+
+def phones():
+    """A band over the head and a full pad at each end of it, leaning inwards."""
+    return [("M160,600C95,350 230,130 480,130C730,130 865,350 800,600", LINE, None),
+            ("M217,570L278,770", 130, None), ("M743,570L682,770", 130, None)]
+
+
+def phones_disc():
+    """The same, smaller and cut out of a disc, one part after the other."""
+    band = "M734,510A254,254 0 0 0 226,510L278,510A202,202 0 0 1 682,510Z"
+    return [(DISC, None, (outside(band), outside(bar(282, 540, 318, 665, 46)), outside(bar(678, 540, 642, 665, 46))))]
+
+
+def pencil(line, scale=1, dx=0, dy=0):
+    """A full pencil that leans to the right: the point at the lower left, and a gap before its end."""
+    at = lambda path: moved(path, scale, dx, dy)
+    return [(at("M170,790L220,670L642,248L712,318L290,740Z"), None, None), (at("M170,790L220,670L642,248L712,318L290,740Z"), 24, None),
+            (at("M700,190L735,155Q755,135 775,155L805,185Q825,205 805,225L770,260Z"), None, None), (at("M700,190L735,155Q755,135 775,155L805,185Q825,205 805,225L770,260Z"), 24, None)]
+
+
+def note(line):
+    """A sheet whose upper right corner is open, and the pencil that writes on it."""
+    return [("M520,190H290A150,150 0 0 0 140,340V700A150,150 0 0 0 290,850H650A150,150 0 0 0 800,700V470", line, None)] + pencil(line, 0.78, 240, 20)
+
+
+# Each takes the width of its weight's line; those that have one weight leave it.
+SIGNS = {
+    "link": lambda _: link(), "favorites": lambda _: favorites(), "warning": lambda _: warning(), "letters": lambda _: letters(),
+    "tab_back": lambda _: turn_page(-1), "tab_forward": lambda _: turn_page(1), "leave": lambda _: leave(), "cards": lambda _: cards(),
+    "answer": lambda _: answer(), "pages": lambda _: pages(), "file": lambda _: file(), "somebody": lambda _: somebody(),
+    "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
+    "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
+    "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
+    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "remark": lambda _: remark(),
+    "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
+    "tick": lambda _: [(ticked(480, 480, 600), LINE, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
+    "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),
+    "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
+    "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),
+    "phones_disc": lambda _: phones_disc(), "pencil": pencil, "note": note,
+}
+
+
+def layers(ours, bold, scale, weight):
+    """[(path, its fill or the width of its line, clip, clips or None)] and who drew them. "thin": Google's lines, filled outlines that lose width with their size."""
     kind, _, name = ours.rstrip(")").rpartition("(")
-    weight = WEIGHTS[bold]
     if kind == "plain":
         return [(own(name, OWN[bold], scale), None, None)], MARK
     if name.rstrip("+") == "bubbles":
         return bubbles(name.endswith("+")), DRAWN
+    if kind == "own" and name in SIGNS:
+        return SIGNS[name](BOLD[bold]), DRAWN
     if kind == "own":
         return [{
             "plane": lambda: (plane(), LINE, None), "seal": lambda: (seal(), "evenOdd", None),
-            "back": lambda: (chevron(-1), CHEVRON[bold], None), "forward": lambda: (chevron(1), CHEVRON[bold], None), "reload": lambda: (reload(), RELOAD[bold], None), "dots": lambda: (dots(DOT[bold]), None, None),
+            "back": lambda: (chevron(-1), CHEVRON[bold], None), "forward": lambda: (chevron(1), CHEVRON[bold], None), "reload": lambda: (reload(), BOLD[bold], None), "dots": lambda: (dots(DOT[bold]), None, None),
             "squares": lambda: (squares(), LINE, None),
         }[name]()], DRAWN
     symbol = lambda what: material(what, weight)
     if kind == "":
-        return [(symbol(name), None, None)], f"{name.rstrip('+')} of {GOOGLE}."
+        return [(symbol(name), None if name.endswith("+") else "thin", None)], f"{name.rstrip('+')} of {GOOGLE}."
     source = f"Made of {name} of {GOOGLE}."
     if kind == "disc":
-        r = 400
-        disc = f"M480,80A{r},{r} 0 1 1 480,880A{r},{r} 0 1 1 480,80Z"
-        return [(disc + within(symbol(name), 0.62), "evenOdd", None)], source
+        return [(DISC + within(symbol(name), 0.62), "evenOdd", None)], source
     if kind == "ring":
-        return [(symbol("circle"), None, None), (within(symbol(name), 0.62), None, None)], source
+        return [(symbol("circle"), "thin", None), (within(symbol(name), 0.62), "thin", None)], source
     if kind == "frame":
-        return [(symbol("crop_free"), None, None), (within(symbol(name), 0.58), None, None)], source
+        return [(symbol("crop_free"), "thin", None), (within(symbol(name), 0.58), "thin", None)], source
     if kind == "half":
-        return [(symbol(name), None, None), (symbol(name + "+"), None, f"M0,0H{SIDE // 2}V{SIDE}H0Z")], source
+        return [(symbol(name), "thin", None), (symbol(name + "+"), None, f"M0,0H{SIDE // 2}V{SIDE}H0Z")], source
     raise SystemExit(f"glyphs.tsv: {ours}")
 
 
-def drawable(ours, bold, scale, mirrored):
-    parts, source = layers(ours, bold, scale)
+def drawn(ours, bold, scale, mirrored, line, size):
+    """The drawable with its drawing [size] times as large, around the middle, and its lines [line] thick after that, None for the usual."""
+    # What is cut out of a filled shape has no line to add to, so that keeps Google's usual weight.
+    weight = WEIGHTS[bold][0] if line is None else next((one for one in WEIGHTS[bold] if WIDTHS[one] * size <= line + 1), WEIGHTS[bold][-1])
+    line = line or USUAL[bold]
+    parts, source = layers(ours, bold, scale, weight)
+    # Google's lines are outlines: what they lack goes around them.
+    lack = max(0, line - WIDTHS[weight] * size) / size
+    black, rounded = 'android:fillColor="#FF000000"', 'android:strokeLineCap="round" android:strokeLineJoin="round"'
+    width = lambda w: f"{w:.1f}".removesuffix(".0")
     body = ""
-    for path, fill, clip in parts:
-        kind = f' android:fillType="{fill}"' if isinstance(fill, str) else ""
-        line = f'<path android:fillColor="#FF000000"{kind} android:pathData="{path}" />\n'
-        if isinstance(fill, int):
-            line = f'<path android:strokeColor="#FF000000" android:strokeWidth="{fill}" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="{path}" />\n'
-        body += f'    <group>\n        <clip-path android:pathData="{clip}" />\n        {line}    </group>\n' if clip else "    " + line
+    for path, kind, clip in parts:
+        how = f'{black} android:fillType="evenOdd"' if kind == "evenOdd" else black
+        if kind == "grey":
+            how = f'{black} android:fillAlpha="0.35"'
+        elif kind == "thin" and lack > 1.5:
+            how = f'{black} android:strokeColor="#FF000000" android:strokeWidth="{width(lack)}" {rounded}'
+        elif isinstance(kind, (int, float)):
+            how = f'android:strokeColor="#FF000000" android:strokeWidth="{width(kind * line / BOLD[bold] / size)}" {rounded}'
+        shape = f'<path {how} android:pathData="{path}" />\n'
+        clips = "".join(f'        <clip-path android:pathData="{one}" />\n' for one in ((clip,) if isinstance(clip, str) else clip or ()))
+        body += f"    <group>\n{clips}        {shape}    </group>\n" if clips else "    " + shape
+    if size != 1:
+        body = f'<group android:pivotX="{SIDE // 2}" android:pivotY="{SIDE // 2}" android:scaleX="{size:.4f}" android:scaleY="{size:.4f}">\n{body}</group>\n'
     mirror = ' android:autoMirrored="true"' if mirrored else ""
     return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Made by scripts/gen_glyphs.py. ' + source + ' -->\n'
             '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"\n'
             f'    android:viewportWidth="{SIDE}" android:viewportHeight="{SIDE}"{mirror}>\n{body}</vector>\n')
 
 
+def drawable(ours, bold, scale, mirrored, want, line):
+    """[want]: the larger side of the iPhone's ink, None for one that nobody measured. [line]: how thick its lines are."""
+    size = 1.0
+    want = want and min(want, MOST)
+    for _ in range(8 if want else 0):
+        found = glyph_ink.side(drawn(ours, bold, scale, mirrored, line, size))
+        if abs(found - want) < 1:
+            break
+        # The width of the lines stays, so only the rest of the ink follows the size.
+        size *= (want - USUAL[bold]) / (found - USUAL[bold])
+    return drawn(ours, bold, scale, mirrored, line, size)
+
+
+def recorded(field, bold):
+    """The number of a weight, or None."""
+    number = field.split("/")[bool(bold)]
+    return None if number == "-" else int(number)
+
+
 def main():
     rows = [line.split("\t") for line in (ROOT / "scripts/glyphs.tsv").read_text().splitlines() if line and not line.startswith("#")]
-    wanted = [(glyph, ours, bold, scale, mirrored == "yes") for glyph, _, ours, semibold, mirrored in rows
+    wanted = [(glyph, ours, bold, scale, mirrored == "yes", recorded(inks, bold), recorded(lines, bold)) for glyph, _, ours, semibold, mirrored, inks, lines in rows
               for bold in (["", "_semibold"] if semibold == "yes" else [""]) for scale in (SCALES if ours.startswith("plain(") else [""])]
-    names = ["glyph_" + re.sub(r"([A-Z])", r"_\1", glyph).lower() + bold + scale + ".xml" for glyph, _, bold, scale, _ in wanted]
+    names = ["glyph_" + re.sub(r"([A-Z])", r"_\1", glyph).lower() + bold + scale + ".xml" for glyph, _, bold, scale, *_ in wanted]
     with ThreadPoolExecutor(12) as pool:
         texts = list(pool.map(lambda row: drawable(*row[1:]), wanted))
     OUT.mkdir(parents=True, exist_ok=True)

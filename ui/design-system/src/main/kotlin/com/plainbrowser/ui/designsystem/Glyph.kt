@@ -188,6 +188,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     Downloads("arrow.down.circle", R.drawable.glyph_downloads),
     NewTab("plus", R.drawable.glyph_new_tab),
     AllTabs("square.grid.2x2", R.drawable.glyph_all_tabs),
+    PreviousTab("chevron.backward.square", R.drawable.glyph_previous_tab),
+    NextTab("chevron.forward.square", R.drawable.glyph_next_tab),
     Settings("gearshape", R.drawable.glyph_settings),
 
     // --- Site Settings ---
@@ -281,8 +283,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Bar = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = true, growsWithText = false)
         /** An option of the search field, of [size] in dp: the field works out what its disc allows at each size of text. */
         fun inDisc(size: Float) = GlyphSize(size, GlyphScale.Medium, isSemibold = false, growsWithText = false)
-        /** A page button in a bar. The iPhone's is 19 pt, medium, at every size of text: a long press shows it large. The regular drawing has that stroke. */
-        val PageButton = GlyphSize(19f, GlyphScale.Medium, isSemibold = false, growsWithText = false)
+        /** A page button in a bar. The iPhone's is 19 pt in the large scale, which is a button's own, at every size of text: a long press shows it large. */
+        val PageButton = GlyphSize(19f, GlyphScale.Large, isSemibold = false, growsWithText = false)
         /** Reload and Stop in the address pill: beside its text, and as that text no larger than the iPhone's largest usual size. */
         val PillControl = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true, most = PILL_MOST)
         /** A sign in the pill's text. */

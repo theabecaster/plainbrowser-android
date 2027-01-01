@@ -24,7 +24,7 @@ class GlyphTests {
 
     @Test fun `the glyphs are the table's, which is the iPhone's set`() {
         assertEquals(rows.map { it.name.replaceFirstChar(Char::uppercase) to it.symbol }, Glyph.entries.map { it.name to it.symbol })
-        assertEquals(110, rows.size)
+        assertEquals(112, rows.size)
     }
 
     @Test fun `each symbol and each drawing has one meaning`() {
@@ -83,13 +83,11 @@ class GlyphTests {
         }
     }
 
-    /** TD-041: Material's plane and seal say something else than the iPhone's, and Apple's own may not be copied. */
-    @Test fun `the paper plane and the seal are our own drawings`() {
-        for (name in listOf("sendInPlain", "verified")) {
-            assertTrue(name, rows.single { it.name == name }.ours.startsWith("own("))
-            assertTrue(name, "Plain's own drawing." in file(name).readText())
-        }
-        assertTrue("lines as heavy as our set's", "android:strokeWidth=\"60\"" in file("sendInPlain").readText())
+    /** What Material draws in another way, or with another meaning. Apple's own may not be copied. */
+    @Test fun `signs that Material draws in another way are our own drawings`() {
+        val ours = rows.filter { it.ours.startsWith("own(") }
+        for (name in listOf("copied", "checked", "pin", "pinned", "report", "notifications", "listen", "edit", "newMessage", "waiting", "reader", "files", "siteComments", "siteSettings", "desktopSite", "translate", "summarize", "sendInPlain", "verified", "copyLink", "favorites", "cookieBanners", "textSize", "previousTab", "nextTab")) assertTrue(name, ours.any { it.name == name })
+        for (row in rows) assertEquals(row.name, row in ours, "Plain's own drawing." in file(row.name).readText())
     }
 
     /** Without it Android lays everything out from left to right, in Arabic too. */

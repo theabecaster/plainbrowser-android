@@ -1,120 +1,125 @@
-# Plain's glyphs (docs/plan/03, TD-041), for scripts/gen_glyphs.py. Fields are separated by tabs.
+# Plain's glyphs, for scripts/gen_glyphs.py. Fields are separated by tabs.
 # glyph: the case of the iPhone's Glyph.swift. symbol: its raw value there. ours: a Material Symbols Rounded name, + for its filled form;
 # disc(x) is x cut out of a filled circle, ring(x) x in an outlined circle, frame(x) x between four corner brackets, half(x) x with its left
 # half filled, plain(x) Plain's own symbol from the iPhone's Symbols.xcassets in its three scales,
 # own(x) a drawing of ours that gen_glyphs.py makes. semibold: yes where a header, a disclosure mark or a round plate shows it.
-# glyph	symbol	ours	semibold	mirrored
-privateBrowsing	plain.private	plain(plain.private)	yes	-
-reader	doc.plaintext	description	-	-
-postView	play.rectangle.on.rectangle	video_library	-	-
-translate	translate	translate	-	-
-insecure	exclamationmark.triangle	warning	-	-
-privateMark	plain.private.fill	plain(plain.private.fill)	yes	-
-leavePrivate	plain.private.leave	plain(plain.private.leave)	yes	-
-contentBlocking	shield.lefthalf.filled	half(shield)	-	-
-openBlockedPages	shield.slash	remove_moderator	-	-
-popups	rectangle.on.rectangle.angled	select_window	-	-
-frameless	viewfinder	crop_free	-	-
-reply	arrowshape.turn.up.left	reply	-	yes
-copy	doc.on.doc	content_copy	-	-
-copyLink	link	link	-	-
-copied	checkmark	check	-	-
-share	square.and.arrow.up	ios_share	-	-
-save	square.and.arrow.down	place_item	-	-
-files	folder	folder	-	-
-open	arrow.up.forward.app	open_in_new	-	yes
-edit	pencil	edit	-	-
-delete	trash	delete	-	-
-unsend	arrow.uturn.backward.circle	ring(undo)	-	yes
-retry	arrow.clockwise	own(reload)	yes	-
-report	flag	flag	-	-
-block	nosign	block	-	-
-unblock	person.crop.circle.badge.checkmark	person_check	-	-
-mute	bell.slash	notifications_off	-	-
-notifications	bell	notifications	-	-
-pin	pin	keep	-	-
-unpin	pin.slash	keep_off	-	-
-markUnread	message.badge	mark_chat_unread	-	-
-markRead	message	chat_bubble	-	-
-sendInPlain	paperplane	own(plane)	-	yes
-send	arrow.up	arrow_upward	yes	-
-submit	arrow.forward.circle.fill	arrow_circle_right+	-	yes
-back	chevron.backward	own(back)	yes	yes
-disclosure	chevron.forward	own(forward)	yes	yes
-expand	chevron.down	keyboard_arrow_down	yes	-
-close	xmark	close	yes	-
-dismiss	xmark.circle.fill	cancel+	-	-
-newMessage	square.and.pencil	edit_square	yes	-
-more	ellipsis	own(dots)	yes	-
-myCode	qrcode	qr_code	-	-
-scanCode	qrcode.viewfinder	qr_code_scanner	-	-
-search	magnifyingglass	search	yes	-
-checked	checkmark.circle.fill	check_circle+	-	-
-unchecked	circle	circle	-	-
-notSent	exclamationmark.circle.fill	error+	-	-
-waiting	clock	schedule	-	-
-muted	bell.slash.fill	notifications_off+	-	-
-pinned	pin.fill	keep+	-	-
-keyChanged	person.badge.key.fill	passkey+	-	-
-offline	wifi.slash	wifi_off	-	-
-verified	checkmark.seal.fill	own(seal)	-	-
-mention	at	alternate_email	-	-
-mentioned	at.circle.fill	disc(alternate_email)	-	-
-messages	bubble.left.and.bubble.right	own(bubbles)	-	-
-messagesShown	bubble.left.and.bubble.right.fill	own(bubbles+)	-	-
-siteComments	text.bubble	chat	-	-
-passport	person.crop.circle	account_circle	-	-
-addFriend	person.badge.plus	person_add	yes	-
-requests	person.crop.circle.badge.questionmark	person_alert	-	-
-group	person.2.fill	group+	-	-
-nearby	person.wave.2	record_voice_over	-	-
-looking	dot.radiowaves.left.and.right	sensors	-	-
-photo	photo	image	-	-
-stack	rectangle.stack	auto_awesome_motion	-	-
-camera	camera	photo_camera	-	-
-play	play.fill	play_arrow+	yes	-
-listen	headphones	headphones	-	-
-listenPlaying	headphones.circle.fill	disc(headphones)	-	-
-address	person.text.rectangle	id_card	-	-
-card	creditcard	credit_card	-	-
-scanCard	creditcard.viewfinder	frame(credit_card)	-	-
-notices	envelope.open	drafts	-	-
-reversed	checkmark.circle	check_circle	-	-
+# ink: the larger side of the iPhone's sign, / and of its semibold one, in 960ths of the box: measured large, in a box of 24/17 of the sign's text size. - is not
+# measured: Plain's own marks are the iPhone's drawing. No picture of Apple's is kept.
+# line: how thick most of the sign is, and its semibold one, measured in the same way. - is a sign of filled shapes.
+# glyph	symbol	ours	semibold	mirrored	ink	line
+privateBrowsing	plain.private	plain(plain.private)	yes	-	834/834	-/-
+reader	doc.plaintext	own(text_page)	-	-	712	53
+postView	play.rectangle.on.rectangle	video_library	-	-	826	54
+translate	translate	own(languages)	-	-	1046	-
+insecure	exclamationmark.triangle	warning	-	-	695	52
+privateMark	plain.private.fill	plain(plain.private.fill)	yes	-	834/834	-/-
+leavePrivate	plain.private.leave	plain(plain.private.leave)	yes	-	834/834	-/-
+contentBlocking	shield.lefthalf.filled	half(shield)	-	-	672	-
+openBlockedPages	shield.slash	remove_moderator	-	-	678	53
+popups	rectangle.on.rectangle.angled	own(cards)	-	-	847	54
+frameless	viewfinder	crop_free	-	-	651	54
+reply	arrowshape.turn.up.left	own(answer)	-	yes	716	52
+copy	doc.on.doc	own(pages)	-	-	835	53
+copyLink	link	own(link)	-	-	706	55
+copied	checkmark	own(tick)	-	-	573	62
+share	square.and.arrow.up	ios_share	-	-	746	53
+save	square.and.arrow.down	place_item	-	-	711	54
+files	folder	own(folder)	-	-	753	53
+open	arrow.up.forward.app	own(leave)	-	yes	614	53
+edit	pencil	own(pencil)	-	-	529	-
+delete	trash	delete	-	-	741	50
+unsend	arrow.uturn.backward.circle	ring(undo)	-	yes	678	56
+retry	arrow.clockwise	own(reload)	yes	-	714/728	53/73
+report	flag	own(banner)	-	-	651	50
+block	nosign	block	-	-	678	56
+unblock	person.crop.circle.badge.checkmark	own(known)	-	-	804	-
+mute	bell.slash	own(bell_off)	-	-	685	50
+notifications	bell	own(bell)	-	-	685	53
+pin	pin	own(pin)	-	-	774	51
+unpin	pin.slash	own(pin_off)	-	-	774	50
+markUnread	message.badge	own(unread)	-	-	779	54
+markRead	message	own(bubble)	-	-	774	53
+sendInPlain	paperplane	own(plane)	-	yes	695	51
+send	arrow.up	arrow_upward	yes	-	627/634	59/81
+submit	arrow.forward.circle.fill	arrow_circle_right+	-	yes	678	-
+back	chevron.backward	own(back)	yes	yes	578/597	60/89
+disclosure	chevron.forward	own(forward)	yes	yes	578/597	60/89
+expand	chevron.down	own(down)	yes	-	576/598	60/89
+close	xmark	close	yes	-	527/542	59/86
+dismiss	xmark.circle.fill	cancel+	-	-	678	-
+newMessage	square.and.pencil	own(note)	yes	-	656/668	54/75
+more	ellipsis	own(dots)	yes	-	620/639	-/-
+myCode	qrcode	qr_code	-	-	612	47
+scanCode	qrcode.viewfinder	qr_code_scanner	-	-	651	-
+search	magnifyingglass	search	yes	-	654/668	58/79
+checked	checkmark.circle.fill	own(tick_disc)	-	-	678	-
+unchecked	circle	circle	-	-	678	56
+notSent	exclamationmark.circle.fill	error+	-	-	678	-
+waiting	clock	own(clock)	-	-	678	56
+muted	bell.slash.fill	own(bell_off_full)	-	-	699	-
+pinned	pin.fill	own(pin_full)	-	-	774	-
+keyChanged	person.badge.key.fill	passkey+	-	-	692	-
+offline	wifi.slash	wifi_off	-	-	740	-
+verified	checkmark.seal.fill	own(seal)	-	-	755	-
+mention	at	alternate_email	-	-	707	54
+mentioned	at.circle.fill	disc(alternate_email)	-	-	678	-
+messages	bubble.left.and.bubble.right	own(bubbles)	-	-	955	54
+messagesShown	bubble.left.and.bubble.right.fill	own(bubbles+)	-	-	955	-
+siteComments	text.bubble	own(remark)	-	-	733	53
+passport	person.crop.circle	own(somebody)	-	-	678	-
+addFriend	person.badge.plus	own(newcomer)	yes	-	741/750	53/64
+requests	person.crop.circle.badge.questionmark	own(stranger)	-	-	804	-
+group	person.2.fill	group+	-	-	908	-
+nearby	person.wave.2	record_voice_over	-	-	763	51
+looking	dot.radiowaves.left.and.right	own(waves)	-	-	865	49
+photo	photo	own(photo)	-	-	784	-
+stack	rectangle.stack	own(pile)	-	-	734	53
+camera	camera	photo_camera	-	-	816	53
+play	play.fill	own(play)	yes	-	558/592	-/-
+listen	headphones	own(phones)	-	-	700	-
+listenPlaying	headphones.circle.fill	own(phones_disc)	-	-	678	-
+address	person.text.rectangle	id_card	-	-	784	54
+card	creditcard	credit_card	-	-	782	54
+scanCard	creditcard.viewfinder	frame(credit_card)	-	-	651	55
+notices	envelope.open	drafts	-	-	801	50
+reversed	checkmark.circle	own(tick_ring)	-	-	678	56
 # The page sheet's, which the iPhone names where it shows them (BrowserViewController+PageMenu.swift).
-stopLoading	stop.circle	stop_circle	-	-
-findOnPage	doc.text.magnifyingglass	find_in_page	-	-
-summarize	text.line.3.summary	notes	-	-
-favorite	star	star	-	-
-favorited	star.fill	star+	-	-
-favorites	star.square.on.square	ring(star)	-	-
-readLater	eyeglasses	eyeglasses	-	-
-packages	shippingbox	package_2	-	-
-siteSettings	slider.horizontal.3	tune	-	-
-savePdf	arrow.down.doc	file_save	-	-
-swapPanes	arrow.left.arrow.right	swap_horiz	-	-
-closePane	rectangle.portrait.badge.xmark	tab_close	-	-
-otherPane	rectangle.split.2x1	splitscreen_right	-	yes
-sidePane	sidebar.trailing	right_panel_open	-	yes
-otherWindows	macwindow.on.rectangle	tab_group	-	-
-downloads	arrow.down.circle	arrow_circle_down	-	-
-newTab	plus	add	-	-
-allTabs	square.grid.2x2	grid_view	-	-
-settings	gearshape	settings	-	-
+stopLoading	stop.circle	stop_circle	-	-	678	57
+findOnPage	doc.text.magnifyingglass	find_in_page	-	-	767	54
+summarize	text.line.3.summary	own(short)	-	-	753	59
+favorite	star	star	-	-	738	49
+favorited	star.fill	star+	-	-	738	-
+favorites	star.square.on.square	own(favorites)	-	-	702	54
+readLater	eyeglasses	own(glasses)	-	-	1049	56
+packages	shippingbox	package_2	-	-	724	52
+siteSettings	slider.horizontal.3	own(sliders)	-	-	668	54
+savePdf	arrow.down.doc	own(file)	-	-	712	53
+swapPanes	arrow.left.arrow.right	own(swap)	-	-	784	60
+closePane	rectangle.portrait.badge.xmark	tab_close	-	-	-	-
+otherPane	rectangle.split.2x1	own(halves)	-	yes	784	54
+sidePane	sidebar.trailing	own(side)	-	yes	784	53
+otherWindows	macwindow.on.rectangle	own(windows)	-	-	826	54
+downloads	arrow.down.circle	arrow_circle_down	-	-	678	56
+newTab	plus	add	-	-	549	59
+allTabs	square.grid.2x2	grid_view	-	-	612	47
+previousTab	chevron.backward.square	own(tab_back)	-	yes	612	54
+nextTab	chevron.forward.square	own(tab_forward)	-	yes	612	54
+settings	gearshape	own(gear)	-	-	711	51
 # Site Settings', which the iPhone names there too (+PageFeatures, +HiddenItems, +Tab, +SystemAccess and +DarkPages).
-zoomOut	minus.magnifyingglass	zoom_out	-	-
-textSize	textformat.size	format_size	-	-
-zoomIn	plus.magnifyingglass	zoom_in	-	-
-hideItems	eye.slash	visibility_off	-	-
-showItems	eye	visibility	-	-
-desktopSite	desktopcomputer	desktop_windows	-	-
-privacyReport	checkmark.shield	verified_user	-	-
-cookieBanners	bubble.left.and.exclamationmark.bubble.right	feedback	-	-
-microphone	mic	mic	-	-
-location	location	near_me	-	-
-darkPage	moon.fill	dark_mode+	-	-
-lightPage	sun.max.fill	light_mode+	-	-
-pageAsMade	circle.slash	hide_source	-	-
+zoomOut	minus.magnifyingglass	zoom_out	-	-	654	57
+textSize	textformat.size	own(letters)	-	-	758	55
+zoomIn	plus.magnifyingglass	zoom_in	-	-	654	57
+hideItems	eye.slash	visibility_off	-	-	908	55
+showItems	eye	visibility	-	-	908	58
+desktopSite	desktopcomputer	own(desktop)	-	-	792	-
+privacyReport	checkmark.shield	own(shield)	-	-	672	53
+cookieBanners	bubble.left.and.exclamationmark.bubble.right	own(warning)	-	-	955	54
+microphone	mic	mic	-	-	711	50
+location	location	near_me	-	-	629	53
+darkPage	moon.fill	dark_mode+	-	-	672	-
+lightPage	sun.max.fill	light_mode+	-	-	719	-
+pageAsMade	circle.slash	hide_source	-	-	678	55
 # The search field's rows (SearchSheet.swift).
-openTab	square.on.square	own(squares)	-	-
+openTab	square.on.square	own(squares)	-	-	702	54
 # The share sheet's (PlainShare/ShareViews.swift).
-sharedText	text.quote	format_quote	-	-
+sharedText	text.quote	own(quote)	-	-	668	54

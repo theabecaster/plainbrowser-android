@@ -2,5 +2,7 @@
 <!-- Made by scripts/gen_glyphs.py. Plain's own drawing. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
     android:viewportWidth="960" android:viewportHeight="960" android:autoMirrored="true">
-    <path android:strokeColor="#FF000000" android:strokeWidth="84" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M300,155L660,480L300,805" />
+<group android:pivotX="480" android:pivotY="480" android:scaleX="0.7817" android:scaleY="0.7817">
+    <path android:strokeColor="#FF000000" android:strokeWidth="113.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M300,155L660,480L300,805" />
+</group>
 </vector>

@@ -126,7 +126,7 @@ class PrivateCoverView(context: Context) : View(context) {
         const val SHADOW_INK = 0.32
         const val SHADOW_RADIUS = 28f
 
-        /** The iPhone's is medium, the weight of the regular drawing ([GlyphSize.PageButton]). */
+        /** The iPhone's is medium, the weight of the regular drawing, in the usual scale: it is a picture, not a button. */
         fun size(side: Float) = GlyphSize(side * MARK_SHARE, GlyphScale.Medium, isSemibold = false, growsWithText = false)
     }
 }
