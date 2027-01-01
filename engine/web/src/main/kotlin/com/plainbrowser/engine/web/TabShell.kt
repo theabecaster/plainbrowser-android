@@ -6,6 +6,7 @@ import com.plainbrowser.core.browsercore.OutsideGate
 import com.plainbrowser.core.browsercore.OutsideLinks
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SearchEngine
+import com.plainbrowser.core.browsercore.TabID
 import kotlin.time.TimeSource
 
 /** What a page asks the person, or tells them, outside of itself. The shell has the words. */
@@ -74,6 +75,18 @@ interface TabShell {
 
     /** What pages may use of the phone. */
     val permissions: SitePermissions
+
+    /** The page of [tab] led to a file, also while nobody sees it: for [Downloads.start]. */
+    fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean)
+
+    /** A file of that tab is on its way: [Downloads.isRunning]. Whoever answers says [EnginePool.downloadsChanged] when it is another answer. */
+    fun isDownloading(tab: TabID): Boolean = false
+
+    /** The page of that tab holds a file that is on its way: [Downloads.isReadFrom]. */
+    fun isReadFrom(tab: TabID): Boolean = false
+
+    /** The tab is closed for good, and nothing of it is asked for again. */
+    fun hasClosed(tab: TabID) {}
 
     /** A link of Plain's own in a page, tapped. */
     fun followOwn(tab: EngineTab, address: String)

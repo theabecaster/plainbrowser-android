@@ -18,6 +18,7 @@ dependencies {
 
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platformLauncher)
+    androidTestImplementation(project(":core:http"))
     androidTestImplementation(project(":platform:android"))
     androidTestImplementation(project(":testing:phone"))
     androidTestImplementation(project(":testing:web-contract"))

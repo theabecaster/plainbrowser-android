@@ -52,7 +52,7 @@ class NetworkLogTests {
             open("api")
             val any = { _: String -> true }
             val file = File.createTempFile("plain", "log")
-            val source = WebSource("${open.address}/secret", "Tab/secret") { "secret=1" }
+            val source = WebSource("${open.address}/secret", "Tab/secret") { _, _ -> "secret=1" }
             gives {
                 open.api().send(ApiCall("GET", "/v1/conversations/secret?q=secret", "secret-token"))
                 TransferFetches(open.server).download("${open.address}/bucket/secret?sig=secret", 10, file)

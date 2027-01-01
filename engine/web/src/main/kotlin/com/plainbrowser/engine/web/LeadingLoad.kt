@@ -49,6 +49,9 @@ class LeadingLoad<N : Any> {
         if (isOwn) own = navigation else if (!isByApp) unnamed = navigation to address
     }
 
+    /** The link or the app began it, as far as the engine has said. */
+    fun isOwn(navigation: N) = navigation === own
+
     /** It came to a page, or to nothing. */
     fun ended(navigation: N) {
         if (navigation === own) own = null

@@ -43,12 +43,9 @@ internal class GroupedClient(private val rules: ClientRules, private val limits:
     /** The group is over, for good: its last private tab is closed, or its profile is deleted. */
     fun close(group: ClientGroup) { end(group)?.close() }
 
-    /** As [close], but what [held] runs already goes on to its end. */
+    /** As [close], but whoever has [hold] of it goes on to the end. */
     fun retire(group: ClientGroup) { end(group)?.retire() }
 
-    /** Runs [work] with the group's client, which [retire] leaves open until then. */
-    suspend fun <T> held(group: ClientGroup, work: suspend (PlainClient) -> T): T {
-        val client = synchronized(this) { of(group).also(PlainClient::hold) }
-        return try { work(client) } finally { client.leave() }
-    }
+    /** The group's client, which [retire] leaves open until its [PlainClient.leave]. */
+    fun hold(group: ClientGroup): PlainClient = synchronized(this) { of(group).also(PlainClient::hold) }
 }

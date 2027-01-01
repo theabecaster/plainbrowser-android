@@ -190,8 +190,6 @@ STORAGE = [
     ("icon: a late one replaces", ICONS, "INSERT OR IGNORE INTO favicon", "INSERT OR REPLACE INTO favicon"),
     ("icon: one that was there counts as stored", ICONS, "            db.changesCount > 0\n", "            true\n"),
     # Maintenance
-    ("download: a late row comes back", DOWNLOADS, "if (listClears.get() == clears) {", "run {"),
-    ("download: a clear that is undone counts", DOWNLOADS, "db.afterNextTransaction({ val _ = listClears.incrementAndGet() })", "val _ = listClears.incrementAndGet()"),
     ("upkeep: always due", UPKEEP, "now - last < FixedChoices.maintenanceInterval) null", "now < last) null"),
     ("upkeep: a clock set back waits", UPKEEP, "last != null && last <= now && now - last", "last != null && now - last"),
     ("upkeep: the clock is read too early", UPKEEP, """): MaintenanceReport? = maintenance.run {

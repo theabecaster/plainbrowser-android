@@ -127,7 +127,7 @@ class TheCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             own = Path(folder, "tools")
             shutil.copytree(tool.HERE, own)
-            for name in ("bridge.js", "page.js", "fields.js", "ground.js", "kept.js"):
+            for name in ("bridge.js", "page.js", "fields.js", "blob.js", "ground.js", "kept.js"):
                 path = own / name
                 before = path.read_text()
                 path.write_text(before + "\n(")
@@ -203,9 +203,9 @@ class TheOutput(unittest.TestCase):
     const print_ = globalThis.print || ((text) => console.log(text));
     const checks = [], check = (what, is, right) => { if (String(is) !== String(right)) checks.push(`${what}: ${is}, not ${right}`); };
     let now = 0, waits = [], number = 0;
-    const heard = {}, said = [];
+    const heard = {}, said = [], fetched = [], sizes = {}, cancelled = [];
     const hear = (type, act) => { (heard[type] ??= []).push(act); };
-    const fire = (type, event = {}) => { for (const act of heard[type] ?? []) act({ isTrusted: true, ...event }); };
+    const fire = (type, event = {}) => { event.isTrusted ??= true; for (const act of heard[type] ?? []) act(event); };
     const pass = (ms) => {
       for (const end = now + ms; ;) {
         waits.sort((a, b) => a.at - b.at);
@@ -216,20 +216,23 @@ class TheOutput(unittest.TestCase):
       }
     };
     const port = { postMessage: (text) => { for (const word of text.split('\0')) { const [first, name, , json] = word.split('\n'); said.push(first[0] === 'm' ? JSON.parse(json) : first[0]); } } };
-    const document = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+    // Another world than the anchor's asks for the token, and has it in the same turn.
+    const document = { addEventListener: (type, act) => { if (type === 'o') document.offered = act; }, removeEventListener() {}, dispatchEvent: ({ type }) => { if (type === 'a') document.offered({ detail: 'b'.repeat(32) }); } };
     const world = {
-      globalThis: { port }, document, navigation: { addEventListener: hear }, addEventListener: hear, CustomEvent: class {}, crypto: { getRandomValues: (bytes) => bytes },
+      globalThis: { port }, document, navigation: { addEventListener: hear }, addEventListener: hear, CustomEvent: class { constructor(type) { this.type = type; } }, crypto: { getRandomValues: (bytes) => bytes },
+      fetch: (url) => { fetched.push(url); return url === 'blob:broken' ? Promise.reject(Error(url)) : Promise.resolve({ headers: { get: () => String(sizes[url] ?? 1) }, body: { cancel: () => { cancelled.push(url); } } }); },
       setTimeout: (act, ms) => { waits.push({ id: ++number, at: now + ms, act }); return number; }, clearTimeout: (id) => { waits = waits.filter((wait) => wait.id !== id); },
     };
+    Date.now = () => now;
     world.globalThis.navigation = world.navigation;
     new Function(...Object.keys(world), SCRIPT)(...Object.values(world));
     const say = (word) => world.globalThis.webkit.messageHandlers.plainPress.postMessage(word);
     const since = (act) => { said.length = 0; act(); return said.join(); };
     """
 
-    def bridge(self, steps):
+    def bridge(self, steps, wake=""):
         text = self.read("bridge.js")
-        for slot, value in {"object": '"port"', "asks": '""', "offers": '""', "token_asks": '"a"', "token_offers": '"o"', "others": "{}", "wake": '""', "handlers": '{"plainPress":false}'}.items():
+        for slot, value in {"object": '"port"', "asks": '""', "offers": '""', "token_asks": '"a"', "token_offers": '"o"', "others": "{}", "wake": json.dumps(wake), "handlers": '{"plainPress":false}'}.items():
             text = text.replace("{{%s}}" % slot, value)
         path = Path(self.folder.name, "bridge-case.js")
         path.write_text(f"const SCRIPT = {json.dumps(text)};\n{self.BRIDGE}\nPromise.resolve().then(() => {{ {steps} }}).then(() => print_(JSON.stringify(checks)));")
@@ -253,7 +256,7 @@ class TheOutput(unittest.TestCase):
         check('and at once again', since(() => say('field')), 'field');
         check('the next field does not wait', since(() => { words(); fire('focusin'); say('field'); }), 'noField,more,field');
         check('nothing comes twice', since(() => pass(1000)), '');
-        check('nor does a page that sets out: the next one is not there yet', since(() => { words(); fire('navigate'); say('setsOut'); }), 'noField,more,setsOut');
+        check('nor does a page that sets out: the next one is not there yet', since(() => { words(); fire('navigate', { destination: { url: 'https://a.com/' } }); say('setsOut'); }), 'noField,more,setsOut');
         check('a page that the browser does not keep ends with all of it', since(() => { words(); fire('pagehide', { persisted: false }); }), 'noField,more,b');
         """)
 
@@ -272,6 +275,180 @@ class TheOutput(unittest.TestCase):
         check('or let them go', since(() => { say('noField'); fire('focusin', { isTrusted: false }); fire('navigate', { isTrusted: false }); }), '');
         check('one wait for two losses', since(() => { pass(60); fire('blur'); pass(40); }), 'noField');
         """)
+
+    def test_a_link_names_the_file_of_its_address_once_and_for_a_while(self):
+        self.bridge("""
+        const click = (url, downloadRequest, more = {}) => fire('navigate', { destination: { url }, downloadRequest, ...more });
+        const name = (url, asked = Date.now()) => world.globalThis.__plain.linkName(url.length + ' ' + (url.length <= 4096 ? url : url.slice(0, 2048) + url.slice(-2048)), asked);
+        click('https://a.com/1', 'one.txt');
+        check('another address', name('https://a.com/2'), false);
+        check('its own', name('https://a.com/1'), 'one.txt');
+        check('once', name('https://a.com/1'), false);
+        click('https://a.com/1', 'first'); click('https://a.com/1', 'second');
+        check('two clicks in their order', [name('https://a.com/1'), name('https://a.com/1')], 'first,second');
+        const refused = { defaultPrevented: false };
+        fire('navigate', Object.assign(refused, { destination: { url: 'https://a.com/1' }, downloadRequest: 'refused' }));
+        refused.defaultPrevented = true;
+        check('the page refused it after we heard', name('https://a.com/1'), false);
+        const asked = Date.now();
+        pass(1500);
+        click('https://a.com/1', 'next');
+        check('a question from before the click', name('https://a.com/1', asked), false);
+        check('takes nothing', name('https://a.com/1'), 'next');
+        click('https://a.com/1', 'made up', { isTrusted: false });
+        check('an event of the page itself', name('https://a.com/1'), false);
+        click('https://a.com/1', null);
+        check('a link without a name', name('https://a.com/1'), false);
+        click('https://a.com/1', '');
+        check('an empty name is one', name('https://a.com/1') === '', true);
+        click('https://a.com/1', 'late');
+        pass(29999);
+        check('a slow server', name('https://a.com/1'), 'late');
+        click('https://a.com/1', 'late');
+        pass(30000);
+        check('too late', name('https://a.com/1'), false);
+        for (let i = 0; i < 65; i++) click('https://a.com/' + i, 'n' + i);
+        check('no more than 64', [name('https://a.com/0'), name('https://a.com/1'), name('https://a.com/64')], 'false,n1,n64');
+        const long = 'data:,' + 'a'.repeat(5000) + 'b';
+        click(long, 'x'.repeat(5000) + '.txt');
+        check('another long one', name(long.slice(0, -1) + 'c'), false);
+        check('a long name keeps its ending', name(long), 'x'.repeat(2048) + 'x'.repeat(2044) + '.txt');
+        """)
+
+    MADE = """
+        const click = (url, more = {}) => fire('navigate', { destination: { url }, downloadRequest: 'a.bin', ...more });
+        const file = (url) => world.globalThis.__plain.file(url);
+        const blob = (number) => 'blob:https://a.com/' + number;
+        const settles = async () => { for (let i = 0; i < 5; i++) await null; };
+    """
+
+    def test_a_file_that_the_page_made_is_held_from_the_click(self):
+        self.bridge(self.MADE + """
+        click(blob(1));
+        check('asked for in the same turn', fetched, blob(1));
+        check('it says so', [1, 2].map((i) => world.globalThis.__plain.holds(blob(i))), 'true,false');
+        check('held', file(blob(1)) !== undefined, true);
+        check('not any more', world.globalThis.__plain.holds(blob(1)), false);
+        check('once', file(blob(1)), undefined);
+        click(blob(1)); click(blob(1));
+        check('each click has its own', [file(blob(1)), file(blob(1)), file(blob(1))].map((one) => one !== undefined), 'true,true,false');
+        click(blob(3), { downloadRequest: null });
+        check('the page goes to it', file(blob(3)) !== undefined, true);
+        """)
+
+    def test_a_click_on_any_other_link_only_has_its_address_looked_at(self):
+        self.bridge(self.MADE + """
+        for (const url of ['https://a.com/1', 'http://a.com/blob:1', 'data:,blob:', 'about:blank', 'https://a.com/' + 'x'.repeat(100000)]) for (const downloadRequest of [null, 'a.bin']) click(url, { downloadRequest });
+        click(blob(1), { isTrusted: false });
+        check('nothing is asked for', fetched.length, 0);
+        check('no timer waits', waits.length, 0);
+        check('nothing is held', [file('https://a.com/1'), file(blob(1))], ',');
+        """)
+
+    def test_what_is_held_is_let_go(self):
+        self.bridge(self.MADE + """
+        click(blob(1));
+        pass(29999);
+        click(blob(1));
+        pass(1);
+        check('nobody asked for it', file(blob(1)) !== undefined, true);
+        check('a second click has its own time', file(blob(1)), undefined);
+        return settles().then(() => {
+          check('its answer is given back to the browser', cancelled, blob(1));
+          click(blob(2)); click('blob:broken');
+          return settles();
+        }).then(() => {
+          check('one that failed is not held', file('blob:broken'), undefined);
+          fire('pagehide', { persisted: true });
+          check('it goes with its page', file(blob(2)), undefined);
+          return settles();
+        }).then(() => {
+          check('and its answer too', cancelled, [blob(1), blob(2)]);
+          pass(60000);
+          check('no timer is left', waits.length, 0);
+        });
+        """)
+
+    def test_a_page_cannot_have_more_held_than_the_limit(self):
+        most = 256 << 20
+        self.bridge(self.MADE + """
+        for (let i = 0; i < 1000; i++) click(blob(i));
+        check('a thousand in one turn', fetched.length, 64);
+        check('the first ones, which the app asks for first', [0, 63, 64].map((i) => file(blob(i)) !== undefined), 'true,true,false');
+        pass(30000);
+        sizes[blob('whole')] = %(most)d * 3; sizes[blob('beside')] = %(most)d; sizes[blob('more')] = 1;
+        click(blob('beside'));
+        return settles().then(() => { click(blob('whole')); return settles(); }).then(() => { click(blob('more')); return settles(); }).then(() => {
+          check('one file of any size, and the limit beside it', ['beside', 'whole', 'more'].map((i) => file(blob(i)) !== undefined), 'true,true,false');
+          for (let i = 0; i < 6; i++) { sizes[blob('q' + i)] = %(most)d / 4; click(blob('q' + i)); }
+          return settles();
+        }).then(() => check('the largest, and no more than the limit beside it', [0, 1, 2, 3, 4, 5].map((i) => file(blob('q' + i)) !== undefined), 'true,true,true,true,true,false'));
+        """ % {"most": most})
+
+    # The body of a call of `blob.js`, over files of a page whose addresses are in `there`.
+    def blob(self, steps):
+        path = Path(self.folder.name, "blob-case.js")
+        path.write_text(f"""const BODY = {json.dumps(self.read("blob.js"))};
+        const print_ = globalThis.print || ((text) => console.log(text));
+        const checks = [], check = (what, is, right) => {{ if (String(is) !== String(right)) checks.push(`${{what}}: ${{is}}, not ${{right}}`); }};
+        const there = new Map(), read = [], goes = [];
+        globalThis.addEventListener = (type, act) => {{ goes.push(act); }};
+        globalThis.btoa = (text) => text;
+        const made = (size) => ({{ size, type: 'a/b', slice: (from, to) => ({{ arrayBuffer: async () => new Uint8Array(Math.max(0, Math.min(to, size) - from)).buffer }}) }});
+        const fetch = async (url) => {{ if (!there.has(url)) throw Error('gone'); const size = there.get(url); return {{ headers: {{ get: (name) => (name === 'Content-Length' ? size : 'a/b') }}, body: {{ cancel() {{}} }}, blob: async () => {{ read.push(url); return made(size); }} }}; }};
+        const Call = Object.getPrototypeOf(async () => {{}}).constructor;
+        const call = (step, url, id, from = 0) => new Call('step', 'url', 'id', 'from', 'count', 'most', 'fetch', BODY)(step, url, id, from, 10, 100, fetch);
+        const held = () => [...globalThis.__plainFiles.values()].map((file) => file?.size ?? file);
+        (async () => {{ {steps} }})().then(() => print_(JSON.stringify(checks)), (error) => print_(String(error && error.stack || error)));""")
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_a_page_s_own_file_is_let_go_at_its_end(self):
+        self.blob("""
+        there.set('one', 25);
+        check('its size', (await call('open', 'one', 1)).size, 25);
+        check('held', held(), 25);
+        there.clear();
+        check('without its address', [(await call('read', 'one', 1)).length, (await call('read', 'one', 1, 20)).length], '10,5');
+        await call('close', 'one', 1);
+        check('closed', held().length, 0);
+        check('one that fails', await call('open', 'two', 2).catch((error) => error.message), 'gone');
+        check('leaves nothing', held().length, 0);
+        there.set('three', 5);
+        const opening = call('open', 'three', 3);
+        await call('close', 'three', 3);
+        check('closed before it came', [await opening, held().length], ',0');
+        await call('open', 'three', 4);
+        goes.forEach((act) => act());
+        check('the page goes', held().length, 0);
+        """)
+
+    def test_a_page_s_own_files_wait_within_the_limit(self):
+        self.blob("""
+        for (let i = 0; i < 1000; i++) there.set('u' + i, 30);
+        const sizes = await Promise.all([...Array(1000).keys()].map((i) => call('open', 'u' + i, i)));
+        check('each has its size', sizes.every(({ size, type }) => size === 30 && type === 'a/b'), true);
+        check('one and the limit beside it are held, and the others only by address', [read.length, held().filter((one) => one === 30).length], '4,4');
+        check('which is asked when its turn comes', (await call('read', 'u999', 999)).length, 10);
+        there.delete('u998');
+        check('or is gone', await call('read', 'u998', 998).catch((error) => error.message), 'gone');
+        for (let i = 0; i < 1000; i++) await call('close', 'u' + i, i);
+        there.set('large', 1000);
+        await call('open', 'large', 'large');
+        check('one of any size', held(), 1000);
+        there.set('small', 100);
+        await call('open', 'small', 'small');
+        there.clear();
+        check('and another beside it, also when the page lets go of both', [held(), (await call('read', 'small', 'small')).length], '1000,100,10');
+        """)
+
+    def test_only_the_world_that_the_app_asks_remembers_names(self):
+        steps = """
+        fire('navigate', { destination: { url: 'https://a.com/1' }, downloadRequest: 'one.txt' });
+        check('its name', world.globalThis.__plain.linkName('15 https://a.com/1', Date.now()), %s);
+        """
+        self.bridge(steps % "'one.txt'")
+        self.bridge(steps % "false", wake="up")
 
     # A page with a clock of its own: timers and idle moments come when the time is moved on, and each look at a style is counted.
     GROUND = r"""

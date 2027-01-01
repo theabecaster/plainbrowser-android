@@ -11,6 +11,7 @@ import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.Databases
 import com.plainbrowser.core.storage.RestoreGate
 import com.plainbrowser.engine.web.AuxiliaryView
+import com.plainbrowser.engine.web.DownloadWish
 import com.plainbrowser.engine.web.EngineFactory
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineProfile
@@ -161,6 +162,7 @@ abstract class TabPagesCase {
         }) { _, _ -> false }
         override fun openOutside(tab: EngineTab, address: String) = false
         override fun followOwn(tab: EngineTab, address: String) = Unit
+        override fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean) = Unit
         override val popupSites = SiteLists(object : SiteList {
             override fun contains(site: String) = true
             override fun set(site: String, isIn: Boolean) = Unit

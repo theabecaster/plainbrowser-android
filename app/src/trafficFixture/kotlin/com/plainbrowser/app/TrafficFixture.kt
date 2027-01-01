@@ -81,7 +81,7 @@ class TrafficFixture : HeldReceiver() {
     }
 
     private fun file(group: ClientGroup, site: String) {
-        val source = WebSource("$site/page", "fixture", cookies = { "a=b" })
+        val source = WebSource("$site/page", "fixture", cookies = { _, _ -> "a=b" })
         val got = wait { PlainHttp.webContent().fetch(group, "$site/file.bin", source, 10.seconds) { it.bytes(FILE.size) } }
         check(got.contentEquals(FILE)) { "another file came" }
     }

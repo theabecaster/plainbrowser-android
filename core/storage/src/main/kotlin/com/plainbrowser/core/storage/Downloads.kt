@@ -10,6 +10,8 @@ import com.plainbrowser.core.sqlite.StatementArguments
 import com.plainbrowser.core.sqlite.decode
 import com.plainbrowser.core.sqlite.longOrNull
 import com.plainbrowser.core.sqlite.questionMarks
+import java.io.File
+import java.io.IOException
 import java.util.UUID
 import kotlin.time.Instant
 
@@ -47,6 +49,30 @@ data class DownloadEntry internal constructor(
     }
 }
 
+/** The phone's own folder of downloads. Every call may wait for the disk. */
+interface DownloadPlace {
+    /** Plain's package: whose files are its own. */
+    val owner: String
+
+    /**
+     * Puts a copy of [staged] there, under [name] or the next free one like it. Nobody sees it before it is whole.
+     *
+     * @param isWanted asked again and again while it copies. False: nothing stays there
+     */
+    @Throws(IOException::class)
+    fun keep(staged: File, name: String, type: String?, isWanted: () -> Boolean): DownloadEntry.SystemFile
+
+    /** Those that are there, by their number. @throws IOException it cannot be said */
+    @Throws(IOException::class)
+    fun find(numbers: Collection<Long>): Map<Long, DownloadEntry.SystemFile>
+
+    /** Takes away what the end of the process left half copied. */
+    fun clearLeft()
+
+    /** @return the file is gone */
+    fun delete(number: Long): Boolean
+}
+
 internal object DownloadRecords : Records<DownloadEntry>(
     RecordTable(
         "downloadEntry", listOf("id", "fileName", "sourceURL", "bytes", "finishedAt", "fileNumber"), listOf("id"),
@@ -65,16 +91,8 @@ internal object DownloadRecords : Records<DownloadEntry>(
 suspend fun AppDatabase.downloadEntries(): List<DownloadEntry> =
     writer.read { DownloadRecords.fetchAll(it, """SELECT ${DownloadRecords.table.projection} FROM "downloadEntry" ORDER BY "finishedAt"""") }
 
-/**
- * How often the list was cleared since the database opened. Read it at the moment a download ends, and hand it to [saveDownload]: then one that ended
- * before a clear does not come back when its row is written after it. One that still ran at the clear ends later, and is listed.
- */
-val AppDatabase.downloadClears: Int get() = listClears.get()
-
-/** Saved again, it takes the place of its row. Nothing is written if the list was cleared since [clears] was read. */
-suspend fun AppDatabase.saveDownload(entry: DownloadEntry, clears: Int) = writer.write { db ->
-    if (listClears.get() == clears) { val _ = DownloadRecords.save(db, entry) }
-}
+/** Saved again, it takes the place of its row. */
+suspend fun AppDatabase.saveDownload(entry: DownloadEntry) = writer.write { db -> val _ = DownloadRecords.save(db, entry) }
 
 /** Only the rows. The files are the caller's. */
 suspend fun AppDatabase.deleteDownloads(ids: Collection<UUID>) {
@@ -82,11 +100,8 @@ suspend fun AppDatabase.deleteDownloads(ids: Collection<UUID>) {
     writer.write { it.execute("DELETE FROM downloadEntry WHERE id IN (${questionMarks(ids.size)})", StatementArguments.of(ids.map(UUID::iosText))) }
 }
 
-/** Clear List: every row goes, and the files stay. */
+/** Every row goes, and the files stay. Only a download that ended has a row. Its caller keeps the order of this and of [saveDownload]. */
 suspend fun AppDatabase.clearDownloads() = writer.write { clearDownloads(it, null) }
 
-/** In the caller's transaction. It counts once that is written, before any later write. Only a download that ended has a row, so those that run stay. */
-internal fun AppDatabase.clearDownloads(db: Database, end: Instant?) {
-    clearDated(db, "downloadEntry", "finishedAt", end)
-    db.afterNextTransaction({ val _ = listClears.incrementAndGet() })
-}
+/** In the caller's transaction. */
+internal fun clearDownloads(db: Database, end: Instant?) = clearDated(db, "downloadEntry", "finishedAt", end)

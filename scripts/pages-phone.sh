@@ -2,7 +2,7 @@
 # Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `KeyboardOnThePhoneTest` for what a page has beside the bar and the keyboard, `SignsOnThePhoneTest` for the clock over a page, whose pictures come into `shots/signs`, `PageAreaTest` for where they
 # stand, `BarOnThePhoneTest` for the bar over them, `MenuOverAPageTest` for a page behind a menu's glass, and `FailedLoadsOnThePhoneTest` for what stands there when none came, `StoppedPagesOnThePhoneTest` for one that Plain's rules stopped, whose pictures come into `shots/stopped`, and `HistoryInAWindowTest`, `FavoritesInAWindowTest`, `ReadingListInAWindowTest` and `SettingsInAWindowTest` for the way from More to a page, and `PrivacyReportInAWindowTest` for the trackers that were stopped on one; docs/plan/02, step 7.3, and 03, 2.9.1),
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
-# `TabPicturesOnThePhoneTest` for the pictures of tabs, whose private ones are in no file, with stills in `shots/pictures` (docs/plan/02, WE-064), and then of a tab that comes from the disk (`PagesAfterTheProcessTest`). `ground` alone runs `PageGroundOnThePhoneTest`, what stands under a page until it draws: its slow pages take minutes of their own.
+# `TabPicturesOnThePhoneTest` for the pictures of tabs, whose private ones are in no file, with stills in `shots/pictures` (docs/plan/02, WE-064), `DownloadsOnThePhoneTest` for a file from its page to its folder, and then of a tab that comes from the disk (`PagesAfterTheProcessTest`). `ground` alone runs `PageGroundOnThePhoneTest`, what stands under a page until it draws: its slow pages take minutes of their own.
 #
 #   scripts/pages-phone.sh <folder> [pages | pictures | beside | sheets | keys | settings | keyboard | signs | failed | ground | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
 #
@@ -35,7 +35,7 @@ run() { perl $here/lib/limit.pl $1 $ANDROID_HOME/platform-tools/adb shell am ins
 # A round expects of a row what stands outside every word, so each part stands behind its own, and without a word all four run.
 tests=() sheets=
 if [[ ${2:-} == (|pages) ]]; then tests+=(com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.MenuOverAPageTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest); fi
-if [[ ${2:-} == (|pictures) ]]; then tests+=(com.plainbrowser.app.TabPicturesOnThePhoneTest); fi
+if [[ ${2:-} == (|pictures) ]]; then tests+=(com.plainbrowser.app.TabPicturesOnThePhoneTest,com.plainbrowser.app.DownloadsOnThePhoneTest); fi
 # The third looks at the picture of Recents, where a person's own apps stand, the fourth tells Android which app owns a link, and the fifth has the computer for a neighbour: only on an emulator.
 if [[ ${2:-} == (|beside) ]]; then tests+=(com.plainbrowser.app.KeyboardOnThePhoneTest,com.plainbrowser.app.SignsOnThePhoneTest); [[ $ANDROID_SERIAL != emulator-* ]] || tests+=(com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest); fi
 # These have the sheet of More itself and the others a stand-in for it: launch words that one process cannot both have.

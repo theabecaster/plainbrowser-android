@@ -55,7 +55,39 @@
   addEventListener('blur', (event) => { if (event.isTrusted && !doubt && !sleeps) { doubt = []; doubtOver = setTimeout(stays, {{blur_wait}}); } }, true);
   // Another field has the keys, or the page sets out only now and the next one is not there yet.
   addEventListener('focusin', (event) => { if (event.isTrusted) stays(); }, true);
-  if (globalThis.navigation) navigation.addEventListener('navigate', (event) => { if (event.isTrusted) stays(); });
+  // What the page calls the files of its links, each until the app asks for that very address. The browser names none of a link to another site.
+  const links = [], short = (text) => (text.length <= {{name_limit}} ? text : text.slice(0, {{name_limit}} / 2) + text.slice(-{{name_limit}} / 2));
+  // What the page made itself: most let go of its address in the next turn, and the app hears of the file only after that (`blob.js`). The answer is held unread, so nothing is copied.
+  const files = [];
+  // The largest one counts for nothing: the page had room for it.
+  const beside = () => files.reduce((all, { size }) => all + size, 0) - Math.max(...files.map(({ size }) => size));
+  const hold = (url) => {
+    if (files.length >= {{names_kept}}) return;
+    const own = { url, size: 0, answer: fetch(url) };
+    own.drop = () => {
+      const at = files.indexOf(own);
+      if (at < 0) return;
+      files.splice(at, 1);
+      own.answer.then((answer) => answer.body?.cancel(), () => {});
+    };
+    files.push(own);
+    own.answer.then((answer) => {
+      own.size = Number(answer.headers.get('Content-Length'));
+      if (beside() > {{made_bytes}}) own.drop();
+    }, own.drop);
+    setTimeout(own.drop, {{name_wait}});
+  };
+  if (globalThis.navigation) navigation.addEventListener('navigate', (event) => {
+    if (!event.isTrusted) return;
+    stays();
+    if (!isAnchor) return;
+    const { url } = event.destination;
+    if (url.startsWith('blob:')) hold(url);
+    if (typeof event.downloadRequest !== 'string') return;
+    links.push([url.length + ' ' + short(url), short(event.downloadRequest), Date.now(), event]);
+    // Those that the page refused go first: they bring no file.
+    if (links.length > {{names_kept}}) links.splice(Math.max(0, links.findIndex(([, , , earlier]) => earlier.defaultPrevented)), 1);
+  });
   const hello = () => { greeted = true; send('h' + token + (key && '\n' + key)); };
   const say = (kind, ...parts) => {
     if (!greeted) hello();
@@ -117,6 +149,19 @@
       if (name) document.dispatchEvent(new CustomEvent(name));
     },
     tellField() { say('f'); },
+    // A click that the page refused brings no file. One after [asked] is of a later file than the one that is asked about, for a busy page answers late, and after [until]
+    // nobody waits. False: there is no such link. Null would be asked about once more.
+    linkName(mark, asked, until) {
+      if (Date.now() > until) return false;
+      const at = links.findIndex(([own, , since, event]) => own === mark && since <= asked && asked - since < {{name_wait}} && !event.defaultPrevented);
+      return at < 0 ? false : links.splice(at, 1)[0][1];
+    },
+    holds: (url) => files.some((file) => file.url === url),
+    // The answer of such an address from the click, one for each.
+    file(url) {
+      const at = files.findIndex((file) => file.url === url);
+      return at < 0 ? undefined : files.splice(at, 1)[0].answer;
+    },
     run(given, call, body, values) {
       if (given !== token) return false;
       new Promise((resolve) => resolve(body(...values))).then(text)
@@ -128,6 +173,7 @@
   addEventListener('pagehide', (event) => {
     if (!event.isTrusted) return;
     for (const id of [...waiting.keys()]) settle(id, false, 'the page went away');
+    for (const file of [...files]) file.drop();
     if (isAnchor) say('b');
   });
   // Back from the cache: this script does not run again, and the app has let go of the document.

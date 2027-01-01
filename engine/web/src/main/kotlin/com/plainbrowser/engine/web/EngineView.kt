@@ -1,13 +1,17 @@
 package com.plainbrowser.engine.web
-
 import android.content.Context
 import android.view.View
+import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.core.http.ClientGroup
+import com.plainbrowser.core.http.ReferrerPolicy
+import com.plainbrowser.core.http.WebSource
 import com.plainbrowser.engine.web.scripts.FrameDocument
 import com.plainbrowser.engine.web.scripts.HeldPopup
 import com.plainbrowser.engine.web.scripts.ScriptView
 import kotlin.time.Duration
+import kotlinx.coroutines.Deferred
 
 /**
  * One page view, as [EnginePool] uses it. The engine's module has the one implementation. It is an interface so that no layer above sees a class of the
@@ -227,6 +231,9 @@ interface EngineViewEvents {
     fun began(document: FrameDocument) {}
     fun ended(document: FrameDocument) {}
 
+    /** The engine has a file and shows none. */
+    fun brings(file: PageFile) {}
+
     /** `window.close()`, not within a call of the engine. */
     fun closesWindow() {}
 
@@ -245,8 +252,29 @@ interface EngineViewEvents {
     }
 }
 
-/** @param cookies those that the page's profile holds for an address, as one `Cookie` line, or null. On any thread */
-class PageSource(val address: String, val userAgent: String, val cookies: (address: String) -> String?)
+class PageSource(val address: String, val userAgent: String, val cookies: PageCookies)
+
+/**
+ * A file that a page led to. The engine has let its answer go.
+ *
+ * @property type what the server called it. @property page the page that led to it, null when the person or Plain asked. @property referrer and [isForeign] as in [WebSource], [isInFrame] too. @property languages as in a request. @property mayAsk false: a form may have brought it, and a GET would bring another one
+ * @property inPage for a `blob:` address. @property linkName and [isOfALink] as in [DownloadWish]
+ */
+class PageFile(
+    val address: String, val type: String? = null, val name: String? = null, val mayAsk: Boolean = true, val page: String? = null, val userAgent: String = "", val languages: String? = null,
+    val referrer: String? = null, val isForeign: Boolean = false, val isInFrame: Boolean = false, val inPage: PagePieces? = null, val cookies: PageCookies = PageCookies { _, _ -> null },
+    val linkName: Deferred<String?>? = null, val isOfALink: Deferred<Boolean?>? = null,
+) {
+    /** @param cookies for a session that may end */
+    fun wish(group: ClientGroup, cookies: PageCookies = this.cookies): DownloadWish {
+        // Nobody knows what the page lets another site hear of it. Its own hears the origin.
+        val referrer = referrer ?: if (WebSource.siteOf(page.orEmpty()) == WebSource.siteOf(address)) null else ""
+        val policy = if (referrer == null) ReferrerPolicy.STRICT_ORIGIN else ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+        return DownloadWish(address, group, WebSource(page, userAgent, policy, languages, referrer, isForeign, isInFrame, setsCookies = true, cookies), name, type, wasSeen = true, inPage = inPage, linkName = linkName, isOfALink = isOfALink)
+    }
+
+    override fun toString() = "PageFile"
+}
 
 data class PageState(
     val address: String? = null,
@@ -291,7 +319,6 @@ data class PageUse(
     val isCapturing: Boolean = false,
     val isInPictureInPicture: Boolean = false,
     val isFullscreen: Boolean = false,
-    val isDownloading: Boolean = false,
 ) {
     /** Never discarded. */
     val isBusy get() = this != PageUse()
@@ -303,7 +330,6 @@ data class PageUse(
     internal fun endedIn(next: PageUse) = listOf(
         PageUse(isPlaying = isPlaying && !next.isPlaying), PageUse(isAudible = isAudible && !next.isAudible), PageUse(isCapturing = isCapturing && !next.isCapturing),
         PageUse(isInPictureInPicture = isInPictureInPicture && !next.isInPictureInPicture), PageUse(isFullscreen = isFullscreen && !next.isFullscreen),
-        PageUse(isDownloading = isDownloading && !next.isDownloading),
     ).filter { it.isBusy }
 }
 

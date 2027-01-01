@@ -15,8 +15,10 @@ import javax.net.ssl.SSLPeerUnverifiedException
 /**
  * No answer, or none that may be used. The twin of the iPhone's `URLError` as far as Plain reads it; the server's own refusals are answers with a
  * status and no failure. It carries a kind and nothing that was sent or received: the library's own messages name hosts and addresses.
+ *
+ * @property isLater a server had answered already, and led on to where it failed
  */
-class HttpFailure(val kind: Kind) : IOException(kind.name) {
+class HttpFailure(val kind: Kind, val isLater: Boolean = false) : IOException(kind.name) {
     enum class Kind {
         /** The address, or something the request carries, is not allowed for this client. Nothing was sent. */
         REFUSED,

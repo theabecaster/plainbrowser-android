@@ -6,9 +6,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** The one private session that there can be at a time, for the private tabs of all windows (docs/plan/02, 2.5). Its profile is made when the first of them is to have a view. Main thread. */
-internal class PrivateSession(private val profiles: ProfileGate, private val came: () -> Unit) {
+internal class PrivateSession(private val profiles: ProfileGate, private val over: (name: String) -> Unit, private val came: () -> Unit) {
     private var profile: ProfileGate.Private? = null
     private var isAsked = false
+
+    /** Of the session that there is, or of the next one. */
+    var cookies = SessionCookies()
+        private set
 
     /** An answer for a session that has ended is not this one's. */
     private var number = 0
@@ -46,7 +50,12 @@ internal class PrivateSession(private val profiles: ProfileGate, private val cam
         number++
         isAsked = false
         none.value = false
-        profile?.let { profiles.endPrivate(it, views) }
+        val asking = cookies.end()
+        cookies = SessionCookies()
+        profile?.let {
+            over(it.name)
+            profiles.endPrivate(it, views + asking)
+        }
         profile = null
     }
 }

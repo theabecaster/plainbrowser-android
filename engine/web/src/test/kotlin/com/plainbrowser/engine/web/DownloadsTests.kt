@@ -1,0 +1,674 @@
+package com.plainbrowser.engine.web
+
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.downloadsAtOnce
+import com.plainbrowser.core.http.ClientGroup
+import com.plainbrowser.core.http.WebSource
+import com.plainbrowser.core.storage.DownloadEntry
+import com.plainbrowser.core.storage.DownloadEntry.SystemFile
+import com.plainbrowser.core.storage.DownloadPlace
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.coroutines.ContinuationInterceptor
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.fail
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+/** iOS's `DownloadListTests`, and what is Android's own. The loop of each case is the main thread. */
+class DownloadsTests {
+    @TempDir lateinit var staging: File
+    private val time = Instant.fromEpochSeconds(1_800_000_000)
+
+    private class MemoryStore : DownloadStore {
+        val rows = CopyOnWriteArrayList<DownloadEntry>()
+        var failingReads = 0
+        var reads = 0
+        var failsClear = false
+        var saving: CompletableDeferred<Unit>? = null
+        override suspend fun entries(): List<DownloadEntry> {
+            reads++
+            if (failingReads-- > 0) throw IOException("busy")
+            return rows.toList()
+        }
+        override suspend fun save(entry: DownloadEntry) {
+            saving?.await()
+            rows += entry
+        }
+        override suspend fun delete(ids: Collection<UUID>) { rows.removeAll { it.id in ids } }
+        var hasCleared = false
+        override suspend fun clear() {
+            if (failsClear) throw IOException("full")
+            hasCleared = true
+            rows.clear()
+        }
+    }
+
+    private class MemoryPlace : DownloadPlace {
+        override val owner = "plain"
+        val files = ConcurrentHashMap<Long, SystemFile>()
+        private val next = AtomicLong(100)
+        @Volatile var isSilent = false
+        @Volatile var isStuck = false
+        @Volatile var isFull = false
+        /** False: the copy was at its last byte already. */
+        @Volatile var asksWhileCopying = true
+        var kept = 0
+        /** Runs in the middle of a copy. */
+        @Volatile var copying: () -> Unit = {}
+        override fun keep(staged: File, name: String, type: String?, isWanted: () -> Boolean): SystemFile {
+            copying()
+            if (isFull) throw IOException("full")
+            if (asksWhileCopying && !isWanted()) throw IOException("nobody wants it")
+            val number = next.getAndIncrement()
+            val taken = files.values.map { it.name }
+            val free = generateSequence(1) { it + 1 }.map { if (it == 1) name else "${name.substringBeforeLast('.')} ($it).${name.substringAfterLast('.')}" }.first { it !in taken }
+            return SystemFile(number, owner, free, staged.length()).also { files[number] = it; kept++ }
+        }
+        /** Runs before each answer. */
+        @Volatile var finding: () -> Unit = {}
+        override fun find(numbers: Collection<Long>): Map<Long, SystemFile> = finding().let { if (isSilent) throw IOException("no answer") else files.filterKeys { it in numbers } }
+        override fun clearLeft() = Unit
+        override fun delete(number: Long) = !isStuck && files.remove(number) != null
+    }
+
+    private val store = MemoryStore()
+    private val place = MemoryPlace()
+    private val open = mutableSetOf<TabID>()
+    private val tab = UUID.randomUUID().also { open += it }
+    private val said = mutableListOf<String>()
+    private var working = 0
+
+    /** Files that wait in the middle, by their address. */
+    private val gates = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
+    private val flaky = ConcurrentHashMap.newKeySet<String>()
+    private val brought = CopyOnWriteArrayList<String>()
+
+    /** The sessions that files hold, one for each. */
+    private val sessions = CopyOnWriteArrayList<ClientGroup>()
+    private val source = DownloadSource { wish ->
+        sessions += wish.group
+        object : DownloadSource.Bringing {
+            override fun close() { sessions -= wish.group }
+            override suspend fun bring(into: File, begun: (DownloadHead) -> Unit, moved: (Long) -> Unit) = bring(wish, into, begun, moved)
+        }
+    }
+    private suspend fun bring(wish: DownloadWish, into: File, begun: (DownloadHead) -> Unit, moved: (Long) -> Unit) {
+        if (wish.address.endsWith("/none")) throw IOException("no answer")
+        begun(DownloadHead("text/plain", 5) { it ?: if (wish.address == SERVED) "served.txt" else wish.address.substringAfterLast('/') })
+        into.writeText("no")
+        moved(2)
+        brought += wish.address
+        if (wish.address.endsWith("/huge")) throw OutOfMemoryError("no room for it")
+        gates[wish.address]?.await()
+        if (flaky.remove(wish.address)) throw IOException("cut")
+        into.writeText("notes")
+        moved(5)
+    }
+
+    private fun run(body: suspend (Downloads) -> Unit) = runBlocking {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob())
+        val events = object : DownloadEvents {
+            override fun started(download: Download) { said += "started ${download.name}" }
+            override fun ended(download: Download) { said += "${download.state} ${download.name}" }
+        }
+        val work = object : UnseenWork {
+            override fun begins(work: Any) { working++ }
+            override fun ends(work: Any) { working-- }
+        }
+        try {
+            withTimeout(10.seconds) { body(Downloads(scope, store, place, source, { staging }, work, events, { it in open }) { time }) }
+        } catch (_: TimeoutCancellationException) {
+            fail("what the case waited for did not come")
+        } finally { scope.cancel() }
+    }
+
+    private fun wish(address: String, linkName: Deferred<String?>? = null) = DownloadWish(address, ClientGroup.Profile("one"), WebSource(null, "agent") { _, _ -> null }, linkName = linkName)
+    private suspend fun until(what: () -> Boolean) { while (!what()) delay(1) }
+    private fun Downloads.start(address: String, isPrivate: Boolean = false, mayAsk: Boolean = true) = start(wish(address), tab, isPrivate, mayAsk)
+    private suspend fun Downloads.ends(address: String, isPrivate: Boolean = false): Download {
+        start(address, isPrivate)
+        val id = list.value.last().id
+        until { list.value.none { it.id == id && it.state == Download.State.Running } }
+        return list.value.first { it.id == id }
+    }
+    private fun entry(number: Long?, name: String = "kept.txt", bytes: Long = 4) = DownloadEntry.of(UUID.randomUUID(), name, null, bytes, time, number, isPrivate = false, isHandedOff = false)!!.also { store.rows += it }
+    private fun file(number: Long, name: String = "kept.txt", bytes: Long = 4, owner: String = "plain") = SystemFile(number, owner, name, bytes).also { place.files[number] = it }
+
+    /** Its tab is closed while the page is being asked: the page says nothing then. */
+    @Test fun aFileIsThereThoughItsPageSaysNoName() = run { downloads ->
+        val name = CompletableDeferred<String?>()
+        downloads.start(wish(NOTES, name), tab, isPrivate = false)
+        assertEquals(1, working)
+        assertEquals(listOf("started notes.txt"), said)
+        open -= tab
+        downloads.tabHasClosed(tab)
+        until { brought.isNotEmpty() }
+        delay(50)
+        assertEquals(emptyList<Download>(), downloads.list.value)
+        name.complete(null)
+        until { store.rows.isNotEmpty() }
+        assertEquals("notes.txt", downloads.list.value.single().name)
+        assertEquals(listOf("notes.txt"), place.files.values.map { it.name })
+        assertEquals(0, working)
+    }
+
+    /** It has its place in the line from the beginning, and in the list too. */
+    @Test fun aFileWithoutItsNameKeepsItsPlace() = run { downloads ->
+        val addresses = List(FixedChoices.downloadsAtOnce + 1) { "https://a.com/f$it.txt" }
+        for (address in addresses) gates[address] = CompletableDeferred()
+        addresses.dropLast(2).forEach { downloads.start(it) }
+        val name = CompletableDeferred<String?>()
+        downloads.start(wish(addresses[addresses.size - 2], name), tab, isPrivate = false)
+        downloads.start(addresses.last())
+        until { brought.size == FixedChoices.downloadsAtOnce }
+        delay(50)
+        assertEquals(addresses.dropLast(1).toSet(), brought.toSet())
+        assertEquals(listOf("f0.txt", "f1.txt", "f3.txt"), downloads.list.value.map { it.name })
+        name.complete("mine.txt")
+        until { downloads.list.value.size == addresses.size }
+        assertEquals(listOf("f0.txt", "f1.txt", "mine.txt", "f3.txt"), downloads.list.value.map { it.name })
+        gates.values.forEach { it.complete(Unit) }
+        until { store.rows.size == addresses.size }
+        assertEquals("mine.txt", place.files.values.single { it.name.startsWith("m") }.name)
+    }
+
+    @Test fun whatFailsBeforeItsNameIsToldWithIt() = run { downloads ->
+        val name = CompletableDeferred<String?>()
+        downloads.start(wish("https://a.com/none", name), tab, isPrivate = false)
+        delay(50)
+        assertEquals(listOf("started none"), said)
+        name.complete("mine.txt")
+        until { said.size == 2 }
+        assertEquals("Failed mine.txt", said.last())
+        assertEquals("mine.txt" to Download.State.Failed, downloads.list.value.single().run { this.name to state })
+    }
+
+    /** The page says no name, and the server had said one before it failed. */
+    @Test fun whatFailsBeforeItsNameHasTheServers() = run { downloads ->
+        val name = CompletableDeferred<String?>()
+        flaky += SERVED
+        downloads.start(wish(SERVED, name), tab, isPrivate = false)
+        until { brought.isNotEmpty() }
+        delay(50)
+        name.complete(null)
+        until { said.size == 2 }
+        assertEquals("Failed served.txt", said.last())
+        assertEquals("served.txt" to 5L, downloads.list.value.single().run { this.name to size })
+    }
+
+    @Test fun nobodySeesARowWhoseNameChanges() = run { downloads ->
+        val seen = CopyOnWriteArrayList<Pair<String, Download.State>>()
+        coroutineScope {
+            val watch = launch(start = CoroutineStart.UNDISPATCHED) { downloads.list.collect { rows -> seen += rows.map { it.name to it.state } } }
+            val (name, other, form) = List(3) { CompletableDeferred<String?>() }
+            downloads.start(wish(NOTES, name), tab, isPrivate = false)
+            flaky += "https://a.com/cut"
+            downloads.start(wish("https://a.com/cut", other), tab, isPrivate = false)
+            downloads.start(wish("https://a.com/form", form), tab, isPrivate = false, mayAsk = false)
+            until { brought.size == 2 }
+            delay(50)
+            assertEquals(emptyList<Any>(), seen.toList())
+            assertEquals(2, said.size)
+            name.complete("mine.txt")
+            other.complete("its.txt")
+            form.complete("sent.txt")
+            until { store.rows.isNotEmpty() && said.size == 5 }
+            delay(50)
+            watch.cancel()
+        }
+        assertEquals(setOf("mine.txt", "its.txt", "sent.txt"), seen.map { it.first }.toSet())
+        assertEquals(listOf("mine.txt" to Download.State.Finished, "its.txt" to Download.State.Failed, "sent.txt" to Download.State.OnlyInPage), downloads.list.value.map { it.name to it.state })
+        assertTrue("OnlyInPage sent.txt" in said && "Failed its.txt" in said, "$said")
+    }
+
+    @Test fun aFinishedFileIsInThePhonesFolderAndKept() = run { downloads ->
+        gates[NOTES] = CompletableDeferred()
+        downloads.start(NOTES)
+        assertEquals(1, working)
+        until { downloads.list.value.single().size == 5L }
+        assertEquals(Download.State.Running, downloads.list.value.single().state)
+        until { downloads.list.value.single().bytes == 2L }
+        assertEquals(1, staging.list()!!.size)
+        gates.getValue(NOTES).complete(Unit)
+        until { store.rows.isNotEmpty() }
+        val row = downloads.list.value.single()
+        assertEquals(Download(row.id, "notes.txt", tab, false, Download.State.Finished, 5, 5, place.files.values.single(), canDeleteFile = true), row)
+        assertEquals(row.file!!.number, store.rows.single().fileNumber)
+        assertEquals("notes.txt" to 5L, store.rows.single().run { fileName to bytes })
+        assertEquals(NOTES, store.rows.single().sourceURL)
+        assertEquals(0, staging.list()!!.size)
+        assertEquals(listOf("started notes.txt", "Finished notes.txt"), said)
+        assertEquals(0, working)
+    }
+
+    @Test fun theKeptListComesBackWhileItsFilesAreThere() = run { downloads ->
+        val kept = entry(file(1).number)
+        val _ = entry(2)
+        // The system gave the number to another file, or the file has changed.
+        file(3, name = "other.txt")
+        val _ = entry(3)
+        file(4, owner = "another")
+        val _ = entry(4)
+        val old = entry(null, "old.pdf")
+        staging.resolve("left").writeText("part")
+        staging.resolve("left").setLastModified(1000)
+        downloads.load()
+        assertEquals(listOf(kept.id, old.id), downloads.list.value.map { it.id })
+        assertEquals(listOf(true, false), downloads.list.value.map { it.canDeleteFile })
+        until { store.rows.size == 2 }
+        assertEquals(0, staging.list()!!.size)
+        // Deleted outside of Plain.
+        place.files.remove(1)
+        downloads.look()
+        assertEquals(listOf(old.id), downloads.list.value.map { it.id })
+        until { store.rows.size == 1 }
+        assertEquals(setOf(3L, 4L), place.files.keys.toSet(), "nobody else's file goes")
+    }
+
+    @Test fun aPhoneThatDoesNotSayTakesNoRow() = run { downloads ->
+        val _ = entry(1)
+        place.isSilent = true
+        downloads.load()
+        assertEquals(1, downloads.list.value.size)
+        downloads.look()
+        downloads.deleteFile(downloads.list.value.single().id)
+        delay(50)
+        assertEquals(1, downloads.list.value.size)
+        assertEquals(1, store.rows.size)
+    }
+
+    @Test fun aReadThatFailedGoesAgain() = run { downloads ->
+        val kept = entry(file(1).number)
+        store.failingReads = 1
+        downloads.load()
+        assertEquals(emptyList<Download>(), downloads.list.value)
+        until { downloads.list.value.map { it.id } == listOf(kept.id) }
+        assertEquals(1, store.rows.size)
+    }
+
+    @Test fun aClearWhileTheReadWaitsLeavesTheListEmpty() = run { downloads ->
+        val _ = entry(file(1).number)
+        store.failingReads = 1
+        store.failsClear = true
+        downloads.load()
+        downloads.clear()
+        delay(FixedChoices.storeReadRetryDelay + 500.milliseconds)
+        assertEquals(emptyList<Download>(), downloads.list.value)
+        assertEquals(1, store.reads)
+        assertEquals(1, store.rows.size, "the clear could not write")
+    }
+
+    /** The rows are read, and the phone is being asked for their files. */
+    @Test fun aClearWhileThePhoneIsAskedLeavesTheListEmpty() = run { downloads ->
+        val _ = entry(file(1).number)
+        val asked = CompletableDeferred<Unit>()
+        val goOn = java.util.concurrent.CountDownLatch(1)
+        place.finding = { asked.complete(Unit); goOn.await() }
+        coroutineScope {
+            launch { downloads.load() }
+            asked.await()
+            downloads.clear()
+            goOn.countDown()
+        }
+        assertEquals(emptyList<Download>(), downloads.list.value)
+    }
+
+    /** The whole file stands in such an address. */
+    @Test fun anAddressThatIsTheFileIsNotKept() = run { downloads ->
+        val _ = downloads.ends("data:text/plain,hello")
+        until { store.rows.isNotEmpty() }
+        assertEquals(null, store.rows.single().sourceURL)
+    }
+
+    @Test fun whatIsOfThisLaunchStandsBehindTheKept() = run { downloads ->
+        val kept = entry(file(1).number)
+        val new = downloads.ends(NOTES)
+        until { store.rows.size == 2 }
+        downloads.load()
+        assertEquals(listOf(kept.id, new.id), downloads.list.value.map { it.id }, "each once")
+    }
+
+    /** Whatever the phone's clock says of either. */
+    @Test fun aFileThatBeganBeforeTheLoadStays() = run { downloads ->
+        gates[NOTES] = CompletableDeferred()
+        downloads.start(NOTES)
+        until { staging.list()!!.isNotEmpty() }
+        val ours = staging.listFiles()!!.single().apply { setLastModified(1000) }
+        staging.resolve("left").writeText("")
+        staging.resolve("left").setLastModified(System.currentTimeMillis() + 60_000)
+        downloads.load()
+        assertEquals(listOf(ours.name), staging.list()!!.toList())
+    }
+
+    @Test fun someComeAtATimeAndTheRestInItsOrder() = run { downloads ->
+        val all = List(FixedChoices.downloadsAtOnce + 2) { "https://a/$it" }
+        for (address in all) gates[address] = CompletableDeferred()
+        all.forEach { downloads.start(it) }
+        until { brought.size == FixedChoices.downloadsAtOnce }
+        delay(50)
+        assertEquals(all.take(FixedChoices.downloadsAtOnce).toSet(), brought.toSet())
+        assertEquals(all.size, downloads.list.value.count { it.state == Download.State.Running })
+        // One that waits needs no turn to be cancelled, and leaves its place to the next.
+        downloads.cancel(downloads.list.value[FixedChoices.downloadsAtOnce].id)
+        until { downloads.list.value[FixedChoices.downloadsAtOnce].state == Download.State.Cancelled }
+        gates.getValue(all.first()).complete(Unit)
+        until { brought.size == FixedChoices.downloadsAtOnce + 1 }
+        assertEquals(all.last(), brought.last())
+        all.drop(1).forEach { gates.getValue(it).complete(Unit) }
+        until { working == 0 }
+        assertEquals(all.size - 1, place.files.size)
+    }
+
+    @Test fun aFileThatDoesNotFitEndsItselfAlone() = run { downloads ->
+        assertEquals(Download.State.Failed, downloads.ends("https://a/huge").state)
+        assertEquals(Download.State.Finished, downloads.ends(NOTES).state)
+    }
+
+    /** The page may let go of its file as soon as the click is over, and holds it no longer than it has to. */
+    @Test fun aPagesOwnFileIsHeldWhileItWaitsForItsTurn() = run { downloads ->
+        val said = CopyOnWriteArrayList<String>()
+        fun pieces(name: String) = object : PagePieces {
+            override suspend fun open() = PagePieces.Made(1, null).also { if ("open $name" !in said) said += "open $name" }
+            override suspend fun read(from: Long): ByteArray? = null
+            override fun close() { said += "close $name" }
+        }
+        val busy = List(FixedChoices.downloadsAtOnce) { "https://a/$it" }
+        for (address in busy) { gates[address] = CompletableDeferred(); downloads.start(address) }
+        until { brought.size == busy.size }
+        val address = "blob:https://a/1"
+        downloads.start(DownloadWish(address, ClientGroup.Profile("one"), wish(NOTES).source, inPage = pieces("one")), tab, isPrivate = false)
+        until { said.toList() == listOf("open one") }
+        assertFalse(address in brought)
+        flaky += address
+        busy.forEach { gates.getValue(it).complete(Unit) }
+        until { downloads.list.value.last().state == Download.State.Failed }
+        assertEquals(listOf("open one", "close one"), said.toList())
+        assertFalse(downloads.canRetry(downloads.list.value.last()), "its page has let go of it")
+    }
+
+    /** A page that is slow to hold on to its file, and one that has let go of it. */
+    @Test fun aPagesOwnFileHasTheTurnOfItsClick() = run { downloads ->
+        fun pieces(made: suspend () -> PagePieces.Made?) = object : PagePieces {
+            override suspend fun open() = made()
+            override suspend fun read(from: Long): ByteArray? = null
+            override fun close() = Unit
+        }
+        fun start(address: String, made: suspend () -> PagePieces.Made?) = downloads.start(DownloadWish(address, ClientGroup.Profile("one"), wish(NOTES).source, inPage = pieces(made)), tab, isPrivate = false)
+        val busy = List(FixedChoices.downloadsAtOnce) { "https://a/$it" }
+        for (address in busy) { gates[address] = CompletableDeferred(); downloads.start(address) }
+        until { brought.size == busy.size }
+        val opens = CompletableDeferred<Unit>()
+        start("blob:https://a/slow") { opens.await(); PagePieces.Made(1, null) }
+        downloads.start("https://a/after")
+        start("blob:https://a/gone") { null }
+        until { downloads.list.value.last().state == Download.State.Failed }
+        assertEquals(busy.size, brought.size, "it waited for no turn")
+        assertTrue(downloads.isReadFrom(tab))
+        gates["blob:https://a/slow"] = CompletableDeferred()
+        gates.getValue(busy[0]).complete(Unit)
+        until { brought.size > busy.size }
+        opens.complete(Unit)
+        assertEquals("blob:https://a/slow", brought.last())
+        gates.getValue("blob:https://a/slow").complete(Unit)
+        until { brought.last() == "https://a/after" }
+        until { !downloads.isReadFrom(tab) }
+        assertTrue(downloads.isRunning(tab))
+        busy.drop(1).forEach { gates.getValue(it).complete(Unit) }
+        until { working == 0 }
+    }
+
+    /** The last private tab may close while it waits. */
+    @Test fun aFileHoldsItsSessionFromItsClickToItsEnd() = run { downloads ->
+        val all = List(FixedChoices.downloadsAtOnce + 2) { "https://a/$it" }
+        for (address in all) { gates[address] = CompletableDeferred(); downloads.start(address, isPrivate = true) }
+        assertEquals(all.size, sessions.size)
+        downloads.cancel(downloads.list.value.last().id)
+        until { sessions.size == all.size - 1 }
+        flaky += all.first()
+        all.forEach { gates.getValue(it).complete(Unit) }
+        until { working == 0 }
+        assertEquals(0, sessions.size)
+    }
+
+    /** It may be a whole file, written into its address. */
+    @Test fun whatCanBeTriedAgainGoesWithItsTab() = run { downloads ->
+        fun hasWish(id: UUID): Boolean = open.add(tab).let { downloads.canRetry(downloads.list.value.first { it.id == id }) }
+        flaky += NOTES
+        val failed = downloads.ends(NOTES)
+        downloads.tabHasClosed(UUID.randomUUID())
+        assertTrue(hasWish(failed.id))
+        downloads.tabHasClosed(tab)
+        assertFalse(hasWish(failed.id))
+        // One that runs then has none to leave behind.
+        gates["https://a/slow"] = CompletableDeferred()
+        flaky += "https://a/slow"
+        downloads.start("https://a/slow")
+        downloads.tabHasClosed(tab)
+        gates.getValue("https://a/slow").complete(Unit)
+        until { downloads.list.value.last().state == Download.State.Failed }
+        assertFalse(hasWish(downloads.list.value.last().id))
+    }
+
+    @Test fun aTabWithAFileOnItsWayIsKnown() = run { downloads ->
+        gates[NOTES] = CompletableDeferred()
+        assertFalse(downloads.isRunning(tab))
+        downloads.start(NOTES)
+        assertTrue(downloads.isRunning(tab))
+        assertFalse(downloads.isRunning(UUID.randomUUID()))
+        gates.getValue(NOTES).complete(Unit)
+        until { downloads.list.value.single().state == Download.State.Finished }
+        assertFalse(downloads.isRunning(tab))
+    }
+
+    /** It ends after the list was cleared, while the clear still waits for the disk: it is new, and stays. */
+    @Test fun oneThatEndsBesideAClearIsKept() = run { downloads ->
+        gates[NOTES] = CompletableDeferred()
+        store.saving = CompletableDeferred()
+        val _ = downloads.ends("https://a/first.txt")
+        downloads.start(NOTES)
+        downloads.clear()
+        gates.getValue(NOTES).complete(Unit)
+        until { downloads.list.value.single().state == Download.State.Finished }
+        store.saving!!.complete(Unit)
+        until { store.hasCleared && store.rows.isNotEmpty() }
+        assertEquals(listOf("notes.txt"), store.rows.map { it.fileName })
+    }
+
+    @Test fun clearKeepsTheFilesAndDeleteTakesOne() = run { downloads ->
+        val first = downloads.ends(NOTES)
+        val second = downloads.ends("https://a/archive.zip")
+        gates["https://a/slow"] = CompletableDeferred()
+        downloads.start("https://a/slow")
+        downloads.deleteFile(second.id)
+        until { downloads.list.value.size == 2 }
+        assertEquals(setOf(first.file!!.number), place.files.keys.toSet())
+        downloads.clear()
+        assertEquals(listOf(Download.State.Running), downloads.list.value.map { it.state })
+        until { store.rows.isEmpty() }
+        assertEquals(1, place.files.size)
+    }
+
+    @Test fun aFileThatCannotBeDeletedKeepsItsRow() = run { downloads ->
+        val row = downloads.ends(NOTES)
+        place.isStuck = true
+        downloads.deleteFile(row.id)
+        delay(50)
+        assertEquals(1, downloads.list.value.size)
+        place.isStuck = false
+        // Another file is under its number by now.
+        place.files[row.file!!.number] = row.file!!.copy(bytes = 6)
+        downloads.deleteFile(row.id)
+        until { downloads.list.value.isEmpty() }
+        assertEquals(1, place.files.size)
+        until { store.rows.isEmpty() }
+    }
+
+    @Test fun aRowWithoutANumberNeverDeletesAFile() = run { downloads ->
+        file(1, "old.pdf")
+        val _ = entry(null, "old.pdf")
+        downloads.load()
+        downloads.deleteFile(downloads.list.value.single().id)
+        until { downloads.list.value.isEmpty() && store.rows.isEmpty() }
+        assertEquals(1, place.files.size)
+    }
+
+    @Test fun aClearIsNotUndoneByASaveOnItsWay() = run { downloads ->
+        store.saving = CompletableDeferred()
+        val _ = downloads.ends(NOTES)
+        downloads.clear()
+        store.saving!!.complete(Unit)
+        until { store.hasCleared }
+        assertEquals(0, store.rows.size)
+    }
+
+    /** Clear History and Data takes the rows itself, and then says so here. What ended between the two goes, and what ends after them is kept: the list and the disk say the same. */
+    @Test fun whatEndsBesideAClearOfAllHasOneOrder() = run { downloads ->
+        gates["https://a/running"] = CompletableDeferred()
+        downloads.start("https://a/running")
+        store.rows.clear()
+        val _ = downloads.ends(NOTES)
+        until { store.rows.size == 1 }
+        // One more that is on its way to the disk.
+        store.saving = CompletableDeferred()
+        val _ = downloads.ends("https://a/late.txt")
+        coroutineScope {
+            val clear = launch(start = CoroutineStart.UNDISPATCHED) { downloads.forget() }
+            assertEquals(listOf(Download.State.Running), downloads.list.value.map { it.state })
+            gates.getValue("https://a/running").complete(Unit)
+            until { downloads.list.value.single().state == Download.State.Finished }
+            assertFalse(clear.isCompleted, "it is done when the rows are gone")
+            store.saving!!.complete(Unit)
+        }
+        until { store.rows.isNotEmpty() }
+        delay(50)
+        assertEquals(listOf("running"), store.rows.map { it.fileName })
+        store.failsClear = true
+        assertTrue(runCatching { downloads.forget() }.exceptionOrNull() is IOException, "the clear has to come again")
+    }
+
+    @Test fun aFailureLeavesNoFileAndRetryAsksAgain() = run { downloads ->
+        flaky += NOTES
+        val failed = downloads.ends(NOTES)
+        assertEquals(Download.State.Failed, failed.state)
+        assertEquals(0, staging.list()!!.size + place.files.size + store.rows.size)
+        assertEquals(0, working)
+        assertTrue(downloads.canRetry(failed))
+        open -= tab
+        assertFalse(downloads.canRetry(failed))
+        downloads.retry(failed.id)
+        assertEquals(listOf(failed), downloads.list.value, "its tab is closed")
+        open += tab
+        downloads.retry(failed.id)
+        assertTrue(downloads.list.value.single().id != failed.id)
+        until { downloads.list.value.single().state == Download.State.Finished }
+        assertFalse(downloads.canRetry(downloads.list.value.single()))
+    }
+
+    @Test fun aFullPhoneIsAFailure() = run { downloads ->
+        place.isFull = true
+        assertEquals(Download.State.Failed, downloads.ends(NOTES).state)
+        assertEquals(0, staging.list()!!.size)
+    }
+
+    @Test fun oneThatIsCancelledLeavesNothing() = run { downloads ->
+        gates[NOTES] = CompletableDeferred()
+        downloads.start(NOTES)
+        val id = downloads.list.value.single().id
+        downloads.cancel(id)
+        until { downloads.list.value.single().state == Download.State.Cancelled }
+        assertEquals(0, staging.list()!!.size + place.files.size + store.rows.size)
+        assertTrue(downloads.canRetry(downloads.list.value.single()))
+        assertEquals(0, working)
+        downloads.cancel(id)
+        assertEquals(listOf("started notes.txt", "Cancelled notes.txt"), said)
+    }
+
+    @Test fun aCancelInTheMiddleOfTheCopyTakesTheFileBack() = run { downloads ->
+        val copying = CompletableDeferred<Unit>()
+        val goOn = java.util.concurrent.CountDownLatch(1)
+        place.copying = { copying.complete(Unit); goOn.await() }
+        downloads.start(NOTES)
+        copying.await()
+        downloads.cancel(downloads.list.value.single().id)
+        goOn.countDown()
+        until { downloads.list.value.single().state != Download.State.Running }
+        assertEquals(Download.State.Cancelled, downloads.list.value.single().state)
+        assertEquals(0, place.files.size + store.rows.size)
+        assertEquals(0, place.kept, "the copy asks")
+        downloads.clear()
+        // Too late for that.
+        place.asksWhileCopying = false
+        val main = currentCoroutineContext()[ContinuationInterceptor]!!
+        place.copying = { runBlocking(main) { downloads.cancel(downloads.list.value.last().id) } }
+        assertEquals(Download.State.Cancelled, downloads.ends(NOTES).state)
+        assertEquals(1 to 0, place.kept to place.files.size + store.rows.size)
+        // And one that the phone does not give back has its row, else nobody could delete it.
+        place.isStuck = true
+        val row = downloads.ends("https://a/kept.txt")
+        assertEquals(Download.State.Finished to true, row.state to row.canDeleteFile)
+        until { store.rows.size == 1 }
+    }
+
+    @Test fun privateOnesAreNeverKeptAndLeaveWithTheSession() = run { downloads ->
+        gates["https://a/slow"] = CompletableDeferred()
+        val row = downloads.ends(NOTES, isPrivate = true)
+        downloads.start("https://a/slow", isPrivate = true)
+        assertTrue(row.isPrivate)
+        downloads.endPrivateSession()
+        assertEquals(listOf(Download.State.Running), downloads.list.value.map { it.state })
+        assertEquals(1, place.files.size, "the person asked for the file")
+        gates.getValue("https://a/slow").complete(Unit)
+        until { downloads.list.value.isEmpty() }
+        assertEquals("Finished slow", said.last())
+        assertEquals(2, place.files.size)
+        assertEquals(0, store.rows.size)
+        assertEquals(1, downloads.ends(NOTES, isPrivate = true).let { downloads.list.value.size }, "the next session has its own")
+    }
+
+    @Test fun aFileOfAFormIsAskedOfNobody() = run { downloads ->
+        downloads.start(NOTES, mayAsk = false)
+        val row = downloads.list.value.single()
+        assertEquals(Download.State.OnlyInPage, row.state)
+        assertEquals("notes.txt", row.name)
+        assertFalse(downloads.canRetry(row))
+        downloads.retry(row.id)
+        assertEquals(listOf("OnlyInPage notes.txt"), said)
+        assertEquals(0, working + place.files.size + store.rows.size)
+    }
+
+    @Test fun nothingOfAFileIsReadableInALog() = run { downloads ->
+        assertEquals("Download(Finished)", downloads.ends(NOTES).toString())
+        assertEquals("DownloadWish", wish(NOTES).toString())
+    }
+
+    private companion object {
+        const val NOTES = "https://a/notes.txt"
+
+        /** Its server says another name than its address. */
+        const val SERVED = "https://a.com/served"
+    }
+}

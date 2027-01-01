@@ -257,10 +257,11 @@ COMPOSE = [
     ("swipe: opens without an action, at its start", SWIPE, "if (hasStart) Float.MAX_VALUE else 0f", "Float.MAX_VALUE"),
 ]
 
-if sys.argv[1:2] == ["compose"]:
-    del sys.argv[1]
-    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"], TURNING: ["TurningSpokesTests"]},
-                          "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
-sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
-                                                     PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], HELD_PLACE: ["HeldPlaceTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],
-                                                     STOPS: ["SheetStopsTests", "SheetFootTests", "FingerTravelTests"], BUTTON: ["InkContrastTests"], GLASS: ["MenuGlassTests"], DIALOG: ["DialogRulesTests"]}, "ui/design-system", "testDebugUnitTest"))
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["compose"]:
+        del sys.argv[1]
+        sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"], TURNING: ["TurningSpokesTests"]},
+                              "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
+    sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
+                                                         PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], HELD_PLACE: ["HeldPlaceTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],
+                                                         STOPS: ["SheetStopsTests", "SheetFootTests", "FingerTravelTests"], BUTTON: ["InkContrastTests"], GLASS: ["MenuGlassTests"], DIALOG: ["DialogRulesTests"]}, "ui/design-system", "testDebugUnitTest"))

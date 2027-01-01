@@ -14,10 +14,12 @@ import org.junit.jupiter.api.Test
 class HttpsTryTests {
     private val time = FakeTime()
     private val log = mutableListOf<String>()
+    private val whose = mutableListOf<Boolean>()
     private val tries = HttpsTry<String>(HttpsFirst::of, time, object : HttpsTry.Page {
         override fun stopLoading() { log += "stops" }
-        override fun fallBack(address: String, way: Way) {
+        override fun fallBack(address: String, way: Way, isByApp: Boolean) {
             log += "$way $address"
+            whose += isByApp
             if (way == mute) hopeless()
         }
         override fun nothingCame() { log += "nothing" }
@@ -87,7 +89,7 @@ class HttpsTryTests {
         begins()
         tries.failed("$secure/")
         assertTrue(tries.ended("one", didCommit = true))
-        assertEquals(listOf("InPlace $asked"), log)
+        assertEquals(listOf("InPlace $asked") to listOf(true), log to whose)
         assertTrue(tries.started("two", "$asked/", isByApp = false), "the page that takes its place is the one that was asked for")
         // The engine asks about it as about any link, before or after that, and it is not tried a second time.
         assertNull(tries.link("$asked/", from = null))

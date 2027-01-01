@@ -16,7 +16,7 @@ class DownloadsTests {
     private fun entry(name: String, at: Int = 0, number: Long? = null) =
         DownloadEntry(UUID.randomUUID(), name, "https://example.com/$name", 5, t0 + at.seconds, number)
 
-    private suspend fun AppDatabase.save(entry: DownloadEntry) = saveDownload(entry, downloadClears)
+    private suspend fun AppDatabase.save(entry: DownloadEntry) = saveDownload(entry)
 
     @Test fun rowsRoundTripOldestFirstAndGo() = inMemory { database ->
         val first = entry("notes.txt", at = -60)
@@ -43,31 +43,8 @@ class DownloadsTests {
     /** The rows leave a clear by their date, so one that ended after a failed clear stays (docs/plan/04, D15). */
     @Test fun aClearTakesThoseThatEndedByThen() = inMemory { database ->
         val rows = listOf(entry("before", -1), entry("then", 0), entry("after", 1)).onEach { database.save(it) }
-        database.writer.write { database.clearDownloads(it, t0) }
+        database.writer.write { clearDownloads(it, t0) }
         assertEquals(rows.drop(2), database.downloadEntries())
-    }
-
-    /** It ended before the clear, and its row is written after it. One that ended after the clear is listed. */
-    @Test fun aLateRowDoesNotComeBack() = inMemory { database ->
-        for (clear in listOf<suspend () -> Unit>({ database.clearBrowsingData(null) }, { database.clearBrowsingData(t0) }, { database.clearDownloads() })) {
-            val before = database.downloadClears
-            clear()
-            database.saveDownload(entry("before"), before)
-            assertEquals(emptyList<Any>(), database.downloadEntries())
-            val after = entry("after")
-            database.save(after)
-            assertEquals(listOf(after), database.downloadEntries())
-        }
-        // One that failed cleared nothing.
-        val before = database.downloadClears
-        val _ = runCatching {
-            database.writer.write {
-                database.clearDownloads(it, null)
-                error("no")
-            }
-        }
-        database.saveDownload(entry("another"), before)
-        assertEquals(2, database.downloadEntries().size)
     }
 
     @Test fun privateAndHandedOffDownloadsHaveNoRow() {

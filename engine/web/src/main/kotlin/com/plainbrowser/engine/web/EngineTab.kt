@@ -323,7 +323,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         isNobodys = false
         pool.load(this, address, isPersons = true)
     }
-    internal fun source() = pool.viewOf(this)?.source()
+    internal fun source() = pool.viewOf(this)?.source()?.run { PageSource(address, userAgent, pool.cookiesOf(this@EngineTab, cookies)) }
     fun stop() {
         goesOn()
         pool.stop(this)

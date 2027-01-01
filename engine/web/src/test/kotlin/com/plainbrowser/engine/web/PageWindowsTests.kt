@@ -1,10 +1,12 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.popupLimit
 import com.plainbrowser.core.browsercore.popupWindow
 import com.plainbrowser.core.browsercore.tapWindow
+import com.plainbrowser.core.http.ReferrerPolicy
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +40,68 @@ class PageWindowsTests {
     }
 
     @AfterEach fun end() = pool.end()
+
+    @Test fun aFileThatAPageLedToGoesWithWhatItsPageHas() {
+        page.events.brings(PageFile("https://b.com/a.zip", mayAsk = false, page = "https://a.com/"))
+        assertEquals(listOf("brings https://b.com/a.zip for https://a.com/ by Profile false"), shell.heard())
+    }
+
+    @Test fun aWindowForAFileAloneClosesWhenThatIsThere() {
+        val _ = page.events.opensWindow()
+        val child = shell.windows.single().first
+        val its = engine.pages.last()
+        its.events.brings(PageFile("https://b.com/a.zip"))
+        time.pass(1.milliseconds)
+        time.frameEnds()
+        assertEquals(emptyList<EngineTab>(), shell.closing, "a second try needs it")
+        pool.fileCame(child.id)
+        time.frameEnds()
+        assertEquals(listOf(child), shell.closing)
+        // The view of a window says where it is before anything is there.
+        engine.pages.last().events.changed(PageState("about:blank", isEmpty = true))
+        pool.fileCame(child.id)
+        time.frameEnds()
+        assertEquals(listOf(child, child), shell.closing)
+        // One that has shown a page stays.
+        pool.fileCame(opener.id)
+        time.frameEnds()
+        assertEquals(2, shell.closing.size)
+    }
+
+    /** As on the iPhone: a file that a page leads to begins, whoever looks at the page. */
+    @Test fun aPageThatNobodySeesHasItsFilesToo() {
+        window.show(listOf(pool.makeTab(address = "https://c.com/")))
+        page.events.brings(PageFile("https://b.com/1"))
+        window.isSeen = false
+        page.events.brings(PageFile("https://b.com/2"))
+        assertEquals(listOf("1", "2"), shell.wishes.map { it.address.substringAfterLast('/') })
+    }
+
+    /** What the second request says is what the engine's first one said, and no more. */
+    @Test fun aFileIsAskedForAsTheEngineAsked() {
+        fun wish(file: PageFile): DownloadWish { page.events.brings(file); return shell.wishes.last() }
+        val seen = wish(PageFile("https://b.com/1", "a/b", page = "https://a.com/x", userAgent = "Tab/1", languages = "es", referrer = "", isForeign = true, isInFrame = true, cookies = { to, asker -> "$to $asker" }))
+        assertTrue(seen.wasSeen)
+        assertEquals("a/b", seen.seenType)
+        seen.source.run { assertEquals(listOf("https://a.com/x", "Tab/1", "es", "", true, ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN, "c AnotherSite", true, true), listOf(page, userAgent, languages, referrer, isForeign, policy, cookies.of("c", Asker.AnotherSite), isInFrame, setsCookies)) }
+        val unseen = wish(PageFile("https://b.com/2", page = "https://a.com/x"))
+        assertTrue(unseen.wasSeen, "its server named no type")
+        unseen.source.run { assertEquals(listOf("", false, false), listOf(referrer, isForeign, isInFrame), "what its page allows another site nobody knows") }
+        for (own in listOf("https://a.com/2", "https://files.a.com/2")) wish(PageFile(own, page = "https://a.com/x")).source.run { assertEquals(listOf(null, ReferrerPolicy.STRICT_ORIGIN), listOf(referrer, policy), own) }
+        assertEquals("", wish(PageFile("http://a.com/2", page = "https://a.com/x")).source.referrer)
+        assertEquals("", wish(PageFile("https://a.com/2", page = "about:blank")).source.referrer)
+    }
+
+    /** Its address answers with a file by now. The person has opened Plain, and not a file. */
+    @Test fun aTabThatComesBackSavesNothing() {
+        val old = pool.makeTab(address = "https://b.com/a.zip")
+        window.show(listOf(old))
+        engine.pages.last().events.brings(PageFile("https://b.com/a.zip"))
+        assertEquals(emptyList<String>(), shell.heard())
+        old.load("https://b.com/a.zip")
+        engine.pages.last().events.brings(PageFile("https://b.com/a.zip"))
+        assertEquals(1, shell.heard().size)
+    }
 
     private val page get() = engine.pages.first()
 

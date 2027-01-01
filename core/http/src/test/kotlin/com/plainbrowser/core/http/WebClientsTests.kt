@@ -2,6 +2,8 @@ package com.plainbrowser.core.http
 
 import com.plainbrowser.core.browsercore.FaviconRules
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.Asker
+import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.http.HttpFailure.Kind
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
@@ -40,7 +42,7 @@ class WebClientsTests {
     private val session = ClientGroup.Private("1")
     private val any: (String) -> Boolean = { true }
     private val safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-    private fun source(page: String? = null, cookies: (String) -> String? = { null }) = WebSource(page, "Tab/1", cookies = cookies)
+    private fun source(page: String? = null, cookies: (String) -> String? = { null }) = WebSource(page, "Tab/1", cookies = { to, _ -> cookies(to) })
     private suspend fun WebContent.text(address: String, source: WebSource = source(), group: ClientGroup = home) = fetch(group, address, source, 20.seconds) { "${it.status} ${it.bytes(1000).decodeToString()}" }
 
     // linkPreview: `CardBuilder.fetch`.
@@ -115,17 +117,148 @@ class WebClientsTests {
 
     /** Each address sees its own cookies and what the page's policy lets it know, and none of the first one's. */
     @Test fun aFileIsAskedForWithThePagesOwn() = CountingServer { say(200, "end") }.use { open ->
-        CountingServer(tls) { if (seen.path == "/a") say(302, "", "Location" to "/b", "Set-Cookie" to "new=1") else say(302, "", "Location" to "${open.address}/c") }.use { server ->
+        CountingServer(tls) { if (seen.path == "/a") say(302, "", "Location" to "/b", "Set-Cookie" to "new=1") else say(200, "end") }.use { server ->
             val asked = mutableListOf<String>()
             val cookies = { address: String -> asked += address; "for=${address.substringAfterLast('/')}" }
             assertEquals("200 end", gives { WebContentFetches(tls.trust).text("${server.address}/a", source("${server.address}/page?q=1#part", cookies)) })
-            assertEquals(listOf("${server.address}/a", "${server.address}/b", "${open.address}/c"), asked)
+            assertEquals(listOf("${server.address}/a", "${server.address}/b"), asked)
             assertEquals(listOf("a", "b").map { mapOf("user-agent" to "Tab/1", "accept" to "*/*", "cookie" to "for=$it", "referer" to "${server.address}/page?q=1") }, server.requests.map { it.said })
+            assertEquals("200 end", gives { WebContentFetches(tls.trust).text("${open.address}/c", source("${server.address}/page?q=1", cookies)) })
             assertEquals(mapOf("user-agent" to "Tab/1", "accept" to "*/*", "cookie" to "for=c"), open.requests.single().said, "nothing of a secure page goes to plain HTTP")
         }
         assertEquals("200 end", gives { WebContentFetches().text("${open.address}/d", source("http://user:word@example.test:81/page?q=1")) })
         assertEquals("http://example.test:81/", open.requests.last().header("Referer"))
         assertNull(open.requests.last().header("Cookie"))
+    }
+
+    /** Neither from a secure connection to one that is not, nor into the phone or its network from another host. */
+    @Test fun aServerDoesNotSendAFileElsewhere() = CountingServer { say(200, "end") }.use { open ->
+        val at = "localhost:${open.port}"
+        CountingServer(tls) { say(302, "", "Location" to "http://$at/a") }.use { server ->
+            assertEquals(Kind.REFUSED, failure { WebContentFetches(tls.trust).text("${server.address}/a", source()) }, "the same host, without a certificate")
+        }
+        CountingServer { say(302, "", "Location" to if (seen.path == "/own") "/file" else if (seen.path == "/file") "http://127.0.0.1:${open.port}/a" else "http://$at/a") }.use { server ->
+            assertEquals("200 end", gives { WebContentFetches().text("${server.address}/own", source()) }, "from its own host, also over another port")
+            val before = open.connections.get()
+            assertEquals(Kind.REFUSED, failure { WebContentFetches().text("${server.address}/other", source("${server.address}/")) }, "another host of the phone")
+            assertEquals(before, open.connections.get())
+        }
+    }
+
+    /** The cookies hear whether another site asks, or has led there. A site is the scheme and the name that somebody registered. */
+    @Test fun aFileThatAnotherSiteAsksForIsForeign() = CountingServer { if (seen.path == "/a") say(302, "", "Location" to "/b") else say(200, "end") }.use { server ->
+        fun asked(page: String?): List<Boolean> {
+            val all = mutableListOf<Boolean>()
+            gives { WebContentFetches().text("${server.address}/a", WebSource(page, "Tab/1") { _, asker -> all += asker != Asker.ItsSite; null }) }
+            return all
+        }
+        assertEquals(listOf(false, false), asked(null), "the person")
+        assertEquals(listOf(false, false), asked("http://127.0.0.1:1/x"))
+        for (page in listOf("https://127.0.0.1/", "http://evil.test/", "about:blank", "no address")) assertEquals(listOf(true, true), asked(page), page)
+    }
+
+    /** One that had a part in it may have chosen where it ends. */
+    @Test fun aFileThatWasLedOverAnotherSiteStaysForeign() = CountingServer(tls) { if (seen.path == "/a") say(302, "", "Location" to "/b") else say(200, "end") }.use { secure ->
+        CountingServer { say(302, "", "Location" to "${secure.address}/a") }.use { plain ->
+            fun asked(address: String, page: String?, isForeign: Boolean = false): List<Boolean> {
+                val all = mutableListOf<Boolean>()
+                gives { WebContentFetches(tls.trust).text(address, WebSource(page, "Tab/1", isForeign = isForeign) { _, asker -> all += asker != Asker.ItsSite; null }) }
+                return all
+            }
+            val start = "http://localhost:${plain.port}/"
+            assertEquals(listOf(false, true, true), asked(start, null), "the person asked the first one, and that one the next")
+            assertEquals(listOf(true, true, true), asked(start, "${secure.address}/page"), "it comes back to the site of the page")
+            assertEquals(listOf(false, false), asked("${secure.address}/a", null))
+            assertEquals(listOf(true, true), asked("${secure.address}/a", null, isForeign = true), "the engine was led")
+        }
+    }
+
+    /** A page's frame has fewer cookies than the page, and who names another site than the address is one. */
+    @Test fun whoAsksForAFile() = CountingServer { if (seen.path == "/a") say(302, "", "Location" to "/b") else say(200, "end") }.use { server ->
+        fun asked(page: String?, isInFrame: Boolean = false, referrer: String? = null, isForeign: Boolean = false): List<Asker> {
+            val all = mutableListOf<Asker>()
+            gives { WebContentFetches().text("${server.address}/a", WebSource(page, "Tab/1", referrer = referrer, isForeign = isForeign, isInFrame = isInFrame) { _, asker -> all += asker; null }) }
+            return all.distinct().also { assertEquals(2, all.size) }
+        }
+        val own = "${server.address}/page"
+        assertEquals(listOf(Asker.ItsSite), asked(own, isInFrame = true))
+        assertEquals(listOf(Asker.AnotherSitesFrame), asked("http://evil.test/", isInFrame = true))
+        assertEquals(listOf(Asker.AnotherSitesFrame), asked(own, isInFrame = true, isForeign = true))
+        assertEquals(listOf(Asker.AnotherSitesFrame), asked(own, isInFrame = true, referrer = "http://evil.test/"), "its frame went there")
+        assertEquals(listOf(Asker.AnotherSite), asked("http://evil.test/"))
+        assertEquals(listOf(Asker.AnotherSite), asked(own, referrer = "http://evil.test/"))
+        assertEquals(listOf(Asker.AnotherSite), asked(null, referrer = "http://evil.test/"))
+        for (none in listOf("", own)) assertEquals(listOf(Asker.ItsSite), asked(own, referrer = none), none)
+    }
+
+    /** The next address has what the one before has set. */
+    @Test fun whatAnAnswerSetsIsThereForTheNext() = CountingServer {
+        if (seen.path == "/a") say(302, "", "Location" to "/b", "Set-Cookie" to "one=1; Path=/", "Set-Cookie" to "two=2") else say(200, "end", "Set-Cookie" to "last=3")
+    }.use { server ->
+        for (sets in listOf(true, false)) {
+            val jar = mutableListOf<String>()
+            val said = mutableListOf<String>()
+            val cookies = object : PageCookies {
+                override fun of(address: String, asker: Asker) = jar.joinToString("; ").ifEmpty { null }
+                override fun came(address: String, asker: Asker, lines: List<String>) { said += "${address.substringAfterLast('/')} $asker $lines"; jar += lines.map { it.substringBefore(';') } }
+            }
+            gives { WebContentFetches().text("${server.address}/a", WebSource("http://evil.test/", "Tab/1", setsCookies = sets, cookies = cookies)) }
+            assertEquals(if (sets) listOf("a AnotherSite [one=1; Path=/, two=2]", "b AnotherSite [last=3]") else emptyList(), said)
+            assertEquals(listOf(null, if (sets) "one=1; two=2" else null), server.requests.takeLast(2).map { it.header("Cookie") })
+        }
+    }
+
+    /** What is read ahead is what the first request asks for. */
+    @Test fun aSourceThatIsHeldReadsForItsFirstAddress() {
+        var read = emptyMap<String, Asker>()
+        val cookies = object : PageCookies {
+            override fun of(address: String, asker: Asker) = null
+            override fun held(firsts: Map<String, Asker>): PageCookies { read = firsts; return PageCookies { _, _ -> "held" } }
+        }
+        val source = WebSource("https://a.com/x", "Tab/1", ReferrerPolicy.STRICT_ORIGIN, "es", "https://a.com/", isForeign = false, isInFrame = true, setsCookies = true, cookies)
+        val held = source.held(listOf("https://A.com", "https://b.com/f#x", "no address"))
+        assertEquals(mapOf("https://a.com/" to Asker.ItsSite, "https://b.com/f#x" to Asker.AnotherSitesFrame), read)
+        held.run { assertEquals(listOf("https://a.com/x", "Tab/1", ReferrerPolicy.STRICT_ORIGIN, "es", "https://a.com/", false, true, true, "held"), listOf(page, userAgent, policy, languages, referrer, isForeign, isInFrame, setsCookies, this.cookies.of("", Asker.ItsSite))) }
+        val _ = WebSource(null, "Tab/1", isForeign = true, cookies = cookies).held(listOf("https://a.com/"))
+        assertEquals(mapOf("https://a.com/" to Asker.AnotherSite), read)
+    }
+
+    /** How much of its address the page lets that one know, nobody has said. */
+    @Test fun afterAnotherOriginThePageIsNotNamed() {
+        var back = ""
+        CountingServer { if (seen.path == "/a") say(302, "", "Location" to "$back/b") else say(200, "end") }.use { other ->
+            CountingServer { if (seen.path == "/a") say(302, "", "Location" to "/c") else if (seen.path == "/c") say(302, "", "Location" to "${other.address}/a") else say(200, "end") }.use { server ->
+                back = server.address
+                gives { WebContentFetches().text("${server.address}/a", source("${server.address}/page")) }
+                assertEquals(listOf("/a" to "${server.address}/page", "/c" to "${server.address}/page", "/b" to null), server.requests.map { it.path to it.header("Referer") })
+                assertNull(other.requests.single().header("Referer"))
+            }
+        }
+    }
+
+    /** A private file waits for its turn while the last private tab closes, or is asked for a second time. */
+    @Test fun whoeverHoldsASessionGoesOnAfterItsEnd() = CountingServer { say(200, "end") }.use { server ->
+        val content = WebContentFetches()
+        suspend fun WebHold.text() = fetch("${server.address}/a", source(), 20.seconds) { it.bytes(10).decodeToString() }
+        val (first, second) = List(2) { content.hold(session) }
+        content.close(session)
+        assertEquals(Kind.CLOSED, failure { content.text("${server.address}/a", group = session) }, "nobody else")
+        assertEquals("end", gives { first.text() })
+        repeat(2) { first.close() }
+        assertEquals("end", gives { second.text() })
+        second.close()
+        assertEquals(Kind.CLOSED, failure { second.text() })
+        assertEquals(2, server.requests.size)
+    }
+
+    @Test fun theEnginesOwnReferrerCounts() = CountingServer { say() }.use { server ->
+        fun said(referrer: String?, policy: ReferrerPolicy = ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN): String? {
+            gives { WebContentFetches().text("${server.address}/a", WebSource("${server.address}/page?token=1", "Tab/1", policy, referrer = referrer) { _, _ -> null }) }
+            return server.requests.last().header("Referer")
+        }
+        assertEquals(null, said(""), "the page told the engine to name nothing")
+        assertEquals("${server.address}/", said("${server.address}/"))
+        assertEquals("${server.address}/", said(null, ReferrerPolicy.STRICT_ORIGIN), "nobody saw it")
     }
 
     /** A site may set such a cookie, and the engine sends it back as it is. */
@@ -138,7 +271,7 @@ class WebClientsTests {
 
     /** What the engine says for the page, the file is asked for with. A page without an address of the web, or with none, is not named. */
     @Test fun aFileComesInThePagesLanguage() = CountingServer { say() }.use { server ->
-        gives { WebContentFetches().text("${server.address}/a", WebSource("about:blank", "Tab/1", languages = "es-ES,es;q=0.9") { "" }) }
+        gives { WebContentFetches().text("${server.address}/a", WebSource("about:blank", "Tab/1", languages = "es-ES,es;q=0.9") { _, _ -> "" }) }
         assertEquals(mapOf("user-agent" to "Tab/1", "accept" to "*/*", "accept-language" to "es-ES,es;q=0.9"), server.requests.single().said)
     }
 

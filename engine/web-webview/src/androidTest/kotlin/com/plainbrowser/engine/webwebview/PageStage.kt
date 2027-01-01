@@ -14,6 +14,7 @@ import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.EngineViewEvents
+import com.plainbrowser.engine.web.PageFile
 import com.plainbrowser.engine.web.PageHistory
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageRules
@@ -115,6 +116,11 @@ internal class Told : EngineViewEvents {
         return window()
     }
     override fun closesWindow() { moves += "closes" }
+
+    val files = mutableListOf<PageFile>()
+    /** As the engine tells of a file. */
+    var atFile: () -> Unit = {}
+    override fun brings(file: PageFile) { atFile(); files += file }
 
     /** What the engine refused: its frame, and where it was to lead. */
     val popups = mutableListOf<Pair<FrameDocument, HeldPopup>>()

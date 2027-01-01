@@ -55,6 +55,13 @@ class RedirectRunnerTests {
         }
     }
 
+    /** Whoever tries another way after a failure has to know whether somebody was there. */
+    @Test fun aFailureBehindARedirectSaysSo() = CountingServer { if (seen.path == "/a") say(302, "", "Location" to "http://127.0.0.1:1/") else say(302, "", "Location" to "ftp://127.0.0.1/") }.use { server ->
+        fun isLater(address: HttpUrl) = (runCatching { runBlocking { runner().run(address, any, read = said) } }.exceptionOrNull() as HttpFailure).run { kind to isLater }
+        assertEquals(Kind.NOT_CONNECTED to true, isLater(server.at("/a")))
+        assertEquals(Kind.NOT_CONNECTED to false, isLater("http://127.0.0.1:1/".toHttpUrl()))
+    }
+
     private val count = AtomicInteger()
     private fun requests() = count.incrementAndGet()
     private fun CountingServer(answer: Exchange.() -> Unit): CountingServer { count.set(0); return CountingServer(null, answer) }

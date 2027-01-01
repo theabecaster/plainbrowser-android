@@ -473,5 +473,46 @@ val FixedChoices.launchWindows get() = 25
 /** An answer of Android's that comes sooner is its own: no person reads and taps so fast. On emulators a silent one was over in 17 to 73 ms. */
 val FixedChoices.androidQuestionShortest get() = 300.milliseconds
 
+// A file that a form may have brought is not asked for again, because Plain could only ask by GET.
+
+/** So long a form of the page itself keeps files back when nothing tells of its answer. A server that needs longer for a page is rare. */
+val FixedChoices.downloadFormWaitMain get() = 60.seconds
+/** The same for a form of a frame, of which the engine says less: pages with advertisements send them all the time, and an ordinary file must not wait for them. */
+val FixedChoices.downloadFormWaitFrame get() = 5.seconds
+/** The engine may tell of the file only after it has said that the form brought no page. */
+val FixedChoices.downloadFormGrace get() = 1.seconds
+/** Forms on their way, and addresses that were last asked for by one, that a tab remembers. More at a time is no person's doing. */
+val FixedChoices.downloadFormsKept get() = 64
+/** Loads that are over or were led on, and whose file may still come after the next one has begun. Each waits for a second at most. A file comes some milliseconds after the end of its load, and no page begins so many in between. */
+val FixedChoices.downloadWaysKept get() = 32
+
+/** So long a page's link may name its file, which comes only when the server has answered. After that the address names it. */
+val FixedChoices.downloadNameWait get() = 30.seconds
+/** So long the app waits for a page to say that name. A busy page does not answer, and a person who has tapped sees nothing of the download until then. After that the address names the file. */
+val FixedChoices.downloadNameAnswer get() = 1.seconds
+/** So many documents of a page are asked for it, the page itself first. Each question is a turn of the main thread, and a page with more frames that could mean the same file is no ordinary one. */
+val FixedChoices.downloadNameFrames get() = 32
+/** Links with a name that a document remembers. A page that starts more at once has the first ones named by their addresses. */
+val FixedChoices.downloadNamesKept get() = 64
+/**
+ * So much of what a page made itself is held beside its largest file: from the click until the app asks for it, and once more for those that wait for their turn. One file is held whatever its
+ * size, for the page had room for it. Some hundred photos fit in, and a phone with little memory keeps the page. What is past it, or past [downloadNamesKept], is read at its address, if the
+ * page has not let go of that.
+ */
+val FixedChoices.downloadMadeBytes get() = 256L shl 20
+/** Of a longer name or address the first and the last half of so many letters count: a `data:` address can hold megabytes, and the name of a file has 200 bytes at most. */
+val FixedChoices.downloadNameLetters get() = 4_096
+/** So much of an address counts where a file is matched with the load or the form that led to it. Ordinary ones are far shorter, and an engine takes some of two million letters. */
+val FixedChoices.downloadAddressLetters get() = 65_536
+
+/** A download that brings nothing for so long has failed. There is no limit for all of it. As WebKit has it. */
+val FixedChoices.downloadIdle get() = 60.seconds
+/** So many come at a time, and the others wait for their turn: more share the same line and are there no sooner, and a page can ask for hundreds. As many as Messages loads at once. */
+val FixedChoices.downloadsAtOnce get() = 3
+/** The most of a page's own file that goes through the main thread at once: a frame has room for it, and a large file still comes at the speed of the disk of an old phone. */
+val FixedChoices.downloadPieceBytes get() = 256 shl 10
+/** The list tells how far a download is once in this time: more often nobody reads a number, and each time the row is drawn. */
+val FixedChoices.downloadProgressPause get() = 500.milliseconds
+
 /** Plain is AGPL-3.0, so its source is always one tap away: this app's own. */
 val FixedChoices.sourceURL get() = "https://github.com/theabecaster/plainbrowser-android"

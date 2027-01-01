@@ -57,6 +57,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     private var use = PageUse()
     private var wasAsked = false
+    private var isReturning = false
     var isLoading = false
         private set
     private var isOver = false
@@ -74,12 +75,15 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     private var windows = 0
 
     /** A window that a page opened has no address yet that could bring it back. */
-    val isBusy get() = does { it.isBusy } || isLeaving || opening != null || windows > 0 || awaitsPage && tab?.opener != null || hasPicker || asks.holdsPage
+    val isBusy get() = does { it.isBusy } || isLeaving || opening != null || windows > 0 || awaitsPage && tab?.opener != null || hasPicker || asks.holdsPage || isDownloading
     val hasPicker get() = asks.hasPicker
     val goesOnUnseen get() = does { it.goesOnUnseen }
 
-    /** What keeps the timers of the whole app while nobody sees a window. */
-    val needsTimers get() = goesOnUnseen || does { it.isDownloading }
+    /** It may neither pause nor lose its process, and keeps the timers of the whole app while nobody sees a window. */
+    val staysAwake get() = goesOnUnseen || tab?.let { pool.shell.isReadFrom(it.id) } == true
+
+    /** A second try needs its tab as it is. */
+    private val isDownloading get() = tab?.let { pool.shell.isDownloading(it.id) } == true
 
     /** The view has a page. Before its first one there is nothing to load again and nothing to look at. */
     var hasPage = false
@@ -234,6 +238,9 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         val _ = later.afterFrame { if (!isOver && !tab.hasShown) pool.shell.wantsToClose(tab) }
     }
 
+    /** The file is there that this window was opened for. */
+    fun fileCame() { tab?.takeIf { it.opener != null }?.let(::closeEmpty) }
+
     private fun shown() = tab?.takeIf { !isOver && stand == Stand.Shown }
 
     override fun <A> asks(question: PageQuestion<A>, answer: (A) -> Unit) = if (isOver) answer(question.unasked) else asks.ask(question, answer)
@@ -262,6 +269,14 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun began(document: FrameDocument) { if (!isOver) popups.began(document).also { countPopups() } }
     override fun ended(document: FrameDocument) = popups.ended(document).also { countPopups() }
     private fun countPopups() { tab?.holds(popups.held) }
+
+    /** An address that was kept with its tab may answer with a file by now. Nobody asked for that. */
+    override fun brings(file: PageFile) {
+        val tab = tab ?: return
+        if (isOver || isReturning && !hasPage) return
+        pool.shell.brings(tab, file.wish(pool.groupOf(tab), pool.cookiesOf(tab, file.cookies)), file.mayAsk)
+    }
+
     override fun closesWindow() { tab?.takeIf { !isOver && it.opener != null }?.let(pool.shell::wantsToClose) }
 
     /** The view is for a window that the page of [opener] opens. */
@@ -292,6 +307,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean, step: PageStep) {
         wasAsked = true
+        isReturning = isReturn
         commanded()
         tab?.file?.loads(step)
         // It was for the load that this one takes the place of.
@@ -392,7 +408,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         }
         hasOpened()
         val wentOn = goesOnUnseen
-        val neededTimers = needsTimers
+        val wasAwake = staysAwake
         for (over in use.endedIn(state.use)) {
             ended.remove(over)?.cancel()
             ended[over] = later.after(FixedChoices.mediaStateGrace) {
@@ -416,7 +432,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         if (hasSight || hasDrawn) window?.came(tab, isLoading) else if (!isLoading && (wasAsked || hasPage)) window?.cameToNothing(tab, page)
         // However it began: asked for by Plain, again, a step in the list, or by the page itself.
         if (isLoading) window?.loads(tab)
-        if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
+        if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || wasAwake != staysAwake) pool.settle()
     }
 
     override fun refused(address: String, isThere: Boolean, by: Any?) {

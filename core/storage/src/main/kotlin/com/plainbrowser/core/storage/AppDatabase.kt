@@ -28,8 +28,6 @@ class AppDatabase private constructor(
     /** [sitePermissionClears]. */
     internal val permissionClears = AtomicInteger()
 
-    /** [downloadClears]. */
-    internal val listClears = AtomicInteger()
 
     /** Saves for later, one after another: [saveForLater]. */
     internal val saves = Mutex()

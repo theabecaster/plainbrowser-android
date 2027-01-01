@@ -1,5 +1,6 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
@@ -16,6 +17,9 @@ import com.plainbrowser.core.browsercore.profileTidyRest
 import com.plainbrowser.core.browsercore.rewarmRetry
 import com.plainbrowser.engine.web.scripts.ScriptView
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -39,7 +43,8 @@ import org.junit.jupiter.api.assertDoesNotThrow
 class EnginePoolTests {
     private val engine = FakeEngine()
     private val time = FakeTime()
-    private var pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate)
+    private val shell = FakeShell()
+    private var pool = EnginePool(engine, time, shell, FakeProfiles().gate)
     private val parent = FakeWindow("A", engine.said)
     private val window by lazy { pool.window(parent).also { it.isSeen = true } }
     /** A window has pages of one mode. */
@@ -127,6 +132,40 @@ class EnginePoolTests {
         pool.endPrivateSession()
         assertEquals(listOf(name) to 1, profiles.wiped to openAtTheWipe)
         pool.endPrivateSession()
+        assertEquals(1, profiles.wiped.size)
+    }
+
+    /** A private file waits for its turn while the last private tab closes. */
+    @Test fun afterTheEndNobodyAsksTheProfilesCookies() {
+        privately()
+        val asked = mutableListOf<String>()
+        val (old, regular) = listOf(privateTab("a"), tab("b"))
+        show(old)
+        show(regular)
+        val ways = listOf(old, regular).map { pool.cookiesOf(it) { address, _ -> address.also(asked::add) } }
+        assertEquals(listOf("1", "1"), ways.map { it.of("1", Asker.ItsSite) })
+        pool.endPrivateSession()
+        assertEquals(listOf(null, "2"), ways.map { it.of("2", Asker.ItsSite) })
+        assertEquals(listOf("1", "1", "2"), asked)
+        val next = privateTab("c")
+        show(next)
+        assertEquals("3", pool.cookiesOf(next) { address, _ -> address }.of("3", Asker.ItsSite))
+    }
+
+    /** The profile is emptied after the last one that reads it. */
+    @Test fun theWipeWaitsForWhoeverReadsCookies() {
+        privately()
+        val a = privateTab("a")
+        show(a)
+        profiles.wiped.clear()
+        val (inside, goesOn) = List(2) { CountDownLatch(1) }
+        val reader = thread { val _ = pool.cookiesOf(a) { _, _ -> inside.countDown(); goesOn.await(); null }.of("1", Asker.ItsSite) }
+        assertTrue(inside.await(10, TimeUnit.SECONDS))
+        show(null)
+        pool.endPrivateSession()
+        assertEquals(emptyList<String>(), profiles.wiped)
+        goesOn.countDown()
+        reader.join()
         assertEquals(1, profiles.wiped.size)
     }
 
@@ -1661,7 +1700,7 @@ class EnginePoolTests {
         start()
         val all = (0 until 10).map { tab("t$it") }
         show(all[0])
-        page(0).tells(PageUse(isDownloading = true))
+        page(0).tells(PageUse(isCapturing = true))
         all.drop(1).forEach { show(it) }
         pool.giveBackMemory()
         assertEquals(listOf(Tier.Hidden, Tier.Discarded), all.take(2).map { it.tier.value })
@@ -2153,9 +2192,59 @@ class EnginePoolTests {
         assertFalse(engine.arePaused)
         time.pass(1.seconds)
         assertTrue(engine.arePaused)
-        // A download that a page starts by itself then.
-        page(0).tells(PageUse(isDownloading = true))
+        // One that begins while nobody sees a window.
+        page(0).tells(PageUse(isPlaying = true, isAudible = true))
         assertFalse(engine.arePaused)
+    }
+
+    /** A second try needs the tab as it is. The file itself comes without the page. */
+    @Test fun aTabWithAFileOnItsWayStays() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        shell.downloading += a.id
+        pool.downloadsChanged()
+        window.isSeen = false
+        assertTrue(engine.arePaused)
+        window.isSeen = true
+        show(b)
+        assertTrue(page(0).isResting)
+        pool.giveBackMemory()
+        assertEquals(Tier.Hidden, a.tier.value)
+        shell.downloading -= a.id
+        pool.downloadsChanged()
+        pool.giveBackMemory()
+        assertEquals(Tier.Discarded, a.tier.value)
+    }
+
+    /** It holds the file: paused it would not answer, and without its process the file is gone. */
+    @Test fun aPageThatIsReadFromGoesOn() {
+        start()
+        val (a, b, c) = tabs("a", "b", "c")
+        show(a)
+        shell.readFrom += a.id
+        shell.downloading += a.id
+        pool.downloadsChanged()
+        window.isSeen = false
+        assertEquals(listOf(false, false, false), listOf(engine.arePaused, page(0).isResting, page(0).isWaived))
+        window.isSeen = true
+        for (other in listOf(b, c)) {
+            show(other)
+            assertEquals(listOf(false, false), listOf(page(0).isResting, page(0).isWaived))
+        }
+        shell.readFrom -= a.id
+        pool.downloadsChanged()
+        assertEquals(listOf(true, true), listOf(page(0).isResting, page(0).isWaived))
+    }
+
+    @Test fun whoAsksBesideTheEngineHearsThatATabIsClosed() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        repeat(2) { pool.close(a) }
+        assertEquals(listOf(a.id), shell.closed)
+        pool.close(b)
+        assertEquals(listOf(a.id, b.id), shell.closed, "without a view too")
     }
 
     /** Nobody would hear or see it: a video without a sound keeps no page of the app awake. */

@@ -111,4 +111,5 @@ BREAKS = [
     ("words: they shrink without end", PAGE, ".coerceAtLeast(FixedChoices.pageSheetChipScale)", ""),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"], PAGE: ["WordScaleTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+if __name__ == "__main__":
+    sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"], PAGE: ["WordScaleTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

@@ -60,8 +60,8 @@ class WebViewPrivateSessionTests {
     /** Whose folder each one is, by the engine's own list: a name found in the person's own is no leak. */
     private fun owners() = listed()?.joinToString(prefix = "the engine lists ") { "${it.getString("path")} as ${it.getString("name")}" } ?: "the engine has no list"
 
-    /** Those that a page leaves in a store. The answer to a server's question for a password is in memory alone. */
-    private val stored = words.words.keys - "password"
+    /** Those that a page leaves in a store. The answer to a server's question for a password is in memory alone, and a file is made only where a case asks for it. */
+    private val stored = words.words.keys - "password" - "made"
 
     private inner class Run(val activity: ContractActivity, private val factory: WebViewFactory, scope: CoroutineScope) : CoroutineScope by scope {
         /** What the main thread did for each call, in milliseconds. */
@@ -172,6 +172,19 @@ class WebViewPrivateSessionTests {
 
     private fun extra(path: String) = when (path.substringBefore('?')) {
         "/moves" -> WordSite.raw("200 OK", "<style>@keyframes a { to { transform: translateX(200px) } } div { animation: a 1s infinite alternate; width: 50px; height: 50px; background: red }</style><div></div><title>done</title>")
+        "/made" -> WordSite.raw("200 OK", """<title>begun</title><script>(async () => {
+            for (let i = 0; i < 12; i++) {
+                const bytes = new Uint8Array(4 << 20), a = document.createElement('a');
+                for (let at = 0; at < bytes.length; at += 65536) crypto.getRandomValues(bytes.subarray(at, at + 65536));
+                bytes.set(new TextEncoder().encode('${words.word("made")}'));
+                a.download = i + '.bin';
+                a.href = URL.createObjectURL(new Blob([bytes]));
+                a.click();
+                URL.revokeObjectURL(a.href);
+                await new Promise((next) => setTimeout(next, 100));
+            }
+            document.title = 'done';
+        })().catch((e) => { document.title = 'failed: ' + e; })</script>""", "Cache-Control: no-store")
         "/small" -> WordSite.raw("200 OK", "<title>begun</title><script>document.cookie = 'a=1; max-age=9999'; localStorage.a = 'b'.repeat(1000); document.title = 'done'</script><p>A page.")
         "/large" -> WordSite.raw("200 OK", "<title>begun</title><script>(async () => { for (let i = 0; i < 400; i += 8) await Promise.all([...Array(8).keys()].map(async (k) => (await fetch('/part?' + (i + k))).text())); document.title = 'done'; })()</script>")
         "/part" -> WordSite.raw("200 OK", path.padEnd(25_000, 'x'), "Cache-Control: max-age=99999")
@@ -221,6 +234,20 @@ class WebViewPrivateSessionTests {
         assertEquals("the next session", 2, isAsked)
         val _ = visits(isPrivate = false)
         assertEquals("an ordinary tab", 3, isAsked)
+    }
+
+    /** The engine puts on the disk what it has no memory for. The page has let go of all of them, so what is found there is what the app's script holds. */
+    @Test fun i1WhatAPageMadeGoesWithIt() = case {
+        prepares()
+        val tab = opens("/made")
+        val since = ms
+        fun isLate() = ms - since > 40_000
+        while ("made" !in found()) assertFalse("never: the app holds what the page let go of", isLate())
+        window.show(listOf(null))
+        pool.close(tab)
+        while ("made" in found()) assertFalse("never: nothing of them is left without the page", isLate())
+        pool.endPrivateSession()
+        isGone(within = 10, isDeleted = false)
     }
 
     // --- Killed ---

@@ -2,6 +2,7 @@ package com.plainbrowser.engine.webwebview
 
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PressedElement
+import com.plainbrowser.engine.web.DownloadWish
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
@@ -62,6 +63,7 @@ class WebViewPoolTests {
             return {}
         }
         override fun followOwn(tab: EngineTab, address: String) { said += "follows $address" }
+        override fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean) { said += "brings a file" }
     }
 
     @Test fun aTapThatOpensAWindow() = TestSite(onward = { if (it == "/on") 303 to "/done" else null }) { path ->

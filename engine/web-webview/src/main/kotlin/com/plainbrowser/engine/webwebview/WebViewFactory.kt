@@ -41,7 +41,7 @@ class WebViewFactory(
     /** The person has let Plain into the network that the phone is in. */
     private val mayUseLocalNetwork: () -> Boolean = { true },
 ) : EngineFactory {
-    private class Texts(val bridge: BridgeTexts, val scripts: List<PageScript>, val ofPrivate: List<PageScript>)
+    private class Texts(val bridge: BridgeTexts, val scripts: List<PageScript>, val ofPrivate: List<PageScript>, val blobReader: String)
 
     private val isDebug = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     private val access = EngineAccess(isDebug)
@@ -86,7 +86,7 @@ class WebViewFactory(
     private fun read(): Texts {
         val files = ShippedScripts { name -> app.assets.open("page-scripts/$name").use { it.readBytes().decodeToString() } }
         // Until Google has approved Plain for passkeys the engine offers a page none.
-        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.of(TabScripts.REGULAR), files.of(TabScripts.PRIVATE))
+        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.of(TabScripts.REGULAR), files.of(TabScripts.PRIVATE), files.own("blob.js"))
     }
 
     override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean): WebViewPage =
@@ -95,7 +95,7 @@ class WebViewFactory(
     /** @param own other scripts than those of a regular tab */
     internal fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
         val texts = checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }
-        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isPrivate, isDebug, closed = { pages -= it }).also {
+        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isPrivate, isDebug, texts.blobReader, tellsOfCookies = access.supports(WebViewFeature.GET_COOKIE_INFO), closed = { pages -= it }).also {
             pages += it
             settleTimers()
         }

@@ -2,10 +2,13 @@ package com.plainbrowser.core.http
 
 import com.plainbrowser.core.browsercore.FaviconRules
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HostDisplay
 import com.plainbrowser.core.browsercore.HttpAnswer
 import com.plainbrowser.core.browsercore.HttpRequest
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** What the iPhone's system says for every request that names nothing else. */
@@ -62,18 +65,35 @@ internal class EmbedFetches(limits: Limits = LIMITS, trust: Trust? = null) : Emb
 internal class WebContentFetches(trust: Trust? = null) : WebContent {
     val clients = GroupedClient(ClientRules.WEB_CONTENT, LIMITS, trust)
 
-    override suspend fun <T> fetch(group: ClientGroup, address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T {
-        val page = source.page?.toHttpUrlOrNull()
-        return clients.held(group) { client ->
-            RedirectRunner(client).run(
-                address, allows = { true }, limits = client.limits.copy(idle = idle),
+    override fun hold(group: ClientGroup): WebHold = Hold(clients.hold(group))
+
+    private class Hold(private val client: PlainClient) : WebHold {
+        private val isOpen = AtomicBoolean(true)
+        override fun close() { if (isOpen.getAndSet(false)) client.leave() }
+
+        override suspend fun <T> fetch(address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T {
+            val said = (source.referrer ?: source.page)?.toHttpUrlOrNull()
+            var first: HttpUrl? = null
+            // Once another site has had a part in it, it stays its wish.
+            var isForeign = source.isForeign
+            // What the page lets that one know is not known.
+            var isSentAway = false
+            return RedirectRunner(client).run(
+                address, allows = { true }, limits = client.limits.copy(idle = idle), leads = { from, to -> mayLead(from, to) },
+                answered = { answer ->
+                    val lines = if (source.setsCookies) answer.headers("Set-Cookie") else emptyList()
+                    if (lines.isNotEmpty()) source.cookies.came(answer.request.url.toString(), source.asker(isForeign), lines)
+                },
                 headers = { url ->
+                    val start = first ?: url.also { first = it }
+                    if (source.isForeignTo(url, start)) isForeign = true
+                    if (url.scheme != start.scheme || url.host != start.host || url.port != start.port) isSentAway = true
                     buildList {
                         add("User-Agent" to source.userAgent)
                         add(TAKES_ANYTHING)
                         source.languages?.let { add("Accept-Language" to it) }
-                        source.cookies(url.toString())?.ifEmpty { null }?.let { add("Cookie" to it) }
-                        page?.let { source.policy.referrer(it, url) }?.let { add("Referer" to it) }
+                        source.cookies.of(url.toString(), source.asker(isForeign))?.ifEmpty { null }?.let { add("Cookie" to it) }
+                        said?.takeUnless { isSentAway }?.let { source.policy.referrer(it, url) }?.let { add("Referer" to it) }
                     }
                 },
             ) { read(WebAnswer(it)) }
@@ -86,8 +106,16 @@ internal class WebContentFetches(trust: Trust? = null) : WebContent {
     companion object {
         /** What Save Image waits on the iPhone, and what most callers name, so that they share one client. A download may take as long as it takes. */
         val LIMITS = Limits(20.seconds, Duration.INFINITE)
+
+        /**
+         * A server does not send Plain from a secure connection to one that is not, nor into the phone or its network: there a file comes only from the host that
+         * offers it. As in [FaviconRules.isLocal] the name decides, not the number that it stands for.
+         */
+        private fun mayLead(from: HttpUrl, to: HttpUrl) = (to.isHttps || !from.isHttps) && (from.host == to.host || !FaviconRules.isLocal(to.host))
     }
 }
+
+internal val HttpUrl.site: String get() = "$scheme://${HostDisplay.parts(host).site}"
 
 /** `FaviconService`'s and `SiteIconFetcher`'s fetches. */
 internal class FaviconFetches(limits: Limits = LIMITS, trust: Trust? = null) : Favicons {

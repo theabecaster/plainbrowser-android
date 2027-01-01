@@ -43,7 +43,7 @@ The one place for test rules. The method for a port is `porting.md`, and command
 | 1 | `scripts/check.sh` | every fix round |
 | 1, with the head | `scripts/check.sh --head` | once, for the commit a lane hands over |
 | 2 | `scripts/check.sh --merge` | a merge the lead judges risky |
-| 3 | `scripts/check.sh --all`, and the long run of the made files of an import: `./gradlew :engine:import:test --tests "*FuzzTests" --tests "*HeldTests" -Pplain.fuzz=200000`, ten minutes | once per release |
+| 3 | `scripts/check.sh --all`, and the long run of the made files of an import: `./gradlew :engine:import:test --tests "*FuzzTests" --tests "*HeldTests" -Pplain.fuzz=200000`, ten minutes; all orders of two loads: `./gradlew :engine:web:testDebugUnitTest --tests "*LoadWayTests" -Pplain.loadOrders=1`, some minutes | once per release |
 
 `scripts/check.sh` is started from the worktree, not inside a job: it picks the tests, queues one job on test Mac 2, and brings the results back.
 `--dry-run` says what would run and why. `--status` says whether a commit has a green tier 2 or 3. What each tier runs and each iOS gate's
@@ -75,7 +75,7 @@ twin: plan 01, 2.10.
   in a private tab and with the engine's optional features missing: the rows of `scripts/engine-pages-phone.sh` in `app-phone.tsv`.
 - **The engine's profiles** (`scripts/engine-profiles-phone.sh`): each person's profile is found again, a wipe takes what it says, a private session leaves nothing, also after a kill, and the content blocker stops the loads of workers that an earlier launch left (`blocking`). Each case is a process of its own.
   A change of the gate or the blocker and tier 3 run it.
-- **With each new WebView,** which comes without an update of Plain: the rows of these two scripts, on an emulator or a phone that has it. They rest on what one version of the engine does. The scripts print the version they ran on.
+- **With each new WebView,** which comes without an update of Plain: the rows of these two scripts, and `WebViewFileOwnersTests` with `scripts/engine-pages-phone.sh` (`LoadWay` relies on the order in which the engine tells of redirects), on an emulator or a phone that has it. They rest on what one version of the engine does. The scripts print the version they ran on.
 - **A UI test that opens a page** stands in a class with the mark `@OpensPages`. The larger sets keep such a class off `phone:35`, where no page opens, and say so. The pool's cases
   (`EnginePoolTests`) are of this kind: the page counts its loads at the test's server, so a load that nobody saw shows in the number of the next one.
 - **What no tier runs:** the costs, idle and smoothness that count only on a phone in the hand (`MEASURES` in `scripts/lib/run_tests.py` names those of the engine's module). `scripts/perf-phone.sh` runs them there, and `scripts/app-services-phone.sh` what

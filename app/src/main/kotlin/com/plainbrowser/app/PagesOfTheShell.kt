@@ -12,6 +12,8 @@ import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.shared.PlainCommand
+import com.plainbrowser.engine.web.DownloadWish
+import com.plainbrowser.engine.web.Downloads
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.PageQuestion
@@ -35,7 +37,7 @@ import kotlinx.coroutines.withContext
 internal class PagesOfTheShell(
     private val window: (TabID) -> Activity?, private val isInFront: (TabID) -> Boolean, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit,
     override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks, private val scope: CoroutineScope, private val picker: PagePicker,
-    private val forgetPrivate: () -> Unit, private val engine: () -> SearchEngine,
+    private val forgetPrivate: () -> Unit, private val engine: () -> SearchEngine, private val downloads: () -> Downloads?,
 ) : TabShell {
     override fun privateSessionEnded() = forgetPrivate()
     override val searchEngine get() = engine()
@@ -83,6 +85,11 @@ internal class PagesOfTheShell(
             true
         } catch (_: RuntimeException) { false }
     }
+
+    override fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean) { downloads()?.start(file, tab.id, tab.isPrivate, mayAsk) }
+    override fun isDownloading(tab: TabID) = downloads()?.isRunning(tab) == true
+    override fun isReadFrom(tab: TabID) = downloads()?.isReadFrom(tab) == true
+    override fun hasClosed(tab: TabID) { downloads()?.tabHasClosed(tab) }
 
     /** As from any other app: a page is not the person. */
     override fun followOwn(tab: EngineTab, address: String) { command(address)?.let(follow) }

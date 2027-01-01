@@ -376,7 +376,7 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     }
     fun placed(json: String, origin: String = PageKept.originOf(address!!)!!, isAsked: Boolean = false) = events.placed(PagePlace.of(json)!!, origin, isAsked)
 
-    override fun source() = address?.let { PageSource(it, "agent") { to -> "for=$to" } }
+    override fun source() = address?.let { PageSource(it, "agent") { to, _ -> "for=$to" } }
     override fun reloadFromOrigin() = say("reloads from the origin")
     override fun loadFromOrigin(address: String, isReturn: Boolean) {
         load(address, isReturn)

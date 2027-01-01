@@ -10,6 +10,7 @@ internal class WordSite(private val site: () -> TestSite) {
     val words = mapOf(
         "cookie" to "Qw7ZkVx2Rt9LmBf4", "local" to "Hs3NcYp8Jd5TgXe1", "indexed" to "Bn2PlEy9Sc6DjGh3", "caches" to "Tx8RmCu1Vb7KwAo5", "worker" to "Lf4JzIs0Np3QeYd6",
         "http" to "Gk9OhXt5Wr2BvUa8", "etag" to "Ey1MdPf7Zn6HcSj0", "redirect" to "Ci5VgLb3Xq8NuTw2", "password" to "Rz4KjWm9Fd1QsPy6", "host" to "wq7zk4hv9tx2",
+        "made" to "Jx6TcRq3Ym9ZaVn5",
     )
     fun word(store: String) = words.getValue(store)
     val origin = "http://${word("host")}.localhost:$PORT"
@@ -42,11 +43,13 @@ internal class WordSite(private val site: () -> TestSite) {
 
     /** In which of the files each word stands, in the letters of a page, of the engine and of a file's name. */
     private fun among(files: Map<String, File>): Map<String, List<String>> {
-        // It may go while it is read.
-        val texts = files.mapValues { (_, file) -> try { String(file.readBytes(), Charsets.ISO_8859_1) } catch (_: IOException) { "" } }
-        val found = words.mapValues { (_, word) ->
-            val shapes = listOf(Charsets.ISO_8859_1, Charsets.UTF_16LE, Charsets.UTF_16BE).map { String(word.toByteArray(it), Charsets.ISO_8859_1) }
-            texts.filter { (path, text) -> word in path || shapes.any { it in text } }.keys.toList()
+        val shapes = words.mapValues { (_, word) -> listOf(Charsets.ISO_8859_1, Charsets.UTF_16LE, Charsets.UTF_16BE).map { String(word.toByteArray(it), Charsets.ISO_8859_1) } }
+        val found = words.mapValues { ArrayList<String>() }
+        // One text at a time: together they may be more than the app has room for.
+        for ((path, file) in files) {
+            // It may go while it is read.
+            val text = try { String(file.readBytes(), Charsets.ISO_8859_1) } catch (_: IOException) { "" }
+            for ((store, word) in words) if (word in path || shapes.getValue(store).any { it in text }) found.getValue(store) += path
         }
         return found.filterValues { it.isNotEmpty() }
     }

@@ -18,8 +18,8 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
         /** Ends the try that says nothing. The engine tells its end as of any other. */
         fun stopLoading()
 
-        /** The [address] as it was asked for, now. */
-        fun fallBack(address: String, way: Way)
+        /** The [address] as it was asked for, now. @param isByApp it was the app that asked, and no page */
+        fun fallBack(address: String, way: Way, isByApp: Boolean)
 
         /** The page that was to go on itself does not: what is there stays, and nothing loads. */
         fun nothingCame()
@@ -158,7 +158,7 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
             // A page that hangs says nothing.
             wait = later.after(FixedChoices.bridgeReplyTimeout, ::cannotGo)
         }
-        page.fallBack(open.asked, way)
+        page.fallBack(open.asked, way, open.isByApp)
         return true
     }
 

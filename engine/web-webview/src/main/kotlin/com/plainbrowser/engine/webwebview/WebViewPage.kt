@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.net.http.SslError
+import android.os.LocaleList
 import android.os.Message
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
@@ -16,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
+import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions.Callback as LocationAnswer
 import android.webkit.HttpAuthHandler
 import android.webkit.JsPromptResult
@@ -32,6 +34,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.CookieManagerCompat
 import androidx.webkit.Navigation
 import androidx.webkit.NavigationListener
 import androidx.webkit.Page
@@ -39,20 +42,33 @@ import androidx.webkit.ScriptHandler
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
+import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OutsideLinks
+import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.bridgeReplyTimeout
+import com.plainbrowser.core.browsercore.downloadIdle
+import com.plainbrowser.core.browsercore.downloadMadeBytes
+import com.plainbrowser.core.browsercore.downloadNameAnswer
+import com.plainbrowser.core.browsercore.downloadNameFrames
+import com.plainbrowser.core.browsercore.downloadPieceBytes
 import com.plainbrowser.core.browsercore.freshFormTime
 import com.plainbrowser.core.browsercore.historyStepWait
+import com.plainbrowser.engine.web.CookieRules
+import com.plainbrowser.engine.web.DownloadNames
 import com.plainbrowser.core.browsercore.pagePlaceWait
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.EngineViewEvents
+import com.plainbrowser.engine.web.FileAddresses
 import com.plainbrowser.engine.web.FormAnswers
+import com.plainbrowser.engine.web.FormRecord
 import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.HttpsTry
 import com.plainbrowser.engine.web.LeadingLoad
+import com.plainbrowser.engine.web.LinkNames
 import com.plainbrowser.engine.web.LoadAddresses
+import com.plainbrowser.engine.web.LoadWay
 import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageAgent
@@ -63,14 +79,17 @@ import com.plainbrowser.engine.web.PageGround
 import com.plainbrowser.engine.web.PageHistory
 import com.plainbrowser.engine.web.PageLoads
 import com.plainbrowser.engine.web.PageLook
+import com.plainbrowser.engine.web.PageFile
 import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageMedia
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.engine.web.PagePieces
 import com.plainbrowser.engine.web.PagePick
 import com.plainbrowser.engine.web.PagePlace
 import com.plainbrowser.engine.web.PageProgress
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageRefresh
+import com.plainbrowser.engine.web.PageRequests
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.PageSource
@@ -86,27 +105,43 @@ import com.plainbrowser.engine.web.scripts.ScriptAnswer
 import com.plainbrowser.engine.web.scripts.ScriptFeature
 import com.plainbrowser.engine.web.scripts.ScriptFeatures
 import com.plainbrowser.engine.web.scripts.ScriptMessages
+import com.plainbrowser.engine.web.scripts.ScriptText
 import com.plainbrowser.engine.web.scripts.ScriptView
 import com.plainbrowser.engine.web.scripts.ScriptWorld
 import com.plainbrowser.engine.webwebview.scripts.BridgeTexts
 import com.plainbrowser.engine.webwebview.scripts.WebViewScriptHost
 import com.plainbrowser.engine.webwebview.scripts.replaceEmptyPage
 import com.plainbrowser.engine.webwebview.scripts.stepFromErrorPage
+import java.util.Base64
+import java.util.UUID
+import kotlin.time.TimeSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
 
 /** One tab's `WebView`, with Plain's scripts in it. [WebViewFactory] makes it, once it has seen that the engine has all that is called here. Main thread. */
 @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
 class WebViewPage internal constructor(
     private val app: Context, give: (WebView) -> Unit, texts: BridgeTexts, own: List<PageScript>, private val events: EngineViewEvents,
     /** Hears all that the page's scripts say, after this view. The features that answer them come with their steps. */
-    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isPrivate: Boolean, isDebug: Boolean, private val closed: (WebViewPage) -> Unit,
+    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isPrivate: Boolean, isDebug: Boolean, private val blobReader: String, private val tellsOfCookies: Boolean, private val closed: (WebViewPage) -> Unit,
 ) : EngineView {
     /** What the view takes for its window: one of its own, so that it can go to another and hold on to none. */
     private val context = MutableContextWrapper(app)
@@ -199,6 +234,13 @@ class WebViewPage internal constructor(
     private val hasNoPage: Boolean get() = isOnErrorPage || decisions.isRefused
 
     private val answers = FormAnswers<Navigation>(::afterAForm)
+    private var sent = FormRecord<Navigation>(TimeSource.Monotonic)
+    private val requests = PageRequests(TimeSource.Monotonic)
+
+    /** The page that opened this window. */
+    private var openedBy: String? = null
+
+    private val way = LoadWay<Navigation>(TimeSource.Monotonic)
     private val hides = PageHides(rules) { scripts.mainFrame }
     /** What the frames were asked for the load of the app that the engine has not begun yet. */
     private var askedAhead: FormWords.Question? = null
@@ -240,11 +282,11 @@ class WebViewPage internal constructor(
         override fun stopLoading() = web.stopLoading()
 
         /** Until the page is there it counts as one load, the try too: nothing is told of the engine's error page, and a cover lies over it. */
-        override fun fallBack(address: String, way: HttpsTry.Way) {
+        override fun fallBack(address: String, way: HttpsTry.Way, isByApp: Boolean) {
             if (!events.goesOn(ending)) return goesNowhere()
             // First: the next one may begin at once.
             ending?.let(loads::goesOn)
-            goesOn(address, way)
+            goesOn(address, way, isByApp)
         }
 
         /** The view goes with the next frame. Until then it shows nothing, and says nothing of the failure: the tab says that its page has expired. */
@@ -254,12 +296,13 @@ class WebViewPage internal constructor(
             cover(true)
             keptIsOver()
             loads.stopped()
+            way.over()
             decisions.ended()
             refresh.over()
             tell()
         }
 
-        private fun goesOn(address: String, way: HttpsTry.Way) = when (way) {
+        private fun goesOn(address: String, way: HttpsTry.Way, isByApp: Boolean) = when (way) {
             HttpsTry.Way.Load -> {
                 loads.asked(address)
                 decisions.load(address) { goes(address) }
@@ -273,6 +316,7 @@ class WebViewPage internal constructor(
                 leading.asked()
                 leads()
                 // Now, at its commit: `onPageFinished` of an error comes before that, while the page of before is still there.
+                this@WebViewPage.way.asked(address, isByApp, isInPage = true)
                 replaceEmptyPage(web, address)
             }
         }
@@ -281,6 +325,7 @@ class WebViewPage internal constructor(
             keptIsOver()
             loads.stopped()
             leadsTo = null
+            way.over()
             errorStays()
             events.cameToNothing(null)
             if (!decisions.isRefused) cover(false)
@@ -379,6 +424,8 @@ class WebViewPage internal constructor(
                 val child = events.opensWindow() as WebViewPage? ?: return false
                 child.loads.opens()
                 child.isEmptyWindow = true
+                child.sent = sent.copy()
+                child.openedBy = loads.addressOfPage ?: openedBy
                 child.emptyDocument = EmptyDocument({ child.web.url != null }, { script, answer -> child.web.evaluateJavascript(script, answer) }) { child.tell() }
                 (resultMsg.obj as WebView.WebViewTransport).webView = child.web
                 // The engine puts the window into the view with that message, and lets it load.
@@ -389,11 +436,122 @@ class WebViewPage internal constructor(
             }
 
             // Not in this call, which stands on the engine's own: whoever hears it closes the view.
-            override fun onCloseWindow(window: WebView) { scope.launch(Dispatchers.Main) { events.closesWindow() } }
+            override fun onCloseWindow(window: WebView) {
+                scope.launch(Dispatchers.Main) {
+                    // It may still say what its link calls a file that it began.
+                    naming.children.toList().joinAll()
+                    events.closesWindow()
+                }
+            }
             override fun onProgressChanged(view: WebView, newProgress: Int) = progress.told(newProgress)
         }
+        web.setDownloadListener { address, _, disposition, type, _ -> if (!isOver) brings(address, disposition, type?.ifEmpty { null }) }
         waive(true)
         WebViewCompat.addNavigationListener(web, navigations)
+    }
+
+    private fun brings(address: String, disposition: String?, type: String?) {
+        val languages = LocaleList.getDefault().run { List(size()) { get(it).toLanguageTag() } }
+        val isMade = address.startsWith("blob:", ignoreCase = true)
+        // What the page made itself, or wrote into the address, is asked of no server.
+        val mayAsk = !FileAddresses.hasServer(address) || sent.mayAsk(address)
+        val asked = requests.came(address)
+        val isMainFrames = asked?.isMainFrame
+        // What stands in a frame drops no file by answering with something odd: its server has to say that it is one.
+        if (isMainFrames == false && !DownloadNames.isAttachment(disposition)) return
+        val came = if (isMainFrames == false) null else way.came(address)
+        val page = if (came?.isApps == true) null else came?.page ?: ledBy()
+        val made = if (isMade) MadeFile(address) else null
+        val agent = web.settings.userAgentString
+        val isInFrame = isMainFrames == false
+        // Where nobody saw a load, the engine may have come over another site.
+        val isForeign = came?.isForeign ?: (!isInFrame && FileAddresses.hasServer(address))
+        // The page may let go of it while it is asked for the name.
+        if (made != null) scope.launch { val _ = made.open() }
+        // Also where another name goes before: what the link said was for this file, and not for the next one from there. What the person asked for has no link.
+        val said = if (came?.isApps == true) null else linksWord(address, if (came != null) true else isMainFrames)
+        val name = DownloadNames.named(disposition)
+        events.brings(PageFile(
+            address, type, name, mayAsk, page, agent, PageAgent.languages(languages), asked?.referrer, isForeign, isInFrame, inPage = made, cookies = cookies(),
+            linkName = said?.first.takeIf { name == null }, isOfALink = said?.second.takeIf { came == null && isForeign },
+        ))
+    }
+
+    private val naming = SupervisorJob(scope.coroutineContext[Job])
+
+    /** Who shows now leads to what comes. */
+    private fun ledBy() = loads.addressOfPage?.takeUnless { it == EMPTY } ?: openedBy ?: EMPTY
+
+    /** What the page's link calls the file, and whether it has one of this very address. Both come soon, also from a page that goes: null if this view is closed first. */
+    private fun linksWord(address: String, isMainFrames: Boolean?): Pair<Deferred<String?>, Deferred<Boolean?>> {
+        val (name, isThere) = CompletableDeferred<String?>() to CompletableDeferred<Boolean?>()
+        val since = System.currentTimeMillis()
+        scope.launch(naming) {
+            val words = askLinks(address, isMainFrames, since)
+            // The end of this view answers for the page, before it ends this.
+            if (isOver) return@launch
+            val _ = name.complete(LinkNames.name(words))
+            val _ = isThere.complete(LinkNames.isWhole(address) && words.any { (_, word) -> word != null })
+        }.invokeOnCompletion {
+            val _ = name.complete(null)
+            val _ = isThere.complete(null)
+        }
+        return name to isThere
+    }
+
+    private suspend fun askLinks(address: String, isMainFrames: Boolean?, since: Long): List<Pair<FrameDocument, String?>> = coroutineScope {
+        val ask = "__plain.linkName(${ScriptText.literal(LinkNames.mark(address))}, $since, ${since + FixedChoices.downloadNameAnswer.inWholeMilliseconds})"
+        LinkNames.asked(scripts.documents, address, isMainFrames).map { document ->
+            async {
+                val answer = scripts.evaluate(document, ScriptWorld.ENGINE, ask, FixedChoices.downloadNameAnswer) as? ScriptAnswer.Value
+                document to answer?.let { try { JSONTokener(it.json).nextValue() as? String } catch (_: JSONException) { null } }
+            // The next one in a turn of its own.
+            }.also { yield() }
+        }.awaitAll()
+    }
+
+    /** Only the page that made it can read it. */
+    private inner class MadeFile(private val address: String) : PagePieces {
+        private val id = UUID.randomUUID().toString()
+        private val opening = Mutex()
+        private var document: FrameDocument? = null
+        private var made: PagePieces.Made? = null
+
+        override suspend fun open(): PagePieces.Made? = withContext(Dispatchers.Main.immediate) {
+            opening.withLock {
+                if (document == null && !isOver) {
+                    document = holder((listOfNotNull(scripts.mainFrame) + scripts.documents).distinct().filter { it.origin != "null" && address.startsWith("blob:${it.origin}/") })
+                    made = said("open")?.let { try { JSONObject(it).run { PagePieces.Made(getLong("size"), getString("type")) } } catch (_: JSONException) { null } }
+                }
+                made
+            }
+        }
+
+        /** Of several documents of one site the one where the click was: only that one has the file when the page has let go of its address. */
+        private suspend fun holder(documents: List<FrameDocument>): FrameDocument? {
+            if (documents.size < 2) return documents.firstOrNull()
+            val ask = "__plain.holds(${ScriptText.literal(address)})"
+            return coroutineScope {
+                documents.take(FixedChoices.downloadNameFrames).map { document ->
+                    async { document.takeIf { (scripts.evaluate(it, ScriptWorld.ENGINE, ask, FixedChoices.downloadNameAnswer) as? ScriptAnswer.Value)?.json == "true" } }
+                }.awaitAll().firstNotNullOfOrNull { it }
+            } ?: documents.first()
+        }
+
+        override suspend fun read(from: Long): ByteArray? {
+            val text = withContext(Dispatchers.Main) { said("read", from) } ?: return null
+            return withContext(Dispatchers.Default) {
+                try { (JSONTokener(text).nextValue() as? String)?.let(Base64.getDecoder()::decode) } catch (_: JSONException) { null } catch (_: IllegalArgumentException) { null }
+            }
+        }
+
+        override fun close() { scope.launch(Dispatchers.Main) { val _ = said("close") } }
+
+        private suspend fun said(step: String, from: Long = 0): String? {
+            val document = document?.takeUnless { isOver } ?: return null
+            val given = mapOf("step" to step, "url" to address, "id" to id, "from" to from, "count" to FixedChoices.downloadPieceBytes, "most" to FixedChoices.downloadMadeBytes)
+            return (scripts.callAsync(document, ScriptWorld.ENGINE, blobReader, given, FixedChoices.downloadIdle) as? ScriptAnswer.Value)?.json
+        }
     }
 
     private fun opened() {
@@ -449,6 +607,7 @@ class WebViewPage internal constructor(
         decisions.command()
         tries.over()
         leading.over()
+        way.over()
         failures.command()
         refresh.over()
     }
@@ -488,6 +647,7 @@ class WebViewPage internal constructor(
         isSentOver = false
         leadsTo = address
         leads()
+        way.asked(address, isApps = false, isInPage = true)
         replaceEmptyPage(web, address)
         tell()
     }
@@ -542,6 +702,7 @@ class WebViewPage internal constructor(
     private fun goes(address: String) {
         leads()
         leading.asked()
+        way.asked(address, isApps = true)
         onTheirWay.began(address)
         askedAhead = askFrames()
         web.loadUrl(address)
@@ -563,7 +724,12 @@ class WebViewPage internal constructor(
     override fun reload() {
         failures.shown?.let { if (isOfAnother(it)) return load(it.address) }
         isNewestMove()
+        loadsAnew()
+    }
+
+    private fun loadsAnew() {
         leads()
+        loads.addressOfPage?.let { way.asked(it, isApps = true) }
         web.reload()
     }
 
@@ -629,11 +795,9 @@ class WebViewPage internal constructor(
         if (document === scripts.mainFrame) PagePlace.of(json)?.let { events.placed(it, document.origin, isAsked) }
     }
 
-    override fun source(): PageSource? {
-        val cookies = WebViewCompat.getProfile(web).cookieManager
-        // The cookies are asked for from the thread of the request.
-        return loads.addressOfPage?.let { PageSource(it, web.settings.userAgentString, cookies::getCookie) }
-    }
+    override fun source(): PageSource? = loads.addressOfPage?.let { PageSource(it, web.settings.userAgentString, cookies()) }
+
+    private fun cookies() = WebViewCompat.getProfile(web).cookieManager.let { ProfileCookies(it, tellsOfCookies, framesHaveTheirs = it.acceptThirdPartyCookies(web)) }
 
     override fun goForward() {
         isNewestMove()
@@ -647,8 +811,7 @@ class WebViewPage internal constructor(
         failures.shown?.let { if (isOfAnother(it)) return loadFromOrigin(it.address) }
         isNewestMove()
         wantNothingFromTheCache()
-        leads()
-        web.reload()
+        loadsAnew()
     }
 
     /** Pictures and scripts that the page before still had in memory would be taken from there, past the mode. This empties memory alone, for the whole app. */
@@ -738,6 +901,7 @@ class WebViewPage internal constructor(
 
     private fun tell() {
         if (isOver) return
+        way.isAt(ledBy())
         val failure = if (tries.isReplacing) null else failures.shown
         val ahead = leadsTo ?: loads.address.takeIf { loads.isOnItsWay }
         val isLoading = leadsTo != null || loads.isLoading
@@ -775,10 +939,16 @@ class WebViewPage internal constructor(
             // While what is said of a stop stands for an entry, only what Plain or a link has led to loads for the person.
             val isSeen = navigation.isSameDocument || !failures.isQuiet || wasAhead || loads.isAwaited && isByApp
             val isNew = if (isSeen) loads.started(navigation, isByApp, isInside = navigation.isSameDocument) else true
-            if (navigation.isSameDocument) return
+            if (navigation.isSameDocument) {
+                // What the app asked for was a place in this page, and brings no file.
+                if (isCommand) way.over()
+                return
+            }
             // It was for that load alone, also if none of Plain's scripts ran there. A try over https and what comes in its place are one.
             if (isKeptsPageIn || !isByApp) keptIsOver()
             leading.started(navigation, navigation.url, isByApp)
+            way.started(navigation, navigation.url, isPages = navigation.wasInitiatedByPage() || navigation.isHistory)
+            sent.started(navigation, navigation.url, isExplained = isByApp || navigation.isHistory || navigation.isReload || leading.isOwn(navigation))
             underWay += navigation
             answers.started(navigation, navigation.url, isReturn = navigation.isHistory)
             failures.started(navigation)
@@ -791,14 +961,22 @@ class WebViewPage internal constructor(
         }
 
         /** Comes right after `shouldOverrideUrlLoading`, which alone has the method. */
-        override fun onNavigationRedirected(navigation: Navigation) = answers.sentOn(navigation, navigation.url)
+        override fun onNavigationRedirected(navigation: Navigation) {
+            answers.sentOn(navigation, navigation.url)
+            way.sentOn(navigation, navigation.url)
+        }
 
         override fun onNavigationCompleted(navigation: Navigation) {
             underWay -= navigation
             val isForm = answers.ended(navigation)
             // Before a try goes on, which begins the next one.
             leading.ended(navigation)
-            if (!navigation.isSameDocument) onTheirWay.ended(navigation.url)
+            if (!navigation.isSameDocument) {
+                onTheirWay.ended(navigation.url)
+                sent.ended(navigation, hasCome = navigation.didCommit())
+                way.ended(navigation, hasCome = navigation.didCommit())
+                if (navigation.didCommit()) requests.pageCame(navigation.url) else requests.endedWithoutPage()
+            }
             if (navigation.didCommit() && !navigation.isSameDocument) {
                 isEmptyWindow = false
                 // The engine may bring the empty document once more, as a page of that name.
@@ -887,6 +1065,8 @@ class WebViewPage internal constructor(
                 return goesElsewhere(request)
             }
             if (!request.isForMainFrame) return false
+            // Of a form the engine says nothing here.
+            if (request.method == "GET" && !request.isRedirect) sent.requested(address, isForm = false, isMainFrame = true)
             val isOn = !request.isRedirect && tries.isOn(address)
             val isSameLoad = isOn || request.isRedirect && leading.isSentOn(address)
             if (request.method == "GET" && events.appTakes(address, request.hasGesture(), request.isRedirect || isOn, isSameLoad)) return goesElsewhere(request)
@@ -906,6 +1086,7 @@ class WebViewPage internal constructor(
             }
             if (request.isRedirect) {
                 answers.leadsOn(address, byAddress = request.method == "GET")
+                way.sentOn(address)
                 onTheirWay.sentOn(address)
                 tries.answered(address, isSameLoad)
                 return false
@@ -919,6 +1100,7 @@ class WebViewPage internal constructor(
                 return true
             }
             leads()
+            way.leads(address)
             onTheirWay.began(address)
             return false
         }
@@ -930,12 +1112,21 @@ class WebViewPage internal constructor(
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (!request.isForMainFrame) return
+            if (!request.isForMainFrame) return frameFailed(request)
             tries.failed(request.url.toString())
             if (failures.error(request.url.toString(), ofALocalName(loadFailure(error.errorCode, error.description, isConnected), request.url.host, mayUseLocalNetwork))) {
                 brokeOff()
                 tell()
             }
+        }
+
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, answer: WebResourceResponse) {
+            if (!request.isForMainFrame) frameFailed(request)
+        }
+
+        private fun frameFailed(request: WebResourceRequest) {
+            if (request.method == "POST") sent.frameFailed(request.url.toString())
+            requests.frameHasNoFile(request.url.toString())
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
@@ -964,14 +1155,21 @@ class WebViewPage internal constructor(
                 onTheirWay.requested(address)
                 // Here and now: a word to the main thread may come after the end of a quick navigation.
                 answers.requested(address, isForm = request.method == "POST")
+                way.requested(address, isForm = request.method == "POST")
             }
             val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, decisions.lineage) { load, page -> trackers.stopped(load, page) }
+            if (request.isForMainFrame || PageRequests.isOfADocument(request.requestHeaders::named)) {
+                // Here and now as well.
+                if (!stops) requests.requested(address, request.requestHeaders.named("Referer"), request.isForMainFrame)
+                scope.launch(Dispatchers.Main) { sent.requested(address, request.method == "POST", request.isForMainFrame) }
+            }
             return if (stops) refused(asked) else null
         }
 
         /** WebView's own answer, given here to hear of it: a form is not sent again unasked (docs/plan/02, 2.18). */
         override fun onFormResubmission(view: WebView, dontResend: Message, resend: Message) {
             refresh.over()
+            way.over()
             dontResend.sendToTarget()
             // No answer to it is there where the rules refused the page: what is asked for again is the address of that one.
             if (decisions.isRefused) failures.shown?.let { load(it.address) }
@@ -1008,6 +1206,13 @@ class WebViewPage internal constructor(
         }
 
         override fun began(document: FrameDocument) {
+            if (!document.isMainFrame) {
+                sent.frameBegan(document.origin)
+                if (requests.mayBeAsked(document.origin)) scope.launch(Dispatchers.Main) {
+                    val at = scripts.evaluate(document, ScriptWorld.ENGINE, "location.href", FixedChoices.bridgeReplyTimeout) as? ScriptAnswer.Value
+                    try { (at?.let { JSONTokener(it.json).nextValue() } as? String)?.let(requests::frameHasNoFile) } catch (_: JSONException) { }
+                }
+            }
             keptHasRun()
             events.began(document)
             others.began(document)
@@ -1083,6 +1288,30 @@ private fun WebSettings.asABrowser() {
 
 /** The keys that open a link which has the focus. */
 private val OPENING = setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER)
+
+/**
+ * As the engine itself sends and takes them. It knows no page.
+ *
+ * @param framesHaveTheirs the engine gives another site's frame cookies at all
+ */
+private class ProfileCookies(private val cookies: CookieManager, private val tellsOfCookies: Boolean, private val framesHaveTheirs: Boolean) : PageCookies {
+    override fun of(address: String, asker: Asker): String? {
+        if (asker == Asker.ItsSite) return cookies.getCookie(address)
+        if (!tellsOfCookies || asker == Asker.AnotherSitesFrame && !framesHaveTheirs) return null
+        return CookieRules.sent(CookieManagerCompat.getCookieInfo(cookies, address), asker).joinToString("; ") { it.substringBefore(';') }.ifEmpty { null }
+    }
+
+    /** The engine keeps the order: who asks for them next has these. */
+    override fun came(address: String, asker: Asker, lines: List<String>) {
+        if (asker == Asker.AnotherSitesFrame && !framesHaveTheirs) return
+        for (line in CookieRules.kept(lines, asker)) cookies.setCookie(address, line)
+    }
+}
+
+private fun Map<String, String>.named(header: String) = entries.find { it.key.equals(header, ignoreCase = true) }?.value
+
+/** The page of a window that has shown none yet. */
+private const val EMPTY = "about:blank"
 
 /** What a page view opens itself. */
 private val PAGES = setOf(OutsideLinks.Kind.Web, OutsideLinks.Kind.InPage)

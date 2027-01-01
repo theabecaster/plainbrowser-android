@@ -16,4 +16,6 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     // Longer orders of events than those of every run: -Pplain.eventOrders=5 takes some minutes.
     providers.gradleProperty("plain.eventOrders").orNull?.let { systemProperty("plain.eventOrders", it) }
+    // LoadWayTests: of how many pairs of loads it takes one.
+    providers.gradleProperty("plain.loadOrders").orNull?.let { systemProperty("plain.loadOrders", it) }
 }

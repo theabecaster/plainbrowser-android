@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SearchEngine
+import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.externalAppLimit
 import com.plainbrowser.core.browsercore.externalAppWindow
 import com.plainbrowser.core.browsercore.popupWindow
@@ -443,6 +444,16 @@ internal class FakeShell : TabShell {
     override val permissions = SitePermissions(CoroutineScope(Dispatchers.Unconfined), answers, phone) { _, notice -> showsNotices.also { said += "notice ${notice.message?.english}" } }
 
     override fun tell(tab: EngineTab, word: PageWord) { said += "tells $word" }
+    val wishes = mutableListOf<DownloadWish>()
+    override fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean) { wishes += file; said += "brings ${file.address} for ${file.source.page} by ${file.group} $mayAsk" }
+
+    /** The tabs that have a file on its way. */
+    val downloading = HashSet<TabID>()
+    override fun isDownloading(tab: TabID) = tab in downloading
+    val readFrom = HashSet<TabID>()
+    override fun isReadFrom(tab: TabID) = tab in readFrom
+    val closed = mutableListOf<TabID>()
+    override fun hasClosed(tab: TabID) { closed += tab }
 
     /** The sites whose pop-ups the person allowed, in the regular tabs. */
     val allowed = HashSet<String>()

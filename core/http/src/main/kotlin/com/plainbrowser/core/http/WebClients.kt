@@ -1,9 +1,13 @@
 package com.plainbrowser.core.http
 
+import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.HttpLoader
+import com.plainbrowser.core.browsercore.PageCookies
 import java.io.FilterInputStream
 import java.io.InputStream
 import kotlin.time.Duration
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Response
 
 /** An answer of the web while a client's thread reads it. It ends with the reading, and what was not read by then never comes. */
@@ -66,14 +70,46 @@ interface EmbedChecks : GroupedFetches {
 
 /** What a page has the engine send along with the files it asks for. */
 class WebSource(
+    /** The page that asks. Null: none does, but the person or Plain. */
     val page: String?, val userAgent: String, val policy: ReferrerPolicy = ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
     /** The engine's own `Accept-Language`: a site may answer in another language than its page has, without it. */
     val languages: String? = null,
-    /** The cookies that the tab's profile holds for an address, as one `Cookie` line, or null. Asked for every address anew, on the caller's thread. */
-    val cookies: (address: String) -> String?,
+    /** What the engine's own request named as its `Referer`, empty for nothing. Null when nobody saw one: then [page] is named, as [policy] has it. */
+    val referrer: String? = null,
+    /** The engine came to the address over another site. */
+    val isForeign: Boolean = false,
+    /** A frame led to it, and not the page itself. */
+    val isInFrame: Boolean = false,
+    /** What the answers set goes to [cookies], as with a page's own requests. */
+    val setsCookies: Boolean = false,
+    /** Those of the tab's profile. Asked for every address anew, on the caller's thread. */
+    val cookies: PageCookies,
 ) {
+    /** For an ask that may come only after the end of a private session: what the first of [addresses] get is read now. */
+    fun held(addresses: List<String>): WebSource {
+        val firsts = addresses.mapNotNull { it.toHttpUrlOrNull() }.associate { it.toString() to asker(isForeign || isForeignTo(it, it)) }
+        return WebSource(page, userAgent, policy, languages, referrer, isForeign, isInFrame, setsCookies, cookies.held(firsts))
+    }
+
+    /** The same, where no other site had a part in it after all. Whose [page] asks still counts. */
+    fun ofItsSite() = WebSource(page, userAgent, policy, languages, referrer, isForeign = false, isInFrame, setsCookies, cookies)
+
+    /** Another site than that of [url] asks. Where no page does, the [first] address is the person's wish. */
+    internal fun isForeignTo(url: HttpUrl, first: HttpUrl) =
+        url.site != (if (page == null) first.site else siteOf(page)) || !referrer.isNullOrEmpty() && siteOf(referrer) != url.site
+
+    internal fun asker(isForeign: Boolean) = if (!isForeign) Asker.ItsSite else if (isInFrame) Asker.AnotherSitesFrame else Asker.AnotherSite
+
     /** Nothing of the page. */
     override fun toString() = "WebSource"
+
+    companion object {
+        /** As the engine draws the line for `SameSite`: with the scheme. Null for an address without a site, which is no part of any. */
+        fun siteOf(address: String): String? = address.toHttpUrlOrNull()?.site
+
+        /** As it goes into a request: the host in small letters, no port that goes without saying. */
+        fun written(address: String): String = address.toHttpUrlOrNull()?.toString() ?: address
+    }
 }
 
 /** Files of web pages: downloads, Save Image, Copy Image. It takes `http:` too, because the page says where its files are. */
@@ -82,7 +118,16 @@ interface WebContent : GroupedFetches {
      * A GET whose answer [read] gets, whatever its status. [idle]: how long nothing may move; there is no limit for all of it. When this returns,
      * [read] is over, also after a cancel. What the phone's storage refuses it comes out as it is, no [HttpFailure]. A fetch that runs when its group closes goes on to its end, as a private download does.
      */
-    suspend fun <T> fetch(group: ClientGroup, address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T
+    suspend fun <T> fetch(group: ClientGroup, address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T = hold(group).use { it.fetch(address, source, idle, read) }
+
+    /** For whoever may ask only later, or twice. It fails with a [HttpFailure] when the group is over. */
+    fun hold(group: ClientGroup): WebHold
+}
+
+/** A group's connections, open until [close], also when the group is over by then. */
+interface WebHold : AutoCloseable {
+    /** As [WebContent.fetch]. */
+    suspend fun <T> fetch(address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T
 }
 
 /** Icons of sites, and pictures for the system's player. */

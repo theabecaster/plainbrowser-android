@@ -43,6 +43,7 @@ A build is `<env><Edition><Type>`: `dev` or `prod`, `Full` or `Browser`, `Debug`
 | `plain.walkSeeds` | How many random walks `StoredWindowsWalkTests`, `KeyCustodyWalkTests` and `AccountLifeWalkTests` take; without it the number of every run. For `EveryWordTests` see docs/testing.md |
 | `plain.tabOrders` | How many events of a tab `TabFileOrders` puts into every order, from each of its bare starts: 3 without it. Whoever changes `TabFile`, `TabHistory`, `TabStates` or `TabStateFiles` takes 4 on the final head |
 | `plain.eventOrders` | How many events `EnginePoolTests` plays in every order, for what lies over a page that is not drawn; without it 3. Whoever changes `PageCover`, `PageSlot` or what puts a view before the eyes takes 5 once, on the final head |
+| `plain.loadOrders` | Of how many pairs of loads `LoadWayTests` takes one, with all its orders; without it 17, and other pairs each day. Each release takes 1, and so does whoever changes `LoadWay`, once, on the final head |
 | `plain.fuzz` | The long run of the made files of `:engine:import`: so many texts for the JSON tests, a 20th or a 40th of it for each other reader. Without it a short run (`testing.md`) |
 | `plain.pages` | How many pages of history `HistorySearchTests` counts with what a search reads, and prints it; without it a small number, and only the limit is checked |
 | `plain.blocker` | Not needed: every build finds the content blocker's files by itself ("The content blocker's Rust"). A folder made by `engine/content-blocking/rust/build.sh` is taken instead. `none` makes a debug build that blocks nothing and says so in its log (`Plain`); every other build refuses it |
@@ -597,11 +598,11 @@ python3 tools/web-scripts/web-scripts.py build --out build/page-scripts   # what
   page scripts and frames. For the second, `-e private true` runs every case in a private tab, `-e optional missing` takes away what Plain can do without, and
   `-e only frames` (`open`, `scripts`, or cases by name) is a part of them.
 - **The page view itself** (`WebViewPageTests`, `WebViewTabStateTests`, `WebViewGroundTests`, the same test app): `scripts/engine-pages-phone.sh <apk>` installs it, runs it and takes it away again; with `contract` as the second word the
-  contract cases run too, with `ground` the measurement of `ground.js`.
+  contract cases run too, with `ground` the measurement of `ground.js`, and with `WebViewDownloadsTests` what the engine says of files.
 - **Pages in an app that R8 has been through:** `scripts/shrunk-pages-phone.py <app-dev-browser-benchmark.apk>` does and sees everything from outside, against a server on this
   computer: an address, the bridge's word for a sound, a second page, the one before. The tests that run inside the app do not fit a shrunk one.
 - **The picture of a tab in an app without a test's values:** `scripts/copied-pages-phone.py <app-dev-browser-benchmark.apk>` sees in Android's trace that the window's pixels were copied.
-- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/tab-pictures-mutants.py` for the pictures of tabs, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back, `scripts/address-corrections-mutants.py` for typed addresses whose site is not found. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
+- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/tab-pictures-mutants.py` for the pictures of tabs, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back, `scripts/address-corrections-mutants.py` for typed addresses whose site is not found, `scripts/downloads-mutants.py` for files. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
 
 ## The engine spike (`spikes/engine/`)
 

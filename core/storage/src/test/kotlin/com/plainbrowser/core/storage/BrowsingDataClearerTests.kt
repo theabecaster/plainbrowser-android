@@ -123,7 +123,7 @@ class BrowsingDataClearerTests {
             val tab = TabEntry(url = "https://kept.example/", title = "Kept", createdAt = t0, profileID = Profile.defaultID)
             main.tabs.enqueue(listOf(TabChange.Archive(listOf(tab), t0)))
             main.tabs.flush()
-            main.saveDownload(DownloadEntry(UUID.randomUUID(), "a.pdf", null, 1, t0, 1), main.downloadClears)
+            main.saveDownload(DownloadEntry(UUID.randomUUID(), "a.pdf", null, 1, t0, 1))
             main.setSitePermissions(true, listOf(SitePermission.Camera), "https://$site")
             choices.load()
             choices.contentModes.set(site, ContentMode.Desktop)

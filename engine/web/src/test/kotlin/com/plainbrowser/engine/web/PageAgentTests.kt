@@ -19,4 +19,13 @@ class PageAgentTests {
 
     @Test fun theAppsBrandGoesAndTheOthersKeepTheirOrder() =
         assertEquals(listOf("Not)A;Brand", "Chromium"), PageAgent.brands(listOf("Not)A;Brand", "Android WebView", "Chromium")) { it })
+
+    /** As the engine sends it (`WebViewDownloadsTests` compares the first with a request): each language alone after the last of its places. */
+    @Test fun theLanguagesAreTheEnginesOwn() {
+        assertEquals("en-US,en;q=0.9", PageAgent.languages(listOf("en-US")))
+        assertEquals("es-ES,es;q=0.9,en-US;q=0.8,en;q=0.7", PageAgent.languages(listOf("es-ES")))
+        assertEquals("de-DE,de-AT;q=0.9,de;q=0.8,en-US;q=0.7,en;q=0.6", PageAgent.languages(listOf("de-DE", "de-AT")))
+        assertEquals("en-GB,en-US;q=0.9,en;q=0.8", PageAgent.languages(listOf("en-GB")))
+        assertEquals("q=0.1", PageAgent.languages(listOf("de", "fr", "it", "pt", "nl", "sv", "da", "fi", "pl", "cs", "hu")).takeLast(5))
+    }
 }

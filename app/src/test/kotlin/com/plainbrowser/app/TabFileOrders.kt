@@ -168,7 +168,7 @@ abstract class TabFileOrders : TabPagesCase() {
             val tries: HttpsTry<Load> = HttpsTry(HttpsFirst::of, Never, object : HttpsTry.Page {
                 override fun stopLoading() = error("nobody waits that long here")
                 override fun nothingCame() = error("the page goes on")
-                override fun fallBack(address: String, way: HttpsTry.Way) {
+                override fun fallBack(address: String, way: HttpsTry.Way, isByApp: Boolean) {
                     val load = ending!!
                     told(load)
                     if (!page.events.goesOn(load)) return goesNowhere()

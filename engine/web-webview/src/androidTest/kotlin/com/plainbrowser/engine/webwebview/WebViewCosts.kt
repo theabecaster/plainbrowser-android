@@ -5,6 +5,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.rewarmDelay
 import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.engine.web.DownloadWish
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.MainLater
@@ -208,6 +209,7 @@ internal object NoShell : TabShell {
     override fun tell(tab: EngineTab, word: PageWord) = Unit
     override fun openOutside(tab: EngineTab, address: String) = false
     override fun followOwn(tab: EngineTab, address: String) = Unit
+    override fun brings(tab: EngineTab, file: DownloadWish, mayAsk: Boolean) = Unit
     override fun pressed(tab: EngineTab, element: PressedElement) = Unit
     override val searchEngine = null
     override fun openInApp(tab: EngineTab, address: String) = false

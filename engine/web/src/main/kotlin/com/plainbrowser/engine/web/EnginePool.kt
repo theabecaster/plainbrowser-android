@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import android.graphics.Bitmap
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
@@ -18,6 +19,7 @@ import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.engine.web.scripts.ScriptView
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import com.plainbrowser.core.http.ClientGroup
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
@@ -37,6 +39,8 @@ import kotlinx.coroutines.flow.asStateFlow
 class EnginePool(
     private val factory: EngineFactory, private val later: Later, internal val shell: TabShell, private val profiles: ProfileGate, private val mostPages: Int = FixedChoices.maxPages, private val mostKept: Int = FixedChoices.maxKeptPages,
     internal val clock: TimeSource = TimeSource.Monotonic, private val camera: TabCamera = TabCamera.None,
+    /** What was asked beside the engine for its tabs ends or is forgotten. */
+    private val privateSessionEnded: (ClientGroup) -> Unit = {},
 ) {
     private val slots = LinkedHashMap<TabID, PageSlot>()
     private val windows = mutableListOf<WindowEngines>()
@@ -46,7 +50,7 @@ class EnginePool(
 
     /** The engine's name for each regular profile. */
     private var names = emptyMap<ProfileID, String>()
-    private val privates = PrivateSession(profiles, ::settle)
+    private val privates = PrivateSession(profiles, over = { privateSessionEnded(ClientGroup.Private(it)) }, ::settle)
 
     /** Private tabs have no page, until the last of them is closed and a new one asks again. Regular ones go on. */
     val hasNoPrivateProfile get() = privates.hasNone
@@ -256,6 +260,7 @@ class EnginePool(
         waiting -= tab.id
         asked -= tab
         slotOf(tab)?.let(::remove)
+        shell.hasClosed(tab.id)
         camera.closed(tab.id)
         settle()
     }
@@ -374,6 +379,18 @@ class EnginePool(
     }
 
     // --- From the tab ---
+
+    /** For what is asked beside the engine: with the tabs of the same cookies, and with no others. */
+    fun groupOf(tab: EngineTab): ClientGroup = if (tab.isPrivate) ClientGroup.Private(checkNotNull(privates.name)) else ClientGroup.Profile(Profile.defaultID.toString())
+
+    /** The [cookies] of the tab's profile, for what may be asked after its tab has closed. */
+    internal fun cookiesOf(tab: EngineTab, cookies: PageCookies): PageCookies = if (tab.isPrivate) privates.cookies.of(cookies) else cookies
+
+    /** A download of the tab has ended well. A window that was opened for it alone closes. */
+    fun fileCame(id: TabID) { slots[id]?.fileCame() }
+
+    /** [TabShell.isDownloading] or [TabShell.isReadFrom] has another answer for some tab. */
+    fun downloadsChanged() = settle()
 
     internal fun afterFrame(act: () -> Unit) { val _ = later.afterFrame(act) }
 
@@ -585,7 +602,7 @@ class EnginePool(
     }
 
     private fun timers() {
-        if (isReady) timers.update(isSeen = windows.any { it.isSeen }, areNeeded = slots.values.any { it.needsTimers })
+        if (isReady) timers.update(isSeen = windows.any { it.isSeen }, areNeeded = slots.values.any { it.staysAwake })
     }
 
     private fun arrange() {
@@ -630,7 +647,7 @@ class EnginePool(
         slots.values.filter { stands[it.tab?.id] != Stand.Shown }.forEach { putAway(it, stands.getValue(it.tab!!.id)) }
         for (slot in slots.values) {
             slot.tab?.put(if (slot.stand == Stand.Shown) Tier.Live else Tier.Hidden)
-            waive(slot, slot.stand != Stand.Shown && !slot.goesOnUnseen && !slot.isLeaving)
+            waive(slot, slot.stand != Stand.Shown && !slot.staysAwake && !slot.isLeaving)
         }
 
         val loads = waiting.filterKeys { it in slots }
@@ -675,7 +692,7 @@ class EnginePool(
         val page = slot.page
         val isThere = slot.window === place.window
         // In a window that nobody sees a quiet page rests, and it wakes before the first frame of the return.
-        val isResting = !place.window.isSeen && !slot.goesOnUnseen
+        val isResting = !place.window.isSeen && !slot.staysAwake
         if (isThere && slot.stand == Stand.Shown) {
             rest(slot, isResting)
             move(slot, place)
@@ -734,12 +751,12 @@ class EnginePool(
         when (stand) {
             Stand.Apart -> {
                 takeOut(slot)
-                rest(slot, !slot.goesOnUnseen)
+                rest(slot, !slot.staysAwake)
             }
             else -> {
                 look(slot, PageLook.Invisible)
                 if (slot.window == null) windows.firstOrNull { slot.tab?.id in it.neighbours }?.let { putIn(slot, it, 0, below = true) }
-                rest(slot, stand == Stand.Kept)
+                rest(slot, stand == Stand.Kept && !slot.staysAwake)
             }
         }
         slot.stand = stand

@@ -63,6 +63,7 @@ import com.plainbrowser.engine.contentblocking.BlockingChoices
 import com.plainbrowser.engine.contentblocking.PageBlocker
 import com.plainbrowser.engine.systemsync.SystemSync
 import com.plainbrowser.engine.web.BitmapForm
+import com.plainbrowser.engine.web.Downloads
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.HostLookup
 import com.plainbrowser.engine.web.MainLater
@@ -71,6 +72,7 @@ import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.web.TabPictures
+import com.plainbrowser.engine.web.WebDownloads
 import com.plainbrowser.engine.web.WindowCamera
 import com.plainbrowser.engine.webwebview.WebViewFactory
 import com.plainbrowser.engine.webwebview.rules
@@ -80,6 +82,7 @@ import com.plainbrowser.platform.android.DefaultBrowser
 import com.plainbrowser.platform.android.KeystoreKeys
 import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
+import com.plainbrowser.platform.android.SavedDownloads
 import com.plainbrowser.platform.android.engineNoteFolder
 import com.plainbrowser.platform.android.importFolder
 import com.plainbrowser.platform.android.keyNames
@@ -134,7 +137,7 @@ import kotlinx.coroutines.withContext
 class CoreServices internal constructor(val databases: Databases, val main: AppDatabase, val edition: EditionCore)
 
 /** What only a window needs: the engine and what stands around it. Each part comes with its step. */
-class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages, val pictures: TabPictures<Bitmap>, internal val camera: WindowCamera, internal val corrections: AddressCorrections)
+class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages, val downloads: Downloads, val pictures: TabPictures<Bitmap>, internal val camera: WindowCamera, internal val corrections: AddressCorrections)
 
 /** No answer, and a phone that forbids to ask, are both a no. It holds its thread. */
 private fun hasAddress(host: String) = try { InetAddress.getAllByName(host).isNotEmpty() } catch (_: UnknownHostException) { false } catch (_: SecurityException) { false }
@@ -409,7 +412,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             return (window(tab) as? BrowserActivity)?.takeIf { isInFront(tab) && !it.isFinishing }?.answerOf(intent)
         }
         val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { isInFront(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
-        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate, ::searchEngine)
+        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate, ::searchEngine) { downloadsIfAny }
     }
 
     /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */
@@ -524,6 +527,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     /** Asked only once a load has failed. */
     internal val network by lazy(LazyThreadSafetyMode.NONE) { networkOfBuild(phoneNetwork(context)) }
 
+    /** The pool asks for it, and is made before it. */
+    private var downloadsIfAny: Downloads? = null
+
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
         // Beside the engine's start, so that the first page waits for as little as can be: the rules, and what the person chose for them. The other choices come after these.
         val blocker = blocker
@@ -534,16 +540,25 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             siteChoices.loadOthers()
         }
         val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
+        val web = WebDownloads { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
         val later = MainLater()
         lateinit var pages: TabPages
         val pictures = TabPictures(BitmapForm, main, { tabPictureFolder(context) }, changed = { pages.pictureChanged(it) })
         val camera = WindowCamera(pictures, later)
-        val pool = EnginePool(engineOfBuild(engine), later, shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) }, camera = camera)
+        val pool = EnginePool(engineOfBuild(engine), later, shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) }, camera = camera) {
+            web.close(it)
+            downloadsIfAny?.endPrivateSession()
+        }
+        val downloads = downloads(SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs }, pool).also { downloadsIfAny = it }
         pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
         val began = Clock.System.now()
         scope.launchBeside { removeLeftOnes(pictures, began) }
         windows.follow(pages::follow)
         prepareStates()
+        main.launch {
+            delay(FixedChoices.systemSyncLaunchDelay)
+            downloads.load()
+        }
         pool.prepare {
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }
@@ -563,7 +578,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             changed = { window(it)?.showBarsOf(it) },
         )
         pages.closed = corrections::forget
-        BrowserServices(pool, pages, pictures, camera, corrections)
+        BrowserServices(pool, pages, downloads, pictures, camera, corrections)
     }
     private val browserServices: BrowserServices by lazyBrowser
 

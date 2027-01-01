@@ -1,11 +1,13 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.LinkMenuItem
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.http.ClientGroup
 import com.plainbrowser.core.http.HttpFailure
 import com.plainbrowser.core.http.WebAnswer
 import com.plainbrowser.core.http.WebContent
+import com.plainbrowser.core.http.WebHold
 import com.plainbrowser.core.http.WebSource
 import com.plainbrowser.core.http.PlainHttp
 import com.plainbrowser.core.signposts.MainThreadGuard
@@ -56,11 +58,14 @@ class LinkMenuTests {
     /** No site here has a picture; those that stand in the page need none. */
     private val nothing = object : WebContent {
         override fun close(group: ClientGroup) = Unit
-        override suspend fun <T> fetch(group: ClientGroup, address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T {
-            said += "asks $address for ${source.page} by $group as ${source.userAgent} with ${source.cookies(address)}"
-            MainThreadGuard.check()
-            assertEquals(1, running, "while it is fetched")
-            throw HttpFailure(HttpFailure.Kind.CLOSED)
+        override fun hold(group: ClientGroup) = object : WebHold {
+            override fun close() = Unit
+            override suspend fun <T> fetch(address: String, source: WebSource, idle: Duration, read: (WebAnswer) -> T): T {
+                said += "asks $address for ${source.page} by $group as ${source.userAgent} with ${source.cookies.of(address, Asker.ItsSite)}"
+                MainThreadGuard.check()
+                assertEquals(1, running, "while it is fetched")
+                throw HttpFailure(HttpFailure.Kind.CLOSED)
+            }
         }
     }
     private var running = 0
@@ -106,7 +111,7 @@ class LinkMenuTests {
         assertEquals(listOf("pressed $LINK null"), shell.heard())
     }
 
-    private fun written(address: String, limit: Int = 1 shl 20) = runBlocking { PagePictures(nothing, limit).fetch(address, ClientGroup.Profile("one"), WebSource(null, "agent") { null }) }
+    private fun written(address: String, limit: Int = 1 shl 20) = runBlocking { PagePictures(nothing, limit).fetch(address, ClientGroup.Profile("one"), WebSource(null, "agent") { _, _ -> null }) }
 
     /** The address or the site need not say the kind: the picture does. */
     @Test fun aPictureThatNobodyNamesIsKnownByItsBeginning() {
@@ -157,7 +162,7 @@ class LinkMenuTests {
         fun get(status: Int, type: String?, body: ByteArray): PagePicture? {
             site.answer = "HTTP/1.1 $status x\r\n${type?.let { "Content-Type: $it\r\n" }.orEmpty()}Content-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray() + body
             isMain = Thread.currentThread()
-            return try { runBlocking { pictures.fetch("http://127.0.0.1:${site.port}/a", ClientGroup.Profile("one"), WebSource("http://a.com/", "agent") { "a=1" }) } } finally { isMain = null }
+            return try { runBlocking { pictures.fetch("http://127.0.0.1:${site.port}/a", ClientGroup.Profile("one"), WebSource("http://a.com/", "agent") { _, _ -> "a=1" }) } } finally { isMain = null }
         }
         val gif = "GIF89a, and more".toByteArray()
         val picture = get(200, "image/gif", gif)!!
