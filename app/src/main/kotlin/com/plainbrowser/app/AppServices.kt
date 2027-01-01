@@ -144,6 +144,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val main = databases.main()
         val core = CoreServices(databases, main, edition.get())
         releaseMemoryWhenAsked(context, MemoryRelease(databases))
+        databases.maintainDaily()
         // What a dead process left behind. Nobody waits for it; what fails is found by the next start.
         scope.launchBeside { recover(core.edition) }
         scope.launchBeside { ImportReader.clear(importFolder(context)) }

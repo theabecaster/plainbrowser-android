@@ -1,7 +1,7 @@
 # The tests that run inside Plain itself (app/src/androidTest). Their order and processes are a script's, so check.sh runs the scripts (docs/testing.md). A lane runs those that a
 # file it touches selects (features.json, "inside"), and tier 3 runs all. scripts/engine-pages-phone.sh is the engine contract and scripts/engine-profiles-phone.sh the engine's profiles, both without Plain. The seconds are measured on a test Mac: as many as fit share one emulator.
 # script	words	phones	seconds	why not all on both
-scripts/first-window-phone.sh	app	37.2,35	100	-
+scripts/first-window-phone.sh	app	37.2,35	125	-
 scripts/autofill-emulator.sh	-	37.2,35	15	-
 scripts/default-browser-emulator.sh	-	37.2,35	15	-
 scripts/link-router-phone.sh	-	37.2,35	230	-

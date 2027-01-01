@@ -42,6 +42,7 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWithoutAnyTabItOpensToSearch 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aPictureOfAnotherPageIsInNoFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aTaskThatNamesAnOpenWindowShowsNothingOfIt 1"
+  "app-test.apk $app.test com.plainbrowser.app.DailyUpkeepTest 1"
   "platform-test.apk com.plainbrowser.platform.android.test com.plainbrowser.platform.android.WhileStartedTests,com.plainbrowser.platform.android.PhoneStartOnThePhoneTests 2"
   "compose-test.apk com.plainbrowser.ui.designsystemcompose.test com.plainbrowser.ui.designsystem.compose.HostOnThePhoneTest 6"
 )

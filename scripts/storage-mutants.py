@@ -14,7 +14,7 @@ import mutants  # noqa: E402
 
 BASE, INDEX, NEXT, FLAGS, OPEN, ALL, MEMORY = (
     "Baseline.kt", "HistorySearchIndex.kt", "Migrations.kt", "SyncFlags.kt", "AppDatabase.kt", "Databases.kt", "MemoryRelease.kt")
-READ, KEPT, DBFILE = "LaunchRead.kt", "KeptBatches.kt", "DatabaseFile.kt"
+READ, KEPT, DBFILE, UPKEEP, PICKS = "LaunchRead.kt", "KeptBatches.kt", "DatabaseFile.kt", "Maintenance.kt", "InputHistory.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -55,6 +55,30 @@ BREAKS = [
     ("a profile's linked folder is refused, not deleted", ALL, "place { profileFolder(it, profile).parentFile }.resolve(profile.iosText)", "place { profileFolder(it, profile) }"),
     ("a deletion goes through a link", ALL, "gone.deleteTree()", "gone.deleteRecursively()"),
     ("the iPhone's migrations are not known", OPEN, "::registerMigrations), iosMigrations)", "::registerMigrations), emptyList())"),
+    # Daily upkeep
+    ("upkeep begins unasked", ALL, "opened.add(profile) && isMaintained", "opened.add(profile)"),
+    ("upkeep forgets what was open before", ALL, "            opened.toList()\n", "            emptyList<ProfileID>()\n"),
+    ("a profile that opens later gets no upkeep", ALL, "onOpened = { hasOpened(profile) }", "onOpened = {}"),
+    ("the main database gets no upkeep", ALL, "            hasOpened(Profile.defaultID)\n", ""),
+    ("each opening asks for upkeep", ALL, "opened.add(profile) && isMaintained", "opened.add(profile).let { isMaintained }"),
+    ("each start asks for upkeep", ALL, "            if (isMaintained) return\n", ""),
+    ("upkeep runs beside a deletion", ALL, "profile !in removed && opened.add(profile)", "opened.add(profile)"),
+    ("upkeep uses up the turn of one that rests", ALL, "                opened -= profile\n", "                if (profile == Profile.defaultID) opened -= profile\n"),
+    ("upkeep opens one that rests, and keeps it open", OPEN, "if (writer is RestingDatabase) writer.whileOpen(work) else work(writer)", "work(writer)"),
+    ("upkeep does not hear of a deletion", ALL, "isWanted = { synchronized(lock) { profile !in removed } }", "isWanted = { true }"),
+    ("a deletion waits for the compaction", UPKEEP, '            proceed()\n            db.execute("VACUUM")', '            db.execute("VACUUM")'),
+    ("a deletion waits for the look for old pages", UPKEEP, "        proceed()\n        return db.fetchAll", "        return db.fetchAll"),
+    ("a deletion waits for the count of pages", UPKEEP, "    proceed()\n    val excess", "    val excess"),
+    ("a deletion waits for the old pages", UPKEEP, "                proceed()\n                delete.execute", "                delete.execute"),
+    ("a deletion waits for the ageing of picks", PICKS, "        proceed()\n        db.execute(\"UPDATE", "        db.execute(\"UPDATE"),
+    ("a deletion waits for the faint picks", PICKS, "        proceed()\n        db.execute(\"DELETE", "        db.execute(\"DELETE"),
+    ("a deletion waits for the icons", UPKEEP, "    proceed()\n    db.execute(\"DELETE FROM favicon", "    db.execute(\"DELETE FROM favicon"),
+    ("a deletion waits for the blocked trackers", UPKEEP, "    proceed()\n    PrivacyReportRows", "    PrivacyReportRows"),
+    ("a deletion waits for the search index", UPKEEP, "            proceed()\n            db.execute(\"INSERT", "            db.execute(\"INSERT"),
+    ("a deletion is a failure of the upkeep", UPKEEP, "catch (_: NoLongerWanted) {", "catch (_: NoSuchElementException) {"),
+    ("upkeep does not wait for the start", ALL, "            pause(FixedChoices.maintenanceLaunchDelay)\n", ""),
+    ("upkeep that fails says nothing", UPKEEP, "if (!error.isClosedForGood) WriteFailures.note(WriteSites.storageDailyMaintenance, error)", ""),
+    ("upkeep of a closed database is a failure", UPKEEP, "if (!error.isClosedForGood) WriteFailures.note(WriteSites.storageDailyMaintenance, error)", "WriteFailures.note(WriteSites.storageDailyMaintenance, error)"),
     # Memory
     ("the main database keeps its memory", ALL, "listOfNotNull(main) + profiles.values", "profiles.values.toList()"),
     ("the profiles keep their memory", ALL, "listOfNotNull(main) + profiles.values", "listOfNotNull(main)"),
@@ -114,8 +138,8 @@ BREAKS = [
     ("a caller takes his operation along", KEPT, "startAfter(removes, operation).await()", "startAfter(removes, operation).let { work -> try { work.await() } catch (error: kotlinx.coroutines.CancellationException) { work.cancel(); throw error } }"),
 ]
 
-SCHEMA, FILES = ["SchemaTests", "MigrationTests"], ["DatabasesTests", "SchemaTests", "FilesTests", "MigrationTests"]
-TESTS = {BASE: SCHEMA, INDEX: SCHEMA, NEXT: SCHEMA, FLAGS: FILES, OPEN: FILES, ALL: FILES, MEMORY: ["MemoryReleaseTests"], READ: ["LaunchReadTests"], KEPT: ["KeptBatchesTests"]}
+SCHEMA, FILES = ["SchemaTests", "MigrationTests"], ["DatabasesTests", "DailyMaintenanceTests", "SchemaTests", "FilesTests", "MigrationTests"]
+TESTS = {BASE: SCHEMA, INDEX: SCHEMA, NEXT: SCHEMA, FLAGS: FILES, OPEN: FILES, ALL: FILES, MEMORY: ["MemoryReleaseTests"], READ: ["LaunchReadTests"], KEPT: ["KeptBatchesTests"], UPKEEP: ["DailyMaintenanceTests"], PICKS: ["DailyMaintenanceTests"]}
 
 
 RESTING, CONNECTION, EARLY, TREE, ISOLATION = "RestingDatabase.kt", "Connection.kt", "EarlyLoad.kt", "DeleteTree.kt", "TestIsolation.kt"
@@ -129,8 +153,13 @@ SQLITE = [
     ("the early load takes the loader's lock first", EARLY, "SQLiteNative.version()", "com.plainbrowser.core.sqlitenative.NativeLibraryLoader.load()"),
     ("a refused database gets its log written in", CONNECTION, 'if (role == ConnectionRole.WRITER && File("$path-wal").length() > 0L) SQLiteNative.keepLog(out[0])', ""),
     ("a release of memory opens a database", RESTING, "        } ?: return\n        try {\n            present.releaseMemory()", "        } ?: enter()\n        try {\n            present.releaseMemory()"),
-    ("a release of memory is no use", RESTING, "            database?.also {\n                users++\n                timer?.cancel()\n            }\n        } ?: return",
-     "            database?.also { users++ }\n        } ?: return\n        synchronized(lock) { users-- }"),
+    ("who does not count opens a database", RESTING, "{ database?.also { guests++ } } ?: return", "{ database?.also { guests++ } } ?: enter()"),
+    ("a file closes under who does not count", RESTING, "            if (guests > 0) {\n", "            if (false) {\n"),
+    ("a file stays open behind who does not count", RESTING, "if (guests == 0) overdue?.let", "if (false) overdue?.let"),
+    ("a release of memory is no use", RESTING, "            database?.also { beginUse() }\n        } ?: return", "            database?.also { users++ }\n        } ?: return"),
+    ("the end of an earlier idle time closes the file", RESTING, "            if (period != ends) return@withLock\n", "            if (users > 0) return@withLock\n"),
+    ("an opening is told before the file is there", RESTING, "                    synchronized(lock) { database = it }\n                    onOpened()\n", "                    onOpened()\n                    synchronized(lock) { database = it }\n"),
+    ("who does not count begins an idle time", RESTING, "{ database?.also { guests++ } } ?: return\n        try {\n            body(present)\n        } finally {\n", "{ database?.also { guests++; beginUse() } } ?: return\n        try {\n            body(present)\n        } finally {\n            leave()\n"),
 ]
 BROWSER = [
     ("a log goes after its database", TREE, '.sortedByDescending { it.fileName.toString().endsWith("-wal") }', '.sortedBy { it.fileName.toString().endsWith("-wal") }'),

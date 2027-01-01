@@ -1,21 +1,28 @@
 package com.plainbrowser.core.storage
 
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.deleteTree
+import com.plainbrowser.core.browsercore.idleDatabaseClose
 import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.core.sqlite.DatabaseException
 import com.plainbrowser.core.sqlite.loadSQLiteEarly
 import java.io.File
+import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -28,7 +35,10 @@ import kotlinx.coroutines.withContext
  *
  * [gate] is asked before any file is opened. [folder] is asked off the main thread, after it: a person's folder, or that of an isolated run.
  */
-class Databases internal constructor(private val gate: RestoreGate, private val folder: () -> File, private val loadLibrary: () -> Unit) {
+class Databases internal constructor(
+    private val gate: RestoreGate, private val folder: () -> File, private val loadLibrary: () -> Unit, private val pause: suspend (Duration) -> Unit = { delay(it) },
+    private val idle: suspend () -> Unit = { delay(FixedChoices.idleDatabaseClose) },
+) {
     constructor(gate: RestoreGate, folder: () -> File) : this(gate, folder, ::loadSQLiteEarly)
 
     /** No caller owns an opening, so none can cut it short for the others. */
@@ -43,6 +53,10 @@ class Databases internal constructor(private val gate: RestoreGate, private val 
     /** Deleted in this process. None opens again: a late caller would make its folder anew. */
     private val removed = HashSet<ProfileID>()
 
+    /** Those that opened in this process, in their order. One whose turn for the upkeep came while it rested is taken out: its next opening is a first one. */
+    private val opened = LinkedHashSet<ProfileID>()
+    private var isMaintained = false
+
     /** The main database. The first caller opens it, the others wait for the same one. After a failure the next caller tries again. */
     suspend fun main(): AppDatabase = synchronized(lock) {
         opening ?: run {
@@ -53,7 +67,10 @@ class Databases internal constructor(private val gate: RestoreGate, private val 
     }.await()
 
     private suspend fun openMain(): AppDatabase = try {
-        AppDatabase.open(place(::mainFile)).also { synchronized(lock) { main = it } }
+        AppDatabase.open(place(::mainFile)).also {
+            synchronized(lock) { main = it }
+            hasOpened(Profile.defaultID)
+        }
     } catch (error: Throwable) {
         synchronized(lock) { opening = null }
         throw error
@@ -65,11 +82,48 @@ class Databases internal constructor(private val gate: RestoreGate, private val 
         return synchronized(lock) { if (profile in removed) null else profiles.getOrPut(profile) { resting(profile) } }
     }
 
-    private fun resting(profile: ProfileID) = AppDatabase.resting { flags ->
+    private fun resting(profile: ProfileID) = AppDatabase.resting(idle, onOpened = { hasOpened(profile) }) { flags ->
         Signposter.interval(Signposts.profileDataOpen) {
             AppDatabase.openWriter(place { profileFolder(it, profile).resolve(FILE) }, flags)
         }
     }
+
+    /**
+     * Keeps every database small, at most once a day ([runDailyMaintenanceIfDue]): those that are open, and each other one once it opens. Once in a process
+     * for each, and only when what opened it has settled. Returns at once, and opens none: one that rests when its turn comes gets it at its next opening.
+     */
+    fun maintainDaily() {
+        val now = synchronized(lock) {
+            if (isMaintained) return
+            isMaintained = true
+            opened.toList()
+        }
+        now.forEach(::maintainLater)
+    }
+
+    /** Told when the file is already found open. Otherwise a turn that comes in between would be lost. */
+    internal fun hasOpened(profile: ProfileID) {
+        if (synchronized(lock) { opened.add(profile) && isMaintained }) maintainLater(profile)
+    }
+
+    private fun maintainLater(profile: ProfileID) {
+        val _ = scope.launch {
+            pause(FixedChoices.maintenanceLaunchDelay)
+            val database = synchronized(lock) {
+                // Before the look whether it rests: an opening right after that look plans the next turn.
+                opened -= profile
+                if (profile == Profile.defaultID) main else profiles[profile]
+            }
+            database?.maintainInTheBackground(
+                // Not beside a deletion, which still waits for somebody who reads.
+                begin = { synchronized(lock) { profile !in removed && opened.add(profile) } },
+                isWanted = { synchronized(lock) { profile !in removed } },
+            )
+        }
+    }
+
+    /** Returns when nothing opens, waits or is maintained. For tests. */
+    internal suspend fun idle() = scope.coroutineContext.job.children.toList().joinAll()
 
     /**
      * Deletes the database of a deleted profile. What reads or writes it ends first, and what comes later fails as closed. False when files are

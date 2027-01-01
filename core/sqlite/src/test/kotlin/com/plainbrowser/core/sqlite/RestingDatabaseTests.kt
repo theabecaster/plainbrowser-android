@@ -7,6 +7,7 @@ import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -240,6 +241,83 @@ class RestingDatabaseTests {
             })
             assertThrowsSuspending<DatabaseException> { database.read {} }
             assertEquals(1, database.read { it.long("SELECT 1") })
+            database.close()
+        }
+    }
+
+    @Test
+    fun whoDoesNotCountOpensNothing() = with { resting ->
+        resting.rest()
+        resting.database.whileOpen { throw AssertionError("it rests") }
+        assertEquals(1, resting.opened.get())
+        assertFalse(resting.database.isOpen)
+    }
+
+    /** Each idle time has a signal of its own, and its end runs the close itself, on the thread of the test. None is ever cancelled in time. */
+    private class Periods {
+        val ends = List(3) { CompletableDeferred<Unit>() }
+        private val begun = List(3) { CompletableDeferred<Unit>() }
+        private val number = AtomicInteger()
+        val count get() = number.get()
+        suspend fun hasBegun(period: Int) = withTimeout(10_000) { begun[period].await() }
+
+        suspend fun idle() {
+            val mine = number.getAndIncrement()
+            suspendCoroutineUninterceptedOrReturn<Unit> { waiting ->
+                val _ = ends[mine].invokeOnCompletion { waiting.resume(Unit) }
+                begun[mine].complete(Unit)
+                COROUTINE_SUSPENDED
+            }
+        }
+    }
+
+    /** The idle time ends while somebody is there who does not count: the file stays open under him, and closes behind him. */
+    @Test
+    fun whoDoesNotCountHoldsTheFileAndNotItsRest() = TestFolder().use { folder ->
+        onTestThreads {
+            val periods = Periods()
+            val database = RestingDatabase(periods::idle) { DatabasePool.open(folder.file("db.sqlite")) }
+            database.write { it.execute("CREATE TABLE t (x)") }
+            periods.hasBegun(0)
+            database.whileOpen { file ->
+                periods.ends[0].complete(Unit)
+                assertTrue(database.isOpen)
+                file.write { it.execute("INSERT INTO t VALUES (1)") }
+            }
+            until { !database.isOpen }
+            assertEquals(1, periods.count)
+            assertEquals(1, database.read { it.long("SELECT count(*) FROM t") })
+            database.close()
+        }
+    }
+
+    /** The first idle time ends late, when a use has already begun the second one. Only the second one closes the file. */
+    @Test
+    fun anEarlierIdleTimeClosesNothing() = TestFolder().use { folder ->
+        onTestThreads {
+            val periods = Periods()
+            val database = RestingDatabase(periods::idle) { DatabasePool.open(folder.file("db.sqlite")) }
+            database.write { it.execute("CREATE TABLE t (x)") }
+            periods.hasBegun(0)
+            database.read {}
+            periods.hasBegun(1)
+            periods.ends[0].complete(Unit)
+            assertTrue(database.isOpen)
+            periods.ends[1].complete(Unit)
+            assertFalse(database.isOpen)
+            database.close()
+        }
+    }
+
+    /** Whoever hears of an opening and looks finds it open. */
+    @Test
+    fun anOpeningIsToldWhenTheFileIsThere() = TestFolder().use { folder ->
+        onTestThreads {
+            lateinit var database: RestingDatabase
+            val seen = Collections.synchronizedList(mutableListOf<Boolean>())
+            database = RestingDatabase({ awaitCancellation() }, onOpened = { seen += database.isOpen }) { DatabasePool.open(folder.file("db.sqlite")) }
+            repeat(2) { database.read {} }
+            assertEquals(listOf(true), seen.toList())
             database.close()
         }
     }

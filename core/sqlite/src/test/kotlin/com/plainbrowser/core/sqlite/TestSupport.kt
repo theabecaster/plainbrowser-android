@@ -161,7 +161,7 @@ class RawConnection(path: String) : AutoCloseable {
 fun until(condition: () -> Boolean) {
     val deadline = System.nanoTime() + 30_000_000_000
     while (!condition()) {
-        check(System.nanoTime() < deadline) { "the state was never reached" }
+        assertTrue(System.nanoTime() < deadline, "it never happened")
         Thread.sleep(1)
     }
 }

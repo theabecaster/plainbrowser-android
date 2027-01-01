@@ -70,7 +70,8 @@ One Gradle module for each target of the iOS package. A JVM module has no Androi
   leaving. `store` is another object once the session is in: `onLoaded` says so. Only `TabSessionWriter` writes tabs, their marks and tasks, and `TabPosts` (a tab's post and chat) goes through it.
 - **History has one writer, `AppDatabase.history`.** Visits, titles, picks and trackers are told to it on any thread, never from a private tab. `addressBarCandidates(text)` is the address bar's one read.
 - **`SettingsStore`, `SiteChoices` and `ClearGeneration`** are one each for the app. No page loads before `SiteChoices.load()` has returned.
-- **At a start** `BrowsingDataClearer.finishAtStart()` comes before the first page loads. `scheduleDailyMaintenance()` is called once, on the main database.
+- **At a start** `BrowsingDataClearer.finishAtStart()` comes before the first page loads. `Databases.maintainDaily()` is called once: the main database, and each
+  profile's once it opens, then gets its daily upkeep 20 s later, at most once in a process. It opens no file: a profile's that rests by then gets its turn at the next opening. A profile that is being deleted gets none.
 - **A name in the table `setting`** is a `SettingKey`, a table has a line in `BrowsingDataTables`, and data outside the databases that a clear must take is a parameter of `ClearedElsewhere`.
 - **The secrets of Messages are in `SealedSecrets`,** one file each, sealed by the Keystore itself under a key for the device or one for the account. `KeyCustody` (`:engine:messages`) has the rules, `KeyBackup` is Block Store (`:google:credentials`).
   The answers are present, absent, unavailable and lost, and only absent and lost ever lead to a new key (plan 04, D3; 05, 2.3).

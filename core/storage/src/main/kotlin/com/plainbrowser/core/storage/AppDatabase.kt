@@ -44,6 +44,9 @@ class AppDatabase private constructor(
     /** Gives back what SQLite can spare. The next read works, only a little slower. */
     internal suspend fun releaseMemory() = writer.releaseMemory()
 
+    /** Runs [work] if the file is open. One that rests stays closed, and [work] does not keep it from its rest for longer than it takes. */
+    internal suspend fun whileOpen(work: suspend (DatabaseWriter) -> Unit) = if (writer is RestingDatabase) writer.whileOpen(work) else work(writer)
+
     /** For good. A read or write that has begun ends first. */
     internal suspend fun close() = writer.close()
 
@@ -54,10 +57,10 @@ class AppDatabase private constructor(
             return AppDatabase(openWriter(file, flags), flags)
         }
 
-        /** Opens when it is used, with [open], and closes when nobody has used it for a while. */
-        fun resting(open: suspend (SyncFlags) -> DatabaseWriter): AppDatabase {
+        /** Opens when it is used, with [open], and closes when nobody has used it until [idle] returns. */
+        fun resting(idle: suspend () -> Unit, onOpened: () -> Unit = {}, open: suspend (SyncFlags) -> DatabaseWriter): AppDatabase {
             val flags = SyncFlags()
-            return AppDatabase(RestingDatabase { open(flags) }, flags)
+            return AppDatabase(RestingDatabase(idle, onOpened) { open(flags) }, flags)
         }
 
         /** An empty one without a file, for tests. [wrap]: what stands before it from then on. */

@@ -180,7 +180,7 @@ class LaunchReadTests {
     fun aDatabaseThatRestsIsRead() = withFolder { folder ->
         with { reading ->
             val opened = AtomicInteger()
-            val database = AppDatabase.resting { flags ->
+            val database = AppDatabase.resting({ awaitCancellation() }) { flags ->
                 val _ = opened.incrementAndGet()
                 AppDatabase.openWriter(folder.resolve("plain.sqlite"), flags)
             }

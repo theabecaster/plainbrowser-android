@@ -45,10 +45,12 @@ internal object InputHistory {
         }
     }
 
-    /** Ages every pick by [days], and forgets the faint ones. Writes every row. */
-    fun decay(db: Database, days: Double) {
+    /** Ages every pick by [days], and forgets the faint ones. Writes every row. [proceed]: see [NoLongerWanted]. */
+    fun decay(db: Database, days: Double, proceed: () -> Unit) {
         if (days <= 0) return
+        proceed()
         db.execute("UPDATE inputHistory SET useCount = useCount * ?", arguments(StrictMath.pow(FixedChoices.inputHistoryDailyDecay, days)))
+        proceed()
         db.execute("DELETE FROM inputHistory WHERE useCount < ?", arguments(FixedChoices.inputHistoryMinimumUse))
     }
 }

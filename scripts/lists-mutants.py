@@ -174,9 +174,9 @@ STORAGE = [
     ("upkeep: always due", UPKEEP, "now - last < FixedChoices.maintenanceInterval) null", "now < last) null"),
     ("upkeep: a clock set back waits", UPKEEP, "last != null && last <= now && now - last", "last != null && now - last"),
     ("upkeep: the clock is read too early", UPKEEP, """): MaintenanceReport? = maintenance.run {
-    if (maintenance.isDue()) {
+    if (maintenance.isDue(on)) {
         try {
-            maintenance.compact()
+            maintenance.compact(on, proceed)
         } catch (error: DatabaseException) {
             if (error.isClosedForGood) throw error
             WriteFailures.note(WriteSites.storageCompact, error)
@@ -184,24 +184,24 @@ STORAGE = [
     }
     // In its turn, so that a caller who waited does not see the other's pass as one in a time to come.
     val now = clock()
-    val last = lastMaintenance()
-    if (last != null && last <= now && now - last < FixedChoices.maintenanceInterval) null else maintain(now)
+    val last = lastMaintenance(on)
+    if (last != null && last <= now && now - last < FixedChoices.maintenanceInterval) null else maintain(now, on = on, proceed = proceed)
 }
 """, """): MaintenanceReport? = clock().let { now -> maintenance.run {
-    if (maintenance.isDue()) {
+    if (maintenance.isDue(on)) {
         try {
-            maintenance.compact()
+            maintenance.compact(on, proceed)
         } catch (error: DatabaseException) {
             if (error.isClosedForGood) throw error
             WriteFailures.note(WriteSites.storageCompact, error)
         }
     }
     // In its turn, so that a caller who waited does not see the other's pass as one in a time to come.
-    val last = lastMaintenance()
-    if (last != null && last <= now && now - last < FixedChoices.maintenanceInterval) null else maintain(now)
+    val last = lastMaintenance(on)
+    if (last != null && last <= now && now - last < FixedChoices.maintenanceInterval) null else maintain(now, on = on, proceed = proceed)
 } }
 """),
-    ("upkeep: what waits is not written first", UPKEEP, "history.afterFlush { writer.write { db -> prune(db, now, maxPlaces, maxAge) } }", "writer.write { db -> prune(db, now, maxPlaces, maxAge) }"),
+    ("upkeep: what waits is not written first", UPKEEP, "history.afterFlush { on.write { db -> prune(db, now, maxPlaces, maxAge, proceed) } }", "on.write { db -> prune(db, now, maxPlaces, maxAge, proceed) }"),
     ("upkeep: the most used pages go", UPKEEP, "ORDER BY frecency LIMIT ?", "ORDER BY frecency DESC LIMIT ?"),
     ("upkeep: old pages count at the limit", UPKEEP, "- expired.size - maxPlaces", "- maxPlaces"),
     ("upkeep: a page leaves its picks", UPKEEP, 'listOf("historyPlace", "historyVisit", "inputHistory")', 'listOf("historyPlace", "historyVisit")'),
@@ -210,14 +210,14 @@ STORAGE = [
     ("upkeep: a pass cut short ages twice", UPKEEP, "    note(db, SettingKey.PicksAged, now)\n", ""),
     ("upkeep: the first own ageing forgets the last pass", UPKEEP, " ?: date(db, SettingKey.LastMaintenance)", ""),
     ("upkeep: a pass that is not done counts", UPKEEP, "    val aged = date", "    note(db, SettingKey.LastMaintenance, now)\n    val aged = date"),
-    ("upkeep: a pass is never noted", UPKEEP, "    writer.write { note(it, SettingKey.LastMaintenance, now) }\n", ""),
+    ("upkeep: a pass is never noted", UPKEEP, "    on.write { note(it, SettingKey.LastMaintenance, now) }\n", ""),
     ("upkeep: a time without end is one", UPKEEP, "?.takeIf(Double::isFinite)", "?.takeIf { true }"),
     ("upkeep: compacts what is done", UPKEEP, "if (isDue()) compact()", "compact()"),
     ("upkeep: icons stay", UPKEEP, "arguments(now - FixedChoices.faviconMaxAge)", "arguments(now - FixedChoices.faviconMaxAge * 2)"),
     ("upkeep: each ask compacts", UPKEEP, "        if (!isWaiting.compareAndSet(false, true)) return\n", ""),
     ("upkeep: compacts once in a process", UPKEEP, "                    isWaiting.set(false)\n", ""),
     ("upkeep: the index of tabs is not made anew", UPKEEP, """        db.execute("INSERT INTO tabSearch(tabSearch) VALUES('rebuild')")\n""", ""),
-    ("upkeep: what is owed is forgotten", UPKEEP, "    if (maintenance.isDue()) {", "    if (false) {"),
+    ("upkeep: what is owed is forgotten", UPKEEP, "    if (maintenance.isDue(on)) {", "    if (false) {"),
     ("upkeep: a full disk ends all upkeep", UPKEEP, "if (error.isClosedForGood) throw error\n", "throw error\n"),
     ("upkeep: what is done is owed", UPKEEP, "        SettingKey.CompactionDue.delete(db)\n", ""),
     ("upkeep: the log stays", UPKEEP, "db.checkpoint(CheckpointMode.TRUNCATE)", "Unit"),

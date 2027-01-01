@@ -21,12 +21,14 @@ import kotlinx.coroutines.withContext
  *
  * [open] runs for each new start, so its settings and functions are always the same.
  */
-class RestingDatabase internal constructor(
+class RestingDatabase(
     /** Returns when the database was idle for long enough. */
     private val idle: suspend () -> Unit,
+    /** Told after each opening, when whoever looks already finds it open. It must not use the database. */
+    private val onOpened: () -> Unit = {},
     private val open: suspend () -> DatabaseWriter,
 ) : DatabaseWriter, Turns {
-    constructor(open: suspend () -> DatabaseWriter) : this({ delay(FixedChoices.idleDatabaseClose) }, open)
+    constructor(open: suspend () -> DatabaseWriter) : this({ delay(FixedChoices.idleDatabaseClose) }, open = open)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -43,6 +45,15 @@ class RestingDatabase internal constructor(
 
     /** Operations, from before they wait for their turn until they ended, and observers. */
     private var users = 0
+
+    /** Those inside [whileOpen]. They hold the file, and do not count as its use. */
+    private var guests = 0
+
+    /** The number of the idle time that runs. Each use ends it, so an end that comes late is known as an earlier one's. */
+    private var period = 0
+
+    /** The idle time that ended while a guest was there. The last one to leave closes the file. */
+    private var overdue: Int? = null
 
     private var timer: Job? = null
     private val observers = HashSet<ChangeObserver>()
@@ -64,11 +75,17 @@ class RestingDatabase internal constructor(
         held().forEach { it.refuseToBlock() }
     }
 
+    /** With the lock. */
+    private fun beginUse() {
+        users++
+        period++
+        timer?.cancel()
+    }
+
     private suspend fun enter(): DatabaseWriter {
         refuseWaitForOneself()
         val present = synchronized(lock) {
-            users++
-            timer?.cancel()
+            beginUse()
             database
         }
         if (present != null) return present
@@ -76,7 +93,10 @@ class RestingDatabase internal constructor(
             return gate.withLock {
                 val (opened, closed) = synchronized(lock) { database to isClosed }
                 if (closed) throw DatabaseException.closed()
-                opened ?: open().also { synchronized(lock) { database = it } }
+                opened ?: open().also {
+                    synchronized(lock) { database = it }
+                    onOpened()
+                }
             }
         } catch (error: Throwable) {
             leave()
@@ -87,17 +107,22 @@ class RestingDatabase internal constructor(
     private fun leave() = synchronized(lock) {
         users--
         if (users == 0 && !isClosed) {
+            val ends = period
             timer = scope.launch {
                 idle()
-                rest()
+                rest(ends)
             }
         }
     }
 
-    /** A timer that ended just before a use could cancel it finds the user here. */
-    private suspend fun rest() = gate.withLock {
+    /** The end of the idle time with the number [ends]. One that came too late to be cancelled finds another number here, and does nothing. */
+    private suspend fun rest(ends: Int) = gate.withLock {
         val unused = synchronized(lock) {
-            if (users > 0) return@withLock
+            if (period != ends) return@withLock
+            if (guests > 0) {
+                overdue = ends
+                return@withLock
+            }
             database.also {
                 database = null
                 closing = it
@@ -131,6 +156,26 @@ class RestingDatabase internal constructor(
 
     /** It stays open while [body] runs, between its operations too: for a pass of many. */
     suspend fun <T> keepOpen(body: suspend () -> T): T = use { body() }
+
+    /**
+     * Runs [body] on the database if it is open now, and does nothing if it rests. The look and the hold are one step. What [body] does is no use: the idle
+     * time goes on, and when it ends meanwhile the file closes right after.
+     */
+    suspend fun whileOpen(body: suspend (DatabaseWriter) -> Unit) {
+        refuseWaitForOneself()
+        val present = synchronized(lock) { database?.also { guests++ } } ?: return
+        try {
+            body(present)
+        } finally {
+            synchronized(lock) {
+                guests--
+                if (guests == 0) overdue?.let { ends ->
+                    overdue = null
+                    val _ = scope.launch { rest(ends) }
+                }
+            }
+        }
+    }
 
     // MARK: DatabaseWriter
 
@@ -180,10 +225,7 @@ class RestingDatabase internal constructor(
     override suspend fun releaseMemory() {
         refuseWaitForOneself()
         val present = synchronized(lock) {
-            database?.also {
-                users++
-                timer?.cancel()
-            }
+            database?.also { beginUse() }
         } ?: return
         try {
             present.releaseMemory()
