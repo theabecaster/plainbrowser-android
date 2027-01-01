@@ -548,6 +548,9 @@ Every text a person sees is the iPhone app's, in English and Spanish. Nobody wri
    A task that is not in the line and fetches something new (instrumented tests, a benchmark) is added to it once.
    AAPT2 is another file on Linux: its checksum is added when a Linux machine builds.
    Gradle only adds checksums; delete the lines of a version that is gone.
+   A Gradle home that knows a module already does not load its descriptions again, so a missing checksum shows on a new machine alone, as at the build for
+   Google Play: build once with `GRADLE_USER_HOME` set to an empty folder and `--dependency-verification lenient`, let `scripts/lib/dependency_sums.py <that folder>` name
+   the files without a checksum, compare each with the repository's own file and the checksum published beside it, and delete the folder.
 
 | File | What it holds |
 |---|---|
