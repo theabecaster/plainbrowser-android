@@ -17,8 +17,6 @@ import mutants  # noqa: E402
 STARTS = {"messages-store": [[], ["--walk"]], "perf": [["trace"]], "traffic": [["map"]], "blocker-rust": []}
 # The lists that a script breaks in a loop of its own, and the folder of their files.
 OWN = {"perf": ("PYTHON", ""), "traffic": ("SESSION_BREAKS", ""), "blocker-rust": ("BREAKS", "RUST")}
-# Rows that still wait for a look of their own. A name goes from here with the change that puts them right.
-WAITING = ("blocker", "blocker-rust")
 
 
 def rows(script):
@@ -47,11 +45,9 @@ def rows(script):
     return found
 
 
-def faults(root=ROOT, waiting=WAITING):
+def faults(root=ROOT):
     wrong = []
     for script in sorted((root / "scripts").glob("*-mutants.py")):
-        if script.name.removesuffix("-mutants.py") in waiting:
-            continue
         found = rows(script)
         if not found:
             wrong.append(f"{script.name} has no rows")

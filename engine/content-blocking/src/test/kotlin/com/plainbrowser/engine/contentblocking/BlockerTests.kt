@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertDoesNotThrow
 
 /** Without the library: what goes over to it and what is made of its answers. rust/ tests the library, and `parity.rs` the rules. */
 class BlockerTests {
@@ -69,7 +70,9 @@ class BlockerTests {
 
     /** It is made on the main thread, and the library comes from the disk. */
     @Test fun `making it reads no library`() {
-        assertFalse(Blocker({ throw FileNotFoundException(it) }) {}.hasReadLibrary)
+        // This computer has no such library: to read it here throws.
+        val made = assertDoesNotThrow<Blocker> { Blocker({ throw FileNotFoundException(it) }) {} }
+        assertFalse(made.hasReadLibrary)
     }
 
     @Test fun `the engine files go to the library in its order`() {
