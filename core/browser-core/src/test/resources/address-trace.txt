@@ -1,5 +1,6 @@
 # What the pinned iPhone rules answered for made-up address text (AddressTraceTests). Made by build/address-rules-proof/Driver.swift.
-# Written by hand: the "false" of the 14 searches with a login or a long number, which were recorded before those were held back.
+# Written by hand: the "false" of the 14 searches with a login or a long number, which were recorded before those were held back,
+# and the refusal of the engines with the words in their host, whose results pages are left out.
 S	utf8	5b2271222c5b2261222c2262225d5d	ok a|b
 S	utf8	efbbbf5b2271222c5b2261225d5d	ok a
 S	utf8	205b227122202c205b20226122205d205d200a	ok a
@@ -60,8 +61,8 @@ S	ascii	5b2271222c5b22c3a9225d5d	ok \{e9}
 T	https://a.example/%s	ok https://a.example/%s	=https://a.example/x%20y
 T	http://a.example/%s	ok http://a.example/%s	=http://a.example/x%20y
 T	HTTP://a/%s	ok HTTP://a/%s	=HTTP://a/x%20y
-T	https://%s	ok https://%s	=https://x%20y
-T	https://%s.example	ok https://%s.example	=https://x%20y.example
+T	https://%s	notAWebURL	nil
+T	https://%s.example	notAWebURL	nil
 T	https://u:p@a.example/%s	ok https://u:p@a.example/%s	=https://u:p@a.example/x%20y
 T	https://a b/%s	notAWebURL	nil
 T	https://a/ b%s	ok https://a/ b%s	=https://a/%20bx%2520y
@@ -256,8 +257,6 @@ I	\{200a}a$b.GitHub.com:-1/a"b/&	search a$b.GitHub.com:-1/a"b/&	true	nil
 U	javascript:@\{130}x%2Econ:8080/Docs/	javascript:@%C4%B0x%252Econ%3A8080/Docs/	javascript:@%c4%b0x%252econ%3a8080/docs/	nil	nil	false	nil	javascript:@%C4%B0x%252Econ%3A8080/Docs/	javascript:@%C4%B0x%252Econ%3A8080/Docs/
 L	HTTPS://youtu.be/?tok%65n=%2B&utm_zone=%0A&gclid%00=/	HTTPS://youtu.be/?tok%65n=%2B&utm_zone=%0A&gclid%00=/	HTTPS://youtu.be/?tok%65n=%2B&utm_zone=%0A&gclid%00=/
 H	youtube.m.com	youtube.	m.com	true
-R	custom	https://a%sb.example/x	QUERY	=https://aQUERYb.example/x	nil
-Q	custom	https://a%sb.example/x	https://www.aa+bb.example/x&q=z	nil	false
 M	you	1 8	https://m.youtube.example.org/docs =Title 0 - - 1|http://www.192.example/search?q=a+b =Other 0 f s -|http://youtube.m.org/search?q=a+b = 4 - - -|https://www.io/docs =Title - - - -|https://gitlab.example/docs?x=1 =Title 2 f - -|https://www.github.xn--bcher-kva.localhost.com/ =Other 5 - - -|https://gitlab.a.Kagi.com/docs/ nil 3 f s -|https://google.example.com:8080/sp/search?query=x =Title 4 f - -|https://google.com/search?q=a+b =Title 3 - - -|https://m.192.Kagi.io:8080/sp/search?query=x =Other 0 - - -|http://me:pw@localhost.apple.io/ nil 4 - - -|https://gitlab.gitlab.org/Docs/a nil - - - -|https://me:pw@www.xn--bcher-kva.com/sp/search?query=x = - - - -|https://google.gitlab.apple.example:8080/ =Title 1 - - -|https://me:pw@docs.example/?q= =Title - - - -|https://google.a.nas.io:8080/docs/ nil 0 - - -|http://www.www.m/ =Title - - - -|https://me:pw@Kagi.nas.google.com/Docs/a =Title 3 - - -|http://google.192.xn--bcher-kva.co.uk/?q=swift =Title 0 - - -|https://apple.Kagi.com/sp/search?query=x = - - - -			git| |e\{301}	p https://m.youtube.example.org/docs =Title - -|s git|s e\{301}
 C	you	https://m.youtube.example.org/docs		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.GitH	=ub.com/De\{301}f
@@ -509,8 +508,6 @@ I	https:A(B).E\{301}T\{c9}.COM:http/\{200e}?%67clid=&igsh=%FF&%67clid=1&token=%2
 U	a'b..a.\{4e94}	a'b..a.%E4%BA%94	a'b..a.%e4%ba%94	nil	nil	false	nil	a'b..a.%E4%BA%94	a'b..a.%E4%BA%94
 L	HTTPS://example.com/a?X-Amz-Signature=[x];gclid+=a%20b;gclid+;=[x]#x	HTTPS://example.com/a?X-Amz-Signature=%5Bx%5D;gclid+=a%2520b;gclid+;=%5Bx%5D#x	HTTPS://example.com/a?X-Amz-Signature=%5Bx%5D;gclid+=a%2520b;gclid+;=%5Bx%5D#x
 H	docs.youtube.www.com	docs.youtube.	www.com	true
-R	custom	https://%s.search.example/	"q"	=https://%22q%22.search.example/	nil
-Q	custom	https://%s.search.example/	http://startpage.com/sp/search?query=+	nil	false
 M	e\{301}	4 8	https://www.apple.gitlab.youtube.io/docs =Other - - - -|http://www.xn--bcher-kva.localhost.www.io/docs?x=1 = 3 - - -		http://www.xn--bcher-kva.localhost.www.io/docs?x=1 =Other - - - -		p http://www.xn--bcher-kva.localhost.www.io/docs?x=1 =Other - -|p https://www.apple.gitlab.youtube.io/docs =Other - -
 C	e\{301}	http://www.xn--bcher-kva.localhost.www.io/docs?x=1|https://www.apple.gitlab.youtube.io/docs		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.Gi 	nil
@@ -1048,8 +1045,6 @@ I	http://a:b:c@\{33c2}\{2024}local/%2	search http://a:b:c@\{33c2}\{2024}local/%2
 U	YOUTUBE.ORG	YOUTUBE.ORG	youtube.org	nil	nil	false	nil	YOUTUBE.ORG	YOUTUBE.ORG
 L	http://notyoutube.com?query=a+b&a+b=\{fc}&\{fc}&mc_eid=a#b	http://notyoutube.com?query=a+b&a+b=%C3%BC&%C3%BC#b	http://notyoutube.com?query=a+b&a+b=%C3%BC&%C3%BC&mc_eid=a#b
 H	Kagi.docs.example		Kagi.docs.example	false
-R	custom	https://a%sb.example/x	swift & ui	=https://aswift%20%26%20uib.example/x	nil
-Q	custom	https://a%sb.example/x	https://www.search.brave.com/search?q=%zz	nil	false
 M	h	4 8	http://youtube.192.youtube.com =Title 3 - - -|https://m.example/search?q=a+b =Title - - - -|https://m.m.m.com#top =Other 4 - - -|http://www.youtube.com/docs nil 4 - - -|https://youtube.example.www.com/?q= nil 3 - - -|http://www.192.apple.co.uk/Docs/a =Other 5 - - -|https://youtube.com#top =Other - - - -|https://Kagi.com/docs?x=1 =Title 3 - - 1|https://gitlab.www?q=a = 1 f - -|http://www.www.com:8080/sp/search?query=x =Title 5 - - -|https://me:pw@Kagi.www/docs =Title - f - -|https://www.localhost.localhost.org/docs/ =Title 2 - - -|https://me:pw@youtube.docs.example.com/%E6%97%A5 =Other - - - -|http://gitlab.example.co.uk/docs/ =Other 5 - - -|http://localhost/search?q=a+b nil 2 - - -|http://192.example/docs =Title 0 - - 2|https://youtube.www.example.com/?q=swift =Other 2 - - -|https://m.github.youtube.co.uk nil 1 - - -|https://me:pw@localhost.example.localhost.co.uk/%E6%97%A5 = - - - -|https://me:pw@localhost.docs.www.io/ nil 1 - - -			swift ui|STRASSE|stra\{df}e	p http://192.example/docs =Title - -|p https://gitlab.www?q=a = f -|p https://me:pw@Kagi.www/docs =Title f -|p http://www.192.apple.co.uk/Docs/a =Other - -|s swift ui|s STRASSE|s stra\{df}e
 C	h	http://192.example/docs|https://gitlab.www?q=a|https://me:pw@Kagi.www/docs|http://www.192.apple.co.uk/Docs/a		nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	https://www.Git 	nil
@@ -1136,8 +1131,6 @@ I	ftp://a%40:b@%C3%BC.con:65536/a%20b/%/docs//?token=QUERY#Docs	search ftp://a%4
 U	https:/%C3%BC%2ECOM:-1?gclid%00=[x]&igsh=a+b	https:/%C3%BC%2ECOM:-1?gclid%2500=%5Bx%5D&igsh=a+b	https:/%c3%bc%2ecom:-1?gclid%2500=%5bx%5d&igsh=a+b	nil	nil	false	=https://apple.com/%C3%BC%2ECOM:-1?gclid%2500=%5Bx%5D&igsh=a+b	https:/%C3%BC%2ECOM:-1?gclid%2500=%5Bx%5D&igsh=a+b	https:/%C3%BC%2ECOM:-1?gclid%2500=%5Bx%5D&igsh=a+b
 L	HTTPS://a.instagram.com/a?a+b=a#b&&id=+&&sig=/#	HTTPS://a.instagram.com/a?a+b=a#b&&id=+&&sig=/%23	HTTPS://a.instagram.com/a?a+b=a#b&&id=+&&sig=/%23
 H	example.m.google.example		example.m.google.example	false
-R	custom	https://%s.search.example/	 x 	=https://%20x%20.search.example/	nil
-Q	custom	https://%s.search.example/	https://www.startpage.com/sp/search?query=%zz	nil	false
 M	l	1 0	http://www.localhost.www.github.org/docs = - f - -|https://localhost.example.www.co.uk/Docs/a =Title - - - -|http://github:8080/?q= =Title - - - -|https://docs.Kagi.co.uk:8080/search?q=a+b =Other - - - -	http://www.localhost.www.github.org/docs = 4 - - -|http://www.youtube.github.org/%E6%97%A5 =Title 5 - - -		git|Git|l|swift ui| |e\{301}|\{e9}	
 C	l		https://localhost.example.www.co.uk/Docs/a|https://www.github.com/	nil
 N	https://www.Gi	tHub.com/De\{301}f	https://github.com/	HTTPS://WWW.GI	nil

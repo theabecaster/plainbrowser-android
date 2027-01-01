@@ -158,6 +158,11 @@ class SettingsTests {
         }
     }
 
+    @Test fun aStoredEngineWithTheWordsInItsHostIsNone() = inMemory { database ->
+        database.put("searchEngine" to "'custom'", "tabLayout" to "'right'", "customSearchEngine" to """'{"name":"Mine","template":"https://%s.search.example/?q=%s"}'""")
+        assertEquals(StoredSettings(BrowserSettings(SearchEngine.google, tabLayout = TabLayout.Right)), read(database))
+    }
+
     @Test fun olderTabLayoutValuesMapToTheNewOnes() = inMemory { database ->
         for ((text, layout) in listOf("sideTabs" to TabLayout.Left, "regular" to FixedChoices.defaultTabLayout, "right" to TabLayout.Right)) {
             database.put("tabLayout" to "'$text'")

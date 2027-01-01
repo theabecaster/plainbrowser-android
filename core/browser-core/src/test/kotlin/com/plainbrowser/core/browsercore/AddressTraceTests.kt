@@ -304,7 +304,7 @@ class AddressTraceTests {
             "text with a sign that is private or newer than this Unicode" to 15284,
             "the empty port after an IPv6 address" to 4,
         )
-        const val SAMPLE_LINES = 6180
+        const val SAMPLE_LINES = 6172
         val SAMPLE_SKIPPED = mapOf(
             "an address without a scheme" to 12,
             "text with a sign that is private or newer than this Unicode" to 53,

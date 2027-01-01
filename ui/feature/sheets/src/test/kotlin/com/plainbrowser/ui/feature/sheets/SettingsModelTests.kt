@@ -135,13 +135,13 @@ class SettingsModelTests {
 
     @Test fun anAddressThatIsNoneSaysWhyUntilTheNextLetter() {
         val model = loaded(Source())
-        for ((typed, problem) in listOf("" to TemplateProblem.NotAWebURL, "wiki.example/?q=" to TemplateProblem.MissingPlaceholder, "https:///?q=%s" to TemplateProblem.NotAWebURL)) {
+        for ((typed, problem) in listOf("" to TemplateProblem.NotAWebURL, "wiki.example/?q=" to TemplateProblem.MissingPlaceholder, "https:///?q=%s" to TemplateProblem.NotAWebURL, "%s.x.example/?q=%s" to TemplateProblem.NotAWebURL)) {
             assertNull(model.useTyped(typed))
             assertEquals(typed, problem, model.now.typedProblem)
             model.typed("$typed ")
             assertNull(model.now.typedProblem)
         }
-        assertEquals(3 to 0, refusals to picks)
+        assertEquals(4 to 0, refusals to picks)
         assertEquals(SearchEngine.google, model.now.settings.searchEngine)
     }
 

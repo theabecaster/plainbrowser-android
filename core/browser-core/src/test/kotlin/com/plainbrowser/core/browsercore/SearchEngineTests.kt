@@ -77,12 +77,20 @@ class SearchEngineTests {
     @Test fun customEngineReplacesEveryPlaceholder() =
         assertEquals("https://x.example/z?q=z", SearchEngine.custom("X", "https://x.example/%s?q=%s").resultsURL("z"))
 
+    @Test fun theWordsGoInThePathTheQueryOrTheFragment() {
+        for ((template, expected) in listOf(
+            "https://x.example/%s" to "https://x.example/a%2Fb%40c",
+            "https://x.example?%s" to "https://x.example?a%2Fb%40c",
+            "https://x.example/#q=%s" to "https://x.example/#q=a%2Fb%40c",
+            "http://me:word@x.example:8080/find?q=%s" to "http://me:word@x.example:8080/find?q=a%2Fb%40c",
+        )) assertEquals(expected, SearchEngine.custom("X", template).resultsURL("a/b@c"), template)
+    }
+
     @Test fun aTypedAddressNamesItsEngine() {
         for ((typed, name, template) in listOf(
             Triple(" wiki.example/?q=%s ", "wiki.example", "https://wiki.example/?q=%s"), Triple("http://www.wiki.example/?q=%s", "wiki.example", "http://www.wiki.example/?q=%s"),
-            Triple("https://%s.example/", "test.example", "https://%s.example/"),
         )) SearchEngine.typed(typed).let { assertEquals(listOf(name, template, "custom"), listOf(it.name, it.template, it.id), typed) }
-        for ((typed, problem) in listOf("" to TemplateProblem.NotAWebURL, "wiki.example" to TemplateProblem.MissingPlaceholder, "ftp://wiki.example/%s" to TemplateProblem.NotAWebURL, "https://" to TemplateProblem.NotAWebURL)) {
+        for ((typed, problem) in listOf("" to TemplateProblem.NotAWebURL, "wiki.example" to TemplateProblem.MissingPlaceholder, "ftp://wiki.example/%s" to TemplateProblem.NotAWebURL, "https://" to TemplateProblem.NotAWebURL, "%s.wiki.example/?q=%s" to TemplateProblem.NotAWebURL)) {
             assertEquals(problem, assertThrows(SearchEngine.TemplateException::class.java, { SearchEngine.typed(typed) }, typed).problem, typed)
         }
     }
@@ -94,6 +102,17 @@ class SearchEngineTests {
             Triple("Name", "ftp://example.com/?q=%s", TemplateProblem.NotAWebURL),
             Triple("Name", "javascript:alert(%s)", TemplateProblem.NotAWebURL),
             Triple("Name", "https:///?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://%s/", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://%s.example.com/", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://example.%s/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://example.com%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://%s\u0301.example.com/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://%s@example.com/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://me:%s@example.com/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://example.com:%s/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "https://example.com:80%s/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "%s://example.com/?q=%s", TemplateProblem.NotAWebURL),
+            Triple("Name", "http%s://example.com/?q=%s", TemplateProblem.NotAWebURL),
             Triple("  ", "https://example.com/?q=%s", TemplateProblem.EmptyName),
         )) {
             val thrown = assertThrows(SearchEngine.TemplateException::class.java, { SearchEngine.custom(name, template) }, template)

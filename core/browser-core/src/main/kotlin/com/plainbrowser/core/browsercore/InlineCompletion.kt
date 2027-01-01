@@ -132,17 +132,11 @@ data class InlineCompletion(
 
 /** What the results pages of an engine have in common: everything before the place of the query. */
 internal class ResultsPattern private constructor(
-    /** The host's fixed parts around the query, for an engine that has it there (`https://%s.find.example/`). */
-    private val hostParts: List<String>?,
     /** The address up to the query, without scheme and `www.`, in small letters. */
     private val stem: String,
 ) {
     /** Whether [page] is a results page. Something must follow where the query goes: the bare host of a template is no search. */
     fun fits(page: WebAddress): Boolean {
-        if (hostParts != null) {
-            val host = page.encodedHost?.let(::percentDecoded)?.swiftLowercase()
-            if (host != null) return host.length > hostParts.sumOf { it.length } && host.startsWith(hostParts.first()) && host.endsWith(hostParts.last())
-        }
         if (stem.isEmpty()) return false
         var start = 0
         for (lead in LEADS) if (page.text.startsWith(lead, start, ignoreCase = true)) start += lead.length
@@ -158,9 +152,8 @@ internal class ResultsPattern private constructor(
             val address = WebAddress.of(template.replace(SearchEngine.PLACEHOLDER, MARKER)) ?: return null
             val place = address.text.indexOf(MARKER)
             if (place < 0) return null
-            val host = address.encodedHost?.let(::percentDecoded)?.swiftLowercase()
             val stem = LEADS.fold(address.text.substring(0, place).swiftLowercase()) { text, lead -> text.removePrefix(lead) }
-            return ResultsPattern(if (host != null && MARKER in host) host.split(MARKER) else null, stem)
+            return ResultsPattern(stem)
         }
     }
 }

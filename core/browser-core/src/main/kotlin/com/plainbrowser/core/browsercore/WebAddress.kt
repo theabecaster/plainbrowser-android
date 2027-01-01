@@ -60,6 +60,9 @@ internal class WebAddress private constructor(
 
     fun withoutFragment(): String = if (fragmentMark < 0) text else text.substring(0, fragmentMark)
 
+    /** What stands before the path: scheme, user, password, host and port. */
+    val beforePath: String get() = text.substring(0, pathStart)
+
     /** The front page of this address's site: no user, path, query or fragment. */
     fun origin(): String = text.substring(0, authority) + text.substring(hostStart, pathStart) + "/"
 

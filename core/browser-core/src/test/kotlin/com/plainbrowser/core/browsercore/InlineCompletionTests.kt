@@ -161,13 +161,6 @@ class InlineCompletionTests {
         assertEquals(null, InlineCompletion.make("find.example/", listOf(results), engines = listOf(custom)))
     }
 
-    @Test fun aQueryInTheHostIsNeverCompleted() {
-        val custom = SearchEngine.custom("Find", "https://%s.search.example/")
-        assertEquals("https://secret.search.example/", custom.resultsURL("secret"))
-        assertEquals(null, InlineCompletion.make("sec", listOf("https://secret.search.example/"), engines = listOf(custom)))
-        assertEquals("ample", InlineCompletion.make("search.ex", listOf("https://search.example/"), engines = listOf(custom))?.suffix)
-    }
-
     @Test fun neverOpensAFragmentTheFieldDoesNotShow() {
         val completion = InlineCompletion.make("site.example/gu", listOf("https://site.example/guide#install"))
         assertEquals("ide", completion?.suffix)

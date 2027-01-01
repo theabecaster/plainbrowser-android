@@ -82,7 +82,10 @@ data class SearchEngine internal constructor(
 
         fun builtIn(id: String): SearchEngine? = catalog.firstOrNull { it.id == id }
 
-        /** An engine of one's own: an `http` or `https` address with a host and at least one `%s`. Its suggestions come from DuckDuckGo. */
+        /**
+         * An engine of one's own: an `http` or `https` address with a host and at least one `%s`, only in its path, query or fragment: the words
+         * never choose the site. Its suggestions come from DuckDuckGo.
+         */
         @Throws(TemplateException::class)
         fun custom(name: String, template: String): SearchEngine {
             val trimmedName = name.swiftTrimmed()
@@ -91,7 +94,9 @@ data class SearchEngine internal constructor(
             if (PLACEHOLDER !in trimmed) throw TemplateException(TemplateProblem.MissingPlaceholder)
             // The address it makes is checked, not the template: "%s" is no valid encoding.
             val sample = WebAddress.of(trimmed.replace(PLACEHOLDER, "test"))
-            if (sample == null || !sample.isWeb || sample.host.isNullOrEmpty()) throw TemplateException(TemplateProblem.NotAWebURL)
+            if (sample == null || !sample.isWeb || sample.host.isNullOrEmpty() || sample.beforePath != WebAddress.of(trimmed.replace(PLACEHOLDER, "other"))?.beforePath) {
+                throw TemplateException(TemplateProblem.NotAWebURL)
+            }
             return SearchEngine(CUSTOM_ID, trimmedName, trimmed, SuggestionSource.DuckDuckGo)
         }
 
