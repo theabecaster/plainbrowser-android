@@ -39,7 +39,7 @@
    "classes": ["AppearanceTests"]
   },
   "a window on a fold": {
-   "about": "When a window learns of its fold, and what a fold leaves alone.",
+   "about": "When a window learns of its fold, what a fold leaves alone, and the popover that its width brings.",
    "paths": ["app/src/main/**/BrowserActivity.kt", "ui/shell/src/main/**/WindowReader.kt", "ui/shell/src/main/**/BrowserScreen.kt", "core/browser-core/src/main/**/WindowFacts.kt", "core/browser-core/src/main/**/WindowMemory.kt"],
    "classes": ["LifecycleTests"],
    "inside": ["scripts/folds-emulator.sh"]
@@ -70,7 +70,7 @@
    "paths": ["app/src/main/**/PagePicker.kt", "app/src/main/**/Awaited.kt", "platform/android/src/main/**/CameraFiles.kt", "app/src/main/**/PagesOfTheShell.kt", "ui/shell/src/main/**/PagePrompts.kt", "ui/shell/src/main/**/PromptLine.kt",
     "engine/web/src/main/**/SitePermissions.kt", "engine/web/src/main/**/PageAsks.kt", "platform/android/src/main/**/SystemAccess*.kt"],
    "classes": ["PermissionTests"],
-   "inside": ["scripts/questions-phone.sh"]
+   "inside": ["scripts/androids-question-phone.sh", "scripts/questions-phone.sh"]
   },
   "the pool of the page views": {
    "about": "One pool in the process, and a page that goes to a new window or another one without a load.",

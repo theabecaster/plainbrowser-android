@@ -61,7 +61,7 @@ class AndroidsQuestionOnThePhoneTest {
         }
     }
 
-    /** `questions-phone.sh` has taken the camera away, as Android's settings do. */
+    /** `androids-question-phone.sh` has taken the camera away, as Android's settings do. */
     @Test fun whatTheSettingsTookAwayNeedsTheSettings() = inAWindow { services, _, window ->
         checkNotNull(waitFor { true.takeIf { onMain { window.hasWindowFocus() } } }) { "no focus" }
         runBlocking(Dispatchers.Main) {

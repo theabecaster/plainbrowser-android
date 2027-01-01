@@ -33,6 +33,8 @@ NO_TESTS = ["docs/**", "*.md", "**/*.md", "LICENSE*", "scripts/**", "tools/**", 
 # What can break on Android 15 alone: code and resources that ship, attributes of a manifest, a library. uitests/android-15.txt and the script run there with a lane's head.
 ANDROID_15 = ["app/src/main/**", "ui/**/src/main/**", "platform/android/**/src/main/**", "engine/web-webview/src/main/**", "gradle/libs.versions.toml",
               "**/AndroidManifest.xml", f"{UI}/android-15.txt"]
+# A part of a script that runs only with a word, `(|<word>)` also without one.
+WORDS_BRANCH = re.compile(r"\$\{2:-\} == (\([\w|-]*\)|[\w-]+) \]\]; then .*?(?=\b(?:elif|else|fi)\b)", re.S)
 ANDROID_15_SCRIPT = "scripts/first-window-phone.sh"
 # What every module is built with, or reads.
 EVERY_MODULE = ["gradle/libs.versions.toml", "gradle/verification-metadata.xml", "gradle/wrapper/**", "gradle.properties", "settings.gradle.kts", "build.gradle.kts"]
@@ -151,9 +153,10 @@ class Repo:
                 out[file.stem] = (file.relative_to(self.root).as_posix(), tests)
         return out
 
-    def runs_in(self, script, name, test):
-        """Whether [script] runs this test: it names the whole class, or the class and the test."""
+    def runs_in(self, script, name, test, words=()):
+        """Whether [script] runs this test with these words: it names the whole class, or the class and the test. What it names behind `${2:-} == <word>` counts for that word alone."""
         text = "\n".join(line for line in self.text(script).splitlines() if not line.lstrip().startswith("#"))
+        text = WORDS_BRANCH.sub(lambda branch: branch[0] if (words[0] if words else "") in branch[1].strip("()").split("|") else "", text)
         return bool(re.search(rf"\b{name}\b(?!#)", text) or re.search(rf"\b{name}#", text) and re.search(rf"\b{test}\b", text))
 
     @functools.cached_property
@@ -235,7 +238,7 @@ def phone_tickets(repo):
     tickets = batches(rows, only_first=False)
     for ticket in tickets:
         for entry in ticket["scripts"]:
-            entry["cases"] = sorted(f"{name}/{test}" for name, (_, tests) in repo.app_classes.items() for test in tests if repo.runs_in(entry["script"], name, test))
+            entry["cases"] = sorted(f"{name}/{test}" for name, (_, tests) in repo.app_classes.items() for test in tests if repo.runs_in(entry["script"], name, test, entry["words"]))
     return {"tickets": tickets}
 
 
@@ -310,7 +313,7 @@ def select(repo, tier, files, want_wide=False, is_head=False):
 
     # The tests inside the app take minutes, and nearly every change reaches the app: only tier 3 runs them all.
     touched = {script for file in files for feature in repo.features.values() if matches(file, feature["paths"]) for script in feature.get("inside", ())} | set(files)
-    touched |= {row[0] for row in repo.app_phone for name, (path, tests) in repo.app_classes.items() if path in files and any(repo.runs_in(row[0], name, test) for test in tests)}
+    touched |= {row[0] for row in repo.app_phone for name, (path, tests) in repo.app_classes.items() if path in files and any(repo.runs_in(row[0], name, test, row[1]) for test in tests)}
     scripts = [row for row in repo.app_phone if tier == 3 or row[0] in touched]
     inside = batches(scripts, only_first=tier == 1)
     on_15 = tier == 1 and any(matches(file, ANDROID_15) for file in files)
@@ -435,11 +438,19 @@ def inside_faults(repo):
             faults.append(f"app-phone.tsv: {row[0]} runs on one phone, so it says why")
     for name, (path, tests) in repo.app_classes.items():
         faults += [f"{path}: no tier runs {test}: a script of uitests/plans/app-phone.tsv has to name it" for test in tests if not is_run_inside(repo, name, test)]
+        # A round looks for its cases by the file's name.
+        parts = re.split(r"^(?:\w+ )*class (\w+)", repo.text(path), flags=re.M)
+        faults += [f"{path}: {other} has tests and needs a file of its own name" for other, body in zip(parts[1::2], parts[2::2]) if other != name and re.search(r"^\s*@Test\b", body, re.M)]
+        for script in sorted({row[0] for row in repo.app_phone}):
+            rows = {tuple(row[1]) for row in repo.app_phone if row[0] == script}
+            twice = [test for test in tests if sum(repo.runs_in(script, name, test, words) for words in rows) > 1]
+            if twice:
+                faults.append(f"app-phone.tsv: {script} has {name}/{twice[0]} in the rows of two words, and a round expects it of both: a script for each")
     return faults
 
 
 def is_run_inside(repo, name, test):
-    return any(repo.runs_in(script, name, test) for script, *_ in repo.app_phone)
+    return any(repo.runs_in(script, name, test, words) for script, words, *_ in repo.app_phone)
 
 
 def suite_faults(repo):

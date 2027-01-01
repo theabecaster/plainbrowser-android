@@ -339,6 +339,28 @@ class InsideCase(RepoCase):
         self.write("scripts/b.sh", "true\n")
         self.assertEqual(len(self.faults()), 2)
 
+    def test_what_a_script_runs_with_a_word_alone_needs_a_row_with_it(self):
+        self.write("scripts/a.sh", "tests=x.ATests\nif [[ ${2:-} == b ]]; then tests=x.BTests; elif [[ ${2:-} == c ]]; then tests=x.CTests; fi\nif [[ $one && ${2:-} == (|c) ]]; then run x.DTests; fi\n")
+        for name in "CD":
+            self.write(self.APP + f"{name}Tests.kt", f"class {name}Tests {{\n    @Test fun {name.lower()}() {{}}\n}}")
+        self.assertEqual([fault.split(":")[1] for fault in self.faults()], [" no tier runs c"])
+        cases = lambda: {(ticket["profile"], *entry["words"]): entry["cases"] for ticket in picks.phone_tickets(self.repo())["tickets"] for entry in ticket["scripts"] if entry["script"] == "scripts/a.sh"}
+        self.assertEqual(cases()["phone:37.2",], ["ATests/a", "DTests/d"])
+        self.write("uitests/plans/app-phone.tsv", self.ROWS + "scripts/a.sh\tb\tfold:37.2\t100\tthe one emulator that folds\n")
+        self.assertIn("BTests/first", cases()["fold:37.2", "b"])
+
+    def test_two_words_of_a_script_do_not_expect_the_same_cases(self):
+        self.write("scripts/b.sh", "case $2 in\n  app) run x.BTests#first ;;\n  page) run x.BTests#second ;;\nesac\n")
+        self.write("uitests/plans/app-phone.tsv", self.ROWS + self.ROWS.splitlines(True)[1].replace("app", "page"))
+        self.assertEqual(self.faults(), ["app-phone.tsv: scripts/b.sh has BTests/first in the rows of two words, and a round expects it of both: a script for each"])
+        # The same words on another phone are the same cases.
+        self.write("uitests/plans/app-phone.tsv", self.ROWS + self.ROWS.splitlines(True)[1].replace("37.2", "fold:37.2"))
+        self.assertEqual(self.faults(), [])
+
+    def test_a_second_class_with_tests_needs_its_own_file(self):
+        self.write(self.APP + "ATests.kt", "class ATests {\n    @Test fun a() {}\n}\n\nabstract class Base\n\n@RunWith(X::class)\nclass OtherTests : Base() {\n    @Test fun a() {}\n}\n")
+        self.assertEqual(self.faults(), [f"{self.APP}ATests.kt: OtherTests has tests and needs a file of its own name"])
+
     def test_one_phone_needs_its_reason_and_a_script_has_to_be_there(self):
         self.write("uitests/plans/app-phone.tsv", self.ROWS.replace("the other phone opens no page", "-").replace("a.sh", "gone.sh"))
         for fault in ("app-phone.tsv: scripts/gone.sh is not there", "app-phone.tsv: scripts/b.sh runs on one phone, so it says why"):

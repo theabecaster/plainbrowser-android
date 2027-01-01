@@ -1,10 +1,11 @@
 #!/bin/zsh
 # Proves when a window learns of its fold, and that folding throws away neither a page's place nor typed text (docs/decisions.md, "The window's input").
+# And that a popover, which only an open fold's window has, turns no sign of the status bar.
 #
 #   scripts/folds-emulator.sh <folder>     ANDROID_SERIAL names the emulator
 #
 # The folder holds app.apk (Plain Dev, debug) and app-test.apk. Only an emulator's console bends a hinge, so it refuses everything else. On one without a
-# hinge the cases that need one are skipped and say so, and on one with a hinge the case of a phone without. About 40 seconds. Exit 1: something is not as it must be. Exit 2: refused.
+# hinge the cases that need one are skipped and say so, and on one with a hinge the case of a phone without. About a minute. Exit 1: something is not as it must be. Exit 2: refused.
 set -u
 : ${ANDROID_SERIAL:?} ${ANDROID_HOME:?}
 here=${0:A:h} folder=${1:?the folder with the two APKs}
@@ -47,12 +48,16 @@ run() {  # <whether it needs a hinge> <tests> <class or class#test>
   print "FAILED $2: $count of $1 $word"
   grep -E '^INSTRUMENTATION_STATUS: (test|stack)=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^Error' $said | uniq | cut -c1-400 | head -20
 }
-if [[ $hinge == true ]]; then
-  bend 90
-  for i in {1..20}; do on cmd device_state state | grep -q "Committed.*HALF_OPENED" && break; sleep 0.5; done
-fi
+stands() {  # <angle> <Android's name of the state>
+  [[ $hinge == true ]] || return
+  bend $1
+  for i in {1..20}; do on cmd device_state state | grep -q "Committed.*'$2'" && break; sleep 0.5; done
+}
+stands 90 HALF_OPENED
 run true 1 FirstWindowFoldsTest#itStandsBesideTheFoldFromItsFirstFrame
 run true 3 FoldOnAnEmulatorTest
+stands 180 OPENED
+run true 1 SignsOverAPopoverTest
 run false 1 FirstWindowFoldsTest#aPhoneWithoutAHingeAsksAfterItsFirstFrame
 (( failures )) && exit 1
 print "passed"

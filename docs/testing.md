@@ -61,7 +61,8 @@ twin: plan 01, 2.10.
   A row that is `on` fails the lint when no tier runs its test.
 - **Tests inside the app** (`app/src/androidTest`) need processes in a fixed order, which scripts give them. `uitests/plans/app-phone.tsv` lists the scripts with their phones
   and seconds, and as many as fit under 290 s share an emulator. Tiers 1 and 2 run the scripts that a touched file selects (`features.json`, `inside`), tier 1 on `phone:37.2` alone,
-  and say how many they left out. Tier 3 runs all. The lint fails for a test that none of these scripts names, and for a script that no feature has. `scripts/pages-phone.sh` runs on 37.2 alone:
+  and say how many they left out. Tier 3 runs all. The lint fails for a test that none of these scripts names, and for a script that no feature has.
+  A round expects of a script every case that it names, so a part that needs a word of its own is a script of its own, or stands behind `${2:-} == <word>` and has a row with that word. `scripts/pages-phone.sh` runs on 37.2 alone:
   no page opens on `phone:35` (`development.md`, "Emulators").
 - **Behind every batch of merges** the lead runs `scripts/check.sh --phone` beside the whole check: all these scripts but the engine's contract, on 37.2 and 35, in six jobs of the queue that each
   run to their end, 15 minutes of an emulator together. A case that is red, that was skipped without a reason or that did not run makes it red, whatever its script says, and there is no second try. The last line counts per script and emulator. A case that needs another form of phone than this one says so as its reason: none is left out in silence.
