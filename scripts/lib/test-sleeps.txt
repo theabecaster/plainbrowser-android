@@ -3,6 +3,7 @@
 4 app/src/androidTest/kotlin/com/plainbrowser/app/HapticsOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/KeysOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/LocalNetworkBesideSettingsTest.kt
+1 app/src/androidTest/kotlin/com/plainbrowser/app/PageGroundOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateCoverOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/Window.kt

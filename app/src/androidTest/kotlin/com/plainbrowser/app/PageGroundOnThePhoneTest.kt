@@ -43,7 +43,7 @@ class PageGroundOnThePhoneTest : PagesTest() {
         val color get() = dots[0]
     }
 
-    private fun film(place: Rect, width: Int = 1, height: Int = 1, until: () -> Boolean): List<Film> {
+    private fun film(place: Rect, width: Int = 1, height: Int = 1, until: (List<Film>) -> Boolean): List<Film> {
         val films = ArrayList<Film>()
         val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val end = SystemClock.uptimeMillis() + 20_000
@@ -54,7 +54,7 @@ class PageGroundOnThePhoneTest : PagesTest() {
             PixelCopy.request(first.window, place, picture, { result = it; copied.countDown() }, Handler(Looper.getMainLooper()))
             check(copied.await(5, TimeUnit.SECONDS)) { "no picture" }
             if (result == PixelCopy.SUCCESS) films += Film(IntArray(width * height).also { picture.getPixels(it, 0, width, 0, 0, width, height) }, onMain { covers(first) } > 0, SystemClock.uptimeMillis())
-            if (until() && extra-- == 0) return films
+            if (until(films) && extra-- == 0) return films
         }
         error("it never ended: ${told(films)}")
     }
@@ -148,13 +148,18 @@ class PageGroundOnThePhoneTest : PagesTest() {
         endsWithThePage("never ends", ground, site.opensForGood(ground), held = 3_000, site::letGo)
     }
 
+    /** So long the page is out of sight without its style. Nothing tells that nothing came. */
+    private fun staysWithoutItsStyle() = SystemClock.sleep(1_500)
+
     /** @param isDrawnBehind the style comes while the other tab is shown, or only after the return */
     private fun aLoadThatNeverEndsBehindAnotherTab(ground: Ground, isDrawnBehind: Boolean) = SlowSite().use { site ->
         val id = site.opensForGood(ground)
         val other = onMain { windows.store.open(url = page("other"), window = first.id, isPrivate = ground == Ground.Private) }
         eventually("the other is drawn") { true.takeIf { said(other)?.name == "other" && covers(first) == 0 } }
-        if (isDrawnBehind) site.letGo()
-        SystemClock.sleep(1_500)
+        if (isDrawnBehind) {
+            site.letGo()
+            eventually("the page behind has its style") { true.takeIf { tab(id).state.value.title == "open, styled" } }
+        } else staysWithoutItsStyle()
         onMain { windows.store.select(id) }
         endsWithThePage("behind another tab, drawn there: $isDrawnBehind", ground, id, held = if (isDrawnBehind) 0 else 2_500, site::letGo)
     }
@@ -162,8 +167,8 @@ class PageGroundOnThePhoneTest : PagesTest() {
     private fun aLoadThatNeverEndsWhilePlainIsAway(ground: Ground, isDrawnAway: Boolean) = SlowSite().use { site ->
         val id = site.opensForGood(ground)
         first.leave()
-        if (isDrawnAway) site.letGo()
-        SystemClock.sleep(1_500)
+        // The page's timers rest while Plain is away, so its server tells.
+        if (isDrawnAway) { site.letGo(); site.awaitStyleSent() } else staysWithoutItsStyle()
         comeToFront(first)
         endsWithThePage("Plain was away, its style came then: $isDrawnAway", ground, id, held = if (isDrawnAway) 0 else 2_500, site::letGo)
     }
@@ -196,11 +201,14 @@ class PageGroundOnThePhoneTest : PagesTest() {
             onMain { tab(id).load(bad(site)) }
         }
         eventually("it fails", { "${services.browser().pages.tab(id)?.state?.value}" }) { true.takeIf { services.browser().pages.tab(id)?.state?.value?.run { failure?.reason == reason && !isLoading } == true } }
-        SystemClock.sleep(500)
         val middle = middle()
         val place = onMain { Rect(middle).apply { inset(-first.area.width * 3 / 8, -first.area.height * 3 / 8) } }
-        val words = film(place, WIDE, HIGH) { true }.last()
-        val isWord = BooleanArray(words.dots.size) { !isGround(ground, words.dots[it]) }
+        fun wordsOf(film: Film) = BooleanArray(film.dots.size) { !isGround(ground, film.dots[it]) }
+        // The failure's page stands: words on the ground, and ten pictures alike.
+        val words = film(place, WIDE, HIGH) { films ->
+            films.size >= 10 && films.takeLast(10).all { it.dots.contentEquals(films.last().dots) } && wordsOf(films.last()).count { it } in 1..WIDE * HIGH / 2
+        }.last()
+        val isWord = wordsOf(words)
         assertTrue("$ground after $reason: some words on the ground, ${isWord.count { it }} dots", isWord.count { it } in 1..isWord.size / 2)
         onMain { tab(id).load(next(site)) }
         val begin = SystemClock.uptimeMillis()
@@ -327,9 +335,12 @@ class PageGroundOnThePhoneTest : PagesTest() {
         private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
         private val gate = CountDownLatch(1)
         private val end = CountDownLatch(1)
+        private val styleSent = CountDownLatch(1)
         val port = socket.localPort
 
         fun letGo() = gate.countDown()
+
+        fun awaitStyleSent() = check(styleSent.await(10, TimeUnit.SECONDS)) { "the style never went out" }
 
         init {
             thread(isDaemon = true) {
@@ -345,13 +356,14 @@ class PageGroundOnThePhoneTest : PagesTest() {
                             "/held" -> "text/html" to "<!doctype html><title>held</title><style>$style</style><p>Heron"
                             "/good" -> "text/html" to "<!doctype html><title>good</title><style>html{background:#775533}</style><p>Heron"
                             "/styled", STOPPED -> "text/html" to "<!doctype html>$touches<link rel=stylesheet href=/style.css><p>Heron"
-                            "/open" -> "text/html" to "<!doctype html><title>open</title><link rel=stylesheet href=/style.css><p>Heron"
+                            "/open" -> "text/html" to "<!doctype html><title>open</title><link rel=stylesheet href=/style.css onload=\"document.title = 'open, styled'\"><p>Heron"
                             "/bare" -> "text/html" to "<!doctype html><title>bare</title>"
                             "/style.css" -> "text/css" to style
                             else -> "text/plain" to ""
                         }
                         if (path == "/held" || path == "/style.css") gate.await(30, TimeUnit.SECONDS)
                         socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: $kind\r\nContent-Length: ${text.length + if (path == "/open") 1_000 else 0}\r\nConnection: close\r\n\r\n$text".toByteArray())
+                        if (path == "/style.css") styleSent.countDown()
                         if (path == "/open") end.await(60, TimeUnit.SECONDS)
                     } } }
                 }
