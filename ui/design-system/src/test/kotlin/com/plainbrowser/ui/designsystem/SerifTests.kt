@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SerifTests {
-    @Test fun `text takes the drawing of its size or the next smaller one`() =
-        assertEquals(listOf(8, 8, 12, 16, 20, 34, 60), listOf(6f, 11.9f, 12f, 17f, 23.9f, 40f, 90f).map(Serif::drawing))
+    @Test fun `text takes the drawing that is as wide as the iPhone's`() =
+        assertEquals(listOf(8, 8, 12, 15, 16, 16), listOf(6f, 11f, 17f, 22f, 28f, 90f).map(Serif::drawing))
 
     /** Both licences ask for it. */
     @Test fun `the licences go along`() {

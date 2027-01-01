@@ -50,7 +50,7 @@ class DidYouMeanView(context: Context) : StatePaper(context) {
         setText(string.s_did_you_mean_68fe7217)
         isAccessibilityHeading = true
         followLook { setTextColor(Palette.ink[it]) }
-        Serif.load(context) { typeface = Serif.face(TextStyle.Title2.sp) }
+        Serif.load(context) { typeface = Serif.face(textSize / resources.displayMetrics.density) }
     }
     private val sites = card()
     private val searches = row(R.id.didYouMeanSearch, Glyph.Search)

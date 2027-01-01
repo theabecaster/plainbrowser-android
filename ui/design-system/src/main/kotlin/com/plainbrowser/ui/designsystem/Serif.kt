@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import kotlin.concurrent.thread
+import kotlin.math.roundToInt
 
 /**
  * Plain's serif: letters without an icon, initials, names over Messages and the intro's headlines, where the iPhone has New York. The file is
@@ -12,11 +13,9 @@ import kotlin.concurrent.thread
  */
 object Serif {
     const val REGULAR = 400
-    const val SEMIBOLD = 600
+    /** The iPhone's semibold: with the drawings below, its titles' strokes and widths at 17, 22, 28 and 36, without letter spacing. */
+    const val SEMIBOLD = 620
     const val BLACK = 900
-
-    /** The sizes the font has its own drawing for; between them the next smaller one. New York follows the size in the same way. */
-    private val drawings = intArrayOf(8, 12, 16, 20, 24, 28, 34, 44, 60)
 
     @Volatile private var file: Font? = null
     private var asked = false
@@ -39,7 +38,7 @@ object Serif {
         }
     }
 
-    /** The face for text of [size] sp or dp. On the main thread. */
+    /** The face for text that is drawn [size] dp large. On the main thread. */
     fun face(size: Float, weight: Int = SEMIBOLD): Typeface {
         val font = file ?: return Typeface.create(Typeface.SERIF, weight, false)
         val drawing = drawing(size)
@@ -49,5 +48,6 @@ object Serif {
         }
     }
 
-    internal fun drawing(size: Float): Int = drawings.lastOrNull { it <= size } ?: drawings.first()
+    /** The font's drawing for a smaller size is as wide as New York at this one; from 24 on New York grows no finer than ours at 16. */
+    internal fun drawing(size: Float): Int = (size * 0.7f).roundToInt().coerceIn(8, 16)
 }

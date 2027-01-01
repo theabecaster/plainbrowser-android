@@ -1,5 +1,8 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.view.View
@@ -16,6 +19,7 @@ import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.Serif
 import com.plainbrowser.ui.designsystem.withPrivateLook
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -85,6 +89,27 @@ class FollowingOnThePhoneTest {
         assertNotEquals("a small and a large drawing", ours[0], onMain { wide(Serif.face(60f, Serif.REGULAR)) })
         assertNotEquals("the phone's own", ours[0], wide(Typeface.create(Typeface.SERIF, Serif.REGULAR, false)))
     }
+
+    /** Words of the iPhone's screens as measured in its pictures: the size, the width of the ink, and its strokes' mean width, in dp. */
+    @Test fun theSerifIsAsWideAndAsStrongAsTheIPhones() {
+        var isRead = false
+        onMain { Serif.load(instrumentation.targetContext) { isRead = true } }
+        eventually("the font", true) { isRead }
+        val density = 2.625f
+        val off = listOf(Title("Settings", 17f, 65.7f, 2.72f), Title("History", 17f, 61.3f, 2.57f), Title("Search Engine", 17f, 117f, 2.71f), Title("Did you mean", 22f, 144.7f, 3.26f),
+            Title("Settings", 28f, 105.3f, 4.23f), Title("Search Engine", 28f, 185f, 4.21f)).map { (words, size, wide, strong) ->
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = onMain { Serif.face(size) }; textSize = size * density }
+            val picture = Bitmap.createBitmap((wide * density * 1.3f).toInt(), (size * density * 2).toInt(), Bitmap.Config.ARGB_8888)
+            Canvas(picture).drawText(words, size, size * density * 1.3f, paint)
+            val lines = (0 until picture.height).map { y -> (0 until picture.width).map { x -> Color.alpha(picture.getPixel(x, y)) / 255f } }
+            val columns = (0 until picture.width).filter { x -> lines.any { it[x] > 0.3f } }
+            val edges = lines.sumOf { line -> line.zipWithNext { a, b -> abs(a - b).toDouble() }.sum() }
+            val drawn = Title(words, size, (columns.last() - columns.first() + 1) / density, (2 * lines.sumOf { it.sum().toDouble() } / edges / density).toFloat())
+            drawn to (abs(drawn.wide / wide - 1) > 0.03f || abs(drawn.strong / strong - 1) > 0.04f)
+        }
+        assertEquals("unlike the iPhone's", emptyList<Title>(), off.filter { it.second }.map { it.first })
+    }
+    private data class Title(val words: String, val size: Float, val wide: Float, val strong: Float)
 
     private fun parts(color: Int) = Triple(color shr 16 and 255, color shr 8 and 255, color and 255)
 

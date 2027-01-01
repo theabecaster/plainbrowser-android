@@ -52,7 +52,7 @@ BREAKS = [
     ("wash: another byte", AVATAR, "byte(account.leastSignificantBits, 1)", "byte(account.leastSignificantBits, 2)"),
     ("wash: seven bits", AVATAR, "and 0xFF).toInt()", "and 0x7F).toInt()"),
     ("wash: byte 0 for byte 7", AVATAR, "byte(account.mostSignificantBits, 0)", "byte(account.mostSignificantBits, 7)"),
-    ("serif: the next larger drawing", SERIF, "drawings.lastOrNull { it <= size } ?: drawings.first()", "drawings.firstOrNull { it >= size } ?: drawings.last()"),
+    ("serif: the drawing of its own size", SERIF, "(size * 0.7f).roundToInt()", "size.roundToInt()"),
 ]
 
 # Which classes test the rules of a file.

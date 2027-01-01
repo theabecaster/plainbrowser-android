@@ -128,7 +128,8 @@ class SheetHeaderLook(val ink: PlainColor, val isSerif: Boolean, val grows: (Den
     val context = LocalContext.current
     var isRead by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { Serif.load(context) { isRead = true } }
-    return remember(isRead) { FontFamily(Serif.face(style.sp)) }
+    val size = with(LocalDensity.current) { style.sp.sp.toDp().value }
+    return remember(isRead, size) { FontFamily(Serif.face(size)) }
 }
 
 /**

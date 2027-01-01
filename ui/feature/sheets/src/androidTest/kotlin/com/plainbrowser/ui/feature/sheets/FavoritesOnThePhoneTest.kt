@@ -13,7 +13,6 @@ import com.plainbrowser.core.storage.Favorite
 import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Serif
-import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.compose.ReorderRules
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -261,7 +260,7 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         onMain { Serif.load(instrumentation.targetContext) { isRead.countDown() } }
         assertTrue("the font", isRead.await(10, TimeUnit.SECONDS))
         for ((scale, size) in listOf(1f to 17f, 2f to 28f)) inSheet(fontScale = scale) { activity ->
-            val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = onMain { Serif.face(TextStyle.Headline.sp) }; textSize = size * activity.resources.displayMetrics.density }.measureText("Favorites")
+            val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = onMain { Serif.face(size) }; textSize = size * activity.resources.displayMetrics.density }.measureText("Favorites")
             assertEquals("text $scale", word, waitFor("Favorites") { words("Favorites").firstOrNull() }.place().width().toFloat(), 3f)
         }
     }
