@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Jobs on the Linux test box: three builds and one emulator job at once, never two of one lane, in the order of arrival, through the shared queue's
-host `linux`.
+"""Jobs on the Linux test box: four at once, one or two of them on emulators, never two of one lane, in the order of arrival, through the shared
+queue's host `linux`. build/lead/linux-emulators holds how many emulator jobs: 2, else one (and three builds).
 
-    scripts/linux/job.py [--first] [--emulator] [--limit <s>] [--with <path>]... [--carry] [--back <path>]... [--tree <tree>] [--to <folder>] <lane> '<command>'
+    scripts/linux/job.py [--first] [--emulator] [--both] [--limit <s>] [--with <path>]... [--carry] [--back <path>]... [--tree <tree>] [--to <folder>] <lane> '<command>'
 
 From inside your worktree. The last COMMIT goes there (its hash is printed), not your open changes.
 The command runs in zsh in the tree's root, with
 JAVA_HOME, ANDROID_HOME and the Gradle folder set; use `./gradlew --no-daemon --console=plain ...`.
---emulator  the job starts emulators (scripts/avd-set.sh); without it they are refused. One such job at a time
+--emulator  the job starts emulators (scripts/avd-set.sh); without it they are refused
+--both  it starts two emulators side by side, so no other emulator job runs beside it. Known by itself when the command, or a file
+        of --with that it names, says so
 --with  a file or folder of the worktree that git does not know (a kit in carry/), copied along as it is now, when you hand in
         The content blocker's files go along by themselves, as carry/blocker
 --carry the whole of carry/, or if that is over 600 MB only the parts that the command names
@@ -15,7 +17,7 @@ JAVA_HOME, ANDROID_HOME and the Gradle folder set; use `./gradlew --no-daemon --
         with the number of cases in the last lines
 --tree  a tree of git to test instead of the last commit (scripts/check.sh gives the one it made of the open changes)
 --limit default 840 s, at most 1140. Never more than the job needs: others wait.
-Exit: the command's own; 3 NOT RUN (box away, closed); 124 over the limit; 125 the connection was lost, so nothing is known. Never a pass."""
+Exit: the command's own; 3 NOT RUN (box away, the time of linux-until, or the box was closed while it ran); 124 over the limit; 125 the connection was lost, so nothing is known. Never a pass."""
 import argparse
 import atexit
 import fcntl
@@ -30,10 +32,13 @@ import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 QUEUE = os.path.expanduser("~/.claude/scripts/plain-remote.zsh")
-PLACES, NEEDS_GB = {"build": 3, "emulator": 1}, 14
+JOBS, NEEDS_GB = 4, 14
+BESIDE_GB, BESIDE_LOAD = 20, 32         # what must be free, and the load that must not be reached, before an emulator job starts beside another
+TWO = re.compile(r"side-by-side\.sh|PLAIN_EMULATORS=[2-9]|avd-set\.sh +--run +[^\s,]+,")
 SSH = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=4"]
 
 
@@ -56,10 +61,18 @@ def tools():
     return ["-C", HERE, "box.py", "side-by-side.sh", "-C", root, "avd-set.sh", "mac-only.txt" if root == HERE else "linux/mac-only.txt", *("lib/" + name for name in ("avd.zsh", "avd-guard.pl", "avd-limit.pl", "avd-profiles.tsv"))]
 
 
-def closed(limit):
-    """linux-closed: nothing goes there. linux-until: a time, "2026-12-31 08:45"; no job may still run then."""
-    if os.path.exists(os.path.join(folder, "linux-closed")):
-        return "NOT RUN: the box is closed for us (build/lead/linux-closed)"
+COPY_LIMIT = 300    # seconds on the box; the largest kit so far took 48
+CLOSED = os.environ.get("PLAIN_LINUX_CLOSED") or os.path.join(folder, "linux-closed")
+
+
+def shut(file):
+    """linux-closed: what runs there is stopped, and what waits keeps its place until the file is gone. PLAIN_LINUX_CLOSED names another file for one ticket alone: a
+    proof of the stop."""
+    return f"the box is closed for us ({file})" if os.path.exists(file) else None
+
+
+def ends_soon(limit):
+    """linux-until: a time, "2026-12-31 08:45"; no job may still run then."""
     try:
         until = open(os.path.join(folder, "linux-until")).read().strip()
     except FileNotFoundError:
@@ -83,13 +96,20 @@ def alive(pid):
 def drive(job):
     if os.environ.get("PLAIN_ON_LINUX") != "1":
         fail("NOT RUN: this is not the Linux box's slot")
-    said = closed(job["limit"])
+    said = ends_soon(job["limit"])
     if said:
         fail(said)
+    said = shut(job.get("closed", CLOSED))
+    if said:
+        if "ticket" not in job:                 # handed in by an older client, which does not wait again
+            fail("NOT RUN: " + said)
+        with open(job["ticket"], "w") as file:
+            file.write(f"{job['need']}\n")       # gives the slot back: main() waits again
+        return 3
     kind = job.get("kind", "build")
     box, lane, ended = os.environ["PLAIN_LINUX_HOST"], job["lane"], threading.Event()
     place = f"plain-android/lanes/{lane}"
-    current = []
+    current, sent_away = [], []
 
     def stop(*_):
         ended.set()
@@ -103,9 +123,9 @@ def drive(job):
         signal.signal(number, stop)
 
     def send(source, target):
-        """Copies a tar stream into a folder there; both ends must be well."""
+        """Copies a tar stream into a folder there; both ends must be well. A link that breaks without a word leaves the other end waiting: it has an end of its own."""
         with subprocess.Popen(source, stdout=subprocess.PIPE) as out:
-            code = subprocess.run([*SSH, box, f"mkdir -p {target} && /usr/bin/tar -xf - -C {target}"], stdin=out.stdout).returncode
+            code = subprocess.run([*SSH, box, f"mkdir -p {target} && exec /usr/bin/timeout {COPY_LIMIT} /usr/bin/tar -xf - -C {target}"], stdin=out.stdout).returncode
         if code or out.returncode:
             fail(f"NOT RUN: the copy to {target} failed ({out.returncode}, {code})")
 
@@ -137,19 +157,22 @@ def drive(job):
         print(f"linux-job: {lane} at {job['commit'][:10]}, copied in {time.time() - began:.0f} s", file=sys.stderr, flush=True)
         client = subprocess.Popen([*SSH, box, f"/usr/bin/python3 -B {place}/tools/box.py {lane} {job['limit']}"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
         current.append(client)
-        client.stdin.write((json.dumps({"command": job["command"], "kind": kind, "with": job["with"]}) + "\n").encode())
+        client.stdin.write((json.dumps({"command": job["command"], "kind": kind, "place": job.get("place", 1), "with": job["with"]}) + "\n").encode())
 
         def beat():
             while client.poll() is None:
-                # linux-job.py itself was killed with no chance to pass a signal on
-                if not alive(job["pid"]) or ended.is_set():
+                said = shut(job.get("closed", CLOSED))
+                if said:
+                    sent_away.append(said)
+                # job.py itself was killed with no chance to pass a signal on
+                if said or not alive(job["pid"]) or ended.is_set():
                     stop()
                     return
                 try:
                     client.stdin.write(b".\n")
                 except (OSError, ValueError):
                     return
-                ended.wait(5)
+                ended.wait(2)
         threading.Thread(target=beat, daemon=True).start()
         last = b""
         for line in client.stdout:
@@ -158,9 +181,12 @@ def drive(job):
             last = line if line.strip() else last
             if line.startswith(b"linux-box: LOW MEMORY"):
                 with open(os.path.join(folder, "linux-memory.log"), "a") as file:
-                    file.write(f"{time.strftime('%F %T')} {lane}: {line.decode().strip()}\n")
+                    file.write(f"{time.strftime('%F %T')} {lane}: {one_again(line.decode().strip())}\n")
         code = client.wait()
         end = re.match(rb"linux-box: END \S+ exit=(\d+) ", last)
+        if sent_away and (not end or b": its client is gone" in last):
+            print(f"linux-job: NOT RUN: {sent_away[0]}; it was stopped on its way, and nothing counts of what it said. Hand it in again later", file=sys.stderr, flush=True)
+            return 3
         if ended.is_set():
             return 143
         if last.startswith(b"linux-box: NOT RUN"):
@@ -190,58 +216,158 @@ def bring(box, place, job):
         names = tempfile.TemporaryFile()        # thousands of names are too long for a command
         names.write("\n".join(there).encode())
         names.seek(0)
-        with subprocess.Popen([*SSH, box, f"/usr/bin/tar -C {place}/src -czf - --verbatim-files-from -T -"], stdin=names, stdout=subprocess.PIPE) as out:
+        with subprocess.Popen([*SSH, box, f"exec /usr/bin/timeout {COPY_LIMIT} /usr/bin/tar -C {place}/src -czf - --verbatim-files-from -T -"], stdin=names, stdout=subprocess.PIPE) as out:
             code = subprocess.run(["/usr/bin/tar", "-xzf", "-", "-C", target], stdin=out.stdout).returncode
         print(f"linux-job: results in {target}" if not code and not out.returncode else "linux-job: the results did NOT come back whole", file=sys.stderr, flush=True)
 
 
-def ahead_of(line, mine, kind):
-    """The tickets that this one waits for. A ticket <rank>.<time>.<pid>.<lane>:<kind> lives as long as its process, so also while its job runs."""
+def emulators():
+    """How many emulator jobs may run at once: the one number that is changed to go back to one."""
+    try:
+        with open(os.path.join(folder, "linux-emulators")) as file:
+            return 2 if file.read().strip() == "2" else 1
+    except FileNotFoundError:
+        return 1
+
+
+def one_again(why):
+    """Short of memory: one emulator place from now on, until somebody writes 2 again."""
+    if emulators() == 2:
+        with open(os.path.join(folder, "linux-emulators"), "w") as file:
+            file.write("1\n")
+        return f"{why}; BACK TO ONE emulator place (build/lead/linux-emulators)"
+    return why
+
+
+def processes():
+    """This Mac's processes, pid: (parent, command), or None when ps does not say."""
+    found = {}
+    for row in subprocess.run(["/bin/ps", "-ww", "-Ao", "pid=,ppid=,command="], capture_output=True, text=True, errors="replace").stdout.splitlines():
+        words = row.split(None, 2)
+        if len(words) == 3:
+            found[int(words[0])] = (int(words[1]), words[2])
+    return found if os.getpid() in found else None
+
+
+def asked_of(command):
+    """The lane of a process that is the shared queue's script at work for the box, or None."""
+    found = re.match(r"(?:\S*zsh )?\S*/plain-remote\.zsh linux (\S+)", command)
+    return found and found.group(1)
+
+
+def others_there(all):
+    """Whose work on the box lets no second emulator start: a measuring job, in line too, or a simulator, which holds the queue's first slot."""
+    for pid, (parent, command) in all.items():
+        if asked_of(command) == "server-load":
+            return "server-load"
+        if re.match(r"/usr/bin/lockf -s -t 0 -k \S+/plain-linux\.lock ", command):
+            while pid in all and not asked_of(all[pid][1]):
+                pid = all[pid][0]
+            lane = asked_of(all[pid][1]) if pid in all else "unknown"
+            if not lane.startswith("android-"):
+                return f"a simulator job ({lane})"
+    return None
+
+
+def read(line, name, all):
+    """A ticket <rank>.<time>.<pid>.<lane>:<kind>: its lane, its kind, its emulators, and the queue's slot that it has taken: sim, build or none yet.
+    An empty one is from before there were two places: it counts as two emulators, and runs once the queue's script is its child."""
+    pid, rest = name.split(".", 3)[2:]
+    lane, _, kind = rest.partition(":")
+    try:
+        with open(os.path.join(line, name)) as file:
+            words = file.read().split()
+    except FileNotFoundError:
+        words = []
+    if words:
+        return lane, kind, int(words[0]), words[1] if len(words) > 1 else ""
+    runs = all is None or any(parent == int(pid) and asked_of(command) for parent, command in all.values())
+    return lane, kind, 2, ("sim" if kind == "emulator" else "build") if runs else ""
+
+
+def ahead_of(line, mine, kind, need, places, all):
+    """The lanes that this ticket waits for, and the slots of the emulator jobs that run. A ticket lives as long as its process, so also while its job runs."""
     own = mine.split(".", 3)[3].rsplit(":", 1)[0]
-    lanes, same, others = set(), [], []
+    lanes, same, others, slots = set(), [], [], []
     for name in sorted(os.listdir(line)):
+        if name == mine:
+            continue
         if not alive(int(name.split(".")[2])):
             try:
                 os.unlink(os.path.join(line, name))
             except FileNotFoundError:
                 pass
             continue
-        if name >= mine:
-            break
-        lane, _, sort = name.split(".", 3)[3].partition(":")
+        lane, sort, emulated, slot = read(line, name, all)
+        if name > mine and not slot:            # one that came later counts only once it runs: a --first came after it
+            continue
         if lane == own:
             same.append(lane)
-        elif lane not in lanes and sort == kind:        # one that waits for its own lane holds nobody up
-            others.append(lane)
+        elif sort == kind and (slot or lane not in lanes):        # one that waits for its own lane holds nobody up
+            others.append((lane, min(emulated, places) if kind == "emulator" else 1, slot))
+            slots += [slot] if slot and kind == "emulator" else []
         lanes.add(lane)
-    return same or (others if len(others) >= PLACES[kind] else [])
+    full = sum(count for _, count, _ in others) + min(need, places) > places
+    if not same and not full and any(not slot for _, _, slot in others) and kind == "emulator":
+        full = True                             # the one before this takes its slot first
+    return same or ([lane for lane, _, _ in others] if full else []), slots
 
 
-def free_gb():
-    """The memory that the box has left, or None when it does not say."""
+def asked_box():
+    """The memory that the box has left in GB and its load, or None when it does not say."""
     box = os.environ.get("PLAIN_LINUX_HOST") or next(iter(re.findall(r"^PLAIN_LINUX_HOST=([\w.@-]+)", open(os.path.expanduser("~/plainbrowser/scripts/local.env")).read(), re.M)), "")
     try:
-        said = subprocess.run([*SSH, box, "/usr/bin/cat /proc/meminfo"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30).stdout
+        said = subprocess.run([*SSH, box, "/usr/bin/cat /proc/meminfo /proc/loadavg"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30).stdout
     except subprocess.TimeoutExpired:
         return None
-    found = re.search(r"MemAvailable: +(\d+)", said)
-    return int(found.group(1)) / 1048576 if found else None
+    free, load = re.search(r"MemAvailable: +(\d+)", said), re.search(r"^([\d.]+) [\d.]+ [\d.]+ \d+/\d+ ", said, re.M)
+    return (int(free.group(1)) / 1048576, float(load.group(1))) if free and load else None
 
 
-def wait(line, mine, kind):
+def held_back(box, beside, all):
+    """Why a job whose turn it is does not start yet. [beside]: an emulator job that starts while another runs; for it nothing may stay unknown."""
+    if beside:
+        other = others_there(all) if all else "unknown work: ps does not say what runs"
+        if other:
+            return f"{other}: no second emulator beside it"
+        if not box:
+            return "the box does not say how much is free: no second emulator"
+        if box[1] >= BESIDE_LOAD:
+            return f"other work: the load is {box[1]:.0f}, a second emulator starts under {BESIDE_LOAD}"
+    needed = BESIDE_GB if beside else NEEDS_GB
+    if box and box[0] < needed:                 # for the rest a box that does not answer is the queue's to judge
+        return f"other work: {box[0]:.0f} GB of memory are free, {needed} are needed"
+    return None
+
+
+def wait(line, mine, kind, need):
+    """Until it is this ticket's turn. The queue's slot for it: an emulator job beside another takes one of the builds' slots (job.py alone may ask for that)."""
     said = None
     while True:
-        ahead = ahead_of(line, mine, kind)
-        if not ahead:
-            free = free_gb()
-            if free is None or free >= NEEDS_GB:        # a box that does not answer is the queue's to judge
-                return
-            ahead = [f"other work: {free:.0f} GB of memory are free, {NEEDS_GB} are needed"]
-            time.sleep(12)
-        if ahead != said:
-            print("linux-job: behind " + ", ".join(ahead), file=sys.stderr, flush=True)
-            said = ahead
-        time.sleep(3)
+        all = processes()
+        places = emulators()
+        ahead, slots = ahead_of(line, mine, kind, need, places if kind == "emulator" else JOBS - places, all)
+        held = shut(CLOSED)
+        if held:
+            ahead = []
+        elif not ahead:
+            held = held_back(asked_box(), bool(slots), all)
+            if not held:
+                slot = "build" if kind == "build" or "sim" in slots else "sim"
+                with open(os.path.join(line, mine), "w") as file:
+                    file.write(f"{need} {slot}\n")
+                return slot
+        reason = ", ".join(ahead) or held
+        if reason != said:
+            print("linux-job: behind " + reason, file=sys.stderr, flush=True)
+            said = reason
+        time.sleep(3 if ahead else 15)          # each of these asked the box
+
+
+def wants_two(command, kit):
+    """Whether the command starts two emulators at once, by its own words or those of a script from the kit that it names."""
+    named = [os.path.join(kit, path) for path in re.findall(r"[\w./@+-]+", command) if not path.startswith("/") and ".." not in path] if kit else []
+    return any(TWO.search(text) for text in [command, *(Path(path).read_text(errors="replace") for path in named if os.path.isfile(path))])
 
 
 def main():
@@ -250,6 +376,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--first", action="store_true")
     parser.add_argument("--emulator", action="store_true")
+    parser.add_argument("--both", action="store_true")
     parser.add_argument("--limit", type=int, default=840)
     parser.add_argument("--with", action="append", default=[], dest="extra")
     parser.add_argument("--carry", action="store_true")
@@ -288,7 +415,7 @@ def main():
     for path in args.extra:
         if not os.path.exists(path):
             fail(f"{path} is not there", 2)
-    said = closed(args.limit)
+    said = ends_soon(args.limit)
     if said:
         fail(said)
     for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -308,23 +435,34 @@ def main():
             subprocess.run(["/bin/cp", "-Rc", path, os.path.join(kit, path)], check=True)
         atexit.register(shutil.rmtree, kit, ignore_errors=True)
     kind = "emulator" if args.emulator else "build"
+    need = 2 if args.emulator and (args.both or wants_two(args.command, kit)) else 1
     line = os.path.join(folder, "linux-line")
     os.makedirs(line, exist_ok=True)
     mine = "%d.%020d.%d.%s:%s" % (0 if args.first else 1, time.time_ns(), os.getpid(), lane, kind)
-    open(os.path.join(line, mine), "x").close()
-    wait(line, mine, kind)
-    said = closed(args.limit)
-    if said:
-        fail(said)
-    job = {"lane": lane, "commit": commit, "command": args.command, "limit": args.limit, "with": args.extra, "kit": kit, "back": args.back, "to": args.to, "kind": kind, "pid": os.getpid()}
-    # On a Mac, where the queue sends the job when the box is away, this says so and ends.
-    words = ('[ "${PLAIN_ON_LINUX:-}" = 1 ] || { echo "linux-job: NOT RUN: the Linux box is away; nothing was tested" >&2; exit 3; }; '
-             f"exec /usr/bin/python3 -B {shlex.quote(os.path.join(HERE, 'job.py'))} --drive {shlex.quote(json.dumps(job))}")
-    os.environ["PLAIN_REMOTE_KIND"] = "build" if kind == "build" else "sim"
-    client = subprocess.Popen([QUEUE, "linux", lane, words])
-    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):       # until here a signal ends the wait, below it ends the job
-        signal.signal(number, lambda *_: client.send_signal(signal.SIGTERM))
-    code = client.wait()
+    with open(os.path.join(line, mine), "x") as file:
+        file.write(f"{need}\n")
+    atexit.register(lambda: os.path.exists(os.path.join(line, mine)) and os.unlink(os.path.join(line, mine)))
+    while True:
+        slot = wait(line, mine, kind, need)
+        said = ends_soon(args.limit)
+        if said:
+            fail(said)
+        beside = kind == "emulator" and slot == "build"
+        job = {"lane": lane, "commit": commit, "command": args.command, "limit": args.limit, "with": args.extra, "kit": kit, "back": args.back, "to": args.to, "kind": kind, "place": 2 if beside else 1, "closed": CLOSED, "ticket": os.path.join(line, mine), "need": need, "pid": os.getpid()}
+        # On a Mac, where the queue sends the job when the box is away, this says so and ends.
+        words = ('[ "${PLAIN_ON_LINUX:-}" = 1 ] || { echo "linux-job: NOT RUN: the Linux box is away; nothing was tested" >&2; exit 3; }; '
+                 f"exec /usr/bin/python3 -B {shlex.quote(os.path.join(HERE, 'job.py'))} --drive {shlex.quote(json.dumps(job))}")
+        os.environ["PLAIN_REMOTE_KIND"] = slot
+        # The queue has one slot for emulators there. The second job has the builds' kind, and a name that says what it is; on a Mac avd.zsh refuses that.
+        client = subprocess.Popen([QUEUE, "linux", lane + "-emulator" if beside else lane, words])
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):       # until here a signal ends the wait, below it ends the job
+            signal.signal(number, lambda *_: client.send_signal(signal.SIGTERM))
+        code = client.wait()
+        with open(os.path.join(line, mine)) as file:
+            if len(file.read().split()) > 1 or code != 3:
+                break
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(number, lambda number, _: sys.exit(128 + number))
     return code if code >= 0 else 128 - code
 
 

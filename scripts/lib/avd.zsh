@@ -13,7 +13,7 @@
 # Clean: the snapshot "plain-clean" is saved once, after the first boot has settled. Every start loads it, which puts the disk and
 # the memory back, and nothing is saved at the end. The file plain-stamp in the emulator's folder is written last. It holds what the
 # emulator was made from and the size and time of its files, so a half-made, outdated or changed one is known and made again.
-# On the Linux test box one emulator job runs at a time, with one or two emulators side by side (each takes ten cores): sets 1 and 2, on ports 5600 and 5602, where no
+# On the Linux test box two emulators run side by side (each takes ten cores), of one job or of two: sets 1 and 2, on ports 5600 and 5602, where no
 # other adb server looks. Each `avd-set.sh --run` takes the first sets that are free. What differs there stands under "The machine".
 # Ours: the file plain-owner in the emulator's folder says so. Without it nothing is stopped, made again or deleted, whatever its name.
 zmodload zsh/system zsh/datetime zsh/net/tcp
@@ -22,7 +22,7 @@ setopt nobgnice
 # --- The machine: every difference between a Mac and the Linux test box ---
 
 if [[ $OSTYPE == linux* ]]; then
-  # The box has an adb server of its own for us (scripts/linux/box.py), which ends with the job.
+  # Each job there has an adb server of its own (scripts/linux/box.py), which ends with it.
   AVD_ADB_PORT=${ANDROID_ADB_SERVER_PORT:-5137} AVD_ABI=x86_64 AVD_FIRST_PORT=5600 AVD_SETS=2 AVD_GPU=${PLAIN_AVD_GPU:-swangle}
   # No display there: with "host" the emulator hangs, and with "swiftshader" one of API 35 crashes when it goes on from a snapshot.
   export ANDROID_ADB_SERVER_PORT=$AVD_ADB_PORT
@@ -135,7 +135,7 @@ _avd_free_gb() { local at=$AVD_HOME; while [[ ! -d $at ]]; do at=${at:h}; done; 
 # and in a build job: an emulator there would run beside a simulator the queue does not know of.
 avd_slots() {
   if [[ $OSTYPE == linux* ]]; then
-    # One emulator job at a time runs there, in a unit of its own (scripts/linux/box.py).
+    # Each emulator job runs there in a unit of its own (scripts/linux/box.py); the sets' locks are in a folder that all units share.
     [[ ${PLAIN_LINUX_KIND:-} != build ]] || { avd_say "this is a build job; an emulator needs scripts/linux/job.py --emulator"; return 1 }
     [[ ${PLAIN_LINUX_KIND:-} == emulator && $(</proc/self/cgroup) == */plain-android-*.service* ]] || { avd_say "emulators run only in a job of the shared queue (docs/testing.md)"; return 1 }
     AVD_HOLDERS=() reply=({1..$AVD_SETS}); return 0
@@ -234,7 +234,7 @@ avd_claim() {
   local want=${1:-1} set; local mine=($reply)
   (( $#mine >= want )) || { avd_say "$want emulators need $want slots (PLAIN_REMOTE_SLOTS=2 on a Mac with two simulator slots)"; return 1 }
   if [[ $OSTYPE == linux* ]]; then
-    # Other emulators of this job run beside these: the first sets that nobody holds.
+    # Other emulators, of this job or of another, may run beside these: the first sets that nobody holds.
     for set in $mine; do
       (( $#AVD_LOCKS >= want )) && return 0
       [[ -n ${AVD_LOCKS[$set]:-} ]] && continue

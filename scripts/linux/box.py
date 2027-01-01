@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Runs one job on the Linux test box, for the client on the Mac (docs/testing.md, "The Linux test box"). Only python3's own library.
 
-    box.py <lane> <seconds>     stdin: one line of JSON {"command": ..., "kind": ...}, then a line now and then while the client lives
+    box.py <lane> <seconds>     stdin: one line of JSON {"command": ..., "kind": ..., "place": ...}, then a line now and then while the client lives
 
-Up to three builds and one emulator job run side by side, never two of one lane (scripts/linux/job.py sees to it). A job is one unit of systemd, so everything it starts ends with it: at its end, at the limit, and when the client is gone or silent. It sees no
+Up to four jobs run side by side, one or two of them on emulators, never two of one lane (scripts/linux/job.py sees to it). A job is one unit of systemd, so everything it starts ends with it: at its end, at the limit, and when the client is gone or silent. It sees no
 home folder but ours, no variable of the box's desktop, and /tmp is its own. The last line says how it ended; without that line nothing is known, so it is no pass."""
 import fcntl
 import json
@@ -18,10 +18,10 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]      # <root>/lanes/<lane>/tools/box.py
-SILENT_S = 60                                    # the client says something every 5 s
+SILENT_S = 60                                    # the client says something every 2 s
 LOW_GB = 10                                      # less than that free beside running jobs is said aloud
 OLD_S = 1800                                     # no job is as old as this
-# What a job may take: the box has other users, and a job ends before they do. Three builds stay under 24 of its 32 cores.
+# What a job may take: the box has other users, and a job ends before they do. The builds stay under 24 of its 32 cores.
 SHARES = {
     "build": ({"MemoryMax": "16G", "CPUQuota": "800%", "CPUWeight": 30}, 7),
     "emulator": ({"MemoryMax": "30G", "CPUWeight": 60}, 8),
@@ -115,6 +115,7 @@ def main():
     job = json.loads(sys.stdin.buffer.raw.readline())
     command, kind = job["command"], job["kind"]
     share, workers = SHARES[kind]
+    place = int(job.get("place", 1))
     unit = f"plain-{lane}.service"               # a lane begins with "android-"
     lock = open(ROOT / f"run/{lane}.lock", "a")
     try:
@@ -151,11 +152,13 @@ def main():
         "RUSTUP_HOME": ROOT / "rust/rustup", "CARGO_HOME": ROOT / "rust/cargo",
         "PATH": f"{ROOT}/jdk-17/bin:{ROOT}/rust/cargo/bin:{ROOT}/sdk/platform-tools:/usr/bin:/bin:/usr/bin/core_perl", "TMPDIR": "/tmp", "JAVA_HOME": ROOT / "jdk-17", "ANDROID_HOME": ROOT / "sdk",
         "ANDROID_USER_HOME": ROOT / "home/.android", "ANDROID_AVD_HOME": ROOT / "avd", "GRADLE_USER_HOME": ROOT / "gradle",
+        # The locks of the emulator sets are for all jobs: each has a /tmp of its own, and would take the first set and stop what runs on it.
+        "PLAIN_REMOTE_TMP": ROOT / "run",
         "PYTHONDONTWRITEBYTECODE": "1", "PLAIN_LINUX_KIND": kind, "PLAIN_LANE": lane, "PLAIN_TOOLS": here / "tools",
         # The caches are shared, a running Gradle is not.
         "GRADLE_OPTS": f"-Dorg.gradle.workers.max={workers} -Dorg.gradle.daemon.registry.base=/tmp/gradle-daemon",
-        # Our own adb server, which looks for no emulator of anybody else; ours have ports that no other server looks at.
-        "ANDROID_ADB_SERVER_PORT": "5137", "ADB_LOCAL_TRANSPORT_MAX_PORT": "5553", "ADB_MDNS_AUTO_CONNECT": "0",
+        # An adb server for each of the two emulator jobs, which looks for no emulator of anybody else; ours have ports that no other server looks at.
+        "ANDROID_ADB_SERVER_PORT": str(5136 + place), "ADB_LOCAL_TRANSPORT_MAX_PORT": "5553", "ADB_MDNS_AUTO_CONNECT": "0",
     }
     properties = {
         **share,

@@ -87,12 +87,17 @@ twin: plan 01, 2.10.
 
 A PC with x86_64 processors beside the test Macs, for JVM tests, mutants and tickets on an emulator. `scripts/linux/job.py --help` says how to hand in; `scripts/check.sh --host linux` runs tier 1 or 2 there.
 
-- **Jobs:** three builds (8 cores each) and one emulator job at a time, in the order of arrival, never two of one lane, 840 s unless `--limit` says more (1140 at most). They go through the shared queue's host `linux`.
+- **Jobs:** four at once, in the order of arrival, never two of one lane, 840 s unless `--limit` says more (1140 at most). They go through the shared queue's host `linux`.
+  `build/lead/linux-emulators` holds one number: with `2` two emulator jobs and two builds (8 cores each) run, with `1` or without the file one and three.
+- **Closing it:** the file `build/lead/linux-closed` stops what runs there within seconds, and each such job ends with 3, NOT RUN: hand it in again. Tickets that wait keep their place until the file is gone.
+- **The second emulator job** starts only with 20 GB free and a load under 32 (one for each core), and not while a simulator job runs or a measuring one (`server-load`) runs or waits. It has an
+  emulator set, ports and an adb server of its own. In the queue it has the kind `build` and `-emulator` behind its lane's name: for the box alone; on a Mac an emulator in a build job is refused.
+  When a job finds under 10 GB free, the number goes back to `1` by itself, and `build/lead/linux-memory.log` says so.
 - **`check.sh --host linux`** is for a change of few modules. All 22 modules' JVM tests take 8 minutes there, `:ui:shell` and `:engine:web-webview` 9 to 11 on an emulator each: tier 1 of a change that touches every module goes over the limit and ends red. The UI test suites have not run to their end there yet.
 - **What is tested:** the last commit, and what `--with` or `--carry` names, frozen when it is handed in. Open changes are not, and the job says so.
-- **No pass** are the ends 3 (nothing ran: the box is away or closed), 124 (over the limit) and 125 (the last line did not come back).
+- **No pass** are the ends 3 (the box is away, or was closed while the job ran), 124 (over the limit) and 125 (the last line did not come back).
 - **A job** is one unit of systemd with a home, a `/tmp` and running Gradles of its own. All it started ends with it, also when its client is gone. It sees no other project's files.
-- **Emulators** have x86_64 images with the same web views as the Macs' (124 on 35, 149 on 37.2) and ports from 5600. A job may run two side by side (`--run` twice through `scripts/linux/side-by-side.sh`, or `--run <one>,<other>`). They draw in software and take about 10 cores each: motion is slower, and a loaded box may miss frames.
+- **Emulators** have x86_64 images with the same web views as the Macs' (124 on 35, 149 on 37.2) and ports from 5600. A job may run two side by side (`--run` twice through `scripts/linux/side-by-side.sh`, or `--run <one>,<other>`); it then has both places, known by these words or by `--both`. They draw in software and take about 10 cores each: motion is slower, and a loaded box may miss frames.
 - **Only debug builds** hold x86_64. A kit's APK with arm64 code alone is taken out of the copy, and the job names it.
 - **A red test there** runs once more on a test Mac before it counts as a fault of the code. A green one counts, but not for these, which stay on the Macs or the phone:
   - the tests in `scripts/linux/mac-only.txt`; every emulator job names them at its end. A test is there only for a cause that was seen;
