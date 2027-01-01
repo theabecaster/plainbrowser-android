@@ -313,6 +313,8 @@ class EnginePool(
 
     // --- From the tab ---
 
+    internal fun afterFrame(act: () -> Unit) { val _ = later.afterFrame(act) }
+
     /** That of another tab with the same id is not this one's. */
     private fun slotOf(tab: EngineTab) = slots[tab.id]?.takeIf { it.tab === tab }
 

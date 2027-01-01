@@ -8,6 +8,7 @@ import com.plainbrowser.platform.android.AccessState
 import com.plainbrowser.platform.android.AccessState.*
 import com.plainbrowser.platform.android.SystemFeature
 import com.plainbrowser.platform.android.SystemFeature.*
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -516,6 +517,16 @@ class SitePermissionsTests {
         shell.permissions.choose(true, Camera, SITE, private)
         assertEquals(mapOf(Camera to SitePermissionValue.ALLOWED), rows(private))
         assertEquals(mapOf(Camera to SitePermissionValue.NOT_ALLOWED_HERE), rows(), "a choice in a private tab is for private tabs")
+    }
+
+    /** It is felt by this word, and a yes that could not be taken back must not feel as if it were. */
+    @Test fun aChoiceSaysWhetherItWasWritten() {
+        val said = ArrayList<Boolean>()
+        shell.permissions.choose(true, Camera, SITE, tab) { said += it }
+        shell.answers.whenKept = { throw IOException() }
+        shell.permissions.choose(false, Camera, SITE, tab) { said += it }
+        assertEquals(listOf(true, false), said)
+        assertEquals(mapOf(Camera to SitePermissionValue.ALLOWED), rows())
     }
 
     /** Another window may show the site's rows. */

@@ -47,7 +47,7 @@ class SystemSyncTests {
         until { it.titles() == listOf("a", "b", "c") }
         val database = databases.main()
         val stored = database.favorites()
-        database.moveFavorite(stored[2].id!!, 0)
+        database.moveFavorite(stored[2].id!!, emptyList())
         until { it.titles() == listOf("c", "a", "b") }
         database.renameFavorite(stored[0].id!!, "Heron")
         until { it.titles() == listOf("c", "Heron", "b") }

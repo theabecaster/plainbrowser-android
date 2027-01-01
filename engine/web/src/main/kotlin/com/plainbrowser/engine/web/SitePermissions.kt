@@ -174,10 +174,15 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         return values
     }
 
-    /** The person's choice in Site Settings, over the page of [tab]. One that is taken back ends there at once, whichever tab stands in front by then. */
-    fun choose(isAllowed: Boolean, permission: SitePermission, site: String, tab: EngineTab) {
+    /**
+     * The person's choice in Site Settings, over the page of [tab]. One that is taken back ends there at once, whichever tab stands in front by then.
+     *
+     * @param done hears whether it was written: what was not changes nothing
+     */
+    fun choose(isAllowed: Boolean, permission: SitePermission, site: String, tab: EngineTab, done: (isSaved: Boolean) -> Unit = {}) {
         scope.launch {
-            try { kept(tab.isPrivate).answers.run { remember(isAllowed, setOf(permission), site, clears()) } } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch }
+            try { kept(tab.isPrivate).answers.run { remember(isAllowed, setOf(permission), site, clears()) } } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch done(false) }
+            done(true)
             // What a page has, it has until its next load.
             if (!isAllowed && tab.tier.value != Tier.Discarded && tab.state.value.address?.let { PermissionSite.of(it, it) } == site) tab.reload()
             changed(site, tab.isPrivate)

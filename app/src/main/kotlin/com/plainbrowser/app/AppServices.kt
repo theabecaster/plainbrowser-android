@@ -14,7 +14,9 @@ import androidx.activity.result.ActivityResult
 import com.plainbrowser.core.browsercore.BackgroundWork
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
+import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.Idna
+import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SharedPage
 import com.plainbrowser.core.browsercore.SiteOverlay
@@ -24,6 +26,8 @@ import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.signposts.LaunchIntervals
+import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.core.storage.AppDatabase
 import com.plainbrowser.core.storage.AppTabs
 import com.plainbrowser.core.storage.ClearGeneration
@@ -39,7 +43,10 @@ import com.plainbrowser.core.storage.SharePlace
 import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
+import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.knownHosts
+import com.plainbrowser.core.storage.marks
+import com.plainbrowser.core.storage.removeFavorite
 import com.plainbrowser.core.storage.setIn
 import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.referencedTabIDs
@@ -63,12 +70,12 @@ import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
 import com.plainbrowser.platform.android.engineNoteFolder
 import com.plainbrowser.platform.android.importFolder
-import com.plainbrowser.platform.android.mayUseLocalNetwork
-import com.plainbrowser.platform.android.phoneNetwork
 import com.plainbrowser.platform.android.keyNames
 import com.plainbrowser.platform.android.launchFolder
-import com.plainbrowser.platform.android.phoneNotesFolder
+import com.plainbrowser.platform.android.mayUseLocalNetwork
 import com.plainbrowser.platform.android.openTasks
+import com.plainbrowser.platform.android.phoneNetwork
+import com.plainbrowser.platform.android.phoneNotesFolder
 import com.plainbrowser.platform.android.releaseMemoryWhenAsked
 import com.plainbrowser.platform.android.storeFolder
 import com.plainbrowser.platform.android.systemAccess
@@ -76,6 +83,7 @@ import com.plainbrowser.platform.android.tabStateFolder
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.feature.sheets.FavoritesModel
 import com.plainbrowser.ui.feature.sheets.HistoryModel
 import java.net.InetAddress
 import java.net.UnknownHostException
@@ -350,12 +358,35 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     internal val visits by lazyVisits
 
-    /**
-     * For one opening of the History screen. A delete goes on when the window has gone.
-     *
-     * @param profile null: the window has none that is known. Then every read and change fails, and none falls to another profile.
-     */
-    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { core().databases.database(checkNotNull(profile) { "no window" }) }, main, cleared = { Haptics.play(HapticKind.Success) })
+    /** Null to [then]: not known, which is not "no favorite". */
+    internal fun marks(page: HeldPage, then: (PageMarks?) -> Unit) {
+        val _ = main.launch { then(kept(page.profile) { it.marks(page.address) }?.run { PageMarks(isFavorite, isSaved) }) }
+    }
+
+    /** @return plays how it ended, once it has */
+    internal fun setFavorite(page: HeldPage, isOne: Boolean): () -> Unit {
+        Signposter.event(Signposts.favoriteToggle)
+        val isDone = main.async {
+            kept(page.profile) {
+                if (isOne) it.addFavorite(page.address, page.title?.trim()?.ifEmpty { null }) else it.removeFavorite(page.address)
+                true
+            } == true
+        }
+        return { val _ = main.launch { Haptics.play(if (isDone.await()) HapticKind.Success else HapticKind.NothingThere) } }
+    }
+
+    /** Null: the profile was deleted or is not known, or its file did not answer. */
+    private suspend fun <T : Any> kept(profile: ProfileID?, work: suspend (AppDatabase) -> T): T? =
+        try { store(profile)?.let { work(it) } } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
+
+    /** Fails for a window whose profile is not known (null): nothing falls to another profile. */
+    private suspend fun store(profile: ProfileID?) = core().databases.database(checkNotNull(profile) { "no window" })
+
+    /** For one opening of the Favorites screen. A change goes on when the window has gone. */
+    internal fun favorites(profile: ProfileID?) = FavoritesModel(FavoritesOfProfile { store(profile) }, main)
+
+    /** For one opening of the History screen. A delete goes on when the window has gone. */
+    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, cleared = { Haptics.play(HapticKind.Success) })
 
     /** A window leaves the screen, and Plain may end at any moment. */
     internal fun writeOwed() {

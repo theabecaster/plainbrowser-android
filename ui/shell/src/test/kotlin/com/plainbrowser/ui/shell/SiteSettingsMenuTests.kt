@@ -133,6 +133,12 @@ class SiteSettingsMenuTests {
         }
     }
 
+    @Test fun aPermissionIsFeltOnceItIsWritten() {
+        val choice = SiteChoice.Permission(SitePermission.Camera, false)
+        assertEquals("not at the tap", null, choice.haptic)
+        assertEquals(listOf(HapticKind.Selection, HapticKind.NothingThere), listOf(true, false).map(choice::felt))
+    }
+
     @Test fun whoseAppearanceItIs() {
         fun row(appearance: SiteAppearance, state: ChromeState = page) = menu(SiteFacts(appearance = appearance), state).sections.id("menu.pageAppearance") as MenuItem.More
         assertEquals(null, row(SiteAppearance()).subtitle)

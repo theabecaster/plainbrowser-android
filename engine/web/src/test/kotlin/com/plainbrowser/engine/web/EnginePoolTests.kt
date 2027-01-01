@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ScrollPlace
@@ -1203,6 +1204,86 @@ class EnginePoolTests {
         assertEquals(emptyList<String>(), engine.heard())
         assertEquals(listOf(0, 1), listOf(pool.pageCount, engine.pages.size))
         assertEquals("https://a.example/", a.state.value.address)
+    }
+
+    /** What a choice for the site still owes its page: one load, unless another has begun or the page is of another site. */
+    @Test fun anOwedReloadComesOnce() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        val site = PageOrigin.of("https://a.example/")
+        fun reloads() = engine.heard().count { it == "page 0 reloads" }
+        a.reloadOwed()
+        assertEquals(0, reloads(), "nothing is owed")
+        a.owesReload(site)
+        repeat(2) { a.reloadOwed() }
+        assertEquals(1, reloads())
+        page(0).isAt(0)
+        a.reloadOwed()
+        assertEquals(0, reloads(), "its page came")
+        a.owesReload(PageOrigin.of("https://a.example:8443/"))
+        a.reloadOwed()
+        assertEquals(0, reloads(), "another site")
+        a.owesReload(site)
+        a.load("https://a.example/next")
+        page(0).comes()
+        a.reloadOwed()
+        assertEquals(0, reloads(), "the next page has it already")
+        a.owesReload(site)
+        page(0).comes(isLoading = true)
+        page(0).goesTo("https://a.example/last")
+        a.reloadOwed()
+        assertEquals(0, reloads(), "also one that the page loads itself")
+        page(0).comes(isLoading = true)
+        a.owesReload(site)
+        page(0).goesTo("https://a.example/before")
+        a.reloadOwed()
+        assertEquals(1, reloads(), "a page that was on its way before the choice came without it")
+    }
+
+    /** An answer without a page, a file, a load that broke off: the page before it is there still, without the choice. */
+    @Test fun aLoadWithoutAPagePaysNoOwedReload() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        val site = PageOrigin.of("https://a.example/")
+        fun reloads() = engine.heard().count { it == "page 0 reloads" }
+        fun linkComesToNothing(during: () -> Unit = {}) {
+            page(0).comes(isLoading = true)
+            during()
+            page(0).comesToNothing()
+            time.frameEnds()
+        }
+        a.owesReload(site)
+        linkComesToNothing()
+        assertEquals(0, reloads(), "nobody asked for it yet")
+        a.reloadOwed()
+        assertEquals(1, reloads(), "a link")
+
+        linkComesToNothing()
+        a.reloadOwed()
+        assertEquals(1, reloads(), "the reload itself")
+        page(0).isAt(0)
+
+        a.owesReload(site)
+        a.load("https://a.example/file")
+        page(0).comesToNothing()
+        a.reloadOwed()
+        assertEquals(1, reloads(), "what the person asked for")
+        page(0).isAt(0)
+
+        a.owesReload(site)
+        linkComesToNothing(during = a::reloadOwed)
+        assertEquals(1, reloads(), "the sheet went during the load: once that has ended")
+        page(0).isAt(0)
+
+        a.owesReload(site)
+        linkComesToNothing(during = { a.reloadOwed(); a.stop() })
+        assertEquals(0, reloads(), "whoever stops a load wants none")
+        a.reloadOwed()
+        assertEquals(1, reloads(), "and the next window has it")
     }
 
     /** The load of the one that was opened again waits for the engine still, and its stop leaves it as it was. */

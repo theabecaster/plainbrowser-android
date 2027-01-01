@@ -108,8 +108,9 @@ COMPOSE = [
     ("compose: an Activity that ends takes the values along", STATE, "if (isEnding()) {", "if (false) {"),
     ("compose: each value that goes writes again", STATE, "                    isKept = true\n", ""),
     ("compose: any value that goes writes all", STATE, "if (isEnding()) {", "if (true) {"),
-    ("compose: a host that leaves writes nothing", STATE, "        values?.keep(name, all.performSave().toMap())\n", ""),
-    ("compose: a host begins with nothing", STATE, "SaveableStateRegistry(values?.composed(name), ::mayBeKept)", "SaveableStateRegistry(null, ::mayBeKept)"),
+    ("compose: a host that leaves writes nothing", STATE, "        values?.keep(name, all.performSave().toMap(), of)\n", ""),
+    ("compose: a host begins with nothing", STATE, "SaveableStateRegistry(values?.composed(name, of), ::mayBeKept)", "SaveableStateRegistry(null, ::mayBeKept)"),
+    ("compose: another profile's values come", STATE, "toMap(), of)", "toMap(), null)"),
 ]
 SETS = [
     (COMPOSE, {STATE: ["HostStateTests"]}, "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"),

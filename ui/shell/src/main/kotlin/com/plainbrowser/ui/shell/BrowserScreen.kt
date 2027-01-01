@@ -32,6 +32,7 @@ import com.plainbrowser.core.browsercore.DuoLayout
 import com.plainbrowser.core.browsercore.FieldText
 import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryMenus
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.HistoryRow
@@ -42,6 +43,7 @@ import com.plainbrowser.core.browsercore.LayoutFold
 import com.plainbrowser.core.browsercore.OpenSheet
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageGround
+import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetFacts
@@ -108,11 +110,20 @@ interface BrowserActions {
     /** The page's address, for others: without what follows a person from site to site. */
     fun copy(address: String)
 
-    /** Something was chosen in Site Settings. It is kept for [of], and never for the page that is on screen by the time it is written. */
-    fun site(choice: SiteChoice, of: PageOrigin)
+    /** Something was chosen in Site Settings. It is kept for [of], and never for the page that is on screen by the time it is written. @return what it does to that page, for when the sheet has gone */
+    fun site(choice: SiteChoice, of: PageOrigin): (() -> Unit)?
 
-    /** The page on screen, to another app. */
-    fun share()
+    /** Takes hold of the page on screen, which has this [address]. */
+    fun held(address: String): HeldPage
+
+    /** To another app. */
+    fun share(page: HeldPage)
+
+    /** What the storage says of [page], to [then] on the main thread. Null: that is not known, and nobody may act on a guess. */
+    fun marks(page: HeldPage, then: (PageMarks?) -> Unit)
+
+    /** Saves it at once. @return what the person feels of it, for when the sheet has gone */
+    fun setFavorite(page: HeldPage, isOne: Boolean): () -> Unit
 
     /** The pages that the one on screen can go back or forward to, nearest first. It may be fewer than there are, or none. */
     fun history(forward: Boolean): List<PageStep>
@@ -390,7 +401,7 @@ class BrowserScreen(
             BarButtonKind.Back -> actions.back()
             BarButtonKind.Forward -> actions.forward()
             BarButtonKind.Messages -> Unit
-            BarButtonKind.More -> open(more.stops.first())
+            BarButtonKind.More -> openWithMarks()
         }
     }
 
@@ -1074,12 +1085,35 @@ class BrowserScreen(
         try { comes() } finally { isPlaceTaken = false }
     }
 
-    private fun open(stop: SheetStop) {
+    /** What the page sheet was opened for. All that it says and does is of this page until it closes: nothing in it changes under a finger when another page comes. */
+    private class Shown(val page: HeldPage?, val marks: PageMarks?, val rules: ControlRules, val facts: PageSheetFacts)
+    private var shown: Shown? = null
+    private var reading: Any? = null
+
+    /** The sheet opens complete: whether the page is a favorite is read first, which is one row by its index. */
+    private fun openWithMarks() {
+        reading = null
+        val held = page.address?.let(actions::held)
+        if (held == null || !rules.favorite || !arePlacesReady) return open(more.stops.first())
+        val asks = Any()
+        reading = asks
+        actions.marks(held) { found ->
+            // A second tap, or something that lies over the page by now: no sheet comes late over that.
+            if (reading !== asks) return@marks
+            reading = null
+            if (!isAttachedToWindow || hasCover) return@marks
+            // Another page came meanwhile: the answer is not its.
+            if (page.address == held.address) open(more.stops.first(), held, found) else open(more.stops.first())
+        }
+    }
+
+    private fun open(stop: SheetStop, held: HeldPage? = page.address?.let(actions::held), marks: PageMarks? = null) {
         if (isPlaceTaken) return
         waiting = null
-        val model = sheetModel()
+        val model = sheetModel(marks)
         if (!more.isThere(model)) return
         pageSheet.value = model
+        shown = Shown(held, marks, rules, facts(marks))
         siteOf = PageOrigin.of(page.address.orEmpty())
         siteShown = site
         takingThePlace {
@@ -1119,9 +1153,9 @@ class BrowserScreen(
     }
 
     private fun open(name: String, feature: FeatureSheet, closed: () -> Unit = {}) = takingThePlace {
+        // On its first page, whatever an opening before remembered. One that comes back has what the person had not finished in it.
+        if (waiting?.id != name) values.forget(name)
         waiting = null
-        // On its first page, whatever an opening before remembered: also one that comes back.
-        values.forget(name)
         lateinit var opened: Feature
         val menu = lazyMenu.value
         val content = feature.content(context, SheetPlace(name, menu) { then ->
@@ -1167,13 +1201,16 @@ class BrowserScreen(
             if (field == value) return
             field = value
             // A place that waits under a finger comes alive where it stands.
-            if (isSheetOpen && feature == null) pageSheet.value = sheetModel()
+            if (isSheetOpen && feature == null) shown?.let { pageSheet.value = sheetModel(it.rules, it.facts.copy(arePlacesReady = value)) }
             // Not at once: whoever tells it may put another screen here in the same turn.
             if (value && mayReopen) post(::reopen)
         }
 
-    /** Without storage behind it yet: marks, profiles and the site's choices come with their steps. */
-    private fun sheetModel() = PageSheetModel.of(rules, page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, site = site, arePlacesReady = arePlacesReady) } ?: PageSheetFacts(arePlacesReady = arePlacesReady), isBuiltForSite = more::has)
+    /** Without all of its facts yet: profiles and the site's choices come with their steps. */
+    private fun facts(marks: PageMarks?) =
+        page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, marks = marks, site = site, arePlacesReady = arePlacesReady) } ?: PageSheetFacts(arePlacesReady = arePlacesReady)
+    private fun sheetModel(marks: PageMarks? = null) = sheetModel(rules, facts(marks))
+    private fun sheetModel(rules: ControlRules, facts: PageSheetFacts) = PageSheetModel.of(rules, facts, isBuiltForSite = more::has)
 
     private inner class SheetTaps : PageSheetActions {
         /** What leads elsewhere waits until the sheet has gone. */
@@ -1181,13 +1218,16 @@ class BrowserScreen(
             if (!sheet.isOpen) return
             when (item) {
                 PageSheetItem.SiteSettings -> openSiteMenu()
-                PageSheetItem.CopyLink -> page.address?.let(actions::copy)
+                PageSheetItem.CopyLink -> shown?.page?.let { actions.copy(it.address) }
                 PageSheetItem.Back -> close(actions::back)
                 PageSheetItem.Forward -> close(actions::forward)
                 PageSheetItem.Reload -> close(actions::reload)
                 PageSheetItem.Stop -> close(actions::stop)
-                PageSheetItem.Share -> close(actions::share)
+                PageSheetItem.Share -> shown?.page.let { held -> close { held?.let(actions::share) } }
+                // Saved at the tap: a window that Android makes anew while the sheet leaves forgets what waits for that.
+                PageSheetItem.Favorite -> shown?.run { if (page != null && marks != null) close(actions.setFavorite(page, isOne = !marks.isFavorite)) }
                 PageSheetItem.History -> close { val _ = present(HISTORY_SHEET) }
+                PageSheetItem.Favorites -> close { val _ = present(FAVORITES_SHEET) }
                 else -> error("${item.name} waits for ${item.waitsFor}")
             }
         }
@@ -1223,12 +1263,13 @@ class BrowserScreen(
 
     private fun isSameSite() = siteOf.address == PageOrigin.of(page.address.orEmpty()).address
 
-    /** A step of the zoom shows in the open menu. Everything else happens once the sheet has gone. */
+    /** A step of the zoom shows in the open menu. Any other choice is saved at once as well, and seen and felt when the sheet has gone. */
     private fun siteChosen(choice: SiteChoice) {
+        val then = if (isSameSite()) actions.site(choice, siteOf) else null
         fun act() {
             if (!isSameSite()) return
             choice.haptic?.let(Haptics::play)
-            actions.site(choice, siteOf)
+            then?.invoke()
         }
         if (choice is SiteChoice.Zoom) act() else close(::act)
     }

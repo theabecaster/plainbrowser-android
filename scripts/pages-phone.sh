@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `KeyboardOnThePhoneTest` for what a page has beside the bar and the keyboard, `SignsOnThePhoneTest` for the clock over a page, whose pictures come into `shots/signs`, `PageAreaTest` for where they
-# stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came, `StoppedPagesOnThePhoneTest` for one that Plain's rules stopped, and `HistoryInAWindowTest` for the way from More to a page; docs/plan/02, step 7.3, and 03, 2.9.1),
+# stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came, `StoppedPagesOnThePhoneTest` for one that Plain's rules stopped, and `HistoryInAWindowTest` and `FavoritesInAWindowTest` for the way from More to a page; docs/plan/02, step 7.3, and 03, 2.9.1),
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
 # and then of a tab that comes from the disk (`PagesAfterTheProcessTest`).
 #
@@ -34,7 +34,7 @@ print "Android $(on getprop ro.build.version.release | tr -d '\r'), $(on dumpsys
 run() { perl $here/lib/limit.pl $1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $2 $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r' }
 tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest,com.plainbrowser.app.KeyboardOnThePhoneTest,com.plainbrowser.app.SignsOnThePhoneTest runs=()
 # These have the sheet of More itself and the others a stand-in for it: launch words that one process cannot both have.
-sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest
+sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest,com.plainbrowser.app.FavoritesInAWindowTest
 # The first looks at the picture of Recents, where a person's own apps stand, the second tells Android which app owns a link, and the third has the computer for a neighbour: only on an emulator.
 [[ $ANDROID_SERIAL == emulator-* ]] && tests+=,com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest
 if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest sheets=; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest sheets=; elif [[ ${2:-} == signs ]]; then tests=com.plainbrowser.app.SignsOnThePhoneTest sheets=; elif [[ ${2:-} == failed ]]; then tests=com.plainbrowser.app.FailedLoadsOnThePhoneTest sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest sheets=; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2" sheets=; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi

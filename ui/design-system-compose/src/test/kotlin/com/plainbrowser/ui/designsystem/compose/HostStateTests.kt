@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.designsystem.compose
 
 import androidx.compose.runtime.saveable.SaveableStateRegistry
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.WindowMemory
 import java.util.UUID
 import org.junit.Assert.assertEquals
@@ -12,7 +13,7 @@ class HostStateTests {
     private val values = WindowMemory().values(UUID.randomUUID(), isPrivate = false)
     private var isEnding = false
 
-    private fun state() = HostState(values, "a") { isEnding }
+    private fun state(of: ProfileID? = null) = HostState(values, "a", of) { isEnding }
     private fun next(key: String = "field") = state().consumeRestored(key)
 
     /** One value of the content, as `rememberSaveable` has it. */
@@ -61,6 +62,16 @@ class HostStateTests {
         entry.unregister()
         state.keep()
         assertNull(next())
+    }
+
+    /** A profile is deleted, and its window goes on with another one, whose rows may have the same numbers. */
+    @Test fun whatStoodInAListOfOneProfileIsNotForAnother() {
+        val (work, personal) = List(2) { UUID.randomUUID() }
+        val state = state(work)
+        val _ = Remembered(state, "draft", "heron")
+        state.keep()
+        for (other in listOf(personal, null)) assertNull(state(other).consumeRestored("draft"))
+        assertEquals("heron", state(work).consumeRestored("draft"))
     }
 
     /** The next host may be made, and even be in its window, before the last one has gone: it writes last. */

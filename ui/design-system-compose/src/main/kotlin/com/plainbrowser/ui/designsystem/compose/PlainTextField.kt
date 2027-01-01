@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -40,7 +41,8 @@ import kotlinx.coroutines.delay
  * @param decorator what stands around the words, which it is given
  */
 @Composable fun PlainTextField(
-    state: TextFieldState, textStyle: TextStyle, modifier: Modifier = Modifier, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, decorator: @Composable (words: @Composable () -> Unit) -> Unit = { it() },
+    state: TextFieldState, textStyle: TextStyle, modifier: Modifier = Modifier, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, onKeyboardAction: KeyboardActionHandler? = null,
+    decorator: @Composable (words: @Composable () -> Unit) -> Unit = { it() },
 ) {
     val touches = remember { MutableInteractionSource() }
     val scroll = rememberScrollState()
@@ -57,7 +59,7 @@ import kotlinx.coroutines.delay
     }
     val color = Palette.accentOnPaper.color
     BasicTextField(
-        state, modifier, textStyle = textStyle, keyboardOptions = keyboardOptions, lineLimits = TextFieldLineLimits.SingleLine, onTextLayout = { lines.now = it },
+        state, modifier, textStyle = textStyle, keyboardOptions = keyboardOptions, onKeyboardAction = onKeyboardAction, lineLimits = TextFieldLineLimits.SingleLine, onTextLayout = { lines.now = it },
         interactionSource = touches, cursorBrush = SolidColor(Color.Transparent), scrollState = scroll,
         decorator = { words ->
             decorator {

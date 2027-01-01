@@ -138,22 +138,39 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
 
     /**
      * @param ends [MotionEvent.ACTION_CANCEL]: Android takes the gesture away, and no finger lifts
+     * @param second where a second finger comes down beside the first once that rests, and how far it goes down before it lifts again
      * @param holds runs before that
      */
-    protected fun goes(fromX: Float, fromY: Float, toX: Float, toY: Float, ends: Int = MotionEvent.ACTION_UP, holds: () -> Unit = {}) {
+    protected fun goes(fromX: Float, fromY: Float, toX: Float, toY: Float, ends: Int = MotionEvent.ACTION_UP, second: Pair<Float, Float>? = null, holds: () -> Unit = {}) {
         val down = SystemClock.uptimeMillis()
         fun touch(action: Int, part: Float) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, fromX + (toX - fromX) * part, fromY + (toY - fromY) * part, 0).run {
             source = InputDevice.SOURCE_TOUCHSCREEN
             assertTrue(instrumentation.uiAutomation.injectInputEvent(this, true))
             recycle()
         }
+        // The speed of a finger, and none at its lift.
+        fun paces() = Thread.sleep(16)
         touch(MotionEvent.ACTION_DOWN, 0f)
         for (step in 1..20) {
             touch(MotionEvent.ACTION_MOVE, step / 20f)
-            // The speed of a finger, and none at its lift.
-            Thread.sleep(16)
+            paces()
         }
-        repeat(8) { touch(MotionEvent.ACTION_MOVE, 1f); Thread.sleep(16) }
+        repeat(8) { touch(MotionEvent.ACTION_MOVE, 1f); paces() }
+        second?.let { (y, by) ->
+            fun both(action: Int, at: Float) {
+                val fingers = Array(2) { id -> MotionEvent.PointerProperties().also { it.id = id; it.toolType = MotionEvent.TOOL_TYPE_FINGER } }
+                val places = listOf(toY, at).map { place -> MotionEvent.PointerCoords().also { it.x = toX; it.y = place; it.pressure = 1f; it.size = 1f } }.toTypedArray()
+                MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 2, fingers, places, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).run {
+                    assertTrue(instrumentation.uiAutomation.injectInputEvent(this, true))
+                    recycle()
+                }
+                paces()
+            }
+            val other = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+            both(MotionEvent.ACTION_POINTER_DOWN or other, y)
+            for (step in 1..20) both(MotionEvent.ACTION_MOVE, y + by * step / 20)
+            both(MotionEvent.ACTION_POINTER_UP or other, y + by)
+        }
         holds()
         touch(ends, 1f)
     }
@@ -197,6 +214,12 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     protected fun shot(place: Rect): IntArray {
         val all = instrumentation.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
         return IntArray(place.width() * place.height()).also { all.getPixels(it, 0, place.width(), place.left, place.top, place.width(), place.height()) }
+    }
+
+    /** From the first to the last pixel of [color] in the line at [y] of the screen, in pixels from the left side of [place]. */
+    protected fun span(place: Rect, y: Int, color: Int): IntRange {
+        val line = shot(Rect(place.left, y, place.right, y + 1)).map { it and 0xFFFFFF }
+        return line.indexOf(color)..line.lastIndexOf(color)
     }
 
     /** How many pixels of [place] are within one step of each of [colors], given as 0xRRGGBB. */

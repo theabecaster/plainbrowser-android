@@ -30,10 +30,12 @@ import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.FieldText
 import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.OpenSheet
 import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageSheetCell
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetRow
@@ -82,10 +84,18 @@ class BrowserScreenTest {
 
     private fun step(title: String, address: String, offset: Int) = PageStep(title, address, offset) { asked += "step $offset" }
 
+    /** The storage: it answers at once, unless a test holds the answer. */
+    private var answersMarks: ((PageMarks?) -> Unit) -> Unit = { it(PageMarks(isFavorite = false, isSaved = false)) }
     private val actions = object : BrowserActions {
         override fun goTo(text: String): Boolean { asked += "go $text"; return true }
         override fun copy(address: String) { asked += "copy $address" }
-        override fun share() { asked += "share" }
+        override fun share(page: HeldPage) { asked += "share ${page.address}, ${page.title}" }
+        override fun held(address: String) = HeldPage(address, "Title of $address", null)
+        override fun marks(page: HeldPage, then: (PageMarks?) -> Unit) = answersMarks(then)
+        override fun setFavorite(page: HeldPage, isOne: Boolean): () -> Unit {
+            asked += "${if (isOne) "keep" else "drop"} ${page.address}, ${page.title}"
+            return { asked += "felt" }
+        }
         override fun back() { asked += "back" }
         override fun forward() { asked += "forward" }
         override fun reload() { asked += "reload" }
@@ -93,7 +103,7 @@ class BrowserScreenTest {
         override fun previousTab() { asked += "previous" }
         override fun nextTab() { asked += "next" }
         override fun newTab() { asked += "new" }
-        override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) { asked += "$choice"; keptFor += of.address }
+        override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += "$choice"; keptFor += of.address; return { asked += "seen" } }
         override fun reloadFromOrigin() { asked += "fresh" }
         override fun history(forward: Boolean) = if (forward) ahead else behind
     }
@@ -1707,7 +1717,7 @@ class BrowserScreenTest {
 
     @Test
     fun whatLeadsElsewhereWaitsUntilTheSheetHasGone() {
-        val ways = mapOf(PageSheetItem.Back to "back", PageSheetItem.Forward to "forward", PageSheetItem.Reload to "reload", PageSheetItem.Stop to "stop", PageSheetItem.Share to "share")
+        val ways = mapOf(PageSheetItem.Back to "back", PageSheetItem.Forward to "forward", PageSheetItem.Reload to "reload", PageSheetItem.Stop to "stop", PageSheetItem.Share to "share ${page.address}, Title of ${page.address}")
         for ((item, word) in ways) withMore { screen, more ->
             asked.clear()
             onMain {
@@ -1775,15 +1785,136 @@ class BrowserScreenTest {
     /** By the shell's own rule: the app's places are there without a page too. */
     @Test
     fun moreIsThereWithoutAPage() = withMore(isPageThere = false, more = FakeMore(isThere = null), arePlacesReady = false) { _, more ->
-        assertEquals(listOf(PageSheetRow.One(PageSheetCell(PageSheetItem.History, isEnabled = false))), onMain { more.model.value.rows })
+        assertEquals(listOf(PageSheetRow.Chips(listOf(PageSheetItem.History, PageSheetItem.Favorites).map { PageSheetCell(it, isEnabled = false) })), onMain { more.model.value.rows })
     }
 
     @Test
     fun thePlacesWakeInAnOpenSheet() = withMore(arePlacesReady = false) { screen, more ->
-        fun history() = more.model.value.rows.filterIsInstance<PageSheetRow.One>().single { it.cell.item == PageSheetItem.History }.cell
+        fun history() = more.model.value.rows.filterIsInstance<PageSheetRow.Chips>().single().cells.single { it.item == PageSheetItem.History }
         assertFalse(onMain { history().isEnabled })
         onMain { screen.arePlacesReady = true }
         assertTrue(onMain { history().isEnabled })
+    }
+
+    private fun FakeMore.favorite() = model.value.rows.filterIsInstance<PageSheetRow.One>().singleOrNull { it.cell.item == PageSheetItem.Favorite }?.cell
+    private fun onAPageToKeep(arePlacesReady: Boolean = true, test: (BrowserScreen, FakeMore) -> Unit) {
+        val more = FakeMore()
+        inScreen(more = more) { screen, _ ->
+            onMain {
+                screen.arePlacesReady = arePlacesReady
+                screen.show(onPage.copy(isRecordable = true), page)
+            }
+            test(screen, more)
+        }
+    }
+
+    @Test
+    fun theFavoriteChipKeepsThePageAndLetsItGo() = onAPageToKeep { screen, more ->
+        for (isOne in listOf(false, true)) {
+            answersMarks = { it(PageMarks(isFavorite = isOne, isSaved = false)) }
+            screen.press(R.id.browserMore)
+            eventually("open", true) { screen.isSheetOpen }
+            assertEquals(isOne, onMain { more.favorite()?.isOn })
+            onMain { more.actions.chosen(PageSheetItem.Favorite) }
+            assertEquals("saved at the tap", "${if (isOne) "drop" else "keep"} ${page.address}, Title of ${page.address}", asked.last())
+            eventually("felt once the sheet has gone", "felt") { asked.last() }
+        }
+    }
+
+    @Test
+    fun theSheetWaitsForTheMarksAndComesOnce() = onAPageToKeep { screen, more ->
+        val held = ArrayList<(PageMarks?) -> Unit>()
+        answersMarks = { held += it }
+        repeat(2) { screen.press(R.id.browserMore) }
+        assertFalse(onMain { screen.isSheetOpen })
+        onMain { held[0](PageMarks(isFavorite = true, isSaved = false)) }
+        assertFalse("the first tap's answer is old", onMain { screen.isSheetOpen })
+        onMain { held[1](PageMarks(isFavorite = false, isSaved = false)) }
+        eventually("open", true) { screen.isSheetOpen }
+        assertEquals(false, onMain { more.favorite()?.isOn })
+    }
+
+    /** The marks of the page that has gone say nothing of the one that came. */
+    @Test
+    fun marksOfAnotherPageAreNotShown() = onAPageToKeep { screen, more ->
+        val held = ArrayList<(PageMarks?) -> Unit>()
+        answersMarks = { held += it }
+        screen.press(R.id.browserMore)
+        onMain {
+            screen.show(onPage.copy(isRecordable = true), PillPage("https://heron.invalid/"))
+            held.single()(PageMarks(isFavorite = true, isSaved = false))
+        }
+        eventually("open", true) { screen.isSheetOpen }
+        assertNull(onMain { more.favorite() })
+    }
+
+    private val heron = PillPage("https://heron.invalid/")
+
+    /** The page goes on by itself under the open sheet: nothing in it changes under a finger, and what is tapped is for the page that it names. */
+    @Test
+    fun theSheetKeepsThePageItWasOpenedFor() {
+        val ways = mapOf(PageSheetItem.Favorite to "drop ${page.address}, Title of ${page.address}", PageSheetItem.Share to "share ${page.address}, Title of ${page.address}", PageSheetItem.CopyLink to "copy ${page.address}")
+        for ((item, word) in ways) onAPageToKeep { screen, more ->
+            asked.clear()
+            answersMarks = { it(PageMarks(isFavorite = true, isSaved = false)) }
+            screen.press(R.id.browserMore)
+            eventually("open", true) { screen.isSheetOpen }
+            val before = onMain { more.model.value }
+            onMain {
+                screen.show(onPage.copy(isRecordable = true), heron)
+                // The store says nothing new, and the sheet is made once more all the same.
+                screen.arePlacesReady = false
+                screen.arePlacesReady = true
+            }
+            frames(3)
+            assertEquals(before, onMain { more.model.value })
+            onMain { more.actions.chosen(item) }
+            eventually("$item", word) { asked.firstOrNull() }
+        }
+    }
+
+    /** Android makes the window anew while the sheet leaves. */
+    @Test
+    fun aFavoriteIsSavedThoughTheWindowGoes() = onAPageToKeep { screen, more ->
+        screen.press(R.id.browserMore)
+        eventually("open", true) { screen.isSheetOpen }
+        onMain {
+            more.actions.chosen(PageSheetItem.Favorite)
+            screen.keep()
+        }
+        eventually("gone", 0) { screen.covers().size }
+        assertEquals(listOf("keep ${page.address}, Title of ${page.address}"), asked)
+    }
+
+    /** What could not be read is not "no favorite": a tap would be a guess. */
+    @Test
+    fun marksThatCannotBeReadShowNoChip() = onAPageToKeep { screen, more ->
+        answersMarks = { it(null) }
+        screen.press(R.id.browserMore)
+        eventually("open", true) { screen.isSheetOpen }
+        assertNull(onMain { more.favorite() })
+    }
+
+    @Test
+    fun nothingComesLateOverTheField() = onAPageToKeep { screen, _ ->
+        val held = ArrayList<(PageMarks?) -> Unit>()
+        answersMarks = { held += it }
+        screen.press(R.id.browserMore)
+        onMain {
+            screen.find(R.id.browserAddress).performClick()
+            held.single()(PageMarks(isFavorite = false, isSaved = false))
+        }
+        frames(3)
+        assertFalse(onMain { screen.isSheetOpen })
+    }
+
+    /** Until the storage is there the sheet comes at once, without the chip. */
+    @Test
+    fun aSheetBeforeTheStorageWaitsForNothing() = onAPageToKeep(arePlacesReady = false) { screen, more ->
+        answersMarks = { error("asked") }
+        screen.press(R.id.browserMore)
+        eventually("open", true) { screen.isSheetOpen }
+        assertNull(onMain { more.favorite() })
     }
 
     /** What changes on the page while it is open moves no row under a finger. */
@@ -1837,15 +1968,16 @@ class BrowserScreenTest {
     private fun BrowserScreen.pressRow(id: String) = onMain { assertTrue(id, siteMenu!!.withId(id)!!.performClick()) }
     private fun View.withId(id: String): View? = if (createAccessibilityNodeInfo().viewIdResourceName == id) this else (this as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { group.getChildAt(it).withId(id) } }
 
+    /** Saved at once; the page changes when the sheet has gone. */
     @Test
-    fun aChoiceInSiteSettingsWaitsUntilTheSheetHasGone() = withSite { screen, _ ->
+    fun aChoiceInSiteSettingsIsSavedAtTheTap() = withSite { screen, _ ->
         onMain { assertTrue("over the sheet", screen.isSheetOpen && screen.indexOfChild(screen.siteMenu) > screen.indexOfChild(screen.sheet)) }
         screen.pressRow("menu.desktopSite")
         onMain {
             assertFalse("both go", screen.isSheetOpen || screen.siteMenu?.isOpen == true)
-            assertEquals("not over it", emptyList<String>(), asked)
+            assertEquals("not seen under it", listOf("Desktop(isOn=true)"), asked)
         }
-        eventually("once", listOf("Desktop(isOn=true)")) { asked.toList() }
+        eventually("once", listOf("Desktop(isOn=true)", "seen")) { asked.toList() }
         assertEquals("with its site", listOf("https://www.example.com/"), keptFor)
         eventually("and nothing lies over the page", 0) { screen.covers().size }
     }
@@ -1856,7 +1988,7 @@ class BrowserScreenTest {
         fun said() = onMain { row.createAccessibilityNodeInfo().contentDescription.toString() }
         assertEquals("Zoom, 115%, Actual Size", said())
         screen.pressRow("menu.zoomOut")
-        assertEquals(listOf("Zoom(to=1.0)"), asked)
+        assertEquals(listOf("Zoom(to=1.0)", "seen"), asked)
         onMain { screen.show(onWebPage, page, site = SiteFacts(zoom = 1.0)) }
         frames(3)
         onMain { assertTrue("both stay", screen.isSheetOpen && screen.siteMenu?.isOpen == true && row.isShown) }
@@ -1887,8 +2019,8 @@ class BrowserScreenTest {
         onMain { screen.show(onWebPage, PillPage("https://www.example.com:8443/"), site = SiteFacts()) }
         eventually("it closes", 0) { screen.covers().size }
         frames(5)
-        assertEquals(emptyList<String>(), asked)
-        assertEquals(emptyList<String>(), keptFor)
+        assertEquals("the other page does not load anew for it", listOf("Desktop(isOn=true)"), asked)
+        assertEquals(listOf("https://www.example.com/"), keptFor)
     }
 
     @Test
@@ -1910,7 +2042,7 @@ class BrowserScreenTest {
         screen.pressRow("menu.desktopSite")
         assertEquals(0, screen.leftAtTheAnswer())
         frames(5)
-        assertEquals(emptyList<String>(), asked)
+        assertEquals("kept, and nothing is seen of it", listOf("Desktop(isOn=true)"), asked)
     }
 
     /** The bar's menu was made before the sheet. */
@@ -2059,14 +2191,18 @@ class BrowserScreenTest {
         }
     }
 
-    /** Also after Android made the window anew. */
+    /** What its content keeps, such as a name half typed, is for the window that Android makes anew, and not for the next opening. */
     @Test
-    fun aFeaturesSheetComesBackOnItsFirstPage() {
+    fun aFeaturesSheetComesBackWithWhatWasNotFinished() {
         val values = WindowMemory().values(UUID.randomUUID(), isPrivate = false)
         inScreen(isFirstFrameDrawn = false, values = values, begins = { it.sheet = OpenSheet("birds"); it.keep("birds", mapOf("page" to listOf(2))) }) { screen, frame ->
             onMain(frame::drawn)
             eventually("it is back", true) { screen.birds()?.isOpen == true }
-            assertNull(onMain { values.composed("birds") })
+            assertEquals(mapOf("page" to listOf(2)), onMain { values.composed("birds") })
+            assertTrue(onMain { screen.back() })
+            eventually("and goes", 0) { screen.covers().size }
+            onMain { assertTrue(screen.present("birds")) }
+            assertNull("the next one begins anew", onMain { values.composed("birds") })
         }
     }
 

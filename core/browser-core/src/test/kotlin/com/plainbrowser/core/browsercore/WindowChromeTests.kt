@@ -33,6 +33,16 @@ class WindowChromeTests : TabStoreTesting() {
         expect(store.state().hasPage)
     }
 
+    /** Those that history takes (`LiveAddressBarData.isRecordable`). */
+    @Test fun onlyAPageOfTheWebCanBeKept() {
+        val store = makeStore()
+        store.open(url("a"))
+        for ((address, isOne) in listOf("https://a.example/" to true, "HTTP://a.example/" to true, "about:blank" to false, "data:text/html,a" to false)) {
+            expect(store.state(page = PageFacts(address)).isRecordable == isOne)
+        }
+        expect(store.state().isRecordable)
+    }
+
     @Test fun aLoadWithoutAnAddressIsNotNothing() {
         val store = makeStore()
         store.open()

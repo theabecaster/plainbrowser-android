@@ -2,7 +2,9 @@ package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.AppLinkRedirects
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
@@ -108,7 +110,10 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     internal fun keepsNothing() { kept = null }
 
     /** @param isBack it is the page that got back what is kept */
-    internal fun hasAnotherPage(isBack: Boolean) { if (!isBack || kept?.address != history.shown?.address) kept = null }
+    internal fun hasAnotherPage(isBack: Boolean) {
+        if (!isBack || kept?.address != history.shown?.address) kept = null
+        if (owed?.isOnItsWay == true) owed = null
+    }
 
     /**
      * What brings the tab back: the page that it shows, and not one that is on its way, which might be a download or never come (iOS: `Slot.committed`). Null while there
@@ -263,6 +268,28 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         goesOn()
         pool.reload(this)
     }
+    private class Owed(val site: PageOrigin) {
+        /** A load that began after the choice: its page has it. One that comes to nothing leaves the page without it. */
+        var isOnItsWay = false
+        /** The reload was asked for during that load. */
+        var isDue = false
+    }
+    private var owed: Owed? = null
+
+    /** The person chose something for [site] that the page on screen does not have yet. Any page that begins to load now has it. */
+    fun owesReload(site: PageOrigin) { owed = Owed(site) }
+
+    /** Once, by whichever window comes first. A stopped page loads anew, as by Open Anyway: a form is not sent again, and a reload of its entry would do nothing. */
+    fun reloadOwed() {
+        val owed = owed ?: return
+        owed.isDue = owed.isOnItsWay
+        if (owed.isDue) return
+        val now = state.value
+        if (PageOrigin.of(now.address.orEmpty()).address != owed.site.address) return run { this.owed = null }
+        owed.isOnItsWay = true
+        now.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain }?.let { load(it.address) } ?: reload()
+    }
+
     fun goBack() = step(-1)
     fun goForward() = step(1)
 
@@ -308,6 +335,11 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
             state.isOnItsWay && state.address == page.value.address -> state.copy(title = page.value.title)
             else -> state
         }
+        owed?.run {
+            if (next.isLoading != page.value.isLoading) isOnItsWay = next.isLoading
+            // Not in the middle of the engine's word that the load has ended.
+            if (isDue && !isOnItsWay) pool.afterFrame { if (owed === this && isDue && !isOnItsWay) reloadOwed() }
+        }
         // Under a failure without an entry lies the page before, if there was one.
         val isAlone = state.failure?.isOverPage == true && !hasShown
         page.value = next.copy(canGoBack = state.canGoBack && !isAlone || history.canGoBack, canGoForward = history.canGoForward)
@@ -317,6 +349,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     private fun PageState.reaching() = copy(canGoBack = history.canGoBack, canGoForward = history.canGoForward)
 
     internal fun goingTo(address: String) {
+        owed?.isOnItsWay = true
         if (!page.value.isLoading) {
             last = page.value
             part.value = 0.0
@@ -338,13 +371,18 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     internal fun opens() { page.value = page.value.copy(isLoading = true) }
 
     /** @param hadBegun a load that never went out leaves the tab as it was */
-    internal fun stopped(hadBegun: Boolean) { page.value = if (hadBegun) page.value.copy(isLoading = false, isOnItsWay = false) else last }
+    internal fun stopped(hadBegun: Boolean) {
+        // Whoever stops a load wants no other one now.
+        owed?.run { isOnItsWay = false; isDue = false }
+        page.value = if (hadBegun) page.value.copy(isLoading = false, isOnItsWay = false) else last
+    }
 
     internal fun progressed(value: Double) { part.value = value }
 
     internal fun put(tier: Tier) {
         level.value = tier
         if (tier != Tier.Discarded) return
+        owed = null
         // A page that was on its way ends with the view: the tab is on the one that it showed.
         val shown = history.shown?.takeIf { !history.isNext }
         if (!page.value.isExpired) page.value = PageState(shown?.address ?: page.value.address, if (shown == null || shown.address == page.value.address) page.value.title else shown.title.orEmpty()).reaching()

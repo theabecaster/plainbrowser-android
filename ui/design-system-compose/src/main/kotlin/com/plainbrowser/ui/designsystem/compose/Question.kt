@@ -12,24 +12,39 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.plainbrowser.ui.designsystem.BorderedButton
+import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
@@ -37,8 +52,12 @@ import com.plainbrowser.ui.designsystem.TextStyle
 /**
  * A question with its answers, in the order they stand (FeatureUI/Passport/AccessibleQuestion.swift). [cancel] stands last, and is the answer of whoever
  * pulls the sheet down or goes back.
+ *
+ * @property field a line of text that the first answer takes, with its name: the keyboard's Done gives that answer
  */
-class Question(val title: String, val message: String?, val answers: List<Answer>, val cancel: String, val cancelled: () -> Unit = {}) {
+class Question(val title: String, val message: String?, val answers: List<Answer>, val cancel: String, val field: Field? = null, val cancelled: () -> Unit = {}) {
+    class Field(val name: String, val text: TextFieldState)
+
     class Answer(val title: String, val isDestructive: Boolean = false, val id: String? = null, val action: () -> Unit)
 
     companion object {
@@ -48,6 +67,22 @@ class Question(val title: String, val message: String?, val answers: List<Answer
         fun isSheet(fontScale: Float) = fontScale >= SHEET_FROM
     }
 }
+
+/** What is being typed in a question about the row [id] of a list. */
+class RowDraft private constructor(val id: Long, val text: TextFieldState) {
+    constructor(id: Long, text: String) : this(id, TextFieldState(text))
+
+    internal companion object {
+        /** The row with its text: one without the other could put the words of one row into the question about the next. */
+        val saver = Saver<RowDraft?, Any>(
+            save = { draft -> draft?.run { arrayListOf<Any>(id, "${text.text}", text.selection.start, text.selection.end) } },
+            restore = { kept -> (kept as? List<*>)?.let { (id, text, start, end) -> RowDraft(id as Long, TextFieldState(text as String, TextRange(start as Int, end as Int))) } },
+        )
+    }
+}
+
+/** The question that a sheet asks about one of its rows, null while there is none. It is there again in a window that Android has made anew. */
+@Composable fun rememberRowDraft(): MutableState<RowDraft?> = rememberSaveable(stateSaver = RowDraft.saver) { mutableStateOf(null) }
 
 /** One answer for one question: the first one counts, and it happens once the sheet is gone, so what it opens never meets the sheet. */
 class QuestionTurns(private val question: Question, private val leave: () -> Unit) {
@@ -86,6 +121,7 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
             ) {
                 Text(question.title, Modifier.semantics { heading() }, style = style(TextStyle.Title2, Palette.ink).copy(fontWeight = FontWeight.Bold))
                 question.message?.let { Text(it, style = style(TextStyle.Body, Palette.inkSecondary)) }
+                question.field?.let { QuestionField(it) { question.answers.firstOrNull()?.let(turns::choose) } }
             }
         },
         {
@@ -125,7 +161,25 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
         turns
     }
     PlainDialog(turns::cancel) {
-        QuestionContent(question, turns, Modifier.widthIn(max = 360.dp).clip(RoundedCornerShape(SheetList.corner.dp)).background(Palette.paperCard.color))
+        QuestionContent(question, turns, Modifier.semantics { testTagsAsResourceId = true }.widthIn(max = 360.dp).clip(RoundedCornerShape(SheetList.corner.dp)).background(Palette.paperCard.color))
+    }
+}
+
+@Composable private fun QuestionField(field: Question.Field, done: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { val _ = focus.requestFocus() }
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Palette.ink.color.copy(alpha = 0.07f)).heightIn(min = Metrics.tapTarget.dp).padding(horizontal = Spacing.l.dp),
+        Alignment.CenterStart,
+    ) {
+        PlainTextField(
+            field.text, style(TextStyle.Body, Palette.ink),
+            Modifier.fillMaxWidth().padding(vertical = Spacing.s.dp).focusRequester(focus).semantics { contentDescription = field.name }.testTag("question.field"),
+            KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), onKeyboardAction = { done() },
+        ) { words ->
+            if (field.text.text.isEmpty()) Text(field.name, style = style(TextStyle.Body, Palette.placeholderInk), maxLines = 1)
+            words()
+        }
     }
 }
 

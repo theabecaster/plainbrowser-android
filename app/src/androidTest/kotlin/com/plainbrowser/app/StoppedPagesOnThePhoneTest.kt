@@ -188,6 +188,33 @@ class StoppedPagesOnThePhoneTest : PagesTest(hasFieldSheet = false) {
         }
     }
 
+    /** The choice is saved at the tap, and its page loads under it once, though Android makes the window anew before the sheet has gone. */
+    @Test fun aChoiceReachesThePageThroughANewWindow(): Unit = HapticsOnThePhoneTest.Site("<title>bittern</title>").use { site ->
+        val id = onMain { windows.store.open(url = "http://127.0.0.1:${site.port}/", window = first.id) }
+        fun rests() = eventually("the page", { "${site.asked.get()}" }) { true.takeIf { windows.store.tabs[id]?.title == "bittern" && !tab(id).state.value.isLoading } }
+        first.leaveField()
+        rests()
+        assertEquals(1, site.asked.get())
+        try {
+            openSettings()
+            val old = first
+            onMain {
+                assertTrue(old.menuRow("menu.blocking")!!.performClick())
+                old.recreate()
+            }
+            val next = eventually("the next Activity") { (windows.live(old.id) as BrowserActivity?)?.takeIf { it !== old } }
+            eventually("it loads again", { "${site.asked.get()}" }) { true.takeIf { site.asked.get() == 2 } }
+            rests()
+            val again = next.madeAnew()
+            rests()
+            openSettings(again)
+            assertFalse("blocking is off", isOn("menu.blocking", again))
+            assertEquals("once", 2, site.asked.get())
+        } finally {
+            forgetAll()
+        }
+    }
+
     /** There is nothing to go back to. What a private tab opens anyway holds for private tabs alone. */
     @Test fun aStoppedPageInANewPrivateTab(): Unit = stopped().use { site ->
         first.goPrivate()

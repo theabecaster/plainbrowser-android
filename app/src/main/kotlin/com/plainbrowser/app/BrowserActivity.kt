@@ -40,12 +40,14 @@ import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FaviconRules
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
+import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.LinkTracking
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageFacts
+import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PagePopups
 import com.plainbrowser.core.browsercore.PermissionSite
@@ -99,10 +101,12 @@ import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import com.plainbrowser.ui.feature.sheets.PageListActions
+import com.plainbrowser.ui.feature.sheets.favoritesSheet
 import com.plainbrowser.ui.feature.sheets.historySheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.DidYouMeanView
+import com.plainbrowser.ui.shell.FAVORITES_SHEET
 import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
@@ -115,6 +119,7 @@ import com.plainbrowser.ui.shell.WindowReader
 import kotlin.coroutines.resume
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -233,6 +238,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Somebody may have been in the settings.
         localNetwork = null
         localNetworkMayHaveChanged()
+        // A window that is saved forgets what waits for its sheet to go.
+        watched?.reloadOwed()
         readSite(isAnew = true)
         ahead?.seen(true)
     }
@@ -694,6 +701,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
         val tab = shown.firstOrNull()
         val isAnother = tab !== watched
+        // A choice that the window before this one had no time for.
+        if (isAnother) tab?.reloadOwed()
         // First: what waited for this window goes on at once, and may have something to say in it.
         watched = tab
         engines?.show(shown)
@@ -818,11 +827,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
     }
 
-    private fun choose(choice: SiteChoice.Permission, of: PageOrigin) {
-        val tab = watched ?: return
-        val site = PermissionSite.of(of.address, of.address) ?: return
+    private fun choose(choice: SiteChoice.Permission, of: PageOrigin): (() -> Unit)? {
+        val tab = watched ?: return null
+        val site = PermissionSite.of(of.address, of.address) ?: return null
         Signposter.event(Signposts.sitePermissionChange)
-        services.permissions.choose(choice.isAllowed, choice.of, site, tab)
+        val isSaved = CompletableDeferred<Boolean>()
+        services.permissions.choose(choice.isAllowed, choice.of, site, tab) { val _ = isSaved.complete(it) }
+        return { val _ = lifecycleScope.launch { Haptics.play(choice.felt(isSaved.await())) } }
     }
 
     /** The site may have another answer. */
@@ -909,7 +920,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
             Haptics.play(HapticKind.Success)
         }
-        override fun share() = sharePage()
+        override fun held(address: String) = HeldPage(address, titleOf(address), profile)
+        override fun share(page: HeldPage) = sharePage(page)
+        override fun marks(page: HeldPage, then: (PageMarks?) -> Unit) = services.marks(page, then)
+        /** A page that was still loading may have got its title since. */
+        override fun setFavorite(page: HeldPage, isOne: Boolean) = services.setFavorite(page.copy(title = page.title ?: titleOf(page.address)), isOne)
         override fun back() = goBack()
         override fun forward() { watched?.goForward() }
         override fun reload() { watched?.reload() }
@@ -929,18 +944,20 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun nextTab() = step(1)
         override fun newTab() { windows.store.open(window = id, isPrivate = isPrivate) }
         /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
-        override fun site(choice: SiteChoice, of: PageOrigin) {
+        override fun site(choice: SiteChoice, of: PageOrigin): (() -> Unit)? {
             if (choice is SiteChoice.Permission) return choose(choice, of)
-            if (choice is SiteChoice.Popups) return allowPopups(choice.isAllowed, of)
-            if (choice is SiteChoice.PhoneSettings) return openSettings(choice.of)
+            if (choice is SiteChoice.Popups) return null.also { allowPopups(choice.isAllowed, of) }
+            if (choice is SiteChoice.PhoneSettings) return { openSettings(choice.of) }
             val sites = services.blocking
             when (choice) {
                 is SiteChoice.Blocking -> Signposter.interval(Signposts.contentBlockingSiteToggle) { sites.blockingOff.set(of.host, isIn = !choice.isOn, isPrivate) }
                 SiteChoice.ForgetOpenedPages -> Signposter.interval(Signposts.openPageAnyway) { sites.openedPages.set(of.host, isIn = false, isPrivate) }
                 else -> error("Site Settings has no such row yet")
             }
-            // A stopped page loads anew, as by Open Anyway: a form is not sent again, and a reload of its entry would do nothing.
-            watched?.let { tab -> tab.state.value.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain }?.let { tab.load(it.address) } ?: tab.reload() }
+            // By the tab, which outlives this window.
+            val tab = watched ?: return null
+            tab.owesReload(of)
+            return tab::reloadOwed
         }
     }
 
@@ -951,14 +968,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, permissions = sitePermissions, popups = popups(watched?.takeIf { it.id == windows.store.selectedTabID(id) }))
     }
 
+    /** Null: the page on screen is another one, still loads, or failed. */
+    private fun titleOf(address: String): String? =
+        watched?.takeIf { state.condition == PageCondition.Loaded && it.state.value.address == address }?.let { windows.store.tabs[it.id] }?.title?.ifBlank { null }
+
     /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */
-    private fun sharePage() {
-        val tab = watched ?: return
-        val page = tab.state.value
-        val address = page.address ?: return
+    private fun sharePage(page: HeldPage) {
         Signposter.event(Signposts.share)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(address, LinkTracking.Use.Sharing))
-        windows.store.tabs[tab.id]?.title?.takeIf { page.failure == null && it.isNotEmpty() }?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, LinkTracking.cleaned(page.address, LinkTracking.Use.Sharing))
+        (page.title ?: titleOf(page.address))?.let { send.putExtra(Intent.EXTRA_TITLE, it).putExtra(Intent.EXTRA_SUBJECT, it) }
         privateCover.rule.ourSheetOpens()
         startActivity(Intent.createChooser(send, null))
     }
@@ -1025,7 +1043,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private val features = FeatureSheets { name ->
         when (name) {
             HISTORY_SHEET -> FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
-                historySheet(context, place.name, place.menu, services.history(profile), PagesOf(place))
+                historySheet(context, place.name, place.menu, services.history(profile), PagesOf(place), profile)
+            }
+            FAVORITES_SHEET -> FeatureSheet(Words.string.s_favorites_7a1f2a83, Signposts.favoritesEditorOpen) { context, place ->
+                favoritesSheet(context, place.name, place.menu, services.favorites(profile), PagesOf(place), profile)
             }
             else -> null
         }

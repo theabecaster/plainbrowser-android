@@ -777,6 +777,7 @@ decides the rest.
 - **In higher contrast the word that deletes is ours:** a quarter of the way to black by day and to white by night, so it has 4.5 to 1 and more on its button and on paper. On menus and cards it stays the iPhone's red.
 - **A toast's long action keeps the iPhone's 8 dp to the paper's edge,** where the sentence has 16. No action of the iPhone is long enough to show it.
 - **The iPhone's palette row in Listen's menu is not in our menu yet.** It comes with Listen.
+- **Nothing lies over a row that stands open.** It takes the closing tap itself, and its button is one of its own for TalkBack, Switch Access and Voice Access. A surface over the row would hide both from them.
 
 ## 2026-12-28: Our own sheet (SP-11, P3-05)
 
@@ -2201,7 +2202,11 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 
 - **One rule for More: a sheet without a single row is not offered, and then the bar has no More** (`MoreSheet.isThere`). The iPhone's Start page always has the places in it. Here they come one by one with their steps, and More comes back by itself with the first of them.
 - **The whole order of the iPhone's sheet is in the model from the start.** An item whose part is missing names the step that builds it (`waitsFor`). Tests check the full order and what stands today, so a step changes one line and one case.
-- **The sheet keeps the model it opened with,** as on the iPhone: a page that ends loading moves no row under a finger.
+- **The sheet keeps the model and the page it opened with,** as on the iPhone: nothing in it changes under a finger, also when another page comes beneath it. Favorite, Copy Link, Share and Site
+  Settings act on that page (`HeldPage`); Back, Forward, Reload and Stop act on the tab.
+- **A tap is saved at once,** and only what is seen and felt of it waits for the sheet to go: Android may make the window anew in between. The reload that a choice in Site Settings brings is then
+  owed by the tab, and comes once (`EngineTab.reloadOwed`). Only a page that came pays it: a load that ends in a file or in nothing does not. A permission is felt once it is written, and
+  otherwise as what could not be done. Marks that could not be read show no chip.
 - **What a tap leads to waits until the sheet has gone. The address field does not:** it starts as the sheet begins to go, and has the keys from that moment (`PlainSheet.handOver`). The sheet still lies over it and takes no touch.
 - **The sheet has one size of text, the phone's usual one** (`gridLimit` in PageSheet.swift). A finger that rests on a cell shows it large, as in the bar.
 - **Tests of the window have a field behind More** (`-PlainFieldSheet`, debug and measured builds): what is typed in a sheet must come back, and the page sheet has nothing to type in.
@@ -2209,10 +2214,12 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
   place of the one sheet, not a view of its own: a window that is folded with it open keeps its content, its focus and its Back. No finger drags it, and Back closes it without a preview.
 - **The five chips' words shrink together to 0.85** (`pageSheetChipScale`) before one is cut: many Android phones are 360 dp wide.
 - **Site Settings is a menu over the sheet, at its row** (`SiteSettingsMenu`). A step of the zoom shows in the open menu, whose rows stay the same views, so the keys and TalkBack keep their
-  place. Every other choice closes the menu and the sheet, and happens once the sheet has gone.
+  place. Every other choice is saved at once and closes the menu and the sheet; the page changes once the sheet has gone.
 - **A choice in Site Settings counts only for the origin that it was opened for,** scheme and port included, and goes on together with it (`BrowserActions.site`). Whoever keeps it writes to that
   one, never to the page on screen by then. A page can go elsewhere by itself while the menu is open; then nothing changes.
-- **A feature's sheet has a name, and that name is all a window keeps of it** (`FeatureSheets`, `BrowserScreen.present`). After Android has ended or rebuilt the window it opens on its first page.
+- **A feature's sheet has a name, and that name is all that Android keeps of it** (`FeatureSheets`, `BrowserScreen.present`). After Android has ended Plain it opens on its first page. In a window
+  that is only rebuilt it also has what its content remembers as unfinished, such as a name half typed (`rememberRowDraft`), if it is
+  still on the same profile.
   The iPhone keeps nothing. A name that a version does not know opens nothing, and there is never a second sheet over the first: the place is taken before anything that ends
   for it can ask for another.
 - **A sheet that leaves goes,** whatever ends its motion on the way: a new size or shape of the window takes it out of sight at once.

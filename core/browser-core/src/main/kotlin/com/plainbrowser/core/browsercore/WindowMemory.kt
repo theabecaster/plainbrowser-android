@@ -12,16 +12,21 @@ data class OpenSheet(val id: String, val stop: String = "") {
 
 /** What one window shows and no store holds, in one of its two modes. */
 class WindowValues internal constructor(address: FieldText? = null, sheet: OpenSheet? = null) {
-    private val composed = HashMap<String, Map<String, List<Any?>>>()
+    private class Composed(val of: ProfileID?, val values: Map<String, List<Any?>>)
+    private val composed = HashMap<String, Composed>()
     private var isGone = false
     var address = address
         set(value) { if (!isGone) field = value }
     var sheet = sheet
         set(value) { if (!isGone) field = value }
 
-    /** What Compose remembered in [host], under Compose's own keys. */
-    fun composed(host: String): Map<String, List<Any?>>? = composed[host]
-    fun keep(host: String, values: Map<String, List<Any?>>) { if (!isGone) composed[host] = values }
+    /**
+     * What Compose remembered in [host], under Compose's own keys.
+     *
+     * @param of the profile whose things [host] lists. The window may have another one by now, and what was typed over a row of the first is nothing for the second
+     */
+    fun composed(host: String, of: ProfileID? = null): Map<String, List<Any?>>? = composed[host]?.takeIf { it.of == of }?.values
+    fun keep(host: String, values: Map<String, List<Any?>>, of: ProfileID? = null) { if (!isGone) composed[host] = Composed(of, values) }
     fun forget(host: String) { composed -= host }
 
     /** An old screen may still hold these, and writes once more as it goes. */

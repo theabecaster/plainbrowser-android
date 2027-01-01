@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.platform.strings.R as Words
@@ -88,8 +89,8 @@ interface PageListActions {
 }
 
 /** The History sheet (HistoryView.swift, FE-008): the visits by day, with a search; a tap opens a page, a swipe or its menu deletes it. */
-fun historySheet(context: Context, name: String, menu: PlainMenu, model: HistoryModel, actions: PageListActions): SheetContent =
-    ComposeSheetContent(context, name) { foot -> CompositionLocalProvider(LocalPlainMenu provides menu) { HistoryScreen(model, actions, foot) } }
+fun historySheet(context: Context, name: String, menu: PlainMenu, model: HistoryModel, actions: PageListActions, of: ProfileID?): SheetContent =
+    ComposeSheetContent(context, name, of) { foot -> CompositionLocalProvider(LocalPlainMenu provides menu) { HistoryScreen(model, actions, foot) } }
 
 @Composable internal fun HistoryScreen(model: HistoryModel, actions: PageListActions, foot: Dp) {
     val state by model.state.collectAsState()
@@ -183,7 +184,7 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
 @Composable private fun failure(told: () -> Unit): Question {
     val words = stringResource(Words.string.s_plain_couldnt_change_your_history_try_ag_a9220e26)
     val ok = stringResource(Words.string.s_ok_565339bc)
-    return remember { Question(words, null, emptyList(), ok, told) }
+    return remember { Question(words, null, emptyList(), ok, cancelled = told) }
 }
 
 @Composable private fun VisitList(state: HistoryState, foot: Dp, model: HistoryModel, actions: PageListActions, first: LazyListScope.() -> Unit) {
@@ -196,13 +197,13 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
         state.days.forEachIndexed { at, day ->
             item("day ${day.date}", "day") { CardTitle(dayName(day.date, state.today), Modifier.animateItem(placementSpec = place.spec()).padding(top = if (at == 0) 0.dp else SheetList.gap.dp)) }
             itemsIndexed(day.rows, { _, row -> row.id }, { _, _ -> "visit" }) { index, row ->
-                VisitLine(row, state.zone, CardPlace.of(index, day.rows.size), swiped, model, actions, Modifier.animateItem(placementSpec = place.spec()))
+                VisitLine(row, day.rows.getOrNull(index + 1)?.id, state.zone, CardPlace.of(index, day.rows.size), swiped, model, actions, Modifier.animateItem(placementSpec = place.spec()))
             }
         }
     }
 }
 
-@Composable private fun VisitLine(row: VisitRow, zone: ZoneId, place: CardPlace, swiped: SwipedRows, model: HistoryModel, actions: PageListActions, modifier: Modifier) {
+@Composable private fun VisitLine(row: VisitRow, next: Long?, zone: ZoneId, place: CardPlace, swiped: SwipedRows, model: HistoryModel, actions: PageListActions, modifier: Modifier) {
     val context = LocalContext.current
     val anchor = rememberMenuAnchor(row.id)
     val open = stringResource(Words.string.s_open_ed077f3d)
@@ -214,7 +215,7 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
         Signposter.event(Signposts.historyOpen)
         actions.open(row.url)
     }
-    SwipeRow(row.id, swiped, place, modifier.anchors(anchor), end = SwipeAction(delete, Palette.destructive) { model.delete(row) }) {
+    SwipeRow(row.id, swiped, place, modifier.anchors(anchor), next, end = SwipeAction(delete, Palette.destructive) { model.delete(row) }) {
         CardRow(place, id = "historyRow", onClick = opens, onLongPress = {
             swiped.close()
             anchor.open(

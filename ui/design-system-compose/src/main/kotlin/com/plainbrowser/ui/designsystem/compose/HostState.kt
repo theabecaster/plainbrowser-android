@@ -3,6 +3,7 @@ package com.plainbrowser.ui.designsystem.compose
 import android.os.Parcelable
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.snapshots.SnapshotMutableState
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.WindowValues
 import java.io.Serializable
 
@@ -16,16 +17,17 @@ import java.io.Serializable
  * Compose names a value by the place in the source that remembers it, and by nothing else. So the content of one [name] has to be composed from one place:
  * a sheet that two places show would come back without its texts.
  *
+ * @param of the profile whose things it lists, null for none: only a host of the same one begins with them
  * @param isEnding whether the Activity is on its way out
  */
-internal class HostState(private val values: WindowValues?, private val name: String, private val isEnding: () -> Boolean) : SaveableStateRegistry {
-    private val all = SaveableStateRegistry(values?.composed(name), ::mayBeKept)
+internal class HostState(private val values: WindowValues?, private val name: String, private val of: ProfileID? = null, private val isEnding: () -> Boolean) : SaveableStateRegistry {
+    private val all = SaveableStateRegistry(values?.composed(name, of), ::mayBeKept)
     private var isKept = false
 
     /** The host leaves its window. */
     fun keep() {
         if (isKept) return
-        values?.keep(name, all.performSave().toMap())
+        values?.keep(name, all.performSave().toMap(), of)
     }
 
     override fun registerProvider(key: String, valueProvider: () -> Any?): SaveableStateRegistry.Entry {

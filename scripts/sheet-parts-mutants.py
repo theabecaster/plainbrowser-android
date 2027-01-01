@@ -15,7 +15,7 @@ import mutants
 FITTED, PRESENCE, MENU, PLACE, LABEL = (name + ".kt" for name in ("FittedSheet", "MenuPresence", "Menu", "MenuPlacement", "LargeLabel"))
 STOPS, BUTTON = "SheetStops.kt", "BorderedButton.kt"
 HELD, COVER, ROOM, KEYS = (name + ".kt" for name in ("HeldFinger", "Cover", "SheetRoom", "KeyboardMove"))
-HEADER, ROWS, QUESTION, SWIPE = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question", "SwipeRules"))
+HEADER, ROWS, QUESTION, SWIPE, REORDER = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question", "SwipeRules", "ReorderRules"))
 
 VIEWS = [
     ("fitted: a low window has the gap", FITTED, "if (isCompactHeight) room * FixedChoices.compactHeightSheetFraction else ", ""),
@@ -171,6 +171,8 @@ COMPOSE = [
     ("question: twice", QUESTION, "        if (isOver) return\n        isOver = true", "        isOver = true"),
     ("question: pulled down says nothing", QUESTION, "(answer ?: question.cancelled)()", "answer?.invoke()"),
     ("question: a sheet too late", QUESTION, "fontScale >= SHEET_FROM", "fontScale > SHEET_FROM"),
+    ("reorder: a held row forgets the rows further up", REORDER, "after.firstNotNullOfOrNull { before", "after.take(1).firstNotNullOfOrNull { before"),
+    ("reorder: a held row lies above its neighbour", REORDER, "?.plus(1) ?: 0", " ?: 0"),
     ("swipe: a throw acts", SWIPE, "abs(at) >= width * ACTS_FROM", "abs(at + speed * GOES_ON) >= width * ACTS_FROM"),
     ("swipe: acts on its way back", SWIPE, " && speed * at.sign >= 0", ""),
     ("swipe: acts too early", SWIPE, "ACTS_FROM = 0.6f", "ACTS_FROM = 0.59f"),
@@ -183,7 +185,7 @@ COMPOSE = [
 
 if sys.argv[1:2] == ["compose"]:
     del sys.argv[1]
-    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"]},
+    sys.exit(mutants.main("sheet-rows-mutants", COMPOSE, {HEADER: ["HeaderPlaceTests"], ROWS: ["ListRulesTests"], QUESTION: ["QuestionTurnsTests", "QuestionPlaceTests"], SWIPE: ["SwipeRulesTests"], REORDER: ["ReorderRulesTests"]},
                           "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
 sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
                                                      PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],

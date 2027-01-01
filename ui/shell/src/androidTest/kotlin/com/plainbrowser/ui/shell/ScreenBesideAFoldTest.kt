@@ -44,7 +44,10 @@ class ScreenBesideAFoldTest {
     private object Nothing : BrowserActions {
         override fun goTo(text: String) = true
         override fun copy(address: String) = Unit
-        override fun share() = Unit
+        override fun held(address: String) = com.plainbrowser.core.browsercore.HeldPage(address, null, null)
+        override fun marks(page: com.plainbrowser.core.browsercore.HeldPage, then: (com.plainbrowser.core.browsercore.PageMarks?) -> Unit) = then(null)
+        override fun setFavorite(page: com.plainbrowser.core.browsercore.HeldPage, isOne: Boolean) = {}
+        override fun share(page: com.plainbrowser.core.browsercore.HeldPage) = Unit
         override fun back() = Unit
         override fun forward() = Unit
         override fun reload() = Unit
@@ -52,7 +55,7 @@ class ScreenBesideAFoldTest {
         override fun previousTab() = Unit
         override fun nextTab() = Unit
         override fun newTab() = Unit
-        override fun site(choice: com.plainbrowser.core.browsercore.SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) = Unit
+        override fun site(choice: com.plainbrowser.core.browsercore.SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) = null
         override fun reloadFromOrigin() = Unit
         override fun history(forward: Boolean) = emptyList<PageStep>()
     }

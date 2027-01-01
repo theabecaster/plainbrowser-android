@@ -34,17 +34,31 @@ class FavoritesTests {
     @Test fun moveRenameAndRemoveKeepPositionsDense() = inMemory { database ->
         val ids = listOf("a", "b", "c", "d").map { database.addFavorite("https://$it.example", it).id!! }
         suspend fun titles() = database.favorites().also { assertEquals(it.indices.toList(), it.map(Favorite::position)) }.map { it.title }
-        database.moveFavorite(ids[3], 0)
+        database.moveFavorite(ids[3], emptyList())
         assertEquals(listOf("d", "a", "b", "c"), titles())
-        assertTrue(runCatching { database.moveFavorite(ids[3], 99) }.isSuccess, "past the end")
+        database.moveFavorite(ids[3], listOf(ids[2], ids[1], ids[0]))
         assertEquals(listOf("a", "b", "c", "d"), titles())
-        database.moveFavorite(12_345, 0)
+        database.moveFavorite(12_345, emptyList())
         assertEquals(listOf("a", "b", "c", "d"), titles())
         database.removeFavorite(ids[1])
         database.renameFavorite(ids[2], "C")
         assertEquals(listOf("a", "C", "d"), titles())
         database.removeFavorite("https://a.example")
         assertEquals(listOf("C", "d"), titles())
+    }
+
+    /** Another window took the row before the new place away, and put one on top, while the finger held this one. */
+    @Test fun aMoveGoesBehindTheNearestRowThatIsStillThere() = inMemory { database ->
+        val (a, b, c, d) = listOf("a", "b", "c", "d").map { database.addFavorite("https://$it.example", it).id!! }
+        suspend fun titles() = database.favorites().map { it.title }
+        val e = database.addFavorite("https://e.example", "e").id!!
+        database.moveFavorite(e, emptyList())
+        database.removeFavorite(c)
+        database.moveFavorite(a, after = listOf(c, b))
+        assertEquals(listOf("e", "b", "a", "d"), titles())
+        database.removeFavorite(b)
+        database.moveFavorite(d, after = listOf(b, c))
+        assertEquals(listOf("d", "e", "a"), titles(), "none is left: on top")
     }
 
     @Test fun addressBarCandidatesIncludeMatchingFavoritesWithFrecency() = inMemory { database ->

@@ -74,11 +74,11 @@ suspend fun AppDatabase.removeFavorite(url: String) = writer.write { db ->
     renumber(db, favoriteIDs(db))
 }
 
-/** To the place [index], or the nearest there is. The others make room. */
-suspend fun AppDatabase.moveFavorite(id: Long, index: Int) = writer.write { db ->
+/** To behind the first of [after] that is still there, or to the top: another app may have changed the list since the person saw it. */
+suspend fun AppDatabase.moveFavorite(id: Long, after: List<Long>) = writer.write { db ->
     val others = favoriteIDs(db).toMutableList()
     if (others.remove(id)) {
-        others.add(index.coerceIn(0, others.size), id)
+        others.add(after.firstNotNullOfOrNull { before -> others.indexOf(before).takeIf { it >= 0 } }?.plus(1) ?: 0, id)
         renumber(db, others)
     }
 }

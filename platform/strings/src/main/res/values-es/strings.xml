@@ -680,6 +680,8 @@
     <string name="s_links_9024c197">Enlaces</string>
     <string name="s_links_from_every_app_open_here_with_bloc_82d77c0f">Los enlaces de todas las apps se abren aquí, con el bloqueo activado.</string>
     <string name="s_links_from_every_app_open_here_with_bloc_88ca441d">Los enlaces de cada app se abren aquí, con el bloqueo activado.</string>
+    <string name="s_list_movedown_3ee20720">Bajar</string>
+    <string name="s_list_moveup_c574d154">Subir</string>
     <string name="s_listen_to_page_a44b045e">Escuchar página</string>
     <string name="s_load_more_3f06cd33">Cargar más</string>
     <string name="s_loading_dc380888">Cargando</string>
@@ -1341,7 +1343,7 @@
     <string name="s_shaker_and_vibraphone_d8aa3211">Shaker y vibráfono</string>
     <string name="s_share_29887a5f">Compartir</string>
     <string name="s_share_51fc2d24">Compartir…</string>
-    <string name="s_share_addtofavorites_f68d4154">Añadir %1$,d a Favoritos</string>
+    <string name="s_share_addtofavorites_f68d4154">Agregar %1$,d a Favoritos</string>
     <string name="s_share_my_link_9594c85d">Compartir mi enlace</string>
     <string name="s_share_plain_51b2fed1">Compartir Plain</string>
     <string name="s_shared_e3c4b39d">Compartido</string>

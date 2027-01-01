@@ -21,8 +21,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     Translate("menu.translate", "02 7.22"),
     Share("menu.share"),
 
-    // A page that was kept shows nowhere before those steps; P3-09 is its second part, the favorites under the field.
-    Favorite("menu.favorite", "03 P3-09"),
+    Favorite("menu.favorite"),
     ReadLater("menu.readLater", "03 P3-40"),
     Package("menu.savePackage", "02 7.22"),
     Send("menu.sendInPlain", "05"),
@@ -50,7 +49,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     History("menu.history"),
     ReadingList("menu.readingList", "03 P3-40"),
     Packages("menu.packages", "03 P3-41"),
-    Favorites("menu.editFavorites", "03 P3-40"),
+    Favorites("menu.editFavorites"),
     Settings("menu.settings", "03 P3-40"),
 }
 
@@ -81,6 +80,11 @@ enum class SiteSettingsItem(val id: String, val waitsFor: String? = null) {
 
 /** What the storage says of a page. Read before the sheet opens, so that it opens complete. */
 data class PageMarks(val isFavorite: Boolean, val isSaved: Boolean)
+
+/** A page as it was when the sheet came over it: what is saved, removed or shared there is this page, whichever one has come since. */
+data class HeldPage(val address: String, val title: String?, val profile: ProfileID?) {
+    override fun toString() = "HeldPage"
+}
 
 /**
  * What the sheet needs beside [ControlRules].

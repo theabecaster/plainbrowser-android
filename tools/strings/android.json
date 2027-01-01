@@ -526,6 +526,18 @@
    "reason": "Android's engine keeps every private session of a process in memory, so there is a last one; the iPhone's has no such limit (docs/plan/02, 2.5)",
    "owner": "yes, 2026-12-31"
   },
+  "list.moveUp": {
+   "en": "Move Up",
+   "es": "Subir",
+   "reason": "TalkBack's way to reorder a list, where a finger drags the handle",
+   "owner": "yes, 2026-12-31"
+  },
+  "list.moveDown": {
+   "en": "Move Down",
+   "es": "Bajar",
+   "reason": "TalkBack's way to reorder a list, where a finger drags the handle",
+   "owner": "yes, 2026-12-31"
+  },
   "search.nothing": {
    "en": "No Results for “%@”",
    "es": "No hay resultados sobre “%@”",
@@ -552,7 +564,7 @@
   },
   "share.addToFavorites": {
    "en": "Add %lld to Favorites",
-   "es": "Añadir %lld a Favoritos",
+   "es": "Agregar %lld a Favoritos",
    "reason": "The button for a list of addresses that another app shares: how many there are. An iPhone's share brings no list (docs/plan/04, D10)",
    "owner": "yes, 2026-12-31"
   }

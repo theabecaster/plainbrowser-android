@@ -3,6 +3,7 @@ package com.plainbrowser.app
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.browsercore.isRecordable
 import com.plainbrowser.core.storage.HistoryRecorder
 import com.plainbrowser.core.storage.HistoryVisit
 import java.util.concurrent.ConcurrentHashMap
@@ -70,8 +71,7 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
         tell(tab.profileID) { it.recordPick(typed, address, at) }
     }
 
-    private fun isKept(tab: TabEntry, address: String) =
-        !tab.isPrivate && (address.startsWith("https://", ignoreCase = true) || address.startsWith("http://", ignoreCase = true))
+    private fun isKept(tab: TabEntry, address: String) = !tab.isPrivate && isRecordable(address)
 
     private fun tell(profile: ProfileID, write: (HistoryRecorder) -> Unit) {
         all += profile

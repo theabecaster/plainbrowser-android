@@ -45,6 +45,6 @@
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/SplashArtTest.kt
 2 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryClockOnAnEmulatorTest.kt
 1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/PageSheetOnThePhoneTest.kt
-6 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/ScreenOnThePhone.kt
+5 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/ScreenOnThePhone.kt
 2 ui/shell/src/androidTest/kotlin/com/plainbrowser/ui/shell/AddressFieldTest.kt
 2 uitests/src/main/kotlin/com/plainbrowser/uitests/ColdLinkTests.kt

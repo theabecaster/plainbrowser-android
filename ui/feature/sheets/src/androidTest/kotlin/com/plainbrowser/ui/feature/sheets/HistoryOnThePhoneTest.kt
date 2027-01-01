@@ -40,7 +40,7 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
     }
 
     private fun inSheet(store: Store = Store(some), isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en-US", fontScale: Float = 1f, test: (ComponentActivity) -> Unit) =
-        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> historySheet(place, "history", menu, HistoryModel(store, scope, { now }, { ZoneId.of("America/New_York") }), actions) }, test)
+        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> historySheet(place, "history", menu, HistoryModel(store, scope, { now }, { ZoneId.of("America/New_York") }), actions, of = null) }, test)
 
     private fun type(text: String) = check(waitFor("the field") { byId("history.search").firstOrNull() }.performAction(
         AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) },
@@ -123,11 +123,47 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         drags(row, -0.25f)
         frames()
         picture(activity, "swiped")
+        has("Delete")
         tapOn(place.left + place.width() / 4, place.centerY())
-        frames()
+        hasNot("Delete")
         assertEquals("it opened no page", emptyList<String>(), onMain { asked.toList() })
         assertTrue(row("Example").performAction(AccessibilityNodeInfo.ACTION_CLICK))
         assertEquals(listOf("open https://example.org/"), onMain { asked.toList() })
+    }
+
+    private fun opened(title: String): Rect {
+        val place = Rect().also(row(title)::getBoundsInScreen)
+        drags(row(title), -0.25f)
+        frames()
+        return place
+    }
+
+    /** Points on an iPhone 17: the red box has 10 on both sides and 4 over it, and its word 12.5. */
+    @Test fun theButtonBehindARowLiesOnThePaper() = inSheet { activity ->
+        val density = activity.resources.displayMetrics.density
+        val row = opened("Birds of the coast")
+        val red = span(row, row.top + (22 * density).toInt(), RED)
+        assertEquals("to the card's side", 10f, (row.width() - 1 - red.last) / density, 1f)
+        assertTrue("$red", red.count() / density in 50f..75f)
+        assertEquals("over it", 0, pixels(Rect(row.left, row.top, row.right, row.top + (3 * density).toInt()), RED).single())
+        val card = span(row, row.centerY(), CARD)
+        assertEquals("from the row", 10f, (red.first - 1 - card.last) / density, 1f)
+    }
+
+    /** The card's corners stay where they are: the row's own side is straight, in the first row too. */
+    @Test fun anOpenRowIsStraightBesideItsButton() = inSheet { _ ->
+        val row = opened("Birds of the coast")
+        assertEquals(span(row, row.centerY(), CARD).last.toFloat(), span(row, row.top + 1, CARD).last.toFloat(), 1f)
+    }
+
+    @Test fun noLineStandsBesideAnOpenRow() = inSheet { activity ->
+        fun lines(row: Rect) = listOf(row.top, row.bottom).map { y -> pixels(Rect(row.left + row.width() / 4, y - (2 * activity.resources.displayMetrics.density).toInt(), row.centerX(), y), CARD).single() }
+        val row = Rect().also(row("Example")::getBoundsInScreen)
+        val before = lines(row)
+        val _ = opened("Example")
+        val whole = (row.centerX() - row.left - row.width() / 4) * (2 * activity.resources.displayMetrics.density).toInt()
+        assertTrue("lines: $before of $whole", before.all { it < whole })
+        assertEquals(listOf(whole, whole), lines(row))
     }
 
     @Test fun theButtonBehindARowDeletesIt() = inSheet { _ ->
@@ -322,5 +358,10 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         has("Pages you visit show up here.")
         frames()
         picture(activity, "empty")
+    }
+
+    private companion object {
+        const val RED = 0xFF383C
+        const val CARD = 0xFFF9EE
     }
 }

@@ -46,7 +46,7 @@ class HistoryClockOnAnEmulatorTest : ScreenOnThePhone("history", rows = "history
         val before = shell("getprop persist.sys.timezone")
         set("America/New_York")
         try {
-            inSheet(isDark = false, isPrivate = false, "en-US", 1f, { place, menu -> historySheet(place, "history", menu, HistoryModel(store, scope, { now }), actions) }, test)
+            inSheet(isDark = false, isPrivate = false, "en-US", 1f, { place, menu -> historySheet(place, "history", menu, HistoryModel(store, scope, { now }), actions, of = null) }, test)
         } finally { set(before.ifEmpty { "GMT" }) }
     }
 

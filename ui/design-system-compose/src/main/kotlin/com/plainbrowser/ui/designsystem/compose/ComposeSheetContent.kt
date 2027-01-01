@@ -13,6 +13,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.unit.Dp
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.ui.designsystem.SheetContent
 
 /**
@@ -20,15 +21,16 @@ import com.plainbrowser.ui.designsystem.SheetContent
  * at its top.
  *
  * @param name the sheet's own, under which the window keeps what its content remembers ([PlainComposeHost])
+ * @param of the profile whose things it lists
  * @param content gets the foot that it keeps free under its last row: a list as its content padding, anything else as padding
  */
-class ComposeSheetContent(context: Context, name: String, content: @Composable (foot: Dp) -> Unit) : SheetContent {
+class ComposeSheetContent(context: Context, name: String, of: ProfileID? = null, content: @Composable (foot: Dp) -> Unit) : SheetContent {
     private var kept by mutableIntStateOf(0)
     /** For content that closes its rows up in a popover with too little room. */
     var isPopover by mutableStateOf(false)
         private set
 
-    private val compose = PlainComposeHost(context, name) {
+    private val compose = PlainComposeHost(context, name, of) {
         Box(Modifier.nestedScroll(rememberNestedScrollInteropConnection())) { content(with(LocalDensity.current) { kept.toDp() }) }
     }
 

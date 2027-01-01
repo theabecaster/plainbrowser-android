@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Text
@@ -33,16 +35,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -131,7 +138,9 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
     place: CardPlace, modifier: Modifier = Modifier, lineFrom: Float = SheetList.inset, id: String? = null, isEnabled: Boolean = true,
     onLongPress: (() -> Unit)? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
 ) {
-    val shape = cardShape(place)
+    val part = LocalSwipedPart.current
+    val shape = if (part == null) cardShape(place) else RectangleShape
+    val hasLine = !place.isLast && part != SwipedPart.Apart
     val line = Palette.paperHairline.color
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val touches = remember { MutableInteractionSource() }
@@ -148,7 +157,7 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
             .drawWithContent {
                 if (isPressed || isFocused) drawRect(wash)
                 drawContent()
-                if (!place.isLast) {
+                if (hasLine) {
                     // A list's own line is a whole point, not a pixel, and ends as far from the card's end as its words.
                     val thick = 1.dp.toPx().roundToInt().toFloat()
                     val from = lineFrom.dp.toPx()
@@ -193,6 +202,12 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
             }
         }
     }
+}
+
+/** A page in a list that has no times: its name and its address. One thing for TalkBack. */
+@Composable fun PageRowLabel(name: String, address: String, modifier: Modifier = Modifier) = Column(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
+    Text(name, style = style(TextStyle.Body, Palette.ink).asHigh(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(address, style = style(TextStyle.Footnote, Palette.inkHalf).asHigh(), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** The width of the symbols' column, in dp: it grows with the text, so the names of a card begin in one line. */
@@ -304,16 +319,33 @@ private const val COLUMN = 28f
 @Composable private fun FieldGlyph(glyph: Glyph, size: GlyphSize, color: PlainColor) =
     Box(Modifier.size(with(LocalDensity.current) { TextStyle.Body.sp.sp.toDp() } * 1.2f), Alignment.Center) { PlainGlyph(glyph, size, null, Modifier.wrapContentSize(unbounded = true), color.color) }
 
-/** An empty list: its symbol and one sentence, and at most one main button under them. */
-@Composable fun PaperEmptyState(message: String, glyph: Glyph, modifier: Modifier = Modifier, footer: String? = null, action: (@Composable () -> Unit)? = null) =
+/**
+ * An empty list: its symbol and one sentence, and at most one main button under them.
+ *
+ * @param shown the sentence with a control's symbol in it, given the place of that symbol; [message] is what TalkBack reads
+ */
+@Composable fun PaperEmptyState(message: String, glyph: Glyph, modifier: Modifier = Modifier, footer: String? = null, shown: Pair<Glyph, (String) -> String>? = null, action: (@Composable () -> Unit)? = null) =
     Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp), Arrangement.spacedBy(Spacing.l.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Column(Modifier.semantics(mergeDescendants = true) {}.testTag("sheetEmptyState"), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally) {
             PlainGlyph(glyph, GlyphSize.Empty, null, Modifier.padding(bottom = Spacing.xs.dp), Palette.inkSecondary.color)
-            Text(message, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center)
+            if (shown == null) Text(message, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center) else WithGlyph(message, shown.first, shown.second)
             footer?.let { Text(it, style = style(TextStyle.Footnote, Palette.inkSecondary), textAlign = TextAlign.Center) }
         }
         action?.invoke()
     }
+
+@Composable private fun WithGlyph(message: String, glyph: Glyph, words: (String) -> String) {
+    val (before, after) = words(SYMBOL).split(SYMBOL).let { it.first() to it.drop(1).joinToString("") }
+    val text = buildAnnotatedString {
+        append(before)
+        appendInlineContent(SYMBOL)
+        append(after)
+    }
+    val inline = InlineTextContent(Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) { PlainGlyph(glyph, GlyphSize.inline(TextStyle.Body), null, color = Palette.inkSecondary.color) }
+    Text(text, Modifier.clearAndSetSemantics { contentDescription = message }, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center, inlineContent = mapOf(SYMBOL to inline))
+}
+
+private const val SYMBOL = "\uFFFC"
 
 /** A search that found nothing: [words] repeat what was typed, [advice] stands under them. */
 @Composable fun NothingFound(words: String, advice: String, modifier: Modifier = Modifier) =

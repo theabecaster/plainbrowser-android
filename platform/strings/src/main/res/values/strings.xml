@@ -669,6 +669,8 @@
     <string name="s_links_9024c197">Links</string>
     <string name="s_links_from_every_app_open_here_with_bloc_82d77c0f">Links from every app open here, with blocking on.</string>
     <string name="s_links_from_every_app_open_here_with_bloc_88ca441d">Links from every app open here,\nwith blocking on.</string>
+    <string name="s_list_movedown_3ee20720">Move Down</string>
+    <string name="s_list_moveup_c574d154">Move Up</string>
     <string name="s_listen_to_page_a44b045e">Listen to Page</string>
     <string name="s_load_more_3f06cd33">Load More</string>
     <string name="s_loading_dc380888">Loading</string>

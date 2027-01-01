@@ -24,6 +24,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import com.plainbrowser.ui.designsystem.plainWindow
 
@@ -36,9 +37,10 @@ import com.plainbrowser.ui.designsystem.plainWindow
  * Compose costs more at a start than the launch may take, so a debug build refuses a host before the window has drawn its first frame.
  *
  * @param name tells the hosts of one window apart. The same name finds the same values in an Activity made anew
+ * @param of the profile whose things it lists: for those of another one it begins empty
  */
 @SuppressLint("ViewConstructor")
-class PlainComposeHost(context: Context, private val name: String, private val content: @Composable () -> Unit) : AbstractComposeView(context) {
+class PlainComposeHost(context: Context, private val name: String, private val of: ProfileID? = null, private val content: @Composable () -> Unit) : AbstractComposeView(context) {
     private val window = context.plainWindow.also { if (it != null) refuseBeforeFirstFrame(it.firstFrame) }
     /** Of the mode that this was made for: the window may show the other one by the time this goes. */
     private val values = window?.values
@@ -50,7 +52,7 @@ class PlainComposeHost(context: Context, private val name: String, private val c
         if (context.isPrivateLook) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
     }
 
-    private fun newState() = HostState(values, name) { lifecycle?.currentState == Lifecycle.State.DESTROYED }
+    private fun newState() = HostState(values, name, of) { lifecycle?.currentState == Lifecycle.State.DESTROYED }
 
     @Composable override fun Content() = Kept(state) { PlainTheme(content = content) }
 
