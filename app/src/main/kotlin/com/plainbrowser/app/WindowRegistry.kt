@@ -54,8 +54,11 @@ suspend fun clearOf(screen: () -> ClearableScreen) {
     } while (screen() !== asked)
 }
 
+/** Whose is what Android kept: this window's own, or that of one that is on the screen in another task or closed. Then nothing of it counts here. */
+enum class Kept { Nothing, Own, Anothers }
+
 /** The window that an Activity is, and the mode it begins in. */
-data class ClaimedWindow(val id: WindowID, val isPrivate: Boolean)
+data class ClaimedWindow(val id: WindowID, val isPrivate: Boolean, val kept: Kept)
 
 /**
  * Which window has a live Activity, and the one owner of that answer (docs/plan/01, 2.3; 03, 2.3 item 7). It tells [tabs] what happens to Activities.
@@ -144,7 +147,7 @@ class WindowRegistry(
         own?.let(memory::restore)
         val wasPrivate = own?.isPrivate == true
         if (made.add(id) && wasPrivate) cameBack += id
-        return ClaimedWindow(id, isPrivate = store.window(id)?.let { mode(it, wasPrivate) } ?: wasPrivate)
+        return ClaimedWindow(id, isPrivate = store.window(id)?.let { mode(it, wasPrivate) } ?: wasPrivate, kept = if (saved == null) Kept.Nothing else if (own == null) Kept.Anothers else Kept.Own)
     }
 
     /** Android brought nothing along, and [LaunchMemory] says that private tabs were in front. */

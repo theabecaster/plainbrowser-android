@@ -25,6 +25,9 @@ data class LaunchHint(
     val notSecure: Boolean = false,
 ) {
     override fun toString() = "LaunchHint"
+
+    /** The bar over the page, until the stored tabs are read. */
+    val chromeState get() = ChromeState(hasTab = true, hasPage = true, canGoBack = canGoBack, canGoForward = canGoForward, others = others, listCount = others + 1)
 }
 
 /** What the screen opens to (docs/state-rules.md, "Launch and return"). [label] is the name in the launch trace, as on the iPhone. */

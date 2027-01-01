@@ -1233,6 +1233,15 @@ third party's script, the last words of a page that goes away, and private tabs 
 - **A cold link shows the mark while Plain opens,** as a start from the launcher does. That is Android's way; iOS shows bare paper for a link.
 - **What the first frame shows is a file of its own for each window** (`LaunchMemory`), read on a thread while the window is made and waited for 40 ms at most (`launchPictureWait`). A private window leaves one word. A window
   whose name Android lost gets what was left last; a known window without a record opens to search, never to another window's page.
+- **A window writes that file as it is left** (`LaunchRecords`): the tab, its address, the time and the state of its bar. The process writes, one after the other, so a write outlives its window. What cannot be written deletes the
+  record of before. A split and the reader leave the search, a private tab takes the page's record away at once, and a closed tab takes its own. 25 windows are kept (`launchWindows`). Until the page is drawn, paper lies under the bar.
+- **The window that was left last is a name, not a second copy.** While that name changes there is none, so an end of the process between two steps gives the search and never an older page.
+- **Every window decides its own launch, once in a process** (`LaunchScreens`): an Activity made anew before it is over goes on with the same one. Only the first window of the process is measured.
+- **A window without a tab on the screen shows the ordinary one seen last** (`seenLast`), as after private tabs or when its own tab is gone. After private tabs the search lies over it from its first frame. Only without any tab the
+  search opens by itself.
+- **The search of a launch is empty, and what is entered there gets a tab of its own,** with the page under it as its opener. The mark for that is the window's (`WindowValues.isFreshSearch`) and goes with the search.
+  That holds for words typed before the stored tabs are read, too: the page that comes under them is not theirs to replace.
+- **Clear History and Data takes the records** as a part of its own (`ClearedElsewhere.clearLaunchRecords`), behind the writes that are under way; what could not go is done at the next start.
 - **Coal without a private tab:** private tabs do not come back yet (04, E6), so a window that was private opens on bare Coal, turns to the ordinary one when the stored tabs are read, and is ready then.
 - **A start without a window is told by the empty queue.** Android hands over the window while `Application.onCreate` runs, so if the main thread has nothing left to do before a window came, a push or a worker started the process, and no launch is measured.
 

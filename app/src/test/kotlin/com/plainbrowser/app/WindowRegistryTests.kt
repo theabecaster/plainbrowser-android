@@ -22,13 +22,13 @@ class WindowRegistryTests {
     /** The empty window that a store begins with is nobody's, and does not stay beside it. */
     @Test fun theFirstWindowIsTheOnlyOne() {
         val first = registry.created(Window(1), null)
-        assertEquals(false, first.isPrivate)
+        assertEquals(first.copy(isPrivate = false, kept = Kept.Nothing), first)
         assertEquals(listOf(first.id), registry.store.windows.map { it.id })
     }
 
     @Test fun aSavedIdIsTheWindow() {
         val id = UUID.randomUUID()
-        assertEquals(ClaimedWindow(id, isPrivate = false), registry.created(Window(1), saved(id)))
+        assertEquals(ClaimedWindow(id, isPrivate = false, Kept.Own), registry.created(Window(1), saved(id)))
         assertEquals(listOf(id), registry.store.windows.map { it.id })
         assertEquals("heron", registry.memory.values(id, false).address?.text)
     }
@@ -65,14 +65,14 @@ class WindowRegistryTests {
         val id = registry.created(Window(1), null).id
         val other = registry.created(Window(2), saved(id, isPrivate = true))
         assertNotEquals(id, other.id)
-        assertEquals(false, other.isPrivate)
+        assertEquals(other.copy(isPrivate = false, kept = Kept.Anothers), other)
     }
 
     // Private
 
     @Test fun aPrivateWindowComesBackPrivateAndEmpty() {
         val id = UUID.randomUUID()
-        assertEquals(ClaimedWindow(id, isPrivate = true), registry.created(Window(1), saved(id, isPrivate = true)))
+        assertEquals(ClaimedWindow(id, isPrivate = true, Kept.Own), registry.created(Window(1), saved(id, isPrivate = true)))
         for (isPrivate in listOf(true, false)) assertNull(registry.memory.values(id, isPrivate).address)
         // Nothing private is there yet, and it still says no more than the word.
         assertEquals(SavedWindow(id, isPrivate = true), registry.saved(id, isPrivate = true))

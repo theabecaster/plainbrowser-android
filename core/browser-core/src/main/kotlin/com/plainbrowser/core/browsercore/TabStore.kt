@@ -39,6 +39,9 @@ class TabStore(
 
     /** Tabs that were opened in this process, whether they are still there or not. The others are from before, whatever the phone's clock says. */
     val madeTabIDs: Set<TabID> get() { checkOwner(); return made.toSet() }
+    /** Entered in a launch's search before the stored tabs were there: the page under that search becomes their opener ([joining]). */
+    internal val overStoredPage = HashSet<TabID>()
+    fun markOverStoredPage(id: TabID) { checkOwner(); overStoredPage += id }
     internal fun alsoMade(tabs: Set<TabID>) { made += tabs }
 
     /** Regular tabs that went since the last save. */
@@ -525,8 +528,21 @@ class TabStore(
      * only for a child still on its first page).
      */
     fun forgetOpener(of: TabID): Unit = changing {
+        overStoredPage -= of
         val entry = entriesByID[of] ?: return
         if (entry.openerID != null) put(entry.copy(openerID = null))
+    }
+
+    /** The regular tab [id] stands where it would if [opener], a page of its window and profile, had opened it. */
+    internal fun openedLate(id: TabID, opener: TabID): Unit = changing {
+        val (entry, page) = (entriesByID[id] ?: return) to (entriesByID[opener] ?: return)
+        val window = windowOfTab[id] ?: return
+        if (entry.profileID != page.profileID || windowOfTab[opener] != window) return
+        put(entry.copy(openerID = opener))
+        val index = windowIndex(window)
+        setList(index, false, windows[index].tabIDs - id)
+        insertInList(index, false, id, placeForNewTab(index, false, opener))
+        saveSession()
     }
 
     /** Marks an empty tab as its list's fallback (a lone empty tab restored at launch stands where "no tab" stood, as the one Plain makes). */

@@ -2,9 +2,9 @@
 # Proves on a real Android what only it can show of a window: what it saves, how it comes back, who gets its keys, that Compose waits for the first frame,
 # and that two processes name the same start of the phone (docs/plan/01, A1.3).
 #
-#   scripts/first-window-phone.sh <folder> [app]     ANDROID_SERIAL names the device, which is awake and unlocked
+#   scripts/first-window-phone.sh <folder> [app [name]]     ANDROID_SERIAL names the device, which is awake and unlocked
 #
-# With "app" only the tests inside Plain: check.sh runs the other two with their modules, and needs no APK of theirs.
+# With "app" only the tests inside Plain, and of those the ones with [name] in them: check.sh runs the other two with their modules, and needs no APK of theirs.
 # The folder holds app.apk (Plain Dev, debug), app-test.apk, platform-test.apk and compose-test.apk. It refuses a device that has one of these apps: its data
 # is somebody's. It installs them, runs the tests in a process for each line of `runs`, and takes away what it installed. It changes no setting and opens nothing else.
 # About 2 to 3 minutes; each process ends after 2 minutes, and one whose first frame came before its record was read is tried three times. Exit 1: something is not as it must be. Exit 2: refused.
@@ -19,7 +19,7 @@ source $here/lib/phone-state.zsh
 
 # file, application id, classes, tests. The tests of WindowAfterTheProcessTest, of LaunchOnThePhoneTest and of WindowThroughRecentsTest are a process each, and
 # the next finds what the first left. Those of the last pair join a running Plain, and the first of them
-# ends the process itself while both windows are in the background: Android then keeps the tasks with what they saved.
+# ends the process itself while its windows are in the background: Android then keeps the tasks with what they saved.
 runs=(
   "app-test.apk $app.test com.plainbrowser.app.WindowOnThePhoneTest 17"
   "app-test.apk $app.test com.plainbrowser.app.OutsideIntentTests 5"
@@ -28,16 +28,26 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#itsHistoryComesBackAndNoOther 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#oneWindowIsLeftWithTwoTabs 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowAfterTheProcessTest#aLateDatabaseHoldsNothingUpAndBothTabsComeBack 1"
-  "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#twoWindowsAreLeft 1"
-  "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#bothComeBack 1"
+  "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#threeWindowsAreLeft 1"
+  "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#allComeBack 1"
   "app-test.apk $app.test com.plainbrowser.app.FirstFrameOnThePhoneTest 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#firstItOpensToSearch 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenThePageIsInTheBarFromTheFirstFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenItsPictureIsOnTheFirstFrame 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWhatIsEnteredBeforeTheTabsAreReadLeadsBackToThePage 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenAfterFourHoursTheSearchLiesOverThePage 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenOneThatWasPrivateIsBareCoal 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenThePrivateWordCountsOverOlderTabs 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWithoutItsTabTheOneSeenLastIsThere 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWithoutAnyTabItOpensToSearch 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aPictureOfAnotherPageIsInNoFrame 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aTaskThatNamesAnOpenWindowShowsNothingOfIt 1"
   "platform-test.apk com.plainbrowser.platform.android.test com.plainbrowser.platform.android.WhileStartedTests,com.plainbrowser.platform.android.PhoneStartOnThePhoneTests 2"
   "compose-test.apk com.plainbrowser.ui.designsystemcompose.test com.plainbrowser.ui.designsystem.compose.HostOnThePhoneTest 6"
 )
 [[ ${2:-} == app ]] && runs=(${(M)runs:#app-test.apk *})
+[[ -n ${3:-} ]] && runs=(${(M)runs:#*$3*})
+(( $#runs )) || { print -u2 "refused: no run is named like ${3:-}"; exit 2 }
 [[ -f $folder/app.apk ]] || { print -u2 "refused: no $folder/app.apk"; exit 2 }
 for run in $runs; do [[ -f $folder/${run%% *} ]] || { print -u2 "refused: no $folder/${run%% *}"; exit 2 }; done
 # The list must have come, and Android itself is always in it: no answer does not mean "not there".
@@ -67,7 +77,7 @@ for run in $runs; do
   keep=() runner=androidx.test.runner.AndroidJUnitRunner
   [[ $parts[1] == app-test.apk ]] && runner=$app_runner
   [[ $parts[3] == *ThroughRecents* ]] && keep=(--no-restart)
-  [[ $parts[3] == *bothComeBack ]] || on am force-stop $app
+  [[ $parts[3] == *allComeBack ]] || on am force-stop $app
   if (( $#keep )); then
     [[ -z $(on pidof $app | tr -d '\r') ]] || print "       the process did not end"
     # In a task of its own, beside those of the test.
@@ -84,7 +94,7 @@ for run in $runs; do
   [[ $output == *"the case before left no word"* ]] && print "       skipped: the case before left no word"
   what="$parts[1] ${parts[3]##*[.#]}, $(printf %.0f $(( EPOCHREALTIME - began ))) s"
   if (( parts[4] == 1 )) && [[ $output == *"OK (1 test)"* ]] || [[ $output == *"OK ($parts[4] tests)"* ]] ||
-    [[ $parts[3] == *twoWindowsAreLeft && $output == *"both windows are left, and the process ends"* ]]; then
+    [[ $parts[3] == *threeWindowsAreLeft && $output == *"all windows are left, and the process ends"* ]]; then
     print "ok     $what: $parts[4]"
   else
     (( failures++ ))

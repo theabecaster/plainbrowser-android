@@ -64,6 +64,11 @@ fun TabStore.joining(stored: TabSession, takes: List<WindowTable.Take>, make: (T
     for (window in this.windows) joined.adoptPrivateTabs(window.id, this, takes.homeOf(window.id))
     // What was opened at home after it stays in front of it.
     for (tab in away) if (joined.selectedTabID(homes.getValue(tab))?.let(now::get)?.let { it.createdAt > now.getValue(tab).createdAt } != true) joined.select(tab)
+    for (window in early.windows) for (tab in window.tabIDs) if (tab in overStoredPage) {
+        val under = saved.windows.firstOrNull { takes.homeOf(it.id) == takes.homeOf(window.id) } ?: continue
+        val seenLast = saved.tabs.filter { it.id in under.tabIDs }.maxByOrNull { it.lastActiveAt }?.id
+        (under.panes.getOrNull(under.focusedPane) ?: seenLast)?.takeIf { joined.tabs[it]?.url != null }?.let { joined.openedLate(tab, opener = it) }
+    }
     joined.alsoMade(madeTabIDs - twice)
     fallbackTabIDs.forEach(joined::markFallback)
     joined.keepEmptyHalves(this)

@@ -17,7 +17,9 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.LaunchArguments
+import com.plainbrowser.core.browsercore.SavedWindow
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneShell
 import com.plainbrowser.ui.designsystem.PlainMenu
@@ -25,6 +27,11 @@ import com.plainbrowser.ui.designsystem.PlainSheet
 import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.PageArea
 import com.plainbrowser.ui.shell.R as Shell
+import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 
 // What the tests of a window on a phone share. They run inside the app, in an isolated run of it.
@@ -223,12 +230,40 @@ internal fun BrowserActivity.goPrivate() {
     eventually("the private screen") { true.takeIf { screen !== before } }
 }
 
+/** Keeps every thread busy that could open the database, until the latch is counted down. */
+internal fun holdUp(): CountDownLatch {
+    val threads = maxOf(2, Runtime.getRuntime().availableProcessors())
+    val busy = CountDownLatch(threads)
+    val isOver = CountDownLatch(1)
+    repeat(threads) { val _ = CoroutineScope(Job() + Dispatchers.Default).launch { busy.countDown(); isOver.await() } }
+    busy.await()
+    return isOver
+}
+
 /** The Activity that Android has made in the place of this one. */
 internal fun BrowserActivity.madeAnew(): BrowserActivity {
     onMain { recreate() }
     val next = eventually("the next Activity") { (windows.live(id) as BrowserActivity?)?.takeIf { it !== this } }
     eventually("its first frame") { true.takeIf { next.firstFrame.isDrawn } }
     return next
+}
+
+/** The same, and what Android kept of it names [window]. */
+internal fun BrowserActivity.madeAnewAs(window: WindowID): BrowserActivity {
+    val app = instrumentation.targetContext.applicationContext as Application
+    var next: BrowserActivity? = null
+    val names = object : Watch() {
+        override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
+            if (activity is BrowserActivity && savedInstanceState != null) WindowState.writeIdentity(SavedWindow(window, isPrivate = false), savedInstanceState)
+        }
+
+        override fun onActivityCreated(activity: Activity, state: Bundle?) { next = activity as? BrowserActivity }
+    }
+    app.registerActivityLifecycleCallbacks(names)
+    try {
+        onMain { recreate() }
+        return eventually("its first frame") { next?.takeIf { it.firstFrame.isDrawn } }
+    } finally { app.unregisterActivityLifecycleCallbacks(names) }
 }
 
 /** The floor of scripts/lib/web_floor.py: Plain opens no page below it. */

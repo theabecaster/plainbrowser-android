@@ -21,6 +21,7 @@ import kotlin.time.measureTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -71,6 +72,74 @@ class LaunchScreenTests {
         ended.clear()
         screen.firstFrame()
         assertEquals(listOf("launch.firstFrame", "launch lastTab"), ended)
+    }
+
+    private val launch = LaunchIntervals()
+    private val asked = mutableListOf<UUID?>()
+    private val screens = LaunchScreens(launch) { intervals, saved, isPrivate ->
+        LaunchScreen(intervals, saved, isPrivate, { memory }, { it.readText() }, left + 1.minutes, run = { it() }).also { asked += saved }
+    }
+
+    /** Each by its own record. */
+    @Test fun everyWindowHasItsOwnLaunch() {
+        leave()
+        val other = UUID.randomUUID()
+        memory.write(other, LaunchRecord.LastTab(hint.copy(windowID = other, leftAt = left - FixedChoices.freshSearchAfter)))
+        launch.begin()
+        val first = screens.of(window, Kept.Own, isPrivate = false, hasCommand = false)!!
+        val second = screens.of(other, Kept.Own, isPrivate = false, hasCommand = false)
+        assertNotNull(second)
+        assertEquals(false to true, first.opensToSearch to second!!.opensToSearch)
+        ended.clear()
+        second.firstFrame()
+        second.keys(true)
+        assertEquals("the process's launch is the first window's", emptyList<String>(), ended)
+        first.firstFrame()
+        assertEquals(listOf("launch.firstFrame", "launch lastTab"), ended)
+    }
+
+    /** Android may make the Activity anew at any moment of it. */
+    @Test fun aLaunchOutlivesItsActivity() {
+        val begun = screens.of(window, Kept.Nothing, isPrivate = false, hasCommand = false)
+        assertTrue(begun === screens.of(window, Kept.Own, isPrivate = false, hasCommand = false))
+        assertFalse(begun!!.hasOpenedSearch)
+        begun.search { true }
+        assertTrue(begun.hasOpenedSearch)
+        screens.ended(window)
+        assertNull("it is over", screens.of(window, Kept.Own, isPrivate = false, hasCommand = false))
+        assertEquals(listOf<UUID?>(null), asked)
+    }
+
+    /** What was left last may be the page of a window that is open. */
+    @Test fun aNewWindowBesideOthersTakesNoPage() {
+        val _ = screens.of(window, Kept.Own, isPrivate = false, hasCommand = false)
+        assertNull(screens.of(UUID.randomUUID(), Kept.Nothing, isPrivate = false, hasCommand = false))
+        assertEquals(listOf<UUID?>(window), asked)
+    }
+
+    /** Its task names a window that is on the screen in another one. Neither that one's page nor its private word is this one's, nor what was left last. */
+    @Test fun aWindowThatCameWithAnothersNameReadsNothing() {
+        for (record in listOf(LaunchRecord.LastTab(hint), LaunchRecord.Private)) for (isFirst in listOf(true, false)) {
+            leave(record)
+            val screens = LaunchScreens(launch) { intervals, saved, isPrivate -> LaunchScreen(intervals, saved, isPrivate, { memory }, { it.readText() }, left + 1.minutes, run = { it() }) }
+            if (!isFirst) assertNotNull(screens.of(window, Kept.Own, isPrivate = false, hasCommand = false))
+            assertNull("$record, $isFirst", screens.of(UUID.randomUUID(), Kept.Anothers, isPrivate = false, hasCommand = false))
+        }
+    }
+
+    @Test fun aWindowWithACommandHasNone() {
+        launch.begin()
+        assertNull(screens.of(window, Kept.Own, isPrivate = false, hasCommand = true))
+        assertNull("nor later", screens.of(window, Kept.Own, isPrivate = false, hasCommand = false))
+        assertEquals(emptyList<UUID?>(), asked)
+    }
+
+    @Test fun whatWasTypedComesBackOnlyWithoutAPage() {
+        assertTrue(screen().keepsWords)
+        leave()
+        assertFalse(screen(away = FixedChoices.freshSearchAfter).keepsWords)
+        leave(LaunchRecord.Private)
+        assertFalse(screen().keepsWords)
     }
 
     @Test fun aFreshSearchOverTheLastTab() {

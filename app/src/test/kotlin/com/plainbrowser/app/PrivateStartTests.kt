@@ -72,7 +72,7 @@ class PrivateStartTests {
                 tasks = listOf(1, 2)
                 for ((at, window) in windows.withIndex()) {
                     val screen = Screen(at + 1, isPrivate = true)
-                    assertEquals("Coal at first", ClaimedWindow(window, isPrivate = true), registry.created(screen, private(window)))
+                    assertEquals("Coal at first", ClaimedWindow(window, isPrivate = true, Kept.Own), registry.created(screen, private(window)))
                     registry.used(window)
                     registry.cameToFront()
                     assertNull("Coal stays until the tabs are read", next(window, isPrivate = true))
@@ -168,7 +168,7 @@ class PrivateStartTests {
             for (hasTab in listOf(true, false)) {
                 if (!hasTab) registry.store.close(tab)
                 registry.destroyed(registry.live(window)!!, window, isFinishing = false, byApp = false, isChanging = true)
-                assertEquals("with its tab: $hasTab", ClaimedWindow(window, isPrivate = true), registry.created(Screen(1, isPrivate = true), registry.saved(window, isPrivate = true)))
+                assertEquals("with its tab: $hasTab", ClaimedWindow(window, isPrivate = true, Kept.Own), registry.created(Screen(1, isPrivate = true), registry.saved(window, isPrivate = true)))
                 assertNull("with its tab: $hasTab", next(window, isPrivate = true))
             }
         }

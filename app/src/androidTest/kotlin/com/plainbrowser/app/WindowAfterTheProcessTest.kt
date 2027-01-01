@@ -19,7 +19,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,16 +96,6 @@ class WindowAfterTheProcessTest {
         assertNotNull("its own page", waitFor { true.takeIf { words().any { "Heron" in it } } })
         assertEquals("and none of the ordinary profile", emptyList<String>(), words().filter { "Egret" in it })
         onMain { window.finishAndRemoveTask() }
-    }
-
-    /** Keeps every thread busy that could open the database, until the latch is counted down. */
-    private fun holdUp(): CountDownLatch {
-        val threads = maxOf(2, Runtime.getRuntime().availableProcessors())
-        val busy = CountDownLatch(threads)
-        val isOver = CountDownLatch(1)
-        repeat(threads) { val _ = CoroutineScope(Job() + Dispatchers.Default).launch { busy.countDown(); isOver.await() } }
-        busy.await()
-        return isOver
     }
 
     @Test fun oneWindowIsLeftWithTwoTabs() {

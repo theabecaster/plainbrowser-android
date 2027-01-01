@@ -83,6 +83,7 @@ class BrowsingDataClearerTests {
         private val elsewhere = ClearedElsewhere(
             otherProfiles = { databases.main().writer.read { db -> db.texts("SELECT id FROM profile") }.map(UUID::fromString) - Profile.defaultID },
             stopIconFetches = { step("stop icons") },
+            clearLaunchRecords = { step("launch", "launch") },
             forgetCopies = { step("copies") },
             clearWebsiteData = { profiles ->
                 steps += "websites"
@@ -160,7 +161,7 @@ class BrowsingDataClearerTests {
         }
     }
 
-    private val files = listOf("website-${Profile.defaultID}", "website-$other", "tab-1", "tab-2", "hearts", "mentions", "appeals")
+    private val files = listOf("website-${Profile.defaultID}", "website-$other", "tab-1", "tab-2", "hearts", "mentions", "appeals", "launch")
     private val before = "<= '2096-10-02 07:06:40.000'"
     private val cleared = BrowsingDataTables.choices.associateWith { "1" } + mapOf(
         "historyVisit" to "visitedAt $before", "historyPlace" to "lastVisitedAt $before", "inputHistory" to "lastUsedAt $before",
@@ -201,7 +202,7 @@ class BrowsingDataClearerTests {
         assertFalse(phone.mark.exists() || phone.failed.exists())
         assertEquals(1L, phone.generation.current)
         assertEquals(
-            listOf("stop icons", "copies", "websites", "website ${Profile.defaultID}", "website $other", "tabs", "hearts", "mentions", "appeals", "icons again"),
+            listOf("stop icons", "launch", "copies", "websites", "website ${Profile.defaultID}", "website $other", "tabs", "hearts", "mentions", "appeals", "icons again"),
             phone.steps,
         )
         for (database in phone.all()) {
@@ -262,7 +263,7 @@ class BrowsingDataClearerTests {
     @Test fun aPartThatFailsIsDoneAtTheNextStart() = inFolder { folder ->
         val parts = mapOf(
             "copies" to emptySet(), "website $other" to setOf("website-$other"), "tabs" to setOf("tab-1", "tab-2", "site data"), "hearts" to setOf("hearts"),
-            "mentions" to setOf("mentions"), "appeals" to setOf("appeals"),
+            "mentions" to setOf("mentions"), "appeals" to setOf("appeals"), "launch" to setOf("launch"),
         )
         for ((part, rest) in parts) {
             val place = folder.resolve(part.replace(' ', '-'))
@@ -505,7 +506,7 @@ class BrowsingDataClearerTests {
     @Test fun oneRunsAfterAnother() = phone { phone ->
         phone.fill()
         assertEquals(listOf(true, true), List(2) { async(phone) }.awaitAll())
-        assertEquals(phone.steps.take(10), phone.steps.drop(10))
+        assertEquals(phone.steps.take(11), phone.steps.drop(11))
         assertEquals(2L, phone.generation.current)
     }
 

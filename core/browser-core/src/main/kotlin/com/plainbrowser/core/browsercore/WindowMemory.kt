@@ -19,6 +19,8 @@ class WindowValues internal constructor(address: FieldText? = null, sheet: OpenS
         set(value) { if (!isGone) field = value }
     var sheet = sheet
         set(value) { if (!isGone) field = value }
+    /** The open search is a launch's: an address entered there leaves the page under it as it is. */
+    var isFreshSearch = false
 
     /**
      * What Compose remembered in [host], under Compose's own keys.

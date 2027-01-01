@@ -43,6 +43,7 @@ import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
+import com.plainbrowser.core.browsercore.LaunchHint
 import com.plainbrowser.core.browsercore.LinkTracking
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCondition
@@ -117,6 +118,7 @@ import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.WindowReader
 import kotlin.coroutines.resume
+import kotlin.time.Clock
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -152,7 +154,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** The colour of its paper. */
     private var ground = 0
 
-    /** Of the first window of the process alone, unless it comes with a command. */
+    /** Null: it is over, or the window came with a command. */
     internal var launch: LaunchScreen<Bitmap>? = null
         private set
     /** It was made for a command, so the field stays closed. */
@@ -205,15 +207,20 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         services.pickedFiles.open(id).forEach { val _ = otherApp(it) }
         val copy = CommandCopy.read(intent, isRestored = savedInstanceState != null || kept != null)
         comesWithCommand = windows.commands.awaits(copy)
-        launch = services.launchScreen(saved?.id, claimed.isPrivate, comesWithCommand)
-        if (launch?.isCoal == true) windows.beganCoal(id)
-        show(isPrivate = claimed.isPrivate || launch?.isCoal == true)
+        launch = services.launches.of(id, claimed.kept, claimed.isPrivate, comesWithCommand)
+        // With the stored tabs there, the window's mode is known.
+        val isCoal = launch?.isCoal == true && !windows.isLoaded
+        if (isCoal) windows.beganCoal(id)
+        stored = launch?.hint
+        show(isPrivate = claimed.isPrivate || isCoal)
         launch?.let(::begin)
         // From the first frame on beside the fold. A phone without a hinge does not pay for the library before that frame: [begun] asks then.
         if (packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)) followFolds()
         onBackPressedDispatcher.addCallback(this, back)
         whileStarted(windows.flows.window(id)) { now ->
             windows.nextScreen(now, isPrivate, values)?.let(::change)
+            // In the same turn: no frame shows the page under a search that is still to open.
+            if (windows.isLoaded) settleLaunch()
             showPages()
         }
         // Another window may take its tabs while nobody sees this one, and what it showed must not count as shown.
@@ -293,6 +300,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onStop() {
         privateCover.rule.stopped()
         windows.left()
+        windows.store.launchRecord(id, windows.isLoaded, isPrivate, state, watched?.state?.value?.security == PageSecurity.NotSecure, Clock.System.now())?.let { services.launchRecords.left(id, it) }
         services.writeOwed()
         services.writeStates()
         engines?.isSeen = false
@@ -338,7 +346,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     // --- Its launch ---
 
     private fun begin(launch: LaunchScreen<Bitmap>) {
-        if (launch.opensToSearch) launch.search(screen::focusField)
+        if (launch.opensToSearch && !launch.hasOpenedSearch) openSearch(launch)
         if (launch.hint == null) return
         awaitsPage = true
         // The last moment before the frame: the picture had all the time until here.
@@ -346,13 +354,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 decor.viewTreeObserver.removeOnPreDrawListener(this)
-                val shown = launch.picture(late = { picture -> runOnUiThread { if (awaitsPage) screen.showPicture(picture, fades = true) } })
-                if (shown != null) screen.showPicture(shown, fades = false)
+                launch.picture(late = { picture -> runOnUiThread { showPicture(picture, fades = true) } })?.let { showPicture(it, fades = false) }
                 return true
             }
         })
         screen.pages.uncovered = ::dropPicture
     }
+
+    /** The one way for a picture: the stored tabs may have said since that it is of another page. */
+    private fun showPicture(picture: Bitmap, fades: Boolean) { if (awaitsPage) screen.showPicture(picture, fades) }
+
+    private fun openSearch(launch: LaunchScreen<Bitmap>) = launch.search { screen.openFreshSearch(launch.keepsWords) }
 
     private fun dropPicture() {
         awaitsPage = false
@@ -366,8 +378,18 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Coal ends now, also when no tab could be read and so none has said so.
         windows.nextScreen(windows.store.window(id), isPrivate, values)?.let(::change)
         search.storeChanged()
-        val launch = launch ?: return
-        if (launch.isCoal) launch.search(screen::focusField)
+        settleLaunch()
+    }
+
+    private fun settleLaunch() {
+        val launch = launch?.takeIf { !isLaunchSettled } ?: return
+        isLaunchSettled = true
+        services.launches.ended(id)
+        stored = null
+        if (windows.store.selectedTabID(id) == null) windows.store.seenLast(id)?.let(windows.store::select)
+        showBars()
+        // No page is there, or private tabs were and are not any more.
+        if (!launch.opensToSearch && !(if (launch.isCoal) state.isPrivate else state.hasPage)) openSearch(launch)
         if (!launch.isOf(windows.store.selectedTabID(id))) dropPicture()
         launch.settled()
     }
@@ -848,6 +870,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         watch = emptyList()
     }
     private var state = ChromeState()
+    /** The page that the bar speaks of until the stored tabs are read. */
+    private var stored: LaunchHint? = null
+    private var isLaunchSettled = false
     /** What the screen says of the choices for a site, and of which page. */
     private var facts = SiteFacts()
     private var factsOf: String? = null
@@ -858,13 +883,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val shown = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] }?.takeIf { it.isPrivate == isPrivate }
         val page = watched?.takeIf { it.id == shown?.id }?.state?.value
         state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
+        val stored = stored.takeIf { shown == null && !isPrivate }
+        stored?.let { state = it.chromeState }
         ahead?.loads(state.condition == PageCondition.Loading)
-        val notSecure = page?.security == PageSecurity.NotSecure
+        val notSecure = page?.security == PageSecurity.NotSecure || stored?.notSecure == true
         readSite()
         factsOf = page?.address ?: shown?.url
         facts = siteFacts(factsOf)
         screen.show(
-            state, PillPage.of(page?.address ?: shown?.url, FixedChoices.defaultSearchEngine, notSecure),
+            state, PillPage.of(page?.address ?: shown?.url ?: stored?.url, FixedChoices.defaultSearchEngine, notSecure),
             HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true), facts,
         )
         showState(watched?.takeIf { it.id == shown?.id })
@@ -999,12 +1026,16 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
      * @param learned the text that it was picked for
      * @param typed an address in the person's own words, which may be corrected
      */
-    private fun load(address: String, learned: String? = null, typed: String? = null) = firstFrame.after {
-        // Without this the store would open the tab in another window.
-        if (windows.store.window(id) == null) return@after
-        val tab = windows.store.selectedTabID(id) ?: windows.store.open(window = id, isPrivate = isPrivate)
-        if (learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, learned, address) }
-        loadTyped(tab, address, typed)
+    private fun load(address: String, learned: String? = null, typed: String? = null) {
+        // The search closes before the first frame is there.
+        val isFreshSearch = values.isFreshSearch
+        firstFrame.after {
+            // Without this the store would open the tab in another window.
+            if (windows.store.window(id) == null) return@after
+            val tab = windows.store.tabForEntered(id, isPrivate, isFreshSearch, places::isEmpty)
+            if (learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, learned, address) }
+            loadTyped(tab, address, typed)
+        }
     }
 
     private fun loadTyped(tab: TabID, address: String, typed: String?) {
@@ -1229,6 +1260,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Who still waits for a sheet to go would hold this window.
         screen.replaced()
         if (isFinishing) {
+            services.launches.ended(id)
             services.windowsUp.end(id)
             services.windowsSeen.end(id)
             services.phoneQuestions.end(id)

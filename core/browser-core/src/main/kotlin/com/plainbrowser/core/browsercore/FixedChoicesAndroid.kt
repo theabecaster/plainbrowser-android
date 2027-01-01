@@ -395,5 +395,8 @@ val FixedChoices.caretBlink get() = 500.milliseconds
  */
 val FixedChoices.popupsLeadAnywhere get() = true
 
+/** Windows whose last page is kept for the next start. Android tells of no window that went while Plain was not running, so the oldest records go. */
+val FixedChoices.launchWindows get() = 25
+
 /** An answer of Android's that comes sooner is its own: no person reads and taps so fast. On emulators a silent one was over in 17 to 73 ms. */
 val FixedChoices.androidQuestionShortest get() = 300.milliseconds

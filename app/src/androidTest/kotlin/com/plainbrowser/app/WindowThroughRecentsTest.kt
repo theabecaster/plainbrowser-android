@@ -10,7 +10,11 @@ import android.os.Process
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.storage.LaunchMemory
+import com.plainbrowser.core.storage.LaunchRecord
+import com.plainbrowser.platform.android.launchFolder
 import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import java.io.File
@@ -27,14 +31,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class WindowThroughRecentsTest {
     private companion object {
+        const val HERON = "https://heron.example/"
         /** The script looks for it: this process cannot report its own end. */
-        const val LEFT = "both windows are left, and the process ends"
+        const val LEFT = "all windows are left, and the process ends"
     }
 
     /** The task and the window of each, one line for each. */
     private val notes get() = File(instrumentation.targetContext.filesDir, "windows")
 
-    @Test fun twoWindowsAreLeft() {
+    @Test fun threeWindowsAreLeft() {
         val apart = Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
         // The same words as the script's own window: one process has one set of them.
         val store = listOf(TestIsolation.TEST_STORE, "-PlainFieldSheet")
@@ -48,11 +53,17 @@ class WindowThroughRecentsTest {
         onMain { private.field.setText("bittern") }
         private.openSheet()
         private.typeInSheet("spoonbill")
-        notes.writeText(listOf(ordinary, private).joinToString("\n") { "${it.taskId} ${it.id}" })
+        val aged = start("TestEntry", apart, store)
+        onMain { windows.store.open(HERON, window = aged.id) }
+        notes.writeText(listOf(ordinary, private, aged).joinToString("\n") { "${it.taskId} ${it.id}" })
         check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
-        eventually("both have stopped") { true.takeIf { listOf(ordinary, private).none { it.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } } }
+        eventually("all have stopped") { true.takeIf { listOf(ordinary, private, aged).none { it.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } } }
         // Android has their bundles once the main thread is through with the stop.
         instrumentation.waitForIdleSync()
+        // Of the third one it was more than four hours ago.
+        val memory = LaunchMemory(launchFolder(instrumentation.targetContext))
+        val record = checkNotNull(waitFor { memory.read(aged.id) as? LaunchRecord.LastTab }) { "its record was not written" }
+        memory.write(aged.id, LaunchRecord.LastTab(record.hint.copy(leftAt = record.hint.leftAt - FixedChoices.freshSearchAfter)))
         note(LEFT)
         // As when Android needs the memory. The end of the run would finish both windows.
         Process.killProcess(Process.myPid())
@@ -85,10 +96,11 @@ class WindowThroughRecentsTest {
      * A start is never private. The script's own window has read the stored tabs by now, so the one that was private is ordinary from its first frame, and none of
      * its frames has a private word. What stands there before the tabs are read is `LaunchOnThePhoneTest`'s (`thenOneThatWasPrivateIsBareCoal`).
      */
-    @Test fun bothComeBack() {
+    @Test fun allComeBack() {
         val app = instrumentation.targetContext.applicationContext as Application
         app.registerActivityLifecycleCallbacks(frames)
-        val (private, ordinary) = notes.readLines().map { it.split(" ") }.reversed().map { (task, id) ->
+        val (agedTask, agedID) = notes.readLines().last().split(" ")
+        val (private, ordinary) = notes.readLines().dropLast(1).map { it.split(" ") }.reversed().map { (task, id) ->
             (comeBack(task.toInt()) to id).also { app.unregisterActivityLifecycleCallbacks(frames) }
         }
         try {
@@ -106,6 +118,12 @@ class WindowThroughRecentsTest {
             comeToFront(ordinary.first)
             eventually("the sheet is open again") { true.takeIf { ordinary.first.sheet()?.isOpen == true } }
             assertEquals(SheetStop.Large, onMain { ordinary.first.sheet()!!.stop })
+            val aged = comeBack(agedTask.toInt())
+            try {
+                assertEquals(agedID, "${aged.id}")
+                eventually("each window has a launch of its own: the search lies over its page") { true.takeIf { aged.isInField } }
+                assertEquals(HERON to "", onMain { windows.store.tabs[windows.store.selectedTabID(aged.id)]?.url to aged.typed })
+            } finally { aged.end() }
         } finally {
             onMain { for ((window, _) in listOf(ordinary, private)) window.finishAndRemoveTask() }
         }

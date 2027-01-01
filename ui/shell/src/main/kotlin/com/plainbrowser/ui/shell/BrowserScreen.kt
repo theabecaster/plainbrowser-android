@@ -895,7 +895,7 @@ class BrowserScreen(
     }
 
     /** Under an open sheet too: it lies over the field, and has the keys until it goes. */
-    private fun openField(with: FieldText, isHandedOver: Boolean = false) {
+    private fun openField(with: FieldText, isHandedOver: Boolean = false, isFresh: Boolean = false) {
         // What still leaves would lie over the field, and Android gives the keys to no view under it.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         if (!isSheetOpen && !isHandedOver) sheetNow?.end()
@@ -919,7 +919,7 @@ class BrowserScreen(
             visibility = VISIBLE
         }
         if (opens) untyped = source?.opened().orEmpty()
-        field.open(with, page.address.takeIf { page.query == null }, bar.pill.takeTouched())
+        field.open(with, page.address.takeIf { page.query == null && !isFresh }, bar.pill.takeTouched())
         search?.underRows = underRows
         find(with.text)
         // They belong into the first frame of the motion.
@@ -930,8 +930,8 @@ class BrowserScreen(
         coversChanged()
         // It would lie over the rows. One that stays comes back at the close.
         if (opens && lazyToast.isInitialized()) toast.hide(animated = true)
-        // Under a sheet nobody sees the way.
-        if (opens) go(Morph.Open, animates = !isSheetOpen)
+        // Under a sheet nobody sees the way, and a launch shows no page on it.
+        if (opens) go(Morph.Open, animates = !isSheetOpen && !isFresh)
         if (isSheetOpen) return
         field.text.requestFocus()
         field.text.post { if (isFieldOpen && !isSheetOpen) field.windowInsetsController?.show(WindowInsets.Type.ime()) }
@@ -941,6 +941,7 @@ class BrowserScreen(
     private var fieldCover: Cover? = null
 
     private fun closeField(animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
+        values.isFreshSearch = false
         val field = field?.takeIf { isFieldOpen } ?: return
         // A finger that has not moved yet has nothing any more either.
         pull.drop()
@@ -1018,12 +1019,28 @@ class BrowserScreen(
     val isFieldFocused get() = isFieldOpen && field?.text?.isFocused == true
 
     /**
-     * A launch that opens to the search. Not over a sheet of theirs that waits to come back: the field would stand under it, asked for by nobody.
+     * Opens the field as a tap on the pill does. Not over a sheet of theirs that waits to come back: the field would stand under it, asked for by nobody.
      *
      * @return whether the field is open
      */
     fun focusField(): Boolean {
         if (!isFieldOpen && waiting == null) openField()
+        return isFieldOpen
+    }
+
+    /**
+     * The search of a launch, there at once. What is entered in it gets a tab of its own ([WindowValues.isFreshSearch]).
+     *
+     * @param keepsWords what was typed when the window was left comes back
+     * @return whether the field is open
+     */
+    fun openFreshSearch(keepsWords: Boolean): Boolean {
+        if (!isFieldOpen && waiting == null) {
+            val words = values.address?.takeIf { keepsWords }
+            values.address = null
+            values.isFreshSearch = true
+            openField(words ?: FieldText("", 0, 0), isFresh = true)
+        }
         return isFieldOpen
     }
 

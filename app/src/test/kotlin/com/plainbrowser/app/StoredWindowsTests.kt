@@ -1,15 +1,20 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.FieldText
+import com.plainbrowser.core.browsercore.LaunchHint
 import com.plainbrowser.core.browsercore.SavedWindow
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.storage.AppDatabase
 import com.plainbrowser.core.storage.Databases
+import com.plainbrowser.core.storage.LaunchMemory
+import com.plainbrowser.core.storage.LaunchRecord
 import com.plainbrowser.core.storage.RestoreGate
 import java.io.IOException
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -154,6 +159,28 @@ class StoredWindowsTests {
             isBroken = false
             registry.cameToFront()
             comes("the stored tabs", window) { it?.tabIDs?.size == 2 }
+        }
+    }
+
+    /** The store stays the empty one until a read works, and an empty one of that kind says nothing of any page. */
+    @Test fun aReadThatFailedLeavesTheLaunchRecords() = test {
+        leaveTwoTabs()
+        val memory = LaunchMemory(folder.newFolder("launch"))
+        val kept = databases.main().tabs.load("start 7").tabs.single { it.url == "https://heron.example/" }.id
+        val windows = listOf(kept, UUID.randomUUID()).associateWith { UUID.randomUUID() }
+        for ((tab, window) in windows) memory.write(window, LaunchRecord.LastTab(LaunchHint(tab, window, url = "https://heron.example/", leftAt = Instant.fromEpochSeconds(1_798_000_000))))
+        fun there() = windows.filterValues { memory.read(it) is LaunchRecord.LastTab }.keys
+        var isBroken = true
+        process({ if (isBroken) throw IOException("broken") else databases.main() }) {
+            registry.follow(LaunchRecords({ memory }, { it() })::follow)
+            val window = window(2)
+            registry.cameToFront()
+            registry.load()
+            assertEquals("nobody knows which are closed", windows.keys, there())
+            isBroken = false
+            registry.cameToFront()
+            comes("the stored tabs", window) { it?.tabIDs?.size == 2 }
+            assertEquals(setOf(kept), there())
         }
     }
 

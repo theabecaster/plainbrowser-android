@@ -478,7 +478,7 @@ def inside(entry, emulator, label, apks, results):
 
 
 # These end their own process as their last act, so the test runner never says that they finished. Their script knows by what they noted, and names one that failed.
-ENDS_ITSELF = {"WindowThroughRecentsTest/twoWindowsAreLeft"}
+ENDS_ITSELF = {"WindowThroughRecentsTest/threeWindowsAreLeft"}
 CASE = re.compile(r"TestRunner: (started|finished|failed|assumption failed|ignored): (\w+)\(([\w.$]+)\)")
 
 

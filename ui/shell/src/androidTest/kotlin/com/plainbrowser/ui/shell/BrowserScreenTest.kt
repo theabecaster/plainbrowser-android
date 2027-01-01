@@ -1384,6 +1384,29 @@ class BrowserScreenTest {
         }
     }
 
+    /** Nothing of the page is in it. The mark goes with the search, so the next address goes into the tab on the screen. */
+    @Test fun aLaunchsSearchIsEmpty() {
+        lateinit var values: WindowValues
+        inScreen(isFirstFrameDrawn = false, begins = { values = it; it.address = FieldText("heron", 1, 3) }) { screen, _ ->
+            onMain {
+                screen.show(onPage, page)
+                assertTrue(screen.openFreshSearch(keepsWords = false))
+                assertEquals("", "${screen.field.text}")
+                assertTrue(values.isFreshSearch)
+                assertNull("the words of before are gone", values.address)
+                assertTrue(screen.back())
+                assertFalse(values.isFreshSearch)
+            }
+        }
+    }
+
+    @Test fun aLaunchsSearchWithoutAPageKeepsTheWords() = inScreen(isFirstFrameDrawn = false, begins = { it.address = FieldText("heron", 1, 3) }) { screen, _ ->
+        onMain {
+            assertTrue(screen.openFreshSearch(keepsWords = true))
+            assertEquals(Triple("heron", 1, 3), screen.field.run { Triple("$text", selectionStart, selectionEnd) })
+        }
+    }
+
     /** The keys are where they were, for a finger opened it. */
     @Test
     fun escapeClosesTheMenuThatAFingerOpened() = inScreen { screen, _ ->

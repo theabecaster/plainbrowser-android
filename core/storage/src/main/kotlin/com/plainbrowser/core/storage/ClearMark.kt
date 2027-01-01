@@ -10,6 +10,7 @@ import kotlin.time.Instant
 internal data class ClearPart(val kind: Kind, val profile: ProfileID? = null) {
     /** In the order of the work. */
     enum class Kind(val text: String, val hasProfile: Boolean = false) {
+        LaunchRecords("launch"),
         MainDatabase("main"),
         ProfileDatabase("profile", hasProfile = true),
         WebsiteData("website", hasProfile = true),

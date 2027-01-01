@@ -459,8 +459,8 @@ class PhoneCase(unittest.TestCase):
         self.assertEqual(self.go(self.log(*skip)), (1, "check: RED on the phones: links phone 35: 1 cases, 1 red, 1 skipped"))
 
     def test_only_a_case_that_is_known_to_end_itself_may_stay_open(self):
-        known, other = ("x.WindowThroughRecentsTest", "twoWindowsAreLeft"), ("x.A", "a")
-        for (name, test), code, wrong, red in ((known, 0, "ok twoWindowsAreLeft", 0), (known, 1, "FAILED another", 0), (known, 1, "FAILED twoWindowsAreLeft", 1), (other, 0, "", 1)):
+        known, other = ("x.WindowThroughRecentsTest", "threeWindowsAreLeft"), ("x.A", "a")
+        for (name, test), code, wrong, red in ((known, 0, "ok threeWindowsAreLeft", 0), (known, 1, "FAILED another", 0), (known, 1, "FAILED threeWindowsAreLeft", 1), (other, 0, "", 1)):
             _, said = self.go(self.log(f"started: {test}({name})"), cases=(f"{name[2:]}/{test}",), code=code, wrong=wrong)
             self.assertIn(f"1 cases, {red} red", said, (name, wrong))
             shutil.rmtree(self.out / "ticket-1")

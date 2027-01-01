@@ -178,19 +178,12 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         }
     }
 
-    private var hadWindow = false
-
-    /**
-     * Null for every window but the first of the process, and for that one too if it [hasCommand]: a link opens its own page, so the last tab, its picture or the
-     * field would only flash before it. [window] and [isPrivate]: what Android kept of it.
-     */
-    internal fun launchScreen(window: WindowID?, isPrivate: Boolean, hasCommand: Boolean): LaunchScreen<Bitmap>? {
-        if (hadWindow) return null
-        hadWindow = true
-        if (hasCommand) return null.also { launch.withoutWindow() }
-        launch.windowComes()
-        return LaunchScreen(launch, window, isPrivate, memory = { LaunchMemory(launchFolder(context)) }, decode = { ImageDecoder.decodeBitmap(ImageDecoder.createSource(it)) })
+    internal val launches = LaunchScreens(launch) { intervals, saved, isPrivate ->
+        LaunchScreen(intervals, saved, isPrivate, memory = { LaunchMemory(launchFolder(context)) }, decode = { ImageDecoder.decodeBitmap(ImageDecoder.createSource(it)) })
     }
+
+    private val recorder = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+    internal val launchRecords by lazy(LazyThreadSafetyMode.NONE) { LaunchRecords({ LaunchMemory(launchFolder(context)) }) { work -> recorder.launch { work() } } }
 
     private val main by lazy(LazyThreadSafetyMode.NONE) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
@@ -203,7 +196,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             TabStore(session, writer, background = Worker, personalName = context.getString(Words.string.s_personal_845f9286))
         }
         // Nobody can sign in yet: what an account asked for opens the Messages list (05 brings the account).
-        WindowRegistry(main, sinceStart, tabs, TaskOpener(context) { doorKeeper.front as? Door }, CommandAccount { null }, appLinks)
+        WindowRegistry(main, sinceStart, tabs, TaskOpener(context) { doorKeeper.front as? Door }, CommandAccount { null }, appLinks).also { it.follow(launchRecords::follow) }
     }
 
     /** Every window and its tabs, in memory from the first moment. On the main thread, before the first frame too: making it opens nothing. */

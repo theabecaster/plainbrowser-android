@@ -34,6 +34,8 @@ class ClearedElsewhere(
     val otherProfiles: suspend () -> List<ProfileID>,
     /** Before the rows go. When this returns, no icon that was being fetched may be stored any more. While it fails, no database is done. */
     val stopIconFetches: suspend () -> Unit,
+    /** What each window showed when it was left, with its picture: an address for the first frame of the next start. Behind the writes that are under way. */
+    val clearLaunchRecords: suspend () -> Unit,
     /** What is kept in memory of the rows that are gone: the list of downloads without the running ones, short titles, a friend's link. */
     val forgetCopies: suspend () -> Unit,
     /** Everything the engine keeps for the websites of these profiles, Personal's among them. Returns those it could not clear. */
@@ -159,6 +161,7 @@ class BrowsingDataClearer(
     }
 
     private suspend fun clear(part: ClearPart, end: Instant?): Unit = when (part.kind) {
+        Kind.LaunchRecords -> elsewhere.clearLaunchRecords()
         Kind.MainDatabase -> {
             val main = databases.main()
             main.clearBrowsingData(end)
