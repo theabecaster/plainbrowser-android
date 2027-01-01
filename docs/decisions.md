@@ -851,11 +851,10 @@ decides the rest.
   What tells a frame from a `fetch` is the header `Upgrade-Insecure-Requests` beside an `Accept` for HTML, because WebView shows an app no `Sec-Fetch-Dest` (it is asked first).
 - **A page that a service worker fetches is judged as a page** (`WebViewWorkers`). WebView does not name it one, so its headers do, and they are the same for a frame of the worker's own site.
   So a frame is judged as a page where the worker of its own site answers for it. An advert's frame on somebody's page meets this only if the advert's site has a worker of its own; without one it is
-  judged as a frame. A script that sets both headers by hand passes for a page too. The other way would stop pages that a worker brings, which costs more. Only a GET and a POST count, and `Sec-Fetch-Dest` decides
+  judged as a frame. The other way would stop pages that a worker brings, which costs more. Only a GET and a POST count, and `Sec-Fetch-Dest` decides
   wherever WebView shows it: one that says it is a frame is judged as a load, and still gets an empty document.
 - **While a page is on its way, a load that names neither page has nobody's exceptions** (`PageLineage`). WebView tells of the new page a moment after its first loads, and a load too many
   that is stopped on the page before is the smaller harm. One that names nobody keeps those of the site that a link stays in. After a form it does not: WebView shows no redirect of one, and the page that comes may be of any site.
-- **WebSockets and WebRTC are not judged:** `shouldInterceptRequest` hears of neither. Nor is the redirect of a load that is no page: only its first address is asked about.
 - **A page that the rules stopped is a page that failed** (`LoadFailure.BlockedByPlain`), with the page before still there or with an entry of its own, so Back needs no way of its own.
 - **A stopped page has Go Back and Open Anyway, and no Try Again,** as on the iPhone: the same rule would stop it again. Without a page to go back to Open Anyway stands alone. It holds for the site from then on, and
   only for its pages: what is on them is judged as before. It loads the address and does not reload, because a reload of a page that came from a form would ask to send the form again.
