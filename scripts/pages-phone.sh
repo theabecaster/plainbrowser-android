@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `PageAreaTest` for where they
+# Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `KeyboardOnThePhoneTest` for what a page has beside the bar and the keyboard, `PageAreaTest` for where they
 # stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came, and `HistoryInAWindowTest` for the way from More to a page; docs/plan/02, step 7.3, and 03, 2.9.1),
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
 # and then of a tab that comes from the disk (`PagesAfterTheProcessTest`).
 #
-#   scripts/pages-phone.sh <folder> [keys | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
+#   scripts/pages-phone.sh <folder> [keys | keyboard | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
 #
 # The folder holds app.apk (Plain Dev, debug) and app-test.apk. It refuses a device that has one of the two apps: its data is somebody's. It installs them, runs
 # the tests, the last two in a process each, and takes them away. The pages come from the test, one plays silence, and it changes no setting. About three minutes; `keys` alone half a one.
@@ -32,10 +32,10 @@ ours+=($app.test); phone_install $folder/app-test.apk $app.test || { print "FAIL
 
 print "Android $(on getprop ro.build.version.release | tr -d '\r'), $(on dumpsys webviewupdate | tr -d '\r' | sed -n 's/^ *Current WebView package (name, version): /WebView /p')"
 run() { perl $here/lib/limit.pl $1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $2 $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r' }
-tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest runs=()
+tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest,com.plainbrowser.app.KeyboardOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest runs=()
 # The first looks at the picture of Recents, where a person's own apps stand, the second tells Android which app owns a link, and the third has the computer for a neighbour: only on an emulator.
 [[ $ANDROID_SERIAL == emulator-* ]] && tests+=,com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest
-if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2"; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi
+if [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest; elif (( $# > 1 )); then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2"; else runs=(oneTabIsLeft itsPageIsOnTheScreenByItself); fi
 # Another run's crash is none of ours.
 begun=$(on date +%s.000 | tr -d '\r')
 isBad=0
