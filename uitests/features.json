@@ -100,6 +100,12 @@
    "classes": ["LifecycleTests"],
    "inside": ["scripts/autofill-emulator.sh"]
   },
+  "the default browser": {
+   "about": "Android's own question, its list of apps, and what is seen of a page beside them.",
+   "paths": ["platform/android/src/main/**/DefaultBrowser.kt", "app/src/main/**/BrowserQuestion.kt", "app/src/main/**/QuestionWatch.kt", "app/src/main/**/BrowserActivity.kt"],
+   "classes": [],
+   "inside": ["scripts/default-browser-emulator.sh"]
+  },
   "haptics": {
    "about": "What Android says of Plain's vibrations. No UI test can feel them.",
    "paths": ["core/browser-core/src/main/**/Haptic*.kt", "ui/design-system/src/main/**/Haptics.kt"],
