@@ -320,9 +320,13 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         /** The cross that empties such a field: a filled disc looks larger in our drawing. */
         val FieldCross = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false)
         /** Over the words of a search that found nothing. */
-        val NothingFound = GlyphSize(48f, GlyphScale.Medium, isSemibold = false)
+        val NothingFound = GlyphSize(40f, GlyphScale.Medium, isSemibold = false)
         /** An empty screen's symbol over its sentence. */
         val Empty = GlyphSize(TextStyle.Title1.sp, GlyphScale.Medium, isSemibold = false)
+        /** The same for a sign that is wider than its box on the iPhone: in ours it ends at the box. */
+        val EmptyWide = GlyphSize(TextStyle.Title1.sp * 1.09f, GlyphScale.Medium, isSemibold = false)
+        /** Behind a swiped row, at every size of text one size. */
+        val Swiped = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false, growsWithText = false)
 
         /** Inside a line of text. */
         fun inline(style: TextStyle) = GlyphSize(style.sp, GlyphScale.Small, isSemibold = style.weight >= TextStyle.Headline.weight)

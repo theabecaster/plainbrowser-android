@@ -9,10 +9,12 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -45,6 +48,9 @@ class HistoryModelTests {
         var gate: CompletableDeferred<Unit>? = null
         /** The next delete does when this does. */
         var deleting: CompletableDeferred<Unit>? = null
+        var clearing: CompletableDeferred<Unit>? = null
+        /** A read that is stopped ends when this does. */
+        var stopping: CompletableDeferred<Unit>? = null
         /** Null: this store tells of no change. */
         var word: MutableSharedFlow<Unit>? = null
         override fun changes(): Flow<Unit> = word?.onStart { emit(Unit) } ?: emptyFlow()
@@ -52,7 +58,11 @@ class HistoryModelTests {
         override suspend fun visits(text: String, limit: Int): List<HistoryVisit> {
             asked += "$text $limit"
             val found = visits.filter { text in it.url }.take(limit)
-            gate?.also { gate = null }?.await()
+            // As a database that is stopped in the middle: it tells of a failure of its own, in its own time.
+            try { gate?.also { gate = null }?.await() } catch (_: CancellationException) {
+                withContext(NonCancellable) { stopping?.await() }
+                throw IOException()
+            }
             if (fails) throw IOException()
             return found
         }
@@ -63,6 +73,7 @@ class HistoryModelTests {
             word?.emit(Unit)
         }
         override suspend fun clear(start: Instant?) {
+            clearing?.await()
             if (fails) throw IOException()
             visits = if (start == null) emptyList() else visits.filter { it.visitedAt < start }
             word?.emit(Unit)
@@ -70,7 +81,8 @@ class HistoryModelTests {
     }
 
     private var cleared = 0
-    private fun model(store: Store) = HistoryModel(store, scope, { clock }, { zone }, Dispatchers.Unconfined) { cleared++ }
+    private val failure = HistoryFailure()
+    private fun model(store: Store) = HistoryModel(store, scope, { clock }, { zone }, Dispatchers.Unconfined, failure) { cleared++ }
     private fun HistoryModel.until(what: (HistoryState) -> Boolean): HistoryState = runBlocking { withTimeout(5_000) { state.first(what) } }
     private fun HistoryState.said() = days.map { day -> "${day.date}: ${day.rows.joinToString(" ") { it.address }}" }
 
@@ -193,6 +205,123 @@ class HistoryModelTests {
         model.clear(HistoryClearRange.All)
         assertTrue(model.state.value.couldNotChange)
         assertEquals(0, cleared)
+    }
+
+    /** Nobody is there to read it. The next screen says it, once. */
+    @Test fun whatFailsAfterItsScreenHasGoneIsSaidInTheNextOne() {
+        val store = Store(few).apply { clearing = CompletableDeferred() }
+        val gone = model(store)
+        gone.load()
+        gone.clear(HistoryClearRange.All)
+        gone.close()
+        store.fails = true
+        val asked = store.asked.size
+        store.clearing!!.complete(Unit)
+        assertEquals("no screen is there to read for", asked, store.asked.size)
+        store.fails = false
+        // Closed before anybody had read it, it is still to be said.
+        repeat(2) {
+            val next = model(store)
+            next.load()
+            assertTrue(next.state.value.couldNotChange)
+            val other = model(store).apply { load() }
+            assertFalse("not in two at once", other.state.value.couldNotChange)
+            other.close()
+            next.close()
+        }
+        val last = model(store)
+        last.load()
+        last.told()
+        last.close()
+        assertFalse(model(store).apply { load() }.state.value.couldNotChange)
+    }
+
+    /** Two windows of one profile: the second list was opened before the first one's clear failed. */
+    @Test fun whatFailsAfterItsScreenHasGoneIsSaidInOneThatIsOpen() {
+        val store = Store(few).apply { clearing = CompletableDeferred() }
+        val gone = model(store)
+        gone.load()
+        gone.clear(HistoryClearRange.All)
+        gone.close()
+        val open = List(2) { model(store).apply { load() } }
+        val elsewhere = HistoryModel(store, scope, { clock }, { zone }, Dispatchers.Unconfined, HistoryFailure()).apply { load() }
+        assertFalse(open.any { it.state.value.couldNotChange })
+        store.fails = true
+        store.clearing!!.complete(Unit)
+        assertEquals("one of them alone", 1, open.count { it.state.value.couldNotChange })
+        assertFalse("another profile's says nothing", elsewhere.state.value.couldNotChange)
+        open.forEach { it.told() }
+        // The same one hears of the next failure too.
+        val later = model(store)
+        later.load()
+        later.clear(HistoryClearRange.All)
+        later.close()
+        assertEquals(1, open.count { it.state.value.couldNotChange })
+    }
+
+    @Test fun aFailureThatWasHandedOnIsNotSaidAgain() {
+        val store = Store(few)
+        val first = model(store)
+        first.load()
+        store.fails = true
+        first.clear(HistoryClearRange.All)
+        store.fails = false
+        first.close()
+        model(store).run { load(); assertTrue(state.value.couldNotChange); told(); close() }
+        first.close()
+        first.load()
+        assertFalse(first.state.value.couldNotChange)
+    }
+
+    @Test fun aDeleteEndsAfterItsScreenHasGone() {
+        // The list follows the store until it closes.
+        val store = Store(few).apply { word = MutableSharedFlow(); deleting = CompletableDeferred() }
+        val gone = model(store)
+        gone.load()
+        gone.delete(gone.state.value.days[0].rows[0])
+        gone.close()
+        assertEquals("still under way", few, store.visits)
+        store.deleting!!.complete(Unit)
+        assertEquals(few.drop(1), store.visits)
+        val next = model(store).apply { load() }
+        assertEquals("2026-12-10: example.org", next.state.value.said().first())
+        assertFalse(next.state.value.couldNotChange)
+    }
+
+    /** The store's own work was cancelled, and not the screen's. */
+    @Test fun aDeleteThatIsCancelledInsideHasFailed() {
+        val store = Store(few).apply { word = MutableSharedFlow(); clearing = CompletableDeferred() }
+        val model = model(store)
+        model.load()
+        model.clear(HistoryClearRange.All)
+        store.clearing!!.cancel()
+        assertTrue(model.state.value.couldNotChange)
+        store.visits = few.take(1)
+        runBlocking { store.word!!.emit(Unit) }
+        assertEquals("it goes on reading", listOf("2026-12-10: example.com/birds"), model.state.value.said())
+        model.told()
+        store.clearing = null
+        model.clear(HistoryClearRange.All)
+        assertEquals("and deleting", emptyList<HistoryVisit>(), store.visits)
+        assertTrue(model.state.value.run { isEmptyHistory && !couldNotChange })
+        assertEquals(1, cleared)
+    }
+
+    /** The newer read has its rows already. */
+    @Test fun aFailureOfAReplacedReadIsNotShown() {
+        val first = CompletableDeferred<Unit>()
+        val store = Store(few).apply { gate = first; stopping = CompletableDeferred() }
+        val model = model(store)
+        model.load()
+        store.visits = few.take(1)
+        model.load()
+        val newer = listOf("2026-12-10: example.com/birds")
+        assertEquals(newer, model.state.value.said())
+        // The older read ends, whether it was stopped or not.
+        first.complete(Unit)
+        store.stopping!!.complete(Unit)
+        assertFalse(model.state.value.hasFailed)
+        assertEquals(newer, model.state.value.said())
     }
 
     @Test fun aFailedReadIsNoEmptyHistoryAndCanBeTriedAgain() {

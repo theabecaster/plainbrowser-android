@@ -89,6 +89,7 @@ import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
+import com.plainbrowser.ui.feature.sheets.HistoryFailure
 import com.plainbrowser.ui.feature.sheets.HistoryModel
 import com.plainbrowser.ui.feature.sheets.ReadingListModel
 import com.plainbrowser.ui.feature.sheets.SettingsModel
@@ -425,7 +426,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal fun readingList(profile: ProfileID?) = ReadingListModel(ReadingListOfProfile { store(profile) }, main)
 
     /** For one opening of the History screen. A delete goes on when the window has gone. */
-    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, cleared = { Haptics.play(HapticKind.Success) })
+    internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure)) { Haptics.play(HapticKind.Success) }
+    private val historyFailures = HashMap<ProfileID?, HistoryFailure>()
 
     /** A window leaves the screen, and Plain may end at any moment. */
     internal fun writeOwed() {

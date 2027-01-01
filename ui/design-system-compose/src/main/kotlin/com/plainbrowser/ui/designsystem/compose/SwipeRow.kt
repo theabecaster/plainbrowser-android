@@ -334,7 +334,7 @@ private fun Modifier.shutsOnATap(rows: SwipedRows) = pointerInput(rows) {
             Box(
                 Modifier.weight(1f, fill = false).heightIn(max = CAPSULE_HIGHEST.dp).fillMaxHeight().fillMaxWidth().widthIn(min = CAPSULE_WIDTH.dp).clip(CircleShape).background(action.ground.color),
                 Alignment.Center,
-            ) { CompositionLocalProvider(LocalDensity provides Density(density.density)) { PlainGlyph(glyph, GlyphSize.Row, null, color = sign.color) } }
+            ) { PlainGlyph(glyph, GlyphSize.Swiped, null, color = sign.color) }
             Text(action.name, style = style(TextStyle.Footnote, Palette.textSecondary).asHigh(), maxLines = 1, softWrap = false)
         }
     }

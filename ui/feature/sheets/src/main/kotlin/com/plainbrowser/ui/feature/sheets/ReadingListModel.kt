@@ -8,7 +8,6 @@ import com.plainbrowser.core.storage.ReadingListItem
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -158,6 +157,4 @@ class ReadingListModel(private val store: ReadingListStore, private val scope: C
         val address = HostDisplay.page(item.url)
         return ReadingListRow(item.id ?: return null, item.url, item.title?.trim()?.ifEmpty { null } ?: address, HostDisplay.host(item.url)?.removePrefix("www.") ?: address, item.readingMinutes, item.isRead)
     }
-
-    private suspend fun <T : Any> tried(what: suspend () -> T): T? = try { what() } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
 }

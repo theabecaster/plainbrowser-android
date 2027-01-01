@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -341,12 +343,21 @@ internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color e
 @Composable fun PaperEmptyState(message: String, glyph: Glyph, modifier: Modifier = Modifier, footer: String? = null, shown: Pair<Glyph, (String) -> String>? = null, action: (@Composable () -> Unit)? = null) =
     Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp), Arrangement.spacedBy(Spacing.l.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Column(Modifier.semantics(mergeDescendants = true) {}.testTag("sheetEmptyState"), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally) {
-            PlainGlyph(glyph, GlyphSize.Empty, null, Modifier.padding(bottom = Spacing.xs.dp), Palette.inkSecondary.color)
+            EmptySign(glyph, Modifier.padding(bottom = Spacing.xs.dp))
             if (shown == null) Text(message, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center) else WithGlyph(message, shown.first, shown.second)
             footer?.let { Text(it, style = style(TextStyle.Footnote, Palette.inkSecondary), textAlign = TextAlign.Center) }
         }
         action?.invoke()
     }
+
+/** As on the iPhone the sentence stands as far under the sign's strokes whatever their height. Our signs lie in square boxes, and the glasses are low and wider than theirs. */
+@Composable private fun EmptySign(glyph: Glyph, modifier: Modifier) {
+    val isLow = glyph == Glyph.ReadLater
+    val high = with(LocalDensity.current) { (if (isLow) 26.sp else 34.sp).toDp() }
+    Box(modifier.height(high), Alignment.Center) {
+        PlainGlyph(glyph, if (isLow) GlyphSize.EmptyWide else GlyphSize.Empty, null, Modifier.wrapContentSize(unbounded = true), Palette.inkSecondary.color)
+    }
+}
 
 @Composable private fun WithGlyph(message: String, glyph: Glyph, words: (String) -> String) {
     val (before, after) = words(SYMBOL).split(SYMBOL).let { it.first() to it.drop(1).joinToString("") }
@@ -355,7 +366,9 @@ internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color e
         appendInlineContent(SYMBOL)
         append(after)
     }
-    val inline = InlineTextContent(Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) { PlainGlyph(glyph, GlyphSize.inline(TextStyle.Body), null, color = Palette.inkSecondary.color) }
+    val inline = InlineTextContent(Placeholder(1.1.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) { PlainGlyph(glyph, GlyphSize.Row, null, Modifier.wrapContentSize(unbounded = true), Palette.inkSecondary.color) }
+    }
     Text(text, Modifier.clearAndSetSemantics { contentDescription = message }, style = style(TextStyle.Body, Palette.inkSecondary), textAlign = TextAlign.Center, inlineContent = mapOf(SYMBOL to inline))
 }
 
@@ -363,10 +376,10 @@ private const val SYMBOL = "\uFFFC"
 
 /** A search that found nothing: [words] repeat what was typed, [advice] stands under them. */
 @Composable fun NothingFound(words: String, advice: String, modifier: Modifier = Modifier) =
-    Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp).semantics(mergeDescendants = true) {}.testTag("nothingFound"), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally) {
-        PlainGlyph(Glyph.Search, GlyphSize.NothingFound, null, Modifier.padding(bottom = Spacing.s.dp), Palette.inkSecondary.color)
-        Text(words, style = style(TextStyle.Title2, Palette.ink).copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
-        Text(advice, style = style(TextStyle.Subheadline, Palette.inkSecondary), textAlign = TextAlign.Center)
+    Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp).semantics(mergeDescendants = true) {}.testTag("nothingFound"), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterHorizontally) {
+        PlainGlyph(Glyph.Search, GlyphSize.NothingFound, null, Modifier.padding(bottom = 10.dp), Palette.inkSecondary.color)
+        Text(words, style = style(TextStyle.Title3, Palette.ink).copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        Text(advice, style = style(TextStyle.Title3, Palette.inkSecondary), textAlign = TextAlign.Center)
     }
 
 /** A list that could not be read: one sentence and [again], never the empty state. */

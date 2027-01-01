@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY, LATER, SETTINGS = "HistoryModel.kt", "ReadingListModel.kt", "SettingsModel.kt"
+HISTORY, LATER, TRIED, SETTINGS = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -20,7 +20,17 @@ BREAKS = [
     ("history: any row brings more", HISTORY, "!mayHaveMore || row.id != shown.value.days.lastOrNull()?.rows?.last()?.id", "!mayHaveMore"),
     ("history: more is asked for without end", HISTORY, "if (!mayHaveMore || row.id", "if (row.id"),
     ("history: only the row's own visit goes", HISTORY, "day.rows.filter { it.url != row.url }", "day.rows.filter { it.id != row.id }"),
-    ("history: a failure is kept quiet", HISTORY, "if (!isDone) shown.update { it.copy(couldNotChange = true) }", "if (false) shown.update { it.copy(couldNotChange = true) }"),
+    ("history: a failure is kept quiet", HISTORY, "else shown.update { it.copy(couldNotChange = true) }", "else Unit"),
+    ("history: a failure without its screen is lost", HISTORY, "if (isClosed) failure.leave() else shown", "shown"),
+    ("history: a failure that was not read is lost", HISTORY, "            failure.leave()\n", ""),
+    ("history: two screens say it", HISTORY, "if (isUnread.compareAndSet(true, false)) take()", "if (isUnread.value) take()"),
+    ("history: only a list opened later says it", HISTORY, "isUnread.collect { if (isUnread.compareAndSet(true, false)) take() }", "if (isUnread.compareAndSet(true, false)) take()"),
+    ("history: a failure handed on is said again", HISTORY, "            told()\n", ""),
+    ("history: a delete ends with its screen", HISTORY, "        changing++\n        scope.launch {", "        changing++\n        kotlinx.coroutines.CoroutineScope(scope.coroutineContext + (follows?.takeIf { it.isActive } ?: Job())).launch {"),
+    ("history: what was cancelled inside is under way for ever", HISTORY, "                changing--\n", "                if (isDone) changing--\n"),
+    ("history: a screen that has gone reads", HISTORY, "changing == 0 && !isClosed", "changing == 0"),
+    ("history: whoever was cancelled goes on", TRIED, "    currentCoroutineContext().ensureActive()\n", ""),
+    ("history: what was cancelled inside is no failure", TRIED, "catch (_: Exception) {", "catch (stopped: kotlinx.coroutines.CancellationException) { throw stopped } catch (_: Exception) {"),
     ("history: a failed clear is a success", HISTORY, "if (isDone) done()", "done()"),
     ("history: a failure is told for ever", HISTORY, "it.copy(couldNotChange = false)", "it"),
     ("history: an old answer lands on a new one", HISTORY, "        read?.cancel()\n        read = scope.launch {", "        read = scope.launch {"),
@@ -32,7 +42,7 @@ BREAKS = [
     ("history: a word from the store is not heard", HISTORY, "if (changing == 0 && read?.isActive != true) readAgain()", ""),
     ("history: a word during a read is lost", HISTORY, "while (isOld && changing == 0)", "while (false)"),
     ("history: a word during a delete brings the row back", HISTORY, "if (changing == 0 && read?.isActive != true)", "if (read?.isActive != true)"),
-    ("history: the first of two deletes brings the other row back", HISTORY, "if (changing == 0) readAgain()\n                read?.join()", "readAgain()\n                read?.join()"),
+    ("history: the first of two deletes brings the other row back", HISTORY, "if (changing == 0 && !isClosed) readAgain()\n                read?.join()", "readAgain()\n                read?.join()"),
     ("history: a screen that has gone listens on", HISTORY, "        follows?.cancel()\n", ""),
     ("history: the day does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.zone != zone"),
     ("history: the zone does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.today != today(zone)"),
@@ -71,4 +81,4 @@ BREAKS = [
     ("settings: it follows for ever", SETTINGS, "follows?.cancel()", "Unit"),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

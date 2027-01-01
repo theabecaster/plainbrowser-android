@@ -34,7 +34,7 @@ class GlyphSizeTests {
     @Test fun `each place has its text size`() {
         assertEquals(listOf(17f, 17f, 13f, 13f, 28f, 16f), listOf(GlyphSize.Row, GlyphSize.Header, GlyphSize.Status, GlyphSize.Disclosure, GlyphSize.Empty, GlyphSize.plate(36f)).map { it.textSize })
         for (size in listOf(GlyphSize.Row, GlyphSize.Header, GlyphSize.Status, GlyphSize.inline(TextStyle.Footnote))) assertTrue(size.growsWithText)
-        assertFalse(GlyphSize.plate(36f).growsWithText)
+        for (size in listOf(GlyphSize.plate(36f), GlyphSize.Swiped)) assertFalse(size.growsWithText)
         assertEquals(listOf(true, true, true, false, false, false), listOf(GlyphSize.Header, GlyphSize.Disclosure, GlyphSize.inline(TextStyle.Headline), GlyphSize.inline(TextStyle.Body), GlyphSize.Row, GlyphSize.Status).map { it.isSemibold })
     }
 }

@@ -5,7 +5,6 @@ import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.core.storage.Favorite
 import com.plainbrowser.ui.designsystem.compose.ReorderRules
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -125,6 +124,4 @@ class FavoritesModel(private val store: FavoritesStore, private val scope: Corou
         val address = HostDisplay.page(favorite.url)
         return FavoriteRow(favorite.id ?: return null, favorite.url, favorite.title?.trim()?.ifEmpty { null } ?: address, address)
     }
-
-    private suspend fun <T : Any> tried(what: suspend () -> T): T? = try { what() } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
 }

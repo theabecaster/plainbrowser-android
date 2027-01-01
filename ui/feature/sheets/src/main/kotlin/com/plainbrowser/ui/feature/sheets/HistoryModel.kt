@@ -14,7 +14,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,14 +73,29 @@ data class HistoryState(
 }
 
 /**
+ * A delete or a clear failed that its own screen could not say any more: an open one of the profile does, or the next. It outlives the screens.
+ * Two that wait are said as one, as the sentence names no number. On the main thread.
+ */
+class HistoryFailure {
+    private val isUnread = MutableStateFlow(false)
+
+    internal fun leave() { isUnread.value = true }
+
+    /** Runs [take] for each that is left, now or later. One listener alone gets it. */
+    internal suspend fun follow(take: () -> Unit) { isUnread.collect { if (isUnread.compareAndSet(true, false)) take() } }
+}
+
+/**
  * The visits by day, searched and read a page at a time (HistoryModel.swift). On the main thread.
  *
  * @param scope outlives the screen: a delete ends also when the sheet has gone
+ * @param failure the one of the profile
  * @param cleared runs once a clear is done and the rows are gone
  */
 class HistoryModel(
     private val store: HistoryStore, private val scope: CoroutineScope, private val now: () -> Instant = Clock.System::now, private val zone: () -> ZoneId = ZoneId::systemDefault,
-    private val work: CoroutineDispatcher = Dispatchers.Default, private val cleared: () -> Unit = {},
+    private val work: CoroutineDispatcher = Dispatchers.Default, private val failure: HistoryFailure = HistoryFailure(),
+    private val cleared: () -> Unit = {},
 ) {
     private val shown = MutableStateFlow(HistoryState())
     val state: StateFlow<HistoryState> = shown.asStateFlow()
@@ -94,12 +108,16 @@ class HistoryModel(
     /** One that is over or replaced tells nothing more. */
     private var read: Job? = null
     private var follows: Job? = null
+    private var hears: Job? = null
     /** How many deletes are under way. Each reads anew when it is done. */
     private var changing = 0
     /** Something changed since the last read began. */
     private var isOld = false
+    private var isClosed = false
 
     fun load() {
+        isClosed = false
+        if (hears?.isActive != true) hears = scope.launch { failure.follow { shown.update { it.copy(couldNotChange = true) } } }
         readAgain()
         if (follows?.isActive == true) return
         follows = scope.launch {
@@ -153,6 +171,13 @@ class HistoryModel(
 
     /** The screen has gone. What is being deleted goes on. */
     fun close() {
+        isClosed = true
+        // First, or it would take back what it leaves.
+        hears?.cancel()
+        if (shown.value.couldNotChange) {
+            told()
+            failure.leave()
+        }
         read?.cancel()
         follows?.cancel()
     }
@@ -163,9 +188,9 @@ class HistoryModel(
             Signposter.interval(name) {
                 val isDone = tried { delete() } != null
                 changing--
-                if (!isDone) shown.update { it.copy(couldNotChange = true) }
+                if (!isDone) { if (isClosed) failure.leave() else shown.update { it.copy(couldNotChange = true) } }
                 // Another delete is under way: what it takes would come back for a moment.
-                if (changing == 0) readAgain()
+                if (changing == 0 && !isClosed) readAgain()
                 read?.join()
                 if (isDone) done()
             }
@@ -206,8 +231,6 @@ class HistoryModel(
         mayHaveMore = next.first.size >= limit
         shown.update { it.copy(days = next.third, today = today(zone), zone = zone, isLoaded = true, hasFailed = false, hasHistory = next.second) }
     }
-
-    private suspend fun <T : Any> tried(what: suspend () -> T): T? = try { what() } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
 }
 
 internal object HistoryDays {
