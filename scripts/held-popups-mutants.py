@@ -48,6 +48,7 @@ RULES = [
     ("sites: a private tab knows no stored one", LISTS, "chosen[site] ?: (site in stored)", "chosen[site] == true"),
     ("sites: the stored one goes over a private one", LISTS, "chosen[site] ?: (site in stored)", "site in stored || chosen[site] == true"),
     ("sites: a private choice outlives its session", LISTS, "fun privateSessionEnded() = chosen.clear()", "fun privateSessionEnded() = Unit"),
+    ("slot: a window that nobody sees counts as seen", SLOT, " && window?.isSeen == true", ""),
     ("slot: a page goes and nobody hears it", SLOT, "= popups.ended(document)", "= Unit"),
     ("slot: a page behind keeps its notice", SLOT, "                popups.disappeared()\n", ""),
     ("slot: a tap is not heard", SLOT, "        popups.tapped()\n", ""),

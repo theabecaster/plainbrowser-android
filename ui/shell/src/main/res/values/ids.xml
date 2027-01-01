@@ -12,6 +12,10 @@
     <item name="pageStateMessage" type="id" />
     <item name="pageStateButton" type="id" />
     <item name="pageStateSecond" type="id" />
+    <item name="didYouMean" type="id" />
+    <item name="didYouMeanSite" type="id" />
+    <item name="didYouMeanSearch" type="id" />
+    <item name="didYouMeanReload" type="id" />
     <item name="fieldClear" type="id" />
     <item name="fieldCopy" type="id" />
     <item name="pillNewTab" type="id" />

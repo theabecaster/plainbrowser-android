@@ -19,6 +19,10 @@ internal fun networkOfBuild(real: PhoneNetwork): PhoneNetwork {
     if (path == null && !isClosed) return real
     return object : PhoneNetwork {
         override val isConnected = false
+        override val connected = MutableStateFlow(false)
         override val closed = MutableStateFlow(ClosedNetwork.MOBILE.takeIf { isClosed })
     }
 }
+
+/** The traffic build alone writes down which names it asks for. */
+internal fun lookupOfBuild(real: (String) -> Boolean): (String) -> Boolean = real

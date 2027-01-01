@@ -112,6 +112,17 @@ class Judge(unittest.TestCase):
         # A page nobody asked for, in a start that plays nothing.
         self.says(FAIL, "the engine asked for GET /page at the sites, and this start opens no page", None, "page", piece=Piece(), lines=[], requests=[page])
 
+    def test_a_lookup_has_the_log_alone_as_its_witness(self):
+        """The phone's DNS is no server of the session, so the line says whether the part happened, and for which name."""
+        def says(verdict, why, *names, **more): self.says(verdict, why, "lookup", "lookup", piece=session.LOOKUP, lines=[line("lookup", name) for name in names], requests=[], **more)
+        says(PASS, "", session.MEANT)
+        says(NOT_PROVED, "no line of lookup in the app's log")
+        says(FAIL, "lookup asked heron.example", session.MEANT, "heron.example")
+        says(FAIL, f"lookup asked {HOSTS['sites']}", session.MEANT, HOSTS["sites"])
+        self.says(NOT_PROVED, "ASK b.example of lookup never arrived at the dns", "lookup", "lookup", lines=[line("lookup", "a.example")], requests=[],
+                  piece=Piece(hosts=("a.example", "b.example"), needs=(("lookup", "dns", "ASK", "b.example"),)))
+        self.says(FAIL, "lookup was seen while its part waits", on="favicon", lines=[ICON_LINE, line("lookup", session.MEANT)], piece=SITE._replace(hosts=(session.MEANT,)))
+
     def test_who_carries_what_it_may_not(self):
         self.says(FAIL, "the log's line of favicon carried a cookie", lines=[line("favicon", HOSTS["sites"], cookie="yes")])
         self.says(FAIL, "GET /icon.png at the sites carried a cookie", requests=[ICON_SEEN, seen("/icon.png", cookie=True)])

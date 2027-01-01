@@ -10,6 +10,7 @@ import com.plainbrowser.engine.web.scripts.ScriptWorld
 import com.plainbrowser.testing.webcontract.tell
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -27,6 +28,7 @@ class WebViewWindowsTests {
             "/mail" -> "$head<a href='mailto:heron@example.com' target=_blank style='position:fixed;inset:0'>Go</a>"
             "/script" -> tap("window.w = window.open('/child')")
             "/written" -> tap("window.w = window.open(''); w.document.write('<title>written</title><p>Hello')")
+            "/empty" -> tap("window.w = window.open('')")
             "/later" -> tap("window.w = window.open(''); setTimeout(() => { w.location = '/child' }, 300)")
             "/untouched" -> "$head<script>onload = () => { document.title = 'got ' + open('/child') }</script>"
             "/child" -> "$head<body style='height:100vh' onclick='window.close()'><script>document.title = 'child of ' + (opener ? opener.document.title : 'nobody')</script>"
@@ -95,12 +97,31 @@ class WebViewWindowsTests {
             opens("written", site) { _, _, child ->
                 until("the empty page is there") { child.told.now.run { address == "about:blank" && !isLoading } }
                 until("its title") { child.told.now.title == "written" }
+                until("something is in it") { !child.told.now.isEmpty }
                 assertEquals(emptyList<String>(), child.told.visits)
             }
             opens("later", site) { _, _, child ->
                 until("its page is there") { child.told.now.run { title == "child of later" && !isLoading } }
+                assertTrue("and until then nothing was", child.told.states.filter { it.address != child.told.now.address || it.isOnItsWay }.all { it.isEmpty })
+                assertFalse(child.told.now.isEmpty)
                 assertEquals("http://localhost:${site.port}/child", child.told.now.address)
                 assertEquals(0, child.page.historySteps(forward = false, limit = 9).size)
+            }
+        }
+    }
+
+    /** No load tells of what the opener writes. */
+    @Test fun anEmptyWindowIsEmptyUntilSomebodyWritesIntoIt() = onStage {
+        site().use { site ->
+            val ways = listOf(
+                "w.document.write('<p>Hello')", "w.document.body.append('Hello')", "w.document.body.style.background = 'red'", "w.document.head.append(Object.assign(w.document.createElement('style'), { textContent: 'html { background: red }' }))",
+            )
+            for (way in ways) opens("empty", site) { opener, _, child ->
+                until("the empty page is there") { child.told.now.run { address == "about:blank" && !isLoading } }
+                still()
+                assertTrue("nobody has written", child.told.now.isEmpty)
+                opener.says("{ $way; 1 }")
+                until("something is in it: $way") { !child.told.now.isEmpty }
             }
         }
     }

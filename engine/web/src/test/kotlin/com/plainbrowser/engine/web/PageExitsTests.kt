@@ -1,10 +1,12 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.externalAppLimit
 import com.plainbrowser.core.browsercore.externalAppWindow
+import com.plainbrowser.core.browsercore.popupWindow
 import com.plainbrowser.core.browsercore.tapWindow
 import java.lang.ref.WeakReference
 import java.util.UUID
@@ -156,7 +158,7 @@ class PageExitsTests {
 
     @Test fun aTabMadeForALinkClosesWhenAnAppTakesWhereItLeads() {
         shell.owned += SONG
-        val made = pool.makeTab(UUID.randomUUID(), "https://t.example/1").also { it.offersRedirects() }
+        val made = pool.makeTab(UUID.randomUUID(), "https://t.example/1", isNew = true).also { it.offersRedirects() }
         window.show(listOf(made))
         val events = engine.pages.last().events
         assertFalse(events.appTakes("https://t.example/2", hasGesture = false, isRedirect = true, isSameLoad = true))
@@ -318,6 +320,37 @@ class PageExitsTests {
         window.show(listOf(tab))
         time.frameEnds()
         assertEquals(listOf(child), shell.closing)
+    }
+
+    /** The empty document has an address and commits like a page; what the opener wrote into it has the same one. */
+    @Test fun aWindowClosesForItsLinkOnlyIfNothingWasEverThere() {
+        val opener = this.page
+        val empty = PageState("about:blank", isEmpty = true)
+        val page = PageState("https://b.com/")
+        val failed = page.copy(failure = PageFailure("https://b.com/", LoadFailure.TimedOut, false, 1))
+        // Plain's rules are asked only when it is there, and refuse it.
+        val covered = page.copy(isCovered = true)
+        val stopped = covered.copy(failure = PageFailure("https://b.com/", LoadFailure.BlockedByPlain, false, 1))
+        for ((states, closes) in listOf(
+            listOf<PageState>() to true, listOf(empty) to true, listOf(empty, failed) to true, listOf(empty, covered, stopped) to true, listOf(empty, covered, page) to false, listOf(page, failed) to false,
+            listOf(empty, empty.copy(isEmpty = false)) to false, listOf(empty, page) to false, listOf(page, PageState("about:blank")) to false,
+        )) {
+            opener.events.tapped()
+            opener.events.opensWindow()
+            val child = shell.windows.last().first
+            window.show(listOf(child))
+            val events = engine.pages.last().events
+            states.forEach(events::changed)
+            assertEquals(!closes, child.hasShown)
+            events.tapped()
+            events.leavesPlain(MAIL, hasGesture = true, isMainFrame = true)
+            time.frameEnds()
+            assertEquals(if (closes) listOf(child) else emptyList(), shell.closing, "$states")
+            shell.closing.clear()
+            pool.close(child)
+            window.show(listOf(tab))
+            clock += FixedChoices.popupWindow
+        }
     }
 
     @Test fun aTabThatNobodySeesOpensNothing() {

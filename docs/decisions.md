@@ -2268,6 +2268,10 @@ How `HeldPopups` works here:
   again when the window is in front without an answer, for an app may never give one.
 - **The camera's right to the picture ends with its answer,** and the file is known for its removal before it is made.
 
+## 2026-12-31: The button of a page that did not load says Reload
+
+- **Every failed page and Did You Mean say Reload,** also when Plain may use the local network by now. "Try Again" stays where no page failed: an engine that did not start, a saved copy.
+
 ## 2026-12-31: What pages say and ask stands in dialogs
 
 - **The site stands whole above a page's words, in a line of Plain's own.** A dialog's own title is cut after a few lines, and a message scrolls away. The words of the page are never in the place of the site.

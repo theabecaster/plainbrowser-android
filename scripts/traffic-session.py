@@ -6,7 +6,7 @@
   scripts/traffic-session.py --double             proves the stand-in for Plain's server alone, without a phone
 
 ANDROID_SERIAL names the phone or emulator. The app is installed at the start and removed at the end; an app of that name that is there already stops
-the session. It talks to this computer alone, over `adb reverse`. A part of Plain's own server needs the pinned server in .ios-ref/
+the session. It talks to this computer alone, over `adb reverse`, but for two names that the phone's DNS is asked for (`mistype`). A part of Plain's own server needs the pinned server in .ios-ref/
 (scripts/contract-sync.sh), Go and Postgres. Exit 0: every part passed. 1: a part failed, or is not proved. 2: the session could not run.
 """
 import argparse
@@ -61,7 +61,25 @@ def open_page(phone, servers):
 
 
 PAGE = Piece(asks=(("engine", "sites", "/page"),), needs=(("engine", "sites", "GET", "/page"),))
-PIECES = {"page": (PAGE, open_page)}
+
+# Names that nobody has: the engine finds no such site, and Plain asks for the one that was meant. Those two questions go to the phone's own DNS, which
+# no session can stand in for, and nothing else leaves this computer.
+TYPED, MEANT = "plain-traffic-session-heron-curlew.co", "plain-traffic-session-heron-curlew.com"
+
+
+def mistype(phone, servers):
+    """Types an address that is not there, and waits until Plain has asked for the one that was meant."""
+    phone.tap_field()
+    phone.input("text", TYPED)
+    phone.input("keyevent", "KEYCODE_ENTER")
+    end = time.monotonic() + WAIT_S
+    while time.monotonic() < end and not any(" client=lookup " in line for line in phone.log("PlainNet")):
+        time.sleep(0.5)
+    time.sleep(2)    # what Plain may do with the answer
+
+
+LOOKUP = Piece(hosts=(MEANT,), needs=(("lookup", "dns", "ASK", MEANT),))
+PIECES = {"page": (PAGE, open_page), "lookup": (LOOKUP, mistype)}
 
 
 class Phone:

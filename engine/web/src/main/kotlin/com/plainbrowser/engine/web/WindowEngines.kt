@@ -107,23 +107,19 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
 
     internal fun uncover(tab: EngineTab) { covers[tab]?.cover?.end() }
 
-    /** A finger or a key reached [pane], also through its cover: the page there is in use. The shell says so. */
-    fun touched(pane: Int) {
-        val tab = panes.getOrNull(pane) ?: return
-        covers[tab]?.isTouched = true
-        pool.wanted(tab)
-    }
+    /** A finger or a key reached [pane], also on its cover: the person wants the page there. The shell says so. */
+    fun touched(pane: Int) { pool.wanted(panes.getOrNull(pane) ?: return) }
 
     /** The person came here from another window. Not when this one is only made anew. */
     fun isWanted() = panes.filterNotNull().forEach(pool::wanted)
 
     /** The same page in the same place. The pool has nothing to change. */
     private fun putBack(covered: Covered, page: EngineView): Boolean {
-        if (page.holdsKeys || covered.isTouched) return false
+        if (page.holdsKeys) return false
         parent.remove(page)
         parent.add(page, covered.pane, below = false)
         return true
     }
 
-    private class Covered(var pane: Int, val cover: PageCover, var isTouched: Boolean = false)
+    private class Covered(var pane: Int, val cover: PageCover)
 }

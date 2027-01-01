@@ -63,6 +63,17 @@ class PageHeldWindowsTests {
         assertEquals(1, shell.windows.size, "one that opened by itself opens none by itself")
     }
 
+    /** The page sheet's row goes by it. */
+    @Test fun theTabSaysHowManyWereHeld() {
+        val (tab, page) = opener()
+        assertEquals(0, tab.heldPopups.value)
+        page.wants("https://b.com/1")
+        page.wants("https://b.com/2")
+        assertEquals(2, tab.heldPopups.value)
+        page.events.ended(document)
+        assertEquals(0, tab.heldPopups.value)
+    }
+
     /** It waits for a place, or its view went before its page was there. */
     @Test fun oneThatIsLoadedLaterStillComesFromNobody() {
         shell.allowed += "a.com"
@@ -78,6 +89,20 @@ class PageHeldWindowsTests {
         engine.pages.last().events.died()
         child.load("https://b.com/pay")
         assertFalse(engine.pages.last().isNobodys, "the person asks for it")
+    }
+
+    /** Its page may go on in the background, for music or a call. */
+    @Test fun nothingOpensAndNothingIsSaidInAWindowThatNobodySees() {
+        val (_, page) = opener()
+        window.isSeen = false
+        page.wants("https://a.com/1")
+        assertEquals(0, shell.notices.size)
+        shell.allowed += "a.com"
+        page.wants("https://a.com/2")
+        assertEquals(0, shell.windows.size)
+        window.isSeen = true
+        page.wants("https://a.com/3")
+        assertEquals("https://a.com/3", shell.windows.single().first.state.value.address)
     }
 
     @Test fun onceItsPageWasThereItComesBackLikeAnyOther() {

@@ -186,11 +186,21 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** How much of its load is there, from 0 to 1. A flow of its own: it changes many times in a load, and [state] a few times. */
     val progress: StateFlow<Double> = part.asStateFlow()
 
+    private val held = MutableStateFlow(0)
+
+    /** So many pop-ups did the page that is there want to open without a tap. */
+    val heldPopups: StateFlow<Int> = held.asStateFlow()
+
+    internal fun holds(popups: Int) { held.value = popups }
+
     /** Its page's process ended while it was on screen. Until it is loaded again nothing shows but the ground. */
     private val dead = MutableStateFlow(false)
     val hasDied: StateFlow<Boolean> = dead.asStateFlow()
 
-    /** There was something to see in this tab once. A window that a page opened has shown nothing until a page is there or words are in its empty one. */
+    /**
+     * There was something to see in this tab once: a page, or what its opener wrote into the empty window. A window that was opened for a link out of Plain or for a file has
+     * shown nothing, and closes. Its address says too little: `about:blank` may be written into, and a page that failed leaves its own.
+     */
     var hasShown = isKnown && address != null
         internal set
 

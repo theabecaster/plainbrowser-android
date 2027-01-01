@@ -75,7 +75,7 @@ enum class SiteSettingsItem(val id: String, val waitsFor: String? = null) {
     PrivacyReport("menu.privacyReport", "02 7.8"),
     CookieBanners("menu.cookieBanners", "02 7.12"),
     Appearance("menu.pageAppearance", "02 7.14"),
-    Popups("menu.popups", "02 7.21"),
+    Popups("menu.popups"),
     Permissions("menu.permissions"),
 }
 

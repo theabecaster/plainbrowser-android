@@ -35,6 +35,9 @@ object NetworkLog {
         write("part=$part begin $about")
     }
 
+    /** A name that the phone's DNS is asked for. It goes through no client, so whoever asks says so. */
+    fun lookup(host: String) { (NetworkWatch.current as? Lines)?.lookup(host) }
+
     /** The last line, from whoever hears of the addresses now: how many came between, so that a lost one shows too. */
     fun end() { (NetworkWatch.current as? Lines)?.end() }
 
@@ -48,6 +51,11 @@ object NetworkLog {
                 "part=$part client=${client.rules.word} host=${host(client, url)} route=${route(client, url)} hop=$hop cookie=${has("Cookie")} " +
                     "authorization=${has("Authorization")} plain-client=${has("Plain-Client")} ${if (asked) "asked" else "refused"}",
             )
+        }
+
+        @Synchronized fun lookup(host: String) {
+            count++
+            write("part=$part client=lookup host=$host route=- hop=0 cookie=no authorization=no plain-client=no asked")
         }
 
         @Synchronized fun end() = write("part=$part end lines=$count")

@@ -437,6 +437,66 @@ class PageQuestionsOnThePhoneTest {
         picture("nothing-opened")
     }
 
+    /** The page opens a window by itself at each load. Open and Allow each open what the notice speaks for. */
+    @Test fun aPopupThatWasHeldBack() {
+        val html = """<!doctype html><title>ready</title><body style="background:#355">Page<script>if (location.search == '') window.open('/?child')</script>"""
+        fun toastButton() = texts().any { it == app.getString(Words.string.s_open_ed077f3d) }
+        val blocked = app.getString(Words.string.s_pop_up_blocked_afb463cc)
+        val tab = open(html)
+        fun tabs() = windows.store.tabs(window.id, false).map { it.id }.toSet()
+        /** What the page wanted, and nothing else, and then its own page is in front again. */
+        fun opens(what: String, act: () -> Unit) {
+            val before = onMain(::tabs)
+            act()
+            eventually(what, { (tabs() - before).map { windows.store.tabs[it]?.url } }) { (tabs() - before).singleOrNull()?.takeIf { windows.store.tabs[it]?.url == "$site/?child" } }
+            onMain { windows.store.select(tab) }
+        }
+        fun isNamed(node: AccessibilityNodeInfo, words: Int) = node.text?.toString() == app.getString(words)
+        fun press(words: Int) {
+            val node = checkNotNull(waitFor { automation.windows.mapNotNull { it.root }.flatMap(::below).firstOrNull { isNamed(it, words) } }) { "no ${app.getString(words)} among ${texts()}" }
+            assertTrue(generateSequence(node) { it.parent }.first { it.isClickable }.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        }
+        /** Its menu, as a finger that rests on the button brings it up. */
+        fun holdOpen() {
+            soon("the notice again") { true.takeIf { toastButton() } }
+            // It still slides in, and a finger has to come down where the button stays.
+            picture("popup-again")
+            automation.clearCache()
+            val button = checkNotNull(waitFor { automation.windows.mapNotNull { it.root }.flatMap(::below).firstOrNull { isNamed(it, Words.string.s_open_ed077f3d) } }) { "no button among ${texts()}" }
+            val at = Rect().also(button::getBoundsInScreen)
+            val down = SystemClock.uptimeMillis()
+            fun finger(action: Int) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, at.exactCenterX(), at.exactCenterY(), 0).let {
+                instrumentation.sendPointerSync(it)
+                it.recycle()
+            }
+            finger(MotionEvent.ACTION_DOWN)
+            checkNotNull(waitFor { true.takeIf { texts().any { it == app.getString(Words.string.s_allow_pop_ups_cf8bad8b) } } }) { "no menu at $at among ${texts()}" }
+            assertTrue("for which site: ${texts()}", texts().any { "127.0.0.1" in it })
+            finger(MotionEvent.ACTION_UP)
+        }
+        fun mayOpen() = onMain { "127.0.0.1" in services.popupSites.of(false) }
+        fun reload() = onMain { services.browser().pages.tab(tab)!!.reload() }
+        soon("Plain says it") { true.takeIf { texts().any { it == blocked } && toastButton() } }
+        picture("popup")
+        opens("Open opens it") { press(Words.string.s_open_ed077f3d) }
+        assertFalse("and only this once", mayOpen())
+        reload()
+        opens("Allow opens it too") {
+            holdOpen()
+            picture("popup-allow")
+            press(Words.string.s_allow_pop_ups_cf8bad8b)
+        }
+        assertTrue("and remembers the site", mayOpen())
+        opens("it opens by itself", ::reload)
+        window.openSheet()
+        assertTrue(node("menu.siteSettings").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        picture("popup-site-settings")
+        assertTrue(node("menu.popups").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        soon("the site may no more") { true.takeIf { !mayOpen() } }
+        reload()
+        soon("Plain says it again") { true.takeIf { texts().any { it == blocked } } }
+    }
+
     // --- Files ---
 
     private fun file(name: String, type: String, bytes: Int, isPicture: Boolean = false): Uri {

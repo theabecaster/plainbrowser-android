@@ -49,10 +49,12 @@ import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.GlassView
 import com.plainbrowser.ui.designsystem.LargeLabelled
+import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.PaperDrawable
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.PlainSheet
@@ -213,12 +215,28 @@ class BrowserScreenTest {
     fun eachButtonOfASentenceDoesItsOwn() = inScreen { screen, _ ->
         val done = mutableListOf<String>()
         fun button(name: String) = PageStateView.State.Button(name) { done += name }
-        onMain { screen.pages.say(PageStateView.State("Mobile data is off for Plain.", button("Open Settings"), button("Try Again"))) }
+        onMain { screen.pages.say(PageStateView.State("Mobile data is off for Plain.", button("Open Settings"), button("Reload"))) }
         for (id in listOf(R.id.pageStateButton, R.id.pageStateSecond)) screen.press(id)
-        assertEquals(listOf("Open Settings", "Try Again"), done)
+        assertEquals(listOf("Open Settings", "Reload"), done)
         onMain {
-            screen.pages.say(PageStateView.State("You're offline.", button("Try Again")))
+            screen.pages.say(PageStateView.State("You're offline.", button("Reload")))
             assertEquals("no second one is left", View.GONE, screen.find(R.id.pageStateSecond).visibility)
+        }
+    }
+
+    @Test
+    fun whatStandsForAPrivatePageIsOnPrivatesPaper() {
+        for (isPrivate in listOf(false, true)) inScreen(isPrivate = isPrivate) { screen, _ ->
+            val offer = DidYouMeanView.Content("a.clm", listOf("a.com"), "a.clm", {}, {}, {})
+            onMain {
+                for (comes in listOf({ screen.pages.offer(offer) }, { screen.pages.say(PageStateView.State("You're offline.", null)) })) {
+                    comes()
+                    val paper = screen.pages.let { pages -> List(pages.childCount, pages::getChildAt) }.filterIsInstance<StatePaper>().single()
+                    val look = (paper.background as PaperDrawable).look
+                    assertEquals(paper.javaClass.simpleName, isPrivate, look.isPrivate)
+                    if (isPrivate) assertEquals("black, on a light phone too", Look.Coal, look)
+                }
+            }
         }
     }
 
@@ -247,7 +265,7 @@ class BrowserScreenTest {
         val page = onMain { screen.addPage() }
         fun reached() = onMain { (page in screen.read()) to (page in screen.stepped()) }
         assertEquals("the control: before", true to true, reached())
-        onMain { screen.pages.say(PageStateView.State("The site refused the connection.", PageStateView.State.Button("Try Again") {})) }
+        onMain { screen.pages.say(PageStateView.State("The site refused the connection.", PageStateView.State.Button("Reload") {})) }
         assertEquals("under it", false to false, reached())
         onMain { screen.pages.say(PageStateView.State("", null)) }
         assertEquals("while it is tried again", false to false, reached())

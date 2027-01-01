@@ -1,5 +1,7 @@
 package com.plainbrowser.engine.webwebview
 
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.LoadFailure
@@ -99,6 +101,7 @@ class WebViewDecisionsTests {
                 val (address, isThere) = told.refused.single()
                 assertEquals("$here/listed$status", address)
                 assertEquals("$status: a refused page that is there lies under a cover", isThere, page.isCovered)
+                assertTrue("$status: and never said that it may be seen", told.states.none { it.address == address && it.failure == null && !it.isOnItsWay && !it.isCovered })
                 InstrumentationRegistry.getInstrumentation().tell("$status: stopped ${if (isThere) "at its commit" else "on the way"}, its request went out ${site.count("/listed$status")}, its script ran ${site.count("/ran/listed$status")}")
                 assertEquals("$status", PageFailure(address, LoadFailure.BlockedByPlain, !isThere, number = 1), told.now.failure)
                 page.goBack()
@@ -125,6 +128,33 @@ class WebViewDecisionsTests {
             assertTrue("the empty page is covered", page.isCovered)
             page.goBack()
             until("the form is back") { told.now.title == "form" && !told.now.isLoading && !page.isCovered }
+            end(page)
+        }
+    }
+
+    private fun WebViewPage.finger(action: Int) {
+        val now = SystemClock.uptimeMillis()
+        val event = MotionEvent.obtain(now, now, action, view.width / 2f, view.height / 2f, 0)
+        view.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    /** What nobody sees nobody can mean. */
+    @Test fun aCoveredPageTakesNoFinger() = onStage(rules = rules) {
+        site().use { site ->
+            val told = Told()
+            val page = page(told)
+            page.isAt(told, "form", "http://localhost:${site.port}/form?listed")
+            page.finger(MotionEvent.ACTION_DOWN)
+            page.ask("setTimeout(() => document.getElementById('form').submit()); 0")
+            until("it is stopped") { told.refused.isNotEmpty() && page.isCovered }
+            page.finger(MotionEvent.ACTION_UP)
+            assertEquals("the finger was down as the cover came", emptyList<String>(), told.moves.filter { it == "tap" })
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) page.finger(action)
+            assertEquals(emptyList<String>(), told.moves.filter { it == "tap" })
+            page.isAt(told, "a", "http://localhost:${site.port}/a")
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) page.finger(action)
+            assertEquals(listOf("tap"), told.moves.filter { it == "tap" })
             end(page)
         }
     }

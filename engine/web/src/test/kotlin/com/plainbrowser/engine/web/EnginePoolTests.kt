@@ -1020,9 +1020,8 @@ class EnginePoolTests {
         }
         assertEquals(act, comes {})
         assertEquals(act.take(1), comes { page(0).holdsKeys = true })
-        assertEquals(act.take(1), comes { window.touched(0) })
-        // A touch of the page before says nothing about this one.
-        assertEquals(act, comes {})
+        // A finger ends at the cover, and the page knows nothing of it.
+        assertEquals(act, comes { window.touched(0) })
     }
 
     /** Step by step what the probe `drawn` did, for which 60 of 60 returns came without an empty picture. */

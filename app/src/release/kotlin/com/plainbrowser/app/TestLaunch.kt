@@ -31,6 +31,9 @@ internal fun privateSessionsOfBuild() = FixedChoices.privateProfilesPerProcess
 /** And that there is no network. */
 internal fun networkOfBuild(real: PhoneNetwork): PhoneNetwork = real
 
+/** The traffic build alone writes down which names it asks for. */
+internal fun lookupOfBuild(real: (String) -> Boolean): (String) -> Boolean = real
+
 /** And what the phone allows. */
 @Suppress("UNUSED_PARAMETER")
 internal fun accessOfBuild(scope: CoroutineScope): Map<SystemFeature, AccessState> = emptyMap()

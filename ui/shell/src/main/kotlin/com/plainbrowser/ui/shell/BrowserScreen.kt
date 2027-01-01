@@ -84,6 +84,7 @@ import com.plainbrowser.ui.designsystem.ViewStage
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import com.plainbrowser.ui.designsystem.moveOrCrossfade
+import com.plainbrowser.ui.designsystem.opensMenusIn
 import com.plainbrowser.ui.designsystem.setTextStyle
 import java.util.UUID
 import kotlin.math.ceil
@@ -516,6 +517,7 @@ class BrowserScreen(
             setMargins(insets.left, 0, insets.right, 0)
         }
         (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight(height))
+        pages.clearPart = room.clear?.let { Rect(it).apply { offset(-insets.left, -insets.top) } }
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM
             bottomMargin = height - barBottom(height)
@@ -968,14 +970,25 @@ class BrowserScreen(
         PaperToastView(context).also {
             it.didLeave = ::nextToast
             it.placementChanged = ::placeToast
+            it.opensMenusIn { lazyMenu.value }
             addView(it, indexOfChild(field ?: bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
     }
     private val toast by lazyToast
     private val toasts by lazy(LazyThreadSafetyMode.NONE) { ToastQueue(toast) }
 
-    /** Over the page and over the search; under a sheet it waits. */
-    fun say(toast: Toast, isFailure: Boolean = false) = toasts.show(isCovered = isSheetOpen, toast.id, isFailure) { this.toast.show(toast) }
+    /**
+     * Over the page and over the search; under a sheet it waits.
+     *
+     * @param isStill asked as it is shown: whether it still speaks of what is on the screen
+     */
+    fun say(toast: Toast, isFailure: Boolean = false, isStill: () -> Boolean = { true }) = toasts.show(isCovered = isSheetOpen, toast.id, isFailure) { if (isStill()) this.toast.show(toast) }
+
+    /** What [id] tells is over, shown or waiting. */
+    fun unsay(id: String) { if (lazyToast.isInitialized()) toasts.remove(id) }
+
+    /** Nothing of Plain's lies over the page. */
+    val isPageBare get() = !hasCover
 
     private fun nextToast() { if (lazyToast.isInitialized()) toasts.goOn(isCovered = isSheetOpen, isSearchOpen = field?.visibility == VISIBLE) }
 

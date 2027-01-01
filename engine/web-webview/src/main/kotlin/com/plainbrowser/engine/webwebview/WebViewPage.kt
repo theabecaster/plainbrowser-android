@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
@@ -14,6 +15,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityEvent
 import android.webkit.GeolocationPermissions.Callback as LocationAnswer
 import android.webkit.HttpAuthHandler
 import android.webkit.JsPromptResult
@@ -113,9 +115,30 @@ class WebViewPage internal constructor(
      * so that the build sees who tells it to load.
      */
     private val taps = PageTaps(ViewConfiguration.get(context).scaledTouchSlop)
+    /** The finger went down on the page's own cover, or was down as that came: the page gets nothing of it, to its end. */
+    private var isOnCover = false
     private val web: WebView = object : WebView(context) {
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            emptyDocument?.look()
+        }
+
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             if (look == PageLook.Clear) return false
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) isOnCover = false
+            if (isCovered && !isOnCover) {
+                isOnCover = true
+                // It began on the page before, which is not to wait for its end.
+                if (event.actionMasked != MotionEvent.ACTION_DOWN) MotionEvent.obtain(event).run {
+                    action = MotionEvent.ACTION_CANCEL
+                    val _ = goesOn(this)
+                    recycle()
+                }
+            }
+            return isOnCover || goesOn(event)
+        }
+
+        private fun goesOn(event: MotionEvent): Boolean {
             if (taps.isTap(event)) events.tapped()
             return super.dispatchTouchEvent(event)
         }
@@ -137,6 +160,9 @@ class WebViewPage internal constructor(
 
     /** The view of a window that a page opened, until its first page is there. Its empty page has no script of ours. */
     private var isEmptyWindow = false
+
+    /** In a window that a page opened, until another document is there. */
+    private var emptyDocument: EmptyDocument? = null
 
     /** Where the empty page of a window without an opener leads ([loadFromNobody]), until a page is there or it came to nothing. */
     private var leadsTo: String? = null
@@ -166,7 +192,7 @@ class WebViewPage internal constructor(
     private val decisions = PageDecisions(
         rules, MainLater(), beside = { scope.launch(ASKING) { it() } }, main = { scope.launch(Dispatchers.Main) { it() } },
         object : PageDecisions.Page {
-            override fun cover(isOn: Boolean) { web.foreground = if (isOn) ColorDrawable(behindPages()) else null }
+            override fun cover(isOn: Boolean) = this@WebViewPage.cover(isOn)
             override fun stopLoading() = web.stopLoading()
             override fun sendsNothing() = forms.drop()
             override fun allowed() = tell()
@@ -193,7 +219,7 @@ class WebViewPage internal constructor(
             }
             HttpsTry.Way.Link -> goOn(address) { tries.cannotGo() }
             HttpsTry.Way.InPlace -> {
-                web.foreground = ColorDrawable(behindPages())
+                cover(true)
                 loads.asked(address)
                 leading.asked()
                 // Now, at its commit: `onPageFinished` of an error comes before that, while the page of before is still there.
@@ -205,7 +231,7 @@ class WebViewPage internal constructor(
             keptIsOver()
             loads.stopped()
             leadsTo = null
-            if (!decisions.isRefused) web.foreground = null
+            if (!decisions.isRefused) cover(false)
             if (underWay.isEmpty()) forms.drop()
             decisions.ended()
             refresh.over()
@@ -293,6 +319,7 @@ class WebViewPage internal constructor(
                 val child = events.opensWindow() as WebViewPage? ?: return false
                 child.loads.opens()
                 child.isEmptyWindow = true
+                child.emptyDocument = EmptyDocument({ child.web.url != null }, { script, answer -> child.web.evaluateJavascript(script, answer) }) { child.tell() }
                 (resultMsg.obj as WebView.WebViewTransport).webView = child.web
                 // The engine puts the window into the view with that message, and lets it load.
                 val handler = resultMsg.target
@@ -321,6 +348,15 @@ class WebViewPage internal constructor(
         if (parent == null) closePickers(web, context)
         // Out of a window it keeps the look of the last one, so that a page does not change its colours behind the person's back.
         context.baseContext = parent?.windowContext ?: ContextThemeWrapper(app.createConfigurationContext(Configuration(context.resources.configuration)), app.applicationInfo.theme)
+    }
+
+    private val isCovered get() = web.foreground != null
+
+    /** Nobody sees the page under it: no finger reaches it, and the window's view keeps TalkBack away. The keys stay. */
+    private fun cover(isOn: Boolean) {
+        if (isOn == isCovered) return
+        web.foreground = if (isOn) ColorDrawable(behindPages()) else null
+        web.parent?.notifySubtreeAccessibilityStateChanged(web, web, AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE)
     }
 
     override fun stand(look: PageLook) {
@@ -580,6 +616,7 @@ class WebViewPage internal constructor(
             ahead ?: failure?.address ?: loads.address, if (isThere) title else "", isLoading, isOnItsWay = ahead != null,
             canGoBack = web.canGoBack() || failure?.isOverPage == true && loads.address != null, web.canGoForward(), media.use,
             if (isThere) PageSecurity.of(loads.address, hasCertificate) else PageSecurity.None, if (isThere) ground.of(scripts.mainFrame) else null, arrival, failure,
+            isEmpty = emptyDocument?.isEmpty == true, isCovered = isCovered,
         ))
         if (isLoading) return
         failures.read()
@@ -619,6 +656,8 @@ class WebViewPage internal constructor(
             if (!navigation.isSameDocument) onTheirWay.ended(navigation.url)
             if (navigation.didCommit() && !navigation.isSameDocument) {
                 isEmptyWindow = false
+                // The engine may bring the empty document once more, as a page of that name.
+                if (navigation.url != "about:blank") emptyDocument = null else emptyDocument?.isAnother()
                 leadsTo = null
                 if (kept != null && !navigation.didCommitErrorPage()) {
                     isKeptsPageIn = true

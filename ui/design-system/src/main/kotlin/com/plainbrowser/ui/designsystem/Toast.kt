@@ -54,7 +54,7 @@ class Toast(
      */
     class Button(val title: String, val symbol: Glyph? = null, val spoken: String? = null, val identifier: String = "toastButton")
 
-    class Choice(val title: String, val symbol: Glyph? = null, val identifier: String? = null, val action: () -> Unit)
+    class Choice(val title: String, val symbol: Glyph? = null, val subtitle: String? = null, val identifier: String? = null, val action: () -> Unit)
 
     internal val stays get() = stay !is Stay.Timed
 

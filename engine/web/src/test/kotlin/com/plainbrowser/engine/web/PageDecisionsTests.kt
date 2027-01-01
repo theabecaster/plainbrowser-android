@@ -184,9 +184,11 @@ class PageDecisionsTests {
         decisions.committed(listed)
         time.pass(FixedChoices.pagesBackstopWait)
         assertFalse(isCovered)
+        assertEquals(1, allowed, "the page says that it may be seen")
         answer()
         assertTrue(isCovered)
         assertEquals(2, log.size)
+        assertEquals(1, allowed)
     }
 
     @Test fun aStopShowsThePageThatIsStillAskedAbout() {
@@ -195,6 +197,7 @@ class PageDecisionsTests {
         assertTrue(isCovered)
         decisions.stop()
         assertFalse(isCovered)
+        assertEquals(1, allowed, "and the page says so")
     }
 
     @Test fun aNewPageAStopAndAClosedTabDropTheQuestion() {

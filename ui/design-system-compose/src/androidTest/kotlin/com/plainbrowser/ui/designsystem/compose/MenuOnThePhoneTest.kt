@@ -402,7 +402,7 @@ class MenuOnThePhoneTest {
         val toast = onMain {
             PaperToastView(frame.context).also { toast ->
                 frame.addView(toast, 1, FrameLayout.LayoutParams(-1, -1))
-                toast.opensMenusIn(menu)
+                toast.opensMenusIn { menu }
                 toast.show(Toast("Tabs closed", button = Toast.Button("Reopen"), stay = Toast.Stay.UntilTouched, menu = choices.map { Toast.Choice(it) { done += it } }) { done += "one" })
             }
         }

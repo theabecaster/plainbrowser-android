@@ -30,6 +30,9 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
 
     private val open = HashMap<TabID, Open>()
     private lateinit var store: TabStore
+
+    /** A tab is closed for good: nothing that belongs to it may stay. */
+    var closed: (TabID) -> Unit = {}
     private var stop: () -> Unit = {}
 
     /** At the beginning, and when another store has taken the place of the last one. */
@@ -125,5 +128,6 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         gone.told.cancel()
         states.closed(id)
         pool.close(gone.tab)
+        closed(id)
     }
 }

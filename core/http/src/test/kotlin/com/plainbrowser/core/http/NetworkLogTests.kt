@@ -114,6 +114,17 @@ class NetworkLogTests {
         assertEquals(listOf("asked", "refused").map { "part=webContent client=favicon host=private $rest $it" }, lines)
     }
 
+    /** The phone's DNS is no client: its line is written by whoever asks it, and counts like the others. */
+    @Test fun aNameThatIsLookedUpIsALine() {
+        NetworkLog.lookup("nobody.example")
+        open("lookup")
+        NetworkLog.lookup("heron.example")
+        NetworkLog.end()
+        assertEquals(
+            listOf("part=lookup client=lookup host=heron.example route=- hop=0 cookie=no authorization=no plain-client=no asked", "part=lookup end lines=1"), lines,
+        )
+    }
+
     @Test fun nobodyWritesUnlessAsked() = CountingServer { say(200, "x") }.use { server ->
         runBlocking { FaviconFetches().icon(home, "${server.address}/x", server.address) }
         assertEquals(emptyList<String>(), lines)

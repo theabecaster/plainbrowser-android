@@ -151,4 +151,9 @@ class HostCorrectionTests {
         "https://developer.apple.com/documentation/swiftui?x=1#top",
         HostCorrection.withHost("https://developer.apple.clm/documentation/swiftui?x=1#top", "developer.apple.com"),
     )
+
+    @Test fun anEngineWritesAnAddressItsOwnWay() {
+        for (told in listOf("https://a.com/", "https://A.com", "http://a.com/")) expect(HostCorrection.isSame(told, "https://a.com"), told)
+        for (told in listOf("https://b.com/", "https://a.com/x", "https://a.com/?q", "about:blank")) expect(!HostCorrection.isSame(told, "https://a.com"), told)
+    }
 }

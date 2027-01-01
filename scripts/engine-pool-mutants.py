@@ -32,8 +32,7 @@ BREAKS = [
     ("cover: stays without a word", COVER, "after { end(if (!isEmpty && putBack()) End.PutBack else End.NoWord) }", "after { putBack() }"),
     ("cover: the word of a page that left", COVER, "if (mine == number) end(word)", "end(word)"),
     ("cover: a wait goes on after its end", COVER, "        next = null\n        wait?.cancel()\n        wait = null\n        // The", "        // The"),
-    ("window: a page with the keys is put back", WINDOW, "page.holdsKeys || covered.isTouched", "covered.isTouched"),
-    ("window: a touched page is put back", WINDOW, "page.holdsKeys || covered.isTouched", "page.holdsKeys"),
+    ("window: a page with the keys is put back", WINDOW, "if (page.holdsKeys) return false", "if (false) return false"),
     ("window: put back into the old pane", WINDOW, "        covered.pane = pane\n", ""),
     ("window: a cover stays in its pane", WINDOW, "        covered.pane = pane\n        parent.cover(pane, tab)\n", "        covered.pane = pane\n"),
     ("window: a tab in two panes", WINDOW, "        require(shown.distinct().size == shown.size) { \"a tab is in one pane only\" }\n", ""),
@@ -61,9 +60,9 @@ BREAKS = [
     ("pool: a page comes without a cover", POOL, "place.window.cover(place.pane, page, place.tab)", "Unit"),
     ("pool: a new page counts as one that is back", WINDOW, "return cover(pane, page, tab, isEmpty = true, isLoading)", "return cover(pane, page, tab, isEmpty = false, isLoading)"),
     ("pool: a load from behind counts as over", POOL, "isLoading = slot.awaitsPage || place.tab.id in waiting", "isLoading = place.tab.id in waiting"),
-    ("pool: an empty view shows itself", POOL, "if (!slot.hasPage) place.window.coverEmpty", "if (slot.awaitsPage) place.window.coverEmpty"),
+    ("pool: an empty view shows itself", POOL, "if (!slot.showsPage) place.window.coverEmpty", "if (slot.awaitsPage) place.window.coverEmpty"),
     ("pool: the load of a tab that is shown is no wait", POOL, "            coverEmpty(slot, place)\n            return\n", "            return\n"),
-    ("pool: a page that is there is covered at each load", POOL, "if (!slot.hasPage) place.window.coverEmpty", "place.window.coverEmpty"),
+    ("pool: a page that is there is covered at each load", POOL, "if (!slot.showsPage) place.window.coverEmpty", "place.window.coverEmpty"),
     ("pool: another address takes the cover away for a moment", WINDOW, "if (isLoading) covered.cover.loads()", "cover(pane, page, tab, isEmpty = true, isLoading)"),
     ("pool: a load that came to nothing leaves the empty view", WINDOW, "        cover(covered.pane, page, tab, isEmpty = true, isLoading = false)\n", ""),
     ("pool: nothing comes twice", WINDOW, "covers[tab]?.takeIf { it.cover.isLoading } ?: return", "covers[tab] ?: return"),
@@ -75,6 +74,12 @@ BREAKS = [
     ("pool: the cover of a page that left stays", POOL, "            slot.tab?.let { slot.window?.uncover(it) }\n", ""),
     ("pool: a closed view is not closed", POOL, "        slot.close()\n", ""),
     ("pool: panes that trade places leave the cover", POOL, "        place.window.moved(place.tab, place.pane)\n", ""),
+    ("slot: an empty window shows its white", SLOT, "hasPage && !isEmpty", "hasPage"),
+    ("slot: a window with words in it closes", SLOT, " && state.failure == null) tab.hasShown", " && state.failure == null && state.address != \"about:blank\") tab.hasShown"),
+    ("slot: a page under the rules' cover was shown", SLOT, "!state.isCovered && ", ""),
+    ("slot: a page that failed was shown", SLOT, " && state.failure == null) tab.hasShown", ") tab.hasShown"),
+    ("slot: an empty window stays for a link out", SLOT, "if (showsPage && !state.isCovered", "if (hasPage && !state.isCovered"),
+    ("slot: an empty window that comes back shows its white", POOL, "if (slot.showsPage) place.window.cover(", "if (slot.hasPage) place.window.cover("),
     ("slot: a player's place goes with the last note", SLOT, "for (over in use.endedIn(state.use)) {", "for (over in emptyList<PageUse>()) {"),
     ("slot: a download goes on for ever", SLOT, "                ended -= over\n", ""),
     ("slot: a wait for every pause", SLOT, "ended.remove(over)?.cancel()", "ended.remove(over)"),
@@ -257,7 +262,8 @@ BREAKS = [
     ("decisions: asked at the commit without rules", DECISIONS, "if (arrival == PageLineage.Arrival.Known || !rules.hasAny) return", "if (arrival == PageLineage.Arrival.Known) return"),
     ("decisions: a kept page comes under a cover", DECISIONS, "        if (!isHistory) {\n", "        if (true) {\n"),
     ("decisions: a page nobody asked about is bare", DECISIONS, "        if (!isHistory) {\n", "        if (false) {\n"),
-    ("decisions: the cover waits for ever", DECISIONS, "{ page.cover(false) }\n", "{ }\n"),
+    ("decisions: the cover waits for ever", DECISIONS, "later.after(FixedChoices.pagesBackstopWait, ::uncover)", "later.after(FixedChoices.pagesBackstopWait) {}"),
+    ("decisions: nobody hears that the cover has gone", DECISIONS, "        page.cover(false)\n        page.allowed()\n", "        page.cover(false)\n"),
     ("decisions: an answer about the page before", DECISIONS, "                if (number != asked) return@main\n", ""),
     ("decisions: the end of the wait lifts the cover of a refused page", DECISIONS, "                forget()\n                isRefused = stops\n", "                isRefused = stops\n"),
     ("decisions: a refused page loads on", DECISIONS, "        page.stopLoading()\n", ""),
@@ -269,8 +275,9 @@ BREAKS = [
     ("loads: a load that is off loads for ever", LOADS, "        if (!isAwaited) return false\n        isAwaited = false\n", "        if (!isAwaited) return false\n"),
     ("loads: a load that is off keeps its address", LOADS, "        isAwaited = false\n        wanted = null\n        return true\n", "        isAwaited = false\n        return true\n"),
     ("loads: one that has begun is off", LOADS, "        if (!isAwaited) return false\n", ""),
-    ("decisions: a stop bares a refused page", DECISIONS, "        if (!isRefused) page.cover(false)\n", "        page.cover(false)\n"),
-    ("decisions: a stop leaves the cover", DECISIONS, "        if (!isRefused) page.cover(false)\n", ""),
+    ("decisions: a stop bares a refused page", DECISIONS, "        if (!isRefused) uncover()\n", "        uncover()\n"),
+    ("decisions: nobody hears of the cover that a stop takes away", DECISIONS, "        if (!isRefused) uncover()\n", "        if (!isRefused) page.cover(false)\n"),
+    ("decisions: a stop leaves the cover", DECISIONS, "        if (!isRefused) uncover()\n", ""),
     ("decisions: rules that fail stop everything", DECISIONS, "catch (_: Exception) { false }", "catch (_: Exception) { true }"),
     ("lineage: a hop is not asked", LINEAGE, "        if (isAsked) asked += address\n", ""),
     ("lineage: asked twice", LINEAGE, "        if (address in asked) return null\n", ""),
@@ -353,9 +360,6 @@ BREAKS = [
     ("tab: a pick of another page", TAB, "else if (history.has(step)) step(step.offset)", "else step(step.offset)"),
     ("tab: Back goes by the engine", TAB, "canGoBack = state.canGoBack && !isAlone || history.canGoBack", "canGoBack = state.canGoBack && !isAlone"),
     ("tab: a stopped window goes back to its empty page", TAB, "state.canGoBack && !isAlone", "state.canGoBack"),
-    ("tab: an empty page was something to see", SLOT, "(state.address != \"about:blank\" || state.title.isNotEmpty())", "true"),
-    ("tab: what is written into a window is nothing", SLOT, " || state.title.isNotEmpty()", ""),
-    ("tab: a page that failed was seen", SLOT, "state.failure == null && ", ""),
     ("pool: an expired page gets a view", POOL, " || place.tab.state.value.isExpired) null", ") null"),
     ("pool: a form is loaded with its view", POOL, "        if (entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }\n", ""),
     ("pool: the page behind an expired one goes on", POOL, "        tab.expired()\n        slotOf(tab)?.let(::remove)\n", "        tab.expired()\n"),
@@ -429,6 +433,7 @@ APP = [
     ("app: an empty title is stored", TAB_PAGES, "title.ifEmpty { null })\n            }", "title)\n            }"),
     ("app: a closed page is still heard", TAB_PAGES, "        gone.told.cancel()\n", ""),
     ("app: a closed tab's page lives on", TAB_PAGES, "        pool.close(gone.tab)\n", ""),
+    ("app: a closed tab keeps what belongs to it", TAB_PAGES, "        closed(id)\n", ""),
     ("app: both panes over each other", TAB_PAGES, "listOf(window.selectedTabID?.let(::tab))", "window.panes.map { it?.let(::tab) }"),
     ("app: a window that is gone keeps its page", TAB_PAGES, "if (window == null) emptyList() else", "if (window == null) listOf(null) else"),
     ("state: a tab from before is not awaited", TAB_PAGES, "!entry.isPrivate && (!isOfNow || states.has(id))", "!entry.isPrivate && states.has(id)"),
@@ -445,18 +450,25 @@ APP = [
     ("state: a file is waited for without an end", STATES, "            kept.tab.waitsNoLonger()\n", ""),
 ]
 ACCESS = "EngineAccess.kt"
+EMPTY = "EmptyDocument.kt"
 ENGINE = [
     ("access: a call before the start goes through", ACCESS, "check(isThere || !isDebug)", "check(true)"),
     ("access: a release ends too", ACCESS, "check(isThere || !isDebug)", "check(isThere)"),
     ("access: open as soon as the start begins", ACCESS, "fun starts() { firstCall", "fun starts() { isThere = true; firstCall"),
     ("access: closed for ever", ACCESS, "fun hasStarted() { isThere = true }", "fun hasStarted() = Unit"),
     ("access: the last call instead of the first", ACCESS, "        firstCall.compareAndSet(null, what)\n", "        firstCall.set(what)\n"),
+    ("empty: an answer about the document before", EMPTY, "            if (number != asked) return@ask\n", ""),
+    ("empty: a further document is as full as the one before", EMPTY, "        isEmpty = true\n", ""),
+    ("empty: a further document waits for the answer of the one before", EMPTY, "        isAsked = false\n        look()\n", "        look()\n"),
+    ("empty: asked before it is there", EMPTY, " || !isThere()) return", ") return"),
+    ("empty: what was drawn meanwhile is missed", EMPTY, " else if (hasDrawnSince) look()", ""),
 ]
 ALL = ["EnginePoolTests"]
-TESTS = {FAILURES: ["PageFailuresTests"], POOL: ALL, WINDOW: ALL, TAB: [*ALL, "PageWindowsTests"], SLOT: [*ALL, "PageWindowsTests"], TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
+WINDOWS = [*ALL, "PageWindowsTests", "PageExitsTests"]
+TESTS = {FAILURES: ["PageFailuresTests"], POOL: WINDOWS, WINDOW: ALL, TAB: [*ALL, "PageWindowsTests"], SLOT: WINDOWS, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
 SETS = [
-    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageWindowsTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
-    (ENGINE, {ACCESS: ["EngineAccessTests"]}, "engine/web-webview", "testDebugUnitTest", ["EngineAccessTests"]),
+    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageWindowsTests", "PageExitsTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
+    (ENGINE, {ACCESS: ["EngineAccessTests"], EMPTY: ["EmptyDocumentTests"]}, "engine/web-webview", "testDebugUnitTest", ["EngineAccessTests", "EmptyDocumentTests"]),
     (APP, {TAB_PAGES: ["TabPagesTests"], STATES: ["TabPagesTests"]}, "app", "testDevBrowserDebugUnitTest", ["TabPagesTests"]),
 ]
 

@@ -58,6 +58,7 @@ core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= begin 	
 core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= end lines=	a line of the traffic build's log, in no build that a person gets
 core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	Cookie	a line of the traffic build's log, in no build that a person gets
 core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= client= host= route= hop= cookie= 	a line of the traffic build's log, in no build that a person gets
+core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	part= client=lookup host= route=- hop=0 cookie=no authorization=no plain-client=no asked	a line of the traffic build's log, in no build that a person gets
 core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	Authorization	a line of the traffic build's log, in no build that a person gets
 core/http/src/main/kotlin/com/plainbrowser/core/http/NetworkLog.kt	authorization= plain-client= 	a line of the traffic build's log, in no build that a person gets
 core/http/src/main/kotlin/com/plainbrowser/core/http/WebFetches.kt	Accept	a header

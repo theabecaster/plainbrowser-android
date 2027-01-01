@@ -174,5 +174,11 @@ object HostCorrection {
     /** [url] with its host replaced; scheme, path, query and fragment stay. */
     fun withHost(url: String, host: String): String? = WebAddress.of(url)?.withHost(host)
 
+    /** Whether [told] is [typed] as an engine tells the address of a load: the host in small letters, the path with a slash at its end or none. */
+    fun isSame(told: String, typed: String): Boolean {
+        val (one, other) = (WebAddress.of(told) ?: return false) to (WebAddress.of(typed) ?: return false)
+        return one.host.equals(other.host, ignoreCase = true) && one.path.removeSuffix("/") == other.path.removeSuffix("/") && one.query == other.query
+    }
+
     private const val WWW = "www."
 }

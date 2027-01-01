@@ -1,6 +1,8 @@
 package com.plainbrowser.app
 
+import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -12,10 +14,13 @@ import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.PageLook
 import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.ui.shell.DidYouMeanView
 import com.plainbrowser.ui.shell.PageArea
+import com.plainbrowser.ui.shell.PageStateView
 import java.util.UUID
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -125,19 +130,84 @@ class PageAreaTest {
         assertEquals("gone in the same frame", listOf(c.view, b.view), children)
     }
 
+    /** Over the paper that was there while Plain looked, so the page under it is never seen. */
+    @Test fun theSitesThatMayBeMeantFadeIn() {
+        val offer = DidYouMeanView.Content("a.clm", listOf("a.com"), "a.clm", {}, {}, {})
+        val shares = mutableListOf<Float>()
+        onMain {
+            window.setContentView(area)
+            area.say(PageStateView.State("", null))
+        }
+        eventually("it is there") { true.takeIf { area.isShown && area.width > 0 } }
+        onMain {
+            area.offer(offer)
+            assertEquals("the paper stays under it", listOf(PageStateView::class.java, DidYouMeanView::class.java), children.map { it.javaClass })
+            area.viewTreeObserver.addOnPreDrawListener { children.lastOrNull()?.let { shares += it.alpha }; true }
+        }
+        eventually("it is there alone") { true.takeIf { children.size == 1 && children.single().alpha == 1f } }
+        onMain {
+            assertTrue("$shares", shares.any { it > 0f && it < 1f } && shares == shares.sorted())
+            area.offer(offer)
+            assertEquals("the same one again", 1, children.size)
+            area.say(null)
+            assertEquals(0, children.size)
+        }
+    }
+
+    @Test fun theWordsComeBackAfterTheyWent() = onMain {
+        val state = PageStateView.State("", null)
+        repeat(2) {
+            area.say(state)
+            assertEquals("turn $it", listOf(PageStateView::class.java), children.map { child -> child.javaClass })
+            area.say(null)
+            assertEquals("turn $it", 0, children.size)
+        }
+    }
+
+    private fun finger(action: Int, x: Float) {
+        val now = SystemClock.uptimeMillis()
+        val event = MotionEvent.obtain(now, now, action, x, 500f, 0)
+        area.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    /** Nobody can mean what they do not see. The page beside it is in use as ever. */
+    @Test fun aPageUnderItsCoverIsOutOfReach() = onMain {
+        val (a, b) = page() to page()
+        val fingers = mutableListOf<View>()
+        for (page in listOf(a, b)) page.view.setOnTouchListener { view, _ -> fingers.add(view) }
+        val reached = { ArrayList<View>().also(area::addChildrenForAccessibility) }
+        // Android names nothing for TalkBack that is in no window.
+        window.setContentView(area)
+        area.panes = listOf(left, right)
+        area.add(a, 0, below = false)
+        area.add(b, 1, below = false)
+        area.cover(0, tab)
+        lay()
+        for (x in listOf(100f, 600f)) for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) finger(action, x)
+        assertEquals(listOf(b.view, b.view), fingers)
+        assertEquals(listOf(b.view), reached())
+        a.view.requestFocus()
+        assertTrue("it may take the keys, for who types goes on", a.view.hasFocus())
+        area.cover(1, tab)
+        assertEquals("the cover went to the other pane", listOf(a.view), reached())
+        area.uncover(tab)
+        fingers.clear()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) finger(action, 100f)
+        assertEquals(listOf(a.view, a.view), fingers)
+        assertEquals(listOf(a.view, b.view), reached())
+        b.view.foreground = ColorDrawable(Color.BLACK)
+        assertEquals("under a cover of its own", listOf(a.view), reached())
+    }
+
     @Test fun aFingerOrAKeyNamesItsPane() = onMain {
         val b = page()
         area.panes = listOf(left, right)
         area.add(b, 1, below = false)
         area.cover(0, tab)
         lay()
-        for (x in listOf(100f, 410f, 600f)) {
-            val now = SystemClock.uptimeMillis()
-            val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, 500f, 0)
-            area.dispatchTouchEvent(event)
-            event.recycle()
-        }
-        assertEquals("through the cover, between the panes, and the page", listOf(0, 1), touched)
+        for (x in listOf(100f, 410f, 600f)) finger(MotionEvent.ACTION_DOWN, x)
+        assertEquals("on the cover, between the panes, and the page", listOf(0, 1), touched)
         touched.clear()
         b.view.requestFocus()
         area.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_A))

@@ -7,6 +7,7 @@ import com.plainbrowser.core.browsercore.popupWindow
 import com.plainbrowser.core.browsercore.tapWindow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -55,6 +56,40 @@ class PageWindowsTests {
         assertTrue(child.state.value.isLoading)
         engine.pages[1].events.changed(PageState("https://b.com/", "B"))
         assertEquals("https://b.com/", child.state.value.address)
+    }
+
+    /** Its first document is a page with an address, and white: also in a private tab. */
+    @Test fun anEmptyWindowLiesUnderPaperUntilSomebodyWritesIntoIt() {
+        for (next in listOf(PageState("about:blank"), PageState("https://b.com/"))) {
+            page.events.opensWindow()
+            val child = shell.windows.last().first
+            val view = engine.pages.last()
+            window.show(listOf(child))
+            val empty = PageState("about:blank", isEmpty = true)
+            view.events.changed(empty)
+            time.pass(30.seconds)
+            assertEquals(0, parent.cover(child))
+            assertEquals(0, view.words.size, "nobody asks whether nothing is drawn")
+            window.show(listOf(opener))
+            window.show(listOf(child))
+            time.pass(30.seconds)
+            assertEquals(0, parent.cover(child), "nor when it comes back")
+            val elsewhere = FakeWindow("B", engine.said)
+            val other = pool.window(elsewhere)
+            other.isSeen = true
+            other.show(listOf(child))
+            time.pass(30.seconds)
+            assertEquals(0, elsewhere.cover(child), "nor in another window")
+            window.show(listOf(child))
+            other.leave(isForGood = true)
+            view.events.changed(empty.copy(address = "https://b.com/", isLoading = true, isOnItsWay = true))
+            assertEquals(0, parent.cover(child), "a page is on its way")
+            view.events.changed(next)
+            view.words.single()()
+            assertNull(parent.cover(child), "${next.address}")
+            pool.close(child)
+            window.show(listOf(opener))
+        }
     }
 
     /** The opener writes into an empty window, and into no other. */
@@ -151,8 +186,8 @@ class PageWindowsTests {
     /** The empty page of a window has an address, and is no page to go back to. What somebody wrote into it is one. */
     @Test fun aWindowWhosePageIsStoppedHasNothingBefore() {
         val stopped = PageState("https://b.com/", canGoBack = true, failure = PageFailure("https://b.com/", LoadFailure.BlockedByPlain, isOverPage = true, number = 1))
-        val empty = PageState("about:blank")
-        for ((before, goesBack) in listOf(listOf<PageState>() to false, listOf(empty) to false, listOf(empty, empty.copy(title = "written")) to true, listOf(empty, PageState("https://c.com/")) to true)) {
+        val empty = PageState("about:blank", isEmpty = true)
+        for ((before, goesBack) in listOf(listOf<PageState>() to false, listOf(empty) to false, listOf(empty, empty.copy(isEmpty = false)) to true, listOf(empty, PageState("https://c.com/")) to true)) {
             page.events.tapped()
             page.events.opensWindow()
             val child = shell.windows.last().first
@@ -180,7 +215,7 @@ class PageWindowsTests {
     @Test fun theTapGoesAlongOnceAndNoEmptyTabStays() {
         val child = taps("mailto:a@b.c")
         assertEquals(listOf("opens mailto:a@b.c"), shell.heard())
-        engine.pages[1].events.changed(PageState("about:blank"))
+        engine.pages[1].events.changed(PageState("about:blank", isEmpty = true))
         assertEquals(emptyList<EngineTab>(), shell.closing, "the engine still stands on the view")
         time.frameEnds()
         assertEquals(listOf(child), shell.closing)

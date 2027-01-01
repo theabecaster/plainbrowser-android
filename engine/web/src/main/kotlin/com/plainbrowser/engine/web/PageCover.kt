@@ -11,8 +11,8 @@ import com.plainbrowser.core.signposts.Signposts
  * a page stayed empty (docs/research/engine-bars-2026-12-28.md, section 27).
  *
  * Without the word the page is asked to draw again, and after the same time once more it is taken out of its window and put back; then the cover goes all the same: a
- * page whose script is busy gives no word for long, and nobody could use it. One that holds the keys, or that a person has touched since it came, is not taken out: a
- * field would lose the keys and an unfinished word.
+ * page whose script is busy gives no word for long, and nobody could use it. One that holds the keys is not taken out: a field would lose
+ * them and an unfinished word. No touch reaches it before.
  *
  * A view that has no page yet is another case: an empty view shows black or white of its own. Its cover waits for the first page without a limit, also while nothing is
  * loading. Only when the page is there the word is asked for, for an empty view is drawn at once.

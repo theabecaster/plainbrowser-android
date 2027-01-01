@@ -5,7 +5,7 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Which windows are resumed. From any other Android starts nothing, and does not say so. Main thread. */
+/** Which windows are there: resumed, for from any other Android starts nothing and does not say so, or on the screen. Main thread. */
 internal class WindowsUp {
     private val up = HashSet<WindowID>()
     private val waiting = HashMap<WindowID, LinkedHashSet<CancellableContinuation<Unit>>>()

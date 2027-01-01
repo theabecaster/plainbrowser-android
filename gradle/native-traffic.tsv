@@ -8,7 +8,7 @@ suggestions	1	suggestions	all	waits	P3-09
 favicon	2	favicon	all	waits	7.9
 webContent	3	webContent	all	waits	7.19
 mediaPicture	16	favicon	all	waits	7.15
-lookup	4	lookup	all	waits	P3-15
+lookup	4	lookup	all	on	P3-15
 reports	12	reports	mlkit	waits	7.23
 hiddenPages	6	engine	mlkit	waits	7.23
 linkPreviewComposer	13	linkPreview	full	waits	M9.2

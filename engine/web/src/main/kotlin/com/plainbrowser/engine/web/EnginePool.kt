@@ -607,7 +607,7 @@ class EnginePool(
             } else {
                 look(slot, PageLook.Shown)
                 putIn(slot, place.window, place.pane, below = false)
-                if (slot.hasPage) place.window.cover(place.pane, page, place.tab)
+                if (slot.showsPage) place.window.cover(place.pane, page, place.tab)
             }
             coverEmpty(slot, place)
             slot.pane = place.pane
@@ -617,7 +617,7 @@ class EnginePool(
 
     /** An empty view shows black or white of its own: it lies under Plain's paper until its first page is drawn, whenever that is asked for. */
     private fun coverEmpty(slot: PageSlot, place: Place) {
-        if (!slot.hasPage) place.window.coverEmpty(place.pane, slot.page, place.tab, isLoading = slot.awaitsPage || place.tab.id in waiting)
+        if (!slot.showsPage) place.window.coverEmpty(place.pane, slot.page, place.tab, isLoading = slot.awaitsPage || place.tab.id in waiting)
     }
 
     private fun move(slot: PageSlot, place: Place) {

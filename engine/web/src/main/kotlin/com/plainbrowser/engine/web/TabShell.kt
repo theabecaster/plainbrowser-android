@@ -22,8 +22,6 @@ enum class PageWord {
     Files,
     /** "Camera is off for Plain": what [SitePermissions] tells. */
     IsOff,
-    /** "Pop-up blocked": a [PopupNotice]. */
-    HeldBack,
 }
 
 /** What the shell does for the page of a tab that is on the screen. Main thread. */

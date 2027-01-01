@@ -14,7 +14,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     private val asks = PageAsks(pool.shell, { window?.isSeen == true }, ::shown)
     private val exits = PageExits(pool.clock, pool.shell, asks, ::shown)
     private val popups = HeldPopups(
-        pool.clock, { tab?.ownPopups }, { pool.shell.popupSites.of(tab?.isPrivate == true) }, { shown() != null },
+        pool.clock, { tab?.ownPopups }, { pool.shell.popupSites.of(tab?.isPrivate == true) }, { shown() != null && window?.isSeen == true },
         { notice -> shown()?.let { pool.shell.heldBack(it, notice) } }, { address, isByItself -> pool.openHeld(this, address, isByItself) },
     )
     val page = factory.view(this, profile, isPrivate)
@@ -74,6 +74,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     var hasPage = false
         private set
 
+    /** There is something to see. The document that a window begins with is a page, and white, whatever the mode. */
+    val showsPage get() = hasPage && !isEmpty
+    private var isEmpty = false
+
     /** Its first page is on the way. */
     val awaitsPage get() = !hasPage && isLoading
 
@@ -88,7 +92,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun followsLink() = exits.wentOn()
     override fun leavesPlain(address: String, hasGesture: Boolean, isMainFrame: Boolean) {
         val tab = tab
-        val isAllOfIt = !hasPage && tab?.opener != null
+        val isAllOfIt = tab?.hasShown == false && tab.opener != null
         exits.link(address, hasGesture, isMainFrame) { if (isAllOfIt) closeEmpty(tab) }
     }
 
@@ -97,13 +101,13 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         val closesTab = isRedirect && tab.redirects?.closesTab == true
         if (!exits.appTakes(address, tab.state.value.address.takeIf { hasPage }, hasGesture, isRedirect, isSameLoad)) return false
         // Nothing of this tab was ever there: it was made for the link.
-        if (!hasPage) if (closesTab) { val _ = later.afterFrame { if (!isOver && !hasPage) pool.shell.wantsToClose(tab) } } else if (tab.opener != null) closeEmpty(tab)
+        if (!tab.hasShown && (closesTab || tab.opener != null)) closeEmpty(tab)
         return true
     }
 
     /** A window for a link that led out of Plain: the iPhone opens none. Later, since the engine still stands on the view. */
     private fun closeEmpty(tab: EngineTab) {
-        val _ = later.afterFrame { if (!isOver && tab.state.value.address.let { it == null || it == "about:blank" }) pool.shell.wantsToClose(tab) }
+        val _ = later.afterFrame { if (!isOver && !tab.hasShown) pool.shell.wantsToClose(tab) }
     }
 
     private fun shown() = tab?.takeIf { !isOver && stand == Stand.Shown }
@@ -120,9 +124,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     fun letsGo() = asks.letGo()
     override fun pressed(element: PressedElement) { shown()?.let { pool.shell.pressed(it, element) } }
     override fun opensWindow(): EngineView? = if (isOver || tab?.popups?.allows() != true) null else pool.openChild(this)
-    override fun heldBack(document: FrameDocument, popup: HeldPopup) { if (!isOver) popups.heldBack(document, popup) }
-    override fun began(document: FrameDocument) { if (!isOver) popups.began(document) }
-    override fun ended(document: FrameDocument) = popups.ended(document)
+    override fun heldBack(document: FrameDocument, popup: HeldPopup) { if (!isOver) popups.heldBack(document, popup).also { countPopups() } }
+    override fun began(document: FrameDocument) { if (!isOver) popups.began(document).also { countPopups() } }
+    override fun ended(document: FrameDocument) = popups.ended(document).also { countPopups() }
+    private fun countPopups() { tab?.holds(popups.held) }
     override fun closesWindow() { tab?.takeIf { !isOver && it.opener != null }?.let(pool.shell::wantsToClose) }
 
     /** The view is for a window that the page of [opener] opens. */
@@ -208,9 +213,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             hasPage = true
             tab.isNobodys = false
         }
-        if (hasPage && state.failure == null && (state.address != "about:blank" || state.title.isNotEmpty())) tab.hasShown = true
+        isEmpty = state.isEmpty
+        if (showsPage && !state.isCovered && state.failure == null) tab.hasShown = true
         tab.follow(state, wasAsked)
-        if (hasPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
+        if (showsPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
     }
 

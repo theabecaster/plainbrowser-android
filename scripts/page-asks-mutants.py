@@ -170,7 +170,7 @@ ENGINE = [
     ("wanted: by a page behind", POOL, "windows.firstOrNull { tab in it.panes } ?: return", "windows.firstOrNull { tab in it.panes } ?: windows.last()"),
     ("wanted: by a window that comes back", POOL, "if (!isFirst) wanted(tab)", "wanted(tab)"),
     ("wanted: a tab that is chosen does not count", POOL, "if (!isFirst) wanted(tab)", "Unit"),
-    ("wanted: a finger does not count", ENGINES, "        pool.wanted(tab)\n", ""),
+    ("wanted: a finger does not count", ENGINES, "{ pool.wanted(panes.getOrNull(pane) ?: return) }", "= Unit"),
     ("wanted: a window that comes to the front does not count", ENGINES, "panes.filterNotNull().forEach(pool::wanted)", "Unit"),
     ("wanted: a load does not count", SLOT, "        tab?.let(pool::wanted)\n", ""),
     ("ask: a page says as much as it likes", QUESTION, "        val given = given.wholeCharacters(FixedChoices.pageTextLimit)", "        val given = given"),

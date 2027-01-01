@@ -495,7 +495,7 @@ python3 tools/web-scripts/web-scripts.py build --out build/page-scripts   # what
   contract cases run too, with `ground` the measurement of `ground.js`.
 - **Pages in an app that R8 has been through:** `scripts/shrunk-pages-phone.py <app-dev-browser-benchmark.apk>` does and sees everything from outside, against a server on this
   computer: an address, the bridge's word for a sound, a second page, the one before. The tests that run inside the app do not fit a shrunk one.
-- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
+- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back, `scripts/address-corrections-mutants.py` for typed addresses whose site is not found. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
 
 ## The engine spike (`spikes/engine/`)
 

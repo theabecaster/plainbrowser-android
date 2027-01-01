@@ -95,7 +95,7 @@ One Gradle module for each target of the iOS package. A JVM module has no Androi
 - **The other eight** are interfaces too, in `WebClients.kt` (`LinkPreviews`, `EmbedChecks`, `WebContent`, `Favicons`, `SuggestionLoader`) and `ServerClients.kt` (`PlainTransfer`, `CommentsReads`,
   `Reports`). Each call of `PlainHttp` makes a new one, so its owner keeps it. A rule of another module comes in as a function: `LinkFetchRules` for a card, the platform's rule for an embed.
 - **`EmbedChecks`, `WebContent` and `Favicons` take a `ClientGroup`.** The engine makes the ids, a new one for each private session, and calls `close(group)` on each of the three when the last private tab closes and when a profile is deleted; the group is then over for good. `SuggestionLoader` is one for each profile, and `:app` closes it.
-- **The network log** starts with `-PlainNetLog <part>` in the `traffic` build and nowhere else: `adb logcat -s PlainNet`.
+- **The network log** starts with `-PlainNetLog <part>` in the `traffic` build and nowhere else: `adb logcat -s PlainNet`. A name that the phone's DNS is asked for goes through no client, so `lookupOfBuild` writes its line.
 - **The app's server is `plainServer()`,** which has one body in `app/src/testServer` (reads `-PlainTestServer`) and one in `app/src/ownServer`.
 
 ## The store of Messages (M5.2)

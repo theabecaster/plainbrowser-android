@@ -2,6 +2,7 @@ package com.plainbrowser.app
 
 import android.content.Context
 import android.view.View
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.TabEntry
@@ -25,7 +26,9 @@ import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.HistoryStep
+import com.plainbrowser.engine.web.HostLookup
 import com.plainbrowser.engine.web.Later
+import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageLook
 import com.plainbrowser.engine.web.PageHistory
 import com.plainbrowser.engine.web.PageKept
@@ -61,6 +64,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -247,6 +251,29 @@ class TabPagesTests {
         store.reopenLastClosed(window = window)
         show()
         assertEquals(2, Engine.pages.size)
+    }
+
+    /** Closed before its first page came, which the page's state does not say. */
+    @Test fun aClosedTabTakesWhatWasTypedInItAlong() {
+        val waiting = Job()
+        val corrections = AddressCorrections(
+            CoroutineScope(Dispatchers.Unconfined + waiting), Dispatchers.Unconfined, HostLookup { false }, { true }, { flowOf(true) }, { emptySet() }, { null }, { _, _, _ -> }, { }, { false }, { },
+        )
+        pages.closed = corrections::forget
+        val failure = PageFailure("https://heron.clm/", LoadFailure.NotFound, false, 1)
+        val ids = listOf(true, true, false).map { store.open(window = window, isPrivate = it) }
+        for (id in ids) {
+            pages.load(id, failure.address, VisitKind.Typed)
+            corrections.typed(TypedLoad(id, "heron.clm", failure.address, isPrivate = id != ids[2], pages.tab(id)!!.state))
+        }
+        assertEquals(3, waiting.children.count())
+        store.close(ids[0])
+        assertNull(corrections.of(ids[0], failure))
+        assertEquals(2, waiting.children.count())
+        store.closeAllTabs(window, isPrivate = true)
+        assertEquals("the private session is over", listOf(null, null, "heron.clm"), ids.map { corrections.typedFor(it, failure)?.text })
+        store.close(ids[2])
+        assertEquals("nobody waits for them", 0, waiting.children.count())
     }
 
     @Test fun ofASplitThePaneInUseIsShown() {

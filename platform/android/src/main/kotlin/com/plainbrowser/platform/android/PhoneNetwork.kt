@@ -15,6 +15,9 @@ interface PhoneNetwork {
     /** Android gives Plain a network, also one that leads no further, as before the sign-in page of a hotel. */
     val isConnected: Boolean
 
+    /** The same as it changes. Like [closed] it listens from the first look on. */
+    val connected: StateFlow<Boolean>
+
     /**
      * Null: none is closed, or Android does not say so. It listens from the first look on, and its first answer comes a moment later.
      *
@@ -29,30 +32,31 @@ internal class AndroidNetwork(context: Context) : PhoneNetwork {
     private val manager = context.getSystemService(ConnectivityManager::class.java)
     override val isConnected get() = manager.activeNetwork != null
 
-    override val closed: StateFlow<ClosedNetwork?> by lazy {
-        // Android tells it nowhere else: a closed network looks like none.
-        MutableStateFlow<ClosedNetwork?>(null).also { found ->
-            manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                private var kind = ClosedNetwork.OTHER
-                private var isBlocked = false
+    override val connected get() = said.connected
+    override val closed get() = said.closed
 
-                override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                    kind = kindOf(capabilities::hasTransport)
-                    tell()
-                }
+    private val said by lazy { Said(isConnected).also { manager.registerDefaultNetworkCallback(it) } }
 
-                override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
-                    isBlocked = blocked
-                    tell()
-                }
+    /** Android tells of a closed network nowhere else: it looks like none. */
+    private class Said(isConnected: Boolean) : ConnectivityManager.NetworkCallback() {
+        val connected = MutableStateFlow(isConnected)
+        val closed = MutableStateFlow<ClosedNetwork?>(null)
+        private var kind = ClosedNetwork.OTHER
 
-                override fun onLost(network: Network) {
-                    isBlocked = false
-                    tell()
-                }
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            kind = kindOf(capabilities::hasTransport)
+            if (closed.value != null) closed.value = kind
+        }
 
-                private fun tell() { found.value = kind.takeIf { isBlocked } }
-            })
+        /** Also once for each network that comes, after its capabilities. */
+        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+            closed.value = kind.takeIf { blocked }
+            connected.value = !blocked
+        }
+
+        override fun onLost(network: Network) {
+            closed.value = null
+            connected.value = false
         }
     }
 }

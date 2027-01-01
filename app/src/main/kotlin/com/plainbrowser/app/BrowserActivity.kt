@@ -37,6 +37,7 @@ import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.FaviconRules
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HistoryReach
@@ -46,6 +47,7 @@ import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageFacts
 import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PagePopups
 import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.ProfileID
@@ -75,6 +77,7 @@ import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageSecurity
+import com.plainbrowser.engine.web.PopupNotice
 import com.plainbrowser.engine.web.WindowEngines
 import com.plainbrowser.platform.android.AccessNotice
 import com.plainbrowser.platform.android.AccessState
@@ -88,6 +91,7 @@ import com.plainbrowser.platform.android.permissions
 import com.plainbrowser.platform.android.whileStarted
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.platform.strings.localizedString
+import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.PlainWindow
@@ -98,6 +102,7 @@ import com.plainbrowser.ui.feature.sheets.PageListActions
 import com.plainbrowser.ui.feature.sheets.historySheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
+import com.plainbrowser.ui.shell.DidYouMeanView
 import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
@@ -224,6 +229,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         firstFrame.after(windows::cameToFront)
         services.prepareStates()
         engines?.isSeen = true
+        tellSeen()
         // Somebody may have been in the settings.
         localNetwork = null
         localNetworkMayHaveChanged()
@@ -283,6 +289,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         services.writeOwed()
         services.writeStates()
         engines?.isSeen = false
+        services.windowsSeen.left(id)
         ahead?.seen(false)
         super.onStop()
         services.freshStartIfAny?.left()
@@ -452,16 +459,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             return tryAgain(tab, failure)
         }
         if (retry.update(tab?.id, page?.isLoading == true, hasFailed, failures, failure?.address) && !screen.isSheetOpen) Haptics.play(HapticKind.Failed)
-        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else Failed(it, closedNetwork(it)) }
+        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else corrected(tab, it) ?: Failed(it, closedNetwork(it)) }
         if (now == said) return
         said = now
+        (now?.second as? AddressCorrections.Shown.Offer)?.let { return screen.pages.offer(offer(it)) }
         screen.pages.say(when (val why = now?.second) {
             is EngineTrouble -> troubleState(why)
             is Failed if why.failure.reason == LoadFailure.LocalNetwork -> localNetworkState(why.failure)
             is Failed -> {
-                val again = PageStateView.State.Button(getString(Words.string.s_try_again_df0fe9e0)) { tryAgain(tab!!, why.failure) }
-                if (why.closed == null) PageStateView.State(getString(why.failure.reason.words), again)
-                else PageStateView.State(getString(why.closed), PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings), again)
+                val reload = PageStateView.State.Button(getString(Words.string.s_reload_bdc090ec)) { tryAgain(tab!!, why.failure) }
+                if (why.closed == null) PageStateView.State(getString(why.failure.reason.words), reload)
+                else PageStateView.State(getString(why.closed), PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings), reload)
             }
             is Stopped -> stoppedState(tab!!, why)
             // The engine's own error page is still there until the next one comes, and its words are not Plain's.
@@ -501,7 +509,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private fun localNetworkState(failure: PageFailure): PageStateView.State {
         if (localNetwork == null) lookAtLocalNetwork(::localNetworkNow)
-        return PageStateView.State(getString(failure.reason.words), if (mayUseLocalNetwork(this)) PageStateView.State.Button(getString(Words.string.s_try_again_df0fe9e0)) { watched?.let { tryAgain(it, failure) } } else when (localNetwork) {
+        return PageStateView.State(getString(failure.reason.words), if (mayUseLocalNetwork(this)) PageStateView.State.Button(getString(Words.string.s_reload_bdc090ec)) { watched?.let { tryAgain(it, failure) } } else when (localNetwork) {
             AccessState.DENIED_FOR_GOOD -> PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings)
             AccessState.BLOCKED_BY_POLICY -> null
             else -> PageStateView.State.Button(getString(Words.string.s_allow_e213c161)) { localNetworkQuestion.launch(SystemFeature.LOCAL_NETWORK.permissions.single()) }
@@ -536,6 +544,39 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** @property closed the sentence that names the network which the phone keeps from Plain, in place of the failure's own */
     private data class Failed(val failure: PageFailure, @param:StringRes val closed: Int?)
 
+    // --- An address whose site cannot be found ---
+
+    /** What stands in place of the error. Paper alone while Plain looks for what was meant. */
+    private fun corrected(tab: EngineTab, failure: PageFailure): Any? = services.browser().corrections.of(tab.id, failure)?.let { if (it is AddressCorrections.Shown.Offer) it else Retried }
+
+    private enum class Meant { Pick, Search, Retry }
+
+    private fun offer(of: AddressCorrections.Shown.Offer): DidYouMeanView.Content {
+        val load = of.load
+        fun does(what: Meant, address: String?, typed: String? = null) {
+            if (watched?.id != load.tab || address == null) return
+            Signposter.event(Signposts.didYouMeanAction, what)
+            loadTyped(load.tab, address, typed)
+        }
+        return DidYouMeanView.Content(
+            of.tried, of.hosts, load.text, { does(Meant.Pick, of.address(it)) }, { does(Meant.Search, FixedChoices.defaultSearchEngine.resultsURL(load.text)) },
+        ) {
+            retry.begin(load.tab, load.address, failures)
+            does(Meant.Retry, load.address, load.text)
+        }
+    }
+
+    internal fun showBarsOf(tab: TabID) { if (watched?.id == tab) showBars() }
+
+    internal fun tellCorrection(tab: TabID, note: AddressCorrections.Note) {
+        if (watched?.id != tab) return
+        val toast = when (note) {
+            is AddressCorrections.Note.WentTo -> Toast(getString(Words.string.s_went_to_instead_85a18ab7, note.host), shorter = getString(Words.string.s_went_to_67a0fccc, note.host))
+            is AddressCorrections.Note.Searched -> Toast(getString(Words.string.s_cant_find_searched_instead_b1207cae, note.host), shorter = getString(Words.string.s_searched_instead_9c16f9ec))
+        }
+        // It may have waited under a sheet, and the tab changed meanwhile.
+        screen.say(toast) { watched?.id == tab }
+    }
     private enum class StateAction { GoBack, OpenAnyway }
 
     /** Plain's own rules keep the page out. */
@@ -543,7 +584,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private fun tryAgain(tab: EngineTab, failure: PageFailure) {
         retry.begin(tab.id, failure.address, failure.number)
-        tab.reload()
+        services.browser().corrections.typedFor(tab.id, failure)?.let { loadTyped(it.tab, it.address, it.text) } ?: tab.reload()
+    }
+
+    /** The internet is back. */
+    internal fun loadAgain(typed: TypedLoad): Boolean {
+        if (watched?.id != typed.tab || engines?.isSeen != true) return false
+        Signposter.event(Signposts.reconnectRetry)
+        loadTyped(typed.tab, typed.address, typed.text)
+        return true
     }
 
     /** From the first load on that failed for want of a network. */
@@ -568,7 +617,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun networkChanged(closed: ClosedNetwork?) {
         val (id, why) = said ?: return
         // It is open again, perhaps since the person was in the settings: what they wanted comes by itself.
-        if (closed == null && why is Failed && why.closed != null) watched?.takeIf { it.id == id }?.let { tryAgain(it, why.failure) } else showBars()
+        if (closed == null && why is Failed && why.closed != null) watched?.takeIf { it.id == id && it.state.value.run { failure == why.failure && !isLoading } }?.let { tryAgain(it, why.failure) } else showBars()
     }
 
     private fun openOwnSettings() {
@@ -633,6 +682,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         engines?.isWanted()
     }
 
+    /** Once it knows its tab: whoever waits for the window asks for that. */
+    private fun tellSeen() { if (engines?.isSeen == true && watched != null) services.windowsSeen.came(id) }
+
     private fun showPages() {
         if (engines != null && !followsChoices) {
             followsChoices = true
@@ -646,10 +698,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         watched = tab
         engines?.show(shown)
         tellWanted()
+        tellSeen()
         if (isAnother) {
             unwatch()
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
-            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
+            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
         showBars()
     }
@@ -702,6 +755,43 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** No app of the phone takes the link that was tapped. */
     internal fun tellNothingOpened(tab: EngineTab) { if (tab === watched) screen.say(Toast(getString(Words.string.s_couldnt_open_this_link_4f9efbe3)), isFailure = true) }
+
+    private var heldNotices = 0
+
+    /** "Pop-up blocked", with Open. @return takes it away. Null: it has no place here now */
+    internal fun tellHeldBack(tab: EngineTab, notice: PopupNotice): (() -> Unit)? {
+        if (tab !== watched || !screen.isPageBare) return null
+        Signposter.event(Signposts.popupNotice)
+        // Each its own: the next one is there before this one is told to leave.
+        val name = "popups.${heldNotices++}"
+        val allow = Toast.Choice(getString(Words.string.s_allow_pop_ups_cf8bad8b), Glyph.Popups, notice.site, identifier = "toast.allowPopups") {
+            if (!notice.allow()) return@Choice
+            Haptics.play(HapticKind.Selection)
+            showBars()
+        }
+        screen.say(
+            Toast(
+                PagePopups.notice(notice.count).read(::localizedString), id = name, button = Toast.Button(getString(Words.string.s_open_ed077f3d)),
+                menu = if (notice.offersAllow) listOf(allow) else emptyList(),
+            ) { val _ = notice.open() },
+        )
+        return { screen.unsay(name) }
+    }
+
+    /** Whether the site of the page may open pop-ups. Null where that is no question. */
+    private fun popups(tab: EngineTab?): Boolean? {
+        val site = FaviconRules.siteKey(tab?.state?.value?.address) ?: return null
+        val isAllowed = site in services.popupSites.of(tab!!.isPrivate)
+        return isAllowed.takeIf { PagePopups.showsSiteSetting(isAllowed, tab.heldPopups.value) }
+    }
+
+    private fun allowPopups(isAllowed: Boolean, of: PageOrigin) {
+        val tab = watched ?: return
+        val site = FaviconRules.siteKey(of.address) ?: return
+        Signposter.event(Signposts.popupsAllowedChange)
+        services.popupSites.of(tab.isPrivate).set(site, isAllowed)
+        showBars()
+    }
 
     /** What the site on screen asked for, as the sheet will show it. */
     internal var sitePermissions = emptyMap<SitePermission, SitePermissionValue>()
@@ -841,6 +931,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
         override fun site(choice: SiteChoice, of: PageOrigin) {
             if (choice is SiteChoice.Permission) return choose(choice, of)
+            if (choice is SiteChoice.Popups) return allowPopups(choice.isAllowed, of)
             if (choice is SiteChoice.PhoneSettings) return openSettings(choice.of)
             val sites = services.blocking
             when (choice) {
@@ -857,7 +948,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun siteFacts(address: String?): SiteFacts {
         if (engines == null || address == null) return SiteFacts()
         val on = services.blocking.on(PageOrigin.of(address), isPrivate)
-        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, permissions = sitePermissions)
+        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, permissions = sitePermissions, popups = popups(watched?.takeIf { it.id == windows.store.selectedTabID(id) }))
     }
 
     /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */
@@ -882,17 +973,28 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
         // The search is the engine's own address and stays as it is.
         val address = if (input is AddressBarInput.Url) LinkTracking.cleaned(typed, LinkTracking.Use.Navigation) else typed
-        load(address)
+        load(address, typed = text.takeIf { input is AddressBarInput.Url })
         return true
     }
 
-    /** @param learned the text that it was picked for */
-    private fun load(address: String, learned: String? = null) = firstFrame.after {
+    /**
+     * @param learned the text that it was picked for
+     * @param typed an address in the person's own words, which may be corrected
+     */
+    private fun load(address: String, learned: String? = null, typed: String? = null) = firstFrame.after {
         // Without this the store would open the tab in another window.
         if (windows.store.window(id) == null) return@after
         val tab = windows.store.selectedTabID(id) ?: windows.store.open(window = id, isPrivate = isPrivate)
         if (learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, learned, address) }
-        services.browser().pages.load(tab, address, VisitKind.Typed)
+        loadTyped(tab, address, typed)
+    }
+
+    private fun loadTyped(tab: TabID, address: String, typed: String?) {
+        val browser = services.browser()
+        browser.pages.load(tab, address, VisitKind.Typed)
+        val there = browser.pages.tab(tab)
+        if (typed == null || there == null) browser.corrections.forget(tab)
+        else browser.corrections.typed(TypedLoad(tab, typed, address, there.isPrivate, there.state))
     }
 
     // --- What the field finds ---
@@ -1107,6 +1209,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.replaced()
         if (isFinishing) {
             services.windowsUp.end(id)
+            services.windowsSeen.end(id)
             services.phoneQuestions.end(id)
             services.pickedFiles.end(id)
             services.windowClosed(taskId)

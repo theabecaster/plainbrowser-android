@@ -19,7 +19,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         /** The request of the page on its way is refused: what the page before holds goes to nobody. */
         fun sendsNothing()
 
-        /** The rules let the page stay that is there. */
+        /** The page that is there may be seen: the rules let it stay or take too long, or the person wants no more of it. */
         fun allowed() {}
 
         /** Another navigation is on its way or asked for: what is said of the page that is there may not touch that one. */
@@ -98,7 +98,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         isAsking = true
         if (!isHistory) {
             page.cover(true)
-            wait = later.after(FixedChoices.pagesBackstopWait) { page.cover(false) }
+            wait = later.after(FixedChoices.pagesBackstopWait, ::uncover)
         }
         beside {
             val stops = asks(address) == true
@@ -106,10 +106,17 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
                 if (number != asked) return@main
                 forget()
                 isRefused = stops
-                page.cover(stops)
-                if (stops) refuse(address) else page.allowed()
+                if (!stops) return@main uncover()
+                page.cover(true)
+                refuse(address)
             }
         }
+    }
+
+    /** Not for a page that comes: its commit tells of it. */
+    private fun uncover() {
+        page.cover(false)
+        page.allowed()
     }
 
     /** The page that is there, behind its cover. */
@@ -139,7 +146,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         command()
         val address = untold
         forget()
-        if (!isRefused) page.cover(false)
+        if (!isRefused) uncover()
         if (address != null) page.refused(address, isThere = true)
     }
 

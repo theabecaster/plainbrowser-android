@@ -30,9 +30,9 @@ class SystemAccessTests {
         assertEquals(buttons, listOf("pageStateButton", "pageStateSecond").mapNotNull { device.findObject(By.res(ID, it))?.text })
     }
 
-    @Test fun offline() = fails("-PlainNetworkPath", "offline", says = "You're offline.", buttons = listOf("Try Again"))
+    @Test fun offline() = fails("-PlainNetworkPath", "offline", says = "You're offline.", buttons = listOf("Reload"))
 
-    @Test fun testCellularOffErrorPage() = fails("-PlainSystemAccess", "cellular=denied", says = "Mobile data is off for Plain.", buttons = listOf("Open Settings", "Try Again"))
+    @Test fun testCellularOffErrorPage() = fails("-PlainSystemAccess", "cellular=denied", says = "Mobile data is off for Plain.", buttons = listOf("Open Settings", "Reload"))
 
     /** The button leaves Plain, and what a person's phone shows there is theirs: only on an emulator. */
     @Test fun openSettings() {

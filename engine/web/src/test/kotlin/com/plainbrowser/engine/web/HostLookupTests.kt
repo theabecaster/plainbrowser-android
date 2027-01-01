@@ -1,11 +1,19 @@
 package com.plainbrowser.engine.web
 
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -32,5 +40,52 @@ class HostLookupTests {
         try {
             assertEquals(setOf("quick.example"), HostLookup { host -> if (host == "slow.example") end.await(); true }.resolving(listOf("slow.example", "quick.example"), 200.milliseconds))
         } finally { end.countDown() }
+    }
+
+    /** One thread, and a name that holds it: the others wait for their turn. */
+    private class Busy : AutoCloseable {
+        private val thread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+        private val end = CountDownLatch(1)
+        val begun = CompletableDeferred<Unit>()
+        val asked = CopyOnWriteArrayList<String>()
+        val lookup = HostLookup(thread) { host ->
+            asked += host
+            if (host == "slow.example" && begun.complete(Unit)) end.await()
+            true
+        }
+        fun goesOn() = end.countDown()
+        override fun close() {
+            goesOn()
+            thread.close()
+        }
+    }
+
+    @Test fun whatHasNotBegunGoesWithWhoeverAsked() = runBlocking {
+        Busy().use { busy ->
+            val gone = launch { busy.lookup.resolving(listOf("slow.example", "gone.example", "shared.example"), 30.seconds) }
+            busy.begun.await()
+            val stays = async { busy.lookup.resolving(listOf("shared.example", "last.example"), 30.seconds) }
+            assertEquals(emptySet<String>(), busy.lookup.resolving(listOf("late.example"), 50.milliseconds))
+            gone.cancelAndJoin()
+            busy.goesOn()
+            assertEquals(setOf("shared.example", "last.example"), stays.await())
+            assertEquals(listOf("slow.example", "shared.example", "last.example"), busy.asked)
+            assertEquals(setOf("gone.example"), busy.lookup.resolving(listOf("gone.example"), 30.seconds), "it may be wanted again")
+        }
+    }
+
+    @Test fun aNameThatIsBeingAskedForIsNotAskedForTwice() = runBlocking {
+        Busy().use { busy ->
+            val gone = launch { busy.lookup.resolving(listOf("slow.example"), 30.seconds) }
+            busy.begun.await()
+            gone.cancelAndJoin()
+            val next = async { busy.lookup.resolving(listOf("slow.example"), 30.seconds) }
+            yield()
+            busy.goesOn()
+            assertEquals(setOf("slow.example"), next.await())
+            assertEquals(1, busy.asked.size)
+            busy.lookup.resolving(listOf("slow.example"), 30.seconds)
+            assertEquals(2, busy.asked.size, "nothing is remembered")
+        }
     }
 }

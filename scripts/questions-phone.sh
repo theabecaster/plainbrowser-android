@@ -13,7 +13,7 @@ on() { adb shell "$@" </dev/null }
 source $here/lib/phone-state.zsh
 case $part in
   android) tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#aNoAndThenAYesForTheCamera wanted=1 ;;
-  pages) tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=17 ;;
+  pages) tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=18 ;;
   *) print -u2 "refused: android or pages, not $part"; exit 2 ;;
 esac
 for file in app app-test; do [[ -f $folder/$file.apk ]] || { print -u2 "refused: no $folder/$file.apk"; exit 2 }; done

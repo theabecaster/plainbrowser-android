@@ -200,6 +200,22 @@ class ScreenBesideAFoldTest {
         assertTrue("$words", words.isNotEmpty() && words.all { it.right <= 400 })
     }
 
+    /** What stands in the place of a page has its paper everywhere and its words beside the fold, whether it comes before the fold or after. */
+    @Test fun theWordsInThePlaceOfAPageKeepToOneSide() = inScreen(bent(book)) { screen ->
+        val offer = DidYouMeanView.Content("developer.apple.clm", listOf("developer.apple.com"), "developer.apple.clm", {}, {}, {})
+        val comes = listOf({ screen.pages.offer(offer) }, { screen.pages.say(PageStateView.State("A sentence that is long enough to go over the whole of a wide window", PageStateView.State.Button("Heron") {})) })
+        for (come in comes) {
+            onMain(come)
+            for ((folds, room) in listOf(bent(book) to Rect(0, 0, 400, 860), bent(laptop) to Rect(0, 440, 700, 860), emptyList<LayoutFold>() to Rect(0, 0, 700, 860), bent(book) to Rect(0, 0, 400, 860))) {
+                screen.folded(folds)
+                val paper = onMain { screen.pages.all().filterIsInstance<StatePaper>().single() }
+                val words = onMain { paper.all().filterIsInstance<TextView>().filter { it.isShown }.map { it.seen(screen) } }
+                assertTrue("$words in $room", words.isNotEmpty() && words.all { it.left >= room.left && it.right <= room.right && it.top >= room.top })
+                assertEquals("the paper is whole", 700, onMain { paper.seen(screen).width() })
+            }
+        }
+    }
+
     /** A window whose half is narrower than a small phone: Forward leaves the bar in the same frame, and nothing is on its way. */
     @Test fun theBarIsAtItsPlaceAtOnce() = inScreen { screen ->
         fun hasForward() = onMain { screen.findViewById<View>(R.id.browserForward)?.visibility == View.VISIBLE }

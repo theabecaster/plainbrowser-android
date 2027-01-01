@@ -224,6 +224,10 @@ data class PageState(
     val failure: PageFailure? = null,
     /** The page came from a form, or was made by another page, and nothing brings it back: there is none, and none is on its way. */
     val isExpired: Boolean = false,
+    /** What is there is the document that a window of a page begins with, and nobody has written into it yet. */
+    val isEmpty: Boolean = false,
+    /** The page is there, and lies under a cover of its own view until Plain's rules let it be seen. */
+    val isCovered: Boolean = false,
 )
 
 /** What a page does that a person would miss. */

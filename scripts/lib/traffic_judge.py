@@ -29,6 +29,7 @@ Part = namedtuple("Part", "name row client builds state step")
 # tell who asks. A request there is judged by that client's rules, whichever part is played. hosts: more hosts that the part may ask.
 # A page that the engine loads is asked by "engine", which writes no line of the log: the counting server is its witness.
 # private: the part plays a private tab, and its client asks for nobody else. never: beginnings of paths of Plain's server that this part may not call.
+# A name that the phone's DNS is asked for reaches no server of the session. Its line of the log is its witness: ("lookup", "dns", "ASK", name).
 # needs: (client, listener, method, path) of each request that must have arrived, however often; "*" in a path stands for anything.
 Piece = namedtuple("Piece", "asks hosts private never needs", defaults=((), (), False, (), ()))
 
@@ -78,7 +79,7 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
     broken = recorded(lines, run, app or build)
     if broken:
         return FAIL, [broken]
-    faults, own, asked = [], parts[name].client if name else None, set()
+    faults, own, asked, names = [], parts[name].client if name else None, set(), []
     offered = {(listener, path): client for client, listener, path in piece.asks}
 
     def whose(seen):
@@ -109,12 +110,14 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
         if found["end"] == "refused":
             continue                        # nothing was connected
         asked.add(client)
+        if client == "lookup":
+            names.append((client, "dns", "ASK", host))
         if host == "private":
             if not piece.private:
                 faults.append(f"{client} asked for a private tab, and this part has none")
         elif piece.private and client == own:
             faults.append(f"{client} asked for a regular tab, and this part plays a private one")
-        elif host not in ({hosts["server"]} if client in OWN_SERVER else {hosts["sites"], *piece.hosts}):
+        elif host not in ({hosts["server"]} if client in OWN_SERVER else set(piece.hosts) if client == "lookup" else {hosts["sites"], *piece.hosts}):
             faults.append(f"{client} asked {host}, which belongs to no row of this session")
 
     if connections.get("trap"):
@@ -139,7 +142,7 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
         return NOT_PROVED, [f"no line of {own} in the app's log: the part did not happen" + (f", though {own} is what reached the server" if own in reached else "")]
     if name and own not in {client for client, *_ in piece.needs}:
         return NOT_PROVED, [f"the part's piece does not say what {own} has to ask"]
-    came = [(whose(seen), *seen[:3]) for seen in requests]
+    came = names + [(whose(seen), *seen[:3]) for seen in requests]
     missing = [need for need in piece.needs if not any(one[:3] == need[:3] and fnmatchcase(one[3], need[3]) for one in came)]
     if missing:
         return NOT_PROVED, [f"{method} {path} of {client} never arrived at the {listener}" for client, listener, method, path in missing]

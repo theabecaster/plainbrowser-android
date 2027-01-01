@@ -31,9 +31,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** What a page says that has no place on the screen yet: it is not told. The row of the step that gives it one names it. */
-internal val WITHOUT_A_PLACE = setOf(PageWord.HeldBack)
-
 /** The shell for the pages of all tabs. Main thread. */
 internal class PagesOfTheShell(
     private val window: (TabID) -> Activity?, private val isInFront: (TabID) -> Boolean, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit,
@@ -73,7 +70,8 @@ internal class PagesOfTheShell(
     override fun wantsToClose(tab: EngineTab) = pages().end(tab)
 
     override fun tell(tab: EngineTab, word: PageWord) { if (word == PageWord.NothingOpened) (window(tab.id) as? BrowserActivity)?.tellNothingOpened(tab) }
-    override fun heldBack(tab: EngineTab, notice: PopupNotice) = null
+
+    override fun heldBack(tab: EngineTab, notice: PopupNotice) = (window(tab.id) as? BrowserActivity)?.tellHeldBack(tab, notice)
 
     /** The menu comes with docs/plan/03, SH-151. */
     override fun pressed(tab: EngineTab, element: PressedElement) = Unit

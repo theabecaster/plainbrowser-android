@@ -21,6 +21,7 @@ import com.plainbrowser.core.browsercore.SiteOverlay
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.signposts.LaunchIntervals
 import com.plainbrowser.core.storage.AppDatabase
@@ -38,6 +39,7 @@ import com.plainbrowser.core.storage.SharePlace
 import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
+import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.setIn
 import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.referencedTabIDs
@@ -46,6 +48,7 @@ import com.plainbrowser.engine.contentblocking.BlockingChoices
 import com.plainbrowser.engine.contentblocking.PageBlocker
 import com.plainbrowser.engine.systemsync.SystemSync
 import com.plainbrowser.engine.web.EnginePool
+import com.plainbrowser.engine.web.HostLookup
 import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.SiteList
 import com.plainbrowser.engine.web.SiteLists
@@ -74,11 +77,14 @@ import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.HistoryModel
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -95,7 +101,10 @@ import kotlinx.coroutines.withContext
 class CoreServices internal constructor(val databases: Databases, val main: AppDatabase, val edition: EditionCore)
 
 /** What only a window needs: the engine and what stands around it. Each part comes with its step. */
-class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages)
+class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages, internal val corrections: AddressCorrections)
+
+/** No answer, and a phone that forbids to ask, are both a no. It holds its thread. */
+private fun hasAddress(host: String) = try { InetAddress.getAllByName(host).isNotEmpty() } catch (_: UnknownHostException) { false } catch (_: SecurityException) { false }
 
 private object Worker : BackgroundWork {
     override suspend fun <T> run(work: () -> T): T = withContext(Dispatchers.Default) { work() }
@@ -288,8 +297,12 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** What the pages may use of the phone. Main thread. */
     internal val permissions get() = shell.permissions
+    internal val popupSites get() = shell.popupSites
 
     internal val windowsUp = WindowsUp()
+
+    /** Those on the screen that know their tab, a phone's other app in front of them or not. */
+    internal val windowsSeen = WindowsUp()
 
     /** What a window waits for from Android's questions, and from other apps. */
     internal val phoneQuestions = Awaited<Boolean>()
@@ -395,7 +408,22 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }
         }
-        BrowserServices(pool, pages)
+        fun window(tab: TabID) = windows.store.windowID(tab)?.let(windows::live) as? BrowserActivity
+        val corrections = AddressCorrections(
+            main, Dispatchers.Default, HostLookup(has = lookupOfBuild(::hasAddress)), { network.isConnected }, { network.connected },
+            // Without the history there are still the endings and the sites that everybody knows.
+            known = { try { core().main.knownHosts() } catch (gone: CancellationException) { throw gone } catch (_: Exception) { emptySet() } },
+            resultsOf = FixedChoices.defaultSearchEngine::resultsURL,
+            goes = { load, address, note ->
+                pages.load(load.tab, address, VisitKind.Typed)
+                window(load.tab)?.tellCorrection(load.tab, note)
+            },
+            seen = { tab -> windows.store.windowID(tab)?.let { windowsSeen.until(it) } },
+            again = { window(it.tab)?.loadAgain(it) == true },
+            changed = { window(it)?.showBarsOf(it) },
+        )
+        pages.closed = corrections::forget
+        BrowserServices(pool, pages, corrections)
     }
     private val browserServices: BrowserServices by lazyBrowser
 

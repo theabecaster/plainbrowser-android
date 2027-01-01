@@ -11,7 +11,10 @@ import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.PageParent
 import com.plainbrowser.ui.designsystem.Cover
+import com.plainbrowser.ui.designsystem.CurveDriver
+import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.Paper
+import com.plainbrowser.ui.designsystem.ViewStage
 
 /**
  * Where a window's pages stand, all panes in one view: a page that went from one parent to another would show nothing for a moment. `EnginePool` puts them in and takes
@@ -23,7 +26,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     private class InPane(var pane: Int) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
 
     private val covers = HashMap<EngineTab, View>()
-    private var state: PageStateView? = null
+    private var state: StatePaper? = null
     /** TalkBack and the Tab key do not come to what is under it: the engine's own error page, or the page of before. */
     private var stateCover: Cover? = null
 
@@ -33,6 +36,13 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             if (field == value) return
             field = value
             requestLayout()
+        }
+
+    /** Where words may stand in it: beside a separating fold. Null: everywhere. */
+    var clearPart: Rect? = null
+        set(value) {
+            field = value
+            state?.clearPart = value
         }
 
     /** A finger or a key reached a pane, also through its cover. */
@@ -45,20 +55,39 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     var keyComes: (() -> Unit)? = null
 
     /** Over all panes: why no page can be shown. Null: one can. */
-    fun say(state: PageStateView.State?) {
-        if (state == null) {
-            val _ = stateCover?.lift()
-            stateCover = null
-            this.state?.let(::removeView)
-            this.state = null
-            return
-        }
-        val view = this.state ?: PageStateView(context).also {
-            this.state = it
-            addView(it, InPane(ALL))
-        }
-        view.show(state)
-        if (stateCover == null) stateCover = Cover(view).also { it.lay() }
+    fun say(state: PageStateView.State?) = if (state == null) putState(null) else ((this.state as? PageStateView) ?: PageStateView(context).also(::putState)).show(state)
+
+    /** In its place: the sites that a typed address may have meant. They fade in over the paper of before, with less movement too: nothing moves. */
+    fun offer(content: DidYouMeanView.Content) {
+        (state as? DidYouMeanView)?.let { return it.show(content) }
+        val before = state
+        state = null
+        val view = DidYouMeanView(context).also { it.show(content) }
+        putState(view)
+        // Straight over a page there is no fade: the engine's own error would shine through.
+        if (before == null) return
+        below = before
+        view.alpha = 0f
+        arrives.run(Motion.crossfadeDuration, Motion.crossfade.curve, ViewStage(view), completion = {
+            below?.let(::removeView)
+            below = null
+        }) { view.alpha = it.toFloat() }
+    }
+
+    private val arrives = CurveDriver()
+    /** The paper of before, until the one that arrives covers it. */
+    private var below: StatePaper? = null
+
+    private fun putState(view: StatePaper?) {
+        arrives.complete()
+        val _ = stateCover?.lift()
+        stateCover = null
+        state?.let(::removeView)
+        state = view
+        if (view == null) return
+        view.clearPart = clearPart
+        addView(view, InPane(ALL))
+        stateCover = Cover(view).also { it.lay() }
     }
 
     // --- PageParent ---
@@ -84,6 +113,9 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         // The ground of the window's look: never white at night. The page's picture comes with step 7.9.
         val cover = View(context).also {
             it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            // Nobody can have meant the page with a tap on it. Every touch ends here.
+            it.isClickable = true
+            it.focusable = NOT_FOCUSABLE
             Paper.applyTo(it)
         }
         covers[tab] = cover
@@ -95,7 +127,17 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         uncovered?.invoke()
     }
 
-    private val countOfState get() = if (state == null) 0 else 1
+    /**
+     * TalkBack does not come to a page that nobody can see yet, under a cover here or one of its own view. Not by [Cover], nor by a mark on the page: it may take the keys
+     * under its cover, and [Cover] would give an old mark back.
+     */
+    override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
+        super.addChildrenForAccessibility(outChildren)
+        val hidden = covers.values.map { (it.layoutParams as InPane).pane }
+        val _ = outChildren.removeAll { it.parent === this && it !in covers.values && (it.foreground != null || (it.layoutParams as InPane).pane in hidden) }
+    }
+
+    private val countOfState get() = listOfNotNull(state, below).size
 
     // --- Layout ---
 
