@@ -1947,7 +1947,7 @@ A WebView without a page shows a surface of its own, black at night and white by
   it counts: the old page is still there to see. The choice is made as the search opens and stays while it is there; only a change of the look reaches an open card. What the card has over a dark page is worked out from the other two, and no picture shows it;
   the same goes for private over a page, where it is about one step.
 
-  Known difference: the upper corners of every sheet but the search's card are parts of a circle. The iPhone's begin to bend earlier, as the ends of the field and of the bar do (plan 03, P3-62).
+  The upper corners of a sheet on the window's edges have the same curve as the search's card, with a corner of 37: within half a point of the iPhone's from top to side. The share card and a card in a wide window are parts of a circle.
 - **The quiet signs at the field's end have a colour of their own** (`SearchGround.sign`): Clear, and the microphone and Browse for Me once they are there. The iPhone mixes the system's quiet colour with the field's glass: 102 under the field by day, 77 over it at night and in private. In
   higher contrast they have the system's colour as it is. By day a sign is 2.9 to 1 against the field, at night and in private 3.1.
 

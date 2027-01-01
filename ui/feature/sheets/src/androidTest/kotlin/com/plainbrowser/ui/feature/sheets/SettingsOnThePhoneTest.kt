@@ -213,6 +213,15 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
 
     // --- Pictures ---
 
+    /** The iPhone's 52, whatever sign stands in the row. */
+    @Test fun aRowWithASignIsAsHighAsOneWithout() = inSheet { activity ->
+        fun high(id: String) = Rect().also(waitFor(id) { byId(id).firstOrNull() }.presses()::getBoundsInScreen).height() / activity.resources.displayMetrics.density
+        assertEquals("before its name", 52f, high("settings.about"), 0.7f)
+        pressId("settings.about")
+        isThere("aboutSource")
+        assertEquals("at its end", 52f, high("aboutPrivacy"), 0.7f)
+    }
+
     @Test fun theClearAsksFirstAndRunsOnce() = inSheet { _ ->
         pressId("settings.clear")
         has("Removes history, the Downloads list, cookies and website data. Files, tabs, favorites and your reading list stay.")

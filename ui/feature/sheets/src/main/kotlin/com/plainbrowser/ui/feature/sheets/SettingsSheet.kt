@@ -284,9 +284,9 @@ private const val EXAMPLE = "https://example.com/search?q=" + SearchEngine.PLACE
     "settings.aboutPlain", stringResource(Words.string.s_about_4efca0d1), foot, leading = { SheetBack(stringResource(Words.string.s_back_76900f1b), back) },
 ) {
     item("name") {
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 20.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
             DisplayName(about.name)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(5.dp))
             Said(stringResource(Words.string.s_version_bdbae54d, about.version, about.build), TextStyle.Subheadline, Palette.inkHalf)
         }
     }

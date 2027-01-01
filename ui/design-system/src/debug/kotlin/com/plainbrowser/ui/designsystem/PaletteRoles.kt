@@ -88,6 +88,7 @@ object PaletteRoles {
         "Paper sheets" to listOf(
             Role("ink", Palette.ink),
             Role("inkDisabled", Palette.inkDisabled),
+            Role("inkOff", Palette.inkOff),
             Role("inkSecondary", Palette.inkSecondary),
             Role("inkHalf", Palette.inkHalf),
             Role("textTertiary", Palette.textTertiary),

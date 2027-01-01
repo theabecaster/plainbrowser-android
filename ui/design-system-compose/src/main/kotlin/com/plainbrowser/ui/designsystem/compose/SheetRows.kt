@@ -228,7 +228,7 @@ private const val MIDDLE_OF_LINE = 0.34f
     val middle = with(LocalDensity.current) { (style(TextStyle.Body, Palette.ink).fontSize.toPx() * MIDDLE_OF_LINE).roundToInt() }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.m.dp)) {
         Box(Modifier.width(glyphColumn().dp).alignBy { it.measuredHeight / 2 + middle }, Alignment.Center) {
-            PlainGlyph(glyph, GlyphSize.Row, null, color = ink(Palette.accentOnPaper, isEnabled).color)
+            PlainGlyph(glyph, GlyphSize.Row, null, Modifier.addsNoHeight(), color = ink(Palette.accentOnPaper, isEnabled).color)
         }
         Box(Modifier.weight(1f).alignByBaseline()) { content() }
     }
@@ -244,13 +244,12 @@ internal fun Modifier.trims(start: Float, end: Float) = layout { sign, room ->
 }
 
 /** The sign stands in the middle of its line and is higher than the text: the line stays as high as one without a sign. */
-private fun Modifier.addsNoHeight() = layout { sign, room ->
+internal fun Modifier.addsNoHeight() = layout { sign, room ->
     val whole = sign.measure(room)
     layout(whole.width, 0) { whole.placeRelative(0, -whole.height / 2) }
 }
 
-/** What nobody can choose now is as faint as a button that does nothing. */
-internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color else Palette.inkDisabled
+internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color else Palette.inkOff
 
 /** A name and its value: side by side, and one under the other at the largest sizes or where the two do not fit a line. */
 @Composable private fun Labeled(name: String, isEnabled: Boolean = true, value: (@Composable () -> Unit)?) = FlowRow(

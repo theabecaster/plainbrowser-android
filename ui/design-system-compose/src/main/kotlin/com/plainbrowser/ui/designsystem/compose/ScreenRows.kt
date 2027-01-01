@@ -49,7 +49,7 @@ import com.plainbrowser.ui.designsystem.TextStyle
 @Composable fun LeavingRow(place: CardPlace, name: String, id: String? = null, onClick: () -> Unit) = CardRow(place, id = id, onClick = onClick) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.m.dp), Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f), style = style(TextStyle.Body, Palette.ink))
-        PlainGlyph(Glyph.Leaves, GlyphSize.Row, null, color = Palette.inkSecondary.color)
+        PlainGlyph(Glyph.Leaves, GlyphSize.Row, null, Modifier.addsNoHeight(), color = Palette.inkSecondary.color)
     }
 }
 
@@ -87,7 +87,7 @@ import com.plainbrowser.ui.designsystem.TextStyle
             val base = laid.firstBaseline
             val descent = laid.getLineBottom(0) - base
             val thick = maxOf(3.dp.toPx(), (base - laid.getLineTop(0)) * 0.13f)
-            val top = base + descent * 0.32f
+            val top = base + descent * UNDER
             val left = laid.getLineLeft(0) - 1.dp.toPx()
             val right = laid.getLineRight(0) + 1.dp.toPx()
             drawPath(Path().apply { moveTo(left, top); lineTo(right + thick, top); lineTo(right, top + thick); lineTo(left, top + thick); close() }, coral)
@@ -97,3 +97,5 @@ import com.plainbrowser.ui.designsystem.TextStyle
 }
 
 private const val DISPLAY = 36f
+/** Where the stroke begins under the letters, as a part of the line's room there: as far from them as on the iPhone, whose line has less. */
+private const val UNDER = 0.26f

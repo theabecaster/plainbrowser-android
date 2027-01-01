@@ -134,5 +134,5 @@ closeAllTabs	xmark.square	own(shut_square)	-	-	610	53	-
 website	globe	language	-	-	678	44	-
 # Settings and About (SettingsView.swift, AboutView.swift).
 appearance	paintpalette	own(palette)	-	-	800	56	-
-about	info.circle	info	-	-	678	56	-
+about	info.circle	own(letter_i)	-	-	678	56	-
 leaves	arrow.up.right	arrow_outward	-	-	491	58	-

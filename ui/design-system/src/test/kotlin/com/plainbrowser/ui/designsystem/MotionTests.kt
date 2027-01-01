@@ -12,13 +12,16 @@ class MotionTests {
     /** The iPhone's names for what stands here under one: a spring for each of its two libraries, and an `Animation` for a duration. */
     private fun short(name: String) = name.replace("SpringFlicked", "Flicked").removeSuffix("Spring").removeSuffix("Animation")
 
+    /** iOS moves these itself, so the iPhone app has no name for them. */
+    private val ofTheSystem get() = setOf("sheetSwell", "sheetSwellReturn")
+
     /** What [Motion] holds, by name. The compiler hangs a hash on the name of a getter that gives a `Duration`. */
     private val ours: Map<String, Any> = Motion::class.java.declaredFields
         .filter { it.name != "INSTANCE" }.associate { field ->
             field.isAccessible = true
             val value = field.get(null)
             field.name to if (value is Long) (value.durationOf()) else value
-        } - setOf("sidebarStill", "sidebarFlicked", "sidePaneStill", "sidePaneFlicked") + mapOf(
+        } - ofTheSystem - setOf("sidebarStill", "sidebarFlicked", "sidePaneStill", "sidePaneFlicked") + mapOf(
         "sidebarSettle" to Motion.sidebarSettle(flicked = false), "sidebarSettleFlicked" to Motion.sidebarSettle(flicked = true),
         "sidePaneSettle" to Motion.sidePaneSettle(flicked = false), "sidePaneSettleFlicked" to Motion.sidePaneSettle(flicked = true),
     )

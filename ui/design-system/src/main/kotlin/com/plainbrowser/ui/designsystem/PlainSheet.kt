@@ -81,6 +81,9 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     private val driver = SpringDriver(Motion.sidePaneSettle(flicked = false), restDistance = 0.5 * density)
     private val ink = CurveDriver()
     private val stage = ViewStage(this, panel, scrim)
+    private val swelling = CurveDriver()
+    /** How far a finger has made the floating card larger, 0 to 1. */
+    private var swollen = 0f
 
     private var places: SheetStops? = null
     private var part: SheetRoom? = null
@@ -233,6 +236,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         hidden = 0
         driver.stop()
         ink.stop()
+        shrinkAtOnce()
         popover.rests()
         panel.accessibilityPaneTitle = null
         cover.end({ isOpen }, gone = content::gone, closed = closed, changed = changed)
@@ -256,6 +260,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         speeds = null
         if (!hasFinger) return
         hasFinger = false
+        swellTo(0f)
         // What in it had that finger lets go now, or it would answer to a long press that has no sheet any more.
         if (isDispatching) owesCancel = true else cancelContent()
     }
@@ -267,6 +272,12 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     private fun goesAtOnce() {
         alpha = 0f
         post { if (!isOpen) finish() }
+    }
+
+    /** Another window may keep the finger's end to itself. */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) swellTo(0f)
     }
 
     override fun onDetachedFromWindow() {
@@ -306,6 +317,38 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         line.translationY = at
         panel.end = shown
         line.end = shown
+        swells()
+    }
+
+    /** Only the finished picture of the card and its line is scaled: nothing in it is laid out. */
+    private fun swellTo(to: Float) {
+        if (to == swollen && !swelling.isRunning || to > 0 && (!isFloating || stage.reducesMotion)) return
+        val from = swollen
+        swelling.run(if (to > from) Motion.sheetSwell else Motion.sheetSwellReturn, Curve.EaseOut, stage) {
+            swollen = from + (to - from) * it.toFloat()
+            swells()
+        }
+    }
+
+    private fun shrinkAtOnce() {
+        swelling.stop()
+        swollen = 0f
+        swells()
+    }
+
+    private fun swells() {
+        if (!isFloating || panel.width == 0 || panel.end == 0) return
+        val x = 1 + 2 * SWELL_SIDE * density * swollen / panel.width
+        val y = 1 + (SWELL_HEAD + SWELL_FOOT) * density * swollen / panel.end
+        panel.scales(x, y, 0)
+        line.scales(x, y, line.around)
+    }
+
+    private fun View.scales(x: Float, y: Float, around: Int) {
+        pivotX = width / 2f
+        pivotY = around + panel.end * SWELL_HEAD / (SWELL_HEAD + SWELL_FOOT)
+        scaleX = x
+        scaleY = y
     }
 
     /** As it fades, with the motion of the phone turned down. */
@@ -332,7 +375,12 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         val safe = SheetRoom.Part(bars?.left ?: 0, bars?.top ?: 0, width - (bars?.right ?: 0), height - (bars?.bottom ?: 0))
         val part = SheetRoom(width, height, safe, clearPart?.run { SheetRoom.Part(left, top, right, bottom) }, CARD_FROM * density, LOW_WINDOW * density)
         this.part = part
-        if (!isFloating) { line.end = 0; panel.end = 0 }
+        if (!isFloating) {
+            swelling.stop()
+            swollen = 0f
+            line.end = 0
+            panel.end = 0
+        }
         if (popover.measure(part, height)) return
         val top = part.top
         val gap = if (isFloating) (form.gap * density).roundToInt() else 0
@@ -477,7 +525,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         set(value) {
             if (field == value) return
             field = value
-            if (value) { moves.end(); stage.began() } else stage.ended()
+            if (value) { moves.end(); stage.began(); swellTo(0f) } else stage.ended()
             room.isDragged = value
         }
     private var downX = 0f
@@ -545,7 +593,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         if (event.actionMasked == MotionEvent.ACTION_DOWN) { speeds?.recycle(); speeds = VelocityTracker.obtain() }
         speeds?.addMovement(event)
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { travel.down(event.y); isPulled = false; flingIsOurs = false }
+            MotionEvent.ACTION_DOWN -> { travel.down(event.y); isPulled = false; flingIsOurs = false; if (panel.holds(event.x, event.y)) swellTo(1f) }
             MotionEvent.ACTION_MOVE -> { travel.moved(event.y); movedAt = event.eventTimeNanos }
             // The first of the fingers is the one that counts. When it lifts, the next one stands somewhere else.
             MotionEvent.ACTION_POINTER_UP -> if (event.actionIndex == 0) {
@@ -554,8 +602,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
                 downX += event.getX(1) - event.x
                 downY += event.getY(1) - event.y
             }
-            MotionEvent.ACTION_UP -> { hasFinger = false; endPull(speed(event)) }
-            MotionEvent.ACTION_CANCEL -> { hasFinger = false; endPull(0f) }
+            MotionEvent.ACTION_UP -> { hasFinger = false; swellTo(0f); endPull(speed(event)) }
+            MotionEvent.ACTION_CANCEL -> { hasFinger = false; swellTo(0f); endPull(0f) }
         }
     }
 
@@ -835,6 +883,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         private val shape = RectF()
         private val grabber = Paint(Paint.ANTI_ALIAS_FLAG)
         private val outline = Path()
+        private val head = Path()
         private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
@@ -852,6 +901,11 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
             setWillNotDraw(false)
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
+                    if (!isCard && form == SheetForm.Edge) {
+                        head.rewind()
+                        head.addSheetHead(0f, 0f, view.width.toFloat(), view.height.toFloat(), SheetForm.HEAD * density)
+                        return outline.setPath(head)
+                    }
                     val corner = (if (isCard) SheetForm.Edge else form).corner * density
                     outline.setRoundRect(0, 0, view.width, if (isFloating) end else view.height + if (isCard) 0 else corner.roundToInt(), corner)
                 }
@@ -963,6 +1017,10 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         /** In dp: Android's compact height class. */
         const val LOW_WINDOW = 480f
         const val LINE = 0.5f
+        /** In dp, as on the iPhone: what a floating card gains under a finger at each side, its head and its foot. */
+        const val SWELL_SIDE = 1.3f
+        const val SWELL_HEAD = 1.3f
+        const val SWELL_FOOT = 2f
         /** In dp from its edge: a drag that begins here is the sheet's, whatever lies there. */
         const val HEAD = 64f
     }

@@ -30,7 +30,7 @@ class PaletteTests {
     @Test fun `every colour is the iPhone's in every look`() {
         val theirs = theirs()
         assertTrue("only ${theirs.size} were read", theirs.size > 80)
-        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "textTertiary", "inkHalf", "placeholderInk", "destructive", "sheetDim", "floatingGrabber", "shareGrabber", "floatingLine", "floatingLineEnds"), ours.keys)
+        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "textTertiary", "inkHalf", "inkOff", "placeholderInk", "destructive", "sheetDim", "floatingGrabber", "shareGrabber", "floatingLine", "floatingLineEnds"), ours.keys)
         for ((name, colors) in theirs) assertEquals(name, colors, ours.getValue(name).map(::answers))
     }
 
@@ -82,6 +82,10 @@ class PaletteTests {
         for ((look, tones) in seen) for ((color, tone) in listOf(Palette.inkHalf to tones.first, Palette.textTertiary to tones.second)) {
             val ours = over(color[look], Palette.paperCard[look])
             assertTrue("$look: $ours, not $tone", ours.zip(tone).all { (a, b) -> Math.abs(a - b) <= 1 })
+        }
+        for ((look, tone) in listOf(Look.Day to listOf(166, 171, 170), Look.Night to listOf(108, 119, 126))) {
+            val ours = over(Palette.inkOff[look], Palette.paperCard[look])
+            assertTrue("a row that does nothing, $look: $ours, not $tone", ours.zip(tone).all { (a, b) -> Math.abs(a - b) <= 1 })
         }
     }
 

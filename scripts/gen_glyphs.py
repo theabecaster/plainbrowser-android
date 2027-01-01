@@ -522,6 +522,11 @@ def ticked(x, y, size):
 DISC = "M480,80A400,400 0 1 1 480,880A400,400 0 1 1 480,80Z"
 
 
+def letter_i():
+    """The letter i in a ring, with a short serif at its head and a foot to both sides."""
+    return [(DISC, LINE, None), (circle(474, 290, 50), None, None), ("M408,430H486V672M395,672H577", LINE, None)]
+
+
 def shield():
     top = "M480,95L770,200Q810,215 810,258V450C810,655 680,800 480,870C280,800 150,655 150,450V258Q150,215 190,200Z"
     return [(top, LINE, None), (ticked(480, 480, 300), LINE, None)]
@@ -605,7 +610,7 @@ SIGNS = {
     "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
-    "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),
+    "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(), "letter_i": lambda _: letter_i(),
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
     "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),
     "phones_disc": lambda _: phones_disc(), "up_down": lambda _: up_down(), "palette": lambda _: palette(), "pencil": pencil, "note": note,

@@ -117,6 +117,9 @@ object Motion {
     val galleryBackdropLeaveDelay = 0.11.seconds
     /** The most that a page held by the swipe up goes above its place, in dp. */
     const val galleryHeldTopOvershoot = 12.0
+    /** A floating card swells under a finger, and goes back once it is dragged or let go. Measured on the iPhone. */
+    val sheetSwell = 0.1.seconds
+    val sheetSwellReturn = 0.45.seconds
     /** After a pick in a sheet over the switcher the card's zoom begins when the sheet is mostly gone. */
     val sheetToZoomHandoff = 0.28.seconds
     /** Cards that close a gap: the faintest give. */

@@ -2,6 +2,7 @@ package com.plainbrowser.ui.designsystem.compose
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Rect
@@ -206,6 +207,26 @@ class SheetOnThePhoneTest {
         assertFalse("nothing to scroll", onMain { page.content.list.canScrollVertically(1) })
     }
 
+    /** Measured on the iPhone's Settings: how far in from both sides the sheet begins, so many dp under its top. What scrolls there is cut as the paper is. */
+    @Test fun anEdgeSheetsUpperCornersBendAsTheIPhones() = withSheet(listOf(SheetStop.Large)) { page ->
+        onMain { page.content.list.setBackgroundColor(Color.RED) }
+        instrumentation.waitForIdleSync()
+        val (x, top) = onMain { IntArray(2).also(page.frame::getLocationOnScreen).let { it[0] to it[1] + page.panel.translationY.roundToInt() } }
+        val wide = onMain { page.frame.width }
+        val corners = mapOf(1 to 31.0f, 2 to 26.3f, 4 to 21.0f, 7 to 15.7f, 10 to 12.0f, 15 to 7.7f, 20 to 4.3f, 25 to 2.7f, 30 to 1.3f, 35 to 0.7f)
+        fun Bitmap.wrong(): List<String> {
+            val ground = getPixel(x + wide / 2, top - 8)
+            fun isPage(pixel: Int) = listOf(0, 8, 16).sumOf { abs((pixel shr it and 255) - (ground shr it and 255)) } < 30
+            return corners.flatMap { (under, inwards) ->
+                val y = top + (under * page.density).roundToInt()
+                val left = (0 until wide / 2).first { !isPage(getPixel(x + it, y)) } / page.density
+                val right = (0 until wide / 2).first { !isPage(getPixel(x + wide - 1 - it, y)) } / page.density
+                listOf("left" to left, "right" to right).filter { abs(it.second - inwards) > if (under < 4) 2.5f else 1.3f }.map { "$under under the top, ${it.first}: ${it.second} for $inwards" }
+            }
+        }
+        eventually("as the iPhone's", emptyList<String>()) { instrumentation.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false).wrong() }
+    }
+
     private fun floating(rows: Int = 6, isOpen: Boolean = true, test: (Page) -> Unit) = withSheet(listOf(SheetStop.Fitted), rows, isOpen = isOpen, form = SheetForm.Floating, test = test)
 
     /** What the paper is cut to, in the sheet's own pixels, and how round. */
@@ -241,6 +262,68 @@ class SheetOnThePhoneTest {
         page.lift?.invoke()
         page.rests("back")
         assertEquals(card, page.card().first)
+    }
+
+    /** As on the iPhone: about 1.3 at each side and its head, 2 at its foot, and its line goes along. Nothing in it is laid out. */
+    @Test fun aFloatingOneSwellsUnderAFingerAndShrinksAsItIsDragged() = floating { page ->
+        val line = onMain { page.sheet.getChildAt(2) }
+        val (rest, _) = page.card()
+        fun grown(): List<Float> {
+            val at = android.graphics.RectF(0f, 0f, rest.width().toFloat(), rest.height().toFloat()).also(page.panel.matrix::mapRect)
+            return listOf(-at.left, at.right - rest.width(), rest.top - at.top, at.bottom - rest.bottom).map { (it / page.density * 10).roundToInt() / 10f }
+        }
+        val whole = listOf(1.3f, 1.3f, 1.3f, 2f)
+        val layouts = onMain { page.content.layouts }
+        assertEquals(listOf(0f, 0f, 0f, 0f), onMain { grown() })
+        // On a row: the field at the head would bring the keyboard.
+        val row = page.top() + 4.5f * 56 * page.density
+        page.swipe(row, row, frames = 1, lifts = false)
+        eventually("under a finger", whole) { grown() }
+        assertEquals("its line too", onMain { page.panel.scaleX to page.panel.scaleY }, onMain { line.scaleX to line.scaleY })
+        page.lift?.invoke()
+        eventually("let go", 1f to 1f) { page.panel.scaleX to page.panel.scaleY }
+        page.swipe(page.head(), page.head() + 60 * page.density, frames = 40, lifts = false)
+        eventually("dragged, with the finger still on it", 1f to 1f) { page.panel.scaleX to page.panel.scaleY }
+        assertEquals(layouts, onMain { page.content.layouts })
+    }
+
+    /** A finger whose end is never told: another window takes it, or the sheet goes under it. */
+    @Test fun aFingerThatNeverLiftsLeavesNothingSwollen() = floating { page ->
+        val line = onMain { page.sheet.getChildAt(2) }
+        val none = listOf(1f, 1f, 1f, 1f)
+        fun scales() = listOf(page.panel.scaleX, page.panel.scaleY, line.scaleX, line.scaleY)
+        fun swells() {
+            val row = page.top() + 4.5f * 56 * page.density
+            page.swipe(row, row, frames = 1, lifts = false)
+            eventually("the control: swollen", true) { scales().all { it > 1.003f } }
+        }
+        swells()
+        onMain { page.sheet.dispatchWindowFocusChanged(false) }
+        eventually("another window has it", none) { scales() }
+        swells()
+        // In one moment: with the next frame a hidden card would come to its rest by itself.
+        assertEquals("the next opening", none, onMain { page.sheet.end(); page.sheet.open(); scales() })
+        page.rests("again")
+        assertEquals("at its rest", none, onMain { scales() })
+        swells()
+        onMain { page.sheet.close() }
+        eventually("gone by itself", View.GONE) { page.sheet.visibility }
+        assertEquals(none, onMain { scales() })
+    }
+
+    @Test fun withoutMotionAFloatingOneDoesNotSwell() = floating { page ->
+        setMotion("0")
+        eventually("motion is off", true) { MotionPolicy.reduces }
+        page.swipe(page.head(), page.head(), frames = 1, lifts = false)
+        frames(20)
+        assertEquals(1f to 1f, onMain { page.panel.scaleX to page.panel.scaleY })
+    }
+
+    /** One on the window's edges never does. */
+    @Test fun anEdgeSheetDoesNotSwell() = withSheet(listOf(SheetStop.Large)) { page ->
+        page.swipe(page.head(), page.head(), frames = 1, lifts = false)
+        frames(20)
+        assertEquals(1f to 1f, onMain { page.panel.scaleX to page.panel.scaleY })
     }
 
     /** Down it goes as it is, its foot under the window's edge. */

@@ -188,6 +188,8 @@ object Palette {
     val ink = outside(of(light = of(INK), dark = of(CREAM)), coalPaper)
     /** Ink for a control that is there but cannot act now. */
     val inkDisabled = thinInk(regular = 0.3 to 0.32, high = 0.5 to 0.5)
+    /** The words of a row that does nothing now: the iPhone's list makes them a little stronger than [inkDisabled]. */
+    val inkOff = thinInk(regular = 0.36 to 0.38, high = 0.5 to 0.5)
     /** Supporting text on paper, 4.5:1 on the ground and the cards. */
     val inkSecondary = thinInk(regular = 0.72 to 0.76, high = 0.88 to 0.9)
     /** A row's second line, its time and its value: the iPhone's `secondary` beside [ink], with more contrast too. */
