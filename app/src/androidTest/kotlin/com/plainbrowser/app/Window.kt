@@ -191,6 +191,12 @@ internal fun BrowserActivity.sheetField(): AccessibilityNodeInfo = checkNotNull(
     }
 }) { "no field in the sheet" }
 
+/** A row of the open menu. Null: it has none with this [id]. Main thread. */
+internal fun BrowserActivity.menuRow(id: String): View? {
+    fun find(view: View): View? = if (view.createAccessibilityNodeInfo().viewIdResourceName == id) view else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
+    return menu()?.takeIf { it.isOpen }?.let(::find)
+}
+
 internal fun BrowserActivity.typeInSheet(text: String) {
     check(sheetField().performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }))
     checkNotNull(waitFor { true.takeIf { "${sheetField().text}" == text } }) { "the sheet's field says \"${sheetField().text}\", not \"$text\"" }

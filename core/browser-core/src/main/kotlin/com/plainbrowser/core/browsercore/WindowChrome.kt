@@ -18,13 +18,16 @@ fun TabStore.chromeState(window: WindowID, isPrivate: Boolean, page: PageFacts?)
     if (selected == null) return empty
     val list = tabs(window, selected.isPrivate)
     val at = list.indexOfFirst { it.id == selected.id }
+    val address = page?.address ?: selected.url
     val kept = tabsKept(byCloseOthersOn = selected.id).toHashSet()
     fun closes(tab: TabEntry) = tab.isPrivate || !(FixedChoices.closeAllKeepsPinnedTabs && tab.isPinned)
     return empty.copy(
         hasTab = true,
         isFallback = isFallback(selected.id),
         // A load that was asked for and has no address yet is not nothing.
-        hasPage = (page?.address ?: selected.url) != null || page?.isLoading == true,
+        hasPage = address != null || page?.isLoading == true,
+        // Also of one that failed: what the person chose for its site may be why.
+        isWebPage = address != null && WEB.any { address.startsWith(it, ignoreCase = true) },
         condition = if (page?.isLoading == true) PageCondition.Loading else if (page?.isFailed == true) PageCondition.Failed else PageCondition.Loaded,
         canGoBack = page?.canGoBack == true || openerOf(selected) != null,
         canGoForward = page?.canGoForward == true,
@@ -35,6 +38,8 @@ fun TabStore.chromeState(window: WindowID, isPrivate: Boolean, page: PageFacts?)
         hasNext = at in 0 until list.size - 1,
     )
 }
+
+private val WEB = listOf("https://", "http://")
 
 /** The tab that this one was opened from, while it is open: Back on the first page closes this one and shows that one again. */
 fun TabStore.openerOf(tab: TabEntry): TabID? = tab.openerID?.takeIf { it in tabs }

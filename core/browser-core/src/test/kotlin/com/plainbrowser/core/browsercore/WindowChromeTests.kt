@@ -48,6 +48,17 @@ class WindowChromeTests : TabStoreTesting() {
         expect(store.state(page = PageFacts(url("a"), isLoading = true, isFailed = true)).condition == PageCondition.Loading)
     }
 
+    /** Site Settings is for a site, also when its page failed: what was chosen there may be why. */
+    @Test fun aPageOfASiteIsAWebPageAlsoWhenItFailed() {
+        val store = makeStore()
+        store.open(url("a"))
+        expect(store.state().isWebPage, "its stored address")
+        expect(store.state(page = PageFacts("HTTP://b.example/", isFailed = true)).isWebPage)
+        for (address in listOf("about:blank", "data:text/html,a", "file:///a", "httpx://a")) expect(!store.state(page = PageFacts(address)).isWebPage, address)
+        store.open()
+        expect(!store.state(page = PageFacts(isLoading = true)).isWebPage)
+    }
+
     @Test fun backLeadsToAnOpenerThatIsStillOpen() {
         val store = makeStore()
         val opener = store.open(url("a"))

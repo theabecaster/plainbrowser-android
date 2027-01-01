@@ -70,8 +70,8 @@ enum class SiteSettingsItem(val id: String, val waitsFor: String? = null) {
     /** In the place of [HideItems] once the site has hidden items: hide more, or show them. */
     HiddenItems("menu.hiddenItems", "03 P3-19"),
     DesktopSite("menu.desktopSite", "02 7.14"),
-    Blocking("menu.blocking", "02 7.8"),
-    OpenedPages("menu.openedPages", "02 7.8"),
+    Blocking("menu.blocking"),
+    OpenedPages("menu.openedPages"),
     PrivacyReport("menu.privacyReport", "02 7.8"),
     CookieBanners("menu.cookieBanners", "02 7.12"),
     Appearance("menu.pageAppearance", "02 7.14"),

@@ -366,7 +366,7 @@ class EnginePool(
         slot?.commanded()
         val page = slot?.takeIf { it.hasPage }?.page
         page?.tellList()
-        if (by == -1 && page?.leaveFailure() == true) return
+        if (by == -1 && tab.hasShown && page?.leaveFailure() == true) return
         val step = tab.history.step(by)
         if (step !is TabHistory.Step.Engine) return goTo(tab, step)
         when {

@@ -172,6 +172,10 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     private val dead = MutableStateFlow(false)
     val hasDied: StateFlow<Boolean> = dead.asStateFlow()
 
+    /** There was something to see in this tab once. A window that a page opened has shown nothing until a page is there or words are in its empty one. */
+    var hasShown = isKnown && address != null
+        internal set
+
     /** False for the page of the post viewer: it is in no list, and nothing of it is written down. */
     var isListed = isListed
         private set
@@ -276,7 +280,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
             state.isOnItsWay && state.address == page.value.address -> state.copy(title = page.value.title)
             else -> state
         }
-        page.value = next.copy(canGoBack = state.canGoBack || history.canGoBack, canGoForward = history.canGoForward)
+        // Under a failure without an entry lies the page before, if there was one.
+        val isAlone = state.failure?.isOverPage == true && !hasShown
+        page.value = next.copy(canGoBack = state.canGoBack && !isAlone || history.canGoBack, canGoForward = history.canGoForward)
         changes?.invoke()
     }
 

@@ -1,6 +1,7 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.popupLimit
 import com.plainbrowser.core.browsercore.popupWindow
 import com.plainbrowser.core.browsercore.tapWindow
@@ -118,6 +119,23 @@ class PageWindowsTests {
         window.show(listOf(null))
         pool.giveBackMemory()
         assertTrue(page.isClosed)
+    }
+
+    /** The empty page of a window has an address, and is no page to go back to. What somebody wrote into it is one. */
+    @Test fun aWindowWhosePageIsStoppedHasNothingBefore() {
+        val stopped = PageState("https://b.com/", canGoBack = true, failure = PageFailure("https://b.com/", LoadFailure.BlockedByPlain, isOverPage = true, number = 1))
+        val empty = PageState("about:blank")
+        for ((before, goesBack) in listOf(listOf<PageState>() to false, listOf(empty) to false, listOf(empty, empty.copy(title = "written")) to true, listOf(empty, PageState("https://c.com/")) to true)) {
+            page.events.tapped()
+            page.events.opensWindow()
+            val child = shell.windows.last().first
+            window.show(listOf(child))
+            (before + stopped).forEach(engine.pages.last().events::changed)
+            assertEquals(goesBack, child.state.value.canGoBack, "$before")
+            pool.close(child)
+            window.show(listOf(opener))
+            clock += FixedChoices.popupWindow
+        }
     }
 
     // --- A link in a new window that leads out of Plain ---

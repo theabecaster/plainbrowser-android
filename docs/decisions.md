@@ -857,6 +857,10 @@ decides the rest.
   that is stopped on the page before is the smaller harm. One that names nobody keeps those of the site that a link stays in. After a form it does not: WebView shows no redirect of one, and the page that comes may be of any site.
 - **WebSockets and WebRTC are not judged:** `shouldInterceptRequest` hears of neither. Nor is the redirect of a load that is no page: only its first address is asked about.
 - **A page that the rules stopped is a page that failed** (`LoadFailure.BlockedByPlain`), with the page before still there or with an entry of its own, so Back needs no way of its own.
+- **A stopped page has Go Back and Open Anyway, and no Try Again,** as on the iPhone: the same rule would stop it again. Without a page to go back to Open Anyway stands alone. It holds for the site from then on, and
+  only for its pages: what is on them is judged as before. It loads the address and does not reload, because a reload of a page that came from a form would ask to send the form again.
+  The switches in Site Settings do the same on such a page. The empty page of a window that a link opened is no page to go back to (`EngineTab.hasShown`): Go Back closes the window.
+- **Every window says what holds for its site** (`AppServices.blockingChanges`), also in an open menu and wherever it was chosen. Only the tab in which it was chosen loads again: a page that somebody reads in another window stays as it is.
 - **The Privacy Report counts what the iPhone's can count** (`TrackerJudge`), so the numbers of both phones compare: images, scripts, styles and media that the network rules stopped,
   named by the iPhone's index. Fetches, pings, fonts and frames are left out. A load whose kind WebView leaves open counts without a type, so a few fetches are among them.
 - **The report has a matcher of its own** (`AddressExpression`). A page chooses its addresses, and `java.util.regex` goes back at every `.*`: one of 4,096 characters, made for a rule with four of them, keeps it busy for seconds.

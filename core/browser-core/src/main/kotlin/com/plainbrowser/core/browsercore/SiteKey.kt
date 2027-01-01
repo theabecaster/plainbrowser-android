@@ -1,5 +1,9 @@
 package com.plainbrowser.core.browsercore
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 /**
  * How a page's host maps to an entry of a person's site choices for Content Blocking, Open Anyway and Cookie Banner Blocking: `SiteKey` of the
  * iPhone (ContentBlocking/SiteAllowList.swift). An entry is a host without a leading `www.`. It covers that host and its subdomains.
@@ -32,7 +36,13 @@ object SiteKey {
  * nowhere. Any thread.
  */
 class SiteOverlay(private val stored: () -> Set<String>, private val store: (site: String, isIn: Boolean) -> Unit) {
-    @Volatile private var chosen = emptyMap<String, Boolean>()
+    private val privately = MutableStateFlow(emptyMap<String, Boolean>())
+    private var chosen
+        get() = privately.value
+        set(value) { privately.value = value }
+
+    /** What is chosen in the private session, for whoever shows a choice. The stored ones tell of themselves. */
+    val private: StateFlow<Map<String, Boolean>> = privately.asStateFlow()
 
     /** Both sets are read once: one that changes meanwhile must not answer for a parent when the other has answered for the child. */
     fun contains(host: String?, isPrivate: Boolean): Boolean {

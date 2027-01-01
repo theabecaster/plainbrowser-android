@@ -200,6 +200,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             hasPage = true
             tab.isNobodys = false
         }
+        if (hasPage && state.failure == null && (state.address != "about:blank" || state.title.isNotEmpty())) tab.hasShown = true
         tab.follow(state, wasAsked)
         if (hasPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()

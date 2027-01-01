@@ -47,6 +47,7 @@ import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.RecentsPicture
 import com.plainbrowser.core.browsercore.RetryWatch
 import com.plainbrowser.core.browsercore.SiteChoice
+import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
@@ -410,7 +411,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             return tryAgain(tab, failure)
         }
         if (retry.update(tab?.id, page?.isLoading == true, hasFailed, failures, failure?.address) && !screen.isSheetOpen) Haptics.play(HapticKind.Failed)
-        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (hasFailed) Failed(it, closedNetwork(it)) else Retried }
+        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else Failed(it, closedNetwork(it)) }
         if (now == said) return
         said = now
         screen.pages.say(when (val why = now?.second) {
@@ -421,6 +422,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
                 if (why.closed == null) PageStateView.State(getString(why.failure.reason.words), again)
                 else PageStateView.State(getString(why.closed), PageStateView.State.Button(getString(Words.string.s_open_settings_3f940108), ::openOwnSettings), again)
             }
+            is Stopped -> stoppedState(tab!!, why)
             // The engine's own error page is still there until the next one comes, and its words are not Plain's.
             Retried -> PageStateView.State("", null)
             Expired -> PageStateView.State(
@@ -429,6 +431,25 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             NoPrivate -> PageStateView.State(getString(Words.string.s_engine_noprivatetabs_7442d63e), null)
             else -> null
         })
+    }
+
+    /** Once the site is opened anyway, here or in another tab, trying again helps. */
+    private fun isStopped(tab: EngineTab, failure: PageFailure) =
+        failure.reason == LoadFailure.BlockedByPlain && PageOrigin.of(failure.address).host.let { it != null && !services.blocking.openedPages.contains(it, tab.isPrivate) }
+
+    /** No Try Again: the same rule would stop the page again. */
+    private fun stoppedState(tab: EngineTab, why: Stopped): PageStateView.State {
+        val openAnyway = PageStateView.State.Button(getString(Words.string.s_open_anyway_69edfe13)) {
+            Signposter.event(Signposts.pageStateAction, StateAction.OpenAnyway)
+            Signposter.interval(Signposts.openPageAnyway) { services.blocking.openedPages.set(PageOrigin.of(why.failure.address).host, isIn = true, tab.isPrivate) }
+            // Not a reload: that would ask to send the form of a page that came from one.
+            tab.load(why.failure.address)
+        }
+        val goBack = PageStateView.State.Button(getString(Words.string.s_go_back_b8d99df1)) {
+            Signposter.event(Signposts.pageStateAction, StateAction.GoBack)
+            goBack()
+        }.takeIf { why.canGoBack }
+        return PageStateView.State(getString(why.failure.reason.words), goBack ?: openAnyway, openAnyway.takeIf { goBack != null })
     }
 
     /** What Android would do if it were asked for the local network. Null: not looked yet. */
@@ -473,6 +494,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** @property closed the sentence that names the network which the phone keeps from Plain, in place of the failure's own */
     private data class Failed(val failure: PageFailure, @param:StringRes val closed: Int?)
+
+    private enum class StateAction { GoBack, OpenAnyway }
+
+    /** Plain's own rules keep the page out. */
+    private data class Stopped(val failure: PageFailure, val canGoBack: Boolean)
 
     private fun tryAgain(tab: EngineTab, failure: PageFailure) {
         retry.begin(tab.id, failure.address, failure.number)
@@ -545,6 +571,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     }
 
     private fun showPages() {
+        if (engines != null && !followsChoices) {
+            followsChoices = true
+            whileStarted(services.blockingChanges) { if (siteFacts(factsOf) != facts) showBars() }
+        }
         // Before the first frame there is no engine, and nobody may ask for one: the bar shows what the store knows. Nor does a page of the other mode come into this screen.
         val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
         engines?.show(shown)
@@ -567,6 +597,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         watch = emptyList()
     }
     private var state = ChromeState()
+    /** What the screen says of the choices for a site, and of which page. */
+    private var facts = SiteFacts()
+    private var factsOf: String? = null
+    private var followsChoices = false
 
     /** The rules get one state for each change, and Back and the bar the same. */
     private fun showBars() {
@@ -575,9 +609,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
         ahead?.loads(state.condition == PageCondition.Loading)
         val notSecure = page?.security == PageSecurity.NotSecure
+        factsOf = page?.address ?: shown?.url
+        facts = siteFacts(factsOf)
         screen.show(
             state, PillPage.of(page?.address ?: shown?.url, FixedChoices.defaultSearchEngine, notSecure),
-            HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true),
+            HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true), facts,
         )
         screen.ground(page?.ground)
         showState(watched?.takeIf { it.id == shown?.id })
@@ -650,8 +686,24 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun previousTab() = step(-1)
         override fun nextTab() = step(1)
         override fun newTab() { windows.store.open(window = id, isPrivate = isPrivate) }
-        /** Nobody comes here before the first step that brings a row (`SiteSettingsItem.waitsFor`). */
-        override fun site(choice: SiteChoice, of: PageOrigin) = error("Site Settings has no such row yet")
+        /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
+        override fun site(choice: SiteChoice, of: PageOrigin) {
+            val sites = services.blocking
+            when (choice) {
+                is SiteChoice.Blocking -> Signposter.interval(Signposts.contentBlockingSiteToggle) { sites.blockingOff.set(of.host, isIn = !choice.isOn, isPrivate) }
+                SiteChoice.ForgetOpenedPages -> Signposter.interval(Signposts.openPageAnyway) { sites.openedPages.set(of.host, isIn = false, isPrivate) }
+                else -> error("Site Settings has no such row yet")
+            }
+            // A stopped page loads anew, as by Open Anyway: a form is not sent again, and a reload of its entry would do nothing.
+            watched?.let { tab -> tab.state.value.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain }?.let { tab.load(it.address) } ?: tab.reload() }
+        }
+    }
+
+    /** The first frame comes before the choices, as before the engine. */
+    private fun siteFacts(address: String?): SiteFacts {
+        if (engines == null || address == null) return SiteFacts()
+        val on = services.blocking.on(PageOrigin.of(address), isPrivate)
+        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway)
     }
 
     /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */

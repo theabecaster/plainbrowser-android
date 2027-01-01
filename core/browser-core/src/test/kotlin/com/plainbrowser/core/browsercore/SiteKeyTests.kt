@@ -56,6 +56,17 @@ class SiteKeyTests {
         }
     }
 
+    @Test fun `a private choice tells of itself and a stored one does not`() {
+        val sites = Sites(emptySet())
+        val before = sites.overlay.private.value
+        sites.overlay.set("a.example", isIn = true, isPrivate = false)
+        assertEquals(before, sites.overlay.private.value)
+        sites.overlay.set("a.example", isIn = false, isPrivate = true)
+        assertEquals(mapOf("a.example" to false, "example" to false), sites.overlay.private.value)
+        sites.overlay.forgetPrivate()
+        assertEquals(before, sites.overlay.private.value)
+    }
+
     @Test fun `a choice is for the entry of the host and holds on its subdomains`() {
         val sites = Sites(emptySet())
         sites.overlay.set("WWW.Example.com.", true, isPrivate = false)

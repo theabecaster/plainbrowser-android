@@ -145,7 +145,7 @@ class PageSheetModelTests {
         val sheet = today(article.copy(isForeignLanguage = true, hasDownloads = true, canGoForward = true))
         assertEquals(listOf("Back", "Forward", "CopyLink", "Reload"), sheet.head())
         assertEquals("Share", sheet.tiles())
-        assertEquals(listOf("History"), sheet.said())
+        assertEquals(listOf("SiteSettings", "History"), sheet.said())
         assertEquals(false, sheet.isEmpty)
     }
 
@@ -155,7 +155,8 @@ class PageSheetModelTests {
     }
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {
-        assertEquals(listOf("History"), today(page).said())
+        assertEquals(listOf(listOf(SiteSettingsItem.Blocking)), today(page).siteSettings)
+        assertEquals(listOf("History"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
         val sheet = PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { it == SiteSettingsItem.DesktopSite })
         assertEquals(listOf("SiteSettings", "History"), sheet.said())
         assertEquals(listOf(listOf(SiteSettingsItem.DesktopSite)), sheet.siteSettings)

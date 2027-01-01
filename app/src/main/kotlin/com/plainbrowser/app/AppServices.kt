@@ -81,6 +81,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -303,6 +305,12 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val blocker by lazy(LazyThreadSafetyMode.NONE) {
         PageBlocker(context.assets, siteChoices.run { BlockingChoices(blockingOff.asOverlay(), cookieBannersOff.asOverlay(), openedPages.asOverlay()) })
     }
+
+    /** What the person chose for the content blocker on single sites. */
+    internal val blocking get() = blocker.choices
+
+    /** Says that one of them may have changed: in another window, in a page's own screen, or by a read that came late. */
+    internal val blockingChanges: Flow<Any> get() = siteChoices.run { merge(blockingOff.choices, openedPages.choices, blocking.blockingOff.private, blocking.openedPages.private) }
 
     private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
 

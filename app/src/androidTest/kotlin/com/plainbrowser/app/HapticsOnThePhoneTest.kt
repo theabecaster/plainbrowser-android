@@ -13,6 +13,7 @@ import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.ui.designsystem.Haptics
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
@@ -174,9 +175,13 @@ class HapticsOnThePhoneTest {
     }
 
     /** Answers `/` with [page] and everything else with a frame that says what it finds. The same port under another name is another site. */
-    internal class Site(private val page: String, at: Int = 0) : AutoCloseable {
+    /** @param path where its page is */
+    internal class Site(private val page: String, at: Int = 0, private val path: String = "/") : AutoCloseable {
         private val socket = ServerSocket(at, 50, InetAddress.getByName("127.0.0.1"))
         val port = socket.localPort
+
+        /** So often was its page asked for. */
+        val asked = AtomicInteger()
 
         init {
             thread(isDaemon = true) {
@@ -188,7 +193,8 @@ class HapticsOnThePhoneTest {
                                 val lines = it.getInputStream().bufferedReader()
                                 val path = lines.readLine()?.split(' ')?.getOrNull(1) ?: return@use
                                 while (!lines.readLine().isNullOrEmpty()) Unit
-                                val text = (if (path == "/") page.replace("PORT", "$port") else "<script>parent.postMessage([location.hash.slice(1), 'vibrate' in navigator], '*')</script>").toByteArray()
+                                if (path == this@Site.path) { val _ = asked.incrementAndGet() }
+                                val text = (if (path == this@Site.path) page.replace("PORT", "$port") else "<script>parent.postMessage([location.hash.slice(1), 'vibrate' in navigator], '*')</script>").toByteArray()
                                 it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${text.size}\r\nConnection: close\r\n\r\n".toByteArray() + text)
                             }
                         }

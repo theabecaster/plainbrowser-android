@@ -4,7 +4,7 @@
 scripts/control-rules-mutants.py [part of a name ...]
 
 Runs in the job queue. It takes about half a minute for each rule. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (bar, tabs, page, start, messages, pages, gallery, intro, dark, lock, keys, back), to run one alone.
+The names begin with the part they belong to (window, bar, tabs, page, start, messages, pages, gallery, intro, dark, lock, keys, back), to run one alone.
 """
 import pathlib
 import sys
@@ -13,10 +13,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
 RULES, MESSAGES, PAGES, GALLERY = "ControlRules.kt", "ControlRulesMessages.kt", "ControlRulesPages.kt", "GalleryRules.kt"
-INTRO, DARK, LOCK, KEYS, BACK, STATE = "IntroRules.kt", "DarkPagesRules.kt", "PrivateLockRules.kt", "KeyShortcuts.kt", "BackRules.kt", "ChromeState.kt"
+INTRO, DARK, LOCK, KEYS, BACK, STATE, WINDOW = "IntroRules.kt", "DarkPagesRules.kt", "PrivateLockRules.kt", "KeyShortcuts.kt", "BackRules.kt", "ChromeState.kt", "WindowChrome.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
+    ("window: any address is a web page", WINDOW, "WEB.any { address.startsWith(it, ignoreCase = true) }", "true"),
+    ("window: a page that failed has no site", WINDOW, "isWebPage = address != null", "isWebPage = page?.isFailed != true && address != null"),
     ("bar: hidden in place stays hidden", STATE, "if (dims && this == Hidden) Dimmed else this", "this"),
     ("bar: a dimmed control is enabled", STATE, "get() = this == Shown", "get() = this != Hidden"),
     ("bar: it stays while Hide Items picks", RULES, "!state.isEditing && !state.isFindOpen && !state.isHidingItems\n", "!state.isEditing && !state.isFindOpen\n"),
@@ -207,6 +209,7 @@ TESTS = {
     LOCK: ["PrivateLockRulesTests"],
     KEYS: ["KeyShortcutsTests", "KeyTableTests", "ControlRulesGapsTests"],
     BACK: ["BackRulesTests"],
+    WINDOW: ["WindowChromeTests"],
 }
 
 if __name__ == "__main__":

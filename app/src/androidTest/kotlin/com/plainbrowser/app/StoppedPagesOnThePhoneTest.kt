@@ -1,0 +1,209 @@
+package com.plainbrowser.app
+
+import android.view.View
+import android.widget.TextView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.shell.R as Shell
+import java.util.Base64
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** A page that Plain's own rules stop: what stands there, the way past it, and the way back in Site Settings. */
+@RunWith(AndroidJUnit4::class)
+class StoppedPagesOnThePhoneTest : PagesTest(hasFieldSheet = false) {
+    private val sentence get() = first.findViewById<TextView>(Shell.id.pageStateMessage)?.text?.toString()
+    private fun says(what: String, words: String?) = eventually(what, { "$sentence" }) { true.takeIf { sentence == words } }
+
+    /** Its address is in the list of pages, on every site. */
+    private fun stopped() = HapticsOnThePhoneTest.Site(Base64.getDecoder().decode(page("ibis").substringAfter("base64,")).decodeToString(), path = STOPPED)
+
+    /** What the buttons say, the main one first. */
+    private val buttons get() = listOf(Shell.id.pageStateButton, Shell.id.pageStateSecond).mapNotNull { id -> first.findViewById<TextView>(id)?.takeIf { it.isShown }?.text?.toString() }
+    private val goBack get() = first.getString(Words.string.s_go_back_b8d99df1)
+    private val openAnyway get() = first.getString(Words.string.s_open_anyway_69edfe13)
+
+    private fun stops(what: String, id: TabID, site: HapticsOnThePhoneTest.Site, vararg says: String) {
+        onMain { tab(id).load("http://127.0.0.1:${site.port}$STOPPED") }
+        eventually("$what: the sentence and its buttons", { "$sentence $buttons" }) { true.takeIf { sentence == first.getString(LoadFailure.BlockedByPlain.words) && buttons == says.toList() } }
+    }
+
+    private fun press(id: Int) = onMain { assertTrue(first.findViewById<View>(id).performClick()) }
+    private fun opens(what: String, id: TabID) {
+        eventually("$what: the page speaks") { said(id)?.takeIf { it.name == "ibis" } }
+        says("$what: nothing stands over it", null)
+    }
+
+    @Test fun aStoppedPageIsLeftOrOpenedAnyway(): Unit = stopped().use { site ->
+        val id = first.open("heron")
+        first.leaveField()
+        try {
+            stops("over a page", id, site, goBack, openAnyway)
+            press(Shell.id.pageStateButton)
+            eventually("the page before", { "$sentence" }) { true.takeIf { sentence == null && said(id)?.name == "heron" } }
+            ticks("it goes on", id)
+            assertEquals("nothing went out", 0, site.asked.get())
+
+            stops("again", id, site, goBack, openAnyway)
+            press(Shell.id.pageStateSecond)
+            opens("opened anyway", id)
+            val other = first.open("bittern")
+            onMain { tab(other).load("http://127.0.0.1:${site.port}$STOPPED") }
+            opens("remembered for the site", other)
+            onMain { tab(id).goBack() }
+            eventually("the page before the stopped one") { said(id)?.takeIf { it.name == "heron" } }
+        } finally {
+            onMain { services.blocking.openedPages.set("127.0.0.1", isIn = false, isPrivate = false) }
+        }
+    }
+
+    /** The page before is still the current entry, or the stopped one has an entry of its own. In both the page before comes, and not the one before that. */
+    @Test fun goBackBringsThePageBeforeAndNoOther(): Unit = stopped().use { site ->
+        val id = first.open("heron")
+        first.leaveField()
+        fun next(name: String, sound: String) {
+            onMain { tab(id).load(page(name, sound)) }
+            eventually("$name speaks") { said(id)?.takeIf { it.name == name } }
+        }
+        fun goesBackTo(name: String) {
+            press(Shell.id.pageStateButton)
+            eventually("$name is back", { "$sentence, ${windows.store.tabs[id]?.title}" }) { true.takeIf { sentence == null && said(id)?.name == name } }
+            ticks("$name goes on", id)
+            assertTrue("heron is still behind it", onMain { tab(id).state.value.canGoBack })
+        }
+        next("egret", FILE)
+        stops("before it has an entry", id, site, goBack, openAnyway)
+        goesBackTo("egret")
+
+        // WebView asks nobody about a form before it sends it: the answer in its place is a page with an entry.
+        val sends = "const played = () => 0; onclick = () => { const f = document.createElement('form'); f.method = 'post'; f.action = 'http://127.0.0.1:${site.port}$STOPPED'; document.body.append(f); f.submit(); };"
+        next("ibis", sends)
+        first.tapPage()
+        eventually("the form is stopped", { "$sentence $buttons" }) { true.takeIf { sentence == first.getString(LoadFailure.BlockedByPlain.words) && buttons == listOf(goBack, openAnyway) } }
+        assertFalse("it has an entry", onMain { tab(id).state.value.failure!!.isOverPage })
+        goesBackTo("ibis")
+        assertEquals("nothing went out", 0, site.asked.get())
+    }
+
+    private fun isOn(row: String, window: BrowserActivity = first) = eventually("$row in the menu") { window.menuRow(row) }.let { view -> onMain { view.createAccessibilityNodeInfo().isChecked } }
+    private fun openSettings(window: BrowserActivity = first) {
+        window.openSheet()
+        pressInSheet("menu.siteSettings")
+        eventually("the menu") { true.takeIf { window.menuRow("menu.blocking") != null } }
+    }
+    private fun choose(row: String, window: BrowserActivity = first) = onMain { assertTrue(row, window.menuRow(row)!!.performClick()) }
+    private fun forgetAll() = onMain { for (list in services.blocking.run { listOf(blockingOff, openedPages) }) list.set("127.0.0.1", isIn = false, isPrivate = false) }
+
+    /** The empty page of the window is no page before: one press closes it, and the page with the link is there again. */
+    @Test fun aWindowOfALinkWhosePageIsStopped(): Unit = stopped().use { site ->
+        val link = "const played = () => 0, l = document.createElement('a'); l.href = 'http://127.0.0.1:${site.port}$STOPPED'; l.target = '_blank'; l.style = 'position:fixed;inset:0;z-index:9'; document.body.append(l);"
+        val id = first.open("heron", link)
+        first.tapPage()
+        val child = eventually("the window") { windows.store.selectedTabID(first.id)?.takeIf { it != id } }
+        eventually("its page is stopped", { "$sentence $buttons" }) { true.takeIf { sentence == first.getString(LoadFailure.BlockedByPlain.words) && buttons == listOf(goBack, openAnyway) } }
+        press(Shell.id.pageStateButton)
+        eventually("the page with the link", { "$sentence" }) { true.takeIf { sentence == null && windows.store.selectedTabID(first.id) == id } }
+        assertFalse("its window is closed", onMain { child in windows.store.tabs })
+        ticks("it goes on", id)
+        assertEquals("nothing went out", 0, site.asked.get())
+    }
+
+    /** The entry of a form asks for its words again, and a reload of it does nothing. */
+    @Test fun siteSettingsLoadAStoppedFormAnew(): Unit = stopped().use { site ->
+        val sends = "const played = () => 0; onclick = () => { const f = document.createElement('form'); f.method = 'post'; f.action = 'http://127.0.0.1:${site.port}$STOPPED'; document.body.append(f); f.submit(); };"
+        val id = first.open("heron", sends)
+        try {
+            first.tapPage()
+            says("the form is stopped", first.getString(LoadFailure.BlockedByPlain.words))
+            openSettings()
+            choose("menu.blocking")
+            opens("with blocking off", id)
+            assertEquals("once, and without the form", 1, site.asked.get())
+        } finally {
+            forgetAll()
+        }
+    }
+
+    /** What is chosen in one window is what the other says, also in a menu that is open. Only the page where it was chosen loads again. */
+    @Test fun anotherWindowSaysWhatIsChosen(): Unit = HapticsOnThePhoneTest.Site("<title>bittern</title>").use { site ->
+        fun BrowserActivity.shows(): TabID {
+            val before = site.asked.get()
+            val id = onMain { windows.store.open(url = "http://127.0.0.1:${site.port}/", window = this.id) }
+            leaveField()
+            eventually("the page", { "${windows.store.tabs[id]?.title}" }) { true.takeIf { windows.store.tabs[id]?.title == "bittern" && !tab(id).state.value.isLoading } }
+            assertEquals(before + 1, site.asked.get())
+            return id
+        }
+        val _ = first.shows()
+        val second = launch(hasFieldSheet = false)
+        try {
+            val _ = second.shows()
+            openSettings(second)
+            assertTrue("blocking is on", isOn("menu.blocking", second))
+            choose("menu.blocking", second)
+            eventually("it loads again", { "${site.asked.get()}" }) { true.takeIf { site.asked.get() == 3 } }
+            comeToFront(first)
+            openSettings()
+            assertFalse("the first window says so too", isOn("menu.blocking"))
+            onMain { services.blocking.blockingOff.set("127.0.0.1", isIn = false, isPrivate = false) }
+            eventually("and while its menu is open") { true.takeIf { first.menuRow("menu.blocking")?.createAccessibilityNodeInfo()?.isChecked == true } }
+            assertEquals("no other page loaded", 3, site.asked.get())
+        } finally {
+            forgetAll()
+            second.end()
+        }
+    }
+
+    /** Each loads the page again under what holds from then on. */
+    @Test fun siteSettingsTakeItBack(): Unit = stopped().use { site ->
+        val sites = services.blocking
+        val id = first.open("heron")
+        first.leaveField()
+        try {
+            stops("with blocking on", id, site, goBack, openAnyway)
+            openSettings()
+            assertTrue("blocking is on", isOn("menu.blocking"))
+            assertEquals("nothing to take back", null, onMain { first.menuRow("menu.openedPages") })
+            choose("menu.blocking")
+            opens("with blocking off", id)
+            assertTrue(onMain { sites.blockingOff.contains("127.0.0.1", isPrivate = false) })
+
+            openSettings()
+            assertFalse("blocking is off", isOn("menu.blocking"))
+            choose("menu.blocking")
+            eventually("stopped again", { "$sentence" }) { true.takeIf { sentence == first.getString(LoadFailure.BlockedByPlain.words) } }
+            press(if (openAnyway == onMain { buttons.first() }) Shell.id.pageStateButton else Shell.id.pageStateSecond)
+            opens("opened anyway", id)
+            openSettings()
+            assertTrue("remembered", isOn("menu.openedPages"))
+            choose("menu.openedPages")
+            eventually("and forgotten", { "$sentence" }) { true.takeIf { sentence == first.getString(LoadFailure.BlockedByPlain.words) } }
+        } finally {
+            forgetAll()
+        }
+    }
+
+    /** There is nothing to go back to. What a private tab opens anyway holds for private tabs alone. */
+    @Test fun aStoppedPageInANewPrivateTab(): Unit = stopped().use { site ->
+        first.goPrivate()
+        val id = onMain { windows.store.open(window = first.id, isPrivate = true) }
+        first.leaveField()
+        stops("a new tab", id, site, openAnyway)
+        press(Shell.id.pageStateButton)
+        opens("opened anyway", id)
+        onMain {
+            assertTrue(services.blocking.openedPages.contains("127.0.0.1", isPrivate = true))
+            assertFalse("no other tab has it", services.blocking.openedPages.contains("127.0.0.1", isPrivate = false))
+            services.blocking.openedPages.forgetPrivate()
+        }
+    }
+
+    private companion object {
+        const val STOPPED = "/popunder_1"
+    }
+}

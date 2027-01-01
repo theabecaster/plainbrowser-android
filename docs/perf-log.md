@@ -432,6 +432,18 @@ The same with the ways in the reverse order (`2c8681a4`, the same day, 30 °C):
 
 The goal is 16 at p95: the first letter meets it in both orders, all letters together do not.
 
+**The script that hides adverts by their names: an open point** (02 7.8 part 4, a trial in the engine's test app, 2026-12-31, the same phone, WebView 159). A frame asks the app for its rules, and then for the names that it has. First paint against the
+same page without the script, median of the pairs of loads:
+
+| Page | First paint | Later by | p95 later by | Load later by |
+|---|---|---|---|---|
+| One frame, 45 pairs | 92 ms | 8 ms | 0 ms | 9.0 ms |
+| The same page again, no script | 84 ms | 0 ms | -4 ms | -1.0 ms |
+| Ten frames, 43 pairs | 160 ms | 32 ms | 32 ms | 37.8 ms |
+| The same page again, no script | 136 ms | 4 ms | 0 ms | 5.7 ms |
+
+In that trial all ten frames ask. On a real page many of them are adverts that the blocker stops, and a stopped frame need not ask. **Open:** the same on this phone with the script as it is built, on a page whose ten frames are partly stopped.
+
 | Date | SHA | Target | Launch ms | Field ms | Hitch ms/s | Gallery ms | Swipe ms | Last tab ms | Focus ms | Suggest ms | Link paint ms | Gallery tab ms | Close ms | Card close ms | New tab ms | Memory MB | Heavy hitch ms/s | Sheet drag hitch ms/s | Collapse hitch ms/s | Chat hitch ms/s | Close hitch ms/s | Card close hitch ms/s | Launch display ms | Warm display ms | OS | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-29 06:30 | 6abc6ee0a122 | device | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | not built | 137.6 | 42.3 | Android 17 (google/komodo/komodo:17/CP4A.261205.008.B2/16937301:user/release-keys) | pass, 2 of 22 |

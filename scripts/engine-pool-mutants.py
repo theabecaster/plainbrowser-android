@@ -351,7 +351,11 @@ BREAKS = [
     ("tab history: a page in the place of a form's is one with an address", TAB_HISTORY, "?: kindOf(address)", "?: Kind.Page"),
     ("tab: the list ends with the view", TAB, "return own + history.beyond(forward, limit - own.size)", "return own"),
     ("tab: a pick of another page", TAB, "else if (history.has(step)) step(step.offset)", "else step(step.offset)"),
-    ("tab: Back goes by the engine", TAB, "canGoBack = state.canGoBack || history.canGoBack", "canGoBack = state.canGoBack"),
+    ("tab: Back goes by the engine", TAB, "canGoBack = state.canGoBack && !isAlone || history.canGoBack", "canGoBack = state.canGoBack && !isAlone"),
+    ("tab: a stopped window goes back to its empty page", TAB, "state.canGoBack && !isAlone", "state.canGoBack"),
+    ("tab: an empty page was something to see", SLOT, "(state.address != \"about:blank\" || state.title.isNotEmpty())", "true"),
+    ("tab: what is written into a window is nothing", SLOT, " || state.title.isNotEmpty()", ""),
+    ("tab: a page that failed was seen", SLOT, "state.failure == null && ", ""),
     ("pool: an expired page gets a view", POOL, " || place.tab.state.value.isExpired) null", ") null"),
     ("pool: a form is loaded with its view", POOL, "        if (entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }\n", ""),
     ("pool: the page behind an expired one goes on", POOL, "        tab.expired()\n        slotOf(tab)?.let(::remove)\n", "        tab.expired()\n"),
@@ -449,9 +453,9 @@ ENGINE = [
     ("access: the last call instead of the first", ACCESS, "        firstCall.compareAndSet(null, what)\n", "        firstCall.set(what)\n"),
 ]
 ALL = ["EnginePoolTests"]
-TESTS = {FAILURES: ["PageFailuresTests"], POOL: ALL, WINDOW: ALL, TAB: ALL, SLOT: ALL, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
+TESTS = {FAILURES: ["PageFailuresTests"], POOL: ALL, WINDOW: ALL, TAB: [*ALL, "PageWindowsTests"], SLOT: [*ALL, "PageWindowsTests"], TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
 SETS = [
-    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
+    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageWindowsTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
     (ENGINE, {ACCESS: ["EngineAccessTests"]}, "engine/web-webview", "testDebugUnitTest", ["EngineAccessTests"]),
     (APP, {TAB_PAGES: ["TabPagesTests"], STATES: ["TabPagesTests"]}, "app", "testDevBrowserDebugUnitTest", ["TabPagesTests"]),
 ]
