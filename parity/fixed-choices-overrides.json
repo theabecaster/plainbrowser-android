@@ -44,6 +44,7 @@
   "regularWindowWidth": "iOS has size classes; Android's windows are told apart by their width in dp.",
   "regularWindowHeight": "iOS has size classes; Android's windows are told apart by their height in dp.",
   "launchFirstFrameLimit": "Android counts a launch from the start of the process, so a first run's wait has to end within the launch's budget.",
+  "launchWindows": "Android tells of no window that went while Plain was not running, so the records of windows need an end of their own.",
   "commandsPerTurn": "On iOS each link is a call of its own from the system.",
   "doorAddressLimit": "Android writes a link's address into its lists of tasks; iOS has none.",
   "doorBurst": "On iOS a link has no Activity of its own that a window could cover.",
