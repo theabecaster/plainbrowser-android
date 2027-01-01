@@ -846,7 +846,10 @@ decides the rest.
   instead of hiding. The iPhone has no rule for any of them. `blocklists left` counts them and stops the build at a line that nobody expected.
 - **Nine lines are written otherwise than in the list,** because the crate would refuse them or never match: one `$~document`, one host with a port (as an anchored expression), two sites
   that are not ASCII, and five network rules for a site under any ending (`domain=name.*`), written out for 44 endings. A test holds that the crate still needs it.
-- **Open for 7.8:** a hide rule for a whole public suffix (`gov.br##`) never applies, so those cookie banners stay.
+- **A hide rule for a whole public suffix (`gov.br##`) hides on every site below it.** The crate asks only the suffix right above the site (`sp.gov.br`), so those above it are asked as pages of their own.
+- **A load that WebView names no type for is asked as both types that its method leaves:** a GET as a script and a fetch, a POST as a fetch and a beacon. Any other method is a fetch. Each type is judged by itself.
+  An important rule for one of them stops the load. Else an exception for one frees it, and else a rule for one stops it. An exception for a type that it cannot be says nothing.
+- **What may be a fetch or a beacon is stopped only when it would be stopped as a fetch.** Nothing that WebView shows tells the two apart, and a page can break without its fetch.
 - **What a list means decides.** `$script,subdocument` is scripts and iframes. WebView does not say in which frame a script runs, so nothing else can be done there.
 
 ## 2026-12-28: The app's shell: manifest and services (A1.1, A1.2)

@@ -7,25 +7,31 @@ enum class LoadKind {
     FRAME, SCRIPT, STYLE, IMAGE, FONT, MEDIA, FETCH, PING, WEB_SOCKET, OBJECT, OTHER,
 
     /** Nobody said. Only a rule for every type of load decides. */
-    UNKNOWN;
+    UNKNOWN,
+
+    /** Nobody said, and its method leaves these two: a rule for either stops it, an exception for either frees it. What may be a beacon is stopped only as a fetch. */
+    SCRIPT_OR_FETCH, FETCH_OR_PING;
 
     companion object {
         /**
          * WebView names no type. `Sec-Fetch-Dest` would say it, and it is asked first. But WebView 159 sends that header to the site and
          * leaves it out of what it shows here (docs/research/blocker-2026-12-28.md). So `Accept` and the address's ending are asked, and what
-         * they leave open stays open: a fetch, a beacon, a script without an ending.
+         * they leave open the method narrows down: only a GET can be a script, and only a POST a beacon.
          */
-        fun ofWebView(isForMainFrame: Boolean, address: String, headers: Map<String, String>): LoadKind {
+        fun ofWebView(isForMainFrame: Boolean, method: String, address: String, headers: Map<String, String>): LoadKind {
             if (isForMainFrame) return PAGE
-            // What `<a ping>` sends. `sendBeacon` has nothing of its own and counts as what it looks like: a named gap.
+            // What `<a ping>` sends. `sendBeacon` has nothing of its own.
             if (headers.named("Ping-To") != null) return PING
             headers.named("Sec-Fetch-Dest")?.let { return destinations[it.lowercase()] ?: OTHER }
             val accept = headers.named("Accept")?.lowercase().orEmpty()
             return when {
+                // No tag and no beacon asks so.
+                method != "GET" && method != "POST" -> FETCH
                 accept.startsWith("text/html") -> FRAME
                 accept.startsWith("text/css") -> STYLE
                 accept.startsWith("image/") -> IMAGE
-                else -> endings[ending(address)] ?: UNKNOWN
+                method == "POST" -> FETCH_OR_PING
+                else -> endings[ending(address)] ?: SCRIPT_OR_FETCH
             }
         }
 

@@ -3,7 +3,6 @@
 //!
 //! Needs `tools/blocklists/compiled.sh <iOS repo>` first: `cargo test --profile quick -p blocklists --test parity -- --ignored --nocapture`.
 
-use adblock::request::Request;
 use blocker::lists::List as Raw;
 use blocker::{Decision, EngineSet, HideRules, Kind, Switches};
 use blocklists::restore::{Restored, restore, selectors};
@@ -230,25 +229,26 @@ fn android_blocks(engines: &EngineSet, load: &Load, on: Switches) -> bool {
 }
 
 /// What WebView 159 lets the app know of the same load (LoadKind.kt; seen on a phone, docs/research/blocker-2026-12-28.md): `Accept` names
-/// images, styles and iframes, and the address's ending some of the others. `None`: it does not show the load at all.
-fn kind_on_webview(load: &Load) -> Option<Kind> {
+/// images, styles and iframes, and the ending of a GET's address some of the others. `None`: it does not show the load at all.
+fn kind_on_webview(load: &Load, is_get: bool) -> Option<Kind> {
     let known = if load.kind == "document" && load.top_frame { Kind::Page } else { kind(load.kind) };
     Some(match known {
         Kind::Page | Kind::Frame | Kind::Image | Kind::Style => known,
         Kind::WebSocket => return None,
+        _ if !is_get => Kind::FetchOrPing,
         _ => match load.url.split(['?', '#']).next().unwrap().rsplit('/').next().unwrap().rsplit_once('.').map(|(_, end)| end.to_ascii_lowercase()).as_deref() {
             Some("js" | "mjs") => Kind::Script,
             Some("css") => Kind::Style,
             Some("woff" | "woff2" | "ttf" | "otf") => Kind::Font,
             Some("png" | "gif" | "jpg" | "jpeg" | "webp" | "avif" | "svg" | "ico") => Kind::Image,
             Some("mp4" | "webm" | "mp3" | "m4a" | "ogg") => Kind::Media,
-            _ => Kind::Unknown,
+            _ => Kind::ScriptOrFetch,
         },
     })
 }
 
 fn webview_blocks(engines: &EngineSet, load: &Load, on: Switches) -> bool {
-    kind_on_webview(load).is_some_and(|kind| engines.decide(load.url, load.page, kind, on).unwrap() != Decision::Load)
+    kind_on_webview(load, load.kind != "ping").is_some_and(|kind| engines.decide(load.url, load.page, kind, on).unwrap() != Decision::Load)
 }
 
 /// The judge first: where nobody asked WebKit, it speaks for it.
@@ -302,42 +302,48 @@ fn what_webview_does_not_tell_costs_this_much() {
     let wrong: Vec<&String> = wrong.iter().filter(|l| !l.contains(" hides ")).collect();
     println!("vectors as WebView shows them: WebKit blocks {blocked} loads, {} answers differ:", wrong.len());
     wrong.iter().for_each(|w| println!("      {w}"));
-    assert_eq!((blocked, wrong.len()), (73, 6));
+    assert_eq!((blocked, wrong.len()), (73, 0));
 }
 
-/// The proposal of docs/research/blocker-2026-12-28.md, section 7: what WebView names no type for is asked as a script, a fetch and a beacon, and
-/// stopped if one of them says so. Built nowhere. Gives the answer of today and that one, or nothing for a load that has a type.
-fn without_a_type(engines: &EngineSet, load: &Load, on: Switches) -> Option<(bool, bool)> {
-    let stops = |kind| engines.decide(load.url, load.page, kind, on).unwrap() != Decision::Load;
-    (kind_on_webview(load) == Some(Kind::Unknown)).then(|| (stops(Kind::Unknown), [Kind::Script, Kind::Fetch, Kind::Ping].into_iter().any(stops)))
+/// Whether a load that WebView names no type for is stopped as nobody's type, and as one of the two that its method leaves. Nothing for a load that has a type.
+fn without_a_type(engines: &EngineSet, load: &Load, is_get: bool, on: Switches) -> Option<[bool; 2]> {
+    let kind = kind_on_webview(load, is_get).filter(|kind| matches!(kind, Kind::ScriptOrFetch | Kind::FetchOrPing))?;
+    Some([Kind::Unknown, kind].map(|kind| engines.decide(load.url, load.page, kind, on).unwrap() != Decision::Load))
 }
 
-/// Loads without a type, of one true type: how many the iPhone blocks, how many of those load today and with the proposal, and how many the
-/// iPhone lets through that are stopped today and with the proposal.
+/// Loads without a type, of one true type: how many the iPhone blocks, how many of those load, each way, and how many the iPhone lets through that
+/// are stopped, each way.
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 struct Untyped {
     asked: usize,
     blocked: usize,
     missed: [usize; 2],
     wrongly: [usize; 2],
+    /// Of the addresses that the last way decides otherwise than the iPhone: two changes that leave the counts alone do not leave this.
+    which: u64,
 }
 
 impl Untyped {
-    fn add(&mut self, theirs: bool, (today, proposal): (bool, bool)) {
+    fn add(&mut self, load: &Load, theirs: bool, ways: [bool; 2]) {
         self.asked += 1;
         self.blocked += usize::from(theirs);
-        for (n, ours) in [today, proposal].into_iter().enumerate() {
+        for (n, ours) in ways.into_iter().enumerate() {
             self.missed[n] += usize::from(theirs && !ours);
             self.wrongly[n] += usize::from(!theirs && ours);
+        }
+        if theirs != ways[1] {
+            // FNV-1a, the same on every computer. A sum, so that the order does not count.
+            let one = [load.url, " ", load.page].iter().flat_map(|text| text.bytes()).fold(0xcbf2_9ce4_8422_2325_u64, |all, byte| (all ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3));
+            self.which = self.which.wrapping_add(one);
         }
     }
 }
 
-/// What the proposal would stop that the iPhone does not: over the loads of the vectors, and over each rule's own address, asked as every type
+/// What each way would stop that the iPhone does not: over the loads of the vectors, and over each rule's own address, asked as every type
 /// that WebView may not name.
 #[test]
 #[ignore = "needs compiled.sh"]
-fn a_load_without_a_type_asked_as_three() {
+fn a_load_without_a_type_asked_in_two_ways() {
     let Both { phone, engines, .. } = both();
     let seen = std::cell::RefCell::new((BTreeMap::<String, Untyped>::new(), Vec::new()));
     // In the vectors the judge has WebKit's answers (the first test).
@@ -345,10 +351,10 @@ fn a_load_without_a_type_asked_as_three() {
         |load, on| {
             let theirs = phone.blocks(load, on);
             // The questions of page-protection.json are pages and iframes: they have a type.
-            if let Some(ours) = without_a_type(engines, load, on) {
+            if let Some(ours) = without_a_type(engines, load, load.kind != "ping", on) {
                 let (rows, wrong) = &mut *seen.borrow_mut();
-                rows.entry(load.kind.to_owned()).or_default().add(theirs, ours);
-                if !theirs && ours.1 {
+                rows.entry(load.kind.to_owned()).or_default().add(load, theirs, ours);
+                if theirs != ours[1] {
                     wrong.push(format!("{} {} on {}", load.kind, load.url, load.page));
                 }
             }
@@ -359,26 +365,32 @@ fn a_load_without_a_type_asked_as_three() {
     let (rows, wrong) = seen.into_inner();
     println!("vectors, the loads that WebView names no type for:");
     rows.iter().for_each(|(kind, row)| println!("  {kind}: {row:?}"));
-    println!("  stopped by the proposal and not on the iPhone: {wrong:?}");
-    let row = |asked, blocked, missed, wrongly| Untyped { asked, blocked, missed, wrongly };
-    assert_eq!((&rows["fetch"], &rows["script"], rows.len(), wrong.len()), (&row(15, 8, [6, 0], [0, 0]), &row(1, 0, [0, 0], [0, 0]), 2, 0));
+    println!("  otherwise than the iPhone, the last way: {wrong:?}");
 
-    const KINDS: [&str; 6] = ["script", "fetch", "ping", "other", "font", "media"];
+    // A load, and whether it is a GET. A script or a fetch that is stopped wrongly may break its page. A beacon only goes missing.
+    const LOADS: [(&str, bool); 7] = [("script", true), ("fetch", true), ("fetch", false), ("ping", false), ("other", true), ("font", true), ("media", true)];
+    // Addresses asked, blocked by the iPhone and not here, and the reverse, as the lists of the snapshot give them.
+    const BUILT: [(&str, bool, usize, usize, usize); 7] = [
+        ("script", true, 106108, 99, 144), ("fetch", true, 106108, 174, 538), ("fetch", false, 111422, 7, 10), ("ping", false, 111422, 299, 117),
+        ("other", true, 106108, 285, 539), ("font", true, 106108, 285, 543), ("media", true, 106108, 290, 550),
+    ];
+    const WHICH: [u64; 7] = [15665737912927070091, 9565293522999462818, 5291585559973656355, 3203028958703333399, 16296267662410383494, 9741367253182269992, 7302834813879495686];
     let mut once = HashSet::new();
-    let addresses: Vec<(String, String)> = COMPILED.iter().zip(&phone.rules).filter(|(n, _)| **n != "blocklist-pages").flat_map(|(_, all)| all)
-        .filter(|r| r.action != Action::Hide).filter_map(|r| sample::address(&r.filter, "www.example.net").map(|url| (page_for(r, &url), url)))
-        .filter(|one| once.insert(one.clone())).collect();
-    let parts: Vec<([Untyped; 6], Vec<String>)> = std::thread::scope(|threads| {
+    let addresses: Vec<(String, String, &Rule)> = COMPILED.iter().zip(&phone.rules).filter(|(n, _)| **n != "blocklist-pages").flat_map(|(_, all)| all)
+        .filter(|r| r.action != Action::Hide).filter_map(|r| sample::address(&r.filter, "www.example.net").map(|url| (page_for(r, &url), url, r)))
+        .filter(|(page, url, _)| once.insert((page.clone(), url.clone()))).collect();
+    let parts: Vec<([Untyped; LOADS.len()], Vec<String>)> = std::thread::scope(|threads| {
         let all: Vec<_> = addresses.chunks(addresses.len().div_ceil(4)).map(|part| threads.spawn(move || {
-            let (mut rows, mut some) = ([Untyped::default(); 6], Vec::new());
-            for (page, url) in part {
-                for (row, kind) in rows.iter_mut().zip(KINDS) {
+            let (mut rows, mut some) = ([Untyped::default(); LOADS.len()], Vec::new());
+            for (page, url, rule) in part {
+                for (row, (kind, is_get)) in rows.iter_mut().zip(LOADS) {
                     let load = Load { url, kind, page, frame: page, top_frame: true };
-                    let Some(ours) = without_a_type(engines, &load, ON) else { continue };
+                    let Some(ours) = without_a_type(engines, &load, is_get, ON) else { continue };
                     let theirs = phone.blocks(&load, ON);
-                    row.add(theirs, ours);
-                    if !theirs && ours.1 && !ours.0 && some.len() < 12 {
-                        some.push(format!("{kind} {url} on {page}"));
+                    row.add(&load, theirs, ours);
+                    let is_new = ours[1] && !ours[0];
+                    if theirs != ours[1] && (is_new || theirs) && ["script", "fetch", "ping"].contains(&kind) {
+                        some.push(format!("{} {kind} {} {url} on {page} for {:?} {}", if theirs { "MISSED" } else { "WRONGLY" }, if is_get { "GET" } else { "POST" }, rule.action, rule.types.join(",")));
                     }
                 }
             }
@@ -386,51 +398,50 @@ fn a_load_without_a_type_asked_as_three() {
         })).collect();
         all.into_iter().map(|t| t.join().unwrap()).collect()
     });
+    let (mut built, mut which) = (Vec::new(), Vec::new());
     println!("rules: {} addresses, those that WebView names no type for:", addresses.len());
-    for (n, kind) in KINDS.into_iter().enumerate() {
+    for (n, (kind, is_get)) in LOADS.into_iter().enumerate() {
         let mut all = Untyped::default();
         for (rows, _) in &parts {
             let one = rows[n];
             all.asked += one.asked;
             all.blocked += one.blocked;
+            all.which = all.which.wrapping_add(one.which);
             for n in 0..2 {
                 all.missed[n] += one.missed[n];
                 all.wrongly[n] += one.wrongly[n];
             }
         }
-        println!("  as {kind}: {all:?}");
-        let (blocked, missed, wrongly) = [
-            (103_053, [714, 0], [2, 390]), (102_734, [395, 0], [2, 709]), (102_910, [571, 0], [2, 533]), (102_844, [505, 0], [2, 599]),
-            (102_840, [501, 0], [2, 603]), (102_838, [499, 5], [2, 610]),
-        ][n];
-        assert_eq!(all, row(106_108, blocked, missed, wrongly), "{kind}");
+        println!("  as {kind} {}: {all:?}", if is_get { "GET" } else { "POST" });
+        built.push((kind, is_get, all.asked, all.missed[1], all.wrongly[1]));
+        which.push(all.which);
     }
+    println!("which: {which:?}");
     parts.iter().flat_map(|(_, some)| some).for_each(|one| println!("      {one}"));
 
     // The time on this computer, taking turns, each address once before.
-    let times = |kinds: &[Kind]| {
-        let mut all: Vec<f64> = addresses.iter().step_by(23).map(|(page, url)| {
+    let times = |kind: Kind| {
+        let mut all: Vec<f64> = addresses.iter().step_by(23).map(|(page, url, _)| {
             let from = std::time::Instant::now();
-            for kind in kinds {
-                if engines.decide(url, page, *kind, ON).unwrap() != Decision::Load {
-                    break;
-                }
-            }
+            std::hint::black_box(engines.decide(url, page, kind, ON).unwrap());
             from.elapsed().as_secs_f64() * 1e6
         }).collect();
         all.sort_by(f64::total_cmp);
         format!("median {:.2} us, p95 {:.2} us, p99 {:.2} us", all[all.len() / 2], all[all.len() * 95 / 100], all[all.len() * 99 / 100])
     };
     for round in 0..4 {
-        let (one, three) = (times(&[Kind::Unknown]), times(&[Kind::Script, Kind::Fetch, Kind::Ping]));
+        let all = [Kind::Script, Kind::Unknown, Kind::ScriptOrFetch, Kind::FetchOrPing].map(|kind| format!("{kind:?} {}", times(kind)));
         if round > 0 {
-            println!("host time, {} addresses: one question {one}; three {three}", addresses.len().div_ceil(23));
+            println!("host time, {} addresses: {}", addresses.len().div_ceil(23), all.join("; "));
         }
     }
     // The control: with the true type nothing differs, so what is counted above comes from the missing type.
     let (typed, _) = asked(|load, on| android_blocks(engines, load, on), |_, _, _, _, _| false);
     assert!(typed.iter().all(|l| l.contains(" hides ")), "{typed:?}");
     assert_eq!(rows.values().map(|r| r.missed[0]).sum::<usize>(), 6);
+    assert_eq!(wrong, [String::new(); 0]);
+    assert_eq!(built, BUILT);
+    assert_eq!(which, WHICH);
 }
 
 /// Differences by reason, with the first few of each.
@@ -594,21 +605,8 @@ const OTHER_SITES: [(&str, &str); 3] = [
     ("ticketmaster.ca", ".kOwduY"),
     ("ticketmaster.com", ".kOwduY"),
 ];
-const SHOWN: &str = "shown here, hidden there";
 /// `amazon.*` ends in a public suffix for the crate, and `com.be` is none: this one host gets the rules of `amazon.com` instead of those.
 const HOST_OF_ITS_OWN: &str = "amazon.com.be";
-
-/// The rules for a whole public suffix (`gov.br##`): the crate asks from the site's own name down and never comes there.
-fn for_suffixes(rules: &[Vec<Rule>]) -> Vec<(&str, BTreeSet<&str>)> {
-    let is_suffix = |d: &str| d.contains('.') && Request::new(&format!("https://one.{d}/"), &format!("https://other.{d}/"), "other", "").is_ok_and(|r| r.is_third_party);
-    let mut found: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for rule in rules.iter().flatten().filter(|r| r.selector.is_some()) {
-        for own in rule.if_domain.iter().filter(|d| is_suffix(d)) {
-            found.entry(own).or_default().extend(selectors(rule.selector.as_deref().unwrap()));
-        }
-    }
-    found.into_iter().collect()
-}
 
 /// All hide rules, on every site that a rule names and on one that none does.
 #[test]
@@ -620,16 +618,15 @@ fn every_site_hides_as_on_the_iphone() {
         sites.extend(rule.if_domain.iter().chain(&rule.unless_domain).cloned());
         sites.extend(rule.if_frame_url.iter().filter_map(|p| sample::address(p, "www.example.net")).filter_map(|u| u.split('/').nth(2).map(str::to_owned)));
     }
-    let sites: Vec<String> = sites.into_iter().filter(|s| s.contains('.')).collect();
-    let suffixes = &for_suffixes(&phone.rules);
-    let parts: Vec<(Differences, usize, usize)> = std::thread::scope(|threads| {
+    // And a site below each: a rule for a public suffix is for that one too.
+    let sites: Vec<String> = sites.into_iter().filter(|s| s.contains('.')).flat_map(|s| [format!("below.{s}"), s]).collect();
+    let parts: Vec<(Differences, usize)> = std::thread::scope(|threads| {
         let all: Vec<_> = sites.chunks(sites.len().div_ceil(4)).map(|part| threads.spawn(move || {
-            let (mut found, mut known, mut by_suffix) = (Differences::default(), 0, 0);
+            let (mut found, mut known) = (Differences::default(), 0);
             let mut note = |site: &str, one: &str, what: &str| {
+                let site = site.strip_prefix("below.").unwrap_or(site);
                 if site == HOST_OF_ITS_OWN || OTHER_SITES.contains(&(site, one)) {
                     known += 1;
-                } else if what == SHOWN && suffixes.iter().any(|(d, all)| all.contains(one) && site.strip_suffix(d).is_some_and(|s| s.is_empty() || s.ends_with('.'))) {
-                    by_suffix += 1;
                 } else {
                     found.add(what.into(), format!("{site} {one}"));
                 }
@@ -640,23 +637,23 @@ fn every_site_hides_as_on_the_iphone() {
                 let theirs: BTreeSet<&str> = phone.means_to_hide(&page, ON).into_iter().filter(|s| !s.contains(" {")).collect();
                 let ours = hidden(engines, &page, ON, &names.0, &names.1);
                 for one in theirs.iter().filter(|s| !ours.contains(**s) && **s != NOT_A_NAME) {
-                    note(site, one, SHOWN);
+                    note(site, one, "shown here, hidden there");
                 }
                 for one in ours.iter().filter(|s| !theirs.contains(s.as_str())) {
                     note(site, one, "hidden here, shown there");
                 }
             }
-            (found, known, by_suffix)
+            (found, known)
         })).collect();
         all.into_iter().map(|t| t.join().unwrap()).collect()
     });
     println!("hiding: {} sites, {} classes, {} ids", sites.len(), names.0.len(), names.1.len());
-    let [known, by_suffix]: [usize; 2] = [parts.iter().map(|p| p.1).sum(), parts.iter().map(|p| p.2).sum()];
-    println!("  {known} known ones; {by_suffix} because the rule is for one of {:?}", suffixes.iter().map(|(d, _)| *d).collect::<Vec<_>>());
+    let known: usize = parts.iter().map(|p| p.1).sum();
+    println!("  {known} known ones");
     parts.iter().for_each(|(found, ..)| found.print());
     assert!(parts.iter().all(|(found, ..)| found.0.is_empty()));
-    // 67 on HOST_OF_ITS_OWN.
-    assert_eq!((sites.len(), known), (25_752, 67 + OTHER_SITES.len()));
+    // 67 on HOST_OF_ITS_OWN, and each on the site below too.
+    assert_eq!((sites.len(), known), (2 * 25_752, 2 * (67 + OTHER_SITES.len())));
 }
 
 #[test]

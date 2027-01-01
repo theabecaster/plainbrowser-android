@@ -13,7 +13,7 @@ class BlockedLoad private constructor(internal val address: String, internal val
     companion object {
         /**
          * Null for what the report leaves out, as the iPhone's does: a load that went through or that only the cookie list stopped, a page or a frame, a fetch, a
-         * ping, a font. One whose kind nobody knows stays in, without a type.
+         * ping, a font. One that may be a script stays in, without a type.
          */
         fun of(address: String, kind: LoadKind, decision: BlockDecision): BlockedLoad? {
             if (decision != BlockDecision.NETWORK || address.length > FixedChoices.blockedLoadAddressLimit) return null
@@ -22,7 +22,7 @@ class BlockedLoad private constructor(internal val address: String, internal val
                 LoadKind.STYLE -> "style-sheet"
                 LoadKind.IMAGE -> "image"
                 LoadKind.MEDIA -> "media"
-                LoadKind.UNKNOWN -> null
+                LoadKind.UNKNOWN, LoadKind.SCRIPT_OR_FETCH -> null
                 else -> return null
             }
             return BlockedLoad(address, type)

@@ -109,10 +109,87 @@ fn each_kind_is_asked_as_its_type() {
             assert_eq!(found == Decision::Network, asked == ruled, "{asked:?} by {name}");
         }
     }
-    for number in 0..13 {
+    for number in 0..15 {
         assert_eq!(Kind::from_number(number).unwrap() as i32, number);
     }
-    assert_eq!((Kind::from_number(13), Kind::from_number(-1)), (None, None));
+    assert_eq!((Kind::from_number(15), Kind::from_number(-1)), (None, None));
+}
+
+/// A load that nobody named is stopped by a rule for one of the types it may have, and freed by an exception for one. What may be a beacon is stopped only as a fetch.
+#[test]
+fn a_load_of_two_possible_kinds() {
+    let other = ["subdocument", "stylesheet", "image", "font", "media", "websocket", "object", "other"];
+    let url = "https://t.example/x";
+    for (kind, own, stop) in [(Kind::ScriptOrFetch, ["script", "xmlhttprequest"], &["script", "xmlhttprequest"][..]), (Kind::FetchOrPing, ["xmlhttprequest", "ping"], &["xmlhttprequest"])] {
+        let decided = |ads: &str| load(&set(ads, ""), url, kind);
+        for name in other.into_iter().chain(["script", "xmlhttprequest", "ping"]) {
+            let rule = format!("||t.example^${name}");
+            assert_eq!(decided(&rule) == Decision::Network, stop.contains(&name), "{kind:?} by {name}");
+            assert_eq!(load(&set("", &rule), url, kind) == Decision::Cookies, stop.contains(&name), "{kind:?} by {name}");
+            assert_eq!(decided(&format!("||t.example^\n@@{rule}")) == Decision::Load, own.contains(&name), "{kind:?} but for {name}");
+            assert_eq!(decided(&format!("{rule},important\n@@||t.example^")) == Decision::Network, stop.contains(&name), "{kind:?} by an important rule for {name}");
+        }
+        // An exception for the one frees it from a rule for the other.
+        for own in own {
+            assert_eq!(decided(&format!("||t.example^${}\n@@||t.example^${own}", if own == "xmlhttprequest" { "script,ping" } else { "xmlhttprequest" })), Decision::Load, "{own}");
+        }
+        assert_eq!(decided("||t.example^"), Decision::Network);
+        assert_eq!(decided("||o.example^"), Decision::Load);
+        assert_eq!(decided(&format!("||t.example^${}\n||t.example^${}", own[0], own[1])), Decision::Network);
+        for name in ["image", "script", "xmlhttprequest", "ping"] {
+            assert_eq!(decided(&format!("||t.example^$~{name}")) == Decision::Network, stop.iter().any(|one| *one != name), "{kind:?} by all but {name}");
+        }
+    }
+    // Where the type is known, the other types say nothing.
+    let rules = set("||t.example^$script,important\n||t.example^$ping\n@@||t.example^$image\n@@||t.example/free$script,xmlhttprequest", "");
+    for (kind, stopped) in [(Kind::Script, true), (Kind::Ping, true), (Kind::Fetch, false), (Kind::Image, false)] {
+        assert_eq!(load(&rules, "https://t.example/free", kind) == Decision::Network, stopped, "{kind:?}");
+    }
+}
+
+/// Lines of the shipped list, on addresses that pages use.
+#[test]
+fn loads_of_two_possible_kinds_and_a_shipped_list() {
+    let list = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../tools/blocklists/raw/easyprivacy.txt")).unwrap();
+    let set = set(&list, "");
+    for (url, stopped) in [
+        // `/_blazor/*$ping`: a page that is refused this fetch has no connection.
+        ("https://site.example/_blazor/negotiate?negotiateVersion=1", &[Kind::Ping][..]),
+        // `/client_204?$image,other,ping,script`
+        ("https://t.example/client_204?x=1", &[Kind::Image, Kind::Other, Kind::Ping, Kind::Script, Kind::ScriptOrFetch]),
+    ] {
+        for kind in [Kind::Image, Kind::Other, Kind::Ping, Kind::Script, Kind::Fetch, Kind::ScriptOrFetch, Kind::FetchOrPing] {
+            assert_eq!(load(&set, url, kind) == Decision::Network, stopped.contains(&kind), "{url} as {kind:?}");
+        }
+    }
+}
+
+/// `gov.br##` is for every site below that suffix, also where another one (`sp.gov.br`) stands between.
+#[test]
+fn a_hide_rule_for_a_public_suffix() {
+    let rules = "gov.br##.bar\ngov.br##.foot\nfree.sp.gov.br#@#.bar\nwww.gov.uk##.own\ngov.uk#@#.ad\ngov.pl#@#.ad\n##.ad\n###box\n##div[ad]\n@@||quiet.sp.gov.br^$generichide\n";
+    let set = set(rules, "gov.br##.banner");
+    let hidden = |page: &str| {
+        let [ads, cookies] = set.hide_rules(page, ON).unwrap().map(Option::unwrap);
+        let mut all = ads.selectors.clone();
+        if ads.by_name {
+            all.extend(set.hide_by_name(false, ["ad"], ["box"], &ads.exceptions));
+        }
+        all.extend(cookies.selectors);
+        all.join(" ")
+    };
+    assert_eq!(hidden("https://www.site.gov.br/a"), ".bar .foot div[ad] .ad #box .banner");
+    assert_eq!(hidden("https://site.gov.br/"), hidden("https://www.site.gov.br/a"));
+    assert_eq!(hidden("https://gov.br/"), hidden("https://www.site.gov.br/a"));
+    assert_eq!(hidden("https://www.site.sp.gov.br/"), hidden("https://www.site.gov.br/a"));
+    assert_eq!(hidden("https://free.sp.gov.br/"), ".foot div[ad] .ad #box .banner");
+    // The rules for every site do not come back with those of the suffix.
+    assert_eq!(hidden("https://quiet.sp.gov.br/"), ".bar .foot .banner");
+    assert_eq!(hidden("https://www.site.gov.uk/"), "div[ad] #box");
+    assert_eq!(hidden("https://www.site.ap.gov.pl/"), "div[ad] #box");
+    for page in ["https://site.example.br/", "https://notgov.br/", "https://gov.br.example.com/"] {
+        assert_eq!(hidden(page), "div[ad] .ad #box", "{page}");
+    }
 }
 
 #[test]

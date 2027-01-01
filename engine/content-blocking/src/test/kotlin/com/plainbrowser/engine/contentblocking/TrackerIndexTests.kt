@@ -163,8 +163,8 @@ class TrackerIndexTests {
     private val files = RuleFiles { if (it == TrackerJudge.TRACKERS) small.byteInputStream() else "[]".byteInputStream() }
 
     @Test fun `what the report counts at all`() {
-        assertEquals(setOf(LoadKind.SCRIPT, LoadKind.STYLE, LoadKind.IMAGE, LoadKind.MEDIA, LoadKind.UNKNOWN), loads.filterValues { it != null }.keys)
-        assertEquals(listOf("script", "style-sheet", "image", "media", null), listOf(LoadKind.SCRIPT, LoadKind.STYLE, LoadKind.IMAGE, LoadKind.MEDIA, LoadKind.UNKNOWN).map { loads[it]!!.type })
+        assertEquals(setOf(LoadKind.SCRIPT, LoadKind.STYLE, LoadKind.IMAGE, LoadKind.MEDIA, LoadKind.UNKNOWN, LoadKind.SCRIPT_OR_FETCH), loads.filterValues { it != null }.keys)
+        assertEquals(listOf("script", "style-sheet", "image", "media", null, null), listOf(LoadKind.SCRIPT, LoadKind.STYLE, LoadKind.IMAGE, LoadKind.MEDIA, LoadKind.UNKNOWN, LoadKind.SCRIPT_OR_FETCH).map { loads[it]!!.type })
         for (decision in BlockDecision.entries) {
             assertEquals(decision == BlockDecision.NETWORK, BlockedLoad.of("https://ads.example/a", LoadKind.IMAGE, decision) != null, decision.name)
         }

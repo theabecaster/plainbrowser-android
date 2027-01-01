@@ -3,6 +3,7 @@
 use crate::lists::{self, List, Shares};
 use adblock::lists::ParseOptions;
 use adblock::request::{Request, RequestType};
+use adblock::url_parser::parse_url;
 use adblock::{Engine, FilterSet};
 use crate::shared;
 use std::borrow::Cow;
@@ -32,30 +33,37 @@ pub enum Kind {
     Other = 11,
     /// Nobody said. Only a rule for every type of load decides.
     Unknown = 12,
+    /// Nobody said, but it was asked for with GET: a script or a fetch.
+    ScriptOrFetch = 13,
+    /// Nobody said, and it was sent with POST: a fetch or a beacon.
+    FetchOrPing = 14,
 }
 
 impl Kind {
     pub fn from_number(number: i32) -> Option<Kind> {
         use Kind::*;
-        [Page, Frame, Script, Style, Image, Font, Media, Fetch, Ping, WebSocket, Object, Other, Unknown].into_iter().find(|k| *k as i32 == number)
+        [Page, Frame, Script, Style, Image, Font, Media, Fetch, Ping, WebSocket, Object, Other, Unknown, ScriptOrFetch, FetchOrPing].into_iter().find(|k| *k as i32 == number)
     }
 
-    fn asked_as(self) -> RequestType {
+    /// What the load is, or may be where nobody named it.
+    fn asked_as(self) -> &'static [RequestType] {
         match self {
-            Kind::Page => RequestType::Document,
-            Kind::Frame => RequestType::Subdocument,
-            Kind::Script => RequestType::Script,
-            Kind::Style => RequestType::Stylesheet,
-            Kind::Image => RequestType::Image,
-            Kind::Font => RequestType::Font,
-            Kind::Media => RequestType::Media,
-            Kind::Fetch => RequestType::Xmlhttprequest,
-            Kind::Ping => RequestType::Ping,
-            Kind::WebSocket => RequestType::Websocket,
-            Kind::Object => RequestType::Object,
-            Kind::Other => RequestType::Other,
+            Kind::Page => &[RequestType::Document],
+            Kind::Frame => &[RequestType::Subdocument],
+            Kind::Script => &[RequestType::Script],
+            Kind::Style => &[RequestType::Stylesheet],
+            Kind::Image => &[RequestType::Image],
+            Kind::Font => &[RequestType::Font],
+            Kind::Media => &[RequestType::Media],
+            Kind::Fetch => &[RequestType::Xmlhttprequest],
+            Kind::Ping => &[RequestType::Ping],
+            Kind::WebSocket => &[RequestType::Websocket],
+            Kind::Object => &[RequestType::Object],
+            Kind::Other => &[RequestType::Other],
             // No load is a pop-up for these engines, so lists.rs uses that type as the mark of a rule for every type, and of the exceptions.
-            Kind::Unknown => RequestType::Popup,
+            Kind::Unknown => &[RequestType::Popup],
+            Kind::ScriptOrFetch => &[RequestType::Script, RequestType::Xmlhttprequest],
+            Kind::FetchOrPing => &[RequestType::Xmlhttprequest, RequestType::Ping],
         }
     }
 }
@@ -102,6 +110,9 @@ pub struct HideRules {
     pub exceptions: HashSet<String>,
 }
 
+/// For a public suffix the crate is asked with a page of that name at port 1, which no browser opens, and this keeps the rules for every site out of the answer.
+const SUFFIXES_ASKED: &str = "@@|https://*:1/|$generichide";
+
 /// How many matches run at once without waiting: one for each core of a phone. The crate has a lock in each engine and holds it for a whole match,
 /// for the expressions that it makes ready there: eight threads on one engine did half of what one does alone, and on four lanes a third of what
 /// they do on eight (docs/research/blocker-2026-12-28.md, 8).
@@ -130,7 +141,7 @@ impl Lane {
     /// The first match in an engine makes the expressions that every load meets, and the first of the process those that the crate itself needs:
     /// together a hundred times as long as a match. No list names this host.
     fn warm(&self) {
-        for kind in [Kind::Page, Kind::Script, Kind::Image, Kind::Fetch, Kind::Frame, Kind::Unknown] {
+        for kind in [Kind::Page, Kind::Script, Kind::Image, Kind::Fetch, Kind::Frame, Kind::ScriptOrFetch, Kind::FetchOrPing] {
             let _ = self.decide("https://nobody.invalid/", "https://somebody.invalid/", kind, Switches { content_blocking: true, cookie_banner_blocking: true, opened_anyway: false });
         }
     }
@@ -150,7 +161,8 @@ impl EngineSet {
     }
 
     pub fn from_shares(shares: &Shares) -> EngineSet {
-        EngineSet::of([&shares.network, &shares.pages, &shares.cookies].map(|lines| written(lines))).expect("the crate reads what it wrote")
+        let hiding = |lines: &str| written(&format!("{lines}{SUFFIXES_ASKED}\n"));
+        EngineSet::of([hiding(&shares.network), written(&shares.pages), hiding(&shares.cookies)]).expect("the crate reads what it wrote")
     }
 
     /// Reads the engines that [EngineSet::write] wrote. The caller has compared their hashes with the ones made at the build: the crate
@@ -246,8 +258,25 @@ impl Lane {
         };
         // The crate has found out by itself that ws: and wss: are sockets.
         let kind = if request.request_type == RequestType::Websocket { Kind::WebSocket } else { kind };
-        request.request_type = kind.asked_as();
-        let blocks = |engine: &Engine| engine.check_network_request(&request).should_block();
+        let types = kind.asked_as();
+        let mut blocks = |engine: &Engine| {
+            let (mut is_stopped, mut is_free) = (false, false);
+            for one in types {
+                request.request_type = one.clone();
+                // Where a load may be of two types, an exception for one counts though no rule stops that one.
+                let found = engine.check_network_request_subset(&request, false, types.len() > 1);
+                is_free |= found.exception.is_some();
+                // What may be a fetch or a beacon is stopped only as a fetch: a page that loses one may break.
+                if kind == Kind::FetchOrPing && *one == RequestType::Ping {
+                    continue;
+                }
+                if found.important {
+                    return true;
+                }
+                is_stopped |= found.filter.is_some();
+            }
+            is_stopped && !is_free
+        };
         if kind == Kind::Page {
             return Ok(if on.content_blocking && !on.opened_anyway && blocks(&self.pages) { Decision::Pages } else { Decision::Load });
         }
@@ -262,12 +291,18 @@ impl Lane {
         let page = &*small_host(beginning(page));
         // An address that no rule names. An exception that still fits it frees everything on the page, hiding too.
         let anything = Request::new("https://any.invalid/", page, "other", "").map_err(|_| Fault::Address)?;
+        let suffixes = suffixes(page);
         let rules = |engine: &Engine| {
             if engine.check_network_request_subset(&anything, true, true).exception.is_some() {
                 return HideRules::default();
             }
-            let found = engine.url_cosmetic_resources(page);
-            let mut selectors: Vec<String> = found.hide_selectors.into_iter().collect();
+            let mut found = engine.url_cosmetic_resources(page);
+            for suffix in &suffixes {
+                let more = engine.url_cosmetic_resources(suffix);
+                found.hide_selectors.extend(more.hide_selectors);
+                found.exceptions.extend(more.exceptions);
+            }
+            let mut selectors: Vec<String> = found.hide_selectors.into_iter().filter(|one| !found.exceptions.contains(one)).collect();
             selectors.sort_unstable();
             HideRules { selectors, by_name: !found.generichide, exceptions: found.exceptions }
         };
@@ -285,6 +320,14 @@ impl Lane {
         let engine = if cookie_banners { &self.cookies } else { &self.network };
         engine.hidden_class_id_selectors(classes, ids, exceptions)
     }
+}
+
+/// Pages that stand for the public suffixes above that of `page`: `gov.br` for `www.site.sp.gov.br`. The crate asks from the host down to the suffix right above the
+/// site (`sp.gov.br`), and never comes to a rule for the next one (`gov.br##`). One without a dot has no rule in any list, so most pages have none here.
+fn suffixes(page: &str) -> Vec<String> {
+    let Some(page) = parse_url(page) else { return Vec::new() };
+    let above = std::iter::successors(page.domain().split_once('.'), |(_, rest)| rest.split_once('.'));
+    above.skip(1).map(|(_, rest)| rest).filter(|rest| rest.contains('.')).map(|suffix| format!("https://{suffix}:1/")).collect()
 }
 
 fn beginning(address: &str) -> &str {

@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class LoadKindTests {
-    private fun kind(address: String = "https://a.example/x", vararg headers: Pair<String, String>) = LoadKind.ofWebView(false, address, mapOf(*headers))
+    private fun kind(address: String = "https://a.example/x", vararg headers: Pair<String, String>) = LoadKind.ofWebView(false, "GET", address, mapOf(*headers))
 
     @Test fun `the document of the tab is a page, whatever its headers say`() {
-        assertEquals(LoadKind.PAGE, LoadKind.ofWebView(true, "https://a.example/x.js", mapOf("Sec-Fetch-Dest" to "iframe")))
+        assertEquals(LoadKind.PAGE, LoadKind.ofWebView(true, "GET", "https://a.example/x.js", mapOf("Sec-Fetch-Dest" to "iframe")))
     }
 
     @Test fun `the engine's own word goes first`() {
@@ -27,21 +27,32 @@ class LoadKindTests {
         val endings = mapOf(
             "https://a.example/a/b.JS?x=1.png#.css" to LoadKind.SCRIPT, "https://a.example/f.woff2" to LoadKind.FONT, "https://a.example/v.mp4" to LoadKind.MEDIA,
             "https://a.example/p.gif" to LoadKind.IMAGE, "https://a.example/s.css" to LoadKind.STYLE,
-            "https://a.example/api" to LoadKind.UNKNOWN, "https://a.js" to LoadKind.UNKNOWN, "https://a.example/dir.js/x" to LoadKind.UNKNOWN, "" to LoadKind.UNKNOWN,
+            "https://a.example/api" to LoadKind.SCRIPT_OR_FETCH, "https://a.js" to LoadKind.SCRIPT_OR_FETCH, "https://a.example/dir.js/x" to LoadKind.SCRIPT_OR_FETCH, "" to LoadKind.SCRIPT_OR_FETCH,
         )
         for ((address, wanted) in endings) assertEquals(wanted, kind(address, any), address)
     }
 
-    /** `<a ping>` names itself. `sendBeacon` does not: it looks like a fetch, which the plan names as a gap (docs/plan/02, 2.4). */
+    @Test fun `what is sent is no script, whatever its address ends in`() {
+        for (address in listOf("https://a.example/x.js", "https://a.example/x")) {
+            assertEquals(LoadKind.FETCH_OR_PING, LoadKind.ofWebView(false, "POST", address, mapOf("Accept" to "*/*")))
+            for (method in listOf("PUT", "DELETE", "PATCH", "HEAD", "OPTIONS")) for (accept in listOf("*/*", "text/html")) {
+                assertEquals(LoadKind.FETCH, LoadKind.ofWebView(false, method, address, mapOf("Accept" to accept)), method)
+            }
+        }
+        // A form in a frame.
+        assertEquals(LoadKind.FRAME, LoadKind.ofWebView(false, "POST", "https://a.example/x.js", mapOf("Accept" to "text/html")))
+    }
+
+    /** `<a ping>` names itself. `sendBeacon` does not: it looks like a fetch. */
     @Test fun `a ping is known by its own headers`() {
         assertEquals(LoadKind.PING, kind(headers = arrayOf("ping-to" to "https://b.example/", "Accept" to "*/*")))
         assertEquals(LoadKind.PING, kind(headers = arrayOf("Ping-To" to "https://b.example/", "Sec-Fetch-Dest" to "empty")))
         assertEquals(LoadKind.FETCH, kind(headers = arrayOf("Sec-Fetch-Dest" to "empty", "Sec-Fetch-Mode" to "no-cors", "Content-Type" to "text/plain;charset=UTF-8")))
     }
 
-    /** `Kind::from_number` in rust/blocker/src/engines.rs, whose test counts to thirteen too. */
+    /** `Kind::from_number` in rust/blocker/src/engines.rs, whose test counts them too. */
     @Test fun `the numbers are the library's`() {
-        assertEquals(listOf("PAGE", "FRAME", "SCRIPT", "STYLE", "IMAGE", "FONT", "MEDIA", "FETCH", "PING", "WEB_SOCKET", "OBJECT", "OTHER", "UNKNOWN"), LoadKind.entries.map { it.name })
+        assertEquals(listOf("PAGE", "FRAME", "SCRIPT", "STYLE", "IMAGE", "FONT", "MEDIA", "FETCH", "PING", "WEB_SOCKET", "OBJECT", "OTHER", "UNKNOWN", "SCRIPT_OR_FETCH", "FETCH_OR_PING"), LoadKind.entries.map { it.name })
         assertEquals(listOf("LOAD", "NETWORK", "PAGES", "COOKIES"), BlockDecision.entries.map { it.name })
     }
 

@@ -59,8 +59,23 @@ BREAKS = [
     ("engines: the page rules ask no switch", ENGINES, "if on.content_blocking && !on.opened_anyway", "if !on.opened_anyway"),
     ("engines: cookie rules hang on content blocking", ENGINES, "if on.cookie_banner_blocking && blocks", "if on.content_blocking && on.cookie_banner_blocking && blocks"),
     ("engines: a page has a source", ENGINES, "if kind == Kind::Page { url } else { source }", "source"),
-    ("engines: an unknown load is of the type other", ENGINES, "Kind::Unknown => RequestType::Popup", "Kind::Unknown => RequestType::Other"),
-    ("engines: an unknown load is a script", ENGINES, "Kind::Unknown => RequestType::Popup", "Kind::Unknown => RequestType::Script"),
+    ("engines: an unknown load is of the type other", ENGINES, "Kind::Unknown => &[RequestType::Popup]", "Kind::Unknown => &[RequestType::Other]"),
+    ("engines: an unknown load is a script", ENGINES, "Kind::Unknown => &[RequestType::Popup]", "Kind::Unknown => &[RequestType::Script]"),
+    ("either: a script or a fetch is a script", ENGINES, "Kind::ScriptOrFetch => &[RequestType::Script, RequestType::Xmlhttprequest]", "Kind::ScriptOrFetch => &[RequestType::Script]"),
+    ("either: a script or a fetch is a fetch", ENGINES, "Kind::ScriptOrFetch => &[RequestType::Script, RequestType::Xmlhttprequest]", "Kind::ScriptOrFetch => &[RequestType::Xmlhttprequest]"),
+    ("either: a fetch or a beacon is a fetch", ENGINES, "Kind::FetchOrPing => &[RequestType::Xmlhttprequest, RequestType::Ping]", "Kind::FetchOrPing => &[RequestType::Xmlhttprequest]"),
+    ("either: an exception without a rule beside it is not asked", ENGINES, "&request, false, types.len() > 1)", "&request, false, false)"),
+    ("either: the exception for the last type counts alone", ENGINES, "is_free |= ", "is_free = "),
+    ("either: the rule for the last type counts alone", ENGINES, "is_stopped |= ", "is_stopped = "),
+    ("either: no exception counts", ENGINES, "is_stopped && !is_free", "is_stopped"),
+    ("either: an important rule is as any other", ENGINES, "if found.important {", "if false {"),
+    ("either: a rule for beacons stops a fetch", ENGINES, "if kind == Kind::FetchOrPing && *one == RequestType::Ping {", "if false {"),
+    ("either: a rule for beacons stops none", ENGINES, "if kind == Kind::FetchOrPing && *one", "if *one"),
+    ("suffix: its rules are not asked", ENGINES, "for suffix in &suffixes {", "for suffix in &suffixes[..0] {"),
+    ("suffix: the site's exceptions do not reach them", ENGINES, ".filter(|one| !found.exceptions.contains(one))", ""),
+    ("suffix: its exceptions do not count", ENGINES, "                found.exceptions.extend(more.exceptions);\n", ""),
+    ("suffix: the rules for every site come back", ENGINES, "{lines}{SUFFIXES_ASKED}\\n", "{lines}"),
+    ("suffix: any page is asked without them", ENGINES, "@@|https://*:1/|$generichide", "@@|https://$generichide"),
     ("engines: a socket is what the caller says", ENGINES, "let kind = if request.request_type == RequestType::Websocket { Kind::WebSocket } else { kind };", ""),
     ("engines: capitals are another host", ENGINES, "small[..end].make_ascii_lowercase();", ""),
     ("engines: capitals in the path go too", ENGINES, "small[..end].make_ascii_lowercase();", "small.make_ascii_lowercase();"),
@@ -109,7 +124,7 @@ def main():
     shutil.rmtree(copy, ignore_errors=True)
     for part in (RUST, "tools/blocklists"):
         # New times on the files: cargo would take what the last run left of a broken rule for up to date.
-        shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("target", "raw"), copy_function=shutil.copyfile)
+        shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("target"), copy_function=shutil.copyfile)
     try:
         code, count, failed, _, text = run(copy)
         if code or not count:
