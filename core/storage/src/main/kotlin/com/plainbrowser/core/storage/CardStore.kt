@@ -314,11 +314,11 @@ class CardStore(
     // The list
 
     /** Empty also when it is lost for good. */
-    private suspend fun read(): List<SavedCard> = when (val answer = list.read(LIST, ::cards)) {
+    private suspend fun read(): List<SavedCard> = when (val answer = list.read(LIST, decode = ::cards)) {
         is SealedFiles.Answer.Present -> answer.content
         SealedFiles.Answer.Absent -> emptyList()
         SealedFiles.Answer.Lost -> emptyList<SavedCard>().also { isLossUntold = true }
-        SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused -> throw AutoFillFailure(Reason.Store)
+        SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused, SealedFiles.Answer.Shut -> throw AutoFillFailure(Reason.Store)
     }
 
     /** No cards are no list: where there is one, there are cards. */

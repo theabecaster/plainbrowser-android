@@ -226,8 +226,8 @@ class WebViewPage internal constructor(
                 // Nothing comes in the place of the error page, and Back leads to the page before it.
                 if (isOnErrorPage) cover(false)
                 failures.refused(address, isThere || hasNoPage)
+                events.refused(address, isThere, leader)
                 tell()
-                events.refused(address, isThere)
             }
         },
     )
@@ -240,7 +240,26 @@ class WebViewPage internal constructor(
         override fun stopLoading() = web.stopLoading()
 
         /** Until the page is there it counts as one load, the try too: nothing is told of the engine's error page, and a cover lies over it. */
-        override fun fallBack(address: String, way: HttpsTry.Way) = when (way) {
+        override fun fallBack(address: String, way: HttpsTry.Way) {
+            if (!events.goesOn(ending)) return goesNowhere()
+            // First: the next one may begin at once.
+            ending?.let(loads::goesOn)
+            goesOn(address, way)
+        }
+
+        /** The view goes with the next frame. Until then it shows nothing, and says nothing of the failure: the tab says that its page has expired. */
+        private fun goesNowhere() {
+            isNowhere = true
+            tries.over()
+            cover(true)
+            keptIsOver()
+            loads.stopped()
+            decisions.ended()
+            refresh.over()
+            tell()
+        }
+
+        private fun goesOn(address: String, way: HttpsTry.Way) = when (way) {
             HttpsTry.Way.Load -> {
                 loads.asked(address)
                 decisions.load(address) { goes(address) }
@@ -249,6 +268,7 @@ class WebViewPage internal constructor(
             HttpsTry.Way.InPlace -> {
                 cover(true)
                 isOnErrorPage = true
+                isErrorUntold = true
                 loads.asked(address)
                 leading.asked()
                 leads()
@@ -261,6 +281,8 @@ class WebViewPage internal constructor(
             keptIsOver()
             loads.stopped()
             leadsTo = null
+            errorStays()
+            events.cameToNothing(null)
             if (!decisions.isRefused) cover(false)
             if (underWay.isEmpty()) forms.drop()
             decisions.ended()
@@ -418,6 +440,7 @@ class WebViewPage internal constructor(
 
     /** Each command comes here first: what an older one still had to do is not done any more. */
     private fun isNewest() {
+        errorStays()
         pick.drop()
         keptIsOver()
         leadsTo = null
@@ -478,6 +501,33 @@ class WebViewPage internal constructor(
     /** What was asked for leads nowhere, and a load that it called off may have been the one that the cover of the error page waited for. */
     private fun leadsNowhere() { if (showsErrorPage()) tell() }
 
+    /** The engine's error page is in its list, and nobody has heard of it: another page is to take its place. */
+    private var isErrorUntold = false
+
+    /** What does that, once it has begun. */
+    private var replacing: Navigation? = null
+
+    /** What ends now may not be tried in another way. */
+    private var isNowhere = false
+
+    /** What ends now. */
+    private var ending: Navigation? = null
+
+    /** Who leads to the address that the rules are asked about. */
+    private var leader: Any? = EngineViewEvents.ASKED
+
+    /** Nothing takes its place any more: it is the page that came. */
+    private fun errorStays() {
+        if (!isErrorUntold) return
+        isErrorUntold = false
+        failures.standsForEntry()
+        arrival++
+        val list = look()
+        events.listed(history.listed, list.currentIndex, isAnother = true, isForm = false, hasFailed = true, navigation = replacing)
+        replacing?.let(loads::settled)
+        replacing = null
+    }
+
     /** Nothing comes in the place of what is no page any more: what is said stands for that entry, and nobody goes back to it. @return a cover went */
     private fun showsErrorPage(): Boolean {
         if (!hasNoPage || loads.isAwaited || underWay.isNotEmpty()) return false
@@ -485,6 +535,7 @@ class WebViewPage internal constructor(
         // That of the rules stays.
         if (!isOnErrorPage) return false
         tries.over()
+        errorStays()
         return isCovered.also { cover(false) }
     }
 
@@ -534,6 +585,7 @@ class WebViewPage internal constructor(
     }
 
     override fun tellList() {
+        if (isErrorUntold) return
         val list = look()
         events.listed(history.listed, list.currentIndex)
     }
@@ -642,10 +694,11 @@ class WebViewPage internal constructor(
      */
     private suspend fun go(pick: PagePick.Pick, document: FrameDocument, size: Int) {
         val key = (scripts.evaluate(document, ScriptWorld.ENGINE, pick.question, FixedChoices.historyStepWait) as? ScriptAnswer.Value)?.json
-        if (key == null || key == "null" || !this.pick.isOpen(pick) || look().size != size || !history.has(pick.step)) return
+        if (!this.pick.isOpen(pick)) return
+        if (key == null || key == "null" || look().size != size || !history.has(pick.step)) return this.pick.drop()
         val until = System.currentTimeMillis() + FixedChoices.historyStepWait.inWholeMilliseconds
         leads()
-        scripts.evaluate(document, ScriptWorld.ENGINE, pick.move(key, until), FixedChoices.historyStepWait)
+        if (!scripts.evaluate(document, ScriptWorld.ENGINE, pick.move(key, until), FixedChoices.historyStepWait).isTrue && this.pick.isOpen(pick)) this.pick.drop()
     }
 
     private fun entriesOf(list: WebBackForwardList) = List(list.size) { n -> list.getItemAtIndex(n).run { PageHistory.Entry(title.orEmpty(), url.orEmpty()) } }
@@ -708,13 +761,17 @@ class WebViewPage internal constructor(
 
     private inner class Navigations : NavigationListener {
         override fun onNavigationStarted(navigation: Navigation) {
+            val isPick = pick.isOpen && navigation.isHistory
             val wasAhead = isAhead
             isAhead = false
             pick.drop()
             val isCommand = !navigation.wasInitiatedByPage() && !navigation.isHistory
             // The end of a try goes on by itself in the page of the engine, and is what the app asked for all the same.
+            val isAgain = !navigation.isSameDocument && tries.isOn(navigation.url)
             val isByApp = if (navigation.isSameDocument) isCommand else tries.started(navigation, navigation.url, isCommand) || isCommand || leadsTo != null
-            if (tries.isOn(navigation.url)) isSentOver = false
+            events.begins(isByPage = navigation.wasInitiatedByPage() && !isByApp && !isPick, isInside = navigation.isSameDocument, navigation.isReload, isStep = navigation.isHistory, isAgain, navigation)
+            if (isAgain) isSentOver = false
+            if (isErrorUntold && loads.isAwaited && isByApp) replacing = navigation
             // While what is said of a stop stands for an entry, only what Plain or a link has led to loads for the person.
             val isSeen = navigation.isSameDocument || !failures.isQuiet || wasAhead || loads.isAwaited && isByApp
             val isNew = if (isSeen) loads.started(navigation, isByApp, isInside = navigation.isSameDocument) else true
@@ -753,10 +810,15 @@ class WebViewPage internal constructor(
                 }
                 events.pageHasGone(isErrorPage = navigation.didCommitErrorPage())
             }
+            val isNews = loads.isNews(navigation)
+            ending = navigation
             val isTriedAgain = tries.ended(navigation, navigation.didCommit())
+            ending = null
+            val isUntold = isNowhere
+            isNowhere = false
             // The error page of a try is in the list by now, and is the page if no other takes its place.
-            if (!navigation.isSameDocument && (navigation.didCommit() || !isTriedAgain)) {
-                failures.ended(navigation, navigation.url, navigation.statusCode, navigation.didCommit(), navigation.didCommitErrorPage())
+            if (!isUntold && !navigation.isSameDocument && (navigation.didCommit() || !isTriedAgain)) {
+                if (failures.ended(navigation, navigation.url, navigation.statusCode, navigation.didCommit(), navigation.didCommitErrorPage())) events.failed(navigation)
             }
             if (isTriedAgain) return wishes.settled()
             if (loads.isAsked(navigation) && (!navigation.didCommit() || navigation.didCommitErrorPage())) keptIsOver()
@@ -768,7 +830,7 @@ class WebViewPage internal constructor(
                 if (isAnother || !navigation.isSameDocument) arrival++
                 events.listed(
                     history.listed, list.currentIndex, isAnother = !navigation.isSameDocument, isAsked = loads.isAsked(navigation),
-                    isForm = if (navigation.isSameDocument || navigation.isHistory) null else isForm, hasFailed = navigation.didCommitErrorPage(),
+                    isForm = if (navigation.isSameDocument || navigation.isHistory || navigation.isReload) null else isForm, hasFailed = navigation.didCommitErrorPage(), if (isNews) navigation else EngineViewEvents.LATE,
                 )
                 visits.came(history.here, navigation.url, isAnother && !navigation.isReload, isInside = navigation.isSameDocument, loads.isLoading, hasFailed = navigation.didCommitErrorPage())
             }
@@ -778,6 +840,8 @@ class WebViewPage internal constructor(
             when {
                 !navigation.didCommit() -> {
                     if (underWay.isEmpty() && !isSentOver) leadsTo = null
+                    if (underWay.isEmpty() && !loads.isAwaited) errorStays()
+                    if (isNews && loads.isNews(navigation)) events.cameToNothing(navigation)
                     decisions.ended()
                     loads.ended(navigation)
                     refresh.ended(navigation)
@@ -791,6 +855,8 @@ class WebViewPage internal constructor(
                 else -> {
                     loads.committed(navigation, navigation.url, navigation.page)
                     isOnErrorPage = navigation.didCommitErrorPage()
+                    isErrorUntold = false
+                    replacing = null
                     progress.came()
                     trackers.committed(navigation.url, navigation.page)
                     decisions.committed(navigation.url, navigation.isHistory, hasFailed = navigation.didCommitErrorPage())
@@ -824,9 +890,17 @@ class WebViewPage internal constructor(
             val isOn = !request.isRedirect && tries.isOn(address)
             val isSameLoad = isOn || request.isRedirect && leading.isSentOn(address)
             if (request.method == "GET" && events.appTakes(address, request.hasGesture(), request.isRedirect || isOn, isSameLoad)) return goesElsewhere(request)
-            if (!request.isRedirect) leading.leads(address)
-            if (request.hasGesture() && !request.isRedirect) events.followsLink()
-            if (decisions.link(address, request.isRedirect)) {
+            val begun = if (request.isRedirect) null else leading.leads(address)
+            if (!request.isRedirect && request.hasGesture()) events.followsLink(begun)
+            leader = when {
+                isOn || isErrorUntold && address == loads.address -> EngineViewEvents.ASKED
+                !request.isRedirect -> begun ?: EngineViewEvents.LINK.takeIf { request.hasGesture() }
+                !isSameLoad -> null
+                else -> leading.own ?: if (leading.isAsked) EngineViewEvents.ASKED else EngineViewEvents.LINK
+            }
+            val isRefused = decisions.link(address, request.isRedirect)
+            leader = EngineViewEvents.ASKED
+            if (isRefused) {
                 leading.over()
                 return true
             }
@@ -838,6 +912,8 @@ class WebViewPage internal constructor(
             }
             if (scripts.mainFrame != null || isEmptyWindow) tries.link(address, from = if (leadsTo == null) loads.address else null)?.let {
                 isSentOver = true
+                events.triesLink(begun)
+                begun?.let(loads::settled)
                 leads()
                 goOn(it)
                 return true

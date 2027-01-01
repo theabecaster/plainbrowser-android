@@ -12,11 +12,14 @@ class PagePick {
         /** Asks the page for the name of its entry, which no other entry has. Null: it is somewhere else. */
         val question get() = "$stands ? $KEY : null"
 
-        /** @param key the page's answer, as it came. @param until on the clock of this device: a script that comes later goes nowhere */
-        fun move(key: String, until: Long) = "if ($stands && $KEY === $key && Date.now() < $until) history.go(${step.offset})"
+        /** Its answer is true if it went. @param key the page's answer, as it came. @param until on the clock of this device: a script that comes later goes nowhere */
+        fun move(key: String, until: Long) = "$stands && $KEY === $key && Date.now() < $until && (history.go(${step.offset}), true)"
     }
 
     private var open: Pick? = null
+
+    /** The next step in the list may be its own, though a page's script began it. */
+    val isOpen get() = open != null
 
     fun begin(step: HistoryStep, address: String, size: Int) = Pick(step, address, size).also { open = it }
 

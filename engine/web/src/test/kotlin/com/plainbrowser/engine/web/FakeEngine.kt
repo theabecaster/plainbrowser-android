@@ -13,6 +13,7 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import org.junit.jupiter.api.Assertions.assertFalse
 
 /** Pages that write down what is asked of them, in the order it is asked, in one list for the whole engine. */
 internal class FakeEngine : EngineFactory {
@@ -184,7 +185,19 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         this.address = address
         isAsked = true
         events.changed(PageState(address, isLoading = true, isOnItsWay = true, isEmpty = isEmpty))
+        if (beginsAtOnce) beginsWithIt()
     }
+
+    /** False: the test says when the engine has begun with what it was told to load. */
+    var beginsAtOnce = true
+
+    fun beginsWithIt() {
+        under = Any()
+        events.begins(isByPage = false, navigation = under)
+    }
+
+    /** What the engine names the last load by that began. */
+    var under: Any? = null
 
     /** Its last load came from the empty page. */
     var isNobodys = false
@@ -219,14 +232,17 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         lists()
     }
 
-    private fun lists(isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAnother, isAsked, isForm, hasFailed)
+    private fun lists(isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAnother, isAsked, isForm, hasFailed, navigation = under.takeIf { isAnother })
 
     /** The page went on to [address], by a link or a form in it. */
-    fun goesTo(address: String, isForm: Boolean = false) {
+    fun goesTo(address: String, isForm: Boolean = false, hasFailed: Boolean = false, isAsked: Boolean = false, by: Any? = null) {
+        if (by == null) begun() else under = by
+        // One that was named is the word of an older load: what was asked for since is over.
+        if (isAsked || by != null) this.isAsked = false
         this.address = address
         list = list.take(at + 1) + address
         at++
-        lists(isAnother = true, isForm = isForm)
+        lists(isAnother = true, isAsked, isForm, hasFailed)
         isAnother = true
         comes()
     }
@@ -237,8 +253,74 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         comes()
     }
 
+    private var hasBegun = false
+
+    /** A load that the page began is on its way. */
+    fun begins(isReload: Boolean = false, isStep: Boolean = false, isAgain: Boolean = false, isByPage: Boolean = true, isTold: Boolean = true) {
+        hasBegun = true
+        under = Any()
+        events.begins(isByPage, isReload = isReload, isStep = isStep, isAgain = isAgain, navigation = under)
+        if (isTold) events.changed(shown.copy(isLoading = true))
+    }
+
+    /** As the engine tells of every one, if the test has not. */
+    private fun begun(isByPage: Boolean = true, isReload: Boolean = false, isStep: Boolean = false) {
+        if (!hasBegun) begins(isReload, isStep, isByPage = isByPage, isTold = false)
+        hasBegun = false
+    }
+
+    /** A finger on a link to another page. @param hasBegun the engine has told of the begin before */
+    fun follows(hasBegun: Boolean = false) {
+        events.tapped()
+        leads(hasBegun)
+    }
+
+    /** As the engine tells of a link for some seconds after any touch. */
+    fun leads(hasBegun: Boolean = false) {
+        assertFalse(events.appTakes("https://link.example/", hasGesture = true, isRedirect = false, isSameLoad = false))
+        events.followsLink(under.takeIf { hasBegun })
+    }
+
+    /** A link that is asked for over https first. It is the page that goes there, as if by itself. */
+    fun triesOverHttps(hasBegun: Boolean = false) {
+        events.triesLink(under.takeIf { hasBegun })
+        begins(isAgain = true)
+    }
+
+    /** The same page once more, and not all of it. */
+    fun isThereAgain() {
+        begun()
+        lists(isAnother = true)
+    }
+
+    /** The answer to a form that was sent to the page's own address takes its place. */
+    fun answersInPlace(hasFailed: Boolean = false) {
+        begun()
+        lists(isAnother = true, isForm = true, hasFailed = hasFailed)
+        tellsPage()
+    }
+
+    /** The page of its load takes the place of the one that is there, which has the same address. */
+    fun comesInPlace() {
+        isAsked = false
+        lists(isAnother = true, isAsked = true, isForm = false)
+        isAnother = true
+        comes()
+    }
+
+    /** `location.replace`. */
+    fun replacedBy(address: String) {
+        begun()
+        this.address = address
+        list = list.take(at) + address + list.drop(at + 1)
+        lists(isAnother = true, isForm = false)
+        isAnother = true
+        comes()
+    }
+
     /** `history.replaceState`. */
     fun rewrites(address: String) {
+        events.begins(isByPage = true, isInside = true, navigation = Any())
         this.address = address
         list = list.take(at) + address + list.drop(at + 1)
         lists()
@@ -246,10 +328,11 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     }
 
     /** The engine has done what [goBack] and the like asked for. */
-    fun isAt(place: Int) {
+    fun isAt(place: Int, hasFailed: Boolean = false) {
+        begun(isByPage = false, isReload = place == at, isStep = place != at)
         at = place
         address = list[place]
-        lists(isAnother = true)
+        lists(isAnother = true, hasFailed = hasFailed)
         isAnother = true
         comes()
     }
@@ -287,7 +370,7 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     }
 
     /** The engine begins a load that [load] did not ask for, over the page that is there. */
-    fun begins() {
+    fun setsOut() {
         isAnother = true
         events.changed(shown.copy(isLoading = true, isOnItsWay = true, isEmpty = isEmpty))
     }
@@ -322,9 +405,27 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         events.changed(shown.copy(isLoading = isLoading))
     }
 
+    /** Its load failed, and the engine has no entry for that. */
+    fun fails(failure: PageFailure) {
+        isAsked = false
+        hasBegun = false
+        hasFailure = at >= 0
+        events.failed(under)
+        events.cameToNothing(under)
+        events.changed(shown.copy(address = failure.address, failure = failure))
+    }
+
+    private var hasFailure = false
+    override fun leaveFailure() = hasFailure.also {
+        hasFailure = false
+        if (it) tellsPage()
+    }
+
     /** An answer without a page, or a download. */
     fun comesToNothing() {
         isAsked = false
+        hasBegun = false
+        events.cameToNothing(under)
         tellsPage()
     }
 

@@ -14,6 +14,7 @@ import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.EngineViewEvents
+import com.plainbrowser.engine.web.PageHistory
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageState
@@ -49,7 +50,7 @@ internal class Told : EngineViewEvents {
     val now get() = states.lastOrNull() ?: PageState()
     override fun changed(state: PageState) { states += state }
     override fun progressed(value: Double) { parts += value }
-    override fun refused(address: String, isThere: Boolean) {
+    override fun refused(address: String, isThere: Boolean, by: Any?) {
         refused += address to isThere
         order += "refused $address"
     }
@@ -122,7 +123,34 @@ internal class Told : EngineViewEvents {
     /** What happened with links and fingers, in one line each. */
     val moves = mutableListOf<String>()
     override fun tapped() { moves += "tap" }
-    override fun followsLink() { moves += "link" }
+    override fun followsLink(navigation: Any?) {
+        moves += "link"
+        begun += if (navigation != null) "a link that had begun" else "a link"
+    }
+
+    /** Whose the navigations are that began, and of which kind, in one line each. */
+    val begun = mutableListOf<String>()
+    override fun begins(isByPage: Boolean, isInside: Boolean, isReload: Boolean, isStep: Boolean, isAgain: Boolean, navigation: Any?) {
+        if (!isInside && navigation != null) ends.putIfAbsent(navigation, emptyList())
+        begun += listOfNotNull(if (isByPage) "the page" else "Plain", "inside".takeIf { isInside }, "reload".takeIf { isReload }, "step".takeIf { isStep }, "again".takeIf { isAgain }).joinToString(" ")
+    }
+    override fun triesLink(navigation: Any?) {
+        begun += "over https"
+        ends(navigation, "over https")
+    }
+
+    /** What was told of the end of each navigation that begins another page or has ended: one word, or it is counted twice. */
+    val ends = LinkedHashMap<Any, List<String>>()
+    private fun ends(navigation: Any?, how: String) { if (navigation != null && navigation !== EngineViewEvents.LATE) ends[navigation] = ends[navigation].orEmpty() + how }
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?) = ends(navigation, "a page")
+    override fun cameToNothing(navigation: Any?) = ends(navigation, "nothing")
+
+    /** Whether an address may be asked for in the clear once https has failed. */
+    var mayGoOn = true
+    override fun goesOn(navigation: Any?): Boolean {
+        ends(navigation, if (mayGoOn) "in the clear" else "not again")
+        return mayGoOn
+    }
 
     /** Each address that an app might have, and what the view says of it. [takes]: an app has it. */
     val offered = mutableListOf<String>()

@@ -29,7 +29,7 @@ internal interface PrivateTabsDisk {
 
 /** The real one. */
 internal class SealedPrivateTabs(private val sealed: SealedFiles) : PrivateTabsDisk {
-    override suspend fun read(number: Int) = sealed.read(name(number), ::decode)
+    override suspend fun read(number: Int) = sealed.read(name(number), decode = ::decode)
 
     /** What may stand there under this number is nobody's: no row names it. */
     override suspend fun write(number: Int, kept: KeptPrivateTabs) =

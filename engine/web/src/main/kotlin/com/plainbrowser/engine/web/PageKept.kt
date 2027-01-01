@@ -35,10 +35,15 @@ class PagePlace(val scroll: ScrollPlace, val storage: String?) {
         /** Null for anything else. */
         fun of(json: String): PagePlace? {
             if (!json.startsWith('[') || !json.endsWith(']')) return null
-            val parts = json.substring(1, json.length - 1).split(',', limit = 4)
-            if (parts.size < 3) return null
-            val (x, y, height) = parts.take(3).map { part -> part.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null }
-            return PagePlace(ScrollPlace(x, y, height), parts.getOrNull(3))
+            // The fourth may be long, and is copied once.
+            val end = json.lastIndex
+            val first = json.indexOf(',')
+            val second = json.indexOf(',', first + 1)
+            if (first < 0 || second < 0) return null
+            val third = json.indexOf(',', second + 1)
+            fun number(from: Int, to: Int) = json.substring(from, to).toDoubleOrNull()?.takeIf { it.isFinite() }
+            val place = ScrollPlace(number(1, first) ?: return null, number(first + 1, second) ?: return null, number(second + 1, if (third < 0) end else third) ?: return null)
+            return PagePlace(place, if (third < 0) null else json.substring(third + 1, end))
         }
     }
 }

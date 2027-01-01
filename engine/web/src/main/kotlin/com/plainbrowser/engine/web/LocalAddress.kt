@@ -15,16 +15,21 @@ object LocalAddress {
     /** What may be written down of it: the address of a `data:` page is the page itself. */
     fun stored(address: String) = if (scheme(address) == "data") "data:" else address
 
-    /** As the engine reads an address: it skips what stands before it and line breaks inside it, and a view of the source has the scheme of what it shows. */
+    /**
+     * As the engine reads an address: it skips what stands before it and line breaks inside it, and a view of the source has the scheme of what it shows. Empty for one that
+     * is none of those here. No more is read than that: a `data:` address is as long as its page.
+     */
     private fun scheme(address: String): String {
-        val whole = address.filterNot { it == '\t' || it == '\n' || it == '\r' }
-        var from = 0
-        while (true) {
-            while (from < whole.length && whole[from] <= ' ') from++
-            if (!whole.startsWith(SOURCE, from, ignoreCase = true)) return whole.substring(from).substringBefore(':', "").lowercase()
-            from += SOURCE.length
+        val word = StringBuilder()
+        for (char in address) when {
+            char == '\t' || char == '\n' || char == '\r' || word.isEmpty() && char <= ' ' -> Unit
+            char != ':' -> if (word.length < SOURCE.length) word.append(char.lowercaseChar()) else return ""
+            word.contentEquals(SOURCE) -> word.clear()
+            else -> return word.toString()
         }
+        return ""
     }
 
-    private const val SOURCE = "view-source:"
+    /** The longest of them. */
+    private const val SOURCE = "view-source"
 }

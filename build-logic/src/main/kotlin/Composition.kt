@@ -37,7 +37,7 @@ data class Switches(val mlkit: Boolean, val cast: Boolean, val referrerSpike: Bo
             "plain.releaseTests",
             "plain.uitests",
             "plain.withoutTiming",
-            "plain.walkFrom", "plain.walkSeeds", "plain.fuzz", "plain.eventOrders",
+            "plain.walkFrom", "plain.walkSeeds", "plain.fuzz", "plain.eventOrders", "plain.tabOrders",
             "plain.pages",
             "plain.blocker", "plain.blockerMadeOn",
             "plain.trafficFixture",

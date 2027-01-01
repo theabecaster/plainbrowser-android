@@ -52,7 +52,7 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
     private var tried: String? = null
     private var isInPlace = false
 
-    /** Where a server sent on the page that comes in the place of the error page, before its start was told. */
+    /** Where servers sent a link on, or the page that comes in the place of the error page, before its start was told. */
     private val sentOn = hashSetOf<String>()
 
     /** The page there was told to go on, and has not begun. */
@@ -70,7 +70,7 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
     }
 
     /** The page goes to [address] because it was told to, or comes back to it: still the link of before. */
-    fun isOn(address: String) = open?.let { !it.isByApp && isSame(it.secure, address) } == true || tried?.let { isSame(it, address) } == true
+    fun isOn(address: String) = open?.let { !it.isByApp && isSame(it.secure, address) } == true || tried?.let { isSame(it, address) } == true || address in sentOn
 
     /** The page [from] leads to [address]. @return what it has to go to in its place, or null: it goes there */
     fun link(address: String, from: String?): String? {
@@ -87,6 +87,8 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
     fun started(navigation: N, address: String, isByApp: Boolean): Boolean {
         val open = open ?: run {
             goesOn()
+            // Another one that sets out takes nothing from it.
+            if (tried == null && address in sentOn) sentOn.clear()
             return isInPlace && tried?.let { isSame(it, address) || address in sentOn } == true
         }
         when {
@@ -129,8 +131,11 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
     fun answered(address: String, isSameLoad: Boolean) {
         val open = open
         if (open == null) {
-            if (tried != null && isSameLoad) sentOn += address
-        } else if (isSameLoad || open.navigation != null) over()
+            if ((tried != null || sentOn.isNotEmpty()) && isSameLoad) sentOn += address
+        } else if (isSameLoad || open.navigation != null) {
+            over()
+            if (!open.isByApp && open.navigation == null) sentOn += address
+        }
     }
 
     /** @return the page comes by another way now, and nothing is to be told of this end */
@@ -138,7 +143,10 @@ class HttpsTry<N : Any>(private val secure: (String) -> String?, private val lat
         val open = open?.takeIf { it.navigation === navigation }
         if (open == null) {
             // Another page is there: nobody is on the way back any more.
-            if (didCommit) tried = null
+            if (didCommit) {
+                tried = null
+                sentOn.clear()
+            }
             return false
         }
         over()

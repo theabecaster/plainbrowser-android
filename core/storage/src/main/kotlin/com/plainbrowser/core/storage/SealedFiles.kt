@@ -15,6 +15,7 @@ import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,6 +45,9 @@ class SealedFiles(
     private val losses: KeyLosses,
     /** Before the name of each key: [com.plainbrowser.core.browsercore.TestIsolation.storeName] in an isolated run. */
     keyNames: String = "plain",
+    /** In bytes. A larger file is damaged, and nobody reads it into memory. A later Plain that writes larger ones says so in the header. */
+    private val largest: Long = Long.MAX_VALUE,
+    private val on: CoroutineDispatcher = Dispatchers.IO,
     /** Theirs alone. Asked off the main thread. */
     private val folder: () -> File,
 ) {
@@ -58,6 +62,9 @@ class SealedFiles(
 
         /** The Keystore works, and this file does not open. It stays as it is. */
         data object Refused : Answer<Nothing>
+
+        /** As [Refused], and it will be the same as long as this process lives: nothing is won by another question. Only for who does not lose with the key. */
+        data object Shut : Answer<Nothing>
 
         /** It was the same at an earlier start, and nothing can bring it back. It is deleted. */
         data object Lost : Answer<Nothing>
@@ -79,6 +86,9 @@ class SealedFiles(
     private val prefix = "$keyNames.$kind."
     private val random = SecureRandom()
 
+    /** So long a content fits in the [largest] file, with room for its header. */
+    internal val room get() = largest - MOST_OF_A_HEADER
+
     /** One operation at a time. It guards what follows. */
     private val turn = Mutex()
 
@@ -94,13 +104,16 @@ class SealedFiles(
     /** The files that this process has read or written, or found absent. */
     private val known = HashSet<String>()
 
-    private suspend fun <T> inTurn(work: () -> T): T = withContext(Dispatchers.IO) { turn.withLock { work() } }
+    private suspend fun <T> inTurn(work: () -> T): T = withContext(on) { turn.withLock { work() } }
 
     /** Reads several files in one turn. */
     internal suspend fun names(): List<String> = inTurn(::fileNames)
 
-    /** [decode] makes something of the content: null when it is damaged. It may throw [NewerFormException]. */
-    internal suspend fun <T : Any> read(name: String, decode: (ByteArray) -> T?): Answer<T> = inTurn { read(name, Check(), decode) }
+    /**
+     * [decode] makes something of the content: null when it is damaged. It may throw [NewerFormException]. [losesWithKey]: a file whose key is gone for good is lost as
+     * one that is damaged. Without that it stays, and [Answer.Shut] says so.
+     */
+    internal suspend fun <T : Any> read(name: String, losesWithKey: Boolean = true, decode: (ByteArray) -> T?): Answer<T> = inTurn { read(name, Check(), losesWithKey, decode) }
 
     /** Reads [name], and writes what [change] makes of it. Null: nothing changes. The answer is what was read. Throws when it cannot be written. */
     internal suspend fun <T : Any> rewrite(names: List<String>, decode: (ByteArray) -> T?, change: (String, T) -> ByteArray?): List<Answer<T>> {
@@ -108,7 +121,7 @@ class SealedFiles(
         val check = Check()
         return names.map { name ->
             inTurn {
-                read(name, check, decode).also { answer -> if (answer is Answer.Present) change(name, answer.content)?.let { write(name, it) } }
+                read(name, check, losesWithKey = true, decode).also { answer -> if (answer is Answer.Present) change(name, answer.content)?.let { write(name, it) } }
             }
         }
     }
@@ -158,7 +171,7 @@ class SealedFiles(
      * What locks or fails for a moment says nothing about a file. So nothing it says of one that does not open counts unless the phone was unlocked before it
      * was asked, the Keystore works now, and a second question has the same answer.
      */
-    private fun <T : Any> read(name: String, check: Check, decode: (ByteArray) -> T?): Answer<T> {
+    private fun <T : Any> read(name: String, check: Check, losesWithKey: Boolean, decode: (ByteArray) -> T?): Answer<T> {
         val wasUnlocked = keys.isPhoneUnlocked
         val first = look(name, decode)
         if (first !is Look.Fails) return first.answer(name)
@@ -166,7 +179,9 @@ class SealedFiles(
         val second = look(name, decode)
         if (second !is Look.Fails) return second.answer(name)
         if (!check.holds) return Answer.NotNow
-        return if (first.loss == null || first.loss != second.loss) Answer.Refused else damaged(name, first.loss)
+        if (!first.isFirm || !second.isFirm || first.loss != second.loss) return Answer.Refused
+        val answer = if (first.loss == null || first.isKeys && !losesWithKey) Answer.Refused else damaged(name, first.loss)
+        return if (answer == Answer.Refused && !losesWithKey) Answer.Shut else answer
     }
 
     /** One question. */
@@ -174,20 +189,21 @@ class SealedFiles(
         class Holds<T>(val content: T) : Look<T>
         data object None : Look<Nothing>
 
-        /** [loss]: why nothing can bring it back, if that is so. */
-        class Fails(val loss: String?) : Look<Nothing>
+        /** [loss]: why nothing can bring it back, if that is so. [isKeys]: the Keystore says so, and not the file. [isFirm]: a later question has the same answer. */
+        class Fails(val loss: String?, val isKeys: Boolean = false, val isFirm: Boolean = loss != null) : Look<Nothing>
     }
 
     private fun <T : Any> look(name: String, decode: (ByteArray) -> T?): Look<T> = try {
-        open(name, Files.readAllBytes(file(name).toPath()))?.let(decode)?.let { Look.Holds(it) } ?: Look.Fails("content")
+        val path = file(name).toPath()
+        if (Files.size(path) > largest) Look.Fails("size").also { val _ = headerOf(path.toFile()) } else open(name, Files.readAllBytes(path))?.let(decode)?.let { Look.Holds(it) } ?: Look.Fails("content")
     } catch (_: NoSuchFileException) {
         Look.None
     } catch (_: IOException) {
         Look.Fails(null)
     } catch (_: NewerFormException) {
-        Look.Fails(null)
+        Look.Fails(null, isFirm = true)
     } catch (refusal: KeyRefusal) {
-        Look.Fails(refusal.reason.takeIf { it != Reason.NotNow }?.name)
+        Look.Fails(refusal.reason.takeIf { it != Reason.NotNow }?.name, isKeys = refusal.reason != Reason.WrongSeal)
     }
 
     private fun <T> Look<T>.answer(name: String): Answer<T> = when (this) {
@@ -219,7 +235,8 @@ class SealedFiles(
     /** Null when the file is damaged. */
     private fun open(name: String, bytes: ByteArray): ByteArray? {
         val header = header(bytes) ?: return null
-        val key = opened.getOrPut(ByteBuffer.wrap(header.wrapped)) {
+        val wrapped = ByteBuffer.wrap(header.wrapped)
+        val key = opened[wrapped] ?: run {
             val secret = keys.open(keyName(header.number), header.wrapped, bound(header.number))
             // The seal was right, and this is not what was sealed: the Keystore's fault.
             if (secret.size != KEY) throw KeyRefusal(Reason.NotNow)
@@ -232,6 +249,8 @@ class SealedFiles(
         } catch (_: GeneralSecurityException) {
             return null
         }
+        // It counts from here on: a wrong key that the Keystore gave once is asked for anew, and shuts no other file.
+        opened[wrapped] = key
         if (current == null && key.number == newest) current = key
         return content
     }
@@ -306,7 +325,15 @@ class SealedFiles(
 
     /** Null for one that cannot be read. */
     private fun headers(): List<Header?> = files().map { file ->
-        try { header(Files.readAllBytes(file.toPath())) } catch (_: IOException) { null } catch (_: NewerFormException) { null }
+        try { headerOf(file) } catch (_: IOException) { null } catch (_: NewerFormException) { null }
+    }
+
+    private fun headerOf(file: File): Header? = DataInputStream(file.inputStream()).use { header(headOf(it)) }
+
+    /** No more of the file than that. */
+    private fun headOf(file: DataInputStream): ByteArray {
+        val start = ByteArray(MARK.size + 7).also(file::readFully)
+        return start + ByteArray(ByteBuffer.wrap(start).getShort(MARK.size + 5).toUShort().toInt()).also(file::readFully)
     }
 
     private fun deleteUnusedKeys() {
@@ -325,6 +352,9 @@ class SealedFiles(
         private const val NONCE = 12
         private const val TAG = 16
         private const val CHECK = "check"
+
+        /** With the nonce and the tag. A Keystore seals a file key in some dozen bytes. */
+        private const val MOST_OF_A_HEADER = 1024
 
         /** What [prepareBytes] calls a file that is not whole yet. */
         const val UNFINISHED = ".new"

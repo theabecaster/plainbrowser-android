@@ -79,9 +79,14 @@ class PageFailures<N : Any> {
         errors.clear()
     }
 
-    /** @param status 0 if nobody has answered */
-    fun ended(navigation: N, address: String, status: Int, didCommit: Boolean, isErrorPage: Boolean) {
+    /**
+     * @param status 0 if nobody has answered
+     * @return it has failed, and the page before is still there
+     */
+    @IgnorableReturnValue
+    fun ended(navigation: N, address: String, status: Int, didCommit: Boolean, isErrorPage: Boolean): Boolean {
         val isOpen = navigation === open
+        val before = number
         when {
             didCommit -> {
                 // The engine gives no reason when a server says "404" or "500" and sends no page.
@@ -96,6 +101,7 @@ class PageFailures<N : Any> {
                 shown = failure(address, if (address in certificates) LoadFailure.NotPrivate else LoadFailure.Other, isOverPage = true)
         }
         if (isOpen) command()
+        return !didCommit && number != before
     }
 
     private fun failure(address: String, reason: LoadFailure, isOverPage: Boolean) = PageFailure(address, reason, isOverPage, ++number)

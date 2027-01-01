@@ -80,4 +80,8 @@ tasks.withType<Test>().configureEach {
     val folder: FileCollection = files(hostSQLite)
     inputs.files(folder).withPathSensitivity(PathSensitivity.RELATIVE)
     doFirst { systemProperty("java.library.path", folder.singleFile.path) }
+    // The classes of TabFileOrders take minutes each, and run side by side.
+    maxParallelForks = minOf(3, gradle.startParameter.maxWorkerCount)
+    // TabFileOrders: how many events of a tab it puts into every order.
+    providers.gradleProperty("plain.tabOrders").orNull?.let { systemProperty("plain.tabOrders", it) }
 }

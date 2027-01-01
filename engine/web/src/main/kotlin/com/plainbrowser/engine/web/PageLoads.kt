@@ -7,8 +7,13 @@ package com.plainbrowser.engine.web
  * stand under another site's name.
  */
 class PageLoads<N : Any, P : Any> {
-    private var going: N? = null
+    /** Those that have begun and not ended. */
+    private val going = LinkedHashSet<N>()
     private var page: P? = null
+
+    /** It is tried in another way, and the engine has not begun with that. */
+    private var handedOn: N? = null
+    private val settled = HashSet<N>()
     private var isRead = true
 
     /** Those that live, on the screen or asleep in the engine's cache for Back, and have everything on them. The engine says it once, not again when such a page comes back. */
@@ -33,7 +38,7 @@ class PageLoads<N : Any, P : Any> {
     /** That of the page which is there, whatever is wanted next. */
     val addressOfPage get() = committed
     val isOnItsWay get() = wanted != null
-    val isLoading get() = isOpening || isAwaited || going != null || !isRead
+    val isLoading get() = isOpening || isAwaited || going.isNotEmpty() || !isRead
 
     fun opens() { isOpening = true }
 
@@ -73,7 +78,9 @@ class PageLoads<N : Any, P : Any> {
             wanted = null
         }
         if (!isInside) {
-            going = navigation
+            handedOn?.let(going::remove)
+            handedOn = null
+            going += navigation
             isOpening = false
         }
         return !isAnnounced && !isInside
@@ -91,12 +98,21 @@ class PageLoads<N : Any, P : Any> {
 
     /** It came to a page, or to nothing: a download, an answer without a page, another load in its place. What was asked for since stays. */
     fun ended(navigation: N) {
-        if (navigation === going) going = null
+        going -= navigation
         if (navigation === own) {
             own = null
             wanted = null
         }
     }
+
+    /** It has ended, and goes on in another way: until that begins the view still loads. */
+    fun goesOn(navigation: N) { handedOn = navigation }
+
+    /** Whoever hears of the ends was told of this one's: the engine's error page stays, and [navigation] was to take its place. */
+    fun settled(navigation: N) { settled += navigation }
+
+    /** As the engine ends it, once. False: that was told before, by [settled]. */
+    fun isNews(navigation: N) = !settled.remove(navigation)
 
     fun moved(navigation: N, address: String) {
         committed = address
@@ -117,7 +133,8 @@ class PageLoads<N : Any, P : Any> {
         wanted = null
         isAwaited = false
         own = null
-        going = null
+        handedOn = null
+        going.clear()
         page?.let(::read)
         isRead = true
     }

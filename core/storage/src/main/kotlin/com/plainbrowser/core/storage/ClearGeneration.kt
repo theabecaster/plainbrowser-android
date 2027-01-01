@@ -7,6 +7,7 @@ import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
  * How often website data was cleared: `clear-generation` in the folder that no backup holds (docs/plan/04, D8). A regular tab's file carries the number at
  * which its content was captured. With another one its `sessionStorage`, form text and engine bytes count no more. The number only goes up.
  */
-class ClearGeneration(private val clock: () -> Instant = Clock.System::now, private val folder: () -> File) {
+class ClearGeneration(private val clock: () -> Instant = Clock.System::now, private val on: CoroutineDispatcher = Dispatchers.IO, private val folder: () -> File) {
     /** Null until [load] has read it, and when it cannot be read: then nothing captured counts. */
     @Volatile var current: Long? = null
         private set
@@ -42,7 +43,7 @@ class ClearGeneration(private val clock: () -> Instant = Clock.System::now, priv
         take(next)
     }
 
-    private suspend fun <T> inTurn(work: () -> T): T = withContext(Dispatchers.IO) { turn.withLock { work() } }
+    private suspend fun <T> inTurn(work: () -> T): T = withContext(on) { turn.withLock { work() } }
 
     private fun finds(number: Long?) {
         if (!isFound) first = number

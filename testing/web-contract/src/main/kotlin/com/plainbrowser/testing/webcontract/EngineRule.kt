@@ -72,7 +72,7 @@ class EnginePage(factory: EngineFactory, profile: String) : EngineViewEvents {
 
     override fun changed(state: PageState) { states += state }
     override fun progressed(value: Double) = Unit
-    override fun refused(address: String, isThere: Boolean) { refused += address to isThere }
+    override fun refused(address: String, isThere: Boolean, by: Any?) { refused += address to isThere }
     override fun died() = throw AssertionError("the page's process is gone")
 
     /** As the pool does it. Null: into no window. */

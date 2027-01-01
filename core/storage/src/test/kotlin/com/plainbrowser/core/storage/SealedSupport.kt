@@ -5,7 +5,9 @@ import com.plainbrowser.core.browsercore.PrivateLock
 import com.plainbrowser.core.browsercore.WindowID
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.jupiter.api.Assertions.assertTrue
 
 /** One phone: a folder that no backup holds, and a Keystore. Each [Start] is a start of the process. */
@@ -16,21 +18,24 @@ internal class Phone(val folder: File, val keys: StandInKeys = StandInKeys()) {
     /** No sealed file can be deleted. */
     @Volatile var failsToDelete = false
 
-    inner class Start {
+    /** Nobody finds the folder. */
+    @Volatile var isFolderGone = false
+
+    inner class Start(largest: Long = Long.MAX_VALUE, on: CoroutineDispatcher = Dispatchers.IO) {
         /** From now on this process does nothing to the disk: it has died there. */
         @Volatile var isDead = false
 
         private val place = {
-            if (isDead) throw IOException("dead")
+            if (isDead || isFolderGone) throw IOException("dead")
             beforeDisk()
             if (failsToDelete && Throwable().stackTrace.any { "delete" in it.methodName }) throw IOException("cannot be deleted")
             folder
         }
         val losses = KeyLosses(folder = place)
-        val sealed = SealedFiles("tab-state", keys, losses) { place().resolve("TabState") }
+        val sealed = SealedFiles("tab-state", keys, losses, largest = largest, on = on) { place().resolve("TabState") }
         val privateSealed = SealedFiles("private-tabs", keys, losses) { place().resolve("PrivateTabs") }
         val privateTabs = PrivateTabsFiles(privateSealed)
-        val generation = ClearGeneration(folder = place)
+        val generation = ClearGeneration(on = on, folder = place)
     }
 
     fun privateFiles() = folder.resolve("PrivateTabs").list().orEmpty().toSet()

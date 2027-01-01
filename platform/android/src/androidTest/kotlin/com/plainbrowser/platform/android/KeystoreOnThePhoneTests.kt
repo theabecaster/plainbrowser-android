@@ -103,7 +103,7 @@ class KeystoreOnThePhoneTests {
     private fun files() = SealedFiles("keystore-tests", keys, KeyLosses { folder }) { folder.resolve("files") }
     private val state = TabRestorationState("https://secret.example/", "a secret word", storage = PageStorage("https://secret.example/", "a secret word"))
 
-    /** From one process to the next, with a lost key at the end: refused at the first start that sees it, given up at the second. */
+    /** From one process to the next, with a lost key at the end: nothing opens it, and it stays until the tab is saved again. */
     @Test fun aSealedFileLivesAsLongAsItsKey() = runBlocking {
         val tab = UUID.randomUUID()
         val generation = ClearGeneration { folder }.also { it.load() }
@@ -112,7 +112,9 @@ class KeystoreOnThePhoneTests {
         assertTrue(folder.walk().filter { it.isFile }.none { "secret" in it.readBytes().toString(Charsets.ISO_8859_1) })
         keys.delete(key)
         assertEquals(Read.Unreadable, TabStateFiles(files(), generation).read(tab))
-        assertEquals(Read.None, TabStateFiles(files(), generation).read(tab))
+        assertEquals(Read.Unreadable, TabStateFiles(files(), generation).read(tab))
+        TabStateFiles(files(), generation).run { save(tab, isPrivate = false, state, generation.current); flush() }
+        assertEquals(Read.Found(state), TabStateFiles(files(), generation).read(tab))
         assertEquals(emptySet<String>(), keys.names().filter { "check" in it }.toSet())
     }
 

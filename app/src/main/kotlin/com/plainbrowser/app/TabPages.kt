@@ -106,7 +106,6 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         tab.visits = object : TabVisits {
             override fun visited(address: String, title: String) {
                 seen += id
-                states.visited(id)
                 val _ = links.done(id)
                 val kind = if (typed.remove(id)) VisitKind.Typed else VisitKind.Link
                 store.tabs[id]?.let { visits.visited(it, address, title, kind) }

@@ -93,6 +93,50 @@ class WebViewTabStateTests {
 
     private fun TestSite.at(path: String) = "http://localhost:$port/$path"
 
+    // --- Who goes on ---
+
+    /** A state that did not open is written over by the person's own step alone, and the engine's words say whose each one is. */
+    @Test fun eachNavigationSaysWhoseItIsAsItBegins() {
+        fun whole(what: String) = "position:fixed;inset:0;width:100%;height:100%;$what"
+        val bodies = mapOf(
+            "link" to "<a href='a' style='${whole("")}'>a</a>", "part" to "<a href='#part' style='${whole("")}'>a</a><p id='part'>",
+            "form" to "<form action='a' method='post'><button style='${whole("")}'>a</button></form>", "button" to "<button onclick='history.pushState(null, \"\", \"pushed\")' style='${whole("")}'>a</button>",
+        )
+        TestSite { path -> if (path.startsWith("/")) "<title>${path.drop(1)}</title>${bodies[path.drop(1)] ?: path}" else null }.use { site ->
+            onStage {
+                val tab = Tab(this)
+                suspend fun begun(what: String, to: String, act: suspend () -> Unit): List<String> {
+                    tab.told.begun.clear()
+                    act()
+                    tab.isAt(site.at(to))
+                    still()
+                    return tab.told.begun.toList().also { println("$what: $it") }
+                }
+                assertEquals(listOf("Plain"), begun("the address bar", "link") { tab.page.load(site.at("link")) })
+                // The engine says of a link before its navigation begins, or after: the view knows which.
+                val link = begun("a link", "a") { tab.page.touch() }
+                assertTrue("$link", link == listOf("a link", "the page") || link == listOf("the page", "a link that had begun"))
+                assertEquals(listOf("the page"), begun("a script", "b") { tab.does("location.href = 'b'") })
+                assertEquals(listOf("the page inside"), begun("pushState", "c") { tab.does("history.pushState(null, '', 'c')") })
+                assertEquals(listOf("the page reload"), begun("a script loads it again", "c") { tab.does("location.reload()") })
+                assertEquals(listOf("Plain reload"), begun("Reload", "c") { tab.page.reload() })
+                tab.page.touch()
+                assertEquals(listOf("Plain inside step"), begun("Back within the page", "b") { tab.page.goBack() })
+                tab.load(site.at("part"))
+                assertEquals(listOf("the page inside"), begun("a place in the page", "part#part") { tab.page.touch() })
+                tab.load(site.at("button"))
+                assertEquals(listOf("the page inside"), begun("a tap that changes the page", "pushed") { tab.page.touch() })
+                tab.load(site.at("form"))
+                assertEquals(listOf("the page"), begun("a form", "a") { tab.page.touch() })
+                tab.page.touch()
+                assertEquals(listOf("the page step"), begun("a script goes back", "form") { tab.does("history.back()") })
+                assertEquals(listOf("Plain step"), begun("Forward", "a") { tab.page.goForward() })
+                assertEquals(listOf("Plain step"), begun("a pick", "form") { tab.page.go(tab.row(-1)) })
+                tab.end()
+            }
+        }
+    }
+
     // --- The list ---
 
     @Test fun theRowsNameThePagesAndOpenThem() = with { site ->

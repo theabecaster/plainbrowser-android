@@ -209,6 +209,13 @@ class WebViewPoolTests {
             window.show(listOf(tab))
         }
 
+        /** The tab of a start of Plain, whose file is not read yet. */
+        fun comesBack(name: String) = pool.makeTab(address = at(name), isAwaited = true).also { window.show(listOf(it)) }
+        fun leaves(back: EngineTab) {
+            pool.close(back)
+            end()
+        }
+
         fun list(forward: Boolean) = tab.historySteps(forward).map { "${it.offset} ${it.title}" }
         fun end() {
             pool.close(tab)
@@ -344,6 +351,40 @@ class WebViewPoolTests {
         loses()
         isAt("done")
         assertEquals(1, site.count("/on"))
+    }
+
+    /** No connection as Plain starts, and the tab's file comes only after its page has failed. */
+    @Test fun aFormWhosePageFailedBeforeTheFileCameIsNeverAskedForAgain() {
+        // No page comes from the engine's cache, so that the server counts each.
+        fun site(at: Int = 0) = TestSite(at = at) { "<title>${it.drop(1)}</title><form method=post action=/sent><input name=word value=heron></form>" }.also { it.isStored = false }
+        val first = site()
+        val there = first.port
+        onStage {
+            Listed(this, first).run {
+                load("a")
+                does("document.forms[0].submit()")
+                isAt("sent")
+                val stored = tab.restoration()!!
+                first.close()
+                val back = comesBack("sent")
+                back.waitsNoLonger()
+                until("it has failed, and not ${back.state.value}") { back.state.value.run { failure != null && !isLoading } }
+                back.comesBack(stored)
+                site(there).use { again ->
+                    fun hasExpired(now: String) = assertEquals(now, listOf(true, at("sent"), 0), listOf(back.state.value.isExpired, back.state.value.address, again.count("/sent")))
+                    back.reload()
+                    hasExpired("Reload")
+                    back.goBack()
+                    until("a is there, and not ${back.state.value}") { back.state.value.run { address == at("a") && !isLoading && !isOnItsWay } }
+                    back.goForward()
+                    hasExpired("Forward")
+                    back.reload()
+                    hasExpired("Reload of what has expired")
+                    assertEquals(1, again.count("/a"))
+                }
+                leaves(back)
+            }
+        }
     }
 
     /** The server keeps the method (307, 308), and may still send on to a page after that. */

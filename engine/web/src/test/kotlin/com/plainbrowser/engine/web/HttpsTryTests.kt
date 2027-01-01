@@ -55,6 +55,26 @@ class HttpsTryTests {
         assertFalse(tries.isOn(secure), "the app's own load is no link")
     }
 
+    /** The engine may tell of the start only after that, with the address that it leads to. */
+    @Test fun aLinkThatIsSentOnBeforeItsStartIsStillTheSame() {
+        val other = "https://www.a.example/"
+        for (isBack in listOf(false, true)) {
+            val _ = tries.link(asked, from = null)
+            if (isBack) begins(isByApp = false)
+            if (isBack) tries.failed("$secure/")
+            if (isBack) assertTrue(tries.ended("one", didCommit = false))
+            tries.answered(other, isSameLoad = true)
+            assertTrue(tries.isOn(other), "$isBack")
+            assertFalse(tries.isOn("https://c.example/"))
+            assertFalse(tries.started("two", other, isByApp = false))
+            assertFalse(tries.ended("two", didCommit = true))
+            assertFalse(tries.isOn(other), "a page is there")
+        }
+        val _ = tries.load(asked)
+        tries.answered(other, isSameLoad = true)
+        assertFalse(tries.isOn(other), "the app's own load is no link")
+    }
+
     @Test fun whatNeedsNoTryIsLoadedAsItIs() {
         assertEquals("http://nas/", tries.load("http://nas/"))
         begins()
@@ -147,6 +167,16 @@ class HttpsTryTests {
         tries.answered("https://c.example/", isSameLoad = true)
         assertEquals(0, time.waits)
         assertFalse(tries.ended("one", didCommit = true))
+    }
+
+    /** A script of the page sets out before the engine tells of the link, and then the link does. */
+    @Test fun aLinkThatWasSentOnIsStillTheSameAfterTheLoadOfAnother() {
+        assertEquals(secure, tries.link(asked, from = null))
+        tries.answered("https://c.example/", isSameLoad = true)
+        assertFalse(tries.started("script", "https://b.example/", isByApp = false))
+        assertTrue(tries.isOn("https://c.example/"))
+        assertFalse(tries.started("one", "https://c.example/", isByApp = false))
+        assertFalse(tries.isOn("https://c.example/"), "it has begun")
     }
 
     /** The page there still has a form on its way when the app asks for another page. */

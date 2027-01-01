@@ -237,6 +237,13 @@ val FixedChoices.tabStateSaveDelay get() = 500.milliseconds
 val FixedChoices.tabStateReadLimit get() = 2.seconds
 
 /**
+ * So many bytes a tab's file may have. The `sessionStorage` takes 3 MB at most ([FixedChoices.pageStorageLimit], up to 3 bytes for a character), and the rest is for a list of 100
+ * pages, whose addresses have no limit of their own. A longer list is written without the pages that are the farthest from the one that shows. A file that is larger all the same
+ * is none of Plain's, and is not read: it could take more memory than an app has.
+ */
+val FixedChoices.tabStateFileLimit get() = 8_000_000L
+
+/**
  * So long after a form was sent a load that begins at its address counts as its answer (`FormAnswers`). The engine tells the begin some ms after the request, and a busy phone
  * later. Within this time a link there counts as one too, which shows only once Plain has ended: then that page has expired.
  */

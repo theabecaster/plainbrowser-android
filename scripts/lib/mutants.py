@@ -104,7 +104,8 @@ def main(name, breaks, tests, module="core/browser-core", task="test", sources=N
     sources = sources or package(module)
     copy = ROOT / "build" / name
     breaks = pick(breaks)
-    there = {path.stem for path in (ROOT / module).glob("src/test*/**/*.kt")}
+    # A file may hold several.
+    there = {name for path in (ROOT / module).glob("src/test*/**/*.kt") for name in re.findall(r"^(?:\w+ )*class (\w+)", path.read_text(), re.M)}
     wrong = {f for _, f, _, _ in breaks if not tests.get(f)} | {c for classes in tests.values() for c in classes if c not in there}
     if wrong:
         print(f"FAILED: a file without tests or a test class that is not there: {sorted(wrong)}")

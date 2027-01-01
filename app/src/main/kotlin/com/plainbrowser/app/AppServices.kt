@@ -27,6 +27,7 @@ import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.WindowID
+import com.plainbrowser.core.browsercore.tabStateFileLimit
 import com.plainbrowser.core.signposts.LaunchIntervals
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
@@ -482,16 +483,15 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         if (lazyReminder.isInitialized()) main.launch { val _ = browserReminder.write() }
     }
 
-    /** One for the process: it knows the number from before any clear, also when the files open later. */
+    /** One for the process: it knows the number from before any clear. */
     private val generation = ClearGeneration { phoneNotesFolder(context) }
 
-    private val tabFiles = SharedStart(scope) {
-        generation.load()
-        val sealed = SealedFiles("tab-state", KeystoreKeys(context), KeyLosses { phoneNotesFolder(context) }, keyNames) { tabStateFolder(context) }
-        TabStateFiles(sealed, generation)
+    /** There from the start: it asks for the disk and the Keystore when it needs them, and what it is given waits in it until they answer. */
+    private val tabFiles by lazy {
+        TabStateFiles(SealedFiles("tab-state", KeystoreKeys(context), KeyLosses { phoneNotesFolder(context) }, keyNames, FixedChoices.tabStateFileLimit) { tabStateFolder(context) }, generation)
     }
 
-    private val lazyStates = lazy(LazyThreadSafetyMode.NONE) { TabStates(main, generation) { tabFiles.get() } }
+    private val lazyStates = lazy(LazyThreadSafetyMode.NONE) { TabStates(main, generation, tabFiles) }
 
     /** A window leaves the screen: its page is asked before it rests, and Plain may end at any moment. */
     internal fun writeStates() { if (lazyStates.isInitialized()) lazyStates.value.run { main.launch { flush() } } }
@@ -502,7 +502,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private suspend fun removeLeftStates() {
         delay(FixedChoices.systemSyncLaunchDelay)
         val open = withContext(Dispatchers.Main) { windows.store.tabs.keys.toSet().takeIf { windows.isLoaded } } ?: return
-        tabFiles.get().removeOrphans(open + core().main.tabs.referencedTabIDs())
+        tabFiles.removeOrphans(open + core().main.tabs.referencedTabIDs())
     }
 
     /** Asked only once a load has failed. */

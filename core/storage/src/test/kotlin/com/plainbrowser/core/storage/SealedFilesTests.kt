@@ -3,6 +3,7 @@ package com.plainbrowser.core.storage
 import com.plainbrowser.core.storage.KeyRefusal.Reason
 import com.plainbrowser.core.storage.SealedFiles.Answer
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -184,6 +185,17 @@ class SealedFilesTests {
         assertEquals(listOf(Answer.Refused, Answer.Lost), List(2) { phone.Start().sealed.read<String>("a") { null } })
     }
 
+    /** A file key that nobody needs is found without reading what it sealed. */
+    @Test fun onlyTheHeadsOfTheFilesAreReadForTheirKeys() = withPhone { phone ->
+        phone.Start().sealed.put("a", "x")
+        phone.keys.make("plain.tab-state.7", worksWhileLocked = false)
+        RandomAccessFile(phone.a, "rw").use { it.setLength(3L shl 30) }
+        phone.keys.make("plain.tab-state.9", worksWhileLocked = false)
+        // Who reads the whole file runs out of memory.
+        assertNull(fails { phone.Start().sealed.tidy() }?.javaClass)
+        assertEquals(names(1, 9), phone.keys.there.keys)
+    }
+
     // Keys
 
     /** Two files under one key, and one of them is damaged. The other still opens after the first is given up. */
@@ -313,6 +325,30 @@ class SealedFilesTests {
             assertEquals("Refused", runCatching { sealed.text("a") }.getOrElse { it.toString() })
         }
         assertEquals("one", phone.Start().sealed.text("a"))
+    }
+
+    /** A Keystore that gives a wrong key once, of the right length. The next question has the right answer, for this file and for the others under that key. */
+    @Test fun aWrongKeyIsNotKept() = withPhone { phone ->
+        phone.Start().sealed.apply { put("a", "one"); put("b", "two") }
+        var isWrong = true
+        val keys = object : WrappingKeys by phone.keys {
+            override fun open(name: String, sealed: ByteArray, bound: ByteArray) =
+                phone.keys.open(name, sealed, bound).also { if (isWrong && name.endsWith(".1")) { it[0]++; isWrong = false } }
+        }
+        val sealed = SealedFiles("tab-state", keys, KeyLosses { phone.folder }) { phone.folder.resolve("TabState") }
+        assertEquals(listOf("one", "two"), listOf(sealed.text("a"), sealed.text("b")))
+        assertFalse(isWrong || phone.record.exists())
+    }
+
+    /** What is too large for this Plain may be right for a later one, which says so in the header. */
+    @Test fun aLargeFileOfALaterPlainStays() = withPhone { phone ->
+        phone.Start().sealed.put("a", "x".repeat(2000))
+        fun start() = phone.Start(largest = 1000).sealed
+        val bytes = phone.a.readBytes()
+        phone.a.writeBytes(bytes.copyOf().also { it[4] = 2 })
+        repeat(3) { assertEquals("Refused", start().text("a")) }
+        phone.a.writeBytes(bytes)
+        assertEquals(listOf("Refused", "Lost"), List(2) { start().text("a") }, "its content is whole, and nobody has looked at it")
     }
 
     /** A maker's Keystore that seals what it cannot open. */

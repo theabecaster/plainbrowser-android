@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
+import org.junit.jupiter.api.assertDoesNotThrow
 
 class EnginePoolTests {
     private val engine = FakeEngine()
@@ -1126,7 +1127,7 @@ class EnginePoolTests {
                     isLoading = true
                     tells {
                         tab.reload()
-                        page.begins()
+                        page.setsOut()
                     }
                 }
                 Event.Comes, Event.IsLoaded -> {
@@ -1275,7 +1276,7 @@ class EnginePoolTests {
             time.pass(30.seconds)
             assertEquals(0, parent.cover(tab), name)
             tab.load("https://next.example/")
-            page.begins()
+            page.setsOut()
             page.comes(isLoading = true)
             time.pass(30.seconds)
             assertEquals(0, parent.cover(tab), "$name: the next one is there, not drawn")
@@ -1403,7 +1404,7 @@ class EnginePoolTests {
             way(tab)
             assertTrue(engine.heard().any { it.startsWith(page.name) }, name)
             val before = parent.uncoverings
-            page.begins()
+            page.setsOut()
             assertTrue(window.isAwaited, name)
             page.fails()
             assertEquals(before + 1, parent.uncoverings, "$name: who waits is told")
@@ -1885,7 +1886,7 @@ class EnginePoolTests {
         a.load("https://b.example/file.zip")
         page(0).comesToNothing()
         assertEquals("https://a.example/" to false, a.state.value.run { address to isLoading })
-        page(0).comes("New")
+        page(0).goesTo("https://a.example/")
         a.reload()
         assertEquals("page 0 reloads", engine.said.last())
     }
@@ -2502,6 +2503,41 @@ class EnginePoolTests {
         assertEquals(listOf(address("c"), address("b"), address("a")), a.historySteps(forward = false).map { it.address })
     }
 
+    /** Https has failed it, and the person wants something else before the page comes in the clear. Then it comes after all. */
+    @Test fun whatWasToReplaceAnErrorPageTakesItsPlaceAlsoAfterTheNextWish() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        val page = page(0)
+        page.comes()
+        tab.load("http://x.example/")
+        page.events.goesOn(page.under)
+        page.begins(isAgain = true, isByPage = false)
+        val late = page.under
+        page.goesTo("https://x.example/", hasFailed = true, by = late)
+        tab.load(address("b"))
+        val wish = page.under
+        page.list = page.list.dropLast(1) + "http://x.example/"
+        page.events.listed(page.list.map { PageHistory.Entry("", it) }, page.list.lastIndex, isAnother = true, isForm = false, navigation = late)
+        assertEquals(listOf(address("a"), "http://x.example/") to 1, tab.restoration()!!.run { entries.map { it.address } to current })
+        page.goesTo(address("b"), isAsked = true, by = wish)
+        assertEquals(listOf(address("a"), "http://x.example/", address("b")) to 2, tab.restoration()!!.run { entries.map { it.address } to current })
+    }
+
+    /** The engine still has the load of Back, and a link that leads to no page ends before the page is loaded again. */
+    @Test fun afterAReloadBackCountsFromThePageThatIsThere() {
+        val a = discarded()
+        show(a)
+        page(1).comes()
+        a.goBack()
+        a.reload()
+        page(1).follows()
+        page(1).begins()
+        page(1).events.cameToNothing(page(1).under)
+        a.goBack()
+        assertEquals(2, engine.heard().count { "loads ${address("b")}" in it })
+    }
+
     @Test fun aStopOnTheWayFromAnExpiredPageShowsItAgain() {
         val a = discarded(isForm = true)
         show(a)
@@ -2659,7 +2695,9 @@ class EnginePoolTests {
         tab.stop()
         tab.comesBack(stored(listOf(first, last), 1))
         assertEquals(address("c"), page(0).address)
+        page(0).comes()
         assertEquals("c back=true forward=false", tab.reach)
+        assertEquals(listOf(address("a")), tab.historySteps(forward = false).map { it.address })
     }
 
     @Test fun aStepThatIsStoppedBeforeTheEngineIsThereLeavesTheTab() {
@@ -2675,23 +2713,891 @@ class EnginePoolTests {
         // The engine is not there yet.
         val tab = pool.makeTab(address = address("b"), title = "B", isAwaited = true).also(::show)
         tab.waitsNoLonger()
-        assertTrue(tab.comesBack(stored(listOf(first, answer), 1)))
+        assertFalse(tab.comesBack(stored(listOf(first, answer), 1)))
         start()
         assertEquals("b back=true forward=false expired", tab.reach)
         assertEquals(0, engine.pages.size)
     }
 
-    @Test fun aFileThatComesAfterTheLoadHasBegunChangesNothing() {
+    /** The load goes on as it is: what the page before had kept is not given to it, and nothing loads again. */
+    @Test fun aFileThatComesAfterTheLoadHasBegunPutsItsPagesBehind() {
+        start()
+        val file = stored(listOf(first, answer, last, PageEntry(address("d"), "D")), 2, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]""")
+        for (isThere in listOf(false, true)) for ((asked, back) in listOf(null to listOf("b", "a"), address("x") to listOf("c", "b", "a"))) {
+            val tab = pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            asked?.let(tab::load)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            assertEquals(asked ?: address("c"), page.address)
+            engine.heard()
+            if (isThere) page.comes()
+            assertEquals(isThere, tab.comesBack(file))
+            if (!isThere) page.comes()
+            assertEquals(if (asked == null) "c back=true forward=true" else "x back=true forward=false", tab.reach)
+            assertEquals(back.map(::address), tab.historySteps(forward = false).map { it.address })
+            assertNull(tab.restoration()!!.run { scroll ?: storage })
+            assertTrue(engine.heard().none { "loads" in it })
+            page.goesTo(address("y"))
+            tab.goBack()
+            assertTrue(engine.heard().any { it.endsWith(" back") }, "its own pages are the engine's")
+            page.isAt(0)
+            tab.goBack()
+            assertEquals(if (asked == null) "b back=true forward=true expired" else "c back=true forward=true", tab.reach)
+        }
+    }
+
+    @Test fun aFileThatComesLateAndSaysNothingChangesNothing() {
         val tab = awaited()
         tab.waitsNoLonger()
-        assertEquals(1, engine.pages.size, "it comes by its address")
-        assertEquals(address("c"), page(0).address)
-        engine.heard()
-        assertFalse(tab.comesBack(stored(listOf(first, answer), 1)))
+        assertFalse(tab.comesBack(null))
+        assertFalse(tab.comesBack(TabRestorationState(address("x"), "X")))
         page(0).comes()
         assertEquals("c back=false forward=false", tab.reach)
-        assertEquals(1, engine.pages.size)
-        assertTrue(engine.heard().none { "loads" in it }, "nothing is loaded again")
+    }
+
+    /** All views are in use, so the page that was asked for waits until its tab shows. */
+    @Test fun aFileThatComesLateTakesNoPlaceOfWhatWasAskedFor() {
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate, mostPages = 1)
+        show(tab("a"))
+        start()
+        val tab = pool.makeTab(address = address("c"), title = "C", isAwaited = true)
+        tab.load(address("x"))
+        tab.waitsNoLonger()
+        assertFalse(tab.state.value.isLoading)
+        assertFalse(tab.comesBack(stored(listOf(first, last), 1)))
+        assertEquals(address("x"), tab.state.value.address)
+        assertEquals(1, tab.restoration()!!.current, "the page that it had, until the next is there")
+        show(tab)
+        val page = engine.pages.last()
+        assertEquals(address("x"), page.address)
+        page.comes()
+        assertEquals(listOf(address("c"), address("a")), tab.historySteps(forward = false).map { it.address })
+    }
+
+    /** As on the iPhone: what stood in for a file that did not open gives way only to a page that the person went to. */
+    @Test fun whereThePersonWentOnAndWhereThePageDid() {
+        val clock = TestTimeSource()
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell().apply { owned += "https://app.example/" }, FakeProfiles().gate, clock = clock)
+        start()
+        val ways = mapOf<String, Pair<Boolean, (EngineTab, FakePage) -> Unit>>(
+            "its own script" to (false to { _, page -> page.goesTo(address("b")) }),
+            "a page loaded again" to (false to { tab, page -> tab.reload(); page.isAt(page.at) }),
+            "a button of the page that loads it again" to (false to { _, page -> page.events.tapped(); page.begins(isReload = true); page.isAt(page.at) }),
+            "a button of the page that loads it again, and its server sends it on" to (false to { _, page -> page.events.tapped(); page.begins(isReload = true); page.goesTo(address("b")) }),
+            "a tap, and Back at the end of the list, and a script" to (false to { tab, page -> page.events.tapped(); tab.goBack(); page.goesTo(address("b")) }),
+            "a link that came to nothing, and a script" to (false to { _, page -> page.follows(); page.begins(); page.comesToNothing(); page.goesTo(address("b")) }),
+            "a link to a file while the page still loads, and a script" to (false to { _, page -> page.comes(isLoading = true); page.follows(); page.begins(); page.events.cameToNothing(page.under); page.goesTo(address("b")) }),
+            "a link that the rules refuse, and a script" to (false to { _, page -> page.follows(); page.events.refused(address("x"), isThere = false, EngineViewEvents.LINK); page.goesTo(address("b")) }),
+            "a load that was stopped, and a script" to (false to { tab, page -> tab.load(address("x")); tab.stop(); page.goesTo(address("b")) }),
+            "a load that no page comes of, and a script" to (false to { tab, page -> tab.load("javascript:1"); page.goesTo(address("b")) }),
+            "Back at the end of the list, and a script" to (false to { tab, page -> tab.goBack(); tab.goForward(); page.goesTo(address("b")) }),
+            "a pick that the page does not follow, and a script" to (false to { tab, page -> tab.go(HistoryStep("B", address("b"), 1, Any())); page.goesTo(address("b")) }),
+            "a link to the page itself, whose script goes on before it is all there" to (false to { _, page -> page.follows(); page.begins(); page.isThereAgain(); page.goesTo(address("b")) }),
+            "a tap that changes the page, and later a script" to (false to { _, page -> page.events.tapped(); page.rewrites(address("b")); clock += 2.seconds; page.goesTo(address("d")) }),
+            "a script whose page comes as a tapped link sets out" to (false to { _, page ->
+                page.begins()
+                val script = page.under
+                page.follows()
+                page.begins()
+                page.goesTo(address("b"), by = script)
+                page.comesToNothing()
+            }),
+            "a link, and a script that ends before it comes" to (true to { _, page ->
+                page.follows()
+                page.begins()
+                val link = page.under
+                page.begins()
+                page.events.cameToNothing(page.under)
+                page.goesTo(address("b"), by = link)
+            }),
+            "a link that ends before the engine has begun with it, and a script" to (false to { _, page -> page.follows(); page.events.cameToNothing(); page.goesTo(address("b")) }),
+            "a button that leads to no page, and a script" to (false to { _, page -> page.events.tapped(); page.begins(); page.comesToNothing(); page.goesTo(address("b")) }),
+            "a script's page that fails beside a tapped link, and is loaded again" to (false to { tab, page ->
+                page.begins()
+                val script = page.under
+                page.follows()
+                page.begins()
+                page.events.failed(script)
+                page.events.cameToNothing(script)
+                page.events.changed(PageState(address("x"), failure = failure("x")))
+                tab.reload()
+                page.comes()
+            }),
+            "the address bar, and a script before the engine begins with it" to (true to { tab, page ->
+                page.beginsAtOnce = false
+                tab.load(address("x"))
+                page.begins()
+                page.beginsWithIt()
+                page.comes()
+            }),
+            "the address bar, which the rules stop, and Reload" to (true to { tab, page ->
+                page.beginsAtOnce = false
+                tab.load(address("x"))
+                page.events.refused(address("x"), isThere = false, EngineViewEvents.ASKED)
+                page.events.changed(PageState(address("x"), failure = PageFailure(address("x"), LoadFailure.BlockedByPlain, isOverPage = true, 1)))
+                page.beginsAtOnce = true
+                tab.reload()
+                page.comes()
+            }),
+            "a load that was stopped, and a script's that the rules stop, and Reload" to (false to { tab, page ->
+                page.beginsAtOnce = false
+                tab.load(address("x"))
+                tab.stop()
+                page.events.refused(address("b"), isThere = false)
+                page.events.changed(PageState(address("b"), failure = PageFailure(address("b"), LoadFailure.BlockedByPlain, isOverPage = true, 1)))
+                page.beginsAtOnce = true
+                tab.reload()
+                page.comes()
+            }),
+            "a link to a file beside a script" to (false to { _, page ->
+                page.begins()
+                val script = page.under
+                page.follows()
+                page.begins()
+                page.events.cameToNothing(page.under)
+                page.goesTo(address("b"), by = script)
+            }),
+            "a link that an app took, and a form that a script sends" to (false to { _, page ->
+                page.events.tapped()
+                assertTrue(page.events.appTakes("https://app.example/", hasGesture = true, isRedirect = false, isSameLoad = false))
+                clock += 2.seconds
+                page.events.followsLink()
+                page.goesTo(address("b"), isForm = true)
+            }),
+            "a script's link that is asked for over https" to (false to { _, page -> page.begins(); page.triesOverHttps(hasBegun = true); page.goesTo(address("b")) }),
+            "a link that comes to nothing, and a script's that is asked for over https" to (false to { _, page -> page.follows(); page.begins(); page.comesToNothing(); page.triesOverHttps(); page.goesTo(address("b")) }),
+            "a script some seconds after a touch" to (false to { _, page -> page.leads(); page.goesTo(address("b")) }),
+            "a tap, and Reload that leads elsewhere" to (false to { tab, page -> page.events.tapped(); tab.reload(); page.events.begins(isByPage = false, isReload = true); page.begins(); page.goesTo(address("b")) }),
+            "a button of the page that goes back" to (false to { _, page -> page.goesTo(address("b")); page.events.tapped(); page.begins(isStep = true); page.isAt(0) }),
+            "the address bar" to (true to { tab, page -> tab.load(address("x")); page.comes() }),
+            "the address bar, while the page changes itself" to (true to { tab, page -> tab.load(address("x")); page.events.begins(isByPage = true, isInside = true); page.comes() }),
+            "a link" to (true to { _, page -> page.follows(); page.begins(); page.goesTo(address("b")) }),
+            "a link that the engine tells after its begin" to (true to { _, page -> page.begins(); page.follows(hasBegun = true); page.goesTo(address("b")) }),
+            "a link that is asked for over https" to (true to { _, page -> page.follows(); page.triesOverHttps(); page.goesTo(address("b")) }),
+            "one that the engine tells after its begin" to (true to { _, page -> page.events.tapped(); page.begins(); page.leads(hasBegun = true); page.triesOverHttps(hasBegun = true); page.goesTo(address("b")) }),
+            "one that comes back from https" to (true to { _, page -> page.follows(); page.triesOverHttps(); page.events.goesOn(page.under); page.begins(isAgain = true); page.goesTo(address("b")) }),
+            "one in the place of the engine's error page" to (true to { _, page -> page.follows(); page.triesOverHttps(); page.events.goesOn(page.under); page.begins(isAgain = true, isByPage = false); page.goesTo(address("b")) }),
+            "a link whose page first writes its own address anew" to (true to { _, page -> page.events.tapped(); page.rewrites(address("b")); page.leads(); page.goesTo(address("d")) }),
+            "a link whose page writes its address anew as it leaves" to (true to { _, page -> page.follows(); page.rewrites(address("b")); page.goesTo(address("d")) }),
+            "a button that writes the address anew and sends a form" to (true to { _, page -> page.events.tapped(); page.rewrites(address("b")); page.goesTo(address("d"), isForm = true) }),
+            "the address bar, whose page fails and is loaded again" to (true to { tab, page ->
+                tab.load(address("x"))
+                page.fails(PageFailure(address("x"), LoadFailure.NotPrivate, isOverPage = true, 1))
+                tab.reload()
+                page.comes()
+            }),
+            "a link whose page fails and is loaded again" to (true to { tab, page ->
+                page.follows()
+                page.begins()
+                page.fails(PageFailure(address("x"), LoadFailure.NotPrivate, isOverPage = true, 1))
+                tab.reload()
+                page.comes()
+            }),
+            "a script's page that fails and is loaded again" to (false to { tab, page ->
+                page.begins()
+                page.fails(PageFailure(address("x"), LoadFailure.NotPrivate, isOverPage = true, 1))
+                tab.reload()
+                page.comes()
+            }),
+            "a form" to (true to { _, page -> page.events.tapped(); page.goesTo(address("b"), isForm = true) }),
+            "a form while the page still loads" to (true to { _, page -> page.comes(isLoading = true); page.events.tapped(); page.goesTo(address("b"), isForm = true) }),
+            "a form with its own address" to (true to { _, page -> page.events.tapped(); page.answersInPlace() }),
+            "Back" to (true to { tab, page -> page.goesTo(address("b")); tab.goBack(); page.isAt(0) }),
+        )
+        for ((what, way) in ways) {
+            val tab = pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            assertFalse(tab.cannotRead())
+            val page = engine.pages.last()
+            page.comes()
+            assertFalse(tab.file.mayWrite, "the page that came back")
+            way.second(tab, page)
+            assertEquals(way.first, tab.file.mayWrite, what)
+        }
+        val tab = pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+        tab.load(address("x"))
+        tab.stop()
+        val _ = tab.cannotRead()
+        engine.pages.last().comes()
+        assertFalse(tab.file.mayWrite, "a load that was stopped before the file was read")
+    }
+
+    // --- What a load is stays with it: it stands in for the page of the file, or the person asked for it ---
+
+    private val kinds get() = listOf(PageEntry.Kind.Page, PageEntry.Kind.Form, PageEntry.Kind.Page)
+    private fun EngineTab.list() = restoration()!!.run { entries.joinToString("") { it.address.removePrefix("https://").take(1) } + " $current" }
+    private fun failure(name: String) = PageFailure(address(name), LoadFailure.NotPrivate, isOverPage = true, 1)
+
+    /** Two pages of the file have its address. Which one it stands for is settled as the file opens, and no step moves that. */
+    @Test fun aStandInStaysThatOfItsOwnEntryWhenAStepIsAskedFor() {
+        val tab = awaited("a")
+        tab.waitsNoLonger()
+        val standIn = page(0).under
+        assertFalse(tab.comesBack(stored(listOf(first, last, first), 2)))
+        tab.goBack()
+        page(0).goesTo(address("a"), by = standIn)
+        assertEquals("aca 2", tab.list())
+    }
+
+    /** The rules stop the link that was tapped, and then a script of the page goes on. */
+    @Test fun aTapOnALinkThatWasStoppedIsNoneForAScript() {
+        val tab = awaited()
+        assertFalse(tab.cannotRead())
+        val page = page(0)
+        page.comes()
+        page.follows()
+        page.events.refused(address("x"), isThere = false, EngineViewEvents.LINK)
+        page.goesTo(address("y"))
+        assertFalse(tab.file.mayWrite)
+    }
+
+    @Test fun aTapBeforeAStopIsNoneForAScript() {
+        val tab = awaited()
+        assertFalse(tab.cannotRead())
+        val page = page(0)
+        page.comes()
+        page.events.tapped()
+        tab.stop()
+        page.goesTo(address("y"))
+        assertFalse(tab.file.mayWrite)
+    }
+
+    /** The person touched the page before, and not the one that goes on by itself. */
+    @Test fun aTapIsOfThePageThatWasThere() {
+        val tab = awaited()
+        assertFalse(tab.cannotRead())
+        val page = page(0)
+        page.comes()
+        page.begins()
+        page.events.tapped()
+        page.goesTo(address("x"))
+        page.goesTo(address("y"))
+        assertFalse(tab.file.mayWrite)
+    }
+
+    /** The engine goes to a place inside the page without a load, and then nothing that was asked for is still to come. */
+    @Test fun anAddressInsideThePageIsNotAskedForAgain() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        val page = page(0)
+        page.comes()
+        page.beginsAtOnce = false
+        tab.load("${address("a")}#part")
+        val inside = Any()
+        page.events.begins(isByPage = false, isInside = true, navigation = inside)
+        assertEquals(1, tab.file.underWay, "until it is there")
+        page.list += "${address("a")}#part"
+        page.at++
+        page.events.listed(page.list.map { PageHistory.Entry("", it) }, page.at, isAsked = true, navigation = inside)
+        assertNull(tab.file.coming)
+        assertEquals(0, tab.file.underWay)
+    }
+
+    /** Its first page failed, and the view has loaded it again by itself before the file is read. */
+    @Test fun aFailedStandInThatIsLoadedAgainStandsInStill() {
+        val tab = awaited("b")
+        tab.waitsNoLonger()
+        page(0).fails(failure("b"))
+        tab.reload()
+        page(0).comes()
+        assertTrue(tab.comesBack(stored(listOf(first, answer, last), 1)))
+        assertEquals("abc 1", tab.list())
+        assertEquals(kinds, tab.restoration()!!.entries.map { it.kind })
+    }
+
+    /** What the person asked for failed, and its view went. It is loaded anew as what it was, also in a tab that never had an address. */
+    @Test fun whatThePersonAskedForIsThatAlsoWhenItIsLoadedAgain() {
+        start()
+        for (name in listOf("c", null)) for (isThere in listOf(false, true)) for (reloads in listOf(false, true)) {
+            val tab = pool.makeTab(address = name?.let(::address), isAwaited = true).also(::show)
+            tab.load(address("x"))
+            tab.waitsNoLonger()
+            engine.pages.last().fails(failure("x"))
+            show(null)
+            pool.giveBackMemory()
+            if (reloads) tab.reload()
+            show(tab)
+            val page = engine.pages.last()
+            assertEquals(address("x"), page.address)
+            if (isThere) page.comes()
+            assertEquals(isThere, tab.comesBack(stored(listOf(first, last), 0)))
+            if (!isThere) page.comes()
+            assertEquals("ax 1", tab.list(), "$name $isThere $reloads")
+        }
+    }
+
+    /** The file does not open, and the page is stopped before it comes. Reload alone is no going on, and never takes the place of the file. */
+    @Test fun aReloadWithoutATypedAddressLeavesTheUnreadFile() {
+        val tab = awaited()
+        assertFalse(tab.cannotRead())
+        tab.stop()
+        tab.reload()
+        page(0).comes()
+        assertEquals(address("c"), tab.state.value.address)
+        assertFalse(tab.file.mayWrite)
+    }
+
+    /** The same with the tab's own address typed before the stop: that is over, and the tab is back on what stands in for its file. */
+    @Test fun aReloadAfterATypedAddressThatWasStoppedIsOfWhatStandsIn() {
+        val tab = awaited()
+        assertFalse(tab.cannotRead())
+        tab.load(address("c"))
+        tab.stop()
+        tab.reload()
+        page(0).comes()
+        assertEquals(address("c"), tab.state.value.address)
+        assertFalse(tab.file.mayWrite)
+    }
+
+    /** As before, and the file does not open: they have gone on. */
+    @Test fun whatThePersonAskedForIsTheirsInTheNextViewToo() {
+        start()
+        for (reloads in listOf(false, true)) {
+            val tab = pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            tab.load(address("x"))
+            tab.waitsNoLonger()
+            engine.pages.last().fails(failure("x"))
+            show(null)
+            pool.giveBackMemory()
+            if (reloads) tab.reload()
+            show(tab)
+            engine.pages.last().comes()
+            val _ = tab.cannotRead()
+            assertTrue(tab.file.mayWrite, "$reloads")
+        }
+    }
+
+    /** What the person asked for failed, and its view went after the file was read. The next view brings the page of the file, and that is no wish. */
+    @Test fun thePageOfTheFileComesInTheNextViewAsItself() {
+        start()
+        val tab = pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+        tab.load(address("x"))
+        tab.waitsNoLonger()
+        engine.pages.last().fails(failure("x"))
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals(address("x"), tab.state.value.address, "a failure is said of its own address")
+        show(null)
+        pool.giveBackMemory()
+        show(tab)
+        val page = engine.pages.last()
+        assertEquals(address("c"), page.address)
+        page.comes()
+        assertEquals("ac 1", tab.list())
+    }
+
+    /** The view went while it was on its way, and then the file came. */
+    @Test fun whatThePersonAskedForOutlivesItsView() {
+        start()
+        val tab = awaited()
+        tab.waitsNoLonger()
+        tab.load(address("x"))
+        show(null)
+        pool.giveBackMemory()
+        tab.comesBack(stored(listOf(first, last), 0))
+        show(tab)
+        val page = engine.pages.last()
+        assertEquals(address("x"), page.address)
+        page.comes()
+        assertEquals("ax 1", tab.list())
+    }
+
+    /** Not only once everything of the page is there: what comes until then has to go on from it. */
+    @Test fun theEngineLetsGoOfItsListAsThePageComes() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(first, last), 1))
+        engine.heard()
+        page(0).comes(isLoading = true)
+        assertTrue(engine.heard().any { it.endsWith(" lets go of its list") })
+    }
+
+    /** The file says that it is the first one, while it is still on its way. */
+    @Test fun aStandInOnItsWayIsAlreadyInItsPlace() {
+        val tab = awaited("a")
+        tab.waitsNoLonger()
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals("a back=false forward=true", tab.reach)
+    }
+
+    /** The person wants another page just as the first one comes. */
+    @Test fun aStandInThatComesAfterAWishStandsInStill() {
+        val tab = awaited()
+        tab.waitsNoLonger()
+        val standIn = page(0).under
+        tab.load(address("x"))
+        page(0).events.listed(listOf(PageHistory.Entry("C", address("c"))), 0, isAnother = true, isForm = false, navigation = standIn)
+        assertTrue(tab.comesBack(stored(listOf(first, last, answer), 1)))
+        assertEquals("acb 1", tab.list())
+        assertFalse(tab.file.isOwed)
+    }
+
+    /** The page is the same one under an address of its own making: a form's answer stays one. A page that it goes on to, or that a server sends on, is another. */
+    @Test fun aStandInUnderAnotherAddress() {
+        start()
+        val ways = mapOf<String, Triple<String, Boolean, (FakePage) -> Unit>>(
+            "it writes its address anew" to Triple("adc 1", true) { page -> page.comes(); page.rewrites(address("d")) },
+            "and is loaded again under that" to Triple("adc 1", true) { page -> page.comes(); page.rewrites(address("d")); page.begins(isReload = true, isByPage = false); page.isAt(0) },
+            "a server sends it on" to Triple("adc 1", false) { page -> page.address = address("d"); page.comes() },
+            "another page takes its place" to Triple("adc 1", false) { page -> page.comes(); page.replacedBy(address("d")) },
+        )
+        for ((what, way) in ways) {
+            val tab = pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            way.third(engine.pages.last())
+            assertTrue(tab.comesBack(stored(listOf(first, answer, last), 1)))
+            assertEquals(way.first to way.second, tab.list() to (tab.restoration()!!.entries[1].kind == PageEntry.Kind.Form), what)
+        }
+    }
+
+    /** The address of the tab and its file name two places. The failure stands for the one that was asked for. */
+    @Test fun aFormThatFailedIsNotAskedForAgainWhereverTheFileStands() {
+        val tab = awaited("b")
+        tab.waitsNoLonger()
+        page(0).fails(failure("b"))
+        engine.heard()
+        assertFalse(tab.comesBack(stored(listOf(first, answer, last), 2)))
+        assertNotNull(tab.state.value.failure)
+        tab.reload()
+        assertEquals("b back=true forward=true expired", tab.reach)
+        assertTrue(engine.heard().none { "loads" in it || "reloads" in it })
+    }
+
+    /** The engine has a page at the address of a form that is not its answer, or its own error page. Nothing of Plain's asks for that again. */
+    @Test fun aPageOfAFormThatCameByItsAddressIsNotItsAnswer() {
+        start()
+        for (hasFailed in listOf(false, true)) for (isLate in listOf(false, true)) for (way in listOf("Reload", "without the cache", "Back", "a pick", "a start")) {
+            val tab = pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            if (isLate) page.comes(hasFailed = hasFailed)
+            assertEquals(isLate, tab.comesBack(stored(listOf(first, answer, last), 1)))
+            if (!isLate) page.comes(hasFailed = hasFailed)
+            assertEquals("abc 1", tab.list())
+            engine.heard()
+            when (way) {
+                "Reload" -> tab.reload()
+                "without the cache" -> tab.reloadFromOrigin()
+                "Back" -> { page.goesTo(address("x")); tab.goBack() }
+                "a pick" -> { page.goesTo(address("x")); tab.go(tab.historySteps(forward = false).first()) }
+                else -> {
+                    val stored = tab.restoration()
+                    pool.close(tab)
+                    val next = pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+                    next.comesBack(stored)
+                    assertEquals("b back=true forward=true expired", next.reach)
+                    continue
+                }
+            }
+            val said = engine.heard()
+            assertEquals("b back=true forward=true expired", tab.reach, "$way $hasFailed $isLate")
+            assertTrue(said.none { "loads" in it || it.endsWith(" back") || "goes to" in it }, "$way $hasFailed $isLate: $said")
+        }
+    }
+
+    /** The engine has it, and asks the person itself before it sends a form again. Its error page is none. */
+    @Test fun onlyAnAnswerThatTheEngineHasIsLoadedAgain() {
+        start()
+        for (hasFailed in listOf(false, true)) {
+            val tab = tab("a").also(::show)
+            val page = engine.pages.last()
+            page.comes()
+            page.goesTo(address("b"), isForm = true, hasFailed = hasFailed)
+            engine.heard()
+            tab.reload()
+            assertEquals(!hasFailed, engine.heard().any { it.endsWith(" reloads") })
+            assertEquals(hasFailed, tab.state.value.isExpired)
+        }
+    }
+
+    /** The file says where the tab was, and a Reload before that is no wish for its address. */
+    @Test fun aReloadBeforeTheFileIsReadAsksForNothing() {
+        val tab = awaited("z")
+        tab.reload()
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals(address("c"), page(0).address)
+        page(0).comes()
+        assertEquals("ac 1", tab.list())
+    }
+
+    /** Nobody sees the tab yet, and what the person wants comes as soon as its file is read. */
+    @Test fun aWishOfATabInTheBackWaitsForItsFile() {
+        start()
+        val tab = pool.makeTab(address = address("c"), isAwaited = true)
+        assertDoesNotThrow { tab.load(address("x")) }
+        assertEquals(0, engine.pages.size)
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals(listOf(address("x")), engine.pages.map { it.address })
+    }
+
+    /** What the person wants next leads to no page, and the page of before still comes. It is the one that the list has. */
+    @Test fun aStandInThatComesAfterAWishThatEndedIsNoSecondEntry() {
+        start()
+        val tab = pool.makeTab(address = address("c"), isAwaited = true)
+        window.show(listOf(tab))
+        tab.comesBack(stored(listOf(first, last), 1))
+        val standIn = page(0).under!!
+        tab.load(address("x"))
+        page(0).events.cameToNothing(page(0).under)
+        page(0).goesTo(last.address, isAsked = true, by = standIn)
+        assertEquals(listOf(first.address, last.address) to 1, tab.restoration()!!.run { entries.map { it.address } to current })
+    }
+
+    /** The view has begun with what the person wants next, and then the page of before comes, or a page that Back led to. The list goes on with it. */
+    @Test fun aPageThatComesAfterAWishIsTheListsOwn() {
+        start()
+        for (isBack in listOf(false, true)) for (ends in listOf("before", "after")) {
+            val tab = pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            tab.comesBack(stored(listOf(first, last), 1))
+            val page = engine.pages.last()
+            if (isBack) page.comes()
+            if (isBack) tab.goBack()
+            val one = page.under
+            tab.load(address("x"))
+            val wish = page.under
+            fun ends() {
+                page.events.cameToNothing(wish)
+                page.events.changed(PageState(page.address))
+            }
+            if (ends == "before") ends()
+            page.goesTo(address(if (isBack) "a" else "c"), by = one)
+            if (ends == "after") ends()
+            page.goesTo(address("d"))
+            assertEquals(if (isBack) "ad 1" else "acd 2", tab.list(), "$isBack $ends")
+        }
+    }
+
+    /** The page of the file is there, and the load that brought it stands for nothing that comes later. */
+    @Test fun aLoadThatNobodyAskedForIsAFurtherPage() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(first, last), 1))
+        val page = page(0)
+        page.comes()
+        page.goesTo(address("d"))
+        page.begins(isByPage = false)
+        page.goesTo(address("e"))
+        assertEquals("acde 3", tab.list())
+    }
+
+    /** The person lets a stopped page through, and has gone nowhere by that. */
+    @Test fun aStoppedPageThatIsLetThroughLeavesTheUnreadFile() {
+        for ((isThere, isSentOn) in listOf(false to false, true to false, true to true)) {
+            val tab = if (engine.pages.isEmpty()) awaited() else pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            val _ = tab.cannotRead()
+            val page = engine.pages.last()
+            if (isThere) page.comes()
+            page.events.refused(address("c"), isThere, page.under)
+            page.events.changed(PageState(address("c"), failure = PageFailure(address("c"), LoadFailure.BlockedByPlain, isOverPage = !isThere, 1)))
+            tab.owesReload(PageOrigin.of(address("c")))
+            engine.heard()
+            tab.reloadOwed()
+            assertTrue(engine.heard().any { it.endsWith(" loads ${address("c")}") }, "$isThere")
+            if (isSentOn) page.goesTo(address("d"), isAsked = true, by = page.under) else if (isThere) page.comesInPlace() else page.comes()
+            assertEquals(TabFile.State.Unreadable, tab.file.state, "$isThere $isSentOn")
+        }
+    }
+
+    private fun EngineTab.kindOf(place: Int) = restoration()!!.entries[place].kind
+
+    /** Neither a page that is loaded again nor one that Back brings says anew what it is. */
+    @Test fun aFormStaysOneHoweverItsPageComesAgain() {
+        start()
+        for (isBack in listOf(false, true)) for (hasFailed in listOf(false, true)) {
+            val tab = tab("a").also(::show)
+            val page = engine.pages.last()
+            page.comes()
+            page.goesTo(address("b"), isForm = true)
+            if (isBack) page.goesTo(address("c"))
+            if (isBack) tab.goBack() else tab.reload()
+            page.isAt(1, hasFailed)
+            assertEquals(PageEntry.Kind.Form, tab.kindOf(1))
+            engine.heard()
+            tab.reload()
+            assertEquals(hasFailed, tab.state.value.isExpired, "$isBack $hasFailed")
+            assertEquals(!hasFailed, engine.heard().any { it.endsWith(" reloads") }, "$isBack $hasFailed")
+        }
+    }
+
+    /** The engine's own error page stood there, and then the page itself loads again. */
+    @Test fun aFormWhoseAnswerCameBackHasIt() {
+        val tab = tab("a").also(::show)
+        start()
+        val page = page(0)
+        page.comes()
+        page.goesTo(address("b"), isForm = true)
+        tab.reload()
+        page.isAt(1, hasFailed = true)
+        page.begins(isReload = true)
+        page.isAt(1)
+        engine.heard()
+        tab.reload()
+        assertTrue(engine.heard().any { it.endsWith(" reloads") })
+    }
+
+    /** Its server had a bad certificate as it was loaded again. The page before is there still, and the address alone is never asked for. */
+    @Test fun aFormThatFailedAsItWasLoadedAgainIsLoadedAgainAsOne() {
+        val tab = tab("a").also(::show)
+        start()
+        val page = page(0)
+        page.comes()
+        page.goesTo(address("b"), isForm = true)
+        tab.reload()
+        page.begins(isReload = true, isByPage = false)
+        page.fails(failure("b"))
+        engine.heard()
+        tab.reload()
+        assertNull(tab.state.value.failure, "the view loads the address of a failure that it shows")
+        assertEquals(listOf(true), engine.heard().map { it.endsWith(" reloads") })
+    }
+
+    /** What a person types is a page like any other, also where a form stood. */
+    @Test fun anAddressThatIsTypedOverAFormIsAPage() {
+        for (isAnswered in listOf(false, true)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            page.comes()
+            tab.comesBack(stored(listOf(first, answer, last), 1))
+            if (isAnswered) page.answersInPlace()
+            tab.load(address("b"))
+            page.comesInPlace()
+            assertEquals(PageEntry.Kind.Page, tab.kindOf(1))
+            engine.heard()
+            tab.reload()
+            assertTrue(engine.heard().any { it.endsWith(" reloads") })
+        }
+    }
+
+    /** The form was sent from the page that stands in, and only then the file says that a form was there. */
+    @Test fun aFormThatIsAnsweredBeforeTheFileIsReadHasItsAnswer() {
+        for ((hasFailed, isTyped) in listOf(false to false, true to false, false to true)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            page.comes()
+            page.answersInPlace(hasFailed)
+            if (isTyped) tab.load(address("b"))
+            if (isTyped) page.comesInPlace()
+            assertTrue(tab.comesBack(stored(listOf(first, answer, last), 1)))
+            assertEquals(if (isTyped) PageEntry.Kind.Page else PageEntry.Kind.Form, tab.kindOf(1))
+            tab.reload()
+            assertEquals(hasFailed, tab.state.value.isExpired, "$hasFailed $isTyped")
+        }
+    }
+
+    /** The address that the tab had and its file name two places. The load goes on as the file comes, and fails then. */
+    @Test fun aStandInThatFailsAfterTheFileStandsAtItsOwnPage() {
+        for (kind in listOf(PageEntry.Kind.Form, PageEntry.Kind.Page)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            tab.comesBack(stored(listOf(first, answer.copy(kind = kind), last), 2))
+            page.fails(failure("b"))
+            assertEquals("abc 1", tab.list())
+            engine.heard()
+            tab.reload()
+            assertEquals(kind == PageEntry.Kind.Form, tab.state.value.isExpired)
+            assertEquals(kind == PageEntry.Kind.Page, engine.heard().any { "loads" in it })
+            if (kind == PageEntry.Kind.Page) page.comes()
+            assertEquals("abc 1", tab.list())
+        }
+    }
+
+    /** It never went out. What comes then is the page that the tab had. */
+    @Test fun aWishThatWasTakenBackIsNone() {
+        start()
+        for (name in listOf("b", "x")) for (opens in listOf(false, true)) {
+            val tab = pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.load(address(name))
+            tab.stop()
+            if (opens) tab.waitsNoLonger() else tab.cannotRead()
+            engine.pages.last().comes()
+            assertFalse(tab.file.mayWrite, "$name $opens")
+            if (!opens) continue
+            tab.comesBack(stored(listOf(first, answer, last), 1))
+            assertEquals("abc 1", tab.list())
+            assertEquals(PageEntry.Kind.Form, tab.kindOf(1))
+        }
+    }
+
+    /** The page of the file comes, fails and is loaded again. It was never the person's wish, whatever they wished before. */
+    @Test fun aPageOfTheFileThatFailsComesInItsOwnPlace() {
+        val tab = awaited("b")
+        tab.load(address("x"))
+        tab.stop()
+        tab.comesBack(stored(listOf(first, last, answer), 1))
+        assertEquals(address("c"), page(0).address)
+        page(0).fails(failure("c"))
+        tab.reload()
+        page(0).comes()
+        assertEquals("acb 1", tab.list())
+    }
+
+    /** The person typed the address at which the file has a page, and it failed before that was read. It is theirs, and comes behind that page. */
+    @Test fun whatThePersonAskedForIsThatAlsoAtAnAddressOfTheFile() {
+        for (entry in listOf(answer, answer.copy(kind = PageEntry.Kind.Page))) for (at in 1..2) {
+            val tab = if (engine.pages.isEmpty()) awaited("a") else pool.makeTab(address = address("a"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            tab.load(address("b"))
+            val page = engine.pages.last()
+            page.fails(failure("b"))
+            tab.comesBack(stored(listOf(first, entry, last), at))
+            assertEquals("abc $at", tab.list())
+            engine.heard()
+            tab.reload()
+            assertTrue(engine.heard().any { it.endsWith("loads ${address("b")}") })
+            page.comes()
+            assertEquals(if (at == 1) "abb 2" else "abcb 3", tab.list())
+        }
+    }
+
+    /** A failure stood there, and what is asked for after it comes to nothing. */
+    @Test fun whatComesToNothingAfterAFailureLeavesThePageOfTheFile() {
+        for (isStandIn in listOf(true, false)) for (isStopped in listOf(true, false)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            val file = stored(listOf(first, answer, last), 1)
+            if (isStandIn) tab.waitsNoLonger() else tab.comesBack(file)
+            if (!isStandIn) tab.load(address("x"))
+            engine.pages.last().fails(failure(if (isStandIn) "b" else "x"))
+            if (isStandIn) tab.comesBack(file)
+            tab.load(address("y"))
+            if (isStopped) tab.stop() else engine.pages.last().comesToNothing()
+            time.frameEnds()
+            assertEquals("b back=true forward=true expired", tab.reach, "$isStandIn $isStopped")
+        }
+    }
+
+    /** From there on nothing of the file lies ahead. */
+    @Test fun whoWentOnBeforeALateFileHasNothingAhead() {
+        val tab = awaited()
+        tab.waitsNoLonger()
+        page(0).comes()
+        page(0).follows()
+        page(0).goesTo(address("x"))
+        assertTrue(tab.comesBack(stored(listOf(first, last, PageEntry(address("d"), "D")), 1)))
+        assertEquals("acx 2", tab.list())
+        assertEquals("x back=true forward=false", tab.reach)
+    }
+
+    /** The person had gone on before anybody knew that the file does not open. */
+    @Test fun whoHasGoneOnBeforeTheFileFailsHasGoneOn() {
+        val tab = awaited()
+        tab.waitsNoLonger()
+        page(0).comes()
+        page(0).follows()
+        page(0).goesTo(address("x"))
+        assertFalse(tab.file.mayWrite, "nobody knows yet what it says")
+        assertTrue(tab.file.isOwed)
+        assertTrue(tab.cannotRead())
+        assertTrue(tab.file.mayWrite)
+    }
+
+    /** What kept it from opening is over, and the person has not gone on. */
+    @Test fun aFileThatOpensAfterAllTakesTheWayOfALateOne() {
+        val tab = awaited()
+        val _ = tab.cannotRead()
+        page(0).comes()
+        assertTrue(tab.comesBack(stored(listOf(first, last), 1)))
+        assertEquals("c back=true forward=false", tab.reach)
+        assertTrue(tab.file.mayWrite)
+        assertFalse(tab.comesBack(stored(listOf(first, answer), 1)), "once")
+        assertEquals("c back=true forward=false", tab.reach)
+    }
+
+    /** Its first page came by its address, which says nothing of a form. */
+    @Test fun aLateFileStillKnowsThePageOfAForm() {
+        for (isThere in listOf(true, false)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            if (isThere) page.comes()
+            assertEquals(isThere, tab.comesBack(stored(listOf(first, answer, last), 1)))
+            if (!isThere) page.comes()
+            assertEquals(listOf(PageEntry.Kind.Page, PageEntry.Kind.Form, PageEntry.Kind.Page), tab.restoration()!!.entries.map { it.kind })
+            assertEquals("b back=true forward=true", tab.reach, "nobody went on from there")
+            page.goesTo(address("x"))
+            assertEquals(listOf(address("b"), address("a")), tab.historySteps(forward = false).map { it.address })
+        }
+    }
+
+    /** The page has an address of its own by now. Behind it lies what lay behind the one that it came in place of. */
+    @Test fun aLateFileStandsBehindAPageThatWasSentOn() {
+        for (isThere in listOf(true, false)) {
+            val tab = if (engine.pages.isEmpty()) awaited() else pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            page.address = address("d")
+            if (isThere) page.comes()
+            val _ = tab.comesBack(stored(listOf(first, last), 1))
+            if (!isThere) page.comes()
+            assertEquals(listOf(address("a"), address("d")), tab.restoration()!!.entries.map { it.address })
+        }
+    }
+
+    /** As it was, and nothing comes by itself: the person has stopped it. */
+    @Test fun aLateFileCountsWholeOnceTheLoadHasEndedWithoutAPage() {
+        for (isStopped in listOf(true, false)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            if (isStopped) tab.stop() else engine.pages.last().comesToNothing()
+            engine.heard()
+            assertFalse(tab.comesBack(stored(listOf(first, answer), 1)))
+            time.frameEnds()
+            tab.reload()
+            assertEquals("b back=true forward=false expired", tab.reach)
+            assertTrue(engine.heard().none { "loads" in it })
+        }
+    }
+
+    @Test fun aLateFileCountsWholeAfterAFailure() {
+        start()
+        for (here in listOf(answer, last)) {
+            val tab = pool.makeTab(address = here.address, isAwaited = true).also(::show)
+            tab.waitsNoLonger()
+            val page = engine.pages.last()
+            val failure = PageFailure(here.address, LoadFailure.TimedOut, isOverPage = true, 1)
+            page.fails(failure)
+            engine.heard()
+            assertFalse(tab.comesBack(stored(listOf(first, here), 1)))
+            assertEquals(failure, tab.state.value.failure)
+            assertTrue(tab.state.value.canGoBack)
+            tab.reload()
+            val loads = engine.heard().filter { "loads" in it }
+            if (here === answer) assertEquals(true to emptyList<String>(), tab.state.value.isExpired to loads) else {
+                assertEquals(1, loads.size)
+                page.comes()
+                page.goesTo(address("x"))
+                assertEquals(listOf(address("c"), address("a")), tab.historySteps(forward = false).map { it.address })
+            }
+        }
+    }
+
+    /** Nothing says yet that the tab stands on it. */
+    @Test fun aPageThatAPageMadeWaitsForItsFile() {
+        start()
+        val tab = pool.makeTab(address = "data:", title = "Bittern", isAwaited = true).also(::show)
+        var words = 0
+        tab.changes = { words++ }
+        show(tab)
+        assertFalse(tab.state.value.isExpired)
+        assertEquals(0, words)
+        assertFalse(tab.comesBack(stored(listOf(first, last), 1)))
+        assertEquals(address("c"), page(0).address)
+    }
+
+    @Test fun aLateListIsCutAtItsOldEnd() {
+        val tab = awaited()
+        tab.waitsNoLonger()
+        page(0).comes()
+        page(0).follows()
+        page(0).goesTo(address("x"))
+        val many = List(99) { PageEntry("https://$it.example/", null) } + last
+        assertTrue(tab.comesBack(stored(many, 99)))
+        val now = tab.restoration()!!
+        assertEquals(Triple(100, 99, "https://1.example/"), Triple(now.entries.size, now.current, now.entries[0].address))
+        tab.goBack()
+        page(0).isAt(0)
+        assertEquals("c back=true forward=true", tab.reach)
     }
 
     /** An address says neither whether a page answered a form nor which one of the list it is. */
@@ -2712,7 +3618,7 @@ class EnginePoolTests {
             tab.reload()
             if (!isLate) continue
             // The file still counts when it comes.
-            assertTrue(tab.comesBack(stored(listOf(first, PageEntry(made, null, PageEntry.Kind.Local)), 1)))
+            assertFalse(tab.comesBack(stored(listOf(first, PageEntry(made, null, PageEntry.Kind.Local)), 1)))
             assertEquals(true to true, tab.state.value.run { isExpired to canGoBack })
         }
         assertTrue(engine.pages.all { it.address == null }, "nothing is loaded")

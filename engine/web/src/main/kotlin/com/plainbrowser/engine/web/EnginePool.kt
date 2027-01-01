@@ -63,7 +63,7 @@ class EnginePool(
     /** Loads that were asked for before the engine was there. */
     private val waiting = LinkedHashMap<TabID, Waiting>()
 
-    private class Waiting(val address: String, val isFromOrigin: Boolean, val isReturn: Boolean)
+    private class Waiting(val address: String, val isFromOrigin: Boolean, val isReturn: Boolean, val step: PageStep)
 
     /** Tabs without a view that were told to load. */
     private val asked = LinkedHashSet<EngineTab>()
@@ -318,17 +318,19 @@ class EnginePool(
     /** That of another tab with the same id is not this one's. */
     private fun slotOf(tab: EngineTab) = slots[tab.id]?.takeIf { it.tab === tab }
 
-    internal fun load(tab: EngineTab, address: String, isFromOrigin: Boolean = false, isReturn: Boolean = false) {
+    /** @param isPersons whether the person goes to another page with it, and [entry] the one of the list that it leads to, as in [PageStep] */
+    internal fun load(tab: EngineTab, address: String, isFromOrigin: Boolean = false, isReturn: Boolean = false, isPersons: Boolean = false, entry: TabHistory.Mark? = null) {
         if (tab.isClosed || LocalAddress.isNoPage(address)) return
         tab.history.goesOn()
-        bring(tab, address, isFromOrigin, isReturn)
+        bring(tab, address, isFromOrigin, isReturn, PageStep(PageStep.Way.Load, isPersons, entry, address))
     }
 
-    private fun bring(tab: EngineTab, address: String, isFromOrigin: Boolean, isReturn: Boolean) {
+    private fun bring(tab: EngineTab, address: String, isFromOrigin: Boolean, isReturn: Boolean, step: PageStep) {
+        tab.file.asks(step)
         tab.died(false)
         tab.goingTo(address)
         if (!isReturn) tab.isKnown = false
-        waiting[tab.id] = Waiting(address, isFromOrigin, isReturn)
+        waiting[tab.id] = Waiting(address, isFromOrigin, isReturn, step)
         if (slotOf(tab) == null) asked += tab
         settle()
     }
@@ -339,8 +341,7 @@ class EnginePool(
         val hadBegun = waiting.remove(tab.id) == null
         val wasLoading = tab.state.value.isLoading
         slotOf(tab)?.run {
-            asksNoMore()
-            page.stop()
+            stops()
         }
         if (!hadBegun) { val _ = tab.history.cameToNothing() }
         tab.stopped(hadBegun)
@@ -349,16 +350,36 @@ class EnginePool(
 
     internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false) {
         // One that is awaited loads its page anyway.
-        if (tab.isClosed || tab.isAwaited) return
-        val slot = slotOf(tab)?.takeIf { it.hasPage }
-        val page = slot?.page
+        if (tab.isClosed || !tab.file.mayLoad) return
+        val slot = slotOf(tab)
         slot?.commanded()
+        // Only a failure may be all that the view has.
+        val page = slot?.page.takeIf { tab.history.hasPage }
+        val state = tab.state.value
+        val failed = tab.file.failed
+        // The page before is there still, and it is the one that was loaded again. What is to be done with it is asked anew.
+        val isAgain = failed?.way == PageStep.Way.Reload
+        if (isAgain) { val _ = page?.leaveFailure() }
+        // It is the page that is there, and not the one that a step was to bring.
+        if (page != null && failed == null) { val _ = tab.history.cameToNothing() }
+        val next = failed.takeUnless { isAgain } ?: tab.file.coming.takeIf { page == null }
         when {
-            page == null && tab.history.here != null && !tab.history.isNext -> goTo(tab, tab.history.step(0), isFromOrigin)
-            page == null -> tab.state.value.address?.let { load(tab, it, isFromOrigin, isReturn = tab.isKnown) }
-            isFromOrigin -> page.reloadFromOrigin()
-            else -> page.reload()
+            next != null -> repeat(tab, next, isFromOrigin)
+            (page == null || (isAgain || state.failure?.isOverPage != true) && tab.history.isUnanswered(0)) && tab.history.here != null -> goTo(tab, tab.history.step(0), isFromOrigin, isPersons = false)
+            page == null -> tab.file.standing?.let { repeat(tab, it, isFromOrigin) }
+            else -> {
+                tab.file.moves(tab.history.mark(0), isReload = true)
+                if (isFromOrigin) page.reloadFromOrigin() else page.reload()
+            }
         }
+    }
+
+    /** What did not come is asked for once more, as what it was. */
+    private fun repeat(tab: EngineTab, step: PageStep, isFromOrigin: Boolean) {
+        val address = step.address ?: tab.state.value.address ?: return
+        val entry = step.entry
+        val to = if (entry != null) tab.history.stepTo(entry) else if (step.way == PageStep.Way.Move) tab.history.stepTo(address) else null
+        if (to != null) goTo(tab, to, isFromOrigin, step.isPersons) else load(tab, address, isFromOrigin, isReturn = tab.isKnown && !step.isPersons, step.isPersons, step.entry)
     }
 
     /** Back and Forward, and a pick of a page that the engine does not have. */
@@ -366,22 +387,20 @@ class EnginePool(
         if (tab.isClosed) return
         val slot = slotOf(tab)
         slot?.commanded()
-        val page = slot?.takeIf { it.hasPage }?.page
+        val page = slot?.takeIf { it.isOnPage }?.page
         page?.tellList()
         if (by == -1 && tab.hasShown && page?.leaveFailure() == true) return
         val step = tab.history.step(by)
         if (step !is TabHistory.Step.Engine) return goTo(tab, step)
-        when {
-            page == null -> Unit
-            by == -1 && !page.canGo(forward = false) -> goTo(tab, tab.history.toFirstOfTheEngine())
-            by < 0 -> page.goBack()
-            else -> page.goForward()
-        }
+        if (page == null) return
+        if (by == -1 && !page.canGo(forward = false)) return goTo(tab, tab.history.toFirstOfTheEngine())
+        tab.file.moves(tab.history.mark(by))
+        if (by < 0) page.goBack() else page.goForward()
     }
 
-    private fun goTo(tab: EngineTab, step: TabHistory.Step?, isFromOrigin: Boolean = false) {
+    private fun goTo(tab: EngineTab, step: TabHistory.Step?, isFromOrigin: Boolean = false, isPersons: Boolean = true) {
         when (step) {
-            is TabHistory.Step.Load -> bring(tab, step.address, isFromOrigin, isReturn = true)
+            is TabHistory.Step.Load -> bring(tab, step.address, isFromOrigin, isReturn = true, PageStep(PageStep.Way.Load, isPersons, entry = tab.history.mark(0), step.address))
             TabHistory.Step.Form, TabHistory.Step.Gone -> expires(tab)
             is TabHistory.Step.Engine, null -> Unit
         }
@@ -393,24 +412,25 @@ class EnginePool(
         waiting -= tab.id
         asked -= tab
         tab.expired()
+        tab.file.stopped()
         slotOf(tab)?.let(::remove)
         settle()
     }
 
-    /** A load was stopped in a view that never had a page. After its word: the view goes. */
+    /** A load was stopped in a view that never had a page, or the tab stands elsewhere than that. After its word: the view goes. */
     internal fun isBackWithoutPage(slot: PageSlot) {
         val _ = later.afterFrame {
             val tab = slot.tab ?: return@afterFrame
-            if (slot.hasPage || slot.awaitsPage || tab.history.here?.kind.let { it == null || it == PageEntry.Kind.Page }) return@afterFrame
+            if (tab.history.hasPage || slot.hasPage && tab.file.coming != null || slot.awaitsPage || tab.history.here?.kind.let { it == null || it == PageEntry.Kind.Page }) return@afterFrame
             expires(tab)
         }
     }
 
-    /** The tab's file has been read. */
+    /** The tab's file has been read, or is waited for no longer. */
     internal fun isBack(tab: EngineTab) {
-        // What was asked for meanwhile comes behind the page that the tab had.
-        if (tab.id in waiting) tab.history.goesOn()
         settle()
+        // A load of before came to nothing, and the page that the tab is on now may be one that nothing brings back.
+        slotOf(tab)?.takeIf { !it.isOnPage && !it.awaitsPage && tab.id !in waiting }?.let(::isBackWithoutPage)
     }
 
     /** The title of a page may have come after its commit. */
@@ -551,15 +571,12 @@ class EnginePool(
 
         val loads = waiting.filterKeys { it in slots }
         waiting -= loads.keys
-        loads.forEach { (id, load) -> slots[id]?.run {
-            tab?.begins()
-            load(load.address, load.isFromOrigin, load.isReturn)
-        } }
+        loads.forEach { (id, load) -> slots[id]?.load(load.address, load.isFromOrigin, load.isReturn, load.step) }
     }
 
     /** Else its file is not read yet, or the profile of the private session is not there yet, or there is none. The tab asks for that. */
     private fun isThereFor(tab: EngineTab): Boolean {
-        if (tab.isAwaited && !tab.isLate) return false
+        if (!tab.file.mayLoad) return false
         if (tab.isPrivate) privates.begin()
         return !tab.isPrivate || privates.name != null
     }
@@ -575,15 +592,18 @@ class EnginePool(
 
     /** Null: as [isThereFor]. */
     private fun open(tab: EngineTab): PageSlot? {
-        val entry = tab.history.here?.takeIf { tab.id !in waiting && !tab.history.isNext }
-        if (entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }
+        // What a page made is gone. Its file may still say that the tab stands elsewhere.
+        if (!tab.file.mayLoad) return null
+        val coming = tab.file.coming
+        val entry = tab.history.here
+        if (coming == null && entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }
         val slot = slotFor(tab) ?: return null
         slot.tab = tab
         slot.lastUse = ++uses
         slots[tab.id] = slot
         // A tab from before, or one that had given its view back. A load that waits has already put its address there.
-        val address = if (entry == null) tab.state.value.address else (tab.history.step(0) as? TabHistory.Step.Load)?.address
-        address?.takeUnless(LocalAddress::isNoPage)?.let { waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown) } }
+        val step = coming ?: if (entry == null) tab.file.standing else (tab.history.step(0) as? TabHistory.Step.Load)?.let { PageStep(PageStep.Way.Load, entry = tab.history.mark(0), address = it.address) }
+        step?.address?.takeUnless(LocalAddress::isNoPage)?.let { val _ = waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown, step) } }
         return slot
     }
 
@@ -707,6 +727,7 @@ class EnginePool(
         slot.close()
         slot.tab = null
         tab.history.engineHasGone()
+        tab.file.viewIsGone(hasList = tab.history.here != null)
         tab.put(Tier.Discarded)
     }
 

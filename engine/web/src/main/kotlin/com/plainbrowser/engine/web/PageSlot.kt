@@ -82,6 +82,9 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     var hasPage = false
         private set
 
+    /** Also while its state speaks only of the next one: that was asked for before the first page came. */
+    val isOnPage get() = hasPage || tab?.history?.hasPage == true
+
     /** There is something to see. The document that a window begins with is a page, and white, whatever the mode. */
     val showsPage get() = hasPage && !isEmpty
     private var isEmpty = false
@@ -114,6 +117,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     override fun tapped() {
         if (hasPage) tab?.redirects = null
+        hasTap = true
         exits.tapped()
         popups.tapped()
     }
@@ -122,7 +126,46 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun named(address: String, title: String) { if (!isOver) tab?.named(address, title) }
     override fun trackers(of: TrackersOfPage) { if (!isOver) tab?.counts(of) }
     override fun stopped(trackers: StoppedTrackers) { owner?.stopped(trackers) }
-    override fun followsLink() = exits.wentOn()
+    override fun followsLink(navigation: Any?) {
+        exits.wentOn()
+        if (isLinkTapped) tab?.file?.linked(navigation)
+        isLinkTapped = false
+    }
+    override fun triesLink(navigation: Any?) { if (!isOver) tab?.file?.triesLink(navigation) }
+    override fun goesOn(navigation: Any?): Boolean {
+        val tab = tab?.takeIf { !isOver } ?: return true
+        val entry = tab.file.stepOf(navigation)?.entry
+        if (entry == null || tab.history.isToBeAsked(entry)) {
+            tab.file.goesOn(navigation)
+            return true
+        }
+        tab.file.ends(navigation)
+        val _ = tab.history.stepTo(entry)
+        pool.isBackWithoutPage(this)
+        return false
+    }
+
+    /** The last tap in the page has led to nothing yet. */
+    private var hasTap = false
+    private val isTapped get() = hasTap && exits.isRealTap
+
+    /** The engine says of a link for seconds after a touch that a person touched the page, also when a script follows it. */
+    private var isLinkTapped = false
+
+    override fun begins(isByPage: Boolean, isInside: Boolean, isReload: Boolean, isStep: Boolean, isAgain: Boolean, navigation: Any?) {
+        if (isOver) return
+        // One inside the page is no other page, and the tap may still lead to one.
+        if (isInside) return if (isByPage) Unit else tab?.file?.beginsInside(navigation, isStep) ?: Unit
+        tab?.file?.begins(navigation, isByPage, isReload, isStep, isAgain, isTapped, tab?.history?.shown?.address)
+        hasTap = false
+        isLinkTapped = false
+    }
+    override fun failed(navigation: Any?) { if (!isOver) tab?.file?.fails(navigation) }
+    override fun cameToNothing(navigation: Any?) {
+        val tab = tab?.takeIf { !isOver } ?: return
+        tab.file.ends(navigation)
+        tab.isStillWanted()
+    }
     override fun leavesPlain(address: String, hasGesture: Boolean, isMainFrame: Boolean) {
         val tab = tab
         val isAllOfIt = tab?.hasShown == false && tab.opener != null
@@ -130,9 +173,11 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     }
 
     override fun appTakes(address: String, hasGesture: Boolean, isRedirect: Boolean, isSameLoad: Boolean): Boolean {
+        if (!isRedirect) isLinkTapped = hasGesture && isTapped
         val tab = tab ?: return false
         val closesTab = isRedirect && tab.redirects?.closesTab == true
         if (!exits.appTakes(address, tab.state.value.address.takeIf { hasPage }, hasGesture, isRedirect, isSameLoad)) return false
+        isLinkTapped = false
         // Nothing of this tab was ever there: it was made for the link.
         if (!tab.hasShown && (closesTab || tab.opener != null)) closeEmpty(tab)
         return true
@@ -188,11 +233,20 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         tab?.let(pool::wanted)
         asks.takeBack()
         exits.wentOn()
+        hasTap = false
+        isLinkTapped = false
     }
 
-    fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean) {
+    fun stops() {
+        asks.takeBack()
+        hasTap = false
+        page.stop()
+    }
+
+    fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean, step: PageStep) {
         wasAsked = true
         commanded()
+        tab?.file?.loads(step)
         // It was for the load that this one takes the place of.
         if (givesBack) tab?.keepsNothing()
         val kept = if (hasPage) null else tab?.keptFor(address)
@@ -214,12 +268,44 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     /** The page that is on its way gets back what its tab kept of it. */
     private var givesBack = false
 
-    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean) {
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?) {
         val tab = tab?.takeIf { !isOver } ?: return
         val history = tab.history
-        if (isAsked && history.landed()) page.letGoOfList() else history.engineHas(list, current)
-        if (isForm != null) list.getOrNull(current)?.let { history.cameIn(it.address, isForm) }
-        if (!isAnother) return
+        val before = history.shown?.address to history.place
+        fun hasMoved() = before != history.shown?.address to history.place
+        val step = if (isAnother || navigation != null) tab.file.stepOf(navigation) else null
+        val isLanding = when {
+            // To a place inside the page, for an entry that the engine has not.
+            !isAnother -> history.run { step?.entry?.let { lands(it, list, current) } == true }
+            step == null -> isAsked && history.landed(list, current)
+            step.way == PageStep.Way.Reload -> history.returns(step.entry, list, current)
+            else -> step.way == PageStep.Way.Load && history.lands(step.entry, list, current)
+        }
+        if (!isLanding) history.engineHas(list, current)
+        if (isAnother) {
+            val isIt = when {
+                // What the entry is the list knows, unless its server sent it on.
+                isLanding && step?.entry.let { it != null && TabHistory.isOf(it.address, list[current].address) } -> null
+                // Loaded again, and its server sent it on: that is another page.
+                step?.way == PageStep.Way.Reload && step.address != history.shown?.address -> false
+                else -> isForm
+            }
+            list.getOrNull(current)?.let { history.cameIn(it.address, isIt, hasFailed) }
+        }
+        if (isLanding) page.letGoOfList()
+        if (!isAnother) {
+            if (step != null) tab.file.ends(navigation)
+            return
+        }
+        val isFirst = !tab.file.hasPage
+        tab.file.came(navigation, isAnother = isForm == true || hasMoved())
+        // What else is on its way for what it stands in for leads to it.
+        if (isFirst && tab.file.standIn != null) {
+            tab.file.knows { history.markOfShown }
+            tab.isStillWanted()
+        }
+        // A finger on the page of before says nothing about this one.
+        hasTap = false
         tab.hasAnotherPage(isBack = givesBack && !hasFailed)
         givesBack = false
     }
@@ -228,16 +314,27 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         if (isOver) return
         exits.changed(state, tab)
         val tab = tab ?: return
+        tab.file.shows(state.failure?.number)
+        if (tab.file.failed?.entry?.let(tab.history::failedAt) == true) tab.isStillWanted()
+        val wasBusy = isBusy
+        val wasOpening = opening != null
+        val hadSight = hasSight
+        if (state.address != null && !state.isOnItsWay) {
+            if (state.failure == null) tab.holds(state.address)
+            hasPage = true
+            tab.isNobodys = false
+            hasFailed = false
+        } else if (state.address == null && !state.isLoading) {
+            // A failure was all that it had, and that is over.
+            hasPage = false
+        }
         if (wasAsked && !state.isLoading && !state.isOnItsWay) {
             if (givesBack) tab.keepsNothing()
             givesBack = false
-            if (tab.history.cameToNothing()) {
-                page.tellList()
-                if (!hasPage) pool.isBackWithoutPage(this)
-            }
+            if (tab.history.isLanding) page.letGoOfList()
+            val _ = tab.history.cameToNothing()
+            if (!hasPage) pool.isBackWithoutPage(this)
         }
-        val wasBusy = isBusy
-        val wasOpening = opening != null
         hasOpened()
         val wentOn = goesOnUnseen
         val neededTimers = needsTimers
@@ -250,13 +347,6 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         }
         use = state.use
         isLoading = state.isLoading
-        val hadSight = hasSight
-        if (state.address != null && !state.isOnItsWay) {
-            if (state.failure == null) tab.holds(state.address)
-            hasPage = true
-            tab.isNobodys = false
-            hasFailed = false
-        }
         // Also while the next one is on its way already.
         if (state.failure != null) hasFailed = true
         // The page broke off: nobody is left who could use an answer. Once, for what the next one asks is not its.
@@ -274,8 +364,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
     }
 
-    override fun refused(address: String, isThere: Boolean) {
-        if (isOver || hasPage && !isThere) return
+    override fun refused(address: String, isThere: Boolean, by: Any?) {
+        if (isOver) return
+        if (!isThere) tab?.file?.refused(by)
+        if (hasPage && !isThere) return
         givesBack = false
         tab?.keepsNothing()
     }

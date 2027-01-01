@@ -338,6 +338,72 @@ class WebViewHttpsTests {
         }
     }
 
+    private suspend fun Stage.endsOnce(what: String, told: Told, page: WebViewPage) {
+        until("$what: it loads no more: ${told.now}") { !told.now.isLoading }
+        // Longer than the slow server takes.
+        repeat(3) { still() }
+        InstrumentationRegistry.getInstrumentation().tell("$what: ${told.ends.values}, ${told.begun}")
+        assertEquals("$what: one end for each: ${told.ends.values}", emptyList<List<String>>(), told.ends.values.filter { it.size != 1 })
+        end(page)
+    }
+
+    /** The engine's error page stays, and that is the end of what was to take its place: the engine's own word of it comes after that. */
+    @Test fun whatWasToReplaceTheErrorPageEndsOnce() = run { servers ->
+        for (path in listOf("slow", "file")) {
+            val told = Told()
+            val page = pageBefore(told, servers)
+            page.load(servers.address(path))
+            until("$path: it is asked for in the clear") { servers.plain.count("/$path") == 1 }
+            if (path == "slow") page.stop()
+            endsOnce(path, told, page)
+        }
+    }
+
+    @Test fun aLinkThatGoesOverHttpsEndsOnce() = run { servers ->
+        for (path in listOf("good", "refused", "untrusted")) {
+            val told = Told()
+            val page = page(told)
+            page.load(servers.before(path))
+            until("$path: the page before") { told.now.run { title == "before" && !isLoading } }
+            page.touch()
+            until("$path: it is there") { told.now.run { title.startsWith(path) && !isLoading } }
+            assertTrue("$path: it went over https first: ${told.begun}", "over https" in told.begun)
+            endsOnce(path, told, page)
+        }
+    }
+
+    /** Whether the engine tells of its start before it asks about the address is a race, so a script leads there many times. */
+    @Test fun aScriptThatGoesOverHttpsEndsOnce() = run { servers ->
+        var early = 0
+        for (path in listOf("good", "refused")) repeat(10) { round ->
+            val told = Told()
+            val page = pageBefore(told, servers)
+            val _ = page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, "setTimeout(() => { location.href = '${servers.address(path)}' }); 0", 5.seconds)
+            until("$path $round: it is there: ${told.now}") { told.now.run { title.startsWith(path) && !isLoading } }
+            still()
+            if (told.ends.values.any { "over https" in it }) early++
+            assertEquals("$path $round: one end for each: ${told.ends.values}", emptyList<List<String>>(), told.ends.values.filter { it.size != 1 })
+            end(page)
+        }
+        InstrumentationRegistry.getInstrumentation().tell("told of before it was asked about: $early of 20")
+    }
+
+    /** The tab says so of a form's address: https has failed, and the view neither asks in the clear nor shows the engine's error page. */
+    @Test fun whatMayNotBeAskedForAgainGoesNowhere() = run { servers ->
+        for (path in listOf("refused", "untrusted")) {
+            val told = Told()
+            val page = pageBefore(told, servers)
+            told.mayGoOn = false
+            page.load(servers.address(path))
+            until("$path: https has failed") { told.ends.values.any { "not again" in it } }
+            repeat(3) { still() }
+            assertEquals("$path: nobody asks in the clear", 0, servers.plain.count("/$path"))
+            assertTrue("$path: a cover lies over the error page", page.view.foreground != null)
+            assertEquals("$path: no failure is told", null, told.now.failure)
+            endsOnce(path, told, page)
+        }
+    }
+
     @Test fun aWrongCertificate() = run { servers -> for (from in From.entries) goes("untrusted", from, servers, "untrusted") }
 
     @Test fun aSilentServer() = run { servers -> for (from in From.entries) goes("silent", from, servers, "silent") }

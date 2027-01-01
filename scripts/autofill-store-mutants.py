@@ -31,7 +31,7 @@ BREAKS = [
     ("addresses: an error tells its text", ADDRESSES, "catch (_: Exception) {\n            throw AutoFillFailure(AutoFillFailure.Reason.Store)", "catch (error: Exception) {\n            throw error"),
     ("a failure has a text", ADDRESSES, "Exception(null, null)", "Exception(reason.name, null)"),
     # The cards' list
-    ("cards: a list that cannot be read is empty", CARDS, "SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused -> throw AutoFillFailure(Reason.Store)", "SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused -> emptyList()"),
+    ("cards: a list that cannot be read is empty", CARDS, "SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused, SealedFiles.Answer.Shut -> throw AutoFillFailure(Reason.Store)", "SealedFiles.Answer.NotNow, SealedFiles.Answer.Refused, SealedFiles.Answer.Shut -> emptyList()"),
     ("cards: a lost list is empty", CARDS, "emptyList<SavedCard>().also { isLossUntold = true }", "emptyList()"),
     ("cards: a list that cannot be read is gone", CARDS, "        SavedCards.Unreadable\n    }", "        SavedCards.Gone\n    }"),
     ("cards: a list with none is some", CARDS, "if (cards.isEmpty()) noCards() else", "if (false) noCards() else"),

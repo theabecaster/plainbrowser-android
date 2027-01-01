@@ -84,6 +84,8 @@ internal class PageExits(clock: TimeSource, private val shell: TabShell, private
     private val gate = OutsideGate(clock)
     private var arrival = 0L
 
+    /** A finger or a key did something in the page a moment ago, and nothing has come of it yet. */
+    val isRealTap get() = gate.isRealTap
     fun tapped() = gate.tapped()
     fun wentOn() = gate.wentOn()
     fun handTapOn(to: PageExits) = gate.handOn(to.gate)

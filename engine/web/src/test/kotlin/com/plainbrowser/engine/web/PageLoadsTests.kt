@@ -56,6 +56,17 @@ class PageLoadsTests {
         assertEquals("https://b/" to true, loads.address to loads.isLoading)
     }
 
+    /** Https has failed it. In the clear it is the same load, and there is one end. */
+    @Test fun aLoadThatGoesOnInAnotherWayEndsOnce() {
+        first()
+        loads.started("over https")
+        loads.goesOn("over https")
+        assertTrue(loads.isLoading)
+        loads.started("in the clear")
+        loads.ended("in the clear")
+        assertFalse(loads.isLoading)
+    }
+
     @Test fun aLinkShowsItsAddressOnceThePageIsThere() {
         first()
         loads.started("two")
@@ -245,5 +256,13 @@ class PageLoadsTests {
         loads.stopped()
         loads.opened()
         assertEquals(null to false, loads.address to loads.isLoading)
+    }
+
+    /** The engine's error page stays after all, and was the end of what was to take its place. */
+    @Test fun anEndThatWasToldIsNoNews() {
+        loads.settled("two")
+        assertTrue(loads.isNews("one"))
+        assertFalse(loads.isNews("two"))
+        assertTrue(loads.isNews("two"), "the engine ends each once")
     }
 }

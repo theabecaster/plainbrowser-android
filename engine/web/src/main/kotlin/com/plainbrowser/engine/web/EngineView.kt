@@ -108,9 +108,11 @@ interface EngineViewEvents {
      *
      * @param isAnother a page came, whichever way, and not only another entry of the one that was there
      * @param isAsked what [EngineView.load] asked for came
-     * @param isForm whether the page that came answered a form. Null: none came, or one of the list
+     * @param isForm whether the page that came answered a form. Null: none came, or one of the list, or the same one loaded again
+     * @param hasFailed the engine's own error page stands in its place
+     * @param navigation the one of [begins] that it came with
      */
-    fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) {}
+    fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false, navigation: Any? = null) {}
 
     /**
      * How far the page that is there is scrolled, and what its site keeps.
@@ -124,11 +126,12 @@ interface EngineViewEvents {
     fun progressed(value: Double)
 
     /**
-     * The [PageRules] stopped the page at [address], and the state says so.
+     * The [PageRules] stopped the page at [address], and the state says so next.
      *
      * @param isThere it is the page of the view by now, under a plain cover. Else the page before is still there, if there was one.
+     * @param by what led there: a navigation, [ASKED] or [LINK]. Null: nobody can tell
      */
-    fun refused(address: String, isThere: Boolean) {}
+    fun refused(address: String, isThere: Boolean, by: Any? = null) {}
 
     /** A page that history does not have: once for each, when its load has ended (docs/plan/02, WE-011). */
     fun visited(address: String, title: String) {}
@@ -145,8 +148,35 @@ interface EngineViewEvents {
     /** A finger or a key opened something in the page, perhaps. */
     fun tapped() {}
 
-    /** A tapped link leads to another page of the web. */
-    fun followsLink() {}
+    /** A tapped link leads to another page of the web. @param navigation that of [begins], if it has told of it already */
+    fun followsLink(navigation: Any? = null) {}
+
+    /** That link, or one that a script follows, is tried over https first: the next word of [begins] with `isAgain` is the same step, and this the end of [navigation]. */
+    fun triesLink(navigation: Any? = null) {}
+
+    /**
+     * The load of [navigation] has failed over https, and is tried as it was asked for: the next word of [begins] that is no other command's is the same step.
+     *
+     * @return false: nobody asks for that address again, and it has ended
+     */
+    fun goesOn(navigation: Any?): Boolean = true
+
+    /**
+     * The view is on the way to an entry, a new one or one of its list.
+     *
+     * @param isByPage not by a command of Plain, or what that led to
+     * @param isInside the page that is there stays
+     * @param isStep to another entry of the list
+     * @param isAgain the load or the link of before, tried in another way: over https, or back from that
+     * @param navigation it ends once: with [listed], [triesLink], [goesOn] or [cameToNothing], which name it by this
+     */
+    fun begins(isByPage: Boolean, isInside: Boolean = false, isReload: Boolean = false, isStep: Boolean = false, isAgain: Boolean = false, navigation: Any? = null) {}
+
+    /** The load of [navigation] has failed and left what was there: the state says so next. Before [cameToNothing]. */
+    fun failed(navigation: Any?) {}
+
+    /** The [navigation] has led to no page. Null: what was to go on does not. */
+    fun cameToNothing(navigation: Any? = null) {}
 
     /**
      * The page is about to go to another one of the web. The engine waits for the answer.
@@ -202,6 +232,17 @@ interface EngineViewEvents {
 
     /** The process of the page is gone, and this view with it: it can only be closed. Others may have shared the process; each tells for itself. */
     fun died()
+
+    companion object {
+        /** What Plain asked for, before the engine has begun with it. */
+        val ASKED = Any()
+
+        /** The link of [followsLink], before that. */
+        val LINK = Any()
+
+        /** One whose end was told, and whose page has come all the same. */
+        val LATE = Any()
+    }
 }
 
 /** @param cookies those that the page's profile holds for an address, as one `Cookie` line, or null. On any thread */

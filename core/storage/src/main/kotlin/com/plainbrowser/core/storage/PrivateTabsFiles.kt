@@ -176,7 +176,7 @@ class PrivateTabsFiles internal constructor(private val disk: PrivateTabsDisk) {
     internal fun took(answers: Answers, areIn: Boolean): Boolean {
         val gone = HashSet<Int>()
         for ((number, answer) in answers.files) when (answer) {
-            Answer.Refused -> if (unseen.values.any { it.file == number }) refused += number
+            Answer.Refused, Answer.Shut -> if (unseen.values.any { it.file == number }) refused += number
             Answer.Absent, Answer.Lost -> gone += number
             Answer.NotNow, is Answer.Present -> Unit
         }

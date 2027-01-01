@@ -117,11 +117,6 @@ class TabsAfterAnEndTests {
         IsolatedApp.openFromRecents()
         waitForStoreReady()
         assertNotEquals("another process", before, pid())
-        // A window does not write down yet what it showed, so each new process opens to the search, over the page.
-        val field = By.res(ID, "browserField")
-        assertTrue("the search", device.wait(Until.hasObject(field), IsolatedApp.LAUNCH_MS))
-        // The keyboard may take the first one.
-        assertTrue("the search is closed", (1..2).any { device.pressBack() && device.wait(Until.gone(field), 3_000) })
     }
 
     @Test fun eachTabIsThePageItShowed() = Site().use { site ->

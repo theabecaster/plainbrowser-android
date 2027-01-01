@@ -54,7 +54,7 @@ class BrowsingDataClearerTests {
 
         /** Called when a number that cannot be read is raised. */
         var atRaise: () -> Unit = {}
-        val generation = ClearGeneration({ atRaise().let { now } }) { folder.resolve("own") }
+        val generation = ClearGeneration(clock = { atRaise().let { now } }) { folder.resolve("own") }
         val mark = folder.resolve("own/clear-in-progress")
 
         /** The real files of the tabs, as [generation] lets them be seen. */

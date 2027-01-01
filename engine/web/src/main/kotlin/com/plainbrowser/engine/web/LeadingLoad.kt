@@ -8,13 +8,16 @@ package com.plainbrowser.engine.web
  * @param N a navigation of the engine
  */
 class LeadingLoad<N : Any> {
-    private var own: N? = null
+    /** It, once it has begun. */
+    var own: N? = null
+        private set
 
     /** A link of whose start nothing was told, and where it was sent on to since. */
     private val link = hashSetOf<String>()
 
     /** The app has asked, and the engine has not begun. */
-    private var isAsked = false
+    var isAsked = false
+        private set
 
     /** Set out, and nobody has said why. */
     private var unnamed: Pair<N, String>? = null
@@ -31,11 +34,13 @@ class LeadingLoad<N : Any> {
         isAsked = true
     }
 
-    /** The page leads to [address]. The engine may say so before the way has begun, or after. */
-    fun leads(address: String) {
+    /** The page leads to [address]. The engine may say so before the way has begun, or after. @return it, if it has begun */
+    @IgnorableReturnValue
+    fun leads(address: String): N? {
         val begun = unnamed?.takeIf { it.second == address }?.first
         over()
         if (begun != null) own = begun else link += address
+        return begun
     }
 
     fun started(navigation: N, address: String, isByApp: Boolean) {

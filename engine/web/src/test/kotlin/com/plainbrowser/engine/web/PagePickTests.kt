@@ -24,6 +24,6 @@ class PagePickTests {
         val pick = picks.begin(step, "https://c/\"\\\u2028", 3)
         val stands = """location.href === "https://c/\u0022\u005c\u2028" && history.length === 3"""
         assertEquals("$stands ? String(globalThis.navigation?.currentEntry?.key) : null", pick.question)
-        assertEquals("if ($stands && String(globalThis.navigation?.currentEntry?.key) === \"k\" && Date.now() < 99) history.go(-2)", pick.move("\"k\"", 99))
+        assertEquals("$stands && String(globalThis.navigation?.currentEntry?.key) === \"k\" && Date.now() < 99 && (history.go(-2), true)", pick.move("\"k\"", 99))
     }
 }

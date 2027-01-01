@@ -114,6 +114,7 @@
   "pageStorageLimit": "WebKit's own state of a tab holds the sessionStorage. Here a script reads it, and what it reads goes through the app and into a file.",
   "keptPlaceWait": "WebKit puts the scroll place back by itself. Here a script does, and a page that grows late must not jump for ever.",
   "tabStateSaveDelay": "Half of the second on iOS, where the number is in WebViewPool: Android ends an app without a word more often, and the file is what brings a tab back.",
+  "tabStateFileLimit": "iOS has the file's memory from the system, page by page. Here the whole file is one array in the app's own memory.",
   "tabStateReadLimit": "The Keystore, another process, opens the file, and may not answer.",
   "freshFormTime": "WebKit knows which page answered a form. Here the request says it, and the engine does not say of which load that was.",
   "pagePlaceWait": "WebKit gives the state of a tab at once. Here its page is asked, and may be busy.",
