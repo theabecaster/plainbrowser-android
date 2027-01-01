@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.androidQuestionShortest
 import com.plainbrowser.platform.android.BrowserRole
 import com.plainbrowser.platform.android.browserRoleQuestion
 import kotlin.math.abs
@@ -72,8 +74,11 @@ class DefaultBrowserOnAnEmulatorTest {
     }
 
     private fun button(id: String) = nodes(automation.rootInActiveWindow).firstOrNull { it.viewIdResourceName?.endsWith(":id/$id") == true && it.isEnabled }
-    /** By its button: the list is of the same app. */
-    private fun questionIsThere() { checkNotNull(waitFor { button("button2") }) { "no question: ${inFront()}, ${shown()}" } }
+    /** By its button: the list is of the same app. It is read for as long as a person needs at least: a sooner answer counts as Android's own (`QuestionWatch`). */
+    private fun questionIsThere() {
+        checkNotNull(waitFor { button("button2") }) { "no question: ${inFront()}, ${shown()}" }
+        Thread.sleep(FixedChoices.androidQuestionShortest.inWholeMilliseconds)
+    }
     /** The list lies over the window in its own task, so Back leads to Plain. */
     private fun back() = assertTrue(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
     private fun backInPlain() = eventually("Plain is back", ::shown) { true.takeIf { window.hasWindowFocus() } }
