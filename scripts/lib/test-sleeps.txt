@@ -5,6 +5,8 @@
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateCoverOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/Window.kt
+1 app/src/androidTest/kotlin/com/plainbrowser/app/WindowAfterTheProcessTest.kt
+1 app/src/test/kotlin/com/plainbrowser/app/HistoryOfProfileTests.kt
 1 core/http/src/test/kotlin/com/plainbrowser/core/http/ServerClientsTests.kt
 3 core/sqlite/src/test/kotlin/com/plainbrowser/core/sqlite/NativeBackendTests.kt
 1 core/sqlite/src/test/kotlin/com/plainbrowser/core/sqlite/TestSupport.kt
@@ -39,6 +41,8 @@
 4 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperLayerTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperPosesTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/SplashArtTest.kt
+2 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryClockOnAnEmulatorTest.kt
 1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/PageSheetOnThePhoneTest.kt
+6 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/ScreenOnThePhone.kt
 2 ui/shell/src/androidTest/kotlin/com/plainbrowser/ui/shell/AddressFieldTest.kt
 2 uitests/src/main/kotlin/com/plainbrowser/uitests/ColdLinkTests.kt
