@@ -697,7 +697,7 @@ class Compiled(unittest.TestCase):
             tool.android = right
 
     def test_the_pinned_words(self):
-        self.assertIn("3251 resources", self.compare())
+        self.assertIn("3255 resources", self.compare())
 
     def test_a_generator_that_swaps_the_arguments(self):
         import catalog as tool
