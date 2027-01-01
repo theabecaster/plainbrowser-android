@@ -43,7 +43,6 @@ import com.plainbrowser.core.browsercore.Appearance
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Glyph
-import com.plainbrowser.ui.designsystem.GlyphSize
 import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.PlainColor
@@ -57,11 +56,11 @@ import com.plainbrowser.ui.designsystem.compose.CardPlace
 import com.plainbrowser.ui.designsystem.compose.CardRow
 import com.plainbrowser.ui.designsystem.compose.CardTitle
 import com.plainbrowser.ui.designsystem.compose.ChoiceRow
+import com.plainbrowser.ui.designsystem.compose.ChosenMark
 import com.plainbrowser.ui.designsystem.compose.ComposeSheetContent
 import com.plainbrowser.ui.designsystem.compose.DisplayName
 import com.plainbrowser.ui.designsystem.compose.LeavingRow
 import com.plainbrowser.ui.designsystem.compose.LocalPlainMenu
-import com.plainbrowser.ui.designsystem.compose.PlainGlyph
 import com.plainbrowser.ui.designsystem.compose.PlainTextField
 import com.plainbrowser.ui.designsystem.compose.Question
 import com.plainbrowser.ui.designsystem.compose.ScreenRow
@@ -237,8 +236,7 @@ private const val EXAMPLE = "https://example.com/search?q=" + SearchEngine.PLACE
                 Said(engine.name, TextStyle.Body, Palette.ink)
                 if (engine.isCustom) Said(stringResource(Words.string.s_custom_494ca78f), TextStyle.Footnote, Palette.inkHalf)
             }
-            // The row itself says that it is chosen.
-            if (isChosen) PlainGlyph(Glyph.Copied, GlyphSize.Row, null, color = Palette.accentOnPaper.color)
+            if (isChosen) ChosenMark()
         }
     }
 

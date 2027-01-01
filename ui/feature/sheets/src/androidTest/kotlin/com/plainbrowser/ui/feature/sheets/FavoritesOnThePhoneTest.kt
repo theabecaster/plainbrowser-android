@@ -1,5 +1,6 @@
 package com.plainbrowser.ui.feature.sheets
 
+import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -11,8 +12,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.storage.Favorite
 import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.Serif
+import com.plainbrowser.ui.designsystem.TextStyle
 import com.plainbrowser.ui.designsystem.compose.ReorderRules
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -242,6 +247,29 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         assertTrue("its name", pixels(Rect(place.left, place.top + (46 * density).toInt(), place.left + blue.last, place.bottom), 0x2366F0).single() == 0)
         drags(row("Heron"), 0.75f)
         has("Rename Favorite")
+    }
+
+    /** [what] at 200 percent, as often as wide as at 100: its words, and not the rule that they go by. */
+    private fun grows(what: String, by: Float, width: () -> Int) {
+        val (usual, largest) = listOf(1f, 2f).map { scale -> var wide = 0; inSheet(fontScale = scale) { wide = width() }; wide }
+        assertEquals("$what: $usual and $largest px", by, largest.toFloat() / usual, 0.03f)
+    }
+
+    /** Against the same word in the same face: 29 dp, its size without an end, is too near for a ratio of two sizes, each with its own rounding. */
+    @Test fun theTitleEndsAtItsSize() {
+        val isRead = CountDownLatch(1)
+        onMain { Serif.load(instrumentation.targetContext) { isRead.countDown() } }
+        assertTrue("the font", isRead.await(10, TimeUnit.SECONDS))
+        for ((scale, size) in listOf(1f to 17f, 2f to 28f)) inSheet(fontScale = scale) { activity ->
+            val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = onMain { Serif.face(TextStyle.Headline.sp) }; textSize = size * activity.resources.displayMetrics.density }.measureText("Favorites")
+            assertEquals("text $scale", word, waitFor("Favorites") { words("Favorites").firstOrNull() }.place().width().toFloat(), 3f)
+        }
+    }
+
+    @Test fun aSwipedRowsWordEndsAtItsSize() = grows("Delete", 16.5f / 13) {
+        drags(row("Birds"), -0.25f)
+        frames()
+        inkWidth(waitFor("Delete") { words("Delete").firstOrNull() }.presses().place()) { red, green, blue -> minOf(red, green, blue) > 250 }
     }
 
     /** For TalkBack, Switch Access and Voice Access: nothing lies over the row, and its button has its name. */

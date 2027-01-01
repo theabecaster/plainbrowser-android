@@ -234,12 +234,28 @@ private const val MIDDLE_OF_LINE = 0.34f
     }
 }
 
+/** The check at the end of the row that is chosen. The row itself says so to TalkBack. */
+@Composable fun ChosenMark() = PlainGlyph(Glyph.Copied, GlyphSize.Chosen, null, Modifier.trims(0f, 0.1f), Palette.accentOnPaper.color)
+
+/** Takes air from a sign's sides, in parts of its width: our drawings have more around them than the iPhone's, and a sign stands where its ink does. */
+internal fun Modifier.trims(start: Float, end: Float) = layout { sign, room ->
+    val whole = sign.measure(room)
+    layout((whole.width * (1 - start - end)).roundToInt(), whole.height) { whole.placeRelative(-(whole.width * start).roundToInt(), 0) }
+}
+
+/** The sign stands in the middle of its line and is higher than the text: the line stays as high as one without a sign. */
+private fun Modifier.addsNoHeight() = layout { sign, room ->
+    val whole = sign.measure(room)
+    layout(whole.width, 0) { whole.placeRelative(0, -whole.height / 2) }
+}
+
 /** What nobody can choose now is as faint as a button that does nothing. */
 internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color else Palette.inkDisabled
 
-/** A name and its value: side by side, and one under the other where the two do not fit a line. */
+/** A name and its value: side by side, and one under the other at the largest sizes or where the two do not fit a line. */
 @Composable private fun Labeled(name: String, isEnabled: Boolean = true, value: (@Composable () -> Unit)?) = FlowRow(
-    Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
+    Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically,
+    maxItemsInEachRow = if (valueStandsUnder(LocalDensity.current)) 1 else Int.MAX_VALUE,
 ) {
     Text(name, Modifier.padding(end = Spacing.m.dp), style = style(TextStyle.Body, ink(Palette.ink, isEnabled)))
     value?.invoke()
@@ -284,9 +300,9 @@ internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color e
         GlyphRow(glyph, isEnabled) {
             Labeled(name, isEnabled, chosen?.let {
                 {
-                    Row(Modifier.anchors(anchor), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
+                    Row(Modifier.anchors(anchor), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                         Text(title(it), style = style(TextStyle.Body, ink(Palette.accentOnPaper, isEnabled)))
-                        PlainGlyph(Glyph.Expand, GlyphSize.Status, null, color = ink(Palette.accentOnPaper, isEnabled).color)
+                        PlainGlyph(Glyph.Choose, GlyphSize.Row, null, Modifier.addsNoHeight().trims(0.32f, 0.24f), ink(Palette.accentOnPaper, isEnabled).color)
                     }
                 }
             })

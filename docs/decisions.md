@@ -741,6 +741,7 @@ decides the rest.
 - **Messages' glyph in a bar grows from 17 to 21 dp and no further** (`GlyphSize.Bar`, `applyTextSize` in ButtonBar.swift), because its disc never grows.
 - **A toast's button stands under its words from the iPhone's first accessibility size on, that size included:** 25 for 15 (`isAccessibilityCategory` in Toast.swift). Android's step of one and a half gives 22.5 and is still a usual size.
 - **So does a button that would leave the words less than 88 dp, and less than they need, at every text size.**
+- **A row's value stands under its name from body text of 28 dp on, also a short one** (`valueStandsUnder`). That is the iPhone's first accessibility size, and Android's step of 200 %: 180 % gives 26.8. A sheet's header ends at the same 28 (`headerDensity`).
 - **A toast button's glyph is laid out by its ink.** A Material glyph leaves 4 of its 24 empty at each side, an SF Symbol nothing, so the capsule had more room beside the glyph than beside the words.
 - **A press belongs to the toast it began on,** also for a key, TalkBack, a switch, a swipe and an open menu, and it does nothing once another toast's words are there (`ToastTurns.owns`).
 - **Out of sight a toast's time stands still,** nothing is felt or heard, and what waits stays. Seen again it has its whole time.

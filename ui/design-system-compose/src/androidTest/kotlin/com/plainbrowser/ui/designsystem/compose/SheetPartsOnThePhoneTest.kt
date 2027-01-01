@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -152,6 +154,41 @@ class SheetPartsOnThePhoneTest {
         val near = 3 * activity.resources.displayMetrics.density
         assertEquals(one.height() / 2f, middleOfSymbol(one), near)
         assertEquals(one.height() / 2f, middleOfSymbol(long), near)
+    }
+
+    /** Both would fit one line. */
+    @Test fun aShortValueStandsUnderItsNameOnlyAtTheLargestText() {
+        for (scale in listOf(1.8f, 2f)) shows(scale, content = { ValueLabel("About", "1.0") }) { activity ->
+            val name = find("About").place
+            val value = find("1.0").place
+            if (scale < 2f) return@shows assertTrue("beside: $name $value", value.left >= name.right && value.top < name.bottom)
+            assertEquals("under: $name $value", name.left, value.left)
+            assertEquals(4f, (value.top - name.bottom) / activity.resources.displayMetrics.density, 0.5f)
+        }
+    }
+
+    /** The pair of chevrons is higher than the text and makes no row higher. */
+    @Test fun aRowWithAMenuIsAsHighAsOneWithAValue() {
+        for (scale in listOf(1f, 2f)) {
+            val heights = IntArray(2)
+            shows(scale, content = {
+                Box(Modifier.onSizeChanged { heights[0] = it.height }) { CardRow(CardPlace.Only) { ValueLabel("Look", "System", glyph = Glyph.Appearance) } }
+                Box(Modifier.onSizeChanged { heights[1] = it.height }) { ChoiceRow(CardPlace.Only, "Look", Glyph.Appearance, listOf("System"), { it }, "System") {} }
+            }) {
+                frames(3)
+                onMain { assertEquals("at $scale", heights[0], heights[1]) }
+            }
+        }
+    }
+
+    /** The sign's ink begins a little inside the header's edge, and the finger's place is as large as ever. */
+    @Test fun backStandsAtTheEdgeOfTheHeader() = shows(content = { SheetHeader("Settings", leading = { SheetBack("Back") {} }) }) { activity ->
+        val density = activity.resources.displayMetrics.density
+        val target = find("Back").place
+        assertEquals(listOf(16f, 48f, 48f), listOf(target.left, target.width(), target.height()).map { Math.round(it / density).toFloat() })
+        fun Bitmap.ink() = (0 until target.right).firstOrNull { x -> (target.top until target.bottom).any { y -> getPixel(x, y).let { Color.blue(it) - Color.red(it) > 80 } } }
+        val ink = generateSequence { frames(2); reader.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false) }.take(60).firstNotNullOfOrNull { it.ink() }
+        assertEquals(17f, checkNotNull(ink) { "no sign in $target" } / density, 0.7f)
     }
 
     /** Two long words at the largest text in a narrow sheet: neither lies on the other, each can be hit, and TalkBack says all of them. */

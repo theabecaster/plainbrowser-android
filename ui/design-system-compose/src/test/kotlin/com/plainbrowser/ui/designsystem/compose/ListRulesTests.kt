@@ -1,5 +1,6 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import androidx.compose.ui.unit.Density
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,6 +14,10 @@ class ListRulesTests {
         assertEquals("large text has a line for each", TimedRowShape.Stacked, TimedRowShape.of(width = 600f, isLargest = true))
         assertEquals(TimedRowShape.Stacked, TimedRowShape.of(width = 200f, isLargest = true))
     }
+
+    /** Body text by Android's own tables: 26.8 dp at 180 %, 29 at 200 %. */
+    @Test fun aValueStandsUnderItsNameFromTheStepThatIsTheIPhonesFirstLargest() =
+        assertEquals(listOf(false, false, false, true), listOf(1f, 1.5f, 1.8f, 2f).map { valueStandsUnder(Density(3f, it)) })
 
     @Test fun onlyAValueWithALongWordMayBreakInsideOne() {
         for (long in listOf("Contraseñas", "Notificaciones y sonidos", "Almacenamiento")) assertTrue(long, Hyphenation.mayBreak(long))

@@ -13,11 +13,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -52,7 +50,7 @@ import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -158,10 +156,12 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
     Text(stringResource(Words.string.s_plain_can_send_links_and_text_78bc6eef), style = words(TextStyle.Body, Palette.textPrimary), textAlign = TextAlign.Center)
 }
 
-/** The two side by side, or one under the other at the largest text. Their words stop growing where they still fit, as a toolbar's do. */
+/** The two side by side, or one under the other at the largest text and wherever a word would break inside. Their words stop growing where they still fit, as a toolbar's do. */
 @Composable private fun Saves(card: ShareCard, foot: Dp, save: (SharePlace) -> Unit) {
     val line = Palette.paperHairline.color
-    val isStacked = isLargestText(LocalResources.current)
+    val isLargest = isLargestText(LocalResources.current)
+    // As they last stood with their own words: "Added to Favorites" is longer, and moves nothing.
+    val stands = remember(isLargest) { Stands(isLargest) }
     val density = LocalDensity.current
     val spec = Curve.EaseOut.spec<Float>(Motion.crossfadeDuration)
     val list = card.input as? SharedInput.Links
@@ -171,20 +171,36 @@ fun shareCard(context: Context, name: String, card: ShareCard, save: (SharePlace
             .padding(start = Spacing.l.dp, end = Spacing.l.dp, top = Spacing.m.dp, bottom = Spacing.s.dp + foot),
         transitionSpec = { fadeIn(spec) togetherWith fadeOut(spec) }, label = "saves",
     ) { saved ->
-        CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, SAVES_CAP))) {
+        CompositionLocalProvider(LocalDensity provides remember(density) { headerDensity(density, SAVES_MOST, TextStyle.Subheadline.sp) }) {
             @Composable fun button(place: SharePlace, modifier: Modifier) = 
                 SaveButton(place, title(place, isSaved = saved == place, list?.urls?.size, card.counted), isSaved = saved == place, isEnabled = !card.isSaving && card.saved == null, modifier) { save(place) }
             when {
+                saved == null -> Beside(stands, isLargest) { for (place in places) button(place, Modifier) }
                 // It keeps the height of the two, so nothing moves.
-                isStacked -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s.dp)) {
-                    for (place in places) button(place, Modifier.fillMaxWidth().then(if (saved == null || saved == place) Modifier else Modifier.graphicsLayer { alpha = 0f }))
+                stands.isStacked -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s.dp)) {
+                    for (place in places) button(place, Modifier.fillMaxWidth().then(if (saved == place) Modifier else Modifier.graphicsLayer { alpha = 0f }))
                 }
-                saved != null -> button(saved, Modifier.fillMaxWidth())
-                else -> Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Spacing.s.dp)) {
-                    for (place in places) button(place, Modifier.weight(1f).fillMaxHeight())
-                }
+                else -> button(saved, Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+private class Stands(var isStacked: Boolean)
+
+/** All equally wide and high in one line, or each in a line of its own if [isLargest] or if one is too narrow for its longest word. */
+@Composable private fun Beside(stands: Stands, isLargest: Boolean, buttons: @Composable () -> Unit) = Layout(buttons, Modifier.fillMaxWidth()) { all, limits ->
+    val gap = Spacing.s.dp.roundToPx()
+    val wide = limits.maxWidth
+    val each = (wide - gap * (all.size - 1)) / all.size
+    stands.isStacked = isLargest || all.any { it.minIntrinsicWidth(Constraints.Infinity) > each }
+    if (stands.isStacked) {
+        val placed = all.map { it.measure(Constraints.fixedWidth(wide)) }
+        layout(wide, placed.sumOf { it.height } + gap * (all.size - 1)) { var y = 0; for (one in placed) { one.placeRelative(0, y); y += one.height + gap } }
+    } else {
+        val high = all.maxOf { it.minIntrinsicHeight(each) }
+        val placed = all.map { it.measure(Constraints.fixed(each, high)) }
+        layout(wide, high) { placed.forEachIndexed { at, one -> one.placeRelative(at * (each + gap), 0) } }
     }
 }
 
@@ -234,6 +250,6 @@ private val HEADER = SheetHeaderLook(Palette.textPrimary, isSerif = false, { hea
 private val PLATE = 36.dp
 private val STATUS = 32.dp
 /** The iPhone's body text at its largest standard size, 21 for 15. */
-private const val SAVES_CAP = 21f / 15f
+private const val SAVES_MOST = 21f
 /** How far the symbol jumps: the iPhone's bounce by eye, whose size Apple does not name. */
 private const val BOUNCE = 1.2f

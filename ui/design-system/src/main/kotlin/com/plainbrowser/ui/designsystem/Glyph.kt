@@ -45,7 +45,7 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     Reply("arrowshape.turn.up.left", R.drawable.glyph_reply),
     Copy("doc.on.doc", R.drawable.glyph_copy),
     CopyLink("link", R.drawable.glyph_copy_link),
-    /** The field's Copy Link for a moment after it copied, and Done in the tab gallery. */
+    /** The field's Copy Link for a moment after it copied, the row of a list that is chosen, and Done in the tab gallery. */
     Copied("checkmark", R.drawable.glyph_copied, R.drawable.glyph_copied_semibold),
     Share("square.and.arrow.up", R.drawable.glyph_share),
     /** Save to Photos or Files (the media viewer's Save). */
@@ -86,6 +86,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     Disclosure("chevron.forward", R.drawable.glyph_disclosure, R.drawable.glyph_disclosure_semibold),
     /** A section that opens in place (rotated a half turn when open, never swapped). */
     Expand("chevron.down", R.drawable.glyph_expand, R.drawable.glyph_expand_semibold),
+    /** Behind a value that is picked from a menu. */
+    Choose("chevron.up.chevron.down", R.drawable.glyph_choose),
     /** Close a sheet or a card (a tab card's ×). */
     Close("xmark", R.drawable.glyph_close, R.drawable.glyph_close_semibold),
     /** End something that rides above a field (a reply, a link's card, a line): secondary. */
@@ -268,7 +270,7 @@ internal enum class GlyphScale(val share: Float) { Small(1f / 1.264f), Medium(1f
  * that size. Beside text it grows as that text does, on a plate not at all: first the text's size in pixels, then the box and the scale.
  * The other way round Android would take the box for larger text, which it lets grow less.
  */
-class GlyphSize internal constructor(internal val textSize: Float, internal val scale: GlyphScale, val isSemibold: Boolean, internal val growsWithText: Boolean = true, private val most: Float = Float.MAX_VALUE) {
+class GlyphSize internal constructor(internal val textSize: Float, internal val scale: GlyphScale, val isSemibold: Boolean, internal val growsWithText: Boolean = true, private val most: Float = Float.MAX_VALUE, private val least: Float = textSize) {
     /** The side of the box. */
     fun pixels(context: Context): Int {
         val metrics = context.resources.displayMetrics
@@ -282,8 +284,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         return held(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSize, metrics) / metrics.density)
     }
 
-    /** [text] in dp as far as this glyph follows it. One that has an end goes in whole steps and never under its own size. */
-    internal fun held(text: Float) = if (most == Float.MAX_VALUE) text else Math.round(text).toFloat().coerceIn(textSize, most)
+    /** [text] in dp as far as this glyph follows it. One that has an end goes in whole steps, and under its own size only where the words beside it do. */
+    internal fun held(text: Float) = if (most == Float.MAX_VALUE) text else Math.round(text).toFloat().coerceIn(least, most)
 
     /** The side of the box beside text of [text] pixels. */
     internal fun box(text: Float) = Math.round(text * BOX * scale.share)
@@ -294,7 +296,7 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         /** A sheet header's control: New Message, a chat's Back. */
         val Header = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = true)
         /** Back on a pushed screen of a sheet, as large as the words beside it (`SheetBack` in Style.swift). */
-        val SheetBack = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true)
+        val SheetBack = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true, most = HEADER_MOST, least = 0f)
         /** Messages in the phone's bar, at every size of text one size. The iPhone lets it grow in the system's upright bar alone (`applyTextSize` in ButtonBar.swift). */
         val Bar = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = true, growsWithText = false)
         /** An option of the search field, of [size] in dp: the field works out what its disc allows at each size of text. */
@@ -309,6 +311,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val PillPage = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false, most = 21f)
         /** A sign in the pill's text. */
         val PillSign = GlyphSize(TextStyle.Body.sp, GlyphScale.Small, isSemibold = false, most = PILL_MOST)
+        /** The check of the row that is chosen. */
+        val Chosen = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true)
         /** A row's leading symbol. */
         val Row = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false)
         /** Before a suggestion: it stops growing where its column still holds it, and the words go on. */
@@ -341,6 +345,9 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
 
         /** Centered on a round plate of [diameter] dp (Send, Play, a card's close mark). */
         fun plate(diameter: Float) = GlyphSize(Math.round(diameter * PLATE_SHARE).toFloat(), GlyphScale.Medium, isSemibold = true, growsWithText = false)
+
+        /** A sheet's header ends here, in dp: the iPhone's body text at its first accessibility size. */
+        const val HEADER_MOST = 28f
 
         /** The pill's text ends here, in dp: the iPhone's body text at its largest usual size. */
         const val PILL_MOST = 23f

@@ -5,11 +5,11 @@ import androidx.compose.ui.unit.sp
 import com.plainbrowser.ui.designsystem.TextStyle
 
 /**
- * The scale at which a header's words have [most] dp, or the phone's own under that. Android lets large text grow less than small, so a scale that is cut ends too
- * small. Only a real scale will do: Compose reads `fontScale` and makes the sizes itself.
+ * The scale at which words have [most] dp, or the phone's own under that: a header's, or others with their own size, [sp]. Android lets large text grow less than
+ * small, so a scale that is cut ends too small. Only a real scale will do: Compose reads `fontScale` and makes the sizes itself.
  */
-fun headerDensity(real: Density, most: Float): Density {
-    fun size(scale: Float) = with(Density(real.density, scale)) { TextStyle.Headline.sp.sp.toDp().value }
+fun headerDensity(real: Density, most: Float, sp: Float = TextStyle.Headline.sp): Density {
+    fun size(scale: Float) = with(Density(real.density, scale)) { sp.sp.toDp().value }
     if (size(real.fontScale) <= most) return real
     var (low, high) = 1f to real.fontScale
     repeat(12) { ((low + high) / 2).let { if (size(it) <= most) low = it else high = it } }

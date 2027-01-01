@@ -41,6 +41,9 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     protected val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
     @After fun end() = scope.cancel()
 
+    /** The width of the window in dp, if not the phone's own. */
+    protected var windowWidth: Int? = null
+
     protected val asked = ArrayList<String>()
     protected val actions = object : PageListActions {
         override fun open(url: String) { asked += "open $url" }
@@ -81,7 +84,7 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
                     addView(View(place).apply { setBackgroundColor(if (isDark == true || isPrivate) 0xFF303030.toInt() else 0xFFFFFFFF.toInt()) })
                     addView(sheet)
                     addView(menu, FrameLayout.LayoutParams(-1, -1))
-                })
+                }, FrameLayout.LayoutParams(windowWidth?.let { (it * activity.resources.displayMetrics.density).toInt() } ?: -1, -1))
                 sheet
             }
             until("the window") { onMain { activity.hasWindowFocus() && (sheet.parent as View).height > 0 } }
@@ -240,6 +243,13 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     protected fun span(place: Rect, y: Int, color: Int): IntRange {
         val line = shot(Rect(place.left, y, place.right, y + 1)).map { it and 0xFFFFFF }
         return line.indexOf(color)..line.lastIndexOf(color)
+    }
+
+    /** From the first to the last column of [place] in which something is ink. */
+    protected fun inkWidth(place: Rect, isInk: (red: Int, green: Int, blue: Int) -> Boolean): Int {
+        val columns = shot(place).withIndex().filter { (_, color) -> isInk(color shr 16 and 255, color shr 8 and 255, color and 255) }.map { it.index % place.width() }
+        assertTrue("no ink", columns.isNotEmpty())
+        return columns.max() - columns.min() + 1
     }
 
     /** How many pixels of [place] are within one step of each of [colors], given as 0xRRGGBB. */

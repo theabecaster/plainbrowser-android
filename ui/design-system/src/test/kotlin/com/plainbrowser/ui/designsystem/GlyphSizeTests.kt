@@ -26,6 +26,7 @@ class GlyphSizeTests {
         for (size in listOf(GlyphSize.Bar, GlyphSize.PageButton)) assertFalse(size.growsWithText)
         assertEquals("others follow", 29f, GlyphSize.Row.held(29f))
         assertEquals("beside the address it ends where the text does", listOf(17f, 19f, 23f), listOf(14.5f, 18.7f, 29f).map(GlyphSize.PillControl::held))
+        assertEquals("Back follows the header's words both ways, and ends where they do", listOf(14f, 17f, 27f, 28f), listOf(14.45f, 17f, 26.8f, 29f).map(GlyphSize.SheetBack::held))
         assertEquals("Page Appearance is a little smaller than Reload", listOf(15f, 17f, 21f), listOf(12.8f, 16.5f, 29f).map(GlyphSize.PillPage::held))
         assertTrue("it leaves the disc room", GlyphSize.Bar.box(17f) * ToggleCircle.bubbles(17f) < Metrics.controlSize * 0.65f)
     }

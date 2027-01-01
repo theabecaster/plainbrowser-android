@@ -1,6 +1,12 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.ui.designsystem.TextStyle
+
+/** From the iPhone's first accessibility size on, 28 for 17, a value stands under its name, also a short one. Android's text is that large at 200 %, and not at 180 %. */
+internal fun valueStandsUnder(density: Density) = with(density) { TextStyle.Body.sp.sp.toDp().value } >= 28f
 
 /** How a row with a time has its three texts (`TimedRowLabel` in FeatureUI/Style.swift). */
 internal enum class TimedRowShape {

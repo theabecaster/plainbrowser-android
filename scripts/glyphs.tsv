@@ -21,7 +21,7 @@ frameless	viewfinder	crop_free	-	-	651	54
 reply	arrowshape.turn.up.left	own(answer)	-	yes	716	52
 copy	doc.on.doc	own(pages)	-	-	835	53
 copyLink	link	own(link)	-	-	706	55
-copied	checkmark	own(tick)	yes	-	573/594	62/92
+copied	checkmark	own(tick)	yes	-	573/596	62/93
 share	square.and.arrow.up	ios_share	-	-	746	53
 save	square.and.arrow.down	place_item	-	-	711	54
 files	folder	own(folder)	-	-	753	53
@@ -45,6 +45,7 @@ submit	arrow.forward.circle.fill	arrow_circle_right+	-	yes	678	-
 back	chevron.backward	own(back)	yes	yes	578/597	60/89
 disclosure	chevron.forward	own(forward)	yes	yes	578/597	60/89
 expand	chevron.down	own(down)	yes	-	576/598	60/89
+choose	chevron.up.chevron.down	own(up_down)	-	-	508	57
 close	xmark	close	yes	-	527/542	59/86
 dismiss	xmark.circle.fill	cancel+	-	-	678	-
 newMessage	square.and.pencil	own(note)	yes	-	656/668	54/75
@@ -128,6 +129,6 @@ sharedText	text.quote	own(quote)	-	-	668	54
 reopenTab	arrow.uturn.backward	undo	-	yes	632	59
 website	globe	language	-	-	678	44
 # Settings and About (SettingsView.swift, AboutView.swift).
-appearance	paintpalette	palette	-	-	800	56
+appearance	paintpalette	own(palette)	-	-	800	56
 about	info.circle	info	-	-	678	56
 leaves	arrow.up.right	arrow_outward	-	-	491	58

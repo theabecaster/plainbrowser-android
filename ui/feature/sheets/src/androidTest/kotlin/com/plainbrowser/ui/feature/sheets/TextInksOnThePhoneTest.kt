@@ -223,5 +223,25 @@ class ShareCardInksTest : TextInks("share.card") {
             assertEquals("where the words begin", 60 * metrics.density, (place("share.notice").top - card.top).toFloat(), 2f)
         }
     }
+    @Test fun theSavesEndAtTheirSize() {
+        val (usual, largest) = listOf(1f, 2f).map { scale ->
+            var wide = 0
+            inSheet(false, false, "en", scale, { place, _ -> link(place) }) { wide = inkWidth(place("share.readLater")) { red, green, blue -> maxOf(red, green, blue) < 110 } }
+            wide
+        }
+        assertEquals("Read Later: $usual and $largest px", 21f / 15, largest.toFloat() / usual, 0.03f)
+    }
+
+    /** "Favoritos" does not fit the half of a narrow window: each button has a line of its own then, and no word breaks. */
+    @Test fun theSavesStandUnderEachOtherBeforeAWordBreaks() {
+        windowWidth = 320
+        for ((scale, isStacked) in listOf(1f to false, 1.5f to true, 2f to true)) inSheet(false, false, "es", scale, { place, _ -> link(place) }) { activity ->
+            picture(activity, "narrow-$scale")
+            val (later, favorite) = place("share.readLater") to place("share.favorite")
+            assertEquals("text $scale: $later, $favorite", isStacked, favorite.top >= later.bottom)
+            assertEquals("equally wide", later.width().toFloat(), favorite.width().toFloat(), 1f)
+            if (!isStacked) assertEquals("equally high", later.height(), favorite.height())
+        }
+    }
     @Test fun theSentenceFollowsTheLook() = follows(isPrivate = false, ::nothing, ::checkNothing)
 }

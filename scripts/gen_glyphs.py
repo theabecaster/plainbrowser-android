@@ -435,6 +435,18 @@ def down(line):
     return [("M195,345L480,625L765,345", line, None)]
 
 
+def up_down():
+    """An angle that points up over one that points down: the row opens a menu."""
+    return [("M321,383L480,232L639,383M321,577L480,728L639,577", LINE, None)]
+
+
+def palette():
+    """A painter's board: an oval with a bay at its lower right, four paints along the upper edge and the hole for the thumb."""
+    paint = lambda x, y, r: f"M{x - r},{y}A{r},{r} 0 1 1 {x + r},{y}A{r},{r} 0 1 1 {x - r},{y}Z"
+    return [("M108,482C108,311 298,176 533,176C719,176 851,263 851,372C851,502 658,481 658,574C658,623 713,639 713,696C713,757 606,783 508,783C282,783 108,660 108,482Z", LINE, None),
+            (paint(248, 478, 55) + paint(366, 362, 62) + paint(536, 318, 57) + paint(688, 350, 48), None, None), (paint(481, 587, 74), LINE * 0.7, None)]
+
+
 def seal():
     """A round seal with ten soft lobes and the check cut out of it. Each lobe runs into the next through a hollow that touches both circles."""
     lobes, lobe, hollow, centre = 10, 105, 60, SIDE / 2
@@ -543,11 +555,11 @@ SIGNS = {
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
     "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
-    "tick": lambda line: [(ticked(480, 480, 600), line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
+    "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
     "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),
-    "phones_disc": lambda _: phones_disc(), "pencil": pencil, "note": note,
+    "phones_disc": lambda _: phones_disc(), "up_down": lambda _: up_down(), "palette": lambda _: palette(), "pencil": pencil, "note": note,
 }
 
 

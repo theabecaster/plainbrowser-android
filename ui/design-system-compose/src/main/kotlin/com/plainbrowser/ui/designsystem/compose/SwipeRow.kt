@@ -59,7 +59,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -319,7 +318,7 @@ private fun Modifier.shutsOnATap(rows: SwipedRows) = pointerInput(rows) {
     val front by animateFloatAsState(if (isAtFront) 1f else 0f, Motion.quick.spec())
     val density = LocalDensity.current
     val inside = modifier.padding(horizontal = GAP.dp, vertical = UPRIGHT.dp)
-    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, WORD_CAP))) {
+    CompositionLocalProvider(LocalDensity provides remember(density) { headerDensity(density, WORD_MOST, TextStyle.Footnote.sp) }) {
         val glyph = action.glyph
         if (glyph == null) Box(inside, Alignment.Center, propagateMinConstraints = true) {
             val box = (high - (2 * UPRIGHT).dp).coerceAtMost(HIGHEST.dp)
@@ -353,8 +352,8 @@ private const val HIGHEST = 80f
 private const val CAPSULE_WIDTH = 60f
 private const val CAPSULE_HIGHEST = 50f
 private const val UNDER = 4f
-/** As far as the button's words grow with the phone's text size. */
-private const val WORD_CAP = 1.27f
+/** As large as the button's words grow with the phone's text size. */
+internal const val WORD_MOST = 16.5f
 
 /** What was asked of a row, from the lift or the tap until it has run: once. */
 internal class TakenAction {
