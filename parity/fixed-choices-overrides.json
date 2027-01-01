@@ -119,7 +119,9 @@
   "searchAheadQuiet": "Android makes a GPU program when something is first drawn with it. Here the search's are made ahead, in a quiet window.",
   "searchAheadPause": "Between two pieces of that drawing.",
   "searchAheadNote": "From that drawing to the note that it was made.",
-  "popupsLeadAnywhere": "It rests on what one engine does with a page opened from an empty one, and is false where a new WebView no longer does it."
+  "popupsLeadAnywhere": "It rests on what one engine does with a page opened from an empty one, and is false where a new WebView no longer does it.",
+  "pageTextLimit": "Android hands a dialog's words over between processes, and that has an end.",
+  "androidQuestionShortest": "iOS asks each question of its own once and tells its answer; Android may answer no and show nothing."
  },
  "time": {
   "contentModeCrossfade": {
