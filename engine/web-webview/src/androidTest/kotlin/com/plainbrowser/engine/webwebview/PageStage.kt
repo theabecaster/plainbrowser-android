@@ -63,7 +63,12 @@ internal class Told : EngineViewEvents {
 
     /** How many pages have gone, the empty one of the beginning too. */
     var pagesGone = 0
-    override fun pageHasGone() { pagesGone++ }
+    /** After how many states the engine's error page took the place of one. */
+    val errorPages = mutableListOf<Int>()
+    override fun pageHasGone(isErrorPage: Boolean) {
+        pagesGone++
+        if (isErrorPage) errorPages += states.size
+    }
 
     /** What the page asked, and what it gets for an answer. */
     val asked = mutableListOf<String>()

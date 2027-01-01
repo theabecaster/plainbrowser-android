@@ -74,6 +74,12 @@
    "classes": ["EnginePoolTests"],
    "inside": ["scripts/first-window-phone.sh"]
   },
+  "the ground under a page": {
+   "about": "What stands in a tab until its page draws, by day, at night and in private.",
+   "paths": ["engine/web/src/main/**/PageCover.kt", "engine/web/src/main/**/PageSlot.kt", "engine/web/src/main/**/WindowEngines.kt", "engine/web/src/main/**/EnginePool.kt"],
+   "classes": [],
+   "inside": ["scripts/pages-phone.sh"]
+  },
   "a network that is closed to Plain": {
    "about": "What a page that failed says, and what Android tells of the network.",
    "paths": ["app/src/*/**/NetworkOfBuild.kt", "app/src/main/**/BrowserActivity.kt", "app/src/main/**/FailureWords.kt", "platform/android/src/main/**/PhoneNetwork.kt", "platform/android/src/debug/**/ScriptedAccess.kt",

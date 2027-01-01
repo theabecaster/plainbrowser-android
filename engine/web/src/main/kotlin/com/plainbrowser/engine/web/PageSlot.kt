@@ -47,7 +47,8 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     private var use = PageUse()
     private var wasAsked = false
-    private var isLoading = false
+    var isLoading = false
+        private set
     private var isOver = false
 
     /**
@@ -77,6 +78,26 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     /** There is something to see. The document that a window begins with is a page, and white, whatever the mode. */
     val showsPage get() = hasPage && !isEmpty
     private var isEmpty = false
+
+    /** The page that is there can be looked at. A load that failed leaves the engine's own white, which lies under Plain's words. */
+    val hasSight get() = showsPage && !hasFailed
+    private var hasFailed = false
+
+    /**
+     * What is in the view was drawn before the eyes, or shown without the engine's word for it, or is on its way over such a page, which stays until the next one is drawn.
+     * Else the view shows its own white or black, or the engine's error page. Only [loses] takes it back.
+     */
+    var hasDrawn = false
+        private set
+
+    fun wasDrawn() { hasDrawn = true }
+
+    /** The document that is in the view gave its place to an empty one or to the engine's error page, or failed before it was drawn. What was drawn, asked for and counted for it is void. */
+    private fun loses(tab: EngineTab) {
+        hasDrawn = false
+        window?.lost(tab, page)
+        pool.settle()
+    }
 
     /** Its first page is on the way. */
     val awaitsPage get() = !hasPage && isLoading
@@ -114,7 +135,16 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     override fun <A> asks(question: PageQuestion<A>, answer: (A) -> Unit) = if (isOver) answer(question.unasked) else asks.ask(question, answer)
     override fun wants(permissions: List<SitePermission>, site: String, answer: (Boolean) -> Unit) = if (isOver) ({}).also { answer(false) } else asks.want(permissions, site, answer)
-    override fun pageHasGone() = asks.pageHasGone()
+    /** Each document has a word of its own. The engine's error page is none to look at, also when the load goes on over it and no failure is told. */
+    override fun pageHasGone(isErrorPage: Boolean) {
+        asks.pageHasGone()
+        val tab = tab?.takeIf { !isOver } ?: return
+        window?.another(tab)
+        if (!isErrorPage) return
+        hasFailed = true
+        // A page that was not drawn lies under such a cover already.
+        if (hasDrawn) loses(tab)
+    }
     fun asksNoMore() = asks.takeBack()
     fun endMessages() = asks.endMessages()
 
@@ -208,15 +238,22 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         }
         use = state.use
         isLoading = state.isLoading
+        val hadSight = hasSight
         if (state.address != null && !state.isOnItsWay) {
             if (state.failure == null) tab.holds(state.address)
             hasPage = true
             tab.isNobodys = false
+            hasFailed = false
         }
+        // Also while the next one is on its way already.
+        if (state.failure != null) hasFailed = true
         isEmpty = state.isEmpty
         if (showsPage && !state.isCovered && state.failure == null) tab.hasShown = true
         tab.follow(state, wasAsked)
-        if (showsPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
+        if (if (hasDrawn) isEmpty || state.failure?.isOverPage == false else hadSight && !hasSight) loses(tab)
+        if (hasSight || hasDrawn) window?.came(tab, isLoading) else if (!isLoading && (wasAsked || hasPage)) window?.cameToNothing(tab, page)
+        // However it began: asked for by Plain, again, a step in the list, or by the page itself.
+        if (isLoading) window?.loads(tab)
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
     }
 

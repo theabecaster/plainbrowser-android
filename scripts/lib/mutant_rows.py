@@ -18,7 +18,7 @@ STARTS = {"messages-store": [[], ["--walk"]], "perf": [["trace"]], "traffic": [[
 # The lists that a script breaks in a loop of its own, and the folder of their files.
 OWN = {"perf": ("PYTHON", ""), "traffic": ("SESSION_BREAKS", ""), "blocker-rust": ("BREAKS", "RUST")}
 # Rows that still wait for a look of their own. A name goes from here with the change that puts them right.
-WAITING = ("blocker", "blocker-rust", "engine-pool")
+WAITING = ("blocker", "blocker-rust")
 
 
 def rows(script):

@@ -23,7 +23,7 @@ import com.plainbrowser.ui.designsystem.ViewStage
 @SuppressLint("ViewConstructor")
 class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** Which pane a child fills. The view's own tag and id belong to others. */
-    private class InPane(var pane: Int) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
+    private class InPane(var pane: Int, var holdsKeys: Boolean = false) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
 
     private val covers = HashMap<EngineTab, View>()
     private var state: StatePaper? = null
@@ -107,9 +107,12 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** In the same frame, and without the fade or the hold of a layout: the pool counts on it. */
     override fun remove(page: EngineView) = removeView(page.view)
 
-    override fun cover(pane: Int, tab: EngineTab) {
+    override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) {
         val there = covers[tab]
-        if (there != null) return put(there, pane)
+        if (there != null) {
+            (there.layoutParams as InPane).holdsKeys = !isDrawn
+            return put(there, pane)
+        }
         // The ground of the window's look: never white at night. The page's picture comes with step 7.9.
         val cover = View(context).also {
             it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -119,7 +122,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             Paper.applyTo(it)
         }
         covers[tab] = cover
-        addView(cover, childCount - countOfState, InPane(pane))
+        addView(cover, childCount - countOfState, InPane(pane, holdsKeys = !isDrawn))
     }
 
     override fun uncover(tab: EngineTab) {
@@ -184,9 +187,22 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         return super.dispatchKeyEventPreIme(event)
     }
 
+    /** The keys whose down a page did not get, each with its keyboard: it gets no up of them either, though its cover has gone. */
+    private val held = HashSet<Pair<Int, Int>>()
+
+    /**
+     * A page that was never drawn gets no key: Enter would follow a link that nobody sees. It keeps the focus, for the time when it is drawn. Nor is the key used up: Plain and
+     * the phone have theirs, and Tab leads on.
+     */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        (focusedChild?.layoutParams as? InPane)?.let { touched?.invoke(it.pane) }
-        return super.dispatchKeyEvent(event)
+        val pane = (focusedChild?.layoutParams as? InPane)?.pane
+        pane?.let { touched?.invoke(it) }
+        val isUndrawn = covers.values.any { cover -> (cover.layoutParams as InPane).let { it.holdsKeys && it.pane == pane } }
+        val key = event.deviceId to event.keyCode
+        if (event.action == KeyEvent.ACTION_DOWN) if (isUndrawn) held += key else if (event.repeatCount == 0) held -= key
+        val isHeld = isUndrawn || key in held
+        if (event.action == KeyEvent.ACTION_UP) held -= key
+        return !isHeld && super.dispatchKeyEvent(event)
     }
 
     private companion object {

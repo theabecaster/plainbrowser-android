@@ -224,10 +224,13 @@ internal fun comeToFront(window: BrowserActivity) {
 }
 
 /** The window goes over to a private tab, as when the person opens one. */
-internal fun BrowserActivity.goPrivate() {
+internal fun BrowserActivity.goPrivate() = goOver(isPrivate = true)
+
+/** To a new tab of the other kind, and so to another screen. */
+internal fun BrowserActivity.goOver(isPrivate: Boolean) {
     val before = onMain { screen }
-    onMain { windows.store.open(window = id, isPrivate = true) }
-    eventually("the private screen") { true.takeIf { screen !== before } }
+    onMain { windows.store.open(window = id, isPrivate = isPrivate) }
+    eventually("the other screen, private: $isPrivate", { "private: $showsPrivate, ${lifecycle.currentState}" }) { true.takeIf { screen !== before } }
 }
 
 /** Keeps every thread busy that could open the database, until the latch is counted down. */

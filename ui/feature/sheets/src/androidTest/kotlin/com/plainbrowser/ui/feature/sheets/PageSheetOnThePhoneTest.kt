@@ -11,6 +11,7 @@ import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.PixelCopy
 import android.view.View
+import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -25,6 +26,7 @@ import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetFacts
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetModel
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
@@ -215,6 +217,23 @@ class PageSheetOnThePhoneTest {
         assertTrue(onMain { menu.isOpen })
         onMain { sheet.close() }
         assertEquals("a sheet that goes has no place for it", false, onMain { sheet.place("menu.siteSettings", row) })
+    }
+
+    /** A little too low, its rows close up and each shows; far too low, it scrolls. */
+    @Test fun aSheetThatIsALittleTooLowClosesItsRowsUp() {
+        var needs = 0f
+        inSheet(all()) { _, sheet ->
+            val column = node("pageSheet")
+            assertEquals("all of it shows in the whole window", false, column.isScrollable)
+            val top = android.graphics.Rect().also(column::getBoundsInScreen).top
+            needs = onMain {
+                val bars = sheet.rootWindowInsets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).top
+                (IntArray(2).also(sheet::getLocationOnScreen)[1] + sheet.height - top + bars) / sheet.resources.displayMetrics.density + FixedChoices.fittedSheetTopGap.toFloat()
+            }
+        }
+        for ((less, scrolls) in listOf(20 to false, 120 to true)) inSheet(all(), height = (needs - less).roundToInt()) { _, _ ->
+            assertEquals("$less dp too low", scrolls, node("pageSheet").isScrollable)
+        }
     }
 
     // --- Pictures ---

@@ -102,7 +102,7 @@ fun pageSheet(context: Context, name: String, model: StateFlow<PageSheetModel>, 
     lateinit var content: ComposeSheetContent
     content = ComposeSheetContent(place, name) { foot ->
         val shown by model.collectAsState()
-        BoxWithConstraints { PageSheetColumn(shown, taps, foot, room = if (content.isPopover) maxHeight else Dp.Infinity) }
+        BoxWithConstraints { PageSheetColumn(shown, taps, foot, constraints.maxHeight, content.isPopover) }
     }
     return object : SheetContent by content {
         private val inWindow = IntArray(2)
@@ -153,8 +153,8 @@ private class Taps(private val context: Context, val actions: PageSheetActions) 
     }
 }
 
-@Composable private fun PageSheetColumn(model: PageSheetModel, taps: Taps, foot: Dp, room: Dp) = Rows(
-    Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.testTag("pageSheet").verticalScroll(rememberScrollState()).padding(horizontal = Spacing.l.dp), foot, room,
+@Composable private fun PageSheetColumn(model: PageSheetModel, taps: Taps, foot: Dp, room: Int, isPopover: Boolean) = Rows(
+    Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.testTag("pageSheet").verticalScroll(rememberScrollState()).padding(horizontal = Spacing.l.dp), foot, room, isPopover,
 ) {
     model.address?.let { AddressRow(it, taps) }
     if (model.tiles.isNotEmpty()) {
@@ -167,25 +167,17 @@ private class Taps(private val context: Context, val actions: PageSheetActions) 
     }
 }
 
-/** The rows with their gaps. Where [room] is too low for all of them they close up, so that each shows without scrolling (`fitPopover` in PageSheet.swift). */
-@Composable private fun Rows(modifier: Modifier, foot: Dp, room: Dp, rows: @Composable () -> Unit) = Layout(rows, modifier) { parts, limits ->
+/** The rows with the space that [PageSheetSpacing] gives them in [room], in pixels, which the foot is a part of. */
+@Composable private fun Rows(modifier: Modifier, foot: Dp, room: Int, isPopover: Boolean, rows: @Composable () -> Unit) = Layout(rows, modifier) { parts, limits ->
     val placed = parts.map { it.measure(limits.copy(minHeight = 0)) }
     val own = placed.sumOf { it.height }
-    val gaps = maxOf(placed.size - 1, 1)
-    var gap = Spacing.m.dp.roundToPx()
-    var top = Spacing.xl.dp.roundToPx()
-    var bottom = Spacing.l.dp.roundToPx() + foot.roundToPx()
-    if (room != Dp.Infinity && own + gap * gaps + top + bottom > room.roundToPx()) {
-        val tight = FixedChoices.pageSheetTightSpacing
-        top = tight.top.dp.roundToPx()
-        bottom = tight.bottom.dp.roundToPx() + foot.roundToPx()
-        gap = ((room.roundToPx() - own - top - bottom) / gaps).coerceIn(tight.minimumRows.dp.roundToPx(), gap)
-    }
-    layout(limits.maxWidth, top + own + gap * maxOf(placed.size - 1, 0) + bottom) {
-        var y = top
+    val gaps = maxOf(placed.size - 1, 0)
+    val spacing = PageSheetSpacing.of(own, gaps, room - foot.roundToPx(), isPopover) { it.dp.toPx().toInt() }
+    layout(limits.maxWidth, spacing.height(own, gaps) + foot.roundToPx()) {
+        var y = spacing.top
         for (part in placed) {
             part.place(0, y)
-            y += part.height + gap
+            y += part.height + spacing.gap
         }
     }
 }

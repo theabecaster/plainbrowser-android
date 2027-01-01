@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import android.content.Context
 import android.view.View
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.engine.web.scripts.ScriptHost
@@ -118,7 +119,39 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     var isWaived = true
     var isClosed = false
     var address: String? = null
-    val words = mutableListOf<() -> Unit>()
+
+    /** The word that the engine owes for a document. */
+    class Word(val document: Long, private val then: () -> Unit) : () -> Unit by then
+    val words = mutableListOf<Word>()
+
+    /** The one that is in the view, counted. */
+    var documents = 0L
+    /** The next page that comes is another document. */
+    private var isAnother = false
+    /** The document in the view is the empty one, also while another is on its way. */
+    private var isEmpty = false
+
+    /** Something of Plain's own making, or the engine's error page. @param isAnother it has a document of its own */
+    fun tells(state: PageState, isAnother: Boolean) {
+        if (isAnother) {
+            commits(isErrorPage = state.failure?.isOverPage == false)
+            this.isAnother = true
+        }
+        isEmpty = state.isEmpty || isEmpty && state.failure?.isOverPage == true
+        events.changed(state.copy(isEmpty = isEmpty))
+    }
+
+    private fun commits(isErrorPage: Boolean = false) {
+        documents++
+        events.pageHasGone(isErrorPage)
+    }
+
+    /** The error page of a first try is in the view, and the load goes on over it: nothing else is told. */
+    fun fallsBack() {
+        commits(isErrorPage = true)
+        isAnother = true
+        isEmpty = false
+    }
 
     /** What a view does at once when it is told to rest. */
     var whenItRests = {}
@@ -135,7 +168,10 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     override fun rest(isResting: Boolean) { say(if (isResting) "rests" else "wakes"); this.isResting = isResting; whenItRests() }
     override fun waive(isWaived: Boolean) { this.isWaived = isWaived }
     override fun takeKeys() { say("takes the keys"); holdsKeys = true }
-    override fun whenDrawn(then: () -> Unit) { words += then }
+
+    /** It gives its word in the same turn. */
+    var isQuick = false
+    override fun whenDrawn(then: () -> Unit) { if (isQuick) then() else words += Word(documents, then) }
     override fun drawAgain() = say("draws again")
     /** Whether its last load brought back what its tab had. */
     var wasReturn = false
@@ -147,7 +183,7 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         whenItLoads()
         this.address = address
         isAsked = true
-        events.changed(PageState(address, isLoading = true, isOnItsWay = true))
+        events.changed(PageState(address, isLoading = true, isOnItsWay = true, isEmpty = isEmpty))
     }
 
     /** Its last load came from the empty page. */
@@ -191,6 +227,13 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         list = list.take(at + 1) + address
         at++
         lists(isAnother = true, isForm = isForm)
+        isAnother = true
+        comes()
+    }
+
+    /** Another document is there at once: nobody was told of a load. */
+    fun jumps() {
+        isAnother = true
         comes()
     }
 
@@ -207,6 +250,7 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         at = place
         address = list[place]
         lists(isAnother = true)
+        isAnother = true
         comes()
     }
 
@@ -242,12 +286,32 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         events.changed(PageState("about:blank"))
     }
 
+    /** The engine begins a load that [load] did not ask for, over the page that is there. */
+    fun begins() {
+        isAnother = true
+        events.changed(shown.copy(isLoading = true, isOnItsWay = true, isEmpty = isEmpty))
+    }
+
+    fun fails() {
+        if (isAsked) {
+            isAsked = false
+            list = list.take(at + 1) + address!!
+            at++
+            lists(isAnother = true, isAsked = true, hasFailed = true)
+        }
+        shown = PageState(address, failure = PageFailure(address!!, LoadFailure.NotFound, isOverPage = true, number = 1))
+        tellsPage()
+    }
+
     /** What it says of the page that is there, or of none. */
     private var shown = PageState()
     private fun tellsPage() = events.changed(shown)
 
     /** The document of its load is there. */
     fun comes(title: String = "", isLoading: Boolean = false, hasFailed: Boolean = false) {
+        if (isAsked || isAnother) commits()
+        isEmpty = false
+        isAnother = false
         if (isAsked) {
             isAsked = false
             list = list.take(at + 1) + address!!
@@ -291,11 +355,20 @@ internal class FakeWindow(private val name: String, private val said: MutableLis
         said += "${(page as FakePage).name} out of $name"
     }
 
-    override fun cover(pane: Int, tab: EngineTab) { covers[tab] = pane }
+    /** Those under which the page gets its keys. */
+    private val withKeys = HashSet<EngineTab>()
+    fun givesKeys(tab: EngineTab) = tab in withKeys
+    override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) {
+        covers[tab] = pane
+        if (isDrawn) withKeys += tab else withKeys -= tab
+    }
     var uncoverings = 0
+    private val uncovered = HashMap<EngineTab, Int>()
+    fun uncoverings(tab: EngineTab) = uncovered[tab] ?: 0
     override fun uncover(tab: EngineTab) {
         check(covers.remove(tab) != null)
         uncoverings++
+        uncovered[tab] = uncoverings(tab) + 1
     }
     override fun toString() = name
 }

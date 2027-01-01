@@ -720,7 +720,7 @@ class WebViewPage internal constructor(
                     isKeptsPageIn = true
                     keptHasRun()
                 }
-                events.pageHasGone()
+                events.pageHasGone(isErrorPage = navigation.didCommitErrorPage())
             }
             val isTriedAgain = tries.ended(navigation, navigation.didCommit())
             // The error page of a try is in the list by now, and is the page if no other takes its place.

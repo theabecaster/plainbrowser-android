@@ -40,6 +40,7 @@ A build is `<env><Edition><Type>`: `dev` or `prod`, `Full` or `Browser`, `Debug`
 | `plain.profile` | `true` leaves R8 out of `benchmark`, so that a profile is recorded with the names of the source ("The Baseline Profile") |
 | `plain.withoutTiming` | `true` leaves out the unit tests of a time limit (`@Tag("timing")`): the mutant runs do (`testing.md`) |
 | `plain.walkSeeds` | How many random walks `StoredWindowsWalkTests`, `KeyCustodyWalkTests` and `AccountLifeWalkTests` take; without it the number of every run. For `EveryWordTests` see docs/testing.md |
+| `plain.eventOrders` | How many events `EnginePoolTests` plays in every order, for what lies over a page that is not drawn; without it 3. Whoever changes `PageCover`, `PageSlot` or what puts a view before the eyes takes 5 once, on the final head |
 | `plain.fuzz` | The long run of the made files of `:engine:import`: so many texts for the JSON tests, a 20th or a 40th of it for each other reader. Without it a short run (`testing.md`) |
 | `plain.pages` | How many pages of history `HistorySearchTests` counts with what a search reads, and prints it; without it a small number, and only the limit is checked |
 | `plain.blocker` | Not needed: every build finds the content blocker's files by itself ("The content blocker's Rust"). A folder made by `engine/content-blocking/rust/build.sh` is taken instead. `none` makes a debug build that blocks nothing and says so in its log (`Plain`); every other build refuses it |

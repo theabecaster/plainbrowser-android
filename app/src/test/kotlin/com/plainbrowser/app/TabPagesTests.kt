@@ -164,7 +164,7 @@ class TabPagesTests {
         override fun add(page: EngineView, pane: Int, below: Boolean) = Unit
         override fun move(page: EngineView, pane: Int) = Unit
         override fun remove(page: EngineView) = Unit
-        override fun cover(pane: Int, tab: EngineTab) = Unit
+        override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) = Unit
         override fun uncover(tab: EngineTab) = Unit
     }
 

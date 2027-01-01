@@ -215,6 +215,26 @@ class WebViewHttpsTests {
 
     @Test fun nobodyAnswers() = run { servers -> for (from in From.entries) goes("refused", from, servers, "refused") }
 
+    /** The error page of the try is in the view before its replacement is, and nobody is told of a failure. A certificate that Plain turns down ends the try without one. */
+    @Test fun theErrorPageOfATryIsToldAtOnce() = run { servers ->
+        for (path in listOf("refused", "untrusted")) {
+            val told = Told()
+            val page = page(told)
+            page.load(servers.before("good"))
+            until("$path: the page before") { told.now.run { title == "before" && !isLoading } }
+            val (gone, states) = told.pagesGone to told.states.size
+            page.load(servers.address(path))
+            until("$path: in the clear") { told.now.run { title == path && !isLoading } }
+            val errors = told.errorPages.toList()
+            assertEquals("$path: its error page", if (path == "refused") 1 else 0, errors.size)
+            assertEquals("$path: that, and the page", errors.size + 1, told.pagesGone - gone)
+            for (at in errors) assertTrue("$path: the load is told of before it and after it, $at of ${told.states.size}", at in states + 1 until told.states.size)
+            assertEquals("$path: one load", listOf(true, false), told.states.drop(states).map { it.isLoading }.zipWithNext().filter { (one, next) -> one != next }.let { ends -> listOf(told.states[states].isLoading) + ends.map { it.second } })
+            assertEquals("$path: no failure", emptyList<Any>(), told.states.drop(states).mapNotNull { it.failure })
+            end(page)
+        }
+    }
+
     @Test fun aWrongCertificate() = run { servers -> for (from in From.entries) goes("untrusted", from, servers, "untrusted") }
 
     @Test fun aSilentServer() = run { servers -> for (from in From.entries) goes("silent", from, servers, "silent") }
@@ -231,6 +251,70 @@ class WebViewHttpsTests {
             assertEquals(address, 0, servers.plain.count("/untrusted") + servers.plain.count("/refused"))
             assertTrue("$address: ${told.now}", told.now.security == PageSecurity.None)
             end(page)
+        }
+    }
+
+    /** Nor on another way to such an address, whose certificate may have gone bad since: a link, a redirect, a reload, a step back and a tab that comes back. */
+    @Test fun aBadCertificateEndsAtItsPageOnEveryWay() {
+        var isWell = true
+        TestSite(isSecure = true, certificate = { if (isWell) "page" else "stranger" }) { "<title>${it.drop(1)}</title>" }.use { site ->
+            site.isStored = false
+            val bad = "https://localhost:${site.port}/bad"
+            val inTheClear = bad.replace("https:", "http:")
+            TestSite(onward = { if (it == "/onward") 302 to bad else null }) {
+                "<title>${it.drop(1)}</title><meta name=viewport content='width=device-width'><a href='${if (it == "/link") bad else "/onward"}' style='position:fixed;inset:0'>Go</a>"
+            }.use { plain ->
+                fun at(path: String) = "http://localhost:${plain.port}/$path"
+                // As the rule is, but for a port of its own: only what asks for http is tried.
+                onStage(limit = 100.seconds, secure = { asked -> asked.takeIf { it == inTheClear }?.let { bad } }) {
+                    for (way in listOf("command", "link", "redirect", "link to a redirect", "reload", "step", "tab")) {
+                        val told = Told()
+                        val page = page(told)
+                        (page.view as WebView).clearCache(true)
+                        suspend fun comes(address: String, title: String) {
+                            page.load(address)
+                            until("$way: $title") { told.now.run { this.title == title && !isLoading } }
+                        }
+                        isWell = true
+                        when (way) {
+                            "link" -> comes(at("link"), "link")
+                            "link to a redirect" -> comes(at("before"), "before")
+                            "reload" -> comes(bad, "bad")
+                            "step" -> { comes(bad, "bad"); comes(at("before"), "before") }
+                        }
+                        page.tellsOrder(told)
+                        isWell = false
+                        val served = site.count("/bad")
+                        val began = told.states.size
+                        when (way) {
+                            "command" -> page.load(bad)
+                            "link", "link to a redirect" -> page.touch()
+                            "redirect" -> page.load(at("onward"))
+                            "reload" -> page.reload()
+                            "step" -> page.goBack()
+                            "tab" -> page.load(bad, isReturn = true)
+                        }
+                        try { until("$way: it has failed") { told.now.failure != null && !told.now.isLoading } } catch (never: AssertionError) { throw AssertionError("${never.message}: ${told.now}, ${told.order}") }
+                        // Longer than a page in the clear would take to come.
+                        repeat(3) { still() }
+                        assertEquals("$way: what is said", LoadFailure.NotPrivate to bad, told.now.failure?.run { reason to address })
+                        assertEquals("$way: nothing is told of its connection", PageSecurity.None, told.now.security)
+                        assertEquals("$way: nobody asks for it in the clear: ${told.order}", emptyList<String>(), told.order.filter { inTheClear in it })
+                        assertTrue("$way: nor says so: ${told.states.drop(began)}", told.states.drop(began).none { it.address == inTheClear })
+                        assertEquals("$way: no page was given", served, site.count("/bad"))
+                        end(page)
+                    }
+                    // And the first half in the same place: asked for in the clear it is tried, and goes back there, where this site says nothing.
+                    isWell = false
+                    val told = Told()
+                    val page = page(told)
+                    page.tellsOrder(told)
+                    page.load(inTheClear)
+                    until("the way back") { told.order.any { "started $inTheClear" in it } }
+                    assertTrue("the try was first: ${told.order}", told.order.indexOfFirst { "started $bad" in it } in 0 until told.order.indexOfFirst { "started $inTheClear" in it })
+                    end(page)
+                }
+            }
         }
     }
 

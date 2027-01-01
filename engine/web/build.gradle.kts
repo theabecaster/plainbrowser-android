@@ -12,4 +12,8 @@ dependencies {
     testRuntimeOnly(libs.junit.platformLauncher)
 }
 
-tasks.withType<Test>().configureEach { useJUnitPlatform() }
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    // Longer orders of events than those of every run: -Pplain.eventOrders=5 takes some minutes.
+    providers.gradleProperty("plain.eventOrders").orNull?.let { systemProperty("plain.eventOrders", it) }
+}

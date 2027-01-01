@@ -173,8 +173,13 @@ interface EngineViewEvents {
         return {}
     }
 
-    /** Another page is there: what the one before asked is nobody's question any more, and what it was given is not needed. */
-    fun pageHasGone() {}
+    /**
+     * Another document is in the view, told in the turn in which it came, before anything else of it, and also when nothing else is: a load may go on over the error page of its
+     * first try. What the one before asked is nobody's question any more, and what it was given is not needed.
+     *
+     * @param isErrorPage it is the engine's own
+     */
+    fun pageHasGone(isErrorPage: Boolean = false) {}
 
     /** A tap in the page opens a window. A view that has had no page, for it alone; null: there is no window. */
     fun opensWindow(): EngineView? = null
@@ -302,8 +307,10 @@ interface PageParent {
     /**
      * Something of ours over [pane] while the page under it has drawn nothing: its picture, or the ground that the page had. Never white at night.
      * It is [tab]'s, and goes with it: asked again with another pane, it moves there. For a moment two tabs may each have one over the same pane.
+     *
+     * @param isDrawn the person has seen the page under it, and types on. One that was never drawn gets no key
      */
-    fun cover(pane: Int, tab: EngineTab)
+    fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean)
     fun uncover(tab: EngineTab)
 }
 

@@ -25,7 +25,8 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
             if (field && !value) pool.goes()
             field = value
             if (!value) hasFinger = false
-            covers.values.forEach { it.cover.isSeen = value }
+            // A page that is drawn at once takes its cover out.
+            covers.values.toList().forEach { it.cover.isSeen = value }
             pool.settle()
         }
 
@@ -70,21 +71,22 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
     /** [page] came into the window. Its cover belongs to its tab, not to the pane: the page that leaves the pane at the same moment has one of its own. */
     internal fun cover(pane: Int, page: EngineView, tab: EngineTab) = cover(pane, page, tab, isEmpty = false, isLoading = true)
 
-    /** [page] has shown nothing yet. @param isLoading its first page is on its way */
-    internal fun coverEmpty(pane: Int, page: EngineView, tab: EngineTab, isLoading: Boolean) {
+    /** [page] has drawn nothing yet. @param isLoading somebody waits for it */
+    internal fun coverUndrawn(pane: Int, page: EngineView, tab: EngineTab, isLoading: Boolean) {
         val covered = covers[tab] ?: return cover(pane, page, tab, isEmpty = true, isLoading)
         if (isLoading) covered.cover.loads()
     }
 
     private fun cover(pane: Int, page: EngineView, tab: EngineTab, isEmpty: Boolean, isLoading: Boolean) {
         uncover(tab)
-        parent.cover(pane, tab)
-        val covered = Covered(pane, PageCover(later))
+        parent.cover(pane, tab, isDrawn = !isEmpty)
+        val covered = Covered(pane, PageCover(later), isDrawn = !isEmpty)
         covers[tab] = covered
         covered.cover.isSeen = isSeen
-        covered.cover.up(page, putBack = { putBack(covered, page) }, isEmpty, isLoading) {
+        covered.cover.up(page, putBack = { putBack(covered, page) }, isEmpty, isLoading) { how ->
             covers -= tab
-            parent.uncover(tab)
+            if (how.isShown) pool.drawn(tab)
+            if (how != PageCover.End.Lost) parent.uncover(tab)
         }
     }
 
@@ -92,11 +94,25 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
     internal fun moved(tab: EngineTab, pane: Int) {
         val covered = covers[tab] ?: return
         covered.pane = pane
-        parent.cover(pane, tab)
+        parent.cover(pane, tab, covered.isDrawn)
     }
 
-    /** The view of [tab] has a page. */
-    internal fun came(tab: EngineTab) { covers[tab]?.cover?.came() }
+    /** Something is on its way for [tab]: whoever waits for a page waits for its cover. */
+    internal fun loads(tab: EngineTab) { covers[tab]?.cover?.loads() }
+
+    /** The view of [tab] has a page, and [isLoading] says whether more of it is on its way. */
+    internal fun came(tab: EngineTab, isLoading: Boolean) { covers[tab]?.cover?.came(isLoading) }
+
+    /** Another document is in the view of [tab]. */
+    internal fun another(tab: EngineTab) { covers[tab]?.cover?.another() }
+
+    /** What lies under the cover of [tab] is nothing to see any more: the cover of an undrawn page takes its place. Nobody is told, for who waits still waits for the load's end. */
+    internal fun lost(tab: EngineTab, page: EngineView) {
+        val covered = covers[tab] ?: return
+        val isLoading = covered.cover.isLoading
+        covered.cover.end(PageCover.End.Lost)
+        cover(covered.pane, page, tab, isEmpty = true, isLoading)
+    }
 
     /** Its load is over, and the view has no page. Whoever waited for its cover to go hears that, and the view gets the next one in the same turn. */
     internal fun cameToNothing(tab: EngineTab, page: EngineView) {
@@ -121,5 +137,5 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
         return true
     }
 
-    private class Covered(var pane: Int, val cover: PageCover)
+    private class Covered(var pane: Int, val cover: PageCover, val isDrawn: Boolean)
 }

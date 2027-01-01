@@ -1,6 +1,7 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
@@ -902,6 +903,380 @@ class EnginePoolTests {
         assertNull(parent.cover(b))
     }
 
+    /** A load can go on for ever: the page of the tab that is back has its paper until it is drawn, and no longer. */
+    @Test fun aPageThatWasNotDrawnBeforeItsTabLeftIsCoveredAgain() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes(isLoading = true)
+        show(b)
+        assertNull(parent.cover(a))
+        show(a)
+        time.pass(30.seconds)
+        assertEquals(0, parent.cover(a), "it still loads, and nothing is drawn")
+        page(0).words.last()()
+        assertNull(parent.cover(a))
+        show(b)
+        show(a)
+        assertNull(parent.cover(a), "it was drawn, and it stayed in the window")
+    }
+
+    @Test fun aPageThatWasNotDrawnBeforeItsTabLeftHasASecondOnceItsLoadIsOver() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes(isLoading = true)
+        show(b)
+        page(0).comes()
+        show(a)
+        time.pass(999.milliseconds)
+        assertEquals(0, parent.cover(a))
+        time.pass(1.milliseconds)
+        assertNull(parent.cover(a))
+    }
+
+    /** It came behind another tab, beside it in the window or apart from it, and nobody saw it draw. */
+    @Test fun aPageThatCameBehindAnotherTabIsCoveredUntilItIsDrawn() {
+        start()
+        for (isNeighbour in listOf(true, false)) for (isLoading in listOf(true, false)) {
+            val name = "neighbour $isNeighbour, loading $isLoading"
+            val (a, b) = tabs("a $name", "b $name")
+            window.neighbours = if (isNeighbour) setOf(b.id) else emptySet()
+            show(a)
+            b.load("https://b.example/")
+            val page = engine.pages.last()
+            page.comes(isLoading = isLoading)
+            time.pass(30.seconds)
+            show(b)
+            assertEquals(0, parent.cover(b), name)
+            time.pass(if (isLoading) 30.seconds else 999.milliseconds)
+            assertEquals(0, parent.cover(b), "$name: nothing is drawn")
+            page.words.last()()
+            assertNull(parent.cover(b), name)
+        }
+    }
+
+    /**
+     * What can happen to a tab and its page. [Window] and [Tab] are each a leaving or a return. [FailsOver] leaves the page before in the view, [FailsHere] puts the engine's
+     * error page there, [FallsBack] too while the load goes on and nothing is told, [Empties] an empty document, and [Writes] fills that one. With [Jumps] another document is there and
+     * nobody was told of a load.
+     */
+    private enum class Event { Asks, Reloads, Comes, IsLoaded, FailsOver, FailsHere, FallsBack, Jumps, Empties, Writes, Window, Tab, HalfTheTime, Draws }
+
+    /** Where the page of a tab is that is not before the eyes: in its window, beside it, or in another one, from where it comes back into this. */
+    private enum class Away { Kept, Neighbour, OtherWindow }
+
+    /** What was before the first event: a view without a page, a page whose time counts, one that was seen, and one that has just come back. */
+    private val beginnings = listOf(emptyList(), listOf(Event.IsLoaded, Event.HalfTheTime), listOf(Event.IsLoaded, Event.Draws), listOf(Event.IsLoaded, Event.Draws, Event.Tab, Event.Tab))
+
+    private class Fault(val kind: String, what: String) : Exception(what)
+
+    /**
+     * Every order of a few events. A view that has drawn no page is never seen bare, and gets no key; the one exception is a page whose load did not fail, and that the
+     * engine gave no word for in the whole time after it. No cover stays for ever, and a page that draws is shown at once. And each end of a wait is told once.
+     */
+    @Test fun inNoOrderOfEventsIsAnEmptyViewSeenOrAPageHiddenForEver() {
+        // There is one pool in the process.
+        pool.end()
+        val faults = LinkedHashMap<String, String>()
+        var played = 0
+        fun plays(first: List<Event>, events: List<Event>, away: Away, endsLoading: Boolean): Boolean {
+            played++
+            return try { play(first, events, away, endsLoading) } catch (fault: Fault) { true.also { if (fault.kind !in faults) faults[fault.kind] = "${fault.message}, away $away" } }
+        }
+        for (away in Away.entries) for (first in beginnings) for (endsLoading in listOf(false, true)) orders(emptyList()) { plays(first, it, away, endsLoading) }
+        // Longer ones that once went wrong.
+        for (away in Away.entries) for (endsLoading in listOf(false, true)) {
+            val _ = plays(emptyList(), listOf(Event.Asks, Event.IsLoaded, Event.HalfTheTime, Event.Window, Event.Window), away, endsLoading)
+            val _ = plays(emptyList(), listOf(Event.Asks, Event.FailsHere, Event.IsLoaded, Event.FailsHere, Event.HalfTheTime), away, endsLoading)
+        }
+        println("all orders of $most events, $played in all")
+        assertEquals(emptyMap<String, String>(), faults)
+    }
+
+    /** Behind the beginnings three find what four do, in a tenth of the time. */
+    private val most = Integer.getInteger("plain.eventOrders", 3)
+
+    /** Behind an order whose last event cannot happen there is none. */
+    private fun orders(events: List<Event>, play: (List<Event>) -> Boolean) {
+        if (play(events) && events.size < most) Event.entries.forEach { orders(events + it, play) }
+    }
+
+    /**
+     * @return whether all of them can happen
+     * @param endsLoading the last load goes on for ever, and its page draws; else it ends, and the engine says nothing
+     */
+    private fun play(first: List<Event>, events: List<Event>, away: Away, endsLoading: Boolean): Boolean {
+        val engine = FakeEngine()
+        val time = FakeTime()
+        val pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate)
+        pool.prepare()
+        engine.isThere()
+        val parent = FakeWindow("A", engine.said)
+        val window = pool.window(parent).also { it.isSeen = true }
+        val elsewhere = pool.window(FakeWindow("B", engine.said))
+        val (tab, other) = List(2) { pool.makeTab(address = "https://page$it.example/", title = "") }
+        if (away == Away.Neighbour) window.neighbours = setOf(tab.id, other.id)
+        window.show(listOf(tab))
+        val page = engine.pages.single()
+        val done = mutableListOf<Event>()
+        var isHere = true
+        // Of the document that is in the view: one to look at, one that was drawn, or an empty one.
+        var isGood = false
+        var isDrawn = false
+        var isEmpty = false
+        var isLoading = true
+        var quiet = 0
+
+        fun holds(isTrue: Boolean, kind: String) { if (!isTrue) throw Fault("$kind at ${done.last()}", "after $done") }
+
+        /** @param isTold who waits hears that nothing comes, though a cover stays */
+        fun tells(isTold: Boolean = false, act: () -> Unit) {
+            val before = parent.uncoverings(tab)
+            val wasCovered = parent.cover(tab) != null
+            act()
+            val goes = wasCovered && parent.cover(tab) == null
+            val times = parent.uncoverings(tab) - before
+            holds(times == listOf(goes, isTold).count { it }, "told $times times")
+        }
+
+        /** Whatever document was asked for, the engine gives each word in its turn, and that of an older one first. */
+        fun draws() {
+            for (word in page.words.toList().also { page.words.clear() }) {
+                val isOld = word.document != page.documents
+                val was = parent.cover(tab) to parent.uncoverings(tab)
+                if (isGood && !isOld) isDrawn = true
+                tells { word() }
+                holds(!isOld || was == parent.cover(tab) to parent.uncoverings(tab), "an old word counts")
+                holds(isDrawn || parent.cover(tab) != null, "bare by an old word")
+            }
+            if (isGood || isDrawn) holds(parent.cover(tab) == null, "covered though it drew")
+        }
+
+        fun fails(isOverPage: Boolean) {
+            val isWaited = isLoading || isGood || isDrawn
+            val failed = PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotFound, isOverPage, number = 1))
+            isGood = false
+            if (!isOverPage) isDrawn = false
+            isEmpty = isEmpty && isOverPage
+            if (isLoading) {
+                // The engine draws its own white before it says that the load is over.
+                tells { page.tells(failed.copy(isLoading = true), isAnother = !isOverPage) }
+                if (isHere && window.isSeen) draws()
+            }
+            tells(isTold = parent.cover(tab) != null && isWaited && !isDrawn) { page.tells(failed, isAnother = !isOverPage && !isLoading) }
+            isLoading = false
+        }
+
+        /** @return whether it can happen now */
+        fun does(event: Event): Boolean {
+            when (event) {
+                Event.Writes -> if (!isEmpty || isLoading) return false
+                Event.FallsBack -> if (!isLoading) return false
+                Event.Jumps -> if (!isGood || isLoading) return false
+                Event.Draws -> if (!isHere || !window.isSeen || page.words.isEmpty()) return false
+                else -> Unit
+            }
+            done += event
+            if (event != Event.HalfTheTime && event != Event.Draws && (event != Event.IsLoaded || isLoading || !isGood)) quiet = 0
+            when (event) {
+                Event.Asks -> {
+                    isLoading = true
+                    tells { tab.load("https://next.example/") }
+                }
+                Event.Reloads -> {
+                    isLoading = true
+                    tells {
+                        tab.reload()
+                        page.begins()
+                    }
+                }
+                Event.Comes, Event.IsLoaded -> {
+                    isGood = true
+                    isEmpty = false
+                    isLoading = event == Event.Comes
+                    tells { page.comes(isLoading = isLoading) }
+                }
+                Event.FailsOver -> fails(isOverPage = true)
+                Event.FailsHere -> fails(isOverPage = false)
+                Event.FallsBack -> {
+                    isGood = false
+                    isDrawn = false
+                    isEmpty = false
+                    tells { page.fallsBack() }
+                }
+                Event.Jumps -> tells { page.jumps() }
+                Event.Empties -> {
+                    val isWaited = isLoading || isGood || isDrawn
+                    isGood = false
+                    isDrawn = false
+                    isEmpty = true
+                    isLoading = false
+                    tells(isTold = parent.cover(tab) != null && isWaited) { page.tells(PageState("about:blank", isEmpty = true), isAnother = true) }
+                }
+                Event.Writes -> {
+                    isGood = true
+                    isEmpty = false
+                    tells { page.tells(PageState("about:blank"), isAnother = false) }
+                }
+                Event.Window -> tells { window.isSeen = !window.isSeen }
+                Event.Tab -> {
+                    isHere = !isHere
+                    tells {
+                        if (away == Away.OtherWindow) elsewhere.show(listOf(if (isHere) other else tab))
+                        window.show(listOf(if (isHere) tab else other))
+                    }
+                }
+                Event.HalfTheTime -> {
+                    if (isGood && !isLoading && isHere && window.isSeen && ++quiet == 2) isDrawn = true
+                    tells { time.pass(500.milliseconds) }
+                }
+                Event.Draws -> draws()
+            }
+            // Nothing is drawn unseen, and the engine loses the word that it owes.
+            if (!isHere || !window.isSeen) page.words.clear()
+            if (isHere && !isDrawn) {
+                holds(parent.cover(tab) == 0, "bare")
+                holds(!parent.givesKeys(tab), "keys for what nobody sees")
+            }
+            return true
+        }
+        try {
+            for (event in first + events) if (!does(event)) return false
+            if (!window.isSeen) does(Event.Window)
+            if (!isHere) does(Event.Tab)
+            (if (endsLoading) listOf(Event.Comes, Event.Draws) else listOf(Event.IsLoaded, Event.HalfTheTime, Event.HalfTheTime)).forEach(::does)
+            holds(parent.cover(tab) == null, "covered for ever")
+            return true
+        } finally { pool.end() }
+    }
+
+    /** A page may put another empty document into a window that was written into. It is white, and nobody has seen it drawn. */
+    @Test fun aWindowThatIsEmptyAgainLiesUnderPaperAgain() {
+        start()
+        val a = tab("a")
+        show(a)
+        val empty = PageState("about:blank", isEmpty = true)
+        page(0).tells(empty, isAnother = true)
+        page(0).tells(empty.copy(isEmpty = false), isAnother = false)
+        page(0).words.last()()
+        assertNull(parent.cover(a))
+        page(0).tells(empty, isAnother = true)
+        assertEquals(0, parent.cover(a))
+        assertFalse(parent.givesKeys(a))
+    }
+
+    /** A try over https fails, its error page is in the view, and the page comes another way: one load, and the word of the page before is not its own. */
+    @Test fun theErrorPageOfATryEndsTheWordBeforeIt() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a, b)
+        a.load("https://good.example/")
+        page(0).comes()
+        b.load("https://good.example/")
+        page(1).comes()
+        page(1).words.last()()
+        assertEquals(0 to null, parent.cover(a) to parent.cover(b), "one is not drawn, the other is")
+        for ((at, tab) in listOf(a, b).withIndex()) {
+            val page = page(at)
+            tab.load("https://next.example/")
+            val before = parent.uncoverings(tab)
+            page.fallsBack()
+            page.words.toList().forEach { it() }
+            time.pass(30.seconds)
+            assertEquals(at to before, parent.cover(tab) to parent.uncoverings(tab), "page $at")
+            assertFalse(parent.givesKeys(tab))
+            page.comes()
+            page.words.last()()
+            assertEquals(null to before + 1, parent.cover(tab) to parent.uncoverings(tab), "page $at: the one end of the one load")
+        }
+    }
+
+    /** The page is back and has not drawn yet: its word comes after the engine's own error page took its place. */
+    @Test fun theWordOfAPageThatLostItsPlaceShowsNothing() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).words.last()()
+        tabs("b", "c", "d", "e", "f").forEach { show(it) }
+        show(a)
+        assertTrue(parent.givesKeys(a), "it was drawn")
+        fun failure(isOverPage: Boolean) = PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotFound, isOverPage, number = 1))
+        page(0).tells(failure(isOverPage = true), isAnother = false)
+        val before = parent.uncoverings
+        page(0).tells(failure(isOverPage = false).copy(isLoading = true), isAnother = true)
+        page(0).words.toList().forEach { it() }
+        assertEquals(0 to before, parent.cover(a) to parent.uncoverings)
+        assertFalse(parent.givesKeys(a))
+        repeat(2) { page(0).tells(failure(isOverPage = false), isAnother = false) }
+        assertEquals(0 to before + 1, parent.cover(a) to parent.uncoverings, "who waits is told once, at the end of the load")
+    }
+
+    /** The engine's error page takes the place of the good one, and the words over it go before the next page is drawn. */
+    @Test fun aLoadThatFailsAfterAGoodPageLiesUnderTheGroundUntilTheNextIsDrawn() {
+        start()
+        for (isOverPage in listOf(true, false)) for (isAway in listOf(true, false)) {
+            val name = "over page $isOverPage, another tab meanwhile $isAway"
+            val (tab, other) = tabs("a $name", "b $name")
+            show(tab)
+            tab.load("https://good.example/")
+            val page = engine.pages.last()
+            page.comes()
+            page.words.last()()
+            assertNull(parent.cover(tab), name)
+            tab.load("https://bad.example/")
+            if (isAway) show(other)
+            page.events.changed(PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotFound, isOverPage, 1)))
+            if (isAway) show(tab)
+            if (isOverPage) {
+                time.pass(1.seconds)
+                assertNull(parent.cover(tab), "$name: the good page is still there")
+                continue
+            }
+            time.pass(30.seconds)
+            assertEquals(0, parent.cover(tab), name)
+            tab.load("https://next.example/")
+            page.begins()
+            page.comes(isLoading = true)
+            time.pass(30.seconds)
+            assertEquals(0, parent.cover(tab), "$name: the next one is there, not drawn")
+            page.words.last()()
+            assertNull(parent.cover(tab), name)
+        }
+    }
+
+    /** Both are drawn in the turn in which the window is back. */
+    @Test fun twoCoversGoInTheSameTurn() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a, b)
+        engine.pages.forEach { it.comes(isLoading = true) }
+        window.isSeen = false
+        engine.pages.forEach { it.isQuick = true }
+        assertNull(runCatching { window.isSeen = true }.exceptionOrNull())
+        assertEquals(emptySet<Int>(), parent.covered)
+    }
+
+    /** The page before is still in the view, so it is waited for, and it is not hidden when it has drawn. */
+    @Test fun aPageThatIsBackIsShownThoughTheNextLoadFails() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).words.last()()
+        assertNull(parent.cover(a))
+        // So many that it leaves the window.
+        tabs("b", "c", "d", "e", "f").forEach { show(it) }
+        assertNull(page(0).parent)
+        show(a)
+        assertEquals(0, parent.cover(a))
+        page(0).events.changed(PageState("https://a.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotFound, isOverPage = true, number = 1)))
+        assertEquals(0, parent.cover(a), "it has not drawn yet")
+        page(0).words.last()()
+        assertNull(parent.cover(a))
+    }
+
     @Test fun aNewPageIsNeverPutBack() {
         start()
         val a = tab("a")
@@ -918,7 +1293,7 @@ class EnginePoolTests {
 
     /**
      * Nobody waits for a page that does not come: the bar shows no load, and the launch's picture is told to go. That was once the cover's end, but what lay below
-     * was the empty view, black at night. So the paper stays, which keeps no finger and no key, until a page comes after all.
+     * was the empty view, black at night. So the paper stays until a page comes after all.
      */
     @Test fun aLoadThatCameToNothingLeavesPaperAndNoWait() {
         start()
@@ -942,6 +1317,86 @@ class EnginePoolTests {
             page.words.single()()
             assertNull(parent.cover(tab), "end $at")
         }
+    }
+
+    /** Under Plain's words lies the view's own white, and the next load takes the words away before its page is drawn. */
+    @Test fun aFirstLoadThatFailedLeavesPaperForTheNextOne() {
+        start()
+        for (isOverPage in listOf(true, false)) for (leaves in listOf(false, true)) {
+            val name = "over page $isOverPage, tab left $leaves"
+            val tab = pool.makeTab()
+            show(tab)
+            tab.load("https://bad.example/")
+            val page = engine.pages.last()
+            val before = parent.uncoverings
+            page.events.changed(PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotPrivate, isOverPage, 1)))
+            assertEquals(before + 1, parent.uncoverings, "who waits is told, $name")
+            assertEquals(0, parent.cover(tab), name)
+            assertEquals(0, page.words.size, "$name: nobody asks an empty view whether it is drawn")
+            if (leaves) {
+                show(tab("other $name"))
+                show(tab)
+                assertEquals(0, parent.cover(tab), "$name: and back")
+                assertEquals(0, page.words.size, "$name: and back")
+            }
+            tab.load("https://page.example/")
+            page.events.changed(PageState("https://page.example/", isLoading = true, isOnItsWay = true))
+            assertEquals(0, parent.cover(tab), name)
+            page.comes(isLoading = true)
+            time.pass(30.seconds)
+            assertEquals(0, parent.cover(tab), "$name: it is there, and not drawn")
+            page.words.single()()
+            assertNull(parent.cover(tab), name)
+        }
+    }
+
+    /** Try Again, and a way back to a page that was not drawn either: somebody waits for it, and hears when nothing comes again. */
+    @Test fun aLoadThatBeginsByItselfAfterAFailedOneIsWaitedFor() {
+        start()
+        val ways = mapOf<String, (EngineTab) -> Unit>("again" to { it.reload() }, "from the origin" to { it.reloadFromOrigin() }, "back" to { it.goBack() })
+        for ((name, way) in ways) {
+            val tab = tab(name.replace(' ', '-'))
+            show(tab)
+            val page = engine.pages.last()
+            page.comes(isLoading = true)
+            tab.load("https://bad.example/")
+            page.fails()
+            engine.heard()
+            way(tab)
+            assertTrue(engine.heard().any { it.startsWith(page.name) }, name)
+            val before = parent.uncoverings
+            page.begins()
+            assertTrue(window.isAwaited, name)
+            page.fails()
+            assertEquals(before + 1, parent.uncoverings, "$name: who waits is told")
+            assertEquals(0, parent.cover(tab), name)
+            assertFalse(window.isAwaited, name)
+        }
+    }
+
+    /** It failed before anybody saw its tab: no cover was there that could say so. */
+    @Test fun aFirstLoadThatFailedBehindAnotherTabComesUnderPaper() {
+        start()
+        val tab = pool.makeTab()
+        tab.load("https://bad.example/")
+        page(0).events.changed(PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotPrivate, isOverPage = true, number = 1)))
+        show(tab)
+        time.pass(30.seconds)
+        assertEquals(0, parent.cover(tab))
+        assertEquals(0, page(0).words.size, "nobody asks an empty view whether it is drawn")
+    }
+
+    /** What was to be seen before it failed is under the words, and nothing covers the next page. */
+    @Test fun aLaterLoadThatFailedLeavesNoPaper() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).words.single()()
+        page(0).events.changed(PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotPrivate, isOverPage = true, number = 1)))
+        a.load("https://page.example/")
+        page(0).comes()
+        assertNull(parent.cover(a))
     }
 
     @Test fun theCoverOfANewPageGoesWithItsView() {
@@ -1036,6 +1491,7 @@ class EnginePoolTests {
         val (a, b) = tabs("a", "b")
         show(a)
         page(0).comes()
+        page(0).words.single()()
         show(b)
         page(1).comes()
         page(1).words.single()()
@@ -1082,7 +1538,10 @@ class EnginePoolTests {
         start()
         val (a, b) = tabs("a", "b")
         show(a, b)
-        engine.pages.forEach { it.comes() }
+        engine.pages.forEach {
+            it.comes()
+            it.words.single()()
+        }
         tabs("c", "d", "e").let { (c, d, e) -> show(c, d); show(e) }
         assertNull(page(0).parent)
         show(a, b)
@@ -1116,6 +1575,15 @@ class EnginePoolTests {
         show(null, a)
         assertEquals(listOf(Tier.Live, Tier.Hidden), listOf(a, b).map { it.tier.value })
         assertThrows(IllegalArgumentException::class.java) { show(a, a) }
+    }
+
+    /** Whether the page under it gets its keys goes along with a cover. */
+    @Test fun aCoverThatGoesToTheOtherPaneIsTheSame() {
+        start()
+        val (a, b) = tabs("a", "b")
+        show(a, b)
+        show(b, a)
+        assertEquals(listOf(1, false, 0, false), listOf(a, b).flatMap { listOf(parent.cover(it), parent.givesKeys(it)) })
     }
 
     @Test fun liveTabsComeBackAgainAndAgain() {

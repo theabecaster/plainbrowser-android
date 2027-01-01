@@ -596,7 +596,7 @@ class EnginePool(
             rest(slot, isResting)
             move(slot, place)
             slot.pane = place.pane
-            coverEmpty(slot, place)
+            coverUndrawn(slot, place)
             return
         }
         Signposter.interval(Signposts.tabAttach) {
@@ -609,18 +609,22 @@ class EnginePool(
             } else {
                 look(slot, PageLook.Shown)
                 putIn(slot, place.window, place.pane, below = false)
-                if (slot.showsPage) place.window.cover(place.pane, page, place.tab)
+                if (slot.hasDrawn) place.window.cover(place.pane, page, place.tab)
             }
-            coverEmpty(slot, place)
+            coverUndrawn(slot, place)
             slot.pane = place.pane
             slot.stand = Stand.Shown
         }
     }
 
-    /** An empty view shows black or white of its own: it lies under Plain's paper until its first page is drawn, whenever that is asked for. */
-    private fun coverEmpty(slot: PageSlot, place: Place) {
-        if (!slot.showsPage) place.window.coverEmpty(place.pane, slot.page, place.tab, isLoading = slot.awaitsPage || place.tab.id in waiting)
+    /** A view that has drawn no page shows black or white of its own: in whichever way it comes before the eyes, it lies under Plain's paper until it has. */
+    private fun coverUndrawn(slot: PageSlot, place: Place) {
+        if (slot.hasDrawn) return
+        place.window.coverUndrawn(place.pane, slot.page, place.tab, isLoading = slot.hasSight || slot.isLoading || place.tab.id in waiting)
+        if (slot.hasSight) place.window.came(place.tab, slot.isLoading)
     }
+
+    internal fun drawn(tab: EngineTab) { slotOf(tab)?.wasDrawn() }
 
     private fun move(slot: PageSlot, place: Place) {
         if (slot.pane == place.pane) return

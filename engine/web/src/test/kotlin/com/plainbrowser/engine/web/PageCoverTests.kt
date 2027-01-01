@@ -111,6 +111,105 @@ class PageCoverTests {
         assertEquals(listOf<String?>("NoWord"), ends)
     }
 
+    /** One that waits for its style has nothing to draw yet: until its load is over, what is under the cover is the empty view's white. */
+    @Test fun aNewPageHasTimeForItsWordUntilItsLoadIsOver() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.came(isLoading = true)
+        time.pass(30.seconds)
+        assertEquals(listOf(0, 1), listOf(gone, page.words.size))
+        cover.came(isLoading = false)
+        time.pass(900.milliseconds)
+        // Another load begins: the end of the last one says nothing about it.
+        cover.came(isLoading = true)
+        time.pass(30.seconds)
+        cover.came(isLoading = false)
+        cover.came(isLoading = false)
+        time.pass(999.milliseconds)
+        assertEquals(listOf(0, 1), listOf(gone, page.words.size))
+        time.pass(1.milliseconds)
+        assertEquals(1, gone)
+        assertEquals(listOf<String?>("NoWord"), ends)
+    }
+
+    @Test fun aNewPageThatIsDrawnWhileItLoadsIsShown() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.came(isLoading = true)
+        page.words.single()()
+        assertEquals(1, gone)
+        time.pass(5.seconds)
+        assertEquals(emptyList<String>(), engine.said)
+    }
+
+    @Test fun aWordIsThatOfItsDocument() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.came(isLoading = true)
+        cover.came(isLoading = true)
+        cover.another()
+        page.words[0]()
+        assertEquals(listOf(0, 1), listOf(gone, page.words.size), "also before anything is told of the next one")
+        cover.came(isLoading = true)
+        page.words[0]()
+        assertEquals(listOf(0, 2), listOf(gone, page.words.size))
+        page.words[1]()
+        assertEquals(1, gone)
+    }
+
+    @Test fun anotherDocumentHasAWholeTimeOfItsOwn() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.came()
+        time.pass(999.milliseconds)
+        cover.another()
+        time.pass(5.seconds)
+        assertEquals(0, gone, "nothing is told of it yet")
+        cover.came()
+        time.pass(600.milliseconds)
+        cover.came()
+        time.pass(399.milliseconds)
+        assertEquals(0, gone)
+        time.pass(1.milliseconds)
+        assertEquals(1, gone, "the same one told again keeps its time")
+    }
+
+    @Test fun anotherDocumentIsDrawnWithoutBeingAskedTwice() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.came()
+        time.pass(500.milliseconds)
+        cover.another()
+        cover.came()
+        page.words.last()()
+        assertEquals(listOf<String?>("Drawn"), ends)
+        cover.another()
+        assertEquals(1, gone)
+    }
+
+    /** Nothing is drawn unseen, and a load may never end: the word is asked for again when somebody looks. */
+    @Test fun aNewPageThatStillLoadsIsAskedAgainAtTheReturn() {
+        cover.up(page, ::move, isEmpty = true) { gone++ }
+        cover.isSeen = false
+        cover.isSeen = true
+        assertEquals(0, page.words.size, "an empty view is not asked")
+        cover.came(isLoading = true)
+        cover.isSeen = false
+        time.pass(30.seconds)
+        cover.isSeen = true
+        assertEquals(listOf("page 0 draws again"), engine.said)
+        page.words[1]()
+        assertEquals(1, gone)
+        page.words[0]()
+        assertEquals(1, gone)
+        cover.isSeen = false
+        cover.isSeen = true
+        assertEquals(2, page.words.size, "one that is drawn is not asked")
+    }
+
+    /** It was drawn before, so it has something to draw, whatever it loads. */
+    @Test fun aPageThatIsBackIsNotWaitedForWhileItLoads() {
+        cover.up(page, ::move) { gone++ }
+        cover.came(isLoading = true)
+        time.pass(1.seconds)
+        assertEquals(1, gone)
+    }
+
     /** Nothing is drawn while nobody sees the window, so no time counts. */
     @Test fun theWaitStandsWhileNobodySeesTheWindow() {
         cover.up(page, ::move) { gone++ }
@@ -119,14 +218,18 @@ class PageCoverTests {
         time.pass(30.seconds)
         assertEquals(listOf(0, 0), listOf(gone, putBack))
         cover.isSeen = true
+        assertEquals(listOf("page 0 draws again"), engine.heard(), "asked anew")
         time.pass(499.milliseconds)
         assertEquals(emptyList<String>(), engine.said)
         time.pass(1.milliseconds)
+        assertEquals(listOf("page 0 draws again"), engine.heard(), "the time is over")
         cover.isSeen = false
         time.pass(30.seconds)
         assertEquals(listOf(0, 0), listOf(gone, putBack))
         cover.isSeen = true
-        time.pass(500.milliseconds)
+        time.pass(999.milliseconds)
+        assertEquals(listOf(0, 0), listOf(gone, putBack), "the word that is asked anew has the whole time")
+        time.pass(1.milliseconds)
         assertEquals(listOf(1, 1), listOf(gone, putBack))
     }
 

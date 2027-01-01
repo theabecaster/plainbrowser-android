@@ -285,7 +285,7 @@ class FailedLoadsOnThePhoneTest : PagesTest() {
     }
 
     /** A secure site that nobody trusts, for its certificate is signed by itself. */
-    private class BadSite : AutoCloseable {
+    internal class BadSite : AutoCloseable {
         private val keys = KeyStore.getInstance(STORE).apply { load(null) }
         private val socket: ServerSocket
         val address get() = "https://localhost:${socket.localPort}/"
