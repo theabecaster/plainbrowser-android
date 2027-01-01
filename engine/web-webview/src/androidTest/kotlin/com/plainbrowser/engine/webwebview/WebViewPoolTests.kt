@@ -1,5 +1,6 @@
 package com.plainbrowser.engine.webwebview
 
+import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
@@ -7,6 +8,7 @@ import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.MainLater
 import com.plainbrowser.engine.web.PageParent
 import com.plainbrowser.engine.web.PageQuestion
+import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageWord
 import com.plainbrowser.engine.web.PopupNotice
 import com.plainbrowser.engine.web.SiteList
@@ -14,11 +16,17 @@ import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.TabShell
 import com.plainbrowser.engine.web.Tier
 import com.plainbrowser.engine.web.WindowEngines
+import com.plainbrowser.engine.web.scripts.ScriptAnswer
 import com.plainbrowser.engine.web.scripts.ScriptWorld
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /** The pool over a real engine, with room for one page. A process has one pool, so the tests share it. */
@@ -55,10 +63,11 @@ class WebViewPoolTests {
         override fun followOwn(tab: EngineTab, address: String) { said += "follows $address" }
     }
 
-    @Test fun aTapThatOpensAWindow() = TestSite { path ->
+    @Test fun aTapThatOpensAWindow() = TestSite(onward = { if (it == "/on") 303 to "/done" else null }) { path ->
         "<title>${path.drop(1)}</title><meta name=viewport content='width=device-width'>" + when (path) {
             "/mail" -> "<a href='mailto:heron@example.com' target=_blank style='position:fixed;inset:0'>Go</a>"
             "/link" -> "<a href=/child target=_blank style='position:fixed;inset:0'>Go</a>"
+            "/pay", "/signin" -> "<form method=post target=_blank action=${if (path == "/pay") "/child" else "/on"}><input name=word value=heron><button style='position:fixed;inset:0'>Go</button></form>"
             else -> "<p>A page."
         }
     }.use { site ->
@@ -82,6 +91,16 @@ class WebViewPoolTests {
             pool.close(shell.child!!)
             pool.close(opener)
             shell.child = null
+
+            // As sign-in windows do it.
+            for ((name, title, kind) in listOf(Triple("pay", "child", PageEntry.Kind.Form), Triple("signin", "done", PageEntry.Kind.Page))) {
+                val from = taps(name)
+                until("$name: the page of the window") { shell.child?.state?.value?.run { this.title == title && !isLoading } == true }
+                assertEquals(name, kind, shell.child!!.restoration()!!.run { entries[current].kind })
+                pool.close(shell.child!!)
+                pool.close(from)
+                shell.child = null
+            }
 
             taps("mail")
             until("the window closes: ${shell.said}") { "closes the window" in shell.said }
@@ -153,9 +172,31 @@ class WebViewPoolTests {
             tab.load(at(it))
             isAt(it)
         }
-        suspend fun does(script: String) {
+        suspend fun does(script: String) { val _ = says(script) }
+
+        /** As JSON. */
+        suspend fun says(script: String): String {
             until("the page takes scripts") { last.scripts.mainFrame != null }
-            last.scripts.evaluate(last.scripts.mainFrame!!, ScriptWorld.PAGE, script, 5.seconds)
+            return when (val answer = last.scripts.evaluate(last.scripts.mainFrame!!, ScriptWorld.PAGE, script, 5.seconds)) {
+                is ScriptAnswer.Value -> answer.json
+                else -> "$answer"
+            }
+        }
+
+        /** The engine puts a page on a whole pixel of the screen, which may be none of the page's. */
+        suspend fun hasTold(y: Int) {
+            does("scrollTo(0, $y)")
+            try { until("the page has told its place") { tab.restoration()?.scroll?.y?.roundToInt() == y } } catch (_: AssertionError) {
+                fail("the app has ${tab.restoration()?.scroll?.y}, and the page is at ${says("scrollY")}")
+            }
+        }
+
+        /** The page looks at each frame. */
+        suspend fun comesToBe(script: String) {
+            does("(function look() { if ($script) document.title = 'so'; else requestAnimationFrame(look); })(); 0")
+            try { until(script) { tab.state.value.title == "so" } } catch (_: AssertionError) {
+                fail("never: $script, but ${says("[scrollY, document.documentElement.scrollHeight, sessionStorage.length, window.wasKept, document.readyState, document.visibilityState, window.steps]")}")
+            }
         }
 
         /** There is room for one page, so this one goes, and comes back with nothing but Plain's list. */
@@ -211,6 +252,90 @@ class WebViewPoolTests {
         assertEquals(listOf("1 x"), list(forward = true))
     }
 
+    /** The answer may be there before the main thread has a turn. */
+    @Test fun aFormIsKnownAsOneHoweverQuickItsAnswer() = listed {
+        for (round in 1..12) {
+            load("a$round")
+            does("document.forms[0].submit()")
+            isAt("sent")
+            assertEquals("round $round", PageEntry.Kind.Form, tab.restoration()!!.run { entries[current].kind })
+        }
+    }
+
+    /** Each page that comes says in its title how it was asked for. The engine may put the page of a link in the place of the form's. */
+    @Test fun noPageOfAFormCountsAsAnOrdinaryOne() {
+        lateinit var site: TestSite
+        site = TestSite { path -> "<!doctype html><title>${if (path == "/sent") "sent ${site.isForm}" else path.drop(1)}</title><form method=post action='/sent'></form>" }
+        site.use {
+            site.isStored = false
+            onStage {
+                Listed(this, site).run {
+                    val wrong = mutableListOf<String>()
+                    var pages = 0
+                    val looking = launch {
+                        tab.state.collect { now ->
+                            if (now.isLoading || now.isOnItsWay || !now.title.startsWith("sent ")) return@collect
+                            val entry = tab.restoration()!!.run { entries[current] }
+                            pages++
+                            if (entry.title == "sent true" && entry.kind != PageEntry.Kind.Form) wrong += "$entry"
+                        }
+                    }
+                    fun kind() = tab.restoration()!!.run { entries[current].kind }
+                    load("sent")
+                    assertEquals("before any form", PageEntry.Kind.Page, kind())
+                    for (round in 1..6) {
+                        load("a$round")
+                        assertEquals("another address", PageEntry.Kind.Page, kind())
+                        does("document.forms[0].submit(); setTimeout(() => { location.href = '/sent' }, ${round - 1})")
+                        isAt("sent")
+                        does("location.href = '/sent'")
+                        until("round $round: the page of the link") { tab.state.value.run { !isLoading && title == "sent false" } }
+                        does("document.forms[0].submit()")
+                        until("round $round: the page of the form") { tab.state.value.run { !isLoading && title == "sent true" } }
+                    }
+                    looking.cancel()
+                    assertEquals(emptyList<String>(), wrong)
+                    assertTrue("$pages", pages >= 12)
+                    end()
+                }
+            }
+        }
+    }
+
+    /** Whatever became of the form: a link elsewhere leads to an ordinary page. */
+    @Test fun aFormThatCameToNothingLeavesNothingForTheNextPage() {
+        val nothing = "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"
+        val file = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=a.bin\r\nContent-Length: 1\r\nConnection: close\r\n\r\na"
+        for ((what, answer) in listOf("nothing" to nothing, "a download" to file, "stopped" to null)) {
+            val path = if (answer == null) "/hold-form" else "/sent"
+            TestSite(answer = { if (it == path) answer else null }, onward = { if (it == "/back") 303 to "/a" else null }) { "<title>${it.drop(1)}</title><form method=post action='$path'><input name=word value=heron></form>" }.use { site ->
+                site.isStored = false
+                onStage {
+                    Listed(this, site).run {
+                        fun kind() = tab.restoration()!!.run { entries[current].kind }
+                        load("a")
+                        does("document.forms[0].submit()")
+                        until("$what: the form is there") { site.last(path).startsWith("POST") }
+                        if (answer == null) last.stop()
+                        until("$what: it is over") { !tab.state.value.isLoading }
+                        if (answer == null) site.letGo()
+                        does("location.href = '/b'")
+                        isAt("b")
+                        assertEquals(what, PageEntry.Kind.Page, kind())
+                        // Sent back to the page with the form, as after a sign-in that failed.
+                        does("document.forms[0].action = '/back'; document.forms[0].submit()")
+                        isAt("a")
+                        assertEquals(what, PageEntry.Kind.Page, kind())
+                        last.reload()
+                        until("$what: loaded again") { site.count("/a") == 3 && !tab.state.value.isLoading }
+                        assertEquals(what, PageEntry.Kind.Page, kind())
+                        end()
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun aPageToWhichAFormWasSentOnIsAPageLikeAnyOther() = listed { site ->
         load("a")
         does("document.forms[1].submit()")
@@ -218,6 +343,59 @@ class WebViewPoolTests {
         loses()
         isAt("done")
         assertEquals(1, site.count("/on"))
+    }
+
+    /** The server keeps the method (307, 308), and may still send on to a page after that. */
+    @Test fun aFormThatIsSentOnAsAFormStaysOne() = TestSite(onward = { path ->
+        when (path) { "/keep307" -> 307 to "/sent"; "/keep308" -> 308 to "/sent"; "/keep" -> 307 to "/on"; "/on" -> 303 to "/done"; else -> null }
+    }) { path -> "<title>${path.drop(1)}</title><form method=post><input name=word value=heron></form>" }.use { site ->
+        onStage {
+            Listed(this, site).run {
+                site.isStored = false
+                for ((way, to) in listOf("keep307" to "sent", "keep308" to "sent", "keep" to "done")) {
+                    load("a")
+                    does("document.forms[0].action = '/$way'; document.forms[0].submit()")
+                    isAt(to)
+                    assertEquals(way, if (to == "sent") "POST" else "GET", site.last("/$to").substringBefore(' '))
+                    assertEquals(way, if (to == "sent") PageEntry.Kind.Form else PageEntry.Kind.Page, tab.restoration()!!.run { entries[current].kind })
+                }
+                end()
+            }
+        }
+    }
+
+    @Test fun aFormThatRewritesItsAddressIsNotAskedForAgain() = listed { site ->
+        load("a")
+        does("document.forms[0].submit()")
+        isAt("sent")
+        does("history.replaceState(null, '', '/receipt')")
+        isAt("receipt")
+        loses()
+        until("it has expired, and not ${tab.state.value}") { tab.state.value.isExpired }
+        assertEquals(at("receipt") to 0, tab.state.value.address to site.count("/receipt"))
+        load("b")
+        does("document.forms[0].submit()")
+        isAt("sent")
+        does("history.pushState(null, '', '/added')")
+        isAt("added")
+        assertEquals(listOf(PageEntry.Kind.Form, PageEntry.Kind.Page), tab.restoration()!!.entries.takeLast(2).map { it.kind })
+    }
+
+    /** The engine goes from one to the other without a load. */
+    @Test fun aStepWithinOnePageKeepsTheList() = listed {
+        load("a", "b#one", "b#two", "b#three")
+        val before = tab.restoration()!!.entries.map { it.address }
+        loses()
+        isAt("b#three")
+        for ((name, back) in listOf("b#two" to 2, "b#one" to 1)) {
+            tab.goBack()
+            isAt(name)
+            assertEquals(name, back, tab.historySteps(forward = false).size)
+            assertEquals(name, before, tab.restoration()!!.entries.map { it.address })
+        }
+        tab.goForward()
+        isAt("b#two")
+        assertEquals(before to 2, tab.restoration()!!.run { entries.map { it.address } to current })
     }
 
     @Test fun backWhereNobodyTouchedAPageStillGoesBack() = listed {
@@ -247,9 +425,115 @@ class WebViewPoolTests {
         assertTrue(site.count("/b") <= 2)
     }
 
+    // --- What a page gets back ---
+
+    private fun tall(act: suspend Listed.(TestSite) -> Unit) = TestSite { path ->
+        "<!doctype html><title>${path.drop(1)}</title><script>const steps = window.steps = []; const step = what => steps.push([what, Math.round(performance.now()), Math.round(scrollY), innerHeight, document.visibilityState].join(' ')); step('start'); for (const type of ['load', 'scroll', 'resize', 'visibilitychange']) addEventListener(type, () => step(type)); addEventListener('pageshow', e => { window.wasKept = e.persisted })</script><body style='height:9000px;margin:0'><p>A page."
+    }.use { site -> onStage { Listed(this, site).run { act(site); end() } } }
+
+    @Test fun thePlaceAndTheStorageComeBackWithTheView() = tall {
+        load("a")
+        does("sessionStorage.bird = 'heron'")
+        hasTold(1200)
+        assertEquals("""[["bird","heron"]]""", tab.freshRestoration(5.seconds)!!.storage?.values)
+        loses()
+        isAt("a")
+        comesToBe("Math.round(scrollY) === 1200 && sessionStorage.bird === 'heron'")
+        // They were for that page and that time alone.
+        does("sessionStorage.clear()")
+        load("b")
+        assertEquals("[0,0]", says("[scrollY, sessionStorage.length]"))
+        load("a")
+        assertEquals("[0,0]", says("[scrollY, sessionStorage.length]"))
+    }
+
+    @Test fun theyComeBackAlsoWhenThePageIsSlow() = tall { site ->
+        site.isStored = false
+        load("a")
+        does("sessionStorage.bird = 'heron'")
+        hasTold(1200)
+        val _ = tab.freshRestoration(5.seconds)
+        site.holdsBodyOf = "/a"
+        loses()
+        until("the engine is on the page") { tab.state.value.run { address == at("a") && !isOnItsWay } && site.count("/a") == 2 }
+        site.letBodyGo()
+        isAt("a")
+        comesToBe("Math.round(scrollY) === 1200 && sessionStorage.bird === 'heron'")
+    }
+
+    /** An answer without a page, none at all, and a page that Plain refuses. */
+    @Test fun whatWasKeptEndsWithTheLoadThatItWasFor() {
+        for ((answer, isReloaded) in listOf("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n", "", null).flatMap { listOf(it to false, it to true) }) {
+            val isGone = AtomicBoolean()
+            val refusals = AtomicInteger()
+            if (answer == null) rules = object : PageRules {
+                override val hasAny = true
+                override fun stops(address: String) = (isGone.get() && address.endsWith("/a")).also { if (it) refusals.incrementAndGet() }
+            }
+            try {
+                TestSite(answer = { if (isGone.get() && it == "/a") answer else null }) { path -> "<!doctype html><title>${path.drop(1)}</title><body style='height:9000px;margin:0'><p>A page." }.use { site ->
+                    site.isStored = false
+                    onStage {
+                        Listed(this, site).run {
+                            load("a")
+                            does("sessionStorage.bird = 'heron'")
+                            hasTold(1200)
+                            val _ = tab.freshRestoration(5.seconds)
+                            isGone.set(true)
+                            loses()
+                            until("nothing came") { (if (answer == null) refusals.get() > 0 else site.count("/a") == 2) && !tab.state.value.isLoading }
+                            val asked = site.count("/a")
+                            assertEquals(if (answer == null) 1 else 2, asked)
+                            isGone.set(false)
+                            if (isReloaded) {
+                                tab.reload()
+                                until("it is there") { site.count("/a") > asked && !tab.state.value.isLoading && tab.state.value.title == "a" }
+                            } else load("a")
+                            assertEquals("$answer, $isReloaded", "[0,0]", says("[Math.round(scrollY), sessionStorage.length]"))
+                            end()
+                        }
+                    }
+                }
+            } finally {
+                rules = PageRules.None
+            }
+        }
+    }
+
+    @Test fun whatIsKeptIsAsOfNow() = tall {
+        load("a")
+        does("sessionStorage.bird = 'heron'")
+        assertEquals("""[["bird","heron"]]""", tab.freshRestoration(5.seconds)!!.storage!!.values)
+        does("sessionStorage.bird = 'ibis'")
+        load("b")
+        assertEquals("""[["bird","ibis"]]""", tab.freshRestoration(5.seconds)!!.storage!!.values)
+        does("sessionStorage.clear()")
+        assertEquals(null, tab.freshRestoration(5.seconds)!!.storage)
+    }
+
+    @Test fun aPageThatWasScrolledIsStillKeptForBack() = tall {
+        load("a")
+        hasTold(700)
+        load("b")
+        until("and the next one has none") { tab.restoration()?.scroll?.y?.roundToInt() != 700 }
+        tab.goBack()
+        isAt("a")
+        comesToBe("window.wasKept && Math.round(scrollY) === 700")
+        until("the app has its place again: ${tab.restoration()?.scroll?.y}") { tab.restoration()?.scroll?.y?.roundToInt() == 700 }
+    }
+
     private companion object {
         private val shell = Shell()
         private var one: EnginePool? = null
+
+        /** Of the case that runs. The pool keeps the engine of the first one, and its rules with it. */
+        @Volatile private var rules: PageRules = PageRules.None
+        private val ofTheCase = object : PageRules {
+            override val hasAny get() = rules.hasAny
+            override fun stops(address: String) = rules.stops(address)
+        }
+
+        private fun onStage(act: suspend Stage.() -> Unit) = onStage(rules = ofTheCase, act = act)
 
         /** Its engine outlives the window of the test that made it. */
         private fun Stage.pool() = one ?: EnginePool(factory, MainLater(), shell, factory.testGate(), mostPages = 1).also {

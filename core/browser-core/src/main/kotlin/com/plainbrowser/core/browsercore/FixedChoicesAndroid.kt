@@ -200,6 +200,27 @@ val FixedChoices.pageBlurWait get() = 100.milliseconds
 /** A page may change its background at every frame. Its colour is read and told at most once in this time (`ground.js`), and the last one always. */
 val FixedChoices.pageGroundWait get() = 250.milliseconds
 
+/** What a page may keep in `sessionStorage`, in characters, to get it back with its tab (`place.js`). With more it gets nothing back: a part could mislead it. */
+val FixedChoices.pageStorageLimit get() = 1_000_000
+
+/** So long after its load a page that is still too short may grow, and is scrolled to where it was (`kept.js`). A finger ends it at once. */
+val FixedChoices.keptPlaceWait get() = 10.seconds
+
+/** A tab's file is written this long after its last change, like its row ([FixedChoices.tabSaveDelay]): so much is lost at a hard end. At once when Plain leaves the screen, and for a form's page. */
+val FixedChoices.tabStateSaveDelay get() = 500.milliseconds
+
+/** So long the first page of a tab waits for its file. Then it comes by its address, and the file is kept until the person goes to another page there. The Keystore answers in some ms. */
+val FixedChoices.tabStateReadLimit get() = 2.seconds
+
+/**
+ * So long after a form was sent a load that begins at its address counts as its answer (`FormAnswers`). The engine tells the begin some ms after the request, and a busy phone
+ * later. Within this time a link there counts as one too, which shows only once Plain has ended: then that page has expired.
+ */
+val FixedChoices.freshFormTime get() = 30.seconds
+
+/** So long a page may take to tell its place before its tab is written without it. */
+val FixedChoices.pagePlaceWait get() = 500.milliseconds
+
 /**
  * How long Plain remembers what must not come back as a notification: a message that was read, swiped away or unsent. No push of a message lives longer
  * than 7 days, so a late one still finds it (docs/plan/05, 2.6).

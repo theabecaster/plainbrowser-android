@@ -3,19 +3,25 @@ package com.plainbrowser.engine.web
 import com.plainbrowser.core.browsercore.AppLinkRedirects
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.RateLimiter
 import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.dialogLimit
 import com.plainbrowser.core.browsercore.dialogWindow
 import com.plainbrowser.core.browsercore.externalAppLimit
 import com.plainbrowser.core.browsercore.externalAppWindow
 import com.plainbrowser.core.browsercore.popupLimit
 import com.plainbrowser.core.browsercore.popupWindow
+import kotlin.coroutines.resume
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Main thread. */
 interface TabVisits {
@@ -30,9 +36,121 @@ interface TabVisits {
  * One tab, as the engine has it: the state of its page and the person's commands. [EnginePool] makes it. It stays when its view goes; its address and title bring
  * the page back. Main thread.
  */
-class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null, isByItself: Boolean = false) {
+class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, isAwaited: Boolean = false, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null, isByItself: Boolean = false) {
     /** Its pages, whether a view has them or not. */
-    internal val history = TabHistory()
+    internal var history = TabHistory(
+        // An address that a page made for itself brings nothing back. If its file says no more, the tab stands on a page that is gone.
+        if (isAwaited && address != null && LocalAddress.isMadeByPage(address)) listOf(PageEntry(address, title.ifEmpty { null }, PageEntry.Kind.Local)) else emptyList(),
+    )
+        private set
+
+    /** Its file is being read: until [comesBack] no page of it loads. */
+    internal var isAwaited = isAwaited
+        private set
+
+    /** Its file takes long: its page may come by the address. The file still counts until that load begins. */
+    internal var isLate = false
+        private set
+
+    /** What its page told of itself, for the next view. */
+    internal var kept: PageKept? = null
+        private set
+
+    /** Hears that [restoration] may have another answer now. Often: whoever writes waits for a rest. */
+    var changes: (() -> Unit)? = null
+
+    /** The number that goes with what a page keeps in this moment: another once website data was cleared. */
+    var clears: () -> Long? = { null }
+
+    /** Whether nothing was cleared since that number. */
+    var isUncleared: (Long?) -> Boolean = { true }
+
+    /** That of the `sessionStorage` in the last [restoration]. */
+    val keptAt: Long? get() = kept?.at
+
+    internal fun placed(place: PagePlace, origin: String, isAsked: Boolean) {
+        val address = history.shown?.address ?: return
+        // The next page may speak before the engine says that it is there.
+        if (PageKept.originOf(address) != origin) return
+        // Without a word of it, it is as it was. The same values are as old as they were: a clear in between counts for them.
+        val before = kept?.takeIf { it.storage?.address == origin && (place.storage == null || place.storage == it.storage.values) }
+        val storage = if (before != null) before.storage else place.storage?.let { values -> PageStorage(origin, values).takeIf { values != NOTHING } }
+        kept = PageKept(address, place.scroll, storage, if (before != null) before.at else clears())
+        if (!isAsked) changes?.invoke()
+    }
+
+    /** What the page that is loaded at [address] gets back: only the one that the tab was on, and not one that somebody asks for anew. */
+    internal fun keptFor(address: String): PageKept? {
+        if (history.isNext || history.place != history.current || history.here?.address != address) return null
+        val own = kept ?: return null
+        return PageKept(address, own.scroll.takeIf { own.address == address }, own.storage?.takeIf { PageKept.originOf(address) == it.address && isUncleared(own.at) }, own.at).also { kept = it }
+    }
+
+    /** The return that was to get it came to nothing. A later load is one that somebody asked for. */
+    internal fun keepsNothing() { kept = null }
+
+    /** @param isBack it is the page that got back what is kept */
+    internal fun hasAnotherPage(isBack: Boolean) { if (!isBack || kept?.address != history.shown?.address) kept = null }
+
+    /**
+     * What brings the tab back: the page that it shows, and not one that is on its way, which might be a download or never come (iOS: `Slot.committed`). Null while there
+     * is nothing but an address.
+     */
+    fun restoration(): TabRestorationState? {
+        pool.tellList(this)
+        val here = history.shown ?: return null
+        val own = kept?.takeIf { here.kind == PageEntry.Kind.Page }
+        return TabRestorationState(
+            LocalAddress.stored(here.address), here.title, own?.scroll?.takeIf { own.address == here.address },
+            history.entries.map { it.copy(address = LocalAddress.stored(it.address)) }, history.place,
+            own?.storage?.takeIf { PageKept.originOf(it.address) == PageKept.originOf(here.address) },
+        )
+    }
+
+    /** The address and the title that the stored tab gets: those of the page that it shows, as in [restoration]. Before its first page, what was asked for. */
+    fun stored(): Pair<String?, String> {
+        val now = page.value
+        val shown = history.shown?.takeIf { now.isOnItsWay || it.address != now.address } ?: return now.address?.let(LocalAddress::stored) to now.title
+        return LocalAddress.stored(shown.address) to shown.title.orEmpty()
+    }
+
+    /** The page that it shows answered a form. */
+    val isAtForm get() = history.shown?.kind == PageEntry.Kind.Form
+
+    /** As [restoration], once the page that is there has told its place, or has not within [limit]. */
+    suspend fun freshRestoration(limit: Duration): TabRestorationState? {
+        val _ = withTimeoutOrNull(limit) { suspendCancellableCoroutine { wait -> pool.askPlace(this@EngineTab) { if (wait.isActive) wait.resume(Unit) } } }
+        return restoration()
+    }
+
+    fun waitsNoLonger() {
+        isLate = true
+        pool.isBack(this)
+    }
+
+    /** A load of it begins. */
+    internal fun begins() { isAwaited = false }
+
+    /**
+     * What its file said, or null if that says nothing. Its page comes now, or what was asked for meanwhile. It counts for more than the address that the tab was
+     * made with, which says neither what kind of page that was nor which one of the list.
+     *
+     * @return false: too late, a load has begun without it, and nothing changes
+     */
+    fun comesBack(state: TabRestorationState?): Boolean {
+        if (!isAwaited) return false
+        isAwaited = false
+        if (state != null && state.entries.isNotEmpty()) {
+            history = TabHistory(state.entries, state.current)
+            val here = checkNotNull(history.here)
+            if (state.scroll != null || state.storage != null) kept = PageKept(here.address, state.scroll, state.storage, clears())
+            last = PageState(here.address, here.title ?: state.title.orEmpty()).reaching()
+            page.value = if (page.value.isLoading) page.value.reaching() else last
+        }
+        pool.isBack(this)
+        return true
+    }
+
     private val page = MutableStateFlow(PageState(address, title))
     val state: StateFlow<PageState> = page.asStateFlow()
 
@@ -159,6 +277,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
             else -> state
         }
         page.value = next.copy(canGoBack = state.canGoBack || history.canGoBack, canGoForward = history.canGoForward)
+        changes?.invoke()
     }
 
     private fun PageState.reaching() = copy(canGoBack = history.canGoBack, canGoForward = history.canGoForward)
@@ -178,6 +297,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         page.value = PageState(entry.address, entry.title.orEmpty(), isExpired = true, arrival = -1 - maxOf(page.value.arrival, 0)).reaching()
         last = page.value
         part.value = 0.0
+        changes?.invoke()
     }
 
     /** Its page is on its way, and nobody knows its address yet. */
@@ -192,11 +312,16 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         level.value = tier
         if (tier != Tier.Discarded) return
         // A page that was on its way ends with the view: the tab is on the one that it showed.
-        val shown = history.here?.takeIf { !history.isNext }
+        val shown = history.shown?.takeIf { !history.isNext }
         if (!page.value.isExpired) page.value = PageState(shown?.address ?: page.value.address, if (shown == null || shown.address == page.value.address) page.value.title else shown.title.orEmpty()).reaching()
         part.value = 0.0
         last = page.value
     }
 
     internal fun died(isDead: Boolean) { dead.value = isDead }
+
+    private companion object {
+        /** An empty `sessionStorage`. */
+        const val NOTHING = "[]"
+    }
 }

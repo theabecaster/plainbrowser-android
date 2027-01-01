@@ -57,7 +57,6 @@ Engine contract, part 1	EngineContractTests/whyThereIsNoPage	7.5	on
 Engine contract, part 1	EngineContractTests/aQuestionHasItsAnswer	7.5	on
 Engine contract, part 1	EngineContractTests/aHeldPopupOpensWhenAsked	7.21	waits
 Engine contract, part 1	EngineContractTests/profilesApart	7.6	waits
-Engine contract, part 1	EngineContractTests/savedStateInANewView	7.6	waits
 Engine contract, part 1	EngineContractTests/firstPaint	F4.5	on
 Engine contract, part 1	EngineContractTests/insetsWithoutAReload	7.9	waits
 Engine contract, part 1	EngineContractTests/aViewBetweenTwoHosts	F4.5	on
@@ -69,6 +68,8 @@ Engine contract, part 2	EnginePoolTests/onePoolPerProcess	F4.6	on
 Engine contract, part 2	EnginePoolTests/restoredProfiles	7.6	waits
 Engine contract, part 2	EnginePoolTests/privateWipeAlsoAtTheNextLaunch	7.6	on
 Engine contract, part 2	EnginePoolTests/closingPlainBringsPrivateTabsBack	7.6	on
+Engine contract, part 2	TabsAfterAnEndTests/eachTabIsThePageItShowed	7.6	on
+Engine contract, part 2	TabsAfterAnEndTests/aPageOfAFormHasExpired	7.6	on
 Engine contract, part 2	EnginePoolTests/aFormPageAsksAndIsNeverSentTwice	7.7	waits
 Engine contract, part 2	EnginePoolTests/eviction	7.10	waits
 Engine contract, part 2	EnginePoolTests/twoWindows	P3-29	waits

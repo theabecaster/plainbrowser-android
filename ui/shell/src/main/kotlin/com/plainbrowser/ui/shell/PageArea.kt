@@ -65,7 +65,13 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
 
     override val windowContext: Context get() = context
 
-    override fun add(page: EngineView, pane: Int, below: Boolean) = addView(page.view, if (below) 0 else childCount - covers.size - countOfState, InPane(pane))
+    /** It has its size at once: its load begins before the next layout, and a page that scrolls at its load needs the size. */
+    override fun add(page: EngineView, pane: Int, below: Boolean) {
+        addView(page.view, if (below) 0 else childCount - covers.size - countOfState, InPane(pane))
+        if (width == 0 || height == 0) return
+        measure(page.view, width, height)
+        lay(page.view, width, height)
+    }
 
     override fun move(page: EngineView, pane: Int) = put(page.view, pane)
 
@@ -104,19 +110,21 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(width, height)
-        for (at in 0 until childCount) {
-            val child = getChildAt(at)
-            val place = place((child.layoutParams as InPane).pane, width, height)
-            child.measure(MeasureSpec.makeMeasureSpec(place.width(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(place.height(), MeasureSpec.EXACTLY))
-        }
+        for (at in 0 until childCount) measure(getChildAt(at), width, height)
+    }
+
+    private fun measure(child: View, width: Int, height: Int) {
+        val place = place((child.layoutParams as InPane).pane, width, height)
+        child.measure(MeasureSpec.makeMeasureSpec(place.width(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(place.height(), MeasureSpec.EXACTLY))
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        for (at in 0 until childCount) {
-            val child = getChildAt(at)
-            val place = place((child.layoutParams as InPane).pane, right - left, bottom - top)
-            child.layout(place.left, place.top, place.right, place.bottom)
-        }
+        for (at in 0 until childCount) lay(getChildAt(at), right - left, bottom - top)
+    }
+
+    private fun lay(child: View, width: Int, height: Int) {
+        val place = place((child.layoutParams as InPane).pane, width, height)
+        child.layout(place.left, place.top, place.right, place.bottom)
     }
 
     // --- Who is in use ---

@@ -155,6 +155,7 @@ const standIn = (() => {
     'popup-watch.js': [() => { for (let i = 0; i < 130; i++) if (globalThis.open('/next?' + i, '_blank', 'noopener') !== null) faults.push('open no longer says null'); }, { type: 'popup', url: 'https://example.com/next?0', features: 'noopener' }],
     'translate-start.js': [() => {}, { type: 'string' }],
     'ground.js': [() => document.dispatchEvent(new Event_('DOMContentLoaded')), '#102030'],
+    'place.js': [send('pageshow', { persisted: true }), (told) => told.length === 3 && told[1] === 0],
   };
   const values = { url: 'https://example.com/a', query: 'sentence', limit: 100, context: 20, chunk: 1000, topInset: 0, holds: false, fraction: 0.5, anchor: null, links: 'a[href]', ads: '.ad', max: 5, titleLength: 80, index: 0,
     time: 10, wait: 10, shift: 0, scrolled: 0, left: 0, features: '', origin: 'https://example.com', again: false, key: 'a', indexes: [], instructions: [], doc: 'a', next: 0, from: 0, top: 0, bottom: 800, keyboard: 0,

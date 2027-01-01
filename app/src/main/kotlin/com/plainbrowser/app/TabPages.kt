@@ -8,7 +8,6 @@ import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.TabVisits
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -18,9 +17,9 @@ import kotlinx.coroutines.launch
  * The engine's tab of each stored tab. It is made when the tab is first shown, tells the store where its page is, and ends with the stored one, in whichever window or
  * task that happens. Main thread, [scope]'s.
  *
- * @param began the start of the process: the page of a tab that is older comes back, and is no visit
+ * @param isOfNow the tab was opened in this process. The page of any other one comes back, and is no visit
  */
-class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, private val visits: Visits, private val began: Instant, private val links: AppLinks) {
+class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, private val visits: Visits, private val links: AppLinks, private val states: TabStates, private val isOfNow: (TabStore, TabID) -> Boolean = { store, id -> id in store.madeTabIDs }) {
     private class Open(val tab: EngineTab, val told: Job)
 
     /** Those with a load that the person typed, until its visit or its end. */
@@ -58,9 +57,11 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
     fun tab(id: TabID): EngineTab? {
         open[id]?.let { return it.tab }
         val entry = store.tabs[id]?.takeIf { it.isPrivate || it.profileID == Profile.defaultID } ?: return null
-        return pool.makeTab(id, entry.url, entry.title.orEmpty(), entry.isPrivate, isNew = entry.createdAt >= began && id !in seen).also {
+        val isOfNow = isOfNow(store, id)
+        val comesBack = !entry.isPrivate && (!isOfNow || states.has(id))
+        return pool.makeTab(id, entry.url, entry.title.orEmpty(), entry.isPrivate, isNew = isOfNow && id !in seen, isAwaited = comesBack).also {
             if (links.offersRedirects(id)) it.offersRedirects()
-            listen(it)
+            listen(it, comesBack)
         }
     }
 
@@ -85,11 +86,12 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         before?.let(store::select)
     }
 
-    private fun listen(tab: EngineTab) {
+    private fun listen(tab: EngineTab, comesBack: Boolean = false) {
         val id = tab.id
         tab.visits = object : TabVisits {
             override fun visited(address: String, title: String) {
                 seen += id
+                states.visited(id)
                 val _ = links.done(id)
                 val kind = if (typed.remove(id)) VisitKind.Typed else VisitKind.Link
                 store.tabs[id]?.let { visits.visited(it, address, title, kind) }
@@ -101,10 +103,12 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
             tab.state.collect {
                 // It came to nothing: what comes later was not typed.
                 if (!it.isLoading) typed -= id
-                store.updatePage(id, it.address, it.title.ifEmpty { null })
+                val (address, title) = tab.stored()
+                store.updatePage(id, address, title.ifEmpty { null })
             }
         }
         open[id] = Open(tab, told)
+        states.follow(tab, comesBack)
     }
 
     /** @param kind [VisitKind.Typed] if the address bar asked for it: such a visit weighs more */
@@ -119,6 +123,7 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         val _ = links.done(id)
         val gone = open.remove(id) ?: return
         gone.told.cancel()
+        states.closed(id)
         pool.close(gone.tab)
     }
 }

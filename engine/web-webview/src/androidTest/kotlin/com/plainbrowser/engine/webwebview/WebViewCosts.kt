@@ -82,7 +82,7 @@ class WebViewCosts {
             "{ const began = performance.now();\n$text\n(globalThis.__own ??= {})['$name'] = performance.now() - began; }"
         val texts = BridgeTexts(
             timed("bridge", engine.texts.isolated.replace("port.postMessage(", "(globalThis.__trips = (globalThis.__trips || 0) + 1, port).postMessage(")),
-            timed("page.js with its scripts", engine.texts.page), timed("fields", engine.texts.fields), engine.texts.handlers,
+            timed("page.js with its scripts", engine.texts.page), timed("fields", engine.texts.fields), engine.texts.kept, engine.texts.handlers,
         )
         val all = scripts.of(TabScripts.REGULAR).map { PageScript(it.name, it.world, it.atEnd, it.mainFrameOnly, if (it.world == ScriptWorld.PAGE) it.source else timed(it.name, it.source)) }
         runBlocking {

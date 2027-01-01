@@ -25,7 +25,7 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
 
     var entries = stored.toList()
         private set
-    var current = current.coerceAtMost(stored.lastIndex)
+    var current = current.coerceIn(minOf(0, stored.lastIndex), stored.lastIndex)
         private set
 
     /** Where the engine's first entry sits. Null while the engine's list has nothing to do with this one. */
@@ -45,6 +45,10 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
     val isEngines get() = window != null
     val here get() = entries.getOrNull(current)
 
+    /** The place of the page that the tab shows. Another than [current] while a step is on its way. */
+    val place get() = before?.current ?: current
+    val shown get() = entries.getOrNull(place)
+
     val canGoBack get() = current > 0
     val canGoForward get() = current < entries.lastIndex
 
@@ -57,7 +61,13 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
         val new = list.map { it.address }
         // A full list of the engine's drops its first entry for a new one. It stays in this list.
         val dropped = if (new.size == MOST_OF_THE_ENGINE && old.size == new.size && old != new && old.drop(1) == new.dropLast(1)) 1 else 0
-        val merged = list.mapIndexed { place, entry -> known(entry, held.getOrNull(place + dropped)) }
+        // A page may write another address over its own. It is the same page: a form's answer stays one.
+        val isInPlace = dropped == 0 && old.size == new.size && from + index == current
+        val merged = list.mapIndexed { place, entry -> known(entry, held.getOrNull(place + dropped), isSame = isInPlace && place == index) }.toMutableList()
+        // With one address in all its places a full list looks the same after a drop. Then a form may stand where it stood, or one place before.
+        if (new.size == MOST_OF_THE_ENGINE && old == new && index == new.lastIndex && new.all { it == new[0] }) {
+            for (place in 0 until index) if (held[place + 1].kind == Kind.Form) merged[place] = merged[place].copy(kind = Kind.Form)
+        }
         // The same pages, or the last one has rewritten its entry: nobody went on from there.
         val isStill = dropped == 0 && old.size == new.size && old.dropLast(1) == new.dropLast(1)
         val ahead = if (isStill) entries.drop(from + size) else emptyList()
@@ -90,16 +100,20 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
         if (entries.size > MOST) cut(entries.size - MOST)
     }
 
-    private fun known(told: PageHistory.Entry, before: PageEntry?): PageEntry {
+    private fun known(told: PageHistory.Entry, before: PageEntry?, isSame: Boolean = false): PageEntry {
         val same = before?.takeIf { it.address == told.address }
+        val kind = same?.kind ?: if (isSame && before?.kind == Kind.Form) Kind.Form else kindOf(told.address)
         // A page that failed has no title of its own.
-        return PageEntry(told.address, told.title.ifEmpty { same?.title }, same?.kind ?: if (LocalAddress.isMadeByPage(told.address)) Kind.Local else Kind.Page)
+        return PageEntry(told.address, told.title.ifEmpty { same?.title }, kind)
     }
 
-    /** The page that is there, at [address], answered a form. */
-    fun isForm(address: String) {
+    private fun kindOf(address: String) = if (LocalAddress.isMadeByPage(address)) Kind.Local else Kind.Page
+
+    /** The page that is there, at [address], is a new one. The engine may put an ordinary one in the place of a form's, with the same address. */
+    fun cameIn(address: String, isForm: Boolean) {
         val entry = entries.getOrNull(current)?.takeIf { it.address == address } ?: return
-        entries = entries.toMutableList().also { it[current] = entry.copy(kind = Kind.Form) }
+        val kind = if (isForm) Kind.Form else entry.kind.takeIf { it != Kind.Form } ?: kindOf(address)
+        entries = entries.toMutableList().also { it[current] = entry.copy(kind = kind) }
     }
 
     /** Back, Forward and picks. 0 is the page itself, for a view that is new. Null: there is no such entry. */
@@ -128,8 +142,8 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
 
     /** The load of the last step ended without a page, or is not wanted any more: the tab is where it was. True: it was on its way. */
     fun cameToNothing(): Boolean {
-        val place = before ?: return false
         if (hasLanded) return false
+        val place = before ?: return isNext.also { isNext = false }
         current = place.current
         window = place.window
         size = place.size
@@ -153,6 +167,7 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
     /** The view is gone, and its list with it. */
     fun engineHasGone() {
         val _ = cameToNothing()
+        isNext = false
         if (entries.isEmpty()) return
         window = null
         before = null

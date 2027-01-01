@@ -64,6 +64,7 @@ fun TabStore.joining(stored: TabSession, takes: List<WindowTable.Take>, make: (T
     for (window in this.windows) joined.adoptPrivateTabs(window.id, this, takes.homeOf(window.id))
     // What was opened at home after it stays in front of it.
     for (tab in away) if (joined.selectedTabID(homes.getValue(tab))?.let(now::get)?.let { it.createdAt > now.getValue(tab).createdAt } != true) joined.select(tab)
+    joined.alsoMade(madeTabIDs - twice)
     fallbackTabIDs.forEach(joined::markFallback)
     joined.keepEmptyHalves(this)
     return joined

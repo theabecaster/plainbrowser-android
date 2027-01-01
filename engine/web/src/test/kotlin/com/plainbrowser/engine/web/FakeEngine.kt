@@ -183,14 +183,22 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         lists()
     }
 
-    private fun lists(isAsked: Boolean = false, isForm: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAsked, isForm)
+    private fun lists(isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAnother, isAsked, isForm, hasFailed)
 
     /** The page went on to [address], by a link or a form in it. */
     fun goesTo(address: String, isForm: Boolean = false) {
         this.address = address
         list = list.take(at + 1) + address
         at++
-        lists(isForm = isForm)
+        lists(isAnother = true, isForm = isForm)
+        comes()
+    }
+
+    /** `history.replaceState`. */
+    fun rewrites(address: String) {
+        this.address = address
+        list = list.take(at) + address + list.drop(at + 1)
+        lists()
         comes()
     }
 
@@ -198,9 +206,22 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     fun isAt(place: Int) {
         at = place
         address = list[place]
-        lists()
+        lists(isAnother = true)
         comes()
     }
+
+    /** What its tab had before this view. */
+    var given: PageKept? = null
+    override fun givesBack(kept: PageKept) { given = kept }
+
+    /** What it answers when it is asked for its place. Null: it is busy for ever. */
+    var place: String? = "[0,0,800,[]]"
+    override fun askPlace(then: () -> Unit) {
+        placed(place ?: return, isAsked = true)
+        then()
+    }
+    fun placed(json: String, origin: String = PageKept.originOf(address!!)!!, isAsked: Boolean = false) = events.placed(PagePlace.of(json)!!, origin, isAsked)
+
     override fun source() = address?.let { PageSource(it, "agent") { to -> "for=$to" } }
     override fun leaveRefused() = true.also { say("leaves a refused page") }
     override fun reloadFromOrigin() = say("reloads from the origin")
@@ -227,12 +248,12 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     private fun tellsPage() = events.changed(shown)
 
     /** The document of its load is there. */
-    fun comes(title: String = "", isLoading: Boolean = false) {
+    fun comes(title: String = "", isLoading: Boolean = false, hasFailed: Boolean = false) {
         if (isAsked) {
             isAsked = false
             list = list.take(at + 1) + address!!
             at++
-            lists(isAsked = true)
+            lists(isAnother = true, isAsked = true, hasFailed = hasFailed)
         }
         shown = PageState(address, title)
         events.changed(shown.copy(isLoading = isLoading))

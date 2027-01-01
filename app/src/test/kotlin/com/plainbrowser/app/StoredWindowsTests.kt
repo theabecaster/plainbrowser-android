@@ -78,6 +78,22 @@ class StoredWindowsTests {
         }
     }
 
+    @Test fun aFreshStartEndsNothingWhileSomethingIsNotWritten() = test {
+        process {
+            window(1)
+            registry.load()
+            var ends = 0
+            for (isWritten in listOf(false, true)) {
+                registry.freshStart({ isWritten }) { ends++ }.run {
+                    begin()
+                    left()
+                }
+                underWay().joinAll()
+                assertEquals(if (isWritten) 1 else 0, ends)
+            }
+        }
+    }
+
     /** The memory goes on with the next store too: what belongs to a private tab goes with the last one. */
     @Test fun theMemoryFollowsTheStoredTabs() = test {
         process {

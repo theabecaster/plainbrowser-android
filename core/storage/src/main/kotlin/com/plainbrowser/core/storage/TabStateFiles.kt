@@ -122,6 +122,9 @@ class TabStateFiles(
         turn.withLock { }
     }.await()
 
+    /** Nothing waits, and nothing has failed. */
+    val isAllWritten: Boolean get() = synchronized(lock) { waiting.isEmpty() }
+
     /** Gets the key ready while the phone is unlocked. Then a write works as the phone locks. */
     suspend fun prepare() = try {
         sealed.prepare()

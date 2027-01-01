@@ -35,6 +35,12 @@ class TabStore(
     private val named = HashSet<ProfileID>()
     private val deleted = HashSet<ProfileID>()
 
+    private val made = HashSet<TabID>()
+
+    /** Tabs that were opened in this process, whether they are still there or not. The others are from before, whatever the phone's clock says. */
+    val madeTabIDs: Set<TabID> get() { checkOwner(); return made.toSet() }
+    internal fun alsoMade(tabs: Set<TabID>) { made += tabs }
+
     /** Regular tabs that went since the last save. */
     private val ended = HashSet<TabID>()
     private val unannounced = HashMap<ProfileID, Int>()
@@ -195,6 +201,7 @@ class TabStore(
             val partner = entriesByID[window.panes.firstNotNullOfOrNull { it } ?: continue] ?: continue
             val empty = TabEntry(profileID = partner.profileID, createdAt = now())
             entriesByID[empty.id] = empty
+            made += empty.id
             windowOfTab[empty.id] = window.id
             read[index] = window.copy(
                 tabIDs = window.tabIDs.inserting(window.tabIDs.indexOf(partner.id) + 1, empty.id), panes = window.panes.map { it ?: empty.id },
@@ -478,6 +485,7 @@ class TabStore(
         // profile's tab (a late popup of a page left behind) opens in the background instead.
         val behind = inBackground || (!private && profileID != shownProfile && profile != profileID)
         put(TabEntry(id, url, title, openerEntry?.id, isPrivate = private, profileID = profileID, createdAt = now()))
+        made += id
         windowOfTab[id] = windows[index].id
         insertInList(index, private, id, placeForNewTab(index, private, openerEntry?.id))
         if (!behind) show(id, pane, index)
@@ -1137,6 +1145,7 @@ class TabStore(
         val isPrivate = beside?.isPrivate == true
         val entry = TabEntry(isPrivate = isPrivate, profileID = beside?.profileID ?: windows[index].profileID, createdAt = now())
         put(entry)
+        made += entry.id
         windowOfTab[entry.id] = windows[index].id
         mark(emptyHalves, entry.id)
         val list = listIn(index, isPrivate)

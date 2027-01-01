@@ -1,7 +1,11 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.ScrollPlace
+import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.engineStartLimit
 import com.plainbrowser.core.browsercore.privateTidyLimit
 import com.plainbrowser.core.browsercore.profileTidyDelay
@@ -19,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -1931,6 +1936,393 @@ class EnginePoolTests {
         page(1).comes()
         assertEquals("x back=true forward=false", a.reach)
         assertEquals(3, a.historySteps(forward = false).size)
+    }
+
+    // --- A tab that comes back from its file ---
+
+    private val first = PageEntry(address("a"), "A")
+    private val answer = PageEntry(address("b"), "B", PageEntry.Kind.Form)
+    private val last = PageEntry(address("c"), "C")
+    private fun stored(entries: List<PageEntry>, current: Int, scroll: ScrollPlace? = null, storage: String? = null) =
+        entries[current].run { TabRestorationState(address, title, scroll, entries, current, storage?.let { PageStorage(PageKept.originOf(address)!!, it) }) }
+
+    private fun awaited(at: String = "c"): EngineTab {
+        start()
+        return pool.makeTab(address = address(at), title = at.uppercase(), isAwaited = true).also(::show)
+    }
+
+    @Test fun aTabWaitsForItsFileAndComesBackWhole() {
+        val tab = awaited()
+        assertEquals(0, engine.pages.size, "nothing loads before its file is read")
+        assertNull(tab.restoration(), "and nothing is written over the file")
+        tab.reload()
+        tab.goBack()
+        val file = stored(listOf(first, answer, last), 2, ScrollPlace(0.0, 900.0, 5000.0), """[["k","v"]]""")
+        tab.comesBack(file)
+        assertEquals(address("c"), page(0).address)
+        assertTrue(page(0).wasReturn, "history has it")
+        assertEquals(mapOf("address" to address("c"), "scroll" to listOf(0.0, 900.0), "storage" to """[["k","v"]]"""), page(0).given?.script())
+        assertEquals("c back=true forward=false", tab.reach)
+        assertEquals(file, tab.restoration(), "it is as it was, also before its page is there")
+        page(0).comes()
+        assertEquals(file.copy(entries = listOf(first, answer, last.copy(title = "Title of ${address("c")}")), title = "Title of ${address("c")}"), tab.restoration())
+        tab.goBack()
+        assertEquals("b back=true forward=true expired", tab.reach)
+        assertEquals(1, tab.restoration()!!.current)
+        assertNull(tab.restoration()!!.storage, "nothing of a form is kept")
+        tab.comesBack(stored(listOf(first), 0))
+        assertEquals("b back=true forward=true expired", tab.reach, "once")
+    }
+
+    @Test fun aTabWithoutAFileComesByItsAddress() {
+        for (file in listOf(null, TabRestorationState(address("x"), "X"))) {
+            val tab = if (engine.pages.isEmpty()) awaited() else pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            tab.comesBack(file)
+            assertEquals(address("c"), engine.pages.last().address)
+            assertNull(engine.pages.last().given)
+        }
+    }
+
+    @Test fun aTabThatWasLeftAtAFormAsksForNothing() {
+        val tab = awaited("b")
+        tab.comesBack(stored(listOf(first, answer), 1))
+        assertEquals("b back=true forward=false expired", tab.reach)
+        assertEquals(0, engine.pages.size)
+    }
+
+    @Test fun whatIsAskedForMeanwhileComesBehindThePageThatWasThere() {
+        val tab = awaited()
+        tab.load(address("x"))
+        assertEquals(0, engine.pages.size)
+        tab.comesBack(stored(listOf(first, last), 1, ScrollPlace(0.0, 9.0, 99.0)))
+        assertEquals(address("x"), page(0).address)
+        assertEquals(1, tab.restoration()!!.current, "the page that it had, until the next is there")
+        page(0).comes()
+        assertEquals("x back=true forward=false", tab.reach)
+        assertEquals(listOf(address("c"), address("a")), tab.historySteps(forward = false).map { it.address })
+        assertNull(tab.restoration()!!.scroll, "that was of another page")
+    }
+
+    @Test fun whatIsAskedForMeanwhileGetsNothingOfThePageBefore() {
+        for (asked in listOf(address("c"), "https://c.example/2")) {
+            val tab = if (engine.pages.isEmpty()) awaited() else pool.makeTab(address = address("c"), isAwaited = true).also(::show)
+            tab.load(asked)
+            tab.comesBack(stored(listOf(first, last), 1, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+            assertEquals(asked, engine.pages.last().address)
+            assertNull(engine.pages.last().given, asked)
+            engine.pages.last().comes()
+            assertNull(tab.restoration()!!.run { scroll ?: storage }, asked)
+        }
+    }
+
+    @Test fun aLoadFromAnExpiredPageThatComesToNothingShowsItAgain() {
+        for (isStopped in listOf(true, false)) {
+            val tab = if (engine.pages.isEmpty()) awaited("b") else pool.makeTab(address = address("b"), isAwaited = true).also(::show)
+            tab.comesBack(stored(listOf(first, answer), 1))
+            tab.load(address("x"))
+            if (isStopped) tab.stop() else engine.pages.last().comesToNothing()
+            time.frameEnds()
+            assertEquals("b back=true forward=false expired", tab.reach)
+            tab.reload()
+            show(null)
+            show(tab)
+            assertEquals("b back=true forward=false expired", tab.reach)
+            assertTrue(engine.heard().none { "loads ${address("b")}" in it })
+        }
+    }
+
+    @Test fun aLoadThatComesToNothingLeavesTheListAsItWas() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(first, last), 1))
+        tab.load(address("x"))
+        page(0).comesToNothing()
+        tab.reload()
+        assertEquals(address("c"), page(0).address)
+        page(0).comes()
+        assertEquals("c back=true forward=false", tab.reach)
+        assertEquals(listOf(address("a")), tab.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aViewThatGoesWithALoadLeavesThePageOfBefore() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(first, last), 1))
+        tab.load(address("x"))
+        show(null)
+        pool.giveBackMemory()
+        assertEquals("c back=true forward=false", tab.reach)
+        show(tab)
+        page(1).comes()
+        assertEquals(listOf(address("a")), tab.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aLoadThatIsStoppedBeforeTheFileIsReadLeavesTheTab() {
+        val tab = awaited()
+        tab.load(address("x"))
+        tab.stop()
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals(address("c"), page(0).address)
+        assertEquals("c back=true forward=false", tab.reach)
+    }
+
+    @Test fun aStepThatIsStoppedBeforeTheEngineIsThereLeavesTheTab() {
+        val tab = pool.makeTab(address = address("c"), title = "C", isAwaited = true).also(::show)
+        tab.comesBack(stored(listOf(first, last), 1))
+        tab.goBack()
+        assertEquals("a back=false forward=true", tab.reach)
+        tab.stop()
+        assertEquals(listOf(address("a")), tab.historySteps(forward = false).map { it.address })
+    }
+
+    @Test fun aFileThatTakesLongCountsUntilALoadBegins() {
+        // The engine is not there yet.
+        val tab = pool.makeTab(address = address("b"), title = "B", isAwaited = true).also(::show)
+        tab.waitsNoLonger()
+        assertTrue(tab.comesBack(stored(listOf(first, answer), 1)))
+        start()
+        assertEquals("b back=true forward=false expired", tab.reach)
+        assertEquals(0, engine.pages.size)
+    }
+
+    @Test fun aFileThatComesAfterTheLoadHasBegunChangesNothing() {
+        val tab = awaited()
+        tab.waitsNoLonger()
+        assertEquals(1, engine.pages.size, "it comes by its address")
+        assertEquals(address("c"), page(0).address)
+        engine.heard()
+        assertFalse(tab.comesBack(stored(listOf(first, answer), 1)))
+        page(0).comes()
+        assertEquals("c back=false forward=false", tab.reach)
+        assertEquals(1, engine.pages.size)
+        assertTrue(engine.heard().none { "loads" in it }, "nothing is loaded again")
+    }
+
+    /** An address says neither whether a page answered a form nor which one of the list it is. */
+    @Test fun theFileCountsForMoreThanTheAddressOfTheTab() {
+        val tab = awaited("z")
+        tab.comesBack(stored(listOf(first, answer, PageEntry(address("b"), "B")), 1))
+        assertEquals("b back=true forward=true expired", tab.reach)
+        assertEquals(0, engine.pages.size)
+    }
+
+    /** Its address is all that is left of it. */
+    @Test fun aPageThatAPageMadeIsGoneAlsoWithoutItsFile() {
+        start()
+        for (made in listOf("data:", "blob:https://a.example/1")) for (isLate in listOf(false, true)) {
+            val tab = pool.makeTab(address = made, title = "Bittern", isAwaited = true).also(::show)
+            if (isLate) tab.waitsNoLonger() else tab.comesBack(null)
+            assertEquals(true to "Bittern", tab.state.value.run { isExpired to title })
+            tab.reload()
+            if (!isLate) continue
+            // The file still counts when it comes.
+            assertTrue(tab.comesBack(stored(listOf(first, PageEntry(made, null, PageEntry.Kind.Local)), 1)))
+            assertEquals(true to true, tab.state.value.run { isExpired to canGoBack })
+        }
+        assertTrue(engine.pages.all { it.address == null }, "nothing is loaded")
+    }
+
+    @Test fun whatWasClearedIsNotGivenBack() {
+        val tab = awaited()
+        var number = 4L
+        tab.clears = { number }
+        tab.isUncleared = { it == number }
+        tab.comesBack(stored(listOf(last), 0, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+        page(0).comes()
+        number = 5
+        page(0).events.placed(PagePlace.of("""[0,9,99,[["k","v"]]]""")!!, "https://c.example", isAsked = false)
+        assertEquals(4L, tab.keptAt, "the same values are as old as they were")
+        page(0).events.died()
+        tab.reload()
+        assertEquals(null to 9.0, page(1).given?.run { storage to scroll?.y })
+    }
+
+    @Test fun aReturnThatCameToNothingUsesUpWhatWasKept() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(last), 0, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+        assertNotNull(page(0).given)
+        page(0).given = null
+        page(0).comesToNothing()
+        tab.reload()
+        assertNull(engine.pages.last().given)
+    }
+
+    @Test fun aLoadInItsPlaceUsesUpWhatWasKept() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(first, last), 1, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+        assertNotNull(page(0).given)
+        page(0).given = null
+        tab.load(address("x"))
+        page(0).comesToNothing()
+        tab.reload()
+        assertNull(engine.pages.last().given)
+    }
+
+    @Test fun aRefusalUsesUpWhatWasKeptOfThatPageAlone() {
+        start()
+        for (isThere in listOf(false, true)) {
+            val tab = pool.makeTab(address = address("z"), isAwaited = true).also(::show)
+            tab.comesBack(stored(listOf(last), 0, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+            val page = engine.pages.last()
+            if (isThere) page.comes()
+            page.events.refused(last.address, isThere)
+            assertNull(tab.restoration()!!.run { scroll ?: storage })
+            if (!isThere) page.comes()
+            page.placed("[0,700,5000]")
+            page.events.refused(address("x"), isThere = false)
+            assertEquals(700.0, tab.restoration()!!.scroll?.y, "a link that led nowhere")
+        }
+    }
+
+    @Test fun anErrorPageUsesUpWhatWasKept() {
+        val tab = awaited()
+        tab.comesBack(stored(listOf(last), 0, ScrollPlace(0.0, 9.0, 99.0), """[["k","v"]]"""))
+        assertNotNull(page(0).given)
+        page(0).comes(hasFailed = true)
+        assertNull(tab.restoration()!!.run { scroll ?: storage })
+    }
+
+    @Test fun aClosedTabDoesNotComeBack() {
+        val tab = awaited()
+        pool.close(tab)
+        tab.comesBack(stored(listOf(first, last), 1))
+        assertEquals(0, engine.pages.size)
+    }
+
+    /** What is on its way might be a download, or never come. */
+    @Test fun aTabIsKeptAsThePageThatItShows() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        assertNull(tab.restoration(), "there is nothing but an address")
+        page(0).comes()
+        page(0).goesTo(address("b"))
+        val settled = tab.restoration()!!
+        assertEquals(address("b") to 1, settled.run { address to current })
+        tab.load(address("x"))
+        tab.load(address("y"))
+        assertEquals(settled, tab.restoration())
+        page(0).comesToNothing()
+        assertEquals(settled, tab.restoration())
+        show(null)
+        pool.giveBackMemory()
+        show(tab)
+        page(1).comes()
+        tab.goBack()
+        assertEquals(1, tab.restoration()!!.current, "a step that is on its way counts for nothing")
+        page(1).comes()
+        assertEquals(address("a") to 0, tab.restoration()!!.run { address to current })
+    }
+
+    @Test fun thePlaceIsThatOfThePageThatIsThere() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes()
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        page(0).placed("[0,800,5000]")
+        val kept = tab.restoration()!!
+        assertEquals(ScrollPlace(0.0, 800.0, 5000.0), kept.scroll)
+        assertEquals("[[\"k\",\"v\"]]", kept.storage?.values, "it said nothing of it")
+        show(null)
+        pool.giveBackMemory()
+        assertEquals(kept, tab.restoration(), "also without its view")
+        show(tab)
+        assertEquals(listOf(0.0, 800.0), page(1).given?.script()?.get("scroll"))
+        page(1).comes()
+        page(1).goesTo("https://a.example/2")
+        assertNull(tab.restoration()!!.run { scroll ?: storage }, "the same site, another page")
+        page(1).placed("[0,0,800,[]]")
+        assertNull(tab.restoration()!!.storage, "the site has emptied it")
+        page(1).placed("[0,0,800,[[\"k\",\"v\"]]]", origin = "null")
+        assertNull(tab.restoration()!!.storage)
+        page(1).placed("[0,0,800,[[\"k\",\"v\"]]]")
+        page(1).goesTo(address("b"))
+        assertNull(tab.restoration()!!.storage, "that of another site")
+        val given = page(1).given
+        page(1).placed("[0,3,800]")
+        tab.load(address("x"))
+        assertSame(given, page(1).given, "a view with a page gets nothing more")
+    }
+
+    @Test fun whatIsKeptGoesWithItsAddressAndItsSite() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes()
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        tab.load(address("a"))
+        assertNull(page(0).given, "the page is there, and somebody asks for it anew")
+        page(0).comes()
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        page(0).placed("[0,700,5000,[[\"k\",\"w\"]]]")
+        assertEquals("[[\"k\",\"w\"]]", tab.restoration()!!.storage?.values)
+        page(0).rewrites("https://a.example/2")
+        assertEquals(null to "[[\"k\",\"w\"]]", tab.restoration()!!.run { scroll to storage?.values }, "the place was that of another address")
+        page(0).rewrites(address("b"))
+        assertNull(tab.restoration()!!.storage)
+    }
+
+    @Test fun thePageThatIsThereIsTheStoredOne() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes("Heron")
+        tab.load(address("b"))
+        assertEquals(address("a"), tab.stored().first)
+        page(0).comes("Egret")
+        assertEquals(address("b") to "Egret", tab.stored())
+    }
+
+    /** Its scripts may speak before the engine says that it is there, and it may never be. */
+    @Test fun aPageOfAnotherSiteSaysNothingOfTheOneThatIsThere() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes()
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        val kept = tab.restoration()
+        page(0).placed("[0,0,800,[[\"o\",\"o\"]]]", origin = "https://b.example")
+        assertEquals(kept, tab.restoration())
+    }
+
+    @Test fun aNewPageHasNothingOfTheOneBefore() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes()
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        page(0).goesTo("https://a.example/2")
+        assertNull(tab.restoration()!!.run { scroll ?: storage }, "nobody knows what it did with it")
+        page(0).events.died()
+        tab.reload()
+        assertNull(page(1).given)
+    }
+
+    @Test fun nothingOfAFormsPageIsKept() {
+        start()
+        val tab = tab("a")
+        show(tab)
+        page(0).comes()
+        page(0).goesTo("https://a.example/sent", isForm = true)
+        page(0).placed("[0,700,5000,[[\"k\",\"v\"]]]")
+        assertEquals("https://a.example/sent" to null, tab.restoration()!!.run { address to (scroll ?: storage) })
+    }
+
+    @Test fun aTabTellsWhenThereIsSomethingToWrite() = runBlocking {
+        start()
+        val tab = tab("a")
+        var changes = 0
+        tab.changes = { changes++ }
+        show(tab)
+        page(0).comes()
+        assertTrue(changes > 0)
+        changes = 0
+        page(0).placed("[0,5,800]")
+        assertEquals(1, changes)
+        page(0).place = "[0,7,800,[]]"
+        assertEquals(7.0, tab.freshRestoration(1.seconds)!!.scroll!!.y)
+        assertEquals(1, changes, "the answer to a question is no news: it would be asked for ever")
+        page(0).place = null
+        assertEquals(7.0, tab.freshRestoration(20.milliseconds)!!.scroll!!.y, "a busy page is not waited for")
     }
 
     // --- A process that ends ---

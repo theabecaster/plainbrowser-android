@@ -58,6 +58,12 @@ fun serverClockFile(context: Context, isDevServer: Boolean): File = phoneFolder(
 /** For the secrets of Messages, sealed. No backup and no move to another phone takes them along (docs/plan/05, 2.3). */
 fun secretsFolder(context: Context): File = phoneFolder(context).resolve("Keys")
 
+/** What brings each regular tab back, sealed. */
+fun tabStateFolder(context: Context): File = phoneFolder(context).resolve("TabState")
+
+/** For the small notes that must never come back on another phone: the clear generation and the losses of keys. */
+fun phoneNotesFolder(context: Context): File = phoneFolder(context)
+
 /** Which profile of the engine is whose (docs/plan/02, 2.5). The engine's own folders stay on this phone too: elsewhere this would look for what cannot be there. */
 fun engineNoteFolder(context: Context): File = phoneFolder(context).resolve("Engine")
 

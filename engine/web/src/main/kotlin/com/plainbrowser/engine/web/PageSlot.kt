@@ -82,6 +82,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         exits.tapped()
         popups.tapped()
     }
+    override fun placed(place: PagePlace, origin: String, isAsked: Boolean) { if (!isOver) tab?.placed(place, origin, isAsked) }
     override fun visited(address: String, title: String) { if (!isOver) tab?.visited(address, title) }
     override fun named(address: String, title: String) { if (!isOver) tab?.named(address, title) }
     override fun followsLink() = exits.wentOn()
@@ -138,6 +139,11 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     fun load(address: String, isFromOrigin: Boolean, isReturn: Boolean) {
         wasAsked = true
         commanded()
+        // It was for the load that this one takes the place of.
+        if (givesBack) tab?.keepsNothing()
+        val kept = if (hasPage) null else tab?.keptFor(address)
+        givesBack = kept != null
+        kept?.let(page::givesBack)
         when {
             tab?.isNobodys == true -> page.loadFromNobody(address)
             isFromOrigin -> page.loadFromOrigin(address, isReturn)
@@ -151,19 +157,30 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         opening = null
     }
 
-    override fun listed(list: List<PageHistory.Entry>, current: Int, isAsked: Boolean, isForm: Boolean) {
-        val history = tab?.history?.takeIf { !isOver } ?: return
+    /** The page that is on its way gets back what its tab kept of it. */
+    private var givesBack = false
+
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean) {
+        val tab = tab?.takeIf { !isOver } ?: return
+        val history = tab.history
         if (isAsked && history.landed()) page.letGoOfList() else history.engineHas(list, current)
-        if (isForm) list.getOrNull(current)?.let { history.isForm(it.address) }
+        if (isForm != null) list.getOrNull(current)?.let { history.cameIn(it.address, isForm) }
+        if (!isAnother) return
+        tab.hasAnotherPage(isBack = givesBack && !hasFailed)
+        givesBack = false
     }
 
     override fun changed(state: PageState) {
         if (isOver) return
         exits.changed(state, tab)
         val tab = tab ?: return
-        if (wasAsked && !state.isLoading && !state.isOnItsWay && tab.history.cameToNothing()) {
-            page.tellList()
-            if (!hasPage) pool.isBackWithoutPage(this)
+        if (wasAsked && !state.isLoading && !state.isOnItsWay) {
+            if (givesBack) tab.keepsNothing()
+            givesBack = false
+            if (tab.history.cameToNothing()) {
+                page.tellList()
+                if (!hasPage) pool.isBackWithoutPage(this)
+            }
         }
         val wasBusy = isBusy
         val wasOpening = opening != null
@@ -186,6 +203,12 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         tab.follow(state, wasAsked)
         if (hasPage) window?.came(tab) else if (wasAsked && !isLoading) window?.cameToNothing(tab, page)
         if (wasOpening || wasBusy != isBusy || wentOn != goesOnUnseen || neededTimers != needsTimers) pool.settle()
+    }
+
+    override fun refused(address: String, isThere: Boolean) {
+        if (isOver || hasPage && !isThere) return
+        givesBack = false
+        tab?.keepsNothing()
     }
 
     override fun progressed(value: Double) {

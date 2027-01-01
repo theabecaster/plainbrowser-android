@@ -40,8 +40,9 @@ abstract class PageTestCertificate @Inject constructor(private val exec: ExecOpe
             commandLine("${System.getProperty("java.home")}/bin/keytool", "-J-Dkeystore.pkcs12.legacy", *arguments, "-keystore", store.path, "-storetype", "PKCS12", "-storepass", "page-tests", "-alias", alias)
         }
         fun make(alias: String, vararg time: String) = keytool(alias, "-genkeypair", "-keyalg", "EC", "-groupname", "secp256r1", "-dname", "CN=localhost", "-ext", "SAN=dns:localhost", *time)
-        make("page", "-validity", "3650")
-        make("stranger", "-validity", "3650")
+        // A day old, so that no clock of a phone or an emulator is behind them.
+        make("page", "-startdate", "-1d", "-validity", "3650")
+        make("stranger", "-startdate", "-1d", "-validity", "3650")
         make("expired", "-startdate", "-30d", "-validity", "10")
         keytool("page", "-exportcert", "-file", certificate.path)
     }

@@ -8,6 +8,7 @@ import kotlin.time.TestTimeSource
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -69,8 +70,11 @@ class PageHeldWindowsTests {
         page.wants("https://b.com/pay")
         val child = shell.windows.single().first
         engine.pages.last().events.died()
+        engine.said.clear()
         window.show(listOf(child))
         assertTrue(engine.pages.last().isNobodys)
+        val name = engine.pages.last().name
+        assertEquals(listOf("$name into A, pane 0", "$name loads https://b.com/pay"), engine.said.filter { " into " in it || " loads " in it }, "its place gives it a size, and a page needs that")
         engine.pages.last().events.died()
         child.load("https://b.com/pay")
         assertFalse(engine.pages.last().isNobodys, "the person asks for it")
@@ -89,6 +93,19 @@ class PageHeldWindowsTests {
         assertTrue(next !== view)
         assertEquals("https://b.com/pay", next.address)
         assertFalse(next.isNobodys)
+    }
+
+    @Test fun afterAnEndOfPlainItIsLikeAnyOther() {
+        shell.allowed += "a.com"
+        val (_, page) = opener()
+        page.wants("https://b.com/pay")
+        val child = shell.windows.single().first
+        assertNull(child.restoration(), "no page of it was there")
+        val next = pool.makeTab(address = child.state.value.address, isAwaited = true)
+        window.show(listOf(next))
+        next.comesBack(null)
+        assertEquals("https://b.com/pay", engine.pages.last().address)
+        assertFalse(engine.pages.last().isNobodys)
     }
 
     @Test fun openIsThePersonsWish() {

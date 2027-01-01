@@ -21,23 +21,33 @@ class ClearGeneration(private val clock: () -> Instant = Clock.System::now, priv
     @Volatile var current: Long? = null
         private set
 
+    /** The number as this object found it, whatever was raised since. Null as with [current]. What was captured without a number is of this one. */
+    @Volatile var first: Long? = null
+        private set
+    private var isFound = false
+
     /** The highest number this process knows of. It has it also when the file is damaged. */
     private var highest = 0L
 
-    /** Guards the file, [current] and [highest]. */
+    /** Guards the file and all numbers. */
     private val turn = Mutex()
 
     @IgnorableReturnValue
-    suspend fun load(): Long? = inTurn { read().also(::take) }
+    suspend fun load(): Long? = inTurn { read().also(::finds).also(::take) }
 
     /** On the disk when it returns. One that cannot be read becomes the present time, which is above any count. */
     internal suspend fun raise() = inTurn {
-        val next = maxOf(highest + 1, read()?.plus(1) ?: clock().toEpochMilliseconds())
+        val next = maxOf(highest + 1, read().also(::finds)?.plus(1) ?: clock().toEpochMilliseconds())
         folder().resolve(FILE).replaceText("$next")
         take(next)
     }
 
     private suspend fun <T> inTurn(work: () -> T): T = withContext(Dispatchers.IO) { turn.withLock { work() } }
+
+    private fun finds(number: Long?) {
+        if (!isFound) first = number
+        isFound = true
+    }
 
     private fun take(number: Long?) {
         current = number

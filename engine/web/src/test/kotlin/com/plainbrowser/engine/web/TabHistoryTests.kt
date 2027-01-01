@@ -123,27 +123,61 @@ class TabHistoryTests {
     @Test fun whatIsAFormStaysOne() {
         val list = TabHistory()
         list.has("ab", 1)
-        list.isForm("https://a/")
+        list.cameIn("https://a/", isForm = true)
         assertEquals(listOf(Kind.Page, Kind.Page), list.kinds, "that is not the page that is there")
-        list.isForm("https://b/")
+        list.cameIn("https://b/", isForm = true)
         list.has("abc", 2)
         list.has("abc", 1)
         assertEquals(listOf(Kind.Page, Kind.Form, Kind.Page), list.kinds)
         assertEquals(Step.Engine(0), list.step(0), "while the engine has the page it is the engine's")
     }
 
+    @Test fun anOrdinaryPageInThePlaceOfAFormsIsNoForm() {
+        val list = TabHistory()
+        list.has("ab", 1)
+        list.cameIn("https://b/", isForm = true)
+        list.has("ab", 1)
+        assertEquals(listOf(Kind.Page, Kind.Form), list.kinds, "no page came")
+        list.cameIn("https://b/", isForm = false)
+        assertEquals(listOf(Kind.Page, Kind.Page), list.kinds)
+    }
+
+    @Test fun aFormThatRewritesItsAddressStaysOneAndThePageItAddsIsNone() {
+        val list = TabHistory()
+        list.has("ab", 1)
+        list.cameIn("https://b/", isForm = true)
+        list.has("ax", 1)
+        assertEquals(listOf(Kind.Page, Kind.Form), list.kinds)
+        list.has("axy", 2)
+        assertEquals(listOf(Kind.Page, Kind.Form, Kind.Page), list.kinds)
+        list.has("axy", 0)
+        list.has("az", 1)
+        assertEquals(listOf(Kind.Page, Kind.Page), list.kinds, "another page in its place")
+    }
+
+    @Test fun aLoadThatComesToNothingLeavesNoPlaceForTheNext() {
+        val list = stored("aBc", 1)
+        list.goesOn()
+        assertTrue(list.cameToNothing())
+        assertFalse(list.isNext)
+        assertFalse(list.cameToNothing(), "it was told already")
+        list.goesOn()
+        list.engineHasGone()
+        assertFalse(list.isNext, "it went with its view")
+    }
+
     @Test fun aSecondPageOfTheSameAddressIsNoForm() {
         val list = TabHistory()
         list.has("b", 0)
-        list.isForm("https://b/")
+        list.cameIn("https://b/", isForm = true)
         list.has("bb", 1)
         assertEquals(listOf(Kind.Form, Kind.Page), list.kinds)
         list.has("bab", 2)
-        list.isForm("https://b/")
+        list.cameIn("https://b/", isForm = true)
         assertEquals(listOf(Kind.Form, Kind.Page, Kind.Form), list.kinds)
         val other = TabHistory()
         other.has("bab", 2)
-        other.isForm("https://b/")
+        other.cameIn("https://b/", isForm = true)
         assertEquals(listOf(Kind.Page, Kind.Page, Kind.Form), other.kinds)
     }
 
@@ -166,7 +200,7 @@ class TabHistoryTests {
         val list = TabHistory()
         val pages = (0 until 50).map { 'a' + it % 26 }.joinToString("")
         list.has(pages, 49)
-        list.isForm(address(pages[49]))
+        list.cameIn(address(pages[49]), isForm = true)
         list.has(pages.drop(1) + "z", 49)
         assertEquals(51, list.entries.size)
         assertEquals("https://a/", list.entries[0].address)
@@ -174,6 +208,36 @@ class TabHistoryTests {
         assertEquals(50, list.current)
         assertEquals(Step.Load("https://a/"), list.step(-50))
     }
+
+    /** Nobody can tell whether the first page was dropped for the new one, or the new one took the place of the last. */
+    @Test fun inAFullListOfOneAddressAFormIsNeverAPage() {
+        val list = TabHistory()
+        val pages = "b".repeat(50)
+        list.has(pages, 49)
+        list.cameIn(address('b'), isForm = true)
+        assertEquals(listOf(49), list.forms)
+        list.has(pages, 49)
+        list.cameIn(address('b'), isForm = false)
+        assertEquals(listOf(48), list.forms)
+        list.has(pages, 49)
+        list.cameIn(address('b'), isForm = false)
+        assertEquals(listOf(47, 48), list.forms)
+        list.has(pages, 48)
+        assertEquals(listOf(47, 48), list.forms, "a step back drops nothing")
+        assertEquals(50, list.entries.size)
+    }
+
+    @Test fun onlyAFullListOfOneAddressIsInDoubt() {
+        for (pages in listOf("b".repeat(49), "a" + "b".repeat(49))) {
+            val list = TabHistory()
+            list.has(pages, pages.lastIndex)
+            list.cameIn(address('b'), isForm = true)
+            list.has(pages, pages.lastIndex)
+            assertEquals(listOf(pages.lastIndex), list.forms)
+        }
+    }
+
+    private val TabHistory.forms get() = kinds.indices.filter { kinds[it] == Kind.Form }
 
     @Test fun theListEndsAtAHundred() {
         val list = stored("a".repeat(100), 99)
@@ -240,6 +304,39 @@ class TabHistoryTests {
         assertEquals(listOf("-2 Title b", "-3 Title a"), rows(forward = false), "the engine has the one between")
         assertEquals(emptyList<String>(), rows(forward = true))
         assertFalse(list.has(row), "another page is two steps back now")
+    }
+
+    /** Such an address brings nothing back, so it is no page to ask for. */
+    @Test fun aPageThatAFormsPagePutInItsPlaceIsNoFormAndNoAddress() {
+        val list = TabHistory()
+        list.engineHas(listOf(PageHistory.Entry("", "https://a/")), 0)
+        list.cameIn("https://a/", isForm = true)
+        for ((address, kind) in listOf("blob:https://a/1" to PageEntry.Kind.Local, "https://b/" to PageEntry.Kind.Page)) {
+            list.engineHas(listOf(PageHistory.Entry("", address)), 0)
+            list.cameIn(address, isForm = false)
+            assertEquals(kind, list.here?.kind)
+        }
+    }
+
+    /** The list is as long as before, and another page stands where the form's was. */
+    @Test fun aPageAfterTheOneBeforeAFormIsNoForm() {
+        val list = TabHistory()
+        list.has("ab", 1)
+        list.cameIn(address('b'), isForm = true)
+        list.has("ab", 0)
+        list.has("ac", 1)
+        assertEquals(listOf(Kind.Page, Kind.Page), list.kinds)
+    }
+
+    @Test fun aLoadThatHadLandedEndsWithItsView() {
+        val list = stored("ab", 1)
+        list.goesOn()
+        assertTrue(list.landed())
+        list.engineHasGone()
+        assertFalse(list.isNext)
+        list.step(0)
+        list.lands('b')
+        assertEquals("ab 1", list.pages)
     }
 
     @Test fun anEngineThatDiedLeavesTheList() {

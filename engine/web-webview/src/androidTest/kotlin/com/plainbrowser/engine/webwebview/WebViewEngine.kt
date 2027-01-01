@@ -37,7 +37,7 @@ private const val PRIVATE = "contract-private"
  */
 @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
 internal class WebViewEngine(private val scripts: ShippedScripts, private val tell: (String) -> Unit, override val hasOptional: Boolean = true) : ContractEngine {
-    val texts by lazy { BridgeTexts(scripts.own("bridge.js"), scripts.own("page.js"), scripts.own("fields.js"), scripts.handlers) }
+    val texts by lazy { BridgeTexts(scripts.own("bridge.js"), scripts.own("page.js"), scripts.own("fields.js"), scripts.own("kept.js"), scripts.handlers) }
 
     private lateinit var factory: WebViewFactory
 

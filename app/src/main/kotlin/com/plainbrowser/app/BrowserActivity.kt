@@ -204,6 +204,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         super.onStart()
         services.freshStartIfAny?.cameBack()
         firstFrame.after(windows::cameToFront)
+        services.prepareStates()
         engines?.isSeen = true
         // Somebody may have been in the settings.
         localNetwork = null
@@ -237,6 +238,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         privateCover.rule.stopped()
         windows.left()
         services.writeOwed()
+        services.writeStates()
         engines?.isSeen = false
         ahead?.seen(false)
         super.onStop()

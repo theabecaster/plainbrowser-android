@@ -196,11 +196,12 @@ class EnginePool(
      * A tab, without a view until it is shown or loads something.
      *
      * @param address the page comes when the tab is first shown
+     * @param isAwaited its file is being read: nothing loads before [EngineTab.comesBack]
      * @param isNew nobody has seen that page yet: it is a visit when it comes. Not that of a tab from before
      */
-    fun makeTab(id: TabID = UUID.randomUUID(), address: String? = null, title: String = "", isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, isListed: Boolean = true, isNew: Boolean = false): EngineTab {
+    fun makeTab(id: TabID = UUID.randomUUID(), address: String? = null, title: String = "", isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, isListed: Boolean = true, isNew: Boolean = false, isAwaited: Boolean = false): EngineTab {
         require(profile == Profile.defaultID) { "other profiles come with their own step" }
-        return EngineTab(id, this, address, title, isListed, isKnown = !isNew, profile, isPrivate)
+        return EngineTab(id, this, address, title, isListed, isKnown = !isNew, isAwaited, profile, isPrivate)
     }
 
     /** The app has no private tab any more. Whatever the session left goes, and nobody waits for it. */
@@ -219,7 +220,7 @@ class EnginePool(
     /** The view of a window that the page of [from] opens. Null: the shell has no place for it. */
     internal fun openChild(from: PageSlot): EngineView? {
         val opener = from.tab ?: return null
-        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, opener.profile, opener.isPrivate, opener = opener.id)
+        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, profile = opener.profile, isPrivate = opener.isPrivate, opener = opener.id)
         val slot = slotFor(child) ?: return null
         slot.opens(child, from)
         slot.lastUse = ++uses
@@ -236,7 +237,7 @@ class EnginePool(
      */
     internal fun openHeld(from: PageSlot, address: String, isByItself: Boolean) {
         val opener = from.tab ?: return
-        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, opener.profile, opener.isPrivate, opener = opener.id, isByItself)
+        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, profile = opener.profile, isPrivate = opener.isPrivate, opener = opener.id, isByItself = isByItself)
         if (!shell.opened(child, opener)) return close(child)
         // Now that somebody hears where it goes.
         load(child, address)
@@ -344,7 +345,8 @@ class EnginePool(
     }
 
     internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false) {
-        if (tab.isClosed) return
+        // One that is awaited loads its page anyway.
+        if (tab.isClosed || tab.isAwaited) return
         val slot = slotOf(tab)?.takeIf { it.hasPage }
         val page = slot?.page
         slot?.commanded()
@@ -400,6 +402,18 @@ class EnginePool(
             expires(tab)
         }
     }
+
+    /** The tab's file has been read. */
+    internal fun isBack(tab: EngineTab) {
+        // What was asked for meanwhile comes behind the page that the tab had.
+        if (tab.id in waiting) tab.history.goesOn()
+        settle()
+    }
+
+    /** The title of a page may have come after its commit. */
+    internal fun tellList(tab: EngineTab) { slotOf(tab)?.takeIf { it.hasPage }?.page?.tellList() }
+
+    internal fun askPlace(tab: EngineTab, then: () -> Unit) { slotOf(tab)?.takeIf { it.hasPage }?.page?.askPlace(then) ?: then() }
 
     internal fun viewOf(tab: EngineTab) = slotOf(tab)?.page
 
@@ -519,11 +533,15 @@ class EnginePool(
 
         val loads = waiting.filterKeys { it in slots }
         waiting -= loads.keys
-        loads.forEach { (id, load) -> slots[id]?.load(load.address, load.isFromOrigin, load.isReturn) }
+        loads.forEach { (id, load) -> slots[id]?.run {
+            tab?.begins()
+            load(load.address, load.isFromOrigin, load.isReturn)
+        } }
     }
 
-    /** Else the profile of the private session is not there yet, or there is none. The tab asks for it. */
+    /** Else its file is not read yet, or the profile of the private session is not there yet, or there is none. The tab asks for that. */
     private fun isThereFor(tab: EngineTab): Boolean {
+        if (tab.isAwaited && !tab.isLate) return false
         if (tab.isPrivate) privates.begin()
         return !tab.isPrivate || privates.name != null
     }

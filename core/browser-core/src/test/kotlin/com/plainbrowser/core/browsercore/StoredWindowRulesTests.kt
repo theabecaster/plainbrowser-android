@@ -117,6 +117,7 @@ class StoredWindowRulesTests : TabStoreTesting() {
         val joined = early.joining(saved, listOf(Take(first, stored), Take(second, first)), make = ::makeStore)
         assertEquals(listOf(tab.id, late), joined.window(second)?.tabIDs)
         assertEquals(null, joined.window(first))
+        assertEquals(setOf(late), joined.madeTabIDs, "the stored one is from before")
         assertEquals(Changes(), WindowTable().look(emptyList(), 0.seconds))
     }
 
@@ -133,6 +134,7 @@ class StoredWindowRulesTests : TabStoreTesting() {
         assertEquals(listOf(tab.id, other.id), joined.window(window)?.tabIDs)
         assertEquals(tab.copy(url = url("now")), joined.tabs[tab.id])
         assertEquals(tab.id, joined.selectedTabID(window), "it stays on the screen")
+        assertEquals(emptySet<TabID>(), joined.madeTabIDs, "both are from before")
         // Closed before the session was read.
         val closed = early().also { it.close(tab.id) }.joining(saved, emptyList(), make = ::makeStore)
         assertEquals(listOf(other.id), closed.window(window)?.tabIDs)

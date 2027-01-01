@@ -2,11 +2,16 @@ package com.plainbrowser.app
 
 import android.content.Context
 import android.view.View
+import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.storage.ClearGeneration
+import com.plainbrowser.core.storage.KeyLosses
+import com.plainbrowser.core.storage.SealedFiles
+import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.Databases
 import com.plainbrowser.core.storage.RestoreGate
 import com.plainbrowser.core.storage.recentVisits
@@ -22,7 +27,10 @@ import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.Later
 import com.plainbrowser.engine.web.PageLook
+import com.plainbrowser.engine.web.PageHistory
+import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.engine.web.PagePlace
 import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.PageWord
@@ -43,16 +51,20 @@ import kotlin.io.path.createTempDirectory
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,6 +102,11 @@ class TabPagesTests {
         override fun canGo(forward: Boolean) = false
         override fun tellList() = Unit
         override fun letGoOfList() = Unit
+        var given: PageKept? = null
+        override fun givesBack(kept: PageKept) { given = kept }
+        /** Null: it answers at once. */
+        var asked: MutableList<() -> Unit>? = null
+        override fun askPlace(then: () -> Unit) { asked?.add(then) ?: then() }
         override fun leaveRefused() = false
         override fun reloadFromOrigin() = Unit
         override fun loadFromOrigin(address: String, isReturn: Boolean) = Unit
@@ -175,8 +192,11 @@ class TabPagesTests {
     private val databases by lazy { Databases(RestoreGate.NothingToRestore) { folder.root.resolve("Plain") } }
     private val writing = CoroutineScope(Job())
     private val visits = Visits(writing) { databases.main().history }
-    private val pages = pages(began).also { it.follow(store) }
-    private fun pages(began: Instant) = TabPages(pool, CoroutineScope(Dispatchers.Unconfined + told), visits, began, links)
+    private val writingStates = Job()
+    private val pages = pages { true }.also { it.follow(store) }
+
+    /** Without files: a tab from before comes by its address at once. */
+    private fun pages(isOfNow: () -> Boolean) = TabPages(pool, CoroutineScope(Dispatchers.Unconfined + told), visits, links, TabStates(CoroutineScope(Dispatchers.Unconfined + writingStates), ClearGeneration { folder.root }) { throw IOException("none here") }) { _, _ -> isOfNow() }
     private val shown = pool.window(Ground).also { it.isSeen = true }
 
     init {
@@ -190,6 +210,7 @@ class TabPagesTests {
         store.closeAllTabs(window, isPrivate = true)
         store.closeAllTabs(window, isPrivate = false)
         writing.cancel()
+        writingStates.cancel()
     }
 
     private fun show() = shown.show(pages.shownIn(store.window(window)))
@@ -303,6 +324,427 @@ class TabPagesTests {
         assertFalse(links.offersRedirects(made))
     }
 
+    // --- Tabs that come back ---
+
+    private val keys = TestKeys()
+
+    /** One process of Plain: the tabs that are there as it begins come back from their files, unless [isFirst]. The files are real. */
+    private inner class Process(thread: CoroutineScope, isFirst: Boolean = false, var isBroken: Boolean = false, private val opens: CompletableJob? = null) {
+        private val job = Job()
+        private val scope = CoroutineScope(thread.coroutineContext + job)
+        val generation = ClearGeneration { folder.root.resolve("phone") }
+        val files = TabStateFiles(SealedFiles("tab-state", keys, KeyLosses { folder.root.resolve("phone") }) { folder.root.resolve("phone/TabState") }, generation)
+
+        /** The rest before a write is over. */
+        var rest = CompletableDeferred<Unit>()
+        private var isAsked = false
+        val states = TabStates(scope, generation, wait = { rest.await() }, readLimit = if (opens == null) 5.seconds else 0.seconds) { isAsked = true; opens?.join(); if (isBroken) throw IOException("no room") else files.also { generation.load() } }
+        private val before = if (isFirst) emptySet() else store.tabs.keys.toSet()
+        val pages = TabPages(pool, scope, visits, links, states) { _, id -> id !in before }.also { it.follow(store) }
+        fun show() = shown.show(pages.shownIn(store.window(window)))
+        suspend fun page(at: Int) = until("page $at") { Engine.pages.size > at }.let { Engine.pages[at] }
+
+        /** The file that takes long is there, and has been heard: both who read it and who waited for that are done. */
+        suspend fun opensNow() {
+            until("it is asked for") { isAsked }
+            val works = job.children.toList()
+            opens!!.complete()
+            until("its file is read") { works.count { it.isCompleted } >= 2 }
+        }
+
+        /** Somebody clears website data. */
+        suspend fun clears() {
+            generation.load()
+            folder.root.resolve("phone").mkdirs()
+            folder.root.resolve("phone/clear-generation").writeText("${(generation.current ?: 0) + 1}")
+            generation.load()
+        }
+
+        /** What the next process finds. */
+        suspend fun file(id: TabID) = (files.read(id) as? TabStateFiles.Read.Found)?.state
+
+        /** All at once: nothing more is written. */
+        fun ends() {
+            pages.follow(TabStore())
+            job.cancel()
+        }
+    }
+
+    private suspend fun until(what: String, isSo: () -> Boolean) { assertTrue("never: $what", withTimeoutOrNull(5.seconds) { while (!isSo()) yield() } != null) }
+
+    private fun Page.isAt(vararg addresses: String, isAsked: Boolean = false) {
+        events.listed(addresses.map { PageHistory.Entry(it.takeLast(1), "https://$it") }, addresses.lastIndex, isAnother = true, isAsked = isAsked)
+        events.changed(PageState("https://${addresses.last()}", addresses.last().takeLast(1)))
+    }
+
+    private val EngineTab.back get() = historySteps(forward = false).map { it.address }
+
+    @Test fun aTabComesBackWithItsList() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this, isFirst = true)
+        first.show()
+        first.page(0).isAt("a.example/1")
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.page(0).events.placed(PagePlace.of("[0,900,5000,[[\"k\",\"v\"]]]")!!, "https://a.example", isAsked = false)
+        assertEquals("not at every word", null, folder.root.resolve("phone/TabState").list())
+        first.states.flush()
+        assertTrue(first.states.isAllWritten)
+        first.ends()
+
+        val second = Process(this)
+        second.show()
+        val page = second.page(1)
+        assertEquals("https://a.example/2" to true, page.address to page.isReturn)
+        assertEquals("[0.0, 900.0] [[\"k\",\"v\"]]", page.given?.script()?.run { "${get("scroll")} ${get("storage")}" })
+        assertEquals(listOf("https://a.example/1"), second.pages.tab(id)!!.back)
+        assertEquals("https://a.example/2", store.tabs[id]!!.url)
+        second.ends()
+    }
+
+    @Test fun aTabIsWrittenAfterARest() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        repeat(5) { yield() }
+        assertFalse(now.states.isAllWritten || now.states.has(id))
+        now.rest.complete(Unit)
+        until("it is written") { now.states.has(id) && now.states.isAllWritten }
+        now.ends()
+    }
+
+    @Test fun aTabThatIsOpenedAgainHasItsList() = runBlocking {
+        val now = Process(this)
+        val id = store.open(url = "https://a.example/1", window = window)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        now.page(0).isAt("a.example/1", "a.example/2")
+        until("the store has heard") { store.tabs[id]!!.url == "https://a.example/2" }
+        store.close(id)
+        store.reopenLastClosed(window = window)
+        now.show()
+        assertEquals("https://a.example/2", now.page(1).address)
+        assertEquals(listOf("https://a.example/1"), now.pages.tab(id)!!.back)
+        now.ends()
+    }
+
+    @Test fun nothingOfAPrivateTabIsKept() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window, isPrivate = true)
+        val now = Process(this)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        now.states.flush()
+        store.close(id)
+        now.states.flush()
+        assertFalse(now.states.has(id))
+        assertNull(folder.root.resolve("phone/TabState").list())
+        now.ends()
+    }
+
+    /** Its tab comes by its address, and its list is there again at a later start. */
+    @Test fun aFileThatDoesNotOpenIsKeptUntilThePersonGoesOn() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this)
+        first.show()
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.states.flush()
+        first.ends()
+        suspend fun listAtTheNextStart() = Process(this).let { (it.files.read(id) as? TabStateFiles.Read.Found)?.state?.entries?.size.also { _ -> it.ends() } }
+        // The next process: nothing of the key is in its memory.
+        keys.isPhoneUnlocked = false
+        val second = Process(this)
+        second.show()
+        assertEquals("https://a.example/2", second.page(1).address)
+        second.page(1).isAt("a.example/2")
+        keys.isPhoneUnlocked = true
+        second.states.flush()
+        assertEquals("what comes by itself takes nothing's place", 2, listAtTheNextStart())
+        second.page(1).events.visited("https://a.example/3", "3")
+        second.page(1).isAt("a.example/2", "a.example/3", "a.example/4")
+        second.states.flush()
+        assertEquals(3, listAtTheNextStart())
+        second.ends()
+    }
+
+    @Test fun aFileThatComesTooLateIsKeptAndLoadsNothing() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this)
+        first.show()
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.states.flush()
+        first.ends()
+        val second = Process(this, opens = Job())
+        second.show()
+        assertEquals("https://a.example/2", second.page(1).address)
+        second.page(1).isAt("a.example/2")
+        assertTrue("leaving waits for no file", withTimeoutOrNull(5.seconds) { second.states.flush() } != null)
+        second.opensNow()
+        second.page(1).isAt("a.example/2")
+        second.states.flush()
+        assertEquals(emptyList<String>(), second.pages.tab(id)!!.back)
+        assertEquals(2, Engine.pages.size)
+        assertEquals(2, (second.files.read(id) as? TabStateFiles.Read.Found)?.state?.entries?.size)
+        second.ends()
+    }
+
+    /** Nobody has seen the tab yet, so no load has begun. */
+    @Test fun aFileThatComesLateToATabInTheBackCounts() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this)
+        first.show()
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.states.flush()
+        first.ends()
+        val second = Process(this, opens = Job())
+        val tab = second.pages.shownIn(store.window(window)).single()!!
+        second.opensNow()
+        assertEquals(listOf("https://a.example/1"), tab.back)
+        second.show()
+        second.page(1).isAt("a.example/2", isAsked = true)
+        second.page(1).isAt("a.example/2")
+        second.page(1).isAt("a.example/2", "a.example/3")
+        second.states.flush()
+        assertEquals("it is written like any other", 3, (second.files.read(id) as? TabStateFiles.Read.Found)?.state?.entries?.size)
+        second.ends()
+    }
+
+    @Test fun aTabWithoutAFileIsWrittenAlsoWhenThatIsKnownLate() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val only = Process(this, opens = Job())
+        only.show()
+        only.page(0).isAt("a.example/1")
+        only.opensNow()
+        only.page(0).isAt("a.example/1", "a.example/2")
+        only.states.flush()
+        assertEquals(2, (only.files.read(id) as? TabStateFiles.Read.Found)?.state?.entries?.size)
+        only.ends()
+    }
+
+    @Test fun aDiskThatGivesNothingStopsNoPage() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this, isBroken = true)
+        now.show()
+        assertEquals("https://a.example/1", now.page(0).address)
+        now.states.flush()
+        assertFalse(now.states.has(id))
+        now.page(0).isAt("a.example/1")
+        now.states.flush()
+        assertTrue("nobody knows what its file has, and nobody went on from there", now.states.isAllWritten)
+        now.states.visited(id)
+        now.states.flush()
+        assertFalse("it is owed", now.states.has(id) || now.states.isAllWritten)
+        store.close(id)
+        now.states.flush()
+        assertFalse("also once it is closed", now.states.isAllWritten)
+        now.isBroken = false
+        now.states.flush()
+        assertTrue(now.states.isAllWritten)
+        assertEquals("https://a.example/1", now.file(id)?.address)
+        now.ends()
+    }
+
+    /** The first one of two windows that leave has asked the page already, and the page takes its time. */
+    @Test fun aWriteThatIsUnderWayIsWaitedFor() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        store.open(url = "https://b.example/", window = window)
+        now.show()
+        now.page(0).asked = mutableListOf()
+        val leaving = launch(start = CoroutineStart.UNDISPATCHED) { now.states.flush() }
+        assertFalse(now.states.isAllWritten)
+        now.states.flush()
+        assertTrue(now.states.isAllWritten && now.states.has(id))
+        leaving.join()
+        now.ends()
+    }
+
+    /** The page rests as soon as the window is gone. */
+    @Test fun thePageOnScreenIsAskedBeforeAnythingIsWaitedFor() = runBlocking {
+        val now = Process(this)
+        val other = store.open(url = "https://a.example/1", window = window)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        store.open(url = "https://b.example/", window = window)
+        now.show()
+        now.page(1).isAt("b.example/")
+        val asked = mutableListOf<() -> Unit>().also { now.page(1).asked = it }
+        store.close(other)
+        val leaving = launch(start = CoroutineStart.UNDISPATCHED) { now.states.flush() }
+        assertEquals(1, asked.size)
+        leaving.join()
+        now.ends()
+    }
+
+    @Test fun theKeyIsThereWhenThePhoneLocks() = runBlocking {
+        val now = Process(this)
+        val id = store.open(url = "https://a.example/1", window = window)
+        now.show()
+        now.states.prepare()
+        keys.isPhoneUnlocked = false
+        now.page(0).isAt("a.example/1")
+        now.states.flush()
+        assertTrue(now.states.isAllWritten)
+        keys.isPhoneUnlocked = true
+        assertEquals("https://a.example/1", now.file(id)?.address)
+        now.ends()
+    }
+
+    /** Website data is cleared while the page is asked, or before anybody has asked it again. */
+    @Test fun whatWasClearedIsNotWrittenAgain() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        now.states.prepare()
+        suspend fun placed(value: Int) = now.page(0).events.placed(PagePlace.of("[0,900,5000,[[\"k\",\"$value\"]]]")!!, "https://a.example", isAsked = false)
+        val page = now.page(0)
+        placed(1)
+        now.states.flush()
+        assertEquals("[[\"k\",\"1\"]]", now.file(id)?.storage?.values)
+        page.asked = mutableListOf()
+        val leaving = launch(start = CoroutineStart.UNDISPATCHED) { now.states.flush() }
+        now.clears()
+        leaving.join()
+        page.events.placed(PagePlace.of("[0,950,5000]")!!, "https://a.example", isAsked = false)
+        now.states.flush()
+        assertEquals("950.0 null", now.file(id)!!.run { "${scroll?.y} $storage" })
+        page.asked = null
+        placed(2)
+        now.states.flush()
+        assertEquals("[[\"k\",\"2\"]]", now.file(id)?.storage?.values)
+        // The page has emptied it and filled it anew, and its file is from before.
+        now.clears()
+        placed(3)
+        placed(2)
+        now.states.flush()
+        assertEquals("[[\"k\",\"2\"]]", now.file(id)?.storage?.values)
+        now.ends()
+    }
+
+    @Test fun whatWasKeptBeforeAClearIsOldAlsoWhenTheFilesOpenLater() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this, isBroken = true)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        now.page(0).events.placed(PagePlace.of("[0,900,5000,[[\"k\",\"1\"]]]")!!, "https://a.example", isAsked = false)
+        now.states.visited(id)
+        now.states.flush()
+        now.clears()
+        now.isBroken = false
+        now.states.flush()
+        assertEquals("900.0 null", now.file(id)!!.run { "${scroll?.y} $storage" })
+        now.ends()
+    }
+
+    @Test fun nothingIsGivenBackWhileNobodyKnowsOfAClear() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this, isBroken = true)
+        now.show()
+        now.page(0).isAt("a.example/1")
+        now.page(0).events.placed(PagePlace.of("[0,900,5000,[[\"k\",\"1\"]]]")!!, "https://a.example", isAsked = false)
+        suspend fun comesAgain(): String {
+            val before = Engine.pages.size
+            Engine.pages.last().events.died()
+            now.pages.tab(id)!!.reload()
+            return now.page(before).given.let { "${it?.scroll?.y} ${it?.storage?.values}" }.also { now.page(before).isAt("a.example/1") }
+        }
+        assertEquals("900.0 null", comesAgain())
+        now.ends()
+    }
+
+    /** As the app makes it. */
+    @Test fun theStoreSaysWhichTabsAreFromBefore() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this)
+        first.show()
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.states.flush()
+        first.ends()
+        val next = TabStore(store.session)
+        val states = TabStates(this, first.generation) { first.files }
+        val pages = TabPages(pool, this, visits, links, states).also { it.follow(next) }
+        val back = pages.tab(id)!!
+        until("its file is read") { back.back.isNotEmpty() }
+        assertEquals("https://a.example/2", back.state.value.address)
+        val new = pages.tab(next.open(url = "https://b.example/", window = next.windows[0].id))!!
+        assertFalse("nobody looks for its file", new.comesBack(null))
+        pages.follow(TabStore())
+        coroutineContext.cancelChildren()
+    }
+
+    /** The database is written before the file, and Plain may end between the two: the file brings back a page that is whole. */
+    @Test fun aNewerAddressInTheDatabaseDoesNotCount() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val first = Process(this)
+        first.show()
+        first.page(0).isAt("a.example/1", "a.example/2")
+        first.states.flush()
+        first.ends()
+        store.updatePage(id, "https://a.example/3", "3")
+        val second = Process(this)
+        second.show()
+        assertEquals("https://a.example/2", second.page(1).address)
+        assertEquals(listOf("https://a.example/1"), second.pages.tab(id)!!.back)
+        second.ends()
+    }
+
+    /** The database may know its address already, and nothing else says that it is not to be asked for. */
+    @Test fun aPageOfAFormIsWrittenAtOnce() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this)
+        now.show()
+        now.states.prepare()
+        now.page(0).run {
+            events.listed(listOf(PageHistory.Entry("1", "https://a.example/1")), 0, isAnother = true, isForm = true)
+            events.changed(PageState("https://a.example/1", "1"))
+        }
+        until("nobody rests") { now.states.has(id) }
+        assertEquals(PageEntry.Kind.Form, now.file(id)?.entries?.single()?.kind)
+        now.ends()
+    }
+
+    @Test fun thePageThatShowsIsStoredAndNotTheOneOnItsWay() {
+        val id = store.open(url = "https://a.example/1", window = window)
+        show()
+        Engine.pages[0].isAt("a.example/1")
+        pages.tab(id)!!.load("https://b.example/file.zip")
+        assertEquals("https://a.example/1" to "1", store.tabs[id]!!.run { url to title })
+    }
+
+    /** Such an address is the page itself. */
+    @Test fun thePageInAnAddressIsNotStored() = runBlocking {
+        val id = store.open(url = "https://a.example/1", window = window)
+        val now = Process(this)
+        now.show()
+        now.page(0).run {
+            events.listed(listOf(PageHistory.Entry("1", "https://a.example/1"), PageHistory.Entry("Bittern", "data:text/html,heron")), 1)
+            events.changed(PageState("data:text/html,heron", "Bittern"))
+        }
+        assertEquals("data:text/html,heron", now.pages.tab(id)!!.state.value.address)
+        until("the store has heard") { store.tabs[id]!!.title != null }
+        assertEquals("data:" to "Bittern", store.tabs[id]!!.run { url to title })
+        now.states.flush()
+        val file = now.file(id)!!
+        assertEquals("data:" to "Bittern", file.run { address to title })
+        assertEquals(listOf("https://a.example/1", "data:"), file.entries.map { it.address })
+        now.ends()
+        val next = Process(this)
+        next.show()
+        until("it is there") { next.pages.tab(id)!!.state.value.isExpired }
+        assertEquals("Bittern", next.pages.tab(id)!!.state.value.title)
+        assertEquals(1, Engine.pages.size)
+        next.ends()
+        // Its file is lost, and the database has the empty address alone.
+        assertTrue(folder.root.resolve("phone/TabState").deleteRecursively())
+        val last = Process(this)
+        last.show()
+        until("it is gone") { last.pages.tab(id)!!.state.value.isExpired }
+        assertEquals(1, Engine.pages.size)
+        last.ends()
+    }
+
     // --- History ---
 
     /** What is in the database, the oldest first. */
@@ -396,7 +838,7 @@ class TabPagesTests {
         store.open(url = "https://new.example/", window = window)
         show()
         assertFalse("nobody has seen it", Engine.pages[0].isReturn)
-        val later = pages(Clock.System.now() + 1.seconds)
+        val later = pages { false }
         later.follow(store)
         store.open(url = "https://old.example/", window = window)
         shown.show(later.shownIn(store.window(window)))

@@ -87,7 +87,7 @@ class WebViewFactory(
     private fun read(): Texts {
         val files = ShippedScripts { name -> app.assets.open("page-scripts/$name").use { it.readBytes().decodeToString() } }
         // Until Google has approved Plain for passkeys the engine offers a page none.
-        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.handlers), files.of(TabScripts.REGULAR), files.of(TabScripts.PRIVATE))
+        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.of(TabScripts.REGULAR), files.of(TabScripts.PRIVATE))
     }
 
     override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean): WebViewPage =

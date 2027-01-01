@@ -10,6 +10,7 @@ import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.PageLook
+import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageParent
 import com.plainbrowser.ui.shell.PageArea
 import java.util.UUID
@@ -41,6 +42,8 @@ class PageAreaTest {
         override fun canGo(forward: Boolean) = false
         override fun tellList() = Unit
         override fun letGoOfList() = Unit
+        override fun givesBack(kept: PageKept) = Unit
+        override fun askPlace(then: () -> Unit) = then()
         override fun reloadFromOrigin() = Unit
         override fun loadFromOrigin(address: String, isReturn: Boolean) = Unit
         override fun historySteps(forward: Boolean, limit: Int) = emptyList<HistoryStep>()
@@ -91,6 +94,17 @@ class PageAreaTest {
         area.move(b, 0)
         lay()
         assertEquals("they traded places", right to left, a.view.place to b.view.place)
+    }
+
+    /** A page may be there before the next layout, and a scroll at its load needs the size. */
+    @Test fun aPageHasItsSizeAtOnce() = onMain {
+        val (a, b) = page() to page()
+        area.add(a, 0, below = false)
+        assertEquals("the area has none itself", Rect(), a.view.place)
+        lay()
+        area.panes = listOf(left, right)
+        area.add(b, 1, below = false)
+        assertEquals(right, b.view.place)
     }
 
     @Test fun aCoverLiesAboveEveryPage() = onMain {

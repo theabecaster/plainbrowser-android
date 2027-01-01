@@ -127,7 +127,7 @@ class TheCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             own = Path(folder, "tools")
             shutil.copytree(tool.HERE, own)
-            for name in ("bridge.js", "page.js", "fields.js", "ground.js"):
+            for name in ("bridge.js", "page.js", "fields.js", "ground.js", "kept.js"):
                 path = own / name
                 before = path.read_text()
                 path.write_text(before + "\n(")
@@ -182,12 +182,13 @@ class TheOutput(unittest.TestCase):
 
     def test_our_own_document_script_is_the_last_in_every_tab(self):
         for line in self.read("orders.tsv").splitlines():
-            self.assertTrue(line.endswith(",ground"), line)
+            self.assertTrue(line.endswith(",ground,place"), line)
         self.assertIn("PlainEngine\tplainGround\t-", self.read("handlers.tsv").splitlines())
         self.assertIn(["ground", "PlainEngine", "document start", "main", "plainGround"], [line.split("\t")[:5] for line in self.read("index.tsv").splitlines()])
 
     def test_no_slot_is_left(self):
-        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js"))
+        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js") + self.read("scripts/place.js"))
+        self.assertEqual(re.findall(r"\{\{\w+\}\}", self.read("kept.js")), ["{{kept}}"])
         left = set(re.findall(r"\{\{\w+\}\}", self.read("bridge.js") + self.read("page.js")))
         self.assertEqual(left, {"{{object}}", "{{asks}}", "{{offers}}", "{{handlers}}", "{{scripts}}", "{{token_asks}}", "{{token_offers}}", "{{others}}", "{{wake}}"})
 
@@ -404,6 +405,131 @@ class TheOutput(unittest.TestCase):
         fire('pageshow', { persisted: true });
         pass(1000);
         check('but when it comes back', said.length, count + 1);
+        """)
+
+    # A page with a store and a scroll of its own.
+    PLACE = r"""
+    const print_ = globalThis.print || ((text) => console.log(text));
+    const checks = [], check = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) checks.push(`${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
+    const heard = {}, said = [], fire = (type, event = {}) => [...(heard[type] ?? [])].forEach((act) => act({ isTrusted: true, target: page.document, ...event }));
+    // As the engine does it: one that hears once is gone after any event, whoever sent it.
+    const hear = (type, act, how) => { (heard[type] ??= []).push(how?.once ? function only(event) { dumb(type, only); act(event); } : act); };
+    const dumb = (type, act) => { heard[type] = heard[type].filter((one) => one !== act); };
+    let frames = [], waits = [];
+    const frame = () => { const due = frames; frames = []; due.forEach((act) => act()); };
+    const store = new Map();
+    const page = {
+      scrollX: 0, scrollY: 0, innerHeight: 800, location: { href: 'https://a.example/long' },
+      document: { documentElement: { scrollHeight: 5000 }, visibilityState: 'visible', addEventListener: hear, removeEventListener: dumb }, addEventListener: hear, removeEventListener: dumb,
+      sessionStorage: { get length() { return store.size; }, key: (at) => [...store.keys()][at], getItem: (name) => store.get(name) ?? null, setItem: (name, value) => { store.set(name, value); } },
+      scrollTo(x, y) { page.scrollX = x; page.scrollY = Math.min(y, page.document.documentElement.scrollHeight - 800); }, requestAnimationFrame: (act) => { frames.push(act); }, setTimeout: (act) => { waits.push(act); },
+      webkit: { messageHandlers: { plainPlace: { postMessage: (told) => { said.push(told); } } } },
+    };
+    page.window = page.top = page;
+    const run = (script) => new Function('page', `with (page) { ${script} }`)(page);
+    const brings = (kept) => run(KEPT.replace('{{kept}}', JSON.stringify(kept)));
+    """
+
+    def place(self, steps):
+        path = Path(self.folder.name, "place-case.js")
+        path.write_text(f"const PLACE = {json.dumps(self.read('scripts/place.js'))}, KEPT = {json.dumps(self.read('kept.js'))};\n{self.PLACE}\n{steps}\nprint_(JSON.stringify(checks));")
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_what_a_page_tells_of_its_place(self):
+        self.place("""
+        run(PLACE);
+        store.set('a', '1');
+        page.scrollY = 1200.5;
+        fire('scrollend');
+        check('at rest', said, [[0, 1200.5, 5000]]);
+        fire('scrollend');
+        fire('scrollend', { isTrusted: false });
+        page.scrollY = 1300;
+        fire('scrollend', { isTrusted: false });
+        fire('scrollend', { target: {} });
+        fire('visibilitychange');
+        check('nothing of the page itself, nor of a list in it', said.length, 1);
+        page.document.visibilityState = 'hidden';
+        fire('visibilitychange');
+        check('out of sight', said.at(-1), [0, 1300, 5000, [['a', '1']]]);
+        store.set('__proto__', '2');
+        check('when it is asked', globalThis.__plainPlace()[3], [['a', '1'], ['__proto__', '2']]);
+        fire('pagehide');
+        fire('visibilitychange');
+        check('nothing at its end', said.length, 2);
+        store.set('b', 'x'.repeat(1 << 20));
+        check('too much is nothing', globalThis.__plainPlace()[3], []);
+        Object.defineProperty(page, 'sessionStorage', { get() { throw new Error('no site'); } });
+        check('a page without a site', globalThis.__plainPlace()[3], []);
+        const count = said.length;
+        fire('pageshow', { persisted: false });
+        check('shown first', said.length, count);
+        fire('pageshow', { persisted: true });
+        check('back from the cache', said.length, count + 1);
+        fire('visibilitychange');
+        check('and out of sight', said.length, count + 2);
+        """)
+
+    def test_a_page_gets_back_what_it_had(self):
+        self.place("""
+        page.document.documentElement.scrollHeight = 900;
+        brings({ address: page.location.href, scroll: [0, 1200], storage: '[["a","1"],["b","2"]]' });
+        check('the store before the page', [...store], [['a', '1'], ['b', '2']]);
+        frame();
+        check('not yet tall enough', page.scrollY, 0);
+        page.document.documentElement.scrollHeight = 3000;
+        frame();
+        check('tall enough', page.scrollY, 1200);
+        page.scrollY = 5;
+        frame();
+        fire('load');
+        check('once', page.scrollY, 5);
+        """)
+        self.place("""
+        page.innerHeight = 0;
+        brings({ address: page.location.href, scroll: [0, 1200], storage: null });
+        frame();
+        fire('load');
+        check('no size yet', page.scrollY, 0);
+        page.innerHeight = 800;
+        frame();
+        check('with its size', page.scrollY, 1200);
+        """)
+        self.place("""
+        store.set('a', 'own');
+        brings({ address: page.location.href, scroll: null, storage: '[["a","1"]]' });
+        fire('load');
+        check('a store in use', [...store], [['a', 'own']]);
+        """)
+        self.place("""
+        brings({ address: 'https://a.example/other', scroll: [0, 1200], storage: '[["a","1"]]' });
+        fire('load');
+        check('another page of the site gets nothing', [store.size, page.scrollY], [0, 0]);
+        """)
+        self.place("""
+        page.document.documentElement.scrollHeight = 1000;
+        brings({ address: page.location.href, scroll: [0, 1200], storage: null });
+        fire('load');
+        check('as far as it goes', page.scrollY, 200);
+        page.document.documentElement.scrollHeight = 3000;
+        frame();
+        check('and on when it grows', page.scrollY, 1200);
+        """)
+        self.place("""
+        page.document.documentElement.scrollHeight = 1000;
+        brings({ address: page.location.href, scroll: [0, 1200], storage: null });
+        fire('touchstart', { isTrusted: false });
+        fire('touchstart');
+        page.document.documentElement.scrollHeight = 3000;
+        frame();
+        fire('load');
+        check('a finger ends it', page.scrollY, 0);
+        """)
+        self.place("""
+        page.top = {};
+        brings({ address: page.location.href, scroll: [0, 1200], storage: '[["a","1"]]' });
+        check('a frame gets nothing', [store.size, page.scrollY], [0, 0]);
         """)
 
     # What the engine does for a listener: an object for each world, and a document that all of them share.

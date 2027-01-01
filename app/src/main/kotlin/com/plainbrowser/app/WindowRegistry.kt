@@ -205,13 +205,12 @@ class WindowRegistry(
         }
     }
 
-    /** Plain begins anew. @param idle returns once the main thread is through with what it was at: Android has the state of a window that was left then */
-    internal fun freshStart(idle: suspend () -> Unit, end: () -> Unit) = FreshStart(
+    /** Plain begins anew. @param idle returns once the main thread is through with what it was at: Android has the state of a window that was left then. False: something is not written */
+    internal fun freshStart(idle: suspend () -> Boolean, end: () -> Unit) = FreshStart(
         scope, { live.values.any { it.isSeen } }, { live.values.filter { it.isSeen }.forEach(OpenWindow::cover) }, { live.values.forEach(OpenWindow::uncover) },
         write = {
-            idle()
-            // Last: nothing may change between its answer and the end.
-            tabs.writeAll()
+            // The tabs last: nothing may change between their answer and the end.
+            idle() && tabs.writeAll()
         }, end,
     )
 

@@ -530,6 +530,20 @@ class BrowsingDataClearerTests {
         }
     }
 
+    /** Whether it was read or raised first. */
+    @Test fun theFirstNumberStays() = inFolder { folder ->
+        runBlocking {
+            for (isRead in listOf(true, false)) {
+                val generation = ClearGeneration { folder }
+                val before = ClearGeneration { folder }.load()
+                if (isRead) generation.load()
+                generation.raise()
+                generation.load()
+                assertEquals(before to before!! + 1, generation.first to generation.current)
+            }
+        }
+    }
+
     /** The clock was set back, and the file is damaged once more. */
     @Test fun theNumberNeverGoesBelowTheLastOne() = inFolder { folder ->
         runBlocking {

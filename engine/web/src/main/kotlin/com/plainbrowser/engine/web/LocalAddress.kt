@@ -12,6 +12,9 @@ object LocalAddress {
     /** A page made it, for as long as that page lives. No address brings it back. */
     fun isMadeByPage(address: String) = isNoPage(address) || scheme(address).let { it == "blob" || it == "data" }
 
+    /** What may be written down of it: the address of a `data:` page is the page itself. */
+    fun stored(address: String) = if (scheme(address) == "data") "data:" else address
+
     /** As the engine reads an address: it skips what stands before it and line breaks inside it, and a view of the source has the scheme of what it shows. */
     private fun scheme(address: String): String {
         val whole = address.filterNot { it == '\t' || it == '\n' || it == '\r' }

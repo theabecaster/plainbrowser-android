@@ -6,7 +6,7 @@ import android.os.MessageQueue
 import android.view.Choreographer
 import kotlin.time.Duration
 
-/** [Later] by the main thread's own clock and frames. Main thread. */
+/** [Later] by the main thread's own clock and frames. Main thread, and [after] any. */
 class MainLater : Later {
     private val main = Handler(Looper.getMainLooper())
 

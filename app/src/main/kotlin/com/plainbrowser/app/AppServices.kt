@@ -21,10 +21,13 @@ import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.signposts.LaunchIntervals
 import com.plainbrowser.core.storage.AppDatabase
 import com.plainbrowser.core.storage.AppTabs
+import com.plainbrowser.core.storage.ClearGeneration
 import com.plainbrowser.core.storage.Databases
+import com.plainbrowser.core.storage.KeyLosses
 import com.plainbrowser.core.storage.LaunchMemory
 import com.plainbrowser.core.storage.MemoryRelease
 import com.plainbrowser.core.storage.RestoreGate
+import com.plainbrowser.core.storage.SealedFiles
 import com.plainbrowser.core.storage.ShareAnswer
 import com.plainbrowser.core.storage.ShareListAnswer
 import com.plainbrowser.core.storage.SharePlace
@@ -32,6 +35,8 @@ import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
 import com.plainbrowser.core.storage.setIn
+import com.plainbrowser.core.storage.TabStateFiles
+import com.plainbrowser.core.storage.referencedTabIDs
 import com.plainbrowser.engine.browserimport.ImportReader
 import com.plainbrowser.engine.systemsync.SystemSync
 import com.plainbrowser.engine.web.EnginePool
@@ -42,24 +47,27 @@ import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.webwebview.WebViewFactory
 import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.android.KeystoreKeys
 import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
 import com.plainbrowser.platform.android.engineNoteFolder
 import com.plainbrowser.platform.android.importFolder
 import com.plainbrowser.platform.android.mayUseLocalNetwork
 import com.plainbrowser.platform.android.phoneNetwork
+import com.plainbrowser.platform.android.keyNames
 import com.plainbrowser.platform.android.launchFolder
+import com.plainbrowser.platform.android.phoneNotesFolder
 import com.plainbrowser.platform.android.openTasks
 import com.plainbrowser.platform.android.releaseMemoryWhenAsked
 import com.plainbrowser.platform.android.storeFolder
 import com.plainbrowser.platform.android.systemAccess
+import com.plainbrowser.platform.android.tabStateFolder
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.HistoryModel
 import java.util.UUID
 import kotlin.coroutines.resume
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
@@ -207,6 +215,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         mainIsIdle()
         // A history that cannot be written is no reason to keep the person from another try.
         val _ = owedVisits.write()
+        owedStates.write()
     }, ::endProcess) }
 
     /** For the button that stands where the engine did not start. */
@@ -228,6 +237,14 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         override val isDone get() = !lazyVisits.isInitialized() || lazyVisits.value.isAllWritten
     }
 
+    private val owedStates = object : Owed {
+        override suspend fun write(): Boolean {
+            if (lazyStates.isInitialized()) lazyStates.value.flush()
+            return isDone
+        }
+        override val isDone get() = !lazyStates.isInitialized() || lazyStates.value.isAllWritten
+    }
+
     /** Each goes out as it is chosen: here only the last one's end is waited for. */
     private val owedChoices = object : Owed {
         override suspend fun write(): Boolean {
@@ -242,7 +259,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         override suspend fun write() = browserServices.pool.write()
         override val isDone get() = true
     }
-    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, owedChoices, windows.ofTabs, cookies), ::endProcess) }
+    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, owedChoices, owedStates, windows.ofTabs, cookies), ::endProcess) }
 
     /** A window is made in [task]. */
     internal fun windowMade(task: Int) = tasks.isBack(task)
@@ -269,8 +286,6 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val lazySiteChoices = lazy(LazyThreadSafetyMode.NONE) { SiteChoices({ core().main }, scope) }
     internal val siteChoices by lazySiteChoices
 
-    private val began = Clock.System.now()
-
     private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
 
     internal val visits by lazyVisits
@@ -288,14 +303,39 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         if (lazySiteChoices.isInitialized()) scope.launchBeside { siteChoices.flush() }
     }
 
+    /** One for the process: it knows the number from before any clear, also when the files open later. */
+    private val generation = ClearGeneration { phoneNotesFolder(context) }
+
+    private val tabFiles = SharedStart(scope) {
+        generation.load()
+        val sealed = SealedFiles("tab-state", KeystoreKeys(context), KeyLosses { phoneNotesFolder(context) }, keyNames) { tabStateFolder(context) }
+        TabStateFiles(sealed, generation)
+    }
+
+    private val lazyStates = lazy(LazyThreadSafetyMode.NONE) { TabStates(main, generation) { tabFiles.get() } }
+
+    /** A window leaves the screen: its page is asked before it rests, and Plain may end at any moment. */
+    internal fun writeStates() { if (lazyStates.isInitialized()) lazyStates.value.run { main.launch { flush() } } }
+
+    internal fun prepareStates() { if (lazyStates.isInitialized()) lazyStates.value.run { main.launch { prepare() } } }
+
+    /** The files of tabs that no row names. Late enough to be in nobody's way, and only with the stored tabs in: without them every file would seem left. */
+    private suspend fun removeLeftStates() {
+        delay(FixedChoices.systemSyncLaunchDelay)
+        val open = withContext(Dispatchers.Main) { windows.store.tabs.keys.toSet().takeIf { windows.isLoaded } } ?: return
+        tabFiles.get().removeOrphans(open + core().main.tabs.referencedTabIDs())
+    }
+
     /** Asked only once a load has failed. */
     internal val network by lazy(LazyThreadSafetyMode.NONE) { networkOfBuild(phoneNetwork(context)) }
 
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
         val engine = WebViewFactory(context, main, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
         val pool = EnginePool(engineOfBuild(engine), MainLater(), shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) })
-        val pages = TabPages(pool, main, lazyVisits.value, began, appLinks)
+        val pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
+        scope.launchBeside { removeLeftStates() }
         windows.follow(pages::follow)
+        prepareStates()
         scope.launchBeside { val _ = siteChoices.load() }
         pool.prepare {
             // Nobody waits for the view of the next new tab.

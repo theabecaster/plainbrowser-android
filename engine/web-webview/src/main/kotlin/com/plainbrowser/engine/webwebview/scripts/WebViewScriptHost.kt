@@ -5,7 +5,9 @@ import android.webkit.WebView
 import androidx.annotation.MainThread
 import androidx.webkit.Navigation
 import androidx.webkit.NavigationListener
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
+import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.scripts.FrameBook
 import com.plainbrowser.engine.web.scripts.FrameDocument
 import com.plainbrowser.engine.web.scripts.HeldPopup
@@ -24,8 +26,8 @@ import java.security.SecureRandom
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 
-/** Plain's own three texts and the handlers of each world, read once from the app's files for all web views. */
-class BridgeTexts(val isolated: String, val page: String, val fields: String, val handlers: Map<ScriptWorld, Map<String, Boolean>>)
+/** Plain's own four texts and the handlers of each world, read once from the app's files for all web views. */
+class BridgeTexts(val isolated: String, val page: String, val fields: String, val kept: String, val handlers: Map<ScriptWorld, Map<String, Boolean>>)
 
 /**
  * Plain's scripts in one `WebView` (docs/plan/02, 2.3). Made before its first load: a script reaches only documents that begin later. The
@@ -120,6 +122,12 @@ class WebViewScriptHost(
     }
 
     private fun String.fill(vararg slots: Pair<String, Any?>) = slots.fold(this) { text, (name, value) -> text.replace("{{$name}}", ScriptText.literal(value)) }
+
+    /** Runs before the scripts of the next page of that one site, until its handler takes it away. */
+    fun giveBack(kept: PageKept): ScriptHandler? {
+        val origin = kept.origin ?: return null
+        return WebViewCompat.addJavaScriptOnEvent(webView, texts.kept.fill("kept" to kept.script()), WebViewCompat.INJECTION_EVENT_DOCUMENT_START, setOf(origin), worldOf(view.anchor!!))
+    }
 
     private fun run(script: String, world: ScriptWorld, atEnd: Boolean = false) {
         val event = if (atEnd) WebViewCompat.INJECTION_EVENT_DOCUMENT_END else WebViewCompat.INJECTION_EVENT_DOCUMENT_START

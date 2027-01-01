@@ -194,6 +194,9 @@ class SplitEntryModelTests : TabStoreTesting() {
         expect(again.windows[0].panes == listOf(ids[0], empty))
         expect(again.windows[0].splits == store.windows[0].splits)
         expect(again.emptyHalfTabIDs == setOf(empty))
+        val made = store.madeTabIDs
+        store.open(url = "https://c.example/", window = window)
+        expect(made == setOf(empty), "no file is looked for, and what was handed out stays as it was")
     }
 
     @Test fun aSavedSplitKeepsItsIDAndFocusAsAnEntry() {

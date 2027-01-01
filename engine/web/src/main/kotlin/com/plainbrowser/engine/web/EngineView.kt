@@ -66,6 +66,12 @@ interface EngineView {
     /** The engine keeps the page that is there, and no other entry. Says [EngineViewEvents.listed]. */
     fun letGoOfList()
 
+    /** Before a [load]: what the page of that address gets back, and no other. It ends with that load. */
+    fun givesBack(kept: PageKept)
+
+    /** Says [EngineViewEvents.placed] once the page has answered, and [then]. Neither may ever come. */
+    fun askPlace(then: () -> Unit)
+
     /** What a request of its page has with it. Null without a page. */
     fun source(): PageSource? = null
 
@@ -103,10 +109,19 @@ interface EngineViewEvents {
     /**
      * The view's own list of pages, before [changed] tells of the page that came. Titles are empty where there is none.
      *
-     * @param isAsked a page came that [EngineView.load] asked for
-     * @param isForm the page that came answered a form
+     * @param isAnother a page came, whichever way, and not only another entry of the one that was there
+     * @param isAsked what [EngineView.load] asked for came
+     * @param isForm whether the page that came answered a form. Null: none came, or one of the list
      */
-    fun listed(list: List<PageHistory.Entry>, current: Int, isAsked: Boolean = false, isForm: Boolean = false) {}
+    fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) {}
+
+    /**
+     * How far the page that is there is scrolled, and what its site keeps.
+     *
+     * @param origin the engine's word for the site
+     * @param isAsked the answer to [EngineView.askPlace]
+     */
+    fun placed(place: PagePlace, origin: String, isAsked: Boolean) {}
 
     /** From 0 to 1, and never back within one load. */
     fun progressed(value: Double)

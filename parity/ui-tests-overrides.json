@@ -53,6 +53,8 @@
   "EnginePoolTests/aViewFromOneHostToAnother": "Android has one pool for all windows, and makes a window anew in ways iOS does not (docs/plan/01, 2.10)",
   "EnginePoolTests/privateWipeAlsoAtTheNextLaunch": "Android's engine writes private tabs to the disk; on iOS their store is in memory (docs/plan/02, 2.5)",
   "EnginePoolTests/closingPlainBringsPrivateTabsBack": "Android's engine keeps every private session of a process in memory, so there is a last one (docs/plan/02, 2.5)",
+  "TabsAfterAnEndTests/eachTabIsThePageItShowed": "Android ends Plain in the background, and Plain's own files bring each tab back, with a list of Plain's own",
+  "TabsAfterAnEndTests/aPageOfAFormHasExpired": "Android ends Plain in the background, and Plain's own files bring each tab back, with a list of Plain's own",
   "EnginePoolTests/onePoolPerProcess": "Android has one pool for all windows, and makes a window anew in ways iOS does not (docs/plan/01, 2.10)",
   "SystemAccessTests/offline": "The iPhone proves this sentence in a capture alone",
   "SystemAccessTests/openSettings": "The iPhone's test names the button and does not press it",

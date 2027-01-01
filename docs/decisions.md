@@ -2152,6 +2152,18 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 - **The path under a link without a title stands as it is written:** a decoded one may hold signs that nobody sees.
 - **There is no Try Again button, as on the iPhone:** both buttons stay under the line that says what went wrong, and `ShareSaves` knows what is stored already.
 
+## 2026-12-31: A tab comes back as the page it showed (7.6)
+
+- **Plain keeps the list, the scroll place and the `sessionStorage` of a regular tab itself,** in a sealed file for each tab. The page that comes back gets the last two before its own scripts run. They are for that one load: if no page comes of it, or Plain refuses the page, they are over. Once the page has them they are the site's own, and the engine keeps them as long as the view.
+- **A new view gets the size of its pane before its page loads,** since a page cannot be scrolled without one.
+- **A page that answered a form is not asked for again:** Plain says that it has expired. A tab whose file cannot be read opens at its address. A file that comes after the wait still counts as long as no load has begun.
+- **A file that can be read wins over the address of the stored tab.** The address says neither whether the page answered a form nor which one of the list it was. At a hard end the last half second may be lost, one page perhaps, with the list whole. The address counts where there is no file or it does not open.
+- **The page of a form is written at once,** so that nothing asks for it again.
+- **An address that a page made for itself is never loaded in a tab that comes back.** Without its file it is a page that has expired.
+- **What a page kept goes to that page alone,** at its address and in the load that brings the tab back. Whatever is asked for anew gets nothing.
+- **A load counts as a form's if one was sent to its address while it was under way, or up to 30 s before it began.** The engine does not say which request belongs to which load, and every rule that paired or counted them missed a form in some order. So a link to that address within 30 s counts as a form as well, and has expired if Plain ends. A load that a server sent on to a page is none, as long as it ran alone.
+- **Of a `data:` page only its kind and title are stored,** never its address, which is the page itself.
+
 ## 2026-12-31: The page sheet (P3-10)
 
 - **One rule for More: a sheet without a single row is not offered, and then the bar has no More** (`MoreSheet.isThere`). The iPhone's Start page always has the places in it. Here they come one by one with their steps, and More comes back by itself with the first of them.
