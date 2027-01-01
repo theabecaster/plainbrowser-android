@@ -6,11 +6,12 @@ import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.WindowID
+import com.plainbrowser.core.browsercore.canReopen
 import com.plainbrowser.ui.tabgallery.GalleryTab
 import java.util.UUID
 
 /** One list of a window's tabs, as its gallery shows and changes it (GalleryTabs.swift). Main thread. */
-internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean, private val store: () -> TabStore) {
+internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean, private val closing: TabClosing, private val store: () -> TabStore) {
     private var made = HashMap<TabID, Pair<TabEntry, GalleryTab>>()
 
     /** A tab that did not change is the same object as before. */
@@ -18,37 +19,50 @@ internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean,
         get() {
             val before = made
             made = HashMap()
-            // A list that holds nothing but the empty tab Plain made itself has no tab.
-            if (store().userTabCount(window, isPrivate) == 0) return emptyList()
-            return store().tabs(window, isPrivate).map { entry ->
+            return tabsInStore().map { entry ->
                 val known = before[entry.id]?.takeIf { it.first === entry } ?: (entry to card(entry))
                 made[entry.id] = known
                 known.second
             }
         }
 
+    /** A list that holds nothing but the empty tab Plain made itself has no tab. */
+    private fun tabsInStore() = if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabs(window, isPrivate)
+
     // No tab has a picture yet.
     private fun card(entry: TabEntry) = GalleryTab(entry.id, entry.url, entry.title.orEmpty(), entry.isPrivate, picture = null)
 
     val selected get() = store().selectedTabID(window)
 
-    /** What the last [close] put away for coming back. An empty or a private tab leaves nothing. */
+    /** What the last close put away for coming back. An empty or a private tab leaves nothing. */
     var closed: UUID? = null
         private set
 
     fun close(id: TabID) {
         // One that is gone already takes no offer with it.
-        val tab = store().tabs[id] ?: return
-        val leaves = !tab.isPrivate && tab.url != null
-        store().close(id)
-        closed = if (leaves) store().lastClosedBatch(tab.profileID)?.id else null
+        if (id in store().tabs) closed = closing.close(id)
     }
 
+    /** What [closeAll] would close. */
+    val closable get() = if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabsToClose(window, isPrivate)
+
+    fun closeAll(confirmed: List<TabID>) { closed = closing.closeAll(isPrivate, confirmed) }
+
+    /** Private has no closed tabs. */
+    val canReopen get() = !isPrivate && store().canReopen(window)
+
     /** Brings back exactly what was closed, once. */
-    fun reopen(): TabID? {
-        val batch = closed ?: return null
+    fun reopen(): List<TabID> {
+        val batch = closed ?: return emptyList()
         closed = null
-        return store().reopenClosed(batch, fallbackWindow = window, profile = store().profileID(window)).run { firstOrNull { store().windowID(it) == window } ?: firstOrNull() }
+        return store().reopenClosed(batch, fallbackWindow = window, profile = store().profileID(window))
+    }
+
+    /** Brings back the last close of the window, and without one the last of its profile. */
+    fun reopenLast(): List<TabID> {
+        if (!canReopen) return emptyList()
+        closed = null
+        return store().reopenLastClosed(store().profileID(window), window)
     }
 
     /** The Reopen of the other list's gallery is offered here. */

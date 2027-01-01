@@ -33,34 +33,40 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The gallery's bar (GalleryChrome.swift): glass that stands still at the lower edge, New Tab and Done at its end. Its beginning is kept for More, and its middle for the switch between Private and
- * Tabs.
+ * The gallery's bar (GalleryChrome.swift): glass that stands still at the lower edge, More at its beginning, New Tab and Done at its end. Its middle is kept for the switch between Private and Tabs.
  */
 @SuppressLint("ViewConstructor")
 internal class GalleryBar(context: Context) : ViewGroup(context) {
     private val density = resources.displayMetrics.density
     private val scrim = ChromeScrim(context, FixedChoices.chromeGlowFeather, FixedChoices.chromeGlowInset, FixedChoices.chromeGlowOpacity)
-    private val glass = GlassView(context, tint = GlassTint.OnPaper).apply {
-        isOverDark = true
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-    private val piece = RectF()
+    private val leading = piece()
+    private val trailing = piece()
+    val menu = BarButton(context, Glyph.More, GlyphSize.GalleryMore, context.getString(Words.string.s_more_d47d7cb0)).also { it.id = R.id.galleryMenu }
     val newTab = BarButton(context, Glyph.NewTab, GlyphSize.GalleryBar, context.getString(Words.string.s_new_tab_b2f8fd63)).also { it.id = R.id.galleryNewTab }
     val done = BarButton(context, Glyph.Copied, GlyphSize.GalleryBar, context.getString(Words.string.s_done_11a6767d), Palette.accentOnGlass).also { it.id = R.id.galleryDone }
 
     init {
         clipChildren = false
         addView(scrim)
-        addView(glass)
+        addView(leading)
+        addView(trailing)
+        addView(menu)
         addView(newTab)
         addView(done)
     }
 
-    fun setShown(newTab: Boolean, done: Boolean) {
-        val was = this.newTab.visibility to this.done.visibility
-        this.newTab.visibility = if (newTab) VISIBLE else GONE
-        this.done.visibility = if (done) VISIBLE else GONE
-        if (was != this.newTab.visibility to this.done.visibility) requestLayout()
+    private fun piece() = GlassView(context, tint = GlassTint.OnPaper).apply {
+        isOverDark = true
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    fun setShown(menu: Boolean, newTab: Boolean, done: Boolean) {
+        for ((button, isShown) in listOf(this.menu to menu, this.newTab to newTab, this.done to done)) {
+            val next = if (isShown) VISIBLE else GONE
+            if (button.visibility == next) continue
+            button.visibility = next
+            requestLayout()
+        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -71,19 +77,21 @@ internal class GalleryBar(context: Context) : ViewGroup(context) {
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val (wide, high) = r - l to b - t
         val held = listOf(newTab, done).filter { it.visibility == VISIBLE }
-        glass.visibility = if (held.isEmpty()) GONE else VISIBLE
-        scrim.visibility = glass.visibility
+        trailing.visibility = if (held.isEmpty()) GONE else VISIBLE
+        leading.visibility = menu.visibility
         // The glass is as wide as what it holds, and each button keeps its place.
         val side = px(Metrics.controlSize)
         val pad = px(PADDING)
         val end = if (done.visibility == VISIBLE) wide else wide - side
         val start = wide - px(TRAILING) + if (newTab.visibility == VISIBLE) 0 else side
-        exactly(glass, start, 0, end, high)
-        piece.set(start.toFloat(), 0f, end.toFloat(), high.toFloat())
-        scrim.shapes = listOf(RectF(piece))
+        exactly(trailing, start, 0, end, high)
+        exactly(leading, 0, 0, side + pad * 2, high)
+        scrim.shapes = listOf(leading, trailing).filter { it.visibility == VISIBLE }.map { RectF(it.left.toFloat(), 0f, it.right.toFloat(), high.toFloat()) }
         exactly(scrim, 0, 0, wide, high)
         // A finger is offered more than the drawn size, outwards and over the bar's height.
         val more = px((Metrics.tapTarget - Metrics.controlSize))
+        exactly(menu, pad - more, 0, pad + side + more, high)
+        menu.glyphX = menu.width / 2f
         val middle = wide - pad - side
         exactly(newTab, middle - side - more, 0, middle, high)
         newTab.glyphX = newTab.width - side / 2f
@@ -98,7 +106,7 @@ internal class GalleryBar(context: Context) : ViewGroup(context) {
 
     /** The control under a finger, for the large label. */
     fun labelledAt(x: Float, y: Float): LargeLabelled? =
-        listOf(newTab, done).firstOrNull { it.visibility == VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom }?.large
+        listOf(menu, newTab, done).firstOrNull { it.visibility == VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom }?.large
 
     private fun px(dp: Float) = (dp * density).roundToInt()
 

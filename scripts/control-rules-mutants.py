@@ -18,6 +18,7 @@ INTRO, DARK, LOCK, KEYS, BACK, STATE, WINDOW = "IntroRules.kt", "DarkPagesRules.
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
+    ("window: another profile's closed tab comes back", WINDOW, "canReopen(window: WindowID) = lastClosedBatch(profileID(window)) != null", "canReopen(window: WindowID) = recentlyClosed.isNotEmpty()"),
     ("window: any address is a web page", WINDOW, "address?.let(::isRecordable) == true", "address != null"),
     ("window: a page that failed has no site", WINDOW, "isWebPage = isWeb,", "isWebPage = page?.isFailed != true && isWeb,"),
     ("bar: hidden in place stays hidden", STATE, "if (dims && this == Hidden) Dimmed else this", "this"),

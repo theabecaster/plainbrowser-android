@@ -340,6 +340,16 @@ def shut():
     return [(box(180, 90, 780, 870, 110), LINE, None), ("M350,350L610,610M610,350L350,610", LINE, None)]
 
 
+def shut_wide():
+    """Tabs behind this one, and the cross that closes them."""
+    return [(box(70, 170, 890, 790, 125), LINE, None), ("M365,365L595,595M595,365L365,595", LINE, None)]
+
+
+def shut_square():
+    """The same of a whole list."""
+    return [(box(150, 150, 810, 810, 125), LINE, None), ("M360,360L600,600M600,360L360,600", LINE, None)]
+
+
 def remark():
     """A round bubble with two lines of text, its tail at the lower left."""
     return [("M250,125H710A150,150 0 0 1 860,275V545A150,150 0 0 1 710,695H490L335,835V695H250A150,150 0 0 1 100,545V275A150,150 0 0 1 250,125Z", LINE, None),
@@ -553,7 +563,7 @@ SIGNS = {
     "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "gear": lambda _: gear(),
-    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "remark": lambda _: remark(),
+    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(),

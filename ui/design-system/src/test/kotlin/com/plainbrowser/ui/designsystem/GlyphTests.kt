@@ -24,7 +24,7 @@ class GlyphTests {
 
     @Test fun `the glyphs are the table's, which is the iPhone's set`() {
         assertEquals(rows.map { it.name.replaceFirstChar(Char::uppercase) to it.symbol }, Glyph.entries.map { it.name to it.symbol })
-        assertEquals(119, rows.size)
+        assertEquals(121, rows.size)
     }
 
     @Test fun `each symbol and each drawing has one meaning`() {

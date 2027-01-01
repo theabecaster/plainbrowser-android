@@ -58,7 +58,11 @@ class GalleryOnThePhoneTest {
     @Before fun begin() {
         window = start("TestEntry", Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf(TestIsolation.IN_MEMORY))
         window.leaveField()
-        onMain { for (isPrivate in listOf(false, true)) store.closeAllTabs(window.id, isPrivate) }
+        onMain {
+            for (isPrivate in listOf(false, true)) store.closeAllTabs(window.id, isPrivate)
+            // The case before may have had this very window, and what it closed would come back first.
+            store.clearRecentlyClosed()
+        }
     }
 
     @After fun end() = window.end()
@@ -103,6 +107,12 @@ class GalleryOnThePhoneTest {
 
     private fun says(words: Int) = window.getString(words).let { text -> waitFor { node { it.isClickable && ("${it.text}" == text || "${it.contentDescription}" == text) } } }
 
+    private fun saying(text: String) = node { it.isClickable && ("${it.text}" == text || "${it.contentDescription}" == text) }
+    private fun offers(text: String) = checkNotNull(waitFor { saying(text) }) { "nothing says \"$text\"" }
+    private fun choose(text: String) = check(offers(text).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    private fun gone(text: String) = checkNotNull(waitFor { true.takeIf { saying(text) == null } }) { "\"$text\" stays" }
+    private fun openMore() = onMain { check(gallery!!.findViewById<View>(Gallery.id.galleryMenu).performClick()) }
+
     private fun finger(action: Int, x: Float, y: Float, down: Long, now: Long = SystemClock.uptimeMillis()) {
         val event = MotionEvent.obtain(down, now, action, x, y, 0)
         instrumentation.sendPointerSync(event)
@@ -145,6 +155,8 @@ class GalleryOnThePhoneTest {
 
     /** On the main thread. */
     private fun stored(isPrivate: Boolean = false) = store.tabs(window.id, isPrivate).map { it.title }
+    /** A tab on the screen loads its page, and that takes its title away: so it is known by its id. On the main thread. */
+    private fun ids() = store.tabs(window.id).map { it.id }
     private fun titles(isPrivate: Boolean = false) = onMain { stored(isPrivate) }
 
     private fun withoutMotion(test: () -> Unit) {
@@ -274,7 +286,7 @@ class GalleryOnThePhoneTest {
     // --- Closing ---
 
     @Test fun aClosedCardComesBackByItsOffer() {
-        val names = listOf("One", "Two", "Three").onEach { val _ = tab(it) }
+        val tabs = listOf("One", "Two", "Three").map { tab(it) }
         openGallery()
         onMain { cards().last().close().performClick() }
         eventually("two cards") { true.takeIf { cards().size == 2 } }
@@ -282,7 +294,7 @@ class GalleryOnThePhoneTest {
         picture("offer")
         check(offer.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         eventually("three cards") { true.takeIf { cards().size == 3 } }
-        assertEquals(names, names())
+        assertEquals(tabs, onMain { ids() })
     }
 
     @Test fun theLastCardLeadsToAScreenAtRestThatOffersIt() {
@@ -294,6 +306,135 @@ class GalleryOnThePhoneTest {
         val offer = checkNotNull(says(Words.string.s_reopen_a886d1dc)) { "no offer on the page" }
         check(offer.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         eventually("the tab") { true.takeIf { store.tabs(window.id).singleOrNull()?.title == "One" } }
+    }
+
+    /** The question names how many go. Back takes the question away, and after that the gallery. */
+    @Test fun allTabsCloseAfterAQuestionAndComeBackTogether() {
+        val tabs = listOf("One", "Two", "Three").map { tab(it) }
+        openGallery()
+        openMore()
+        val _ = offers("Close All Tabs")
+        picture("more")
+        choose("Close All Tabs")
+        val _ = offers("Close All 3 Tabs")
+        picture("question")
+        onMain { window.onBackPressedDispatcher.onBackPressed() }
+        val _ = gone("Close All 3 Tabs")
+        assertNotNull("the gallery stays", onMain { gallery })
+        assertEquals("and nothing has closed", tabs, onMain { ids() })
+        openMore()
+        choose("Close All Tabs")
+        choose("Close All 3 Tabs")
+        goneBy("the last cards")
+        assertEquals(emptyList<String>(), titles())
+        assertFalse("nobody asked to search", onMain { window.isInField })
+        choose("Reopen")
+        eventually("all are back") { true.takeIf { ids() == tabs } }
+    }
+
+    @Test fun aPinnedTabStaysInTheGallery() {
+        val pinned = tab("Pinned")
+        onMain { store.setPinned(true, pinned) }
+        val others = listOf("One", "Two").map { tab(it) }
+        try { closesAllButThePinned(pinned, others) } finally { onMain { store.setPinned(false, pinned) } }
+    }
+
+    private fun closesAllButThePinned(pinned: TabID, others: List<TabID>) {
+        openGallery()
+        openMore()
+        choose("Close All Tabs")
+        choose("Close All 2 Tabs")
+        eventually("one card") { true.takeIf { cards().size == 1 } }
+        assertEquals(listOf(pinned), onMain { ids() })
+        choose("Reopen Tab")
+        eventually("all are back") { true.takeIf { ids() == listOf(pinned) + others } }
+    }
+
+    @Test fun moreBringsBackTheLastClosedTab() {
+        val one = tab("One")
+        val two = tab("Two")
+        onMain { store.close(two) }
+        openGallery()
+        openMore()
+        choose("Reopen Closed Tab")
+        eventually("its card") { true.takeIf { ids() == listOf(one, two) && cards().size == 2 } }
+        assertNotNull(onMain { gallery })
+    }
+
+    @Test fun privateTabsCloseForGood() {
+        val closed = tab("Closed")
+        onMain { store.close(closed) }
+        for (name in listOf("Hidden", "Covered")) { val _ = tab(name, isPrivate = true) }
+        eventually("the private screen") { true.takeIf { window.showsPrivate } }
+        openGallery()
+        openMore()
+        val _ = offers("Close All Private Tabs")
+        assertNull("nothing comes back in private", saying("Reopen Closed Tab"))
+        choose("Close All Private Tabs")
+        choose("Close All 2 Private Tabs")
+        goneBy("the last cards")
+        assertEquals(emptyList<String>(), titles(isPrivate = true))
+        assertTrue("the window stays private", onMain { window.showsPrivate })
+        assertNull(saying("Reopen"))
+    }
+
+    /** The question stands while another tab comes. */
+    @Test fun closeAllTakesOnlyTheTabsItAskedAbout() {
+        val two = listOf("One", "Two").map { tab(it) }
+        openGallery()
+        openMore()
+        choose("Close All Tabs")
+        val _ = offers("Close All 2 Tabs")
+        val late = tab("Late")
+        choose("Close All 2 Tabs")
+        eventually("one card") { true.takeIf { ids() == listOf(late) && cards().size == 1 } }
+        choose("Reopen Tab")
+        eventually("the two are back") { true.takeIf { ids() == two + late } }
+    }
+
+    /** The other window has its gallery open: it goes, and the tab shows. This window's bar knew of the close. */
+    @Test fun aTabClosedInAnotherWindowComesBackThere() {
+        val near = tab("Near")
+        onMain { store.select(near) }
+        val other = start("TestEntry", Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf(TestIsolation.IN_MEMORY))
+        try {
+            val far = onMain {
+                val _ = store.open(window = other.id)
+                store.open(window = other.id).also { store.updatePage(it, "https://far.example/", "Far") }
+            }
+            onMain {
+                store.close(far)
+                other.gallery.open()
+            }
+            eventually("the other window's gallery") { true.takeIf { other.gallery.isOpen } }
+            comeToFront(window)
+            onMain { check(window.findViewById<View>(Shell.id.browserMore).performLongClick()) }
+            choose("Reopen Closed Tab")
+            eventually("it is back in its own window", { "${store.windowID(far)} of ${other.id}, which shows ${store.selectedTabID(other.id)}, not $far; ${store.recentlyClosed.size} closed" }) { true.takeIf { store.windowID(far) == other.id && store.selectedTabID(other.id) == far } }
+            eventually("which shows it") { true.takeIf { !other.gallery.isOpen } }
+            assertTrue("and this window stays in front", onMain { window.hasWindowFocus() })
+            onMain { check(window.findViewById<View>(Shell.id.browserMore).performLongClick()) }
+            val _ = offers("Close Tab")
+            assertNull("nothing is left to reopen", saying("Reopen Closed Tab"))
+        } finally { other.end() }
+    }
+
+    /** From a long press on the page's More. */
+    @Test fun theTabsMenuClosesTheOthersAfterAQuestion() {
+        val tabs = listOf("One", "Two", "Three").map { tab(it) }
+        val two = tabs[1]
+        onMain { store.select(two) }
+        eventually("its page") { true.takeIf { store.selectedTabID(window.id) == two } }
+        onMain { check(window.findViewById<View>(Shell.id.browserMore).performLongClick()) }
+        val _ = offers("Close Tab")
+        picture("tabs-menu")
+        choose("Close 2 Other Tabs")
+        val _ = gone("Close Tab")
+        assertEquals("nothing has closed", 3, titles().size)
+        choose("Close 2 Other Tabs")
+        eventually("one is left") { true.takeIf { ids() == listOf(two) } }
+        choose("Reopen 2 Tabs")
+        eventually("all are back") { true.takeIf { ids() == tabs } }
     }
 
     @Test fun aSecondCloseWhileTheFirstCardFlies() {
@@ -738,6 +879,10 @@ class GalleryOnThePhoneTest {
         override fun newTab() = Unit
         override fun close(id: TabID) { tabs = tabs.filter { it.id != id } }
         override fun reopen(): TabID? = null
+        override val closable get() = tabs.map { it.id }
+        override fun closeAll(confirmed: List<TabID>) = false
+        override val canReopen = false
+        override fun reopenLast(): TabID? = null
         override fun lastClosed(offersReopen: Boolean) = Unit
     }
     private val heron = GalleryTab(UUID.randomUUID(), "https://heron.example/", "Heron", isPrivate = false, picture = 1)

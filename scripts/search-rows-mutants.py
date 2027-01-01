@@ -38,7 +38,7 @@ APP = [
     ("app: the rows do not hear of the folded words", TABS, "            tellIfOthers()\n            fold()\n", "            fold()\n"),
     ("app: a closed field folds on", TABS, "        field?.folding?.cancel()\n", ""),
     ("app: the store before folds on", SEARCH, "        leave?.invoke()\n        tabs?.close()\n", "        leave?.invoke()\n"),
-    ("app: a window comes forward under its search", WINDOWS, "        scope.launch { activity.clearScreen() }\n        activity.comeForward()\n", "        activity.comeForward()\n"),
+    ("app: a window comes forward under its search", WINDOWS, "        clear(activity)\n        activity.comeForward()\n", "        activity.comeForward()\n"),
 ]
 SHELL = [
     ("shell: a private tab is completed", ROWS, "if (isPrivate) emptyList() else tabs", "tabs"),

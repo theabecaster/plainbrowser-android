@@ -69,6 +69,16 @@ class WindowChromeTests : TabStoreTesting() {
         expect(!store.state(page = PageFacts(isLoading = true)).isWebPage)
     }
 
+    /** Another profile's closed tab does not come back in this window. */
+    @Test fun aClosedTabIsOneOfTheWindowsProfile() {
+        val store = makeStore()
+        val work = store.addProfile("Work")!!
+        store.close(store.open(url("a"), inBackground = true, profile = work))
+        expect(!store.state().hasClosed)
+        store.close(store.open(url("b")))
+        expect(store.state().hasClosed)
+    }
+
     @Test fun backLeadsToAnOpenerThatIsStillOpen() {
         val store = makeStore()
         val opener = store.open(url("a"))

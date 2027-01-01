@@ -35,6 +35,7 @@ import com.plainbrowser.core.browsercore.BackHold
 import com.plainbrowser.core.browsercore.BackRules
 import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.ChromeState
+import com.plainbrowser.core.browsercore.CloseOthersWording
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FixedChoices
@@ -68,6 +69,7 @@ import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.browsercore.WindowValues
+import com.plainbrowser.core.browsercore.canReopen
 import com.plainbrowser.core.browsercore.chromeState
 import com.plainbrowser.core.browsercore.openerOf
 import com.plainbrowser.core.browsercore.showsPrivate
@@ -127,7 +129,9 @@ import com.plainbrowser.ui.shell.PageStep
 import com.plainbrowser.ui.shell.SETTINGS_SHEET
 import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
+import com.plainbrowser.ui.shell.TabCloses
 import com.plainbrowser.ui.shell.WindowReader
+import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.TimeSource
@@ -235,6 +239,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)) followFolds()
         onBackPressedDispatcher.addCallback(this, back)
         whileStarted(windows.flows.window(id), ::follow)
+        // Another window of the profile closes a tab, or takes the last one back.
+        whileStarted(windows.flows.recentlyClosed) { if (windows.store.canReopen(id) != state.hasClosed) showBars() }
         // Another window may take its tabs while nobody sees this one, and what it showed must not count as shown.
         lifecycleScope.launch { windows.flows.window(id).collect { if (it == null) showPages() } }
         // The pill names a search by the engine's own page.
@@ -972,7 +978,31 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (tab?.state?.value?.canGoBack == true) return tab.goBack()
         val entry = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] } ?: return
         // The store shows the opener again.
-        if (windows.store.openerOf(entry) != null) windows.store.close(entry.id)
+        if (windows.store.openerOf(entry) != null) { val _ = closing.close(entry.id) }
+    }
+
+    private val closing by lazy(LazyThreadSafetyMode.NONE) { TabClosing(id, { windows.store }) { engines != null && services.browser().pages.wentOn(it) } }
+
+    /** Brings back exactly [batch]. Null: nothing comes back from this close, and an offer from before must not read as its own. */
+    private fun offerReopen(batch: UUID?, message: Int = Words.string.s_tab_closed_1d881d84, button: String = getString(Words.string.s_reopen_a886d1dc)) {
+        if (batch == null) return screen.unsay(REOPEN)
+        screen.say(Toast(getString(message), button = Toast.Button(button), id = REOPEN) {
+            // The window may have gone private since: there no closed tab comes back.
+            reopened { if (isPrivate) emptyList() else windows.store.reopenClosed(batch, fallbackWindow = id, profile = windows.store.profileID(id)) }
+        })
+    }
+
+    private fun reopened(reopen: () -> List<TabID>) {
+        Signposter.event(Signposts.tabReopen)
+        val ids = reopen()
+        if (ids.isEmpty()) return Haptics.play(HapticKind.NothingThere)
+        Haptics.play(HapticKind.Tap)
+        cameBack(ids)
+    }
+
+    private fun cameBack(ids: List<TabID>) {
+        follow(windows.store.window(id))
+        windows.reopened(ids, here = id)
     }
 
     private fun step(by: Int) {
@@ -1015,11 +1045,34 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun previousTab() = step(-1)
         override fun nextTab() = step(1)
         override fun newTab() {
-            GalleryTabs(id, isPrivate) { windows.store }.new()
+            GalleryTabs(id, isPrivate, closing) { windows.store }.new()
             follow(windows.store.window(id))
             val _ = screen.focusField()
         }
         override fun showAllTabs() = gallery.open()
+        override fun reopenClosedTab() = reopened { windows.store.reopenLastClosed(windows.store.profileID(this@BrowserActivity.id), this@BrowserActivity.id) }
+        override val canReopen get() = windows.store.canReopen(this@BrowserActivity.id)
+        override fun closes(): TabCloses? {
+            val tab = windows.store.selectedTabID(id) ?: return null
+            val others = windows.store.otherTabs(closedByCloseOthersOn = tab)
+            val isPrivate = isPrivate
+            val everyOne = windows.store.tabsToClose(byCloseAllIn = id, isPrivate = isPrivate)
+            fun shown(batch: UUID?) = batch.also { follow(windows.store.window(id)) }
+            return TabCloses(
+                others.size, everyOne.size,
+                tab = { offerReopen(shown(closing.close(tab))) },
+                theOthers = {
+                    Haptics.play(HapticKind.Close)
+                    val batch = shown(closing.closeOthers(tab, others))
+                    val count = windows.store.recentlyClosed.lastOrNull { it.id == batch }?.tabs?.size ?: 0
+                    offerReopen(batch, if (count == 1) Words.string.s_tab_closed_1d881d84 else Words.string.s_tabs_closed_c37acf49, CloseOthersWording.reopen(count).read(::localizedString))
+                },
+                all = {
+                    Haptics.play(HapticKind.Close)
+                    offerReopen(shown(closing.closeAll(isPrivate, everyOne)), Words.string.s_tabs_closed_c37acf49)
+                },
+            )
+        }
         /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
         override fun site(choice: SiteChoice, of: PageOrigin): (() -> Unit)? {
             if (choice is SiteChoice.Permission) return choose(choice, of)
@@ -1130,8 +1183,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             override val store get() = windows.store
             override val showsPrivate get() = isPrivate
             override fun followStore() = follow(windows.store.window(id))
+            override fun reopened(ids: List<TabID>) = cameBack(ids)
             override fun search() { val _ = screen.focusField() }
-            override fun say(toast: Toast) = screen.say(toast)
+            override val closing get() = this@BrowserActivity.closing
+            override fun offerReopen(batch: UUID) = this@BrowserActivity.offerReopen(batch)
             override fun galleryChanged() {
                 screen.isUnderGallery = gallery.isOpen
                 showSystemBars()
@@ -1379,6 +1434,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private companion object {
         const val COVER = 1
+        /** The offer after a close: the next one takes its place. */
+        const val REOPEN = "reopen"
         const val MADE_WITH = ActivityInfo.CONFIG_LOCALE or ActivityInfo.CONFIG_LAYOUT_DIRECTION or ActivityInfo.CONFIG_FONT_SCALE or
             ActivityInfo.CONFIG_FONT_WEIGHT_ADJUSTMENT or ActivityInfo.CONFIG_DENSITY
     }

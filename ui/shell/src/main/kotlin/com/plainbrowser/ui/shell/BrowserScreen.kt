@@ -113,6 +113,11 @@ interface BrowserActions {
     /** With its field open. */
     fun newTab()
     fun showAllTabs()
+    fun reopenClosedTab()
+    /** A closed tab can come back now: another window may have taken the last one since the bar was drawn. */
+    val canReopen: Boolean
+    /** What the tabs menu can close, as it opens. Null: there is no tab. */
+    fun closes(): TabCloses?
 
     /** The page's address, for others: without what follows a person from site to site. */
     fun copy(address: String)
@@ -140,6 +145,13 @@ interface BrowserActions {
     /** The pages that the one on screen can go back or forward to, nearest first. It may be fewer than there are, or none. */
     fun history(forward: Boolean): List<PageStep>
 }
+
+/**
+ * What closes from the tab on screen. A tab that comes after this was made stays.
+ *
+ * @property others how many [theOthers] closes
+ */
+class TabCloses(val others: Int, val everyOne: Int, val tab: () -> Unit, val theOthers: () -> Unit, val all: () -> Unit)
 
 /**
  * A page of the history, as a long press on Back or Forward lists it.
@@ -350,7 +362,7 @@ class BrowserScreen(
         bar.pill.onStop = { firstFrame.after(actions::stop) }
         bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
         bar.pill.onReloadMenu = { button -> firstFrame.after { openMenu(reloadMenu(), button) } }
-        bar.opensMenu = { kind, button -> firstFrame.after { if (kind == BarButtonKind.More) openMenu(tabsMenu(MenuWords.Of(context), rules, actions), button) else openHistory(kind, button) } }
+        bar.opensMenu = { kind, button -> firstFrame.after { if (kind == BarButtonKind.More) openTabsMenu(button) else openHistory(kind, button) } }
         bar.pill.onAppearanceMenu = { button -> firstFrame.after { openAppearance(button) } }
         bar.pill.accessibilityDelegate = PillActions()
         // Closed on its way out: what its content remembered then is no longer wanted.
@@ -465,6 +477,12 @@ class BrowserScreen(
             ),
         ),
     )
+
+    private fun openTabsMenu(button: BarButton) = openMenu(tabsMenu(MenuWords.Of(context), ControlRules(rules.state.copy(hasClosed = actions.canReopen)), actions) { question ->
+        // It takes the menu's place at once.
+        lazyMenu.value.end()
+        openMenu(question, button)
+    }, button)
 
     /** A menu of the bar. While it is open nothing in the bar changes its place. Without a row there is nothing to open. */
     private fun openMenu(menu: Menu, button: BarButton) {

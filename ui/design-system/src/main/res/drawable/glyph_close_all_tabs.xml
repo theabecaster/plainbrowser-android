@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/gen_glyphs.py. Plain's own drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+<group android:pivotX="480" android:pivotY="480" android:scaleX="0.8437" android:scaleY="0.8437">
+    <path android:strokeColor="#FF000000" android:strokeWidth="62.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M275,150L685,150A125,125 0 0 1 810,275L810,685A125,125 0 0 1 685,810L275,810A125,125 0 0 1 150,685L150,275A125,125 0 0 1 275,150Z" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="62.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M360,360L600,600M600,360L360,600" />
+</group>
+</vector>

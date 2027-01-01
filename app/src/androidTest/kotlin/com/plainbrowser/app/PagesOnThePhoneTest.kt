@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.engine.web.Tier
+import com.plainbrowser.ui.shell.R as Shell
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
@@ -211,6 +212,29 @@ class PagesOnThePhoneTest : PagesTest() {
     private fun waitForSame(now: () -> Int): Int {
         var last = now()
         return checkNotNull(waitFor { val next = now(); next.takeIf { it == last }.also { last = next } }) { "the page never stood still" }
+    }
+
+    /** The tab that opened it shows next only after a child on its first page. */
+    @Test fun aChildThatWentOnGivesWayToItsNeighbour() {
+        val opener = first.open("heron")
+        val neighbour = first.open("ibis")
+        first.clearForPage()
+        for (wentOn in listOf(false, true)) {
+            val child = onMain {
+                windows.store.select(opener)
+                windows.store.open(window = first.id, opener = opener, url = "about:blank#egret")
+            }
+            eventually("its first page") { true.takeIf { tab(child).state.value.run { address == "about:blank#egret" && !isLoading && !canGoBack } } }
+            if (wentOn) {
+                onMain { tab(child).load("about:blank#crane") }
+                eventually("its second page") { true.takeIf { tab(child).state.value.run { address == "about:blank#crane" && !isLoading && canGoBack } } }
+            }
+            onMain { check(first.findViewById<View>(Shell.id.browserMore).performLongClick()) }
+            val row = eventually("the menu") { first.menuRow("menu.closeTab") }
+            onMain { check(row.performClick()) }
+            eventually("it is closed") { true.takeIf { child !in windows.store.tabs } }
+            assertEquals("after ${if (wentOn) "its second" else "its first"} page", if (wentOn) neighbour else opener, onMain { windows.store.selectedTabID(first.id) })
+        }
     }
 
     /** Two pages before its tab's first one: a view that was made ahead has an empty page, and one that was not has none. Back reaches neither. */

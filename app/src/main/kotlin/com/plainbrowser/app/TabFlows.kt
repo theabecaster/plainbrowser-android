@@ -1,5 +1,6 @@
 package com.plainbrowser.app
 
+import com.plainbrowser.core.browsercore.ClosedTabBatch
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TabWindow
@@ -19,10 +20,15 @@ class TabFlows(private var store: TabStore) {
     /** Whoever listens, or may again, holds its flow. One that nobody holds is made anew when it is asked for. */
     private val windows = HashMap<WindowID, WeakReference<MutableStateFlow<TabWindow?>>>()
     internal val count get() = windows.size
+    private val closed = MutableStateFlow(store.recentlyClosed)
     private var stop = observe()
+
+    /** Of all windows, the newest last. */
+    val recentlyClosed: StateFlow<List<ClosedTabBatch>> get() = closed
 
     private fun observe() = store.observe { store, change ->
         for (window in change.windows) windows[window.id]?.get()?.value = store.window(window.id)
+        if (change.recentlyClosedChanged) closed.value = store.recentlyClosed
         if (change.windows.any { it.after == null }) windows.values.removeAll { it.get() == null }
     }
 
@@ -32,6 +38,7 @@ class TabFlows(private var store: TabStore) {
         store = next
         stop = observe()
         for ((id, flow) in windows) flow.get()?.value = next.window(id)
+        closed.value = next.recentlyClosed
     }
 
     /** Null while there is no such window. */

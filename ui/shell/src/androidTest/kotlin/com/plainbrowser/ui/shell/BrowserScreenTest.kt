@@ -125,6 +125,9 @@ class BrowserScreenTest {
         override fun nextTab() { asked += "next" }
         override fun newTab() { asked += "new" }
         override fun showAllTabs() { asked += "all" }
+        override fun reopenClosedTab() { asked += "reopen" }
+        override val canReopen = false
+        override fun closes() = TabCloses(2, 3, { asked += "close" }, { asked += "close others" }, { asked += "close all" })
         override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += if (choice is SiteChoice.PrivacyReport) "PrivacyReport" else "$choice"; chosen = choice; keptFor += of.address; return { asked += "seen" } }
         override fun reloadFromOrigin() { asked += "fresh" }
         override fun history(forward: Boolean) = if (forward) ahead else behind
@@ -3011,12 +3014,12 @@ class BrowserScreenTest {
 
     @Test
     fun aLongPressOnMoreOpensTheTabsMenu() = inScreen { screen, _ ->
-        for ((title, says) in listOf("Next Tab" to "next", "Show All Tabs" to "all", "New Tab" to "new")) {
+        for ((title, says) in listOf("Next Tab" to "next", "Show All Tabs" to "all", "New Tab" to "new", "Close Tab" to "close")) {
             onMain {
                 screen.show(onPage.copy(listCount = 3, others = 2, hasNext = true), page)
                 assertTrue(screen.find(R.id.browserMore).performLongClick())
             }
-            eventually("the rows", listOf("New Tab", "Previous Tab", "Next Tab", "Show All Tabs")) { screen.menu() }
+            eventually("the rows", listOf("New Tab", "Previous Tab", "Next Tab", "Show All Tabs", "Close Tab")) { screen.menu() }
             onMain { screen.withText(title)!!.let { row -> generateSequence<View>(row) { it.parent as? View }.first { it.isClickable }.performClick() } }
             eventually(title, listOf(says)) { asked.toList() }
             eventually("and the menu is gone", emptyList<String>()) { screen.menu() }

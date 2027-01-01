@@ -14,7 +14,7 @@ data class PageFacts(val address: String? = null, val isLoading: Boolean = false
  */
 fun TabStore.chromeState(window: WindowID, isPrivate: Boolean, page: PageFacts?): ChromeState {
     val selected = selectedTabID(window)?.let { tabs[it] }
-    val empty = ChromeState(isPrivate = selected?.isPrivate ?: isPrivate, others = othersIn(window, selected?.id), hasClosed = recentlyClosed.isNotEmpty())
+    val empty = ChromeState(isPrivate = selected?.isPrivate ?: isPrivate, others = othersIn(window, selected?.id), hasClosed = canReopen(window))
     if (selected == null) return empty
     val list = tabs(window, selected.isPrivate)
     val at = list.indexOfFirst { it.id == selected.id }
@@ -40,6 +40,9 @@ fun TabStore.chromeState(window: WindowID, isPrivate: Boolean, page: PageFacts?)
         hasNext = at in 0 until list.size - 1,
     )
 }
+
+/** A closed tab of the window's profile can come back, in whichever window it was closed. */
+fun TabStore.canReopen(window: WindowID) = lastClosedBatch(profileID(window)) != null
 
 /** Only pages of the web go into the history and the lists, and none of the app's own (`LiveAddressBarData.isRecordable`). */
 fun isRecordable(address: String) = address.startsWith("https://", ignoreCase = true) || address.startsWith("http://", ignoreCase = true)

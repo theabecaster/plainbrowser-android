@@ -116,6 +116,22 @@ class CloseOtherTabsTests : TabStoreTesting() {
         expect(store.tabs[late] != null)
     }
 
+    /** Close All Tabs asks too. */
+    @Test fun closeAllTakesOnlyWhatWasConfirmed() {
+        val store = makeStore()
+        val window = store.windows[0].id
+        for (isPrivate in listOf(false, true)) {
+            val (pinned, a, b) = List(3) { store.open(url("$it"), isPrivate = isPrivate) }
+            if (!isPrivate) store.setPinned(true, pinned)
+            val named = store.tabsToClose(byCloseAllIn = window, isPrivate = isPrivate)
+            expect(named == if (isPrivate) listOf(pinned, a, b) else listOf(a, b))
+            val late = store.open(url("late"), isPrivate = isPrivate)
+            store.close(b)
+            store.closeAllTabs(window, isPrivate, confirmed = named)
+            expect(store.tabs(window, isPrivate).map { it.id } == if (isPrivate) listOf(late) else listOf(pinned, late))
+        }
+    }
+
     @Test fun anotherSplitAroundAPinnedHalfEndsAndThePinnedHalfStays() {
         val store = makeStore()
         val window = store.windows[0].id

@@ -228,6 +228,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     // --- The tab gallery ---
 
     ReopenTab("arrow.uturn.backward", R.drawable.glyph_reopen_tab),
+    CloseOtherTabs("xmark.rectangle", R.drawable.glyph_close_other_tabs),
+    CloseAllTabs("xmark.square", R.drawable.glyph_close_all_tabs),
     /** In the place of a site's letter, for an address without a host. */
     Website("globe", R.drawable.glyph_website),
 
@@ -305,6 +307,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val PageButton = GlyphSize(19f, GlyphScale.Large, isSemibold = false, growsWithText = false)
         /** A button in the tab gallery's bar: it grows with the text up to the iPhone's 21 (`applyGlyphSize` in GalleryChrome.swift). */
         val GalleryBar = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = true, most = 21f)
+        /** More in the same bar. */
+        val GalleryMore = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = false, most = 21f)
         /** Reload and Stop in the address pill: beside its text, and as that text no larger than the iPhone's largest usual size. */
         val PillControl = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = true, most = PILL_MOST)
         /** Page Appearance in the address pill. It ends where subheadline text does at the iPhone's largest usual size. */

@@ -4,6 +4,7 @@
     <item name="tabGallery" type="id" />
     <item name="tabCard" type="id" />
     <item name="closeTab" type="id" />
+    <item name="galleryMenu" type="id" />
     <item name="galleryNewTab" type="id" />
     <item name="galleryDone" type="id" />
     <item name="emptyNewTab" type="id" />

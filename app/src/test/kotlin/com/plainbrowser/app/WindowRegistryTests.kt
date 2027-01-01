@@ -134,6 +134,23 @@ class WindowRegistryTests {
         assertNull("the new screen stays", registry.nextScreen(registry.store.window(id), true, registry.memory.values(id, true)))
     }
 
+    /** What lies over the window that gets its tab back goes. Nothing comes to the front, and a window without such a tab keeps what it has. */
+    @Test fun aWindowThatGetsItsTabBackShowsIt() = runBlocking {
+        runProcess({ awaitCancellation() }) {
+            val screens = List(3) { Screen(it + 1).apply { layer = Layer(isOpen = true) } }
+            val (here, there, aside) = screens.map { registry.created(it, null).id }
+            val tab = registry.store.open(url = "https://a.example/", window = there)
+            val near = registry.store.open(url = "https://b.example/", window = here)
+            val _ = registry.store.open(url = "https://c.example/", window = aside)
+            val behind = registry.store.open(url = "https://d.example/", window = aside, inBackground = true)
+            registry.store.close(tab)
+            val ids = registry.store.reopenLastClosed(window = there) + near + behind
+            registry.reopened(ids, here)
+            assertEquals(listOf(false, true, false), screens.map { it.layer.isAsked })
+            assertEquals(listOf(0, 0, 0), screens.map { it.forward })
+        }
+    }
+
     /** Its search or a sheet would hide the tab that was picked. It does not wait for them. */
     @Test fun aWindowThatIsAskedForComesForwardAndIsCleared() = runBlocking {
         runProcess({ awaitCancellation() }) {

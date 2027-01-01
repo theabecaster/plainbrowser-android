@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.plainbrowser.core.browsercore.CloseAllWording
 import com.plainbrowser.core.browsercore.GalleryRules
 import com.plainbrowser.core.browsercore.GalleryState
 import com.plainbrowser.core.browsercore.LayoutRect
@@ -19,14 +20,17 @@ import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.platform.strings.localizedString
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.LargeLabelPopup
 import com.plainbrowser.ui.designsystem.PaperToastView
+import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.atTheBottom
+import com.plainbrowser.ui.designsystem.closeQuestion
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import kotlin.math.max
@@ -58,6 +62,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     private val empty = EmptyGallery(inside, isPrivate)
     private val toast = PaperToastView(inside)
     private val largeLabel = LargeLabelPopup(inside)
+    private val menu = PlainMenu(inside)
     private var isLeavingEmpty = false
 
     /** On its way out the finger and TalkBack are the page's again: it is no more than a picture, and nothing in it acts. */
@@ -65,6 +70,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         set(value) {
             field = value
             cards.isLeaving = value
+            if (value) menu.close()
             importantForAccessibility = if (value) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         }
 
@@ -85,12 +91,13 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         // The keys come here while nothing in it has them, for Escape.
         isFocusableInTouchMode = true
         accessibilityPaneTitle = inside.getString(if (isPrivate) Words.string.s_gallery_private_44ecd75e else Words.string.s_tabs_8e5ea509)
-        for (view in listOf(ground, cards, dots, empty, bar, toast, largeLabel)) addView(view)
+        for (view in listOf(ground, cards, dots, empty, bar, toast, largeLabel, menu)) addView(view)
         cards.opened = ::open
         cards.closed = ::close
         cards.leaves = { if (cards.count > 0) leave() }
         cards.dragBegan = { toast.hide(animated = true) }
         cards.paged = dots::show
+        bar.menu.setOnClickListener { openMenu() }
         bar.newTab.setOnClickListener { newTab() }
         empty.button.setOnClickListener { newTab() }
         bar.done.setOnClickListener { done() }
@@ -131,7 +138,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
 
     private val isSelectedInList get() = source.selected.let { selected -> selected != null && cards.tab(selected) != null }
 
-    private fun state() = GalleryState(listCount = cards.count, isPrivateList = isPrivate, selectionInList = isSelectedInList)
+    private fun state() = GalleryState(listCount = cards.count, closableCount = source.closable.size, hasClosed = source.canReopen, isPrivateList = isPrivate, selectionInList = isSelectedInList)
 
     private fun chrome() {
         ground.show(source.selected?.let(cards::tab))
@@ -144,7 +151,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         // Its New Tab is the empty list's own.
         bar.visibility = if (isEmpty) INVISIBLE else VISIBLE
         val rules = GalleryRules(state())
-        bar.setShown(newTab = rules.newTabButton, done = rules.done)
+        bar.setShown(menu = rules.more, newTab = rules.newTabButton, done = rules.done)
         if (isEmpty) toast.hide(animated = false)
         requestLayout()
     }
@@ -162,7 +169,10 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         done()
     }
 
-    /** Back to the tab on screen, without a choice: Done, the space beside the cards, and Back. */
+    /** Closes its menu, and without one leaves. */
+    fun back() { if (menu.isOpen) menu.close() else done() }
+
+    /** Back to the tab on screen, without a choice: Done and the space beside the cards. */
     fun done() {
         if (isLeaving) return
         toast.hide(animated = true)
@@ -195,14 +205,36 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         if (offersReopen) offerReopen() else toast.hide(animated = true)
     }
 
-    /** Also for the last tab of the other list. */
-    fun offerReopen(stay: Toast.Stay = Toast.Stay.Timed()) = toast.show(reopenToast(context, stay, ::reopen))
+    private fun openMenu() {
+        if (isLeaving) return
+        Signposter.event(Signposts.galleryMenu)
+        val rules = GalleryRules(state())
+        // Another window took back the last closed tab.
+        if (!rules.more) return chrome()
+        val asked = source.closable
+        val question = closeQuestion(CloseAllWording.title(asked.size, isPrivate).read(context::localizedString), "confirm.closeAllTabs") { closeAll(asked) }
+        menu.open(galleryMenu(rules, inside::getString, { reopen(source::reopenLast) }) { menu.open(question, bar.menu) }, bar.menu)
+    }
 
-    private fun reopen() {
+    private fun closeAll(confirmed: List<TabID>) {
+        if (isLeaving) return
+        Signposter.event(Signposts.galleryCloseAll)
+        Haptics.play(HapticKind.Close)
+        val offersReopen = source.closeAll(confirmed)
+        isLeavingEmpty = source.tabs.isEmpty()
+        reload(animated = false)
+        if (isLeavingEmpty) return source.lastClosed(offersReopen)
+        if (offersReopen) offerReopen() else toast.hide(animated = true)
+    }
+
+    /** Also for the last tab of the other list. */
+    fun offerReopen(stay: Toast.Stay = Toast.Stay.Timed()) = toast.show(reopenToast(context, stay) { reopen(source::reopen) })
+
+    private fun reopen(bringBack: () -> TabID?) {
         if (isLeaving) return
         Signposter.event(Signposts.galleryReopen)
         toast.hide(animated = true)
-        val id = source.reopen() ?: return
+        val id = bringBack() ?: return
         reload(animated = true)
         Haptics.play(HapticKind.Tap)
         cards.scrollTo(id, animated = true)
@@ -252,7 +284,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val (wide, high) = r - l to b - t
         if (wide == 0 || high == 0) return
-        for (view in listOf(ground, cards, toast, largeLabel)) place(view, 0, 0, wide, high)
+        for (view in listOf(ground, cards, toast, largeLabel, menu)) place(view, 0, 0, wide, high)
         ground.stand(left, top, right)
         val middle = (left + wide - right) / 2
         bar.measure(MeasureSpec.makeMeasureSpec(wide - left - right - px(Spacing.m) * 2, MeasureSpec.AT_MOST), 0)
@@ -291,7 +323,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (isLeaving) return false
-        if (largeLabel.touch(event) { x, y -> if (bar.visibility == VISIBLE) bar.labelledAt(x - bar.left, y - bar.top) else null }) {
+        if (largeLabel.touch(event) { x, y -> if (bar.visibility == VISIBLE && !menu.isOpen) bar.labelledAt(x - bar.left, y - bar.top) else null }) {
             val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
             super.dispatchTouchEvent(cancel)
             cancel.recycle()
@@ -303,7 +335,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (super.dispatchKeyEvent(event)) return true
         if (event.keyCode != KeyEvent.KEYCODE_ESCAPE) return false
-        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) done()
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()
         return true
     }
 

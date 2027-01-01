@@ -57,6 +57,9 @@ class ScreenBesideAFoldTest {
         override fun nextTab() = Unit
         override fun newTab() = Unit
         override fun showAllTabs() = Unit
+        override fun reopenClosedTab() = Unit
+        override val canReopen = false
+        override fun closes() = null
         override fun site(choice: com.plainbrowser.core.browsercore.SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin) = null
         override fun reloadFromOrigin() = Unit
         override fun history(forward: Boolean) = emptyList<PageStep>()

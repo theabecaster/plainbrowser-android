@@ -3,6 +3,7 @@ package com.plainbrowser.app
 import com.plainbrowser.core.browsercore.LinkSource
 import com.plainbrowser.core.browsercore.LinkTracking
 import com.plainbrowser.core.browsercore.SavedWindow
+import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.WindowID
@@ -115,10 +116,17 @@ class WindowRegistry(
     /** One of its tabs was picked in another window: what lies over that window goes, and it comes to the front. False: it has no Activity. */
     fun bringForward(window: WindowID): Boolean {
         val activity = live[window] ?: return false
-        scope.launch { activity.clearScreen() }
+        clear(activity)
         activity.comeForward()
         return true
     }
+
+    /** Closed tabs came back. Each went to its own window: one that shows such a tab clears its screen for it, and stays where it is. */
+    fun reopened(ids: List<TabID>, here: WindowID) {
+        for (other in ids.mapNotNullTo(LinkedHashSet(), store::windowID)) if (other != here && store.selectedTabID(other) in ids) live[other]?.let(::clear)
+    }
+
+    private fun clear(activity: OpenWindow) { scope.launch { activity.clearScreen() } }
 
     /** Gets the store that is there, and each that takes its place, as long as the process lives. */
     fun follow(follower: (TabStore) -> Unit) {

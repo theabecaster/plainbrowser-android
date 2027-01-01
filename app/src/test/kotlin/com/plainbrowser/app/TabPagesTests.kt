@@ -332,6 +332,21 @@ class TabPagesTests {
         assertTrue(Engine.pages[1].isClosed)
     }
 
+    /** Its opener is next only while it is on its first page. */
+    @Test fun aWindowThatWentOnAndClosesItselfLeavesItsNeighbour() {
+        val _ = store.open(url = "https://a.example/", window = window)
+        val other = store.open(url = "https://b.example/", window = window, inBackground = true)
+        show()
+        Engine.pages[0].events.opensWindow()
+        val child = store.window(window)!!.selectedTabID!!
+        show()
+        assertFalse(pages.wentOn(child))
+        Engine.pages[1].events.changed(PageState("https://c.example/2", "C", canGoBack = true))
+        assertTrue(pages.wentOn(child))
+        Engine.pages[1].events.closesWindow()
+        assertEquals(other, store.window(window)!!.selectedTabID)
+    }
+
     @Test fun aWindowOfAPageBehindWaitsInTheList() {
         val from = store.open(url = "https://a.example/", window = window)
         show()

@@ -550,6 +550,7 @@ APP = [
     ("state: the same values after a clear are not written", STATES, "(state.storage == null || at == kept.writtenAt)", "true"),
     ("state: a tab of now is one from before", TAB_PAGES, "store, id -> id in store.madeTabIDs", "_, _ -> false"),
     ("app: a closed tab leaves its page", TAB_PAGES, "if (it.closed) close(it.id, it.before)", "Unit"),
+    ("app: a window that went on leaves its opener", TAB_PAGES, "        if (wentOn(tab.id)) store.forgetOpener(tab.id)\n", ""),
     ("app: any change closes the page", TAB_PAGES, "if (it.closed) close(it.id, it.before)", "close(it.id, it.before)"),
     ("app: the store before still closes", TAB_PAGES, "        stop()\n        val before", "        val before"),
     ("app: a tab that the next store has not keeps its page", TAB_PAGES, "        open.keys.filter { it !in next.tabs }.forEach { close(it, before[it]) }\n", ""),

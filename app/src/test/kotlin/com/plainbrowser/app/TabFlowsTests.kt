@@ -92,4 +92,16 @@ class TabFlowsTests {
         assertEquals(listOf(emptyList(), listOf(tab), listOf(tab, last)), seen)
         job.cancel()
     }
+
+    @Test fun everyWindowHearsWhatCanComeBack() = runBlocking {
+        val seen = mutableListOf<Int>()
+        val job = launch(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) { flows.recentlyClosed.collect { seen += it.size } }
+        store.close(store.open(url = "https://a.example/", window = store.addWindow()))
+        store.close(store.open(window = window, isPrivate = true))
+        store.reopenLastClosed()
+        assertEquals(listOf(0, 1, 0), seen)
+        flows.follow(TabStore().also { next -> next.close(next.open(url = "https://b.example/")) })
+        assertEquals(listOf(0, 1, 0, 1), seen)
+        job.cancel()
+    }
 }

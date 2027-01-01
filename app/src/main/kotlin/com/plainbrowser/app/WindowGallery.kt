@@ -31,13 +31,17 @@ import kotlinx.coroutines.withContext
 /** What the gallery asks of its window. */
 internal interface GalleryHost {
     val store: TabStore
+    val closing: TabClosing
     /** The mode of the screen under the gallery. */
     val showsPrivate: Boolean
     /** The store has another tab for the window: its screen shows it now, not with the next turn. */
     fun followStore()
+    /** As [followStore], also in the windows that the tabs came back to. */
+    fun reopened(ids: List<TabID>)
     /** Opens the field of the screen. */
     fun search()
-    fun say(toast: Toast)
+    /** On the page, where the gallery has gone with its last card. */
+    fun offerReopen(batch: UUID)
     /** The gallery came or went, or shows the other list: Back, the system's bars and what other apps may see go by it. */
     fun galleryChanged()
 }
@@ -88,7 +92,7 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
     private fun put(isPrivate: Boolean, offered: UUID? = null, middle: TabID? = null): TabGalleryView {
         val read = view?.read
         remove()
-        val list = GalleryTabs(window, isPrivate, host::store).also { it.offer(offered) }
+        val list = GalleryTabs(window, isPrivate, host.closing, host::store).also { it.offer(offered) }
         tabs = list
         val gallery = TabGalleryView(activity, Source(list), activity.lifecycleScope)
         view = gallery
@@ -131,7 +135,8 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         ends?.let { gallery.offerReopen(Toast.Stay.Until(it)) }
     }
 
-    fun back() = view?.done()
+    /** Its menu goes first. */
+    fun back() = view?.back()
 
     /** Out of it, to what the window shows. */
     fun leave() {
@@ -201,10 +206,21 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
 
         override fun close(id: TabID) = change { list.close(id) }
 
-        override fun reopen(): TabID? {
-            val id = change(list::reopen)
-            if (id == null) Haptics.play(HapticKind.NothingThere) else host.followStore()
-            return id
+        override val closable get() = list.closable
+        override val canReopen get() = list.canReopen
+
+        override fun closeAll(confirmed: List<TabID>): Boolean {
+            change { list.closeAll(confirmed) }
+            return list.closed != null
+        }
+
+        override fun reopen() = reopened(list::reopen)
+        override fun reopenLast() = reopened(list::reopenLast)
+
+        private fun reopened(reopen: () -> List<TabID>): TabID? {
+            val ids = change(reopen)
+            if (ids.isEmpty()) Haptics.play(HapticKind.NothingThere) else host.reopened(ids)
+            return ids.firstOrNull { host.store.windowID(it) == window } ?: ids.firstOrNull()
         }
 
         override fun lastClosed(offersReopen: Boolean) {
@@ -219,22 +235,11 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
             }
             leave()
             if (next == GalleryAfterLastCard.Search) host.search()
-            if (batch != null) host.say(pageToast(batch))
+            if (batch != null) host.offerReopen(batch)
         }
 
         // No tab has a picture yet.
         override fun cached(id: TabID): Bitmap? = null
         override suspend fun picture(id: TabID): Bitmap? = null
-    }
-
-    private fun pageToast(batch: UUID) = Toast(
-        activity.getString(Words.string.s_tab_closed_1d881d84), button = Toast.Button(activity.getString(Words.string.s_reopen_a886d1dc)),
-    ) {
-        Signposter.event(Signposts.tabReopen)
-        // The window went private since: there no closed tab comes back.
-        if (host.showsPrivate || host.store.reopenClosed(batch, fallbackWindow = window, profile = host.store.profileID(window)).isEmpty()) Haptics.play(HapticKind.NothingThere) else {
-            Haptics.play(HapticKind.Tap)
-            host.followStore()
-        }
     }
 }

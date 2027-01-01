@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Breaks the rules of the tab gallery one by one, in a copy, and checks that the tests of :ui:tab-gallery and :app notice each.
+"""Breaks the rules of the tab gallery one by one, in a copy, and checks that the tests of :ui:tab-gallery, :ui:shell and :app notice each.
 
 scripts/tab-gallery-mutants.py [part of a name ...]
 
 Runs in the job queue. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (place, move, scroll, lift, touch, read, ground, list), to run one alone.
+The names begin with the part they belong to (place, move, scroll, lift, touch, read, ground, list, close, window, menu), to run one alone.
 """
 import pathlib
 import sys
@@ -14,6 +14,7 @@ import mutants  # noqa: E402
 
 PLACE, MOVE, SCROLL, LIST, GROUND, LIFT = "TabGalleryLayout.kt", "CardMotion.kt", "CardScroll.kt", "GalleryTabs.kt", "PageGround.kt", "CardLift.kt"
 TOUCH, TAB = "CardTouch.kt", "GalleryTab.kt"
+CLOSING, GALLERY_MENU, TABS_MENU, REGISTRY, FLOWS = "TabClosing.kt", "GalleryMenu.kt", "TabsMenu.kt", "WindowRegistry.kt", "TabFlows.kt"
 
 # Name, file, the line as it is, the line broken.
 CARDS = [
@@ -96,20 +97,52 @@ CARDS = [
     ("ground: the page at the window's corner", GROUND, "(y - top)", "y"),
 ]
 LISTS = [
-    ("list: Plain's own empty tab is a card", LIST, "if (store().userTabCount(window, isPrivate) == 0) return emptyList()", ""),
+    ("list: Plain's own empty tab is a card", LIST, "if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabs(", "store().tabs("),
     ("list: a tab is made anew each time", LIST, "?.takeIf { it.first === entry }", "?.takeIf { false }"),
-    ("list: a private tab comes back", LIST, "val leaves = !tab.isPrivate && tab.url != null", "val leaves = tab.url != null"),
-    ("list: an empty tab comes back", LIST, "val leaves = !tab.isPrivate && tab.url != null", "val leaves = !tab.isPrivate"),
-    ("list: a tab that is gone takes the offer along", LIST, "val tab = store().tabs[id] ?: return", "val tab = store().tabs[id] ?: return run { closed = null }"),
+    ("list: a tab that is gone takes the offer along", LIST, "if (id in store().tabs) closed = ", "closed = "),
     ("list: New Tab beside an empty one", LIST, "val lone = store().loneFallback(window, isPrivate)", "val lone: TabID? = null"),
     ("list: a search opens after the last card", LIST, "shown != null || showsPrivate == isPrivate", "shown != null"),
+    ("list: Plain's own empty tab counts as closing", LIST, "if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabsToClose", "store().tabsToClose"),
+    ("list: private has a last close", LIST, "!isPrivate && store()", "store()"),
+    ("list: the whole list does not come back", LIST, "closed = closing.closeAll(", "val _ = closing.closeAll("),
+    ("list: another window's close comes back first", LIST, "reopenLastClosed(store().profileID(window), window)", "reopenLastClosed(store().profileID(window))"),
+
+    ("close: always the opener", CLOSING, "if (wentOn(tab)) ", "if (false) "),
+    ("close: never the opener", CLOSING, "if (wentOn(tab)) ", ""),
+    ("close: the opener is forgotten too late", CLOSING, "            if (wentOn(tab)) it.forgetOpener(tab)\n            it.close(tab)\n", "            it.close(tab)\n            if (wentOn(tab)) it.forgetOpener(tab)\n"),
+    ("close: an empty tab brings back the close before", CLOSING, ".takeIf { it != before }", ""),
+    ("close: a tab that came since goes too", CLOSING, "it.closeOtherTabs(keeping, confirmed)", "it.closeOtherTabs(keeping)"),
+    ("close: all takes a tab that came since", CLOSING, "it.closeAllTabs(window, isPrivate, confirmed = confirmed)", "it.closeAllTabs(window, isPrivate)"),
+    ("close: a pinned tab does not show", CLOSING, "if (hadOne && it.selectedTabID(window) == null)", "if (false)"),
+]
+WINDOWS = [
+    ("window: a tab that comes back stays covered", REGISTRY, "live[other]?.let(::clear)", "Unit"),
+    ("window: a window that shows another tab is cleared", REGISTRY, " && store.selectedTabID(other) in ids", ""),
+    ("window: nobody hears of a close", FLOWS, "        if (change.recentlyClosedChanged) closed.value = store.recentlyClosed\n", ""),
+    ("window: the next store's closed tabs are not told", FLOWS, "        closed.value = next.recentlyClosed\n", ""),
+]
+MENU = [
+    ("menu: the gallery's question is jumped over", GALLERY_MENU, "action = askToCloseAll", "action = reopen"),
+    ("menu: private has the other list's words", GALLERY_MENU, "if (rules.state.isPrivateList) string", "if (false) string"),
+    ("menu: closing stands in black", GALLERY_MENU, "isDestructive = true, ", ""),
+]
+BAR_MENU = [
+    ("menu: many tabs go unasked", TABS_MENU, "if (CloseOthersWording.asks(closes.others))", "if (false)"),
+    ("menu: one tab is asked about", TABS_MENU, "if (CloseOthersWording.asks(closes.others))", "if (true)"),
+    ("menu: all go unasked", TABS_MENU, 'ask(closeQuestion(name, "confirm.closeAllTabs", closes.all))', "closes.all()"),
+    ("menu: others that are not there", TABS_MENU, " && closes.others > 0", ""),
+    ("menu: all are counted by the bar", TABS_MENU, "CloseAllWording.title(closes.everyOne", "CloseAllWording.title(rules.state.closableInList"),
+    ("menu: a closed tab does not come back", TABS_MENU, "if (rules.menuReopenClosedTab) row", "if (false) row"),
 ]
 
 if __name__ == "__main__":
     parts = [
         (CARDS, {PLACE: ["TabGalleryMetricsTests"], MOVE: ["CardMotionTests"], SCROLL: ["CardScrollTests"], GROUND: ["PageGroundTests"], LIFT: ["CardLiftTests"],
                  TOUCH: ["CardTouchTests"], TAB: ["GalleryTabTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
-        (LISTS, {LIST: ["GalleryTabsTests"]}, "app", "testDevFullDebugUnitTest", "app/src/main/kotlin/com/plainbrowser/app/"),
+        (LISTS, {LIST: ["GalleryTabsTests"], CLOSING: ["TabClosingTests"]}, "app", "testDevFullDebugUnitTest", "app/src/main/kotlin/com/plainbrowser/app/"),
+        (WINDOWS, {REGISTRY: ["WindowRegistryTests"], FLOWS: ["TabFlowsTests"]}, "app", "testDevFullDebugUnitTest", "app/src/main/kotlin/com/plainbrowser/app/"),
+        (MENU, {GALLERY_MENU: ["GalleryMenuTests"]}, "ui/tab-gallery", "testDebugUnitTest", None),
+        (BAR_MENU, {TABS_MENU: ["TabsMenuTests"]}, "ui/shell", "testDebugUnitTest", None),
     ]
     wanted = sys.argv[1:]
     chosen = [part for part in parts if not wanted or any(word in rule[0] for rule in part[0] for word in wanted)]

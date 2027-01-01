@@ -92,9 +92,13 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
     fun end(tab: EngineTab) {
         if (open[tab.id]?.tab !== tab) return
         val before = links.done(tab.id)?.takeIf { store.isOnScreen(tab.id) && it in store.tabs }
+        if (wentOn(tab.id)) store.forgetOpener(tab.id)
         store.close(tab.id)
         before?.let(store::select)
     }
+
+    /** Its page has one of its own to go back to. */
+    fun wentOn(id: TabID) = open[id]?.tab?.state?.value?.canGoBack == true
 
     private fun listen(tab: EngineTab, comesBack: Boolean = false) {
         val id = tab.id

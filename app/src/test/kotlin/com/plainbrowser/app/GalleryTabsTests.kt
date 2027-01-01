@@ -1,19 +1,23 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.GalleryAfterLastCard
+import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What the gallery's cards do to the tabs, and where its last card leads (`GalleryRules`). */
 class GalleryTabsTests {
     private val store = TabStore()
     private val here = store.windows[0].id
-    private val regular = GalleryTabs(here, isPrivate = false) { store }
-    private val private = GalleryTabs(here, isPrivate = true) { store }
+    private val closing = TabClosing(here, { store }) { false }
+    private val regular = GalleryTabs(here, isPrivate = false, closing) { store }
+    private val private = GalleryTabs(here, isPrivate = true, closing) { store }
 
     private fun tab(name: String?, isPrivate: Boolean = false) =
         store.open(url = name?.let { "https://$it.example/" }, title = name, window = here, isPrivate = isPrivate)
@@ -44,9 +48,9 @@ class GalleryTabsTests {
         val _ = tab("three")
         regular.close(one)
         regular.close(two)
-        assertEquals(two, regular.reopen())
+        assertEquals(listOf(two), regular.reopen())
         assertEquals(listOf("two", "three"), regular.tabs.map { it.name })
-        assertNull(regular.reopen())
+        assertEquals(emptyList<TabID>(), regular.reopen())
     }
 
     @Test fun aTabThatIsGoneAlreadyTakesNoOfferWithIt() {
@@ -56,7 +60,7 @@ class GalleryTabsTests {
         regular.close(one)
         store.close(two)
         regular.close(two)
-        assertEquals(one, regular.reopen())
+        assertEquals(listOf(one), regular.reopen())
     }
 
     @Test fun anEmptyOrAPrivateTabLeavesNothingToReopen() {
@@ -70,6 +74,49 @@ class GalleryTabsTests {
         val hidden = tab("hidden", isPrivate = true)
         private.close(hidden)
         assertNull(private.closed)
+    }
+
+    @Test fun aWholeListComesBackWhole() {
+        val _ = tab("pinned").also { store.setPinned(true, it) }
+        val names = listOf("one", "two").onEach { val _ = tab(it) }
+        assertEquals("the pinned one stays", 2, regular.closable.size)
+        regular.closeAll(regular.closable)
+        assertEquals(listOf("pinned"), regular.tabs.map { it.name })
+        assertEquals(2, regular.reopen().size)
+        assertEquals(listOf("pinned") + names, regular.tabs.map { it.name })
+        for (name in names) { val _ = tab(name, isPrivate = true) }
+        assertEquals(2, private.closable.size)
+        private.closeAll(private.closable)
+        assertNull(private.closed)
+    }
+
+    @Test fun plainsOwnEmptyTabIsNothingToClose() {
+        val _ = store.openFallback(here, isPrivate = false)
+        assertEquals(emptyList<TabID>(), regular.closable)
+    }
+
+    @Test fun aClosedTabOfAnotherWindowComesBackThere() {
+        assertFalse(regular.canReopen)
+        val there = store.addWindow()
+        val far = store.open(url = "https://far.example/", window = there)
+        val _ = store.open(url = "https://rest.example/", window = there)
+        store.close(far)
+        assertTrue("closed in another window of the profile", regular.canReopen)
+        assertFalse("private has no closed tabs", private.canReopen)
+        assertEquals(emptyList<TabID>(), private.reopenLast())
+        assertEquals(listOf(far), regular.reopenLast())
+        assertEquals(there, store.windowID(far))
+        assertFalse(regular.canReopen)
+    }
+
+    @Test fun theWindowsOwnLastCloseComesBackFirst() {
+        val near = tab("near")
+        store.close(near)
+        val there = store.addWindow()
+        val far = store.open(url = "https://far.example/", window = there)
+        store.close(far)
+        assertEquals(listOf(near), regular.reopenLast())
+        assertEquals(listOf(far), regular.reopenLast())
     }
 
     @Test fun newTabIsOneMoreUnlessPlainsOwnEmptyTabIsAllThereIs() {

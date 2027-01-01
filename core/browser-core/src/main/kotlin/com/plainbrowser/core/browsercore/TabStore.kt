@@ -624,18 +624,26 @@ class TabStore(
 
     /**
      * Close All Tabs: every regular tab of one profile (the window's unless [profile] names another) except pinned ones, or every private tab,
-     * as one batch that Reopen Closed Tab brings back. Panes that showed them show the start page.
+     * as one batch that Reopen Closed Tab brings back. Panes that showed them show the start page. With [confirmed], only those of them: what
+     * the question counted, never a tab that came since.
      */
-    fun closeAllTabs(window: WindowID, isPrivate: Boolean = false, profile: ProfileID? = null): Unit = changing {
+    fun closeAllTabs(window: WindowID, isPrivate: Boolean = false, profile: ProfileID? = null, confirmed: List<TabID>? = null): Unit = changing {
         val index = windowIndex(window)
         if (index < 0) return
-        val ids = ArrayList<TabID>()
-        forEachTab(window, isPrivate, profile) { if (isPrivate || !keepsAsPinned(it)) ids += it.id }
+        var ids = tabsToClose(window, isPrivate, profile)
+        if (confirmed != null) ids = HashSet(confirmed).let { named -> ids.filter { it in named } }
         if (ids.isEmpty()) return
         val before = windows[index].panes
         closeTabs(ids)
         clearRefilledPanes(index, before)
         saveSession()
+    }
+
+    /** The tabs that [closeAllTabs] would close. */
+    fun tabsToClose(byCloseAllIn: WindowID, isPrivate: Boolean = false, profile: ProfileID? = null): List<TabID> {
+        val ids = ArrayList<TabID>()
+        forEachTab(byCloseAllIn, isPrivate, profile) { if (isPrivate || !keepsAsPinned(it)) ids += it.id }
+        return ids
     }
 
     private fun keepsAsPinned(entry: TabEntry) = FixedChoices.closeAllKeepsPinnedTabs && entry.isPinned
