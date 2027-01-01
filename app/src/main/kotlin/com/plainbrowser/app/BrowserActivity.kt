@@ -20,6 +20,10 @@ import android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.StringRes
@@ -42,11 +46,14 @@ import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageFacts
 import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.RecentsPicture
 import com.plainbrowser.core.browsercore.RetryWatch
 import com.plainbrowser.core.browsercore.SiteChoice
+import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
@@ -69,6 +76,7 @@ import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.WindowEngines
+import com.plainbrowser.platform.android.AccessNotice
 import com.plainbrowser.platform.android.AccessState
 import com.plainbrowser.platform.android.Clips
 import com.plainbrowser.platform.android.ClosedNetwork
@@ -79,6 +87,7 @@ import com.plainbrowser.platform.android.mayUseLocalNetwork
 import com.plainbrowser.platform.android.permissions
 import com.plainbrowser.platform.android.whileStarted
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.platform.strings.localizedString
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.PlainWindow
@@ -92,6 +101,7 @@ import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
+import com.plainbrowser.ui.shell.PagePrompts
 import com.plainbrowser.ui.shell.PageStateView
 import com.plainbrowser.ui.shell.PageStep
 import com.plainbrowser.ui.shell.SearchDrawings
@@ -99,6 +109,7 @@ import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.WindowReader
 import kotlin.coroutines.resume
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -179,6 +190,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val claimed = windows.created(this, saved)
         services.windowMade(taskId)
         id = claimed.id
+        // What the Activity before this one asked and got no answer to.
+        services.phoneQuestions.open(id).forEach { val _ = phoneQuestion(it) }
+        services.pickedFiles.open(id).forEach { val _ = otherApp(it) }
         val copy = CommandCopy.read(intent, isRestored = savedInstanceState != null || kept != null)
         comesWithCommand = windows.commands.awaits(copy)
         launch = services.launchScreen(saved?.id, claimed.isPrivate, comesWithCommand)
@@ -213,6 +227,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Somebody may have been in the settings.
         localNetwork = null
         localNetworkMayHaveChanged()
+        readSite(isAnew = true)
         ahead?.seen(true)
     }
 
@@ -223,7 +238,27 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         privateCover.rule.resumed()
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+        isUp = true
+        services.windowsUp.came(id)
+        isInFront(hasWindowFocus())
+    }
+
+    private var isUp = false
+
+    /** Resumed and with the keys. Android gives an answer before the one, and the other may come before or after it. */
+    private fun isInFront(hasFocus: Boolean) {
+        if (!hasFocus || !isUp) return
+        services.phoneQuestions.back(id)
+        services.pickedFiles.back(id)
+    }
+
     override fun onPause() {
+        isUp = false
+        services.windowsUp.left(id)
+        services.phoneQuestions.left(id)
+        services.pickedFiles.left(id)
         privateCover.rule.paused()
         super.onPause()
     }
@@ -232,9 +267,12 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         privateCover.rule.topmost(isTopResumedActivity)
         if (!isTopResumedActivity) return windows.unused(id)
+        if (windows.lastUsed != id) isWanted = true
         windows.used(id)
+        tellWanted()
         // The settings may have stood beside Plain, and then there is no [onStart]. The page comes by itself if they allow it now.
         if (saysLocalNetwork) lookAtLocalNetwork(::localNetworkNow)
+        readSite(isAnew = true)
         services.doorKeeper.windowInUse()
         firstFrame.after(::lookAtBrowserRole)
     }
@@ -333,6 +371,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         privateCover.windowFocus(hasFocus)
+        if (!hasFocus) questionWatch?.losesFocus()
+        isInFront(hasFocus)
         if (!hasFocus) browserQuestion.losesFocus()
         tellKeys()
     }
@@ -530,6 +570,21 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (closed == null && why is Failed && why.closed != null) watched?.takeIf { it.id == id }?.let { tryAgain(it, why.failure) } else showBars()
     }
 
+    private fun openOwnSettings() {
+        Signposter.event(Signposts.openSettings)
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+    }
+
+    /** Where the person can change what keeps [permission] from Plain: its own page, or the switch for the whole phone. */
+    private fun openSettings(permission: SitePermission) {
+        if (permission != SitePermission.Location) return openOwnSettings()
+        lifecycleScope.launch {
+            if (services.access.state(SystemFeature.LOCATION, mayExplain = false) != AccessState.SWITCHED_OFF) return@launch openOwnSettings()
+            Signposter.event(Signposts.openSettings)
+            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: ActivityNotFoundException) { openOwnSettings() }
+        }
+    }
+
     internal val browserQuestion = BrowserQuestion(TimeSource.Monotonic, ::openDefaultApps)
     private val browserAnswer = registerForActivityResult(StartActivityForResult()) {
         browserQuestion.answered(isYes = it.resultCode == RESULT_OK)
@@ -547,8 +602,6 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     } catch (_: RuntimeException) { }
 
     private fun lookAtBrowserRole() { lifecycleScope.launch { services.defaultBrowser.refresh() } }
-
-    private fun openOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
 
     private fun troubleState(trouble: EngineTrouble) = when (trouble) {
         is EngineTrouble.TooOld -> PageStateView.State(
@@ -570,6 +623,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         showBars()
     }
 
+    /** The person came here from another window, and the engine has not heard it. */
+    private var isWanted = false
+
+    private fun tellWanted() {
+        if (!isWanted || watched == null) return
+        isWanted = false
+        engines?.isWanted()
+    }
+
     private fun showPages() {
         if (engines != null && !followsChoices) {
             followsChoices = true
@@ -577,16 +639,103 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
         // Before the first frame there is no engine, and nobody may ask for one: the bar shows what the store knows. Nor does a page of the other mode come into this screen.
         val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
-        engines?.show(shown)
         val tab = shown.firstOrNull()
-        if (tab !== watched) {
-            watched = tab
+        val isAnother = tab !== watched
+        // First: what waited for this window goes on at once, and may have something to say in it.
+        watched = tab
+        engines?.show(shown)
+        tellWanted()
+        if (isAnother) {
             unwatch()
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
             if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
         showBars()
     }
+
+    // --- What its pages ask ---
+
+    internal val prompts = PagePrompts({ screen.context }) { !isFinishing && !isDestroyed }
+    private fun <I, O, A : Any> Awaited<A>.register(key: String, contract: ActivityResultContract<I, O>, answer: (O) -> A): ActivityResultLauncher<I> {
+        lateinit var launcher: ActivityResultLauncher<I>
+        launcher = activityResultRegistry.register(key, contract) {
+            came(id, key, answer(it))
+            // Later: the registry is still at work with this key.
+            window.decorView.post { launcher.unregister() }
+        }
+        return launcher
+    }
+
+    private fun phoneQuestion(key: String) = services.phoneQuestions.register(key, RequestMultiplePermissions()) { it.isNotEmpty() }
+    private fun otherApp(key: String) = services.pickedFiles.register(key, StartActivityForResult()) { it }
+
+    internal enum class Asked { Nobody, Shown, Unseen }
+
+    private var questionWatch: QuestionWatch? = null
+
+    /** Android's own question. Returns when it is over. Unseen: Android answered by itself. */
+    internal suspend fun askAndroid(permissions: List<String>): Asked {
+        val watch = QuestionWatch(TimeSource.Monotonic, hasWindowFocus())
+        questionWatch = watch
+        val answer = services.phoneQuestions.answer(id) {
+            phoneQuestion(it).launch(permissions.toTypedArray())
+            privateCover.rule.ourSheetOpens()
+        }
+        return if ((answer as? Awaited.Answer.Came)?.it != true) Asked.Nobody else if (watch.wasShown()) Asked.Shown else Asked.Unseen
+    }
+
+    /** What another app answers to [intent]. */
+    internal suspend fun answerOf(intent: Intent): Awaited.Answer<ActivityResult> = services.pickedFiles.answer(id) {
+        otherApp(it).launch(intent)
+        privateCover.rule.ourSheetOpens()
+    }
+
+    /** Why a page got nothing. False: it has no words, or its page is not on the screen. */
+    internal fun tell(tab: EngineTab, notice: AccessNotice): Boolean {
+        val words = notice.message?.read(::localizedString)?.takeIf { tab === watched } ?: return false
+        Signposter.event(Signposts.systemAccessNotice)
+        val settings = Toast.Button(getString(Words.string.s_settings_74a883a0)).takeIf { notice.opensSettings }
+        screen.say(Toast(words, button = settings, action = ::openOwnSettings), isFailure = true)
+        return true
+    }
+
+    /** No app of the phone takes the link that was tapped. */
+    internal fun tellNothingOpened(tab: EngineTab) { if (tab === watched) screen.say(Toast(getString(Words.string.s_couldnt_open_this_link_4f9efbe3)), isFailure = true) }
+
+    /** What the site on screen asked for, as the sheet will show it. */
+    internal var sitePermissions = emptyMap<SitePermission, SitePermissionValue>()
+        private set
+    private var siteOf: Pair<TabID, String>? = null
+    private var siteRead: Job? = null
+
+    /** @param isAnew it may have changed, though the site is the same */
+    internal fun readSite(isAnew: Boolean = false) {
+        val tab = watched
+        val site = tab?.state?.value?.address?.let { PermissionSite.of(it, it) }
+        val now = site?.let { tab.id to it }
+        if (now == siteOf && !isAnew) return
+        if (now != siteOf) sitePermissions = emptyMap()
+        siteOf = now
+        siteRead?.cancel()
+        if (now == null) return
+        siteRead = lifecycleScope.launch {
+            val permissions = services.permissions
+            permissions.lookAgain(tab)
+            // Its rows are not there while the database does not open.
+            sitePermissions = try { permissions.values(tab, site) } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch }
+            showBars()
+        }
+    }
+
+    private fun choose(choice: SiteChoice.Permission, of: PageOrigin) {
+        val tab = watched ?: return
+        val site = PermissionSite.of(of.address, of.address) ?: return
+        Signposter.event(Signposts.sitePermissionChange)
+        services.permissions.choose(choice.isAllowed, choice.of, site, tab)
+    }
+
+    /** The site may have another answer. */
+    internal fun siteChanged(site: String, isPrivate: Boolean) { if (siteOf?.second == site && watched?.isPrivate == isPrivate) readSite(isAnew = true) }
 
     // --- Its bars ---
 
@@ -609,6 +758,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
         ahead?.loads(state.condition == PageCondition.Loading)
         val notSecure = page?.security == PageSecurity.NotSecure
+        readSite()
         factsOf = page?.address ?: shown?.url
         facts = siteFacts(factsOf)
         screen.show(
@@ -688,6 +838,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun newTab() { windows.store.open(window = id, isPrivate = isPrivate) }
         /** The others come with the steps that bring their rows (`SiteSettingsItem.waitsFor`). */
         override fun site(choice: SiteChoice, of: PageOrigin) {
+            if (choice is SiteChoice.Permission) return choose(choice, of)
+            if (choice is SiteChoice.PhoneSettings) return openSettings(choice.of)
             val sites = services.blocking
             when (choice) {
                 is SiteChoice.Blocking -> Signposter.interval(Signposts.contentBlockingSiteToggle) { sites.blockingOff.set(of.host, isIn = !choice.isOn, isPrivate) }
@@ -703,7 +855,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun siteFacts(address: String?): SiteFacts {
         if (engines == null || address == null) return SiteFacts()
         val on = services.blocking.on(PageOrigin.of(address), isPrivate)
-        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway)
+        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, permissions = sitePermissions)
     }
 
     /** The page's title heads the system's sheet. A page that failed has only the address that was tried. */
@@ -946,12 +1098,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.keep()
         search.closed()
         privateCover.end()
-        engines?.leave()
+        engines?.leave(isForGood = isFinishing)
         window.decorView.viewTreeObserver.removeOnDrawListener(frames)
         windows.destroyed(this, id, isFinishing, isEndedByApp, isChangingConfigurations)
         // Who still waits for a sheet to go would hold this window.
         screen.replaced()
-        if (isFinishing) services.windowClosed(taskId)
+        if (isFinishing) {
+            services.windowsUp.end(id)
+            services.phoneQuestions.end(id)
+            services.pickedFiles.end(id)
+            services.windowClosed(taskId)
+        }
         super.onDestroy()
     }
 

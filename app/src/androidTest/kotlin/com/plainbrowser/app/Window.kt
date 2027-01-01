@@ -1,5 +1,6 @@
 package com.plainbrowser.app
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -31,6 +32,14 @@ import org.junit.Assume.assumeTrue
 internal val instrumentation: Instrumentation get() = InstrumentationRegistry.getInstrumentation()
 internal val automation: UiAutomation get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
 internal val windows: WindowRegistry get() = (instrumentation.targetContext.applicationContext as PlainApplication).services.windows
+
+/** What a screen reader sees of every window, those of Android and of other apps too. Without the flag it sees none. */
+internal fun roots(): List<AccessibilityNodeInfo> {
+    val all = AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+    val info = automation.serviceInfo
+    if (info.flags and all == 0) automation.serviceInfo = info.apply { flags = flags or all }
+    return automation.windows.mapNotNull { it.root }
+}
 
 internal fun <T> onMain(work: () -> T): T {
     var result: Result<T>? = null

@@ -29,7 +29,8 @@ Lifecycle	LifecycleTests/anInlineReplyInAKilledProcess	M7.2	waits
 Lifecycle	LifecycleTests/aCountdownAnswerInAKilledProcess	M19.3	waits
 Lifecycle	LifecycleTests/forcedPeriodicWorkInAKilledProcess	M7.2	waits
 Lifecycle	LifecycleTests/oneRunUnderTheMemoryLimiter	F5.5	waits
-API 35	Api35Tests/runtimePermissionsWithoutLocalNetwork	P3-15	waits
+API 35	AndroidsQuestionOnThePhoneTest/aNoAndThenAYesForTheCamera	P3-15	on
+API 35	AndroidsQuestionOnThePhoneTest/whatTheSettingsTookAwayNeedsTheSettings	P3-15	on
 API 35	Api35Tests/predictiveBack	A1.3	on
 API 35	Api35Tests/haptics	P3-07	on
 API 35	Api35Tests/passkeys	O1.1	waits

@@ -37,10 +37,8 @@ activity	com.google.android.gms.common.api.GoogleApiActivity	full	closed	E14	com
 meta-data	com.google.android.gms.version=@integer/google_play_services_version	full	-	E14	the version of Play services that its library needs
 receiver	com.plainbrowser.app.OwedTestReceiver	full+debug	android.permission.DUMP	A1.2	goes with 05 M7.2
 
-permission	android.permission.POST_NOTIFICATIONS	debug,traffic,benchmark	-	F4.1	PermissionActivity asks for it
 profileable	shell=true	traffic,benchmark	-	F4.1	the shell may measure it
 activity	com.plainbrowser.app.PerfReferenceActivity	debug,traffic,benchmark	android.permission.DUMP	A1.4	what Plain's own start is measured against
-activity	com.plainbrowser.app.PermissionActivity	debug,traffic,benchmark	android.permission.DUMP	F4.6	goes with 03 P3-15: until then no page brings up Android's question or a dialog
 alias	com.plainbrowser.app.TestEntry	debug,traffic,benchmark	android.permission.DUMP	F4.1	
 provider	com.plainbrowser.app.ProbeProvider	debug,traffic,benchmark	android.permission.DUMP	F4.1	
 activity	com.plainbrowser.app.TokensActivity	dev+full+debug	open	P3-01	the design tokens

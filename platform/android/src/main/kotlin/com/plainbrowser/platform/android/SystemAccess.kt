@@ -77,37 +77,40 @@ class SystemAccess internal constructor(
 
     suspend fun state(feature: SystemFeature, mayExplain: Boolean): AccessState = scripted[feature] ?: withContext(turn) { read(feature, mayExplain) }
 
-    /** After Android's question for [feature] was answered, or answered itself. */
-    suspend fun answered(feature: SystemFeature, mayExplain: Boolean): AccessState = scripted[feature] ?: withContext(turn) { read(feature, mayExplain, wasAsked = true) }
+    /**
+     * After Android's question for [feature] was answered, or answered itself.
+     *
+     * @param wasShown false: no question came up. A no is then the settings', where somebody may have taken away what was given
+     */
+    suspend fun answered(feature: SystemFeature, mayExplain: Boolean, wasShown: Boolean = true): AccessState = scripted[feature] ?: withContext(turn) { read(feature, mayExplain, if (wasShown) listOf(::asked) else listOf(::asked, ::refused)) }
 
-    private fun read(feature: SystemFeature, mayExplain: Boolean, wasAsked: Boolean = false): AccessState = when (feature) {
-        SystemFeature.CAMERA -> if (phone.isCameraOffByPolicy) BLOCKED_BY_POLICY else permission(feature, mayExplain, wasAsked)
-        SystemFeature.MICROPHONE, SystemFeature.LOCAL_NETWORK -> permission(feature, mayExplain, wasAsked)
-        SystemFeature.LOCATION -> permission(feature, mayExplain, wasAsked).let { if (it == ALLOWED && !phone.isLocationOn) SWITCHED_OFF else it }
+    private fun read(feature: SystemFeature, mayExplain: Boolean, learned: List<(SystemFeature) -> String> = emptyList()): AccessState = when (feature) {
+        SystemFeature.CAMERA -> if (phone.isCameraOffByPolicy) BLOCKED_BY_POLICY else permission(feature, mayExplain, learned)
+        SystemFeature.MICROPHONE, SystemFeature.LOCAL_NETWORK -> permission(feature, mayExplain, learned)
+        SystemFeature.LOCATION -> permission(feature, mayExplain, learned).let { if (it == ALLOWED && !phone.isLocationOn) SWITCHED_OFF else it }
         // Adding a picture of our own to the gallery needs no permission. Only a write that fails brings a notice.
         SystemFeature.SAVING_PICTURES -> ALLOWED
         SystemFeature.NETWORK -> if (phone.isNetworkClosed) DENIED else ALLOWED
         SystemFeature.DICTATION -> when {
             !phone.hasOnDeviceRecognizer -> NO_RECOGNIZER
             !phone.seesRecognizer -> CANNOT_RUN_NOW
-            else -> permission(SystemFeature.MICROPHONE, mayExplain, wasAsked)
+            else -> permission(SystemFeature.MICROPHONE, mayExplain, learned)
         }
     }
 
-    private fun permission(feature: SystemFeature, mayExplain: Boolean, wasAsked: Boolean): AccessState {
+    private fun permission(feature: SystemFeature, mayExplain: Boolean, learned: List<(SystemFeature) -> String>): AccessState {
         if (phone.isGranted(feature)) {
             // Android may take it back by itself, after "only this time" or months without use, and then asks as if for the first time.
             remember(known() - asked(feature) - refused(feature))
             return ALLOWED
         }
-        val asked = if (wasAsked) setOf(asked(feature)) else emptySet()
         if (phone.isRevokedByPolicy(feature)) return BLOCKED_BY_POLICY
         // Android wants us to explain after the first refusal, and no more after the last one.
         if (mayExplain) {
             remember(known() + asked(feature) + refused(feature))
             return DENIED
         }
-        remember(known() + asked)
+        remember(known() + learned.map { it(feature) })
         return when {
             refused(feature) in known() -> DENIED_FOR_GOOD
             // Asked, and closed without an answer: it asks again.

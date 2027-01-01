@@ -43,7 +43,7 @@ class BrowserQuestionTests {
         for (hasFocus in listOf(true, false)) {
             asks(hasFocus)
             question.losesFocus()
-            clock += 100.milliseconds
+            clock += 300.milliseconds
             question.answered(isYes = false)
         }
         assertEquals(0, lists)
@@ -75,10 +75,12 @@ class BrowserQuestionTests {
         asks()
         question.losesFocus()
         asks()
+        clock += 2.seconds
         question.answered(isYes = false)
         assertEquals("the second tap asked again", 1, launches)
         assertEquals("the second tap changed the first question", 0, lists)
         asks()
+        clock += 2.seconds
         question.answered(isYes = false)
         assertEquals("the focus of the one before", 1, lists)
     }

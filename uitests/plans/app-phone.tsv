@@ -6,6 +6,8 @@ scripts/autofill-emulator.sh	-	37.2,35	15	-
 scripts/link-router-phone.sh	-	37.2,35	230	-
 scripts/pages-phone.sh	-	37.2	220	phone:35 has WebView 124, and no page opens below 147. aNetworkThatIsClosedToPlain switches Android's firewall: on an emulator alone, never on the Pixel
 scripts/haptics-phone.sh	-	37.2,35	30	on 35 noPageMovesThePhone is skipped and says so: WebView 124 opens no page
+scripts/questions-phone.sh	android	37.2,35	20	-
+scripts/questions-phone.sh	pages	37.2	120	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	WebViewContractTests -e private true	37.2	140	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	EngineContractTests,WebViewContractTests -e optional missing	37.2	140	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	gate abcde	37.2	85	phone:35 has WebView 124, and no page opens below 147

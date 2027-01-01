@@ -9,14 +9,21 @@
     <style name="Theme.Plain" parent="Base.Theme.Plain">
         <item name="android:windowBackground">@color/plain_background</item>
         <item name="android:colorBackground">@color/plain_background</item>
+        <item name="android:colorBackgroundFloating">@color/plain_background</item>
         <item name="android:windowSplashScreenBackground">@color/plain_background</item>
         <item name="android:colorAccent">@color/plain_accent</item>
         <!-- No field of Plain wears Android's line, and loading and drawing it takes 7 ms of the first frame (docs/perf-log.md, 2026-12-29). An overlay of Android's brings it back. -->
         <item name="android:editTextBackground">@null</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.Plain.Dialog</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <!-- The questions of pages. Its ground and its ink are those of the window that asks, private or not. -->
+    <style name="ThemeOverlay.Plain.Dialog" parent="android:ThemeOverlay.Material.Dialog.Alert">
+        <item name="android:dialogCornerRadius">28dp</item>
     </style>
 
     <!-- A door shows nothing of its own: no starting window, and a clear one with clear bars. Android slides it over what is there, and any part of it that has a colour
@@ -66,6 +73,7 @@
         <item name="plainPrivate">true</item>
         <item name="android:windowBackground">@color/plain_coal</item>
         <item name="android:colorBackground">@color/plain_coal</item>
+        <item name="android:colorBackgroundFloating">@color/plain_coal</item>
         <item name="android:colorAccent">@color/plain_coal_ink</item>
         <item name="android:editTextBackground">@null</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -81,6 +89,7 @@
         <item name="plainPrivate">false</item>
         <item name="android:windowBackground">@color/plain_background</item>
         <item name="android:colorBackground">@color/plain_background</item>
+        <item name="android:colorBackgroundFloating">@color/plain_background</item>
         <item name="android:colorAccent">@color/plain_accent</item>
         <item name="android:editTextBackground">@null</item>
     </style>

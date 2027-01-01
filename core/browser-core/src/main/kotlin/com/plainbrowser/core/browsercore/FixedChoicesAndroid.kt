@@ -81,11 +81,6 @@ val FixedChoices.recentsWordDoubt get() = 500.milliseconds
 /** On a slow phone the focus may go later than that. Until then it covers the window again; after it, what takes the focus has nothing to do with the word. */
 val FixedChoices.recentsWordLate get() = 2.seconds
 
-/**
- * Android's question for the default browser that is refused sooner than this was not shown. No person reads and answers in that time; on an emulator a silenced one was over in 17 ms.
- * Only where the focus says nothing: a slower phone takes longer.
- */
-val FixedChoices.browserQuestionShortest get() = 300.milliseconds
 
 /** In a burst that never pauses the window comes after this long. A person who sees nothing for longer taps again. */
 val FixedChoices.doorWait get() = 200.milliseconds
@@ -297,6 +292,9 @@ val FixedChoices.popupWindow get() = 2.seconds
 val FixedChoices.dialogLimit get() = 5
 val FixedChoices.dialogWindow get() = 20.seconds
 
+/** So much of a page's own text, by its `length`, goes into a dialog, or into what another app is asked: more would hold up the screen, or be too much for Android to carry. */
+val FixedChoices.pageTextLimit get() = 10_000
+
 /** How far a copy of an account key may go from the phone that holds it (docs/plan/04, D3). */
 enum class KeyReach {
     ThisPhone,
@@ -396,3 +394,6 @@ val FixedChoices.pageSheetChipScale get() = 0.85f
  * keeps for the person's own. That rests on the engine: `WebViewHeldPopupsTests` looks at it in each new WebView. If one fails, false: such a pop-up is then held back and told.
  */
 val FixedChoices.popupsLeadAnywhere get() = true
+
+/** An answer of Android's that comes sooner is its own: no person reads and taps so fast. On emulators a silent one was over in 17 to 73 ms. */
+val FixedChoices.androidQuestionShortest get() = 300.milliseconds

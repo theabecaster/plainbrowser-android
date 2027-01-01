@@ -351,6 +351,21 @@ class CommandTests {
         }
     }
 
+    /** So a turned window is not one that the person came to. */
+    @Test fun theLastOneUsedStaysItWhileItIsMadeAnew() = test {
+        process {
+            val old = Screen(1)
+            val window = comes(old)
+            registry.used(window)
+            registry.unused(window)
+            registry.destroyed(old, window, isFinishing = false, byApp = false, isChanging = true)
+            assertEquals(window, registry.lastUsed)
+            val other = comes(Screen(2), isNewWindow = true)
+            registry.used(other)
+            assertEquals(other, registry.lastUsed)
+        }
+    }
+
     /** Android makes it anew: what waits stays its own, whichever window comes meanwhile. One that never comes back holds it for ten seconds. */
     @Test fun aWindowBeingMadeAnew() = test {
         for (comesBack in listOf(true, false)) process {

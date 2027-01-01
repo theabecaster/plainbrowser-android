@@ -10,11 +10,10 @@ import kotlin.time.TimeSource
 
 /** What a page asks the person, or tells them, outside of itself. The shell has the words. */
 enum class PageWord {
-    /** "Open this link in another app?" */
-    AsksForAnotherApp,
     /** "Couldn't open this link" */
     NothingOpened,
     /** Those of [PageQuestion]. */
+    AsksForAnotherApp,
     Says,
     Confirms,
     WantsText,
@@ -29,8 +28,6 @@ enum class PageWord {
 
 /** What the shell does for the page of a tab that is on the screen. Main thread. */
 interface TabShell {
-    /** @param answer comes once, and later: true if the person said yes. A question that cannot be shown is a no */
-    fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit)
     fun tell(tab: EngineTab, word: PageWord)
 
     /**
@@ -45,6 +42,9 @@ interface TabShell {
      * @return false: it has no place there, and is closed
      */
     fun opened(tab: EngineTab, from: EngineTab): Boolean
+
+    /** [tab] is the one, or one of the two, that its window shows, or will show once it is there again. */
+    fun isInFront(tab: EngineTab): Boolean
 
     /** The page of [tab] closes itself. Only one that a page opened may. */
     fun wantsToClose(tab: EngineTab)
@@ -82,7 +82,7 @@ interface TabShell {
 }
 
 /** The links of one view's pages that lead out of Plain (docs/plan/02, WE-016). Main thread. */
-internal class PageExits(clock: TimeSource, private val shell: TabShell, private val shown: () -> EngineTab?) {
+internal class PageExits(clock: TimeSource, private val shell: TabShell, private val asks: PageAsks, private val shown: () -> EngineTab?) {
     private val gate = OutsideGate(clock)
     private var arrival = 0L
 
@@ -146,7 +146,9 @@ internal class PageExits(clock: TimeSource, private val shell: TabShell, private
                 gate.spend()
                 val asked = arrival
                 if (!gate.mayAsk(hasGesture, tab.outsideQuestions)) return fallBack(tab, action.fallback, settled)
-                shell.ask(tab, PageWord.AsksForAnotherApp) { isYes ->
+                asks.ask(PageQuestion.LeavesPlain()) { isYes ->
+                    // Nobody answers any more. A window that was opened for this link alone closes.
+                    if (isYes == null) return@ask settled()
                     // The page that asked is gone, and the person is somewhere else.
                     if (shown() !== tab || arrival != asked) return@ask
                     if (isYes) return@ask open(tab, address, action.fallback, settled)

@@ -41,16 +41,16 @@ class WebViewPoolTests {
             window.show(listOf(tab))
             return true
         }
+        override fun isInFront(tab: EngineTab) = true
         override fun wantsToClose(tab: EngineTab) { said += "closes ${if (tab === child) "the window" else "another"}" }
         override fun openOutside(tab: EngineTab, address: String) = true.also { said += "opens $address" }
-        override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) { said += "asks $word" }
-        override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}.also { answer(question.unasked) }
+        override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}.also { said += "asks ${question.word}"; answer(question.unasked) }
         override fun tell(tab: EngineTab, word: PageWord) { said += "tells $word" }
         override fun pressed(tab: EngineTab, element: PressedElement) { said += "pressed" }
         override val searchEngine = null
         var owned: String? = null
         override fun openInApp(tab: EngineTab, address: String) = (address == owned).also { if (it) said += "app $address" }
-        override val permissions get() = error("no page asks here")
+        override val permissions = NoShell.permissions
         val allowed = hashSetOf<String>()
         override val popupSites = SiteLists(object : SiteList {
             override fun contains(site: String) = site in allowed

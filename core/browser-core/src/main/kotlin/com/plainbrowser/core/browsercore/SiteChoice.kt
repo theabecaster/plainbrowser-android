@@ -32,8 +32,8 @@ sealed class SiteChoice(val haptic: HapticKind? = HapticKind.Selection) {
     data object AppearanceForAllSites : SiteChoice()
     data class Popups(val isAllowed: Boolean) : SiteChoice()
     data class Permission(val of: SitePermission, val isAllowed: Boolean) : SiteChoice()
-    /** The phone keeps something from Plain, and only its settings change that. */
-    data object PhoneSettings : SiteChoice(null)
+    /** The phone keeps [of] from Plain, and only its settings change that. */
+    data class PhoneSettings(val of: SitePermission) : SiteChoice(null)
     data object HideItems : SiteChoice(null)
     data object ShowHiddenItems : SiteChoice()
 }

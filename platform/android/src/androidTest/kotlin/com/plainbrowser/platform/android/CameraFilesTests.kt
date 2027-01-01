@@ -1,8 +1,11 @@
 package com.plainbrowser.platform.android
 
 import android.content.ClipData
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Looper
+import android.os.Process
 import android.os.StrictMode
 import android.provider.OpenableColumns
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,6 +50,19 @@ class CameraFilesTests {
         assertTrue(other.exists())
         files.clear()
         assertFalse(other.exists())
+    }
+
+    /** Also where the camera never answered. */
+    @Test fun theRightToAFileEndsWithIt() {
+        val file = files.make(isVideo = false)
+        val address = files.address(file)
+        val right = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        val other = "com.android.shell"
+        fun may() = context.checkUriPermission(address, -1, Process.SHELL_UID, right) == PackageManager.PERMISSION_GRANTED
+        context.grantUriPermission(other, address, right)
+        assertTrue(may())
+        files.delete(file)
+        assertFalse(may())
     }
 
     /** Whatever address somebody writes, and also with a grant for all of the provider. */

@@ -1,0 +1,673 @@
+package com.plainbrowser.app
+
+import android.Manifest
+import android.app.Activity
+import android.app.Instrumentation.ActivityMonitor
+import android.app.Instrumentation.ActivityResult
+import android.app.LocaleManager
+import android.content.ClipData
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.net.Uri
+import android.os.LocaleList
+import android.os.Process
+import android.os.SystemClock
+import android.provider.MediaStore
+import android.provider.Settings
+import android.text.method.PasswordTransformationMethod
+import android.util.Base64
+import android.view.Choreographer
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.Window
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
+import android.webkit.WebView
+import android.widget.EditText
+import android.widget.TextView
+import androidx.activity.result.ActivityResult as AndroidXResult
+import androidx.core.view.descendants
+import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.FileAsk
+import com.plainbrowser.core.browsercore.FileChooser
+import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.core.browsercore.SitePermissionValue
+import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.strings.R as Words
+import java.io.FileNotFoundException
+import java.net.BindException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.UUID
+import kotlin.concurrent.thread
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** What a page asks for, from the finger on it to its answer: a site's permission with Android's own question, and files. Real pages, on an emulator. */
+@RunWith(AndroidJUnit4::class)
+class PageQuestionsOnThePhoneTest {
+    private lateinit var window: BrowserActivity
+    private val app get() = instrumentation.targetContext
+    private var port = aFreePort()
+    private val site get() = "http://127.0.0.1:$port"
+    private var server: AutoCloseable? = null
+    private val made = mutableListOf<Uri>()
+
+    @Before fun begin() {
+        window = start("TestEntry", Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf(TestIsolation.IN_MEMORY))
+        // Android may make the first window of a test anew for the language that the one before gave back.
+        speaks(null)
+    }
+
+    @After fun end() {
+        server?.close()
+        for (uri in made) app.contentResolver.delete(uri, null, null)
+        onMain {
+            for (each in windows.store.windows) {
+                windows.store.closeAllTabs(each.id)
+                (windows.live(each.id) as BrowserActivity?)?.finishAndRemoveTask()
+            }
+        }
+    }
+
+    // --- The page and its window ---
+
+    private fun aFreePort() = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+
+    private fun open(html: String, isPrivate: Boolean = false): TabID {
+        server?.close()
+        // The engine may have a connection of the page before on it for a moment.
+        server = soon("the port is free") { try { HapticsOnThePhoneTest.Site(html, port) } catch (_: BindException) { null } }
+        val tab = onMain { windows.store.open(url = "$site/", window = window.id, isPrivate = isPrivate) }
+        eventually("the page is there", { titleNow(tab) }) { true.takeIf { titleNow(tab) == "ready" } }
+        return tab
+    }
+
+    private fun titleNow(tab: TabID) = "${windows.store.tabs[tab]?.title}"
+    private fun title(tab: TabID) = onMain { titleNow(tab) }
+    private fun says(tab: TabID, what: String, right: (String) -> Boolean) = try { eventually(what, { "the page says ${titleNow(tab)}" }) { titleNow(tab).takeIf(right) } } catch (late: IllegalStateException) {
+        picture("no-answer")
+        throw AssertionError("on the screen: ${texts()}", late)
+    }
+
+    /** Asks at each tap, and counts, so that two answers alike are two. The page's time may run while the person thinks. The fourth is allowed, and an emulator that knows no place is `late` or `lost`. */
+    private val asksForPlace = """<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>let n = 0;
+        onclick = () => { document.title = 'asks'; navigator.geolocation.getCurrentPosition(() => document.title = ++n + ' yes', (e) => document.title = ++n + ['', ' no', ' lost', ' late'][e.code], { timeout: n == 3 ? 8000 : 60000 }); };</script>"""
+
+    private fun input(attributes: String) = """<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><style>input{position:fixed;inset:0;width:100vw;height:100vh}</style><input type=file $attributes>
+        <script>let n = 0; const i = document.querySelector('input'); i.oncancel = () => document.title = ++n + ' none';
+        i.onchange = async () => document.title = ++n + ' ' + (await Promise.all([...i.files].map(async (f) => f.type + ':' + f.size))).join(' ');</script>"""
+
+    /**
+     * The launcher's bar can lie over a window that has just opened, and Android then drops a test's finger or refuses it: one that did not reach the window is put down again. Nor does
+     * the page get one that falls on its cover, which goes when it has drawn.
+     */
+    private fun tapPage() {
+        window.clearForPage()
+        eventually("the page is drawn") { true.takeIf { covers(window) == 0 } }
+        val ofWindow = window.window
+        val before = onMain { ofWindow.callback }
+        var isThere = false
+        onMain { ofWindow.callback = object : Window.Callback by before { override fun dispatchTouchEvent(event: MotionEvent) = before.dispatchTouchEvent(event).also { isThere = true } } }
+        try { soon("the finger reaches the window") { onceOnPage().let { true.takeIf { onMain { isThere } } } } } catch (never: IllegalStateException) {
+            picture("no-finger")
+            throw AssertionError("over Plain: ${shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it }}", never)
+        } finally { onMain { ofWindow.callback = before } }
+    }
+
+    private fun onceOnPage() {
+        val at = IntArray(2)
+        val page = onMain { pages(window).single { it.isShown && it.alpha == 1f }.also { it.getLocationOnScreen(at) } }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, at[0] + page.width / 2f, at[1] + page.height / 2f, 0)
+            try { instrumentation.sendPointerSync(event) } catch (_: IllegalArgumentException) { return } finally { event.recycle() }
+        }
+    }
+
+    /** Null: the phone's language. The next test's window must not be made anew for it. */
+    private fun speaks(language: String?) {
+        val languages = app.getSystemService(LocaleManager::class.java)
+        languages.applicationLocales = language?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
+        val wanted = language ?: languages.systemLocales[0].language
+        window = eventually("Plain speaks $wanted") { (windows.live(window.id) as BrowserActivity?)?.takeIf { it.resources.configuration.locales[0].language == wanted && it.firstFrame.isDrawn && it.window.decorView.isAttachedToWindow } }
+    }
+
+    // --- Plain's question ---
+
+    private fun question(): View? = WindowInspector.getGlobalWindowViews().firstOrNull { it.findViewById<View>(android.R.id.button1)?.isShown == true }
+    private fun message(): String? = question()?.findViewById<TextView>(android.R.id.message)?.text?.toString()
+    /** A key that comes before the question has the focus goes to the window under it. */
+    private fun asked(): String = try { eventually("Plain asks", { windows.store.selectedTabID(window.id)?.let(::titleNow) ?: "no page" }) { message()?.takeIf { question()?.hasWindowFocus() == true } } } catch (late: IllegalStateException) {
+        picture("no-question")
+        throw late
+    }
+    private fun answer(isYes: Boolean) = onMain { assertTrue(question()!!.findViewById<View>(if (isYes) android.R.id.button1 else android.R.id.button2).performClick()) }
+    private fun nobodyAsks() = onMain { assertEquals("no question of Plain's", null, question()) }
+    private fun kept() = tab(onMain { windows.store.selectedTabID(window.id)!! }).let { runBlocking(Dispatchers.Main) { services.permissions.values(it, site) } }
+    private val services get() = (app.applicationContext as PlainApplication).services
+    private fun tab(id: TabID) = onMain { services.browser().pages.tab(id)!! }
+
+    private fun picture(name: String) {
+        instrumentation.waitForIdleSync()
+        fun now() = automation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        // Nothing says when Android has moved a dialog in, but then the screen stands still.
+        var last = now()
+        val still = soon("the screen stands still") { now().let { next -> next.takeIf { it.sameAs(last) }.also { last = next } } }
+        val file = app.getExternalFilesDir("questions")!!.resolve("$name.png")
+        file.outputStream().use { assertTrue(still.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+
+    /** Android's own search by id does not see into the sheet, which is Compose. */
+    private fun node(id: String) = checkNotNull(waitFor {
+        automation.clearCache()
+        roots().flatMap(::below).firstOrNull { it.viewIdResourceName == id }
+    }) { "no $id among ${texts()}" }
+
+    /** Android gives a permission once in a process, for to take it back ends the process. So this is one long way. */
+    @Test fun theSiteThenAndroidThenThePage() {
+        val tab = open(asksForPlace)
+        tapPage()
+        assertEquals(app.getString(Words.string.s_allow_to_use_your_location_4da61eec, "127.0.0.1:$port"), asked())
+        picture("site")
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        says(tab, "Back is a no for this once") { it == "1 no" }
+        assertEquals(emptyMap<Any, Any>(), kept())
+        tapPage()
+        val _ = asked()
+        answer(false)
+        says(tab, "a no") { it == "2 no" }
+        assertEquals(mapOf(SitePermission.Location to SitePermissionValue.NOT_ALLOWED_HERE), kept())
+        tapPage()
+        says(tab, "the same no") { it == "3 no" }
+        nobodyAsks()
+
+        openMenu()
+        picture("menu")
+        assertTrue("the row says it: ${texts()}", texts().any { "Not Allowed Here" in it })
+        assertTrue(node("menu.permission.location").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        soon("the site may") { true.takeIf { kept() == mapOf(SitePermission.Location to SitePermissionValue.ALLOWED) } }
+
+        tapPage()
+        val _ = node(ALLOW)
+        // The window goes under Android's question, and the answer reaches the page all the same.
+        val old = window
+        onMain { old.recreate() }
+        assertTrue(node(ALLOW).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        window = eventually("the next Activity") { (windows.live(old.id) as BrowserActivity?)?.takeIf { it !== old && it.firstFrame.isDrawn } }
+        note("the place: " + says(tab, "Plain may, and so the page may") { it in listOf("4 yes", "4 lost", "4 late") })
+        assertEquals(PackageManager.PERMISSION_GRANTED, app.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION))
+        nobodyAsks()
+
+        openMenu()
+        assertTrue(node("menu.permission.location").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        says(tab, "the page is loaded again without it") { it == "ready" }
+        tapPageThatComesAgain(tab)
+        says(tab, "taken back") { it == "1 no" }
+        nobodyAsks()
+    }
+
+    /** Android gives its last no to the next Activity before that has its page, and the person still reads why. */
+    @Test fun aLastNoIsToldInTheNextWindow() {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>let n = 0;
+            onclick = () => navigator.mediaDevices.getUserMedia({ audio: true }).then(() => document.title = ++n + ' yes', (e) => document.title = ++n + ' ' + e.name);</script>""")
+        tapPage()
+        val _ = asked()
+        answer(true)
+        assertTrue(node(DENY).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        says(tab, "a no") { it == "1 NotAllowedError" }
+        tapPage()
+        val _ = node(DENY_FOR_GOOD)
+        val old = window
+        onMain { old.recreate() }
+        assertTrue(node(DENY_FOR_GOOD).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        window = eventually("the next Activity") { (windows.live(old.id) as BrowserActivity?)?.takeIf { it !== old && it.firstFrame.isDrawn } }
+        soon("the next window says why") { true.takeIf { texts().any { "Microphone is off for Plain" in it } } }
+        says(tab, "the last no") { it == "2 NotAllowedError" }
+    }
+
+    private fun <T : Any> soon(what: String, value: () -> T?): T = checkNotNull(waitFor(value)) { what }
+
+    /** The sheet stays as it was when it opened, and what a page asked for is known a moment later. */
+    private fun rowIsKnown() = soon("Site Settings know it") { true.takeIf { onMain { window.sitePermissions.isNotEmpty() } } }
+
+    private fun openMenu() {
+        val _ = rowIsKnown()
+        window.openSheet()
+        assertTrue(node("menu.siteSettings").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    /** A question goes with its tab, and comes again with it. */
+    @Test fun aQuestionIsOfItsTab() {
+        val tab = open(asksForPlace)
+        tapPage()
+        val _ = asked()
+        val other = onMain { windows.store.open(window = window.id) }
+        eventually("it goes with its page") { true.takeIf { question() == null } }
+        onMain { windows.store.select(tab) }
+        val _ = asked()
+        window = window.madeAnew()
+        val _ = asked()
+        answer(false)
+        says(tab, "it has its answer") { it == "1 no" }
+        onMain { windows.store.close(other) }
+    }
+
+    @Test fun inBothModesAndBothLanguages() {
+        try {
+            for (language in listOf("en", "es")) {
+                speaks(language)
+                // Another site, for this one has its answer.
+                port = aFreePort()
+                for (isPrivate in listOf(false, true)) {
+                    val tab = open(asksForPlace, isPrivate)
+                    tapPage()
+                    val _ = asked()
+                    picture("site-$language${if (isPrivate) "-private" else ""}")
+                    val captured = onMain { question()!!.rootView.importantForContentCapture }
+                    assertEquals("private: $isPrivate", isPrivate, captured == View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS)
+                    answer(false)
+                    says(tab, "a no") { it == "1 no" }
+                    val _ = rowIsKnown()
+                    window.openSheet()
+                    picture("sheet-$language${if (isPrivate) "-private" else ""}")
+                    assertTrue(node("menu.siteSettings").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                    val _ = node("menu.permission.location")
+                    picture("menu-$language${if (isPrivate) "-private" else ""}")
+                }
+            }
+        } finally { speaks(null) }
+    }
+
+    // --- What a page says, and another app ---
+
+    private fun <V : View> inQuestion(kind: Class<V>): List<V> = onMain { (question() as ViewGroup).descendants.filterIsInstance(kind).filter { it.isShown }.toList() }
+    private val dialogTitle get() = inQuestion(TextView::class.java).first().text.toString()
+    private fun fields() = inQuestion(EditText::class.java)
+
+    @Test fun aPageSaysAndConfirms() {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>let n = 0;
+            const all = [() => alert('one'), () => confirm('two'), () => confirm('three'), () => confirm('four')];
+            onclick = () => { const said = all[n](); document.title = ++n + ' ' + said; };</script>""")
+        fun next(text: String) {
+            tapPage()
+            assertEquals(text, asked())
+            assertEquals("the site stands above", "127.0.0.1:$port", dialogTitle)
+        }
+        next("one")
+        picture("says")
+        answer(true)
+        says(tab, "alert") { it == "1 undefined" }
+        next("two")
+        picture("confirms")
+        answer(true)
+        says(tab, "OK") { it == "2 true" }
+        next("three")
+        answer(false)
+        says(tab, "Cancel") { it == "3 false" }
+        next("four")
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        says(tab, "Back is Cancel") { it == "4 false" }
+    }
+
+    @Test fun aPageWantsText() {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>let n = 0;
+            const all = [() => prompt('one', 'given'), () => prompt('two', ''), () => prompt('three', 'x')];
+            onclick = () => { const said = all[n](); document.title = ++n + ' ' + said; };</script>""")
+        fun next(text: String) {
+            tapPage()
+            assertEquals(text, asked())
+        }
+        next("one")
+        assertEquals("given", fields().single().text.toString())
+        picture("wants-text")
+        fields().single().let { onMain { it.setText("typed") } }
+        // The keyboard drops one that comes while it still takes in the new text.
+        val _ = pressedUntil("the question goes", { onMain { question() == null } }) { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER) }
+        says(tab, "Return is OK") { it == "1 typed" }
+        next("two")
+        answer(true)
+        says(tab, "an empty text is one, and the engine trims a title") { it == "2" }
+        next("three")
+        answer(false)
+        says(tab, "Cancel is none") { it == "3 null" }
+    }
+
+    private val asksForText = """<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>onclick = () => { const said = prompt('Name?', 'given'); document.title = 'got ' + said; };</script>"""
+
+    /** Another language makes the screen anew, and an end of the Activity the whole window. */
+    @Test fun whatWasTypedGoesOnInTheNextWindow() {
+        try {
+            val tab = open(asksForText)
+            tapPage()
+            val _ = asked()
+            fields().single().let { onMain { it.setText("typed") } }
+            window = window.madeAnew()
+            val _ = asked()
+            assertEquals("typed", fields().single().text.toString())
+            fields().single().let { onMain { it.setText("typed more") } }
+            speaks("es")
+            soon("the question in the other language") { true.takeIf { onMain { question()?.findViewById<TextView>(android.R.id.button2)?.text?.toString() } == "Cancelar" } }
+            assertEquals("typed more", fields().single().text.toString())
+            picture("wants-text-anew")
+            assertEquals("the page has no answer yet", "ready", title(tab))
+            answer(true)
+            says(tab, "it has it") { it == "got typed more" }
+        } finally { speaks(null) }
+    }
+
+    /** Else its words could pass for Plain's own. */
+    @Test fun aBlankWindowSpeaksInTheNameOfItsOpener() {
+        val _ = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>onclick = () => { const next = window.open('about:blank'); next.setTimeout(() => next.confirm('Allow it?'), 1500); };</script>""")
+        tapPage()
+        assertEquals("Allow it?", asked())
+        assertEquals("127.0.0.1:$port", dialogTitle)
+        picture("blank-window")
+        answer(false)
+    }
+
+    @Test fun aWindowThatEndsAsksNothing() = onMain {
+        window.finish()
+        var isAnswered = false
+        val _ = window.prompts.says("https://a.com", "Hello") { isAnswered = true }
+        assertTrue(isAnswered)
+        val said = mutableListOf<String>()
+        val _ = window.prompts.allows("https://a.com", listOf(SitePermission.Camera), { said += "not shown" }) { said += "allows $it" }
+        val _ = window.prompts.leavesPlain({ said += "not shown" }) { said += "leaves $it" }
+        assertEquals("that is not the person's word", listOf("not shown", "not shown"), said)
+        assertEquals(null, question())
+    }
+
+    @Test fun aServerWantsAPassword() {
+        server?.close()
+        server = HapticsOnThePhoneTest.Site("<title>inside</title>", port, key = "Basic " + Base64.encodeToString("heron:secret".toByteArray(), Base64.NO_WRAP))
+        val tab = onMain { windows.store.open(url = "$site/", window = window.id) }
+        fun signs(user: String, password: String) {
+            val (name, secret) = fields()
+            onMain {
+                name.setText(user)
+                secret.setText(password)
+                assertTrue("the password is hidden", secret.transformationMethod is PasswordTransformationMethod)
+            }
+            answer(true)
+        }
+        val first = asked()
+        assertEquals("it says that the password goes in the clear", app.getString(Words.string.s_asks_you_to_sign_in_and_your_password_wo_98359495, "127.0.0.1"), first)
+        picture("sign-in")
+        signs("heron", "wrong")
+        val again = eventually("it asks again") { message()?.takeIf { it != first } }
+        assertEquals(app.getString(Words.string.s_that_user_name_or_password_didnt_work_45e25d4c) + "\n" + first, again)
+        picture("sign-in-again")
+        signs("heron", "secret")
+        says(tab, "it lets them in") { it == "inside" }
+        nobodyAsks()
+    }
+
+    @Test fun aLinkForAnAppThatNobodyHas() {
+        val _ = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><a href="plain-nobody://x" style="position:fixed;inset:0">Go</a>""")
+        tapPage()
+        assertEquals(app.getString(Words.string.s_open_this_link_in_another_app_e5f7e29c), asked())
+        picture("another-app")
+        answer(false)
+        eventually("the question has gone") { true.takeIf { question() == null } }
+        tapPage()
+        val _ = asked()
+        answer(true)
+        val words = app.getString(Words.string.s_couldnt_open_this_link_4f9efbe3)
+        soon("Plain says that none took it") { true.takeIf { texts().any { words in it } } }
+        picture("nothing-opened")
+    }
+
+    // --- Files ---
+
+    private fun file(name: String, type: String, bytes: Int, isPicture: Boolean = false): Uri {
+        val into = if (isPicture) MediaStore.Images.Media.EXTERNAL_CONTENT_URI else MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, type)
+        }
+        return app.contentResolver.insert(into, values)!!.also { uri ->
+            made += uri
+            app.contentResolver.openOutputStream(uri)!!.use { out ->
+                if (isPicture) assertTrue(Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, out)) else out.write(ByteArray(bytes))
+            }
+        }
+    }
+
+    /** Another app in the place of Android's own, for what these would not do. */
+    private fun <T> answering(answer: (Intent) -> ActivityResult?, work: () -> T): T {
+        val monitor = object : ActivityMonitor() { override fun onStartActivity(intent: Intent) = answer(intent) }
+        instrumentation.addMonitor(monitor)
+        return try { work() } finally { instrumentation.removeMonitor(monitor) }
+    }
+
+    private fun gives(isGranted: Boolean, vararg files: Uri) = ActivityResult(Activity.RESULT_OK, Intent().apply {
+        clipData = ClipData.newRawUri(null, files.first()).apply { for (more in files.drop(1)) addItem(ClipData.Item(more)) }
+        if (isGranted) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    })
+
+    /** Plain made both files and can read them: only the grant says that the other app may give them away. */
+    @Test fun onlyWhatCameWithAGrantReachesThePage() {
+        val files = arrayOf(file("a-${UUID.randomUUID()}.pdf", "application/pdf", 7), file("b-${UUID.randomUUID()}.pdf", "application/pdf", 8))
+        val tab = open(input("accept=.pdf multiple"))
+        val asked = mutableListOf<Intent>()
+        for ((isGranted, said) in listOf(false to "1 none", true to "2 application/pdf:7 application/pdf:8")) answering({ asked += it; gives(isGranted, *files) }) {
+            tapPage()
+            says(tab, "granted $isGranted") { it == said }
+        }
+        assertEquals(listOf(Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT), asked.map { it.action })
+        assertEquals("application/pdf", asked[0].type)
+        assertTrue(asked[0].getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
+    }
+
+    @Test fun thePageGetsThePictureThatTheCameraTook() {
+        shell("pm grant ${app.packageName} android.permission.CAMERA")
+        val tab = open(input("accept=image/* capture"))
+        var at: Uri? = null
+        fun takes(bytes: Int) = { intent: Intent ->
+            at = intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java)
+            assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, intent.action)
+            // On another thread, as another app would.
+            thread { app.contentResolver.openOutputStream(at!!)!!.use { it.write(ByteArray(bytes)) } }.join()
+            ActivityResult(Activity.RESULT_OK, null)
+        }
+        fun isThere() = try { app.contentResolver.openInputStream(at!!)!!.close().let { true } } catch (_: FileNotFoundException) { false }
+        answering(takes(0)) {
+            tapPage()
+            says(tab, "a camera that took nothing") { it == "1 none" }
+        }
+        soon("the empty file has gone") { true.takeIf { !isThere() } }
+        answering(takes(9)) {
+            tapPage()
+            says(tab, "the picture") { it == "2 image/jpeg:9" }
+        }
+        assertTrue(isThere())
+        onMain { windows.store.close(tab) }
+        soon("it goes with its page") { true.takeIf { !isThere() } }
+    }
+
+    /** Of an app that Plain cannot start, or that is not there. */
+    private fun picker(opens: suspend (Intent) -> Awaited.Answer<AndroidXResult>) = PagePicker(CoroutineScope(Dispatchers.Main), CameraFiles(app), { _, intent -> opens(intent) }, { true }, { null })
+    private val aPicture = FileAsk(FileAsk.Wants.One, listOf("image/*"), isCapture = true)
+
+    @Test fun withoutACameraThePersonPicksAPicture() {
+        val tab = tab(open(input("accept=image/*")))
+        val asked = mutableListOf<String?>()
+        val got = runBlocking(Dispatchers.Main) {
+            picker { intent ->
+                asked += intent.action
+                if (intent.action == MediaStore.ACTION_IMAGE_CAPTURE) Awaited.Answer.NoApp else Awaited.Answer.Came(AndroidXResult(Activity.RESULT_OK, gives(true, Uri.parse("content://a/1")).resultData))
+            }.pick(tab, aPicture)
+        }
+        assertEquals(listOf(MediaStore.ACTION_IMAGE_CAPTURE, MediaStore.ACTION_PICK_IMAGES), asked)
+        assertEquals(listOf("content://a/1"), got?.addresses)
+    }
+
+    /** The camera never answers, and the page goes. */
+    @Test fun theCamerasRightEndsWithTheRequest() {
+        val tab = tab(open(input("accept=image/* capture")))
+        var at: Uri? = null
+        val right = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        fun may() = app.checkUriPermission(at!!, -1, Process.SHELL_UID, right) == PackageManager.PERMISSION_GRANTED
+        val job = CoroutineScope(Dispatchers.Main).launch {
+            val _ = picker { intent ->
+                app.grantUriPermission("com.android.shell", intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java)!!.also { at = it }, right)
+                awaitCancellation()
+            }.pick(tab, aPicture)
+        }
+        soon("the camera opens") { true.takeIf { at != null && may() } }
+        onMain { job.cancel() }
+        soon("its right ends") { true.takeIf { !may() } }
+    }
+
+    @Test fun aNameToSaveAsIsSafe() {
+        val name = PagePicker.intent(FileChooser.Save("text/plain", "../a\u202Etxt.exe")).getStringExtra(Intent.EXTRA_TITLE)!!
+        assertTrue(name, name.isNotEmpty() && '/' !in name && '\u202E' !in name)
+    }
+
+    /** What is off is the phone's own switch, and Plain's page of the settings would not help. `questions-phone.sh` has given Plain the location and turned the phone's off. */
+    @Test fun aSiteWithoutAPlaceLeadsToThePhonesSwitch() {
+        val tab = open(asksForPlace)
+        tapPage()
+        says(tab, "a no") { it == "1 no" }
+        openMenu()
+        val opened = mutableListOf<String?>()
+        answering({ opened += it.action; ActivityResult(Activity.RESULT_CANCELED, null) }) {
+            assertTrue(node("menu.permission.location").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            soon("the settings") { true.takeIf { opened.isNotEmpty() } }
+        }
+        assertEquals(listOf<String?>(Settings.ACTION_LOCATION_SOURCE_SETTINGS), opened)
+    }
+
+    private fun texts() = roots().flatMap(::below).mapNotNull { n -> listOfNotNull(n.text, n.contentDescription).joinToString("|").ifEmpty { null } }
+    private fun below(node: AccessibilityNodeInfo): List<AccessibilityNodeInfo> = listOf(node) + (0 until node.childCount).mapNotNull(node::getChild).flatMap(::below)
+    /** Again after [pause], for what is not ready yet drops a tap or a key. Returns how often it took. */
+    private fun pressedUntil(what: String, isDone: () -> Boolean, pause: Long = 1000, press: () -> Unit): Int {
+        var next = 0L
+        var count = 0
+        val _ = soon(what) {
+            if (isDone()) return@soon true
+            if (SystemClock.uptimeMillis() >= next) {
+                press()
+                count++
+                next = SystemClock.uptimeMillis() + pause
+            }
+            null
+        }
+        return count
+    }
+
+    /** The engine gives a page that comes again in its own place no finger before it shows it. That is short: what takes longer lies with Plain, and the run says what was over the page. */
+    private fun tapPageThatComesAgain(tab: TabID) {
+        val loaded = SystemClock.uptimeMillis()
+        var drawn = 0L
+        onMain {
+            (pages(window).single { it.isShown && it.alpha == 1f } as WebView).postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) { Choreographer.getInstance().postFrameCallback { drawn = SystemClock.uptimeMillis() } }
+            })
+        }
+        soon("the page is drawn") { true.takeIf { onMain { drawn } > 0 } }
+        var tapped = 0L
+        var taken = 0L
+        val count = pressedUntil("the page takes the finger", { (title(tab) != "ready").also { if (it) taken = tapped } }, pause = 300) {
+            if (tapped > 0) note("a finger is lost ${tapped - drawn} ms after the first frame: ${overThePage()}")
+            tapPage()
+            tapped = SystemClock.uptimeMillis()
+        }
+        note("the page takes finger $count, ${taken - loaded} ms after its load and ${taken - drawn} ms after its first frame")
+        assertTrue("${taken - drawn} ms after the first frame", taken - drawn <= 2000)
+    }
+
+    /** What lies where a finger on the page falls, from the top, and which windows there are. */
+    private fun overThePage(): String {
+        val seen = onMain {
+            val page = pages(window).single { it.isShown && it.alpha == 1f }
+            val at = IntArray(2).also(page::getLocationOnScreen)
+            val (x, y) = at[0] + page.width / 2 to at[1] + page.height / 2
+            val under = window.window.decorView.let { it as ViewGroup }.descendants.filter { view ->
+                val corner = IntArray(2).also(view::getLocationOnScreen)
+                view.isShown && x in corner[0]..<corner[0] + view.width && y in corner[1]..<corner[1] + view.height
+            }.map { "${it.javaClass.simpleName}${if (it === page) "=page" else ""}(alpha ${it.alpha}, clickable ${it.isClickable})" }
+            under.toList().asReversed().joinToString() + "; windows ${WindowInspector.getGlobalWindowViews().map { "${it.javaClass.simpleName}(focus ${it.hasWindowFocus()}, shown ${it.isShown})" }}"
+        }
+        return seen + "; " + shell("dumpsys window displays").lines().filter { "mCurrentFocus" in it }.joinToString { it.trim() }
+    }
+
+    /** It says that it is a finger: lists that tell fingers from a mouse let a touch of no kind go by. */
+    private fun finger(on: Rect) {
+        val down = SystemClock.uptimeMillis()
+        val kind = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER })
+        val place = arrayOf(MotionEvent.PointerCoords().apply { x = on.exactCenterX(); y = on.exactCenterY(); pressure = 1f; size = 1f })
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1, kind, place, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+    }
+
+    /** In another app's picker, which goes with it, or with [done] where that one asks for it. Android's list of files answers a finger and no click of a screen reader. */
+    private fun picks(what: String, done: String? = null, right: (AccessibilityNodeInfo) -> Boolean) {
+        val screen = window.windowManager.maximumWindowMetrics.bounds
+        fun place(of: (AccessibilityNodeInfo) -> Boolean): Rect? {
+            val _ = automation.clearCache()
+            return roots().flatMap(::below).firstOrNull(of)?.let { Rect().apply(it::getBoundsInScreen) }
+        }
+        fun confirms() = done?.let { place { it.text?.toString() == done } }
+        // Its rows can still be told of when it has gone, and another finger would fall on the page.
+        fun isBack() = onMain { (windows.live(window.id) as BrowserActivity?)?.hasWindowFocus() == true }
+        // A picker that still comes in has its rows elsewhere a moment later.
+        var last: Rect? = null
+        val _ = checkNotNull(waitFor { place(right)?.let { now -> now.takeIf { it == last && screen.contains(it) }.also { last = now } } }) { "no $what among ${texts()}" }
+        val _ = soon("the picker has the focus") { true.takeIf { !isBack() } }
+        val count = pressedUntil("$what is taken", { isBack() || confirms() != null || place(right) == null }) { place(right)?.let(::finger) }
+        val second = if (isBack() || confirms() == null) 0 else pressedUntil("$what is given", { isBack() || confirms() == null }) { confirms()?.let(::finger) }
+        note("the picker takes finger $count${if (second > 0) ", and $done finger $second" else ""}")
+        assertTrue("finger $count, $second", count <= 2 && second <= 2)
+    }
+
+    /** Android's own pickers, whose answers must carry the grant that Plain asks for. The window is made anew while the first is open. */
+    @Test fun whatAndroidsOwnPickersGive() {
+        val name = "heron-${UUID.randomUUID()}.pdf"
+        val _ = file(name, "application/pdf", 7)
+        val tab = open(input("accept=.pdf"))
+        tapPage()
+        eventually("the picker lies over Plain") { true.takeIf { !window.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
+        window = window.let { old ->
+            onMain { old.recreate() }
+            picks(name) { it.text?.toString() == name }
+            eventually("the next Activity") { (windows.live(old.id) as BrowserActivity?)?.takeIf { it !== old } }
+        }
+        says(tab, "the page of before got it") { it == "1 application/pdf:7" }
+
+        val _ = file("ibis-${UUID.randomUUID()}.png", "image/png", 0, isPicture = true)
+        val photos = open(input("accept=image/*"))
+        tapPage()
+        picks("a picture", done = "Done") { it.contentDescription?.contains("taken on", ignoreCase = true) == true }
+        says(photos, "the page got the picture") { it.startsWith("1 image/png:") }
+        assertFalse(onMain { services.browser().pool.hasPicker })
+    }
+
+    private companion object {
+        const val ALLOW = "com.android.permissioncontroller:id/permission_allow_foreground_only_button"
+        const val DENY = "com.android.permissioncontroller:id/permission_deny_button"
+        const val DENY_FOR_GOOD = "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button"
+    }
+}

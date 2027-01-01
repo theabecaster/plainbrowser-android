@@ -1224,7 +1224,7 @@ third party's script, the last words of a page that goes away, and private tabs 
 - **A text field of Plain's own has the AutoFill type "none".** The mark "not important for AutoFill" does not hold: from Android 15 on a switch of Android's, on by default, asks about marked fields all the same, and the
   request describes the whole window, a private one too. In a View it is `getAutofillType() = AUTOFILL_TYPE_NONE`, in Compose `contentDataType = ContentDataType.None`; the mark stays beside it. The exception is a field whose row in the
   plan gives it a content type because AutoFill should help there (the email address, the emailed code, the sign-in of a site); the address field of a private window never is one. Text fields inside web pages are not Plain's and stay as they are.
-  `scripts/autofill-emulator.sh` proves it for the address field. The fields in sheets are still open: the steps that build them check theirs (plan 03: P3-09, 15, 23, 43, 57; plan 05: M9.2, M10.1, M10.2).
+  `scripts/autofill-emulator.sh` proves it for the address field and a site's sign-in. The fields in sheets are still open: the steps that build them check theirs (plan 03: P3-09, 23, 43, 57; plan 05: M9.2, M10.1, M10.2).
 - **Medians of warm starts wander by several milliseconds, and that is Android's doing.** In about half of the starts, of `dev` and of this step alike, resuming a window takes 9 to 19 ms and not 4: the call that adds the window
   (`addToDisplayAsUser`) waits for the lock of the window manager while Android's animation thread holds it. A comparison looks at the share of such starts before it looks for a cause in Plain (`docs/perf-log.md`).
 - **A cold link shows the mark while Plain opens,** as a start from the launcher does. That is Android's way; iOS shows bare paper for a link.
@@ -2073,7 +2073,7 @@ A WebView without a page shows a surface of its own, black at night and white by
 - **What proves the test tools is the browser's own window.** Every case of the old stand-in screen has one there, with the same check that it fails when its deed is left out (`Deeds`).
 - **The pool's cases ask the server, not the screen alone:** a page that was kept shows its first load, and the next one gets the number two. The first load on the screen would not tell of
   one that nobody saw.
-- **Two windows of the tests are left, both behind DUMP.** `PermissionActivity` asks for a permission and opens a dialog, both until 03 P3-15 brings a page's own. `PerfReferenceActivity`, which a launch
+- **One window of the tests is left, behind DUMP.** `PerfReferenceActivity`, which a launch
   is compared with, does work of a known length when a start asks for it (`MadeUpWork`), and the readers of the speed runs are proved on that. Without such a start it does nothing more than before.
 - **A launch by another app without the test's arguments opens Plain Dev as a person's,** so its case runs on an emulator alone.
 - **A phone is as it was when it goes by its old values, not when its rows are back.** Android keeps the last scale of motion after its row is deleted: 0.3719 stayed in `dumpsys window -a | grep 'Animation settings'`.
@@ -2249,9 +2249,41 @@ How `HeldPopups` works here:
 - **A group's name or picture names the commit that it is sealed at,** so it is written into the body when it is sealed, not when somebody typed it.
 - **Not shown by a case:** that the copy of the body in `BundleSealer` is cleared after use.
 
+## 2026-12-31: Pages ask for the camera, the microphone, the location and for files
+
+- **A question belongs to its tab, and one shows at a time.** Another tab hides it and it comes back with its page, also over a new Activity. Back leaves it unanswered: the page gets a no for this once and
+  nothing is remembered.
+- **The site stands in the message, never in the title.** Android cuts a title after a few lines, and a site that is cut can look like another one.
+- **From another app a page gets only addresses that came with a grant to read in that very answer.** An address that Plain can read anyway, such as a file of its own, would hand a page what the person
+  never chose.
+- **The whole decision is asked again right before the page gets anything** (`SitePermissions.stillMay`): the site's answer for each thing and Android's. A question may stand open for long, and the person can take something back in another window meanwhile. Then the page gets a no.
+- **A question goes to a page that is seen.** When its window leaves sight, a page of the same site that waits for the same answer, and is seen, asks in its place.
+- **A file input that wants the camera at once asks Android alone.** No site is asked about: the person sees the picture that they take, and hands it over. Without the grant the picker opens.
+- **"Location is off" is not told.** It is about the whole phone, and nothing in Plain says it yet. The page gets its no, and the row in Site Settings opens the phone's own switch.
+- **Android's answer waits for the window.** A window that is made anew under Android's question gets the answer before it has its page. So the page is told once the page is there again; if another tab
+  is there instead, it is a no for this once.
+- **A window has one place for what another app answers.** The answer names no request, so a second request meanwhile gets nothing, and the answer to one that was withdrawn is dropped. The place is free
+  again when the window is in front without an answer, for an app may never give one.
+- **The camera's right to the picture ends with its answer,** and the file is known for its removal before it is made.
+
+## 2026-12-31: What pages say and ask stands in dialogs
+
+- **The site stands whole above a page's words, in a line of Plain's own.** A dialog's own title is cut after a few lines, and a message scrolls away. The words of the page are never in the place of the site.
+- **A frame without a site, such as `data:`, speaks as the page around it.** The person knows that address from the address bar. A page without a site speaks as the one that opened it, else as what the
+  address bar shows. A question without a name could pass for one of Plain's own.
+- **A question belongs to the tab, and a window only shows it.** Another size of the text, another language or a new Activity shows it again with what was typed. That stays in memory alone, with the
+  question: never in Android's saved state. A window that ends for good answers at once, as one that nobody is there for.
+- **A page that is wanted in another window ends an open message as Cancel.** All pages of a profile share one process, and while a message waits none of them loads or answers (measured on Android 17).
+- **At most 10,000 letters of a page go into a dialog** or into what another app is asked. More would hold up the screen, or be too much for Android to carry.
+- **A tap beside a dialog does nothing.** It is easily made while a page scrolls, and it would answer. Back is the answer of one who was not asked: no, nothing typed, no sign-in.
+- **"Open this link in another app?" names no app.** Any app may take a scheme, so a name would be a promise about who opens. It waits in the same line as the page's other questions: one at a time.
+  When nobody can answer any more, a window that was opened for this link alone closes.
+- **AutoFill is told the server's address with the fields of a sign-in,** so that it offers what belongs to that server and not a password of Plain's own. In a private tab it is told nothing, and the keyboard
+  is asked not to learn.
+
 ## 2026-12-31: Plain as the default browser (P3-34, part 1)
 
 - **Android's own question, and its list of default apps where it shows none.** The question's result is only yes or not yes. From the second time on it offers "Don't ask again", and with that ticked Android answers no at once and shows nothing. A question that
-  shows takes the window's focus and a silenced one does not, so a no without a loss of focus opens the list (`BrowserQuestion`). Where the window had no focus to lose, only a no within 300 ms does (`browserQuestionShortest`). A phone that cannot ask at all opens it at once. Nothing of it is remembered.
+  shows takes the window's focus, so a no without a loss of focus opens the list (`QuestionWatch`, for all of Android's questions). So does a no within 300 ms (`androidQuestionShortest`): nobody answers so fast, and a silent answer can take the focus for a moment. A phone that cannot ask at all opens it at once. Nothing of it is remembered.
 - **The role is read again whenever a window is used again and after each answer,** off the main thread (`DefaultBrowser`): Android tells nobody that it changed.
 - **Android's list lies in Plain's own task,** so Back leads to Plain.

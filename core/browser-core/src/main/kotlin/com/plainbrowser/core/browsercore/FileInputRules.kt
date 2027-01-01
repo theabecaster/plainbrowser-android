@@ -48,8 +48,9 @@ object FileInputRules {
         }
     }
 
-    /** Everything, once one of them says nothing to the phone: the person must be able to reach the file. */
+    /** Everything, once one of them says nothing to the phone, or they are too many to carry: the person must be able to reach the file. */
     private fun types(accept: List<String>, typeOf: (String) -> String?): List<String> {
+        if (accept.sumOf { it.length } > FixedChoices.pageTextLimit) return listOf(ALL)
         val asked = accept.flatMap { it.split(',') }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
         val known = asked.map { word ->
             when {

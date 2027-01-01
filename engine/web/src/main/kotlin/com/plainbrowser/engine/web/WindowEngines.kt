@@ -44,20 +44,25 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
         val shown = open.filterNotNull()
         require(shown.distinct().size == shown.size) { "a tab is in one pane only" }
         val new = shown - panes.filterNotNull().toSet()
+        val isFirst = panes.isEmpty()
         panes = open
-        pool.shown(this, new)
+        pool.shown(this, new, isFirst)
     }
 
     /** A key is about to go out, or the next holder has the keys. Without this call the page that left hands them on after the frame. */
     fun releaseKeyHolders() = pool.releaseKeys(this)
 
-    /** The Activity is destroyed. The pages live on, without a window; a new Activity gets a [WindowEngines] of its own. */
-    fun leave() {
+    /**
+     * The Activity is destroyed, or makes its screen anew. The pages live on, without a window; the next one gets a [WindowEngines] of its own.
+     *
+     * @param isForGood no other comes. Else what the pages ask waits for it
+     */
+    fun leave(isForGood: Boolean = false) {
         if (isGone) return
         isGone = true
         if (isSeen) pool.goes()
         panes = emptyList()
-        pool.left(this)
+        pool.left(this, isForGood)
     }
 
     internal fun take(tab: EngineTab) { panes = panes.map { shown -> shown.takeIf { it !== tab } } }
@@ -103,7 +108,14 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
     internal fun uncover(tab: EngineTab) { covers[tab]?.cover?.end() }
 
     /** A finger or a key reached [pane], also through its cover: the page there is in use. The shell says so. */
-    fun touched(pane: Int) { covers[panes.getOrNull(pane) ?: return]?.isTouched = true }
+    fun touched(pane: Int) {
+        val tab = panes.getOrNull(pane) ?: return
+        covers[tab]?.isTouched = true
+        pool.wanted(tab)
+    }
+
+    /** The person came here from another window. Not when this one is only made anew. */
+    fun isWanted() = panes.filterNotNull().forEach(pool::wanted)
 
     /** The same page in the same place. The pool has nothing to change. */
     private fun putBack(covered: Covered, page: EngineView): Boolean {

@@ -2,6 +2,7 @@ package com.plainbrowser.app
 
 import android.view.View
 import android.view.ViewGroup.LayoutParams
+import android.view.inspector.WindowInspector
 import android.widget.EditText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -46,5 +47,29 @@ class AutoFillOnAnEmulatorTest {
         assertEquals(listOf("control in an ordinary window", "control in a private window"), asked().drop(before))
         ordinary.end()
         private.end()
+    }
+
+    /** The name and the password of a site are asked for that site, and never in a private tab. */
+    @Test fun aSignInAsksForItsServer() {
+        val before = asked().size
+        HapticsOnThePhoneTest.Site("<title>inside</title>", key = "Basic none").use { site ->
+            fun signIn(window: BrowserActivity, isPrivate: Boolean, whileItAsks: () -> Unit) {
+                val _ = onMain { windows.store.open(url = "http://127.0.0.1:${site.port}/", window = window.id, isPrivate = isPrivate) }
+                val cancel = eventually("Plain asks") { WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { it.findViewById<View>(android.R.id.button2)?.takeIf(View::isShown) } }
+                eventually("the name has the keys") { true.takeIf { (cancel.rootView.findFocus() as? EditText)?.hasWindowFocus() == true } }
+                whileItAsks()
+                onMain { assertTrue(cancel.performClick()) }
+                eventually("the question has gone") { true.takeIf { !cancel.isAttachedToWindow } }
+            }
+            val ordinary = launch()
+            signIn(ordinary, isPrivate = false) { assertNotNull("AutoFill is asked: ${asked()}", waitFor { true.takeIf { asked().size > before } }) }
+            val private = launch()
+            private.goPrivate()
+            signIn(private, isPrivate = true) {}
+            control(private, "control behind a private sign-in")
+            assertEquals(listOf("username for 127.0.0.1", "control behind a private sign-in"), asked().drop(before))
+            ordinary.end()
+            private.end()
+        }
     }
 }

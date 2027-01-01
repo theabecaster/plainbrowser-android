@@ -221,7 +221,7 @@ class EnginePool(
     /** The view of a window that the page of [from] opens. Null: the shell has no place for it. */
     internal fun openChild(from: PageSlot): EngineView? {
         val opener = from.tab ?: return null
-        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, profile = opener.profile, isPrivate = opener.isPrivate, opener = opener.id)
+        val child = EngineTab(UUID.randomUUID(), this, address = null, title = "", isListed = true, isKnown = false, profile = opener.profile, isPrivate = opener.isPrivate, opener = opener.id, openerSite = opener.site)
         val slot = slotFor(child) ?: return null
         slot.opens(child, from)
         slot.lastUse = ++uses
@@ -426,8 +426,19 @@ class EnginePool(
 
     // --- From the window ---
 
-    internal fun shown(window: WindowEngines, new: List<EngineTab>) {
+    /**
+     * The person wants the page of [tab]. All pages of a profile share one process, and an open `alert()` or `confirm()` of one lets none of them go on: one that is in another
+     * window, or in none just now, ends as if the person had left it.
+     */
+    internal fun wanted(tab: EngineTab) {
+        val window = windows.firstOrNull { tab in it.panes } ?: return
+        slots.values.filter { it.tab!!.let { other -> other !in window.panes && other.profile == tab.profile && other.isPrivate == tab.isPrivate } }.forEach { it.endMessages() }
+    }
+
+    internal fun shown(window: WindowEngines, new: List<EngineTab>, isFirst: Boolean) {
         new.forEach { tab ->
+            // Not in a window that is made anew: there it stood before.
+            if (!isFirst) wanted(tab)
             tab.died(false)
             windows.forEach { if (it !== window) it.take(tab) }
         }
@@ -447,9 +458,11 @@ class EnginePool(
         if (slot.page.holdsKeys) slots.values.firstOrNull { it.stand == Stand.Shown && it.window === slot.window && it.pane == slot.pane }?.page?.takeKeys()
     }
 
-    internal fun left(window: WindowEngines) {
+    internal fun left(window: WindowEngines, isForGood: Boolean) {
         windows -= window
-        slots.values.filter { it.window === window }.forEach(::takeOut)
+        val its = slots.values.filter { it.window === window }
+        its.forEach { if (isForGood) it.asksNoMore() else it.holdsQuestions() }
+        its.forEach(::takeOut)
         settle()
     }
 
@@ -477,12 +490,14 @@ class EnginePool(
         try {
             while (isUnsettled) {
                 isUnsettled = false
+                slots.values.filter { it.isHeld && !shell.isInFront(it.tab!!) }.forEach { it.letsGo() }
                 timers()
                 if (isReady) arrange()
             }
         } finally {
             isSettling = false
         }
+        shell.permissions.sightChanged()
     }
 
     private fun timers() {

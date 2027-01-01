@@ -11,8 +11,8 @@ import com.plainbrowser.engine.web.scripts.HeldPopup
 internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Boolean, private val later: Later, private val pool: EnginePool) : EngineViewEvents {
     /** Null for the warm one. */
     var tab: EngineTab? = null
-    private val exits = PageExits(pool.clock, pool.shell, ::shown)
-    private val asks = PageAsks(pool.shell, ::shown)
+    private val asks = PageAsks(pool.shell, { window?.isSeen == true }, ::shown)
+    private val exits = PageExits(pool.clock, pool.shell, asks, ::shown)
     private val popups = HeldPopups(
         pool.clock, { tab?.ownPopups }, { pool.shell.popupSites.of(tab?.isPrivate == true) }, { shown() != null },
         { notice -> shown()?.let { pool.shell.heldBack(it, notice) } }, { address, isByItself -> pool.openHeld(this, address, isByItself) },
@@ -63,7 +63,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     private var windows = 0
 
     /** A window that a page opened has no address yet that could bring it back. */
-    val isBusy get() = does { it.isBusy } || isLeaving || opening != null || windows > 0 || awaitsPage && tab?.opener != null || hasPicker
+    val isBusy get() = does { it.isBusy } || isLeaving || opening != null || windows > 0 || awaitsPage && tab?.opener != null || hasPicker || asks.holdsPage
     val hasPicker get() = asks.hasPicker
     val goesOnUnseen get() = does { it.goesOnUnseen }
 
@@ -112,6 +112,12 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun wants(permissions: List<SitePermission>, site: String, answer: (Boolean) -> Unit) = if (isOver) ({}).also { answer(false) } else asks.want(permissions, site, answer)
     override fun pageHasGone() = asks.pageHasGone()
     fun asksNoMore() = asks.takeBack()
+    fun endMessages() = asks.endMessages()
+
+    /** Its window is made anew: what the page asks waits for the next one. */
+    fun holdsQuestions() = asks.hold()
+    val isHeld get() = asks.isHeld
+    fun letsGo() = asks.letGo()
     override fun pressed(element: PressedElement) { shown()?.let { pool.shell.pressed(it, element) } }
     override fun opensWindow(): EngineView? = if (isOver || tab?.popups?.allows() != true) null else pool.openChild(this)
     override fun heldBack(document: FrameDocument, popup: HeldPopup) { if (!isOver) popups.heldBack(document, popup) }
@@ -132,6 +138,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
 
     /** The person does something with the tab, in Plain and not in its page. */
     fun commanded() {
+        tab?.let(pool::wanted)
         asks.takeBack()
         exits.wentOn()
     }
@@ -197,6 +204,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         use = state.use
         isLoading = state.isLoading
         if (state.address != null && !state.isOnItsWay) {
+            if (state.failure == null) tab.holds(state.address)
             hasPage = true
             tab.isNobodys = false
         }

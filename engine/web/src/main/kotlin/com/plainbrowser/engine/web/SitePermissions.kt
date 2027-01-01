@@ -1,10 +1,13 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.SitePermission
+import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.storage.AppDatabase
 import com.plainbrowser.core.storage.setSitePermissions
 import com.plainbrowser.core.storage.sitePermissionClears
 import com.plainbrowser.core.storage.sitePermissions
+import com.plainbrowser.engine.web.PageQuestion.Said
 import com.plainbrowser.platform.android.AccessNotice
 import com.plainbrowser.platform.android.AccessNoticeMemory
 import com.plainbrowser.platform.android.AccessState
@@ -13,11 +16,13 @@ import com.plainbrowser.platform.android.SystemAccessRules.isBlocked
 import com.plainbrowser.platform.android.SystemFeature
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -59,6 +64,12 @@ internal class MemoryAnswers : SiteAnswers {
 interface PhoneAccess {
     suspend fun state(tab: EngineTab, feature: SystemFeature): AccessState
 
+    /** The window is in front, as Android wants it to be. */
+    fun mayAsk(tab: EngineTab): Boolean
+
+    /** Waits for that. False: it will not be. */
+    suspend fun untilItMayAsk(tab: EngineTab): Boolean
+
     /** Android's own question, or its answer without one. Returns when it is over. */
     suspend fun ask(tab: EngineTab, features: List<SystemFeature>)
 }
@@ -71,12 +82,16 @@ class SiteRequest(
     val permissions: List<SitePermission>,
     /** `PermissionSite.of` */
     val site: String,
-    /** The person sees the page that asks. */
+    /** The person sees the page that asks, now. */
     val isShown: () -> Boolean,
+    /** The same, once a window that is being made anew is there again. */
+    val isSeen: suspend () -> Boolean,
     /** Waits until they do. */
     val untilShown: suspend () -> Unit,
-    /** Puts the question to the person. Its answer is null when nobody was asked or nobody answered. */
-    val question: (PageQuestion.Allows, (Boolean?) -> Unit) -> Unit,
+    /** Its window is on the screen, too. */
+    val isInSight: () -> Boolean,
+    /** Puts the question to the person. What it returns takes it back. */
+    val question: (PageQuestion.Allows, (Said?) -> Unit) -> () -> Unit,
 )
 
 /**
@@ -94,15 +109,41 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         val askedWhileOff = HashSet<Pair<String, SystemFeature>>()
     }
 
+    /** The site may have another answer, for private pages or for the others: whoever shows it looks again. */
+    var changed: (site: String, isPrivate: Boolean) -> Unit = { _, _ -> }
+
+    /** What the phone said when a site was refused by it. */
+    private val refusedAs = HashMap<SystemFeature, AccessState>()
+
     private val regular = Kept(stored)
     private val private = Kept(MemoryAnswers())
 
     private data class Key(val site: String, val isPrivate: Boolean, val clears: Int)
-    private class Question(val permissions: Set<SitePermission>, val answer: Deferred<Boolean?>)
+    private class Question(val permissions: Set<SitePermission>, val asker: SiteRequest) {
+        lateinit var answer: Deferred<Said?>
+        var takeBack = {}
+
+        /** A page that is in sight has asked in its place. */
+        var isTakenBack = false
+
+        /** The pages that wait for its answer, and what makes each look for itself. */
+        private val joined = LinkedHashMap<SiteRequest, CompletableDeferred<Unit>>()
+
+        /** Its answer for another page. Null: that one asks for itself. */
+        suspend fun answerFor(request: SiteRequest): Said? {
+            val looks = CompletableDeferred<Unit>()
+            joined[request] = looks
+            return try { select { answer.onAwait { it }; looks.onAwait { null } } } finally { joined -= request }
+        }
+
+        fun sightChanged() {
+            if (!asker.isInSight()) joined.filterKeys { it.isInSight() }.values.forEach { it.complete(Unit) }
+        }
+    }
 
     /**
      * The question that is open for a site, one at a time: whoever wants the same waits for the same answer, and whoever wants something else asks after it, for what is
-     * still open then. A clear, or the end of the private session, makes the next one another.
+     * still open then. One that nobody can see makes way for a page that is in sight, and its page waits for that answer. A clear, or the end of the private session, makes the next one another.
      */
     private val open = HashMap<Key, Question>()
 
@@ -120,11 +161,42 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         private.askedWhileOff.clear()
     }
 
-    /** For the row in Site Settings of a site that has no answer. */
-    fun askedWhileOff(site: String, feature: SystemFeature, isPrivate: Boolean) = site to feature in kept(isPrivate).askedWhileOff
+    /** What [site] asked for, for its rows in Site Settings. */
+    suspend fun values(tab: EngineTab, site: String): Map<SitePermission, SitePermissionValue> {
+        val kept = kept(tab.isPrivate)
+        val known = kept.answers.of(site)
+        val values = LinkedHashMap<SitePermission, SitePermissionValue>()
+        for (permission in SitePermission.entries) {
+            val feature = permission.feature ?: continue
+            val wasRefused = site to feature in kept.askedWhileOff
+            if (permission in known || wasRefused) SystemAccessRules.siteValue(known[permission], wasRefused, phone.state(tab, feature))?.let { values[permission] = it }
+        }
+        return values
+    }
 
-    /** The phone lets Plain do something else now: the sites are told again. */
-    fun changed(features: Set<SystemFeature>) = listOf(regular, private).forEach { it.told.forget(features) }
+    /** The person's choice in Site Settings, over the page of [tab]. One that is taken back ends there at once, whichever tab stands in front by then. */
+    fun choose(isAllowed: Boolean, permission: SitePermission, site: String, tab: EngineTab) {
+        scope.launch {
+            try { kept(tab.isPrivate).answers.run { remember(isAllowed, setOf(permission), site, clears()) } } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch }
+            // What a page has, it has until its next load.
+            if (!isAllowed && tab.tier.value != Tier.Discarded && tab.state.value.address?.let { PermissionSite.of(it, it) } == site) tab.reload()
+            changed(site, tab.isPrivate)
+        }
+    }
+
+    /** The person may have been in the phone's settings. Where these let Plain do something else now, the sites are told again. */
+    suspend fun lookAgain(tab: EngineTab) {
+        for ((feature, before) in refusedAs.toMap()) {
+            if (phone.state(tab, feature) == before) continue
+            refusedAs -= feature
+            listOf(regular, private).forEach { it.told.forget(setOf(feature)) }
+        }
+    }
+
+    /** A window or a page came into sight or left it: a question that nobody can answer any more goes to a page that waits for it and is seen. */
+    internal fun sightChanged() {
+        if (open.isNotEmpty()) open.values.toList().forEach { it.sightChanged() }
+    }
 
     private fun kept(isPrivate: Boolean) = if (isPrivate) private else regular
 
@@ -141,8 +213,8 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         }
         val began = session
         val job = scope.launch {
-            // The last look: the page may have left the screen meanwhile. Android's own question lies over Plain and hides nothing. And a private page has nothing after its session.
-            end(try { decide(request) && request.isShown() && !(request.isPrivate && began != session) } catch (error: CancellationException) { throw error } catch (_: Exception) { false })
+            // A private page has nothing after its session.
+            end(try { decide(request) && !(request.isPrivate && began != session) } catch (error: CancellationException) { throw error } catch (_: Exception) { false })
         }
         return {
             end(false)
@@ -165,53 +237,114 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
             val isLost = features.filter { now[it] == AccessState.DENIED_FOR_GOOD }
             if (isLost.isNotEmpty() && !phoneLets(request, isLost)) return false
             val unknown = request.permissions.filterTo(LinkedHashSet()) { it !in known }
-            if (unknown.isEmpty()) return phoneLets(request, features)
-            if (!request.isShown()) return false
+            if (unknown.isEmpty()) return phoneLets(request, features) && stillMay(request, features, unknown)
+            if (!request.isSeen()) return false
             val key = Key(request.site, request.isPrivate, clears)
-            val others = open[key]
+            val others = open[key]?.takeUnless { request.isInSight() && !it.asker.isInSight() && takesBack(key, it) }
             val question = others ?: asked(key, unknown, request, answers)
-            val said = question.answer.await()
+            val said = if (others == null) question.answer.await() else question.answerFor(request)
             when {
-                said == false && question.permissions.any { it in unknown } -> return false
-                !request.isShown() -> request.untilShown()
-                said == true && question.permissions == unknown -> return phoneLets(request, features)
+                // Later than what was read above: the other may have its answer by then.
+                others == null && question.isTakenBack -> if (!request.isSeen()) return false
+                (said == Said.No || said == Said.Neither) && question.permissions.any { it in unknown } -> return false
+                !request.isSeen() -> request.untilShown()
+                said == Said.Yes && question.permissions == unknown -> return phoneLets(request, features) && stillMay(request, features, unknown)
                 // Nobody was asked. Of another page's question it says nothing: this one asks for itself.
                 said == null && others == null -> return false
             }
         }
     }
 
+    /**
+     * The last look before the page gets it: a question and a window that is made anew take their time, and the person may have taken something back in another window, or left
+     * the page. Android's own question lies over Plain and hides nothing.
+     *
+     * @param given what the person has just allowed: it counts for this once, also where it could not be kept
+     */
+    private suspend fun stillMay(request: SiteRequest, features: List<SystemFeature>, given: Set<SitePermission>): Boolean {
+        while (request.isSeen()) {
+            val now = states(request, features)
+            if (now.values.any { it != AccessState.ALLOWED }) return refused(request, now)
+            val known = kept(request.isPrivate).answers.of(request.site)
+            if (request.permissions.any { known[it] == false || it !in known && it !in given }) return false
+            // Nothing waits between this and the answer.
+            if (request.isShown()) return true
+        }
+        return false
+    }
+
+    private fun takesBack(key: Key, question: Question): Boolean {
+        question.isTakenBack = true
+        open -= key
+        question.takeBack()
+        return true
+    }
+
     /** It goes on without the page that began it: another may wait for it, and an answer that the person has given is kept. */
     private fun asked(key: Key, permissions: Set<SitePermission>, request: SiteRequest, answers: SiteAnswers): Question {
-        val asking = scope.async(start = CoroutineStart.LAZY) {
+        val question = Question(permissions, request)
+        question.answer = scope.async(start = CoroutineStart.LAZY) {
             try {
-                val said = suspendCancellableCoroutine { wait -> request.question(PageQuestion.Allows(request.site, permissions.toList())) { if (wait.isActive) wait.resume(it) } }
-                if (said != null) try { answers.remember(said, permissions, key.site, key.clears) } catch (error: CancellationException) { throw error } catch (_: Exception) {
+                val said = suspendCancellableCoroutine { wait -> question.takeBack = request.question(PageQuestion.Allows(request.site, permissions.toList())) { if (wait.isActive) wait.resume(it) } }
+                if (said == Said.Yes || said == Said.No) try {
+                    answers.remember(said == Said.Yes, permissions, key.site, key.clears)
+                    // Here, and not where the page waits: that one may have gone.
+                    changed(key.site, key.isPrivate)
+                } catch (error: CancellationException) { throw error } catch (_: Exception) {
                     // A full disk: the page has its answer all the same.
                 }
                 said
-            } finally { open -= key }
+            } finally { if (open[key] === question) open -= key }
         }
-        return Question(permissions, asking).also { open[key] = it }
+        open[key] = question
+        return question
     }
 
     private suspend fun states(request: SiteRequest, features: List<SystemFeature>) = features.associateWith { phone.state(request.tab, it) }
 
-    private suspend fun phoneLets(request: SiteRequest, features: List<SystemFeature>): Boolean = phoneTurn.withLock {
-        val missing = states(request, features).filterValues { it != AccessState.ALLOWED }.keys.toList()
-        if (missing.isEmpty()) return true
-        if (!request.isShown()) return false
-        phone.ask(request.tab, missing)
-        val now = states(request, features)
-        now.values.all { it == AccessState.ALLOWED } || refused(request, now)
+    /**
+     * For a page's file input that wants the camera at once. No site is asked about: the person sees what they take, and hands it over.
+     *
+     * @param isInFront looked at when Android's turn has come
+     */
+    suspend fun mayTakePictures(tab: EngineTab, isInFront: () -> Boolean): Boolean {
+        val feature = SystemFeature.CAMERA
+        do {
+            phoneTurn.withLock {
+                val now = phone.state(tab, feature)
+                if (now == AccessState.ALLOWED || now == AccessState.BLOCKED_BY_POLICY || !isInFront()) return now == AccessState.ALLOWED
+                if (!phone.mayAsk(tab)) return@withLock
+                phone.ask(tab, listOf(feature))
+                return phone.state(tab, feature) == AccessState.ALLOWED
+            }
+        } while (phone.untilItMayAsk(tab))
+        return false
+    }
+
+    private suspend fun phoneLets(request: SiteRequest, features: List<SystemFeature>): Boolean {
+        while (request.isSeen()) {
+            val now = phoneTurn.withLock {
+                val missing = states(request, features).filterValues { it != AccessState.ALLOWED }.keys.toList()
+                if (missing.isEmpty()) return true
+                // Its turn may have come late. Whoever waits for a window does it outside, and holds nobody up.
+                if (!request.isShown() || !phone.mayAsk(request.tab)) return@withLock null
+                try { phone.ask(request.tab, missing) } finally { changed(request.site, request.isPrivate) }
+                states(request, features)
+            }
+            if (now == null) if (request.isShown() && !phone.untilItMayAsk(request.tab)) return false else continue
+            return now.values.all { it == AccessState.ALLOWED } || refused(request, now)
+        }
+        return false
     }
 
     /** @return the page gets nothing */
-    private fun refused(request: SiteRequest, now: Map<SystemFeature, AccessState>): Boolean {
+    private suspend fun refused(request: SiteRequest, now: Map<SystemFeature, AccessState>): Boolean {
         val kept = kept(request.isPrivate)
-        now.filterValues { it.isBlocked }.keys.mapTo(kept.askedWhileOff) { request.site to it }
+        val blocked = now.filterValues { it.isBlocked }
+        refusedAs += blocked
+        if (blocked.keys.mapTo(LinkedHashSet()) { request.site to it }.let(kept.askedWhileOff::addAll)) changed(request.site, request.isPrivate)
         val notice = SystemAccessRules.notice(now.keys.toList(), now::getValue)
-        if (notice != null && request.isShown() && kept.told.isNew(now.keys, request.site, now::getValue) && tell(request.tab, notice)) kept.told.told(now.keys, request.site, now::getValue)
+        if (notice != null && request.isSeen() && kept.told.isNew(now.keys, request.site, now::getValue) && tell(request.tab, notice)) kept.told.told(now.keys, request.site, now::getValue)
         return false
     }
 }

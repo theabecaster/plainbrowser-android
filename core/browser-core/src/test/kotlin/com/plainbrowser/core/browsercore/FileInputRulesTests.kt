@@ -33,6 +33,13 @@ class FileInputRulesTests {
         for (unknown in listOf(".xyz", "pdf", "image/", "image/*/x", "*/pdf", "*/*")) assertEquals(Documents(listOf("*/*"), false), chooser("image/*", unknown), unknown)
     }
 
+    /** Android could not carry them to the other app. */
+    @Test fun tooManyKindsAreAll() {
+        fun kinds(length: Int) = arrayOf("image/png", "image/" + "x".repeat(length - 15))
+        assertEquals(Photos(Media.Pictures, false), chooser(*kinds(FixedChoices.pageTextLimit)))
+        assertEquals(Documents(listOf("*/*"), false), chooser(*kinds(FixedChoices.pageTextLimit + 1)))
+    }
+
     @Test fun foldersAndSaving() {
         assertEquals(Folder, chooser("image/*", wants = Wants.Folder))
         assertEquals(Save("application/pdf", "a.pdf"), chooser(".pdf", wants = Wants.Save, name = "a.pdf"))

@@ -203,8 +203,8 @@ class WebViewCosts {
 
 /** No page here leads out of Plain. */
 internal object NoShell : TabShell {
+    override fun isInFront(tab: EngineTab) = true
     override fun privateSessionEnded() = Unit
-    override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) = Unit
     override fun tell(tab: EngineTab, word: PageWord) = Unit
     override fun openOutside(tab: EngineTab, address: String) = false
     override fun followOwn(tab: EngineTab, address: String) = Unit
@@ -217,6 +217,8 @@ internal object NoShell : TabShell {
         override suspend fun remember(isAllowed: Boolean, permissions: Collection<SitePermission>, site: String, clears: Int) = Unit
     }, object : PhoneAccess {
         override suspend fun state(tab: EngineTab, feature: SystemFeature) = error("no page asks here")
+        override fun mayAsk(tab: EngineTab) = true
+        override suspend fun untilItMayAsk(tab: EngineTab) = true
         override suspend fun ask(tab: EngineTab, features: List<SystemFeature>) = Unit
     }) { _, _ -> false }
     override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}.also { answer(question.unasked) }

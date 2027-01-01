@@ -76,7 +76,7 @@ enum class SiteSettingsItem(val id: String, val waitsFor: String? = null) {
     CookieBanners("menu.cookieBanners", "02 7.12"),
     Appearance("menu.pageAppearance", "02 7.14"),
     Popups("menu.popups", "02 7.21"),
-    Permissions("menu.permissions", "03 P3-15"),
+    Permissions("menu.permissions"),
 }
 
 /** What the storage says of a page. Read before the sheet opens, so that it opens complete. */

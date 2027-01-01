@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Proves that no address field of Plain asks AutoFill for anything, in an ordinary window and in a private one, although Android is told to ask about fields
-# that are marked as not important too (docs/decisions.md, "The start of the app").
+# that are marked as not important too (docs/decisions.md, "The start of the app"). A site's sign-in asks for that site, and in a private tab not at all.
 #
 #   scripts/autofill-emulator.sh <folder>     ANDROID_SERIAL names the emulator
 #
@@ -28,7 +28,7 @@ on device_config put autofill trigger_fill_request_on_unimportant_view true
 print "Android $(on getprop ro.build.version.release | tr -d '\r'); it asks about unimportant fields: $(on device_config get autofill trigger_fill_request_on_unimportant_view | tr -d '\r'); it asks $(on settings get secure autofill_service | tr -d '\r')"
 output=$(perl $here/lib/limit.pl 1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class com.plainbrowser.app.AutoFillOnAnEmulatorTest $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r')
 on logcat -d -v raw -s PlainAutoFill:I | tr -d '\r' | sed -n 's/^asked: /       asked: /p'
-[[ $output == *"OK (1 test)"* ]] && { print "passed"; exit 0 }
+[[ $output == *"OK (2 tests)"* ]] && { print "passed"; exit 0 }
 print "FAILED"
 print -r -- $output | grep -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^Error' | cut -c1-400 | head
 exit 1

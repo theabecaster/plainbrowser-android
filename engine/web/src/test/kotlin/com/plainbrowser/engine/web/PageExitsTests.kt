@@ -6,6 +6,7 @@ import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.externalAppLimit
 import com.plainbrowser.core.browsercore.externalAppWindow
 import com.plainbrowser.core.browsercore.tapWindow
+import java.lang.ref.WeakReference
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
@@ -290,6 +291,35 @@ class PageExitsTests {
         assertEquals(listOf("asks AsksForAnotherApp"), shell.heard())
     }
 
+    /** The question goes with the page that asked, and that is no answer: the page of an intent does not come in the place of what is there now. */
+    @Test fun aQuestionGoesWithItsPageAndWithItsTab() {
+        for (leaves in listOf({ page.events.pageHasGone() }, { window.show(listOf(null)) }, { tab.reload() })) {
+            link(INTENT)
+            engine.heard()
+            shell.heard()
+            leaves()
+            assertEquals(listOf("takes AsksForAnotherApp away"), shell.heard())
+            assertEquals(0, engine.heard().count { "https://b.com/x" in it })
+            window.show(listOf(tab))
+            clock += FixedChoices.externalAppWindow
+        }
+    }
+
+    @Test fun aWindowForThatLinkAloneClosesWhenNobodyAnswers() {
+        page.events.tapped()
+        page.events.opensWindow()
+        val (child, _) = shell.windows.single()
+        window.show(listOf(child))
+        val events = engine.pages.last().events
+        events.tapped()
+        events.leavesPlain(APP, hasGesture = true, isMainFrame = true)
+        time.frameEnds()
+        assertEquals(emptyList<EngineTab>(), shell.closing)
+        window.show(listOf(tab))
+        time.frameEnds()
+        assertEquals(listOf(child), shell.closing)
+    }
+
     @Test fun aTabThatNobodySeesOpensNothing() {
         window.show(listOf(null))
         link(MAIL)
@@ -316,25 +346,31 @@ internal class FakeShell : TabShell {
     var sessionsEnded = 0
     override fun privateSessionEnded() { sessionsEnded++ }
     private val said = mutableListOf<String>()
-    private var answer: ((Boolean) -> Unit)? = null
     var hasApps = true
 
     fun heard() = said.toList().also { said.clear() }
-    fun answers(isYes: Boolean) = answer!!(isYes)
-    override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) { said += "asks $word"; this.answer = answer }
+    /** The person answers the last question. */
+    fun answers(isYes: Boolean) = questions.remove(questions.keys.last())!!(isYes)
 
     /** The questions that are on the screen or in its line, with the way to answer each. */
     val questions = LinkedHashMap<PageQuestion<*>, (Any?) -> Unit>()
     var answersAtOnce = false
 
+    /** What takes each question off the screen, as long as somebody holds it. */
+    val closes = mutableListOf<WeakReference<() -> Unit>>()
+
     override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit {
         said += "asks ${question.word}"
         if (answersAtOnce) answer(question.unasked) else @Suppress("UNCHECKED_CAST") questions.put(question) { answer(it as A) }
-        return { if (questions.remove(question) != null) said += "takes ${question.word} away" }
+        return { if (questions.remove(question) != null) said += "takes ${question.word} away"; Unit }.also { closes += WeakReference(it) }
     }
 
     /** The person answers the first question. */
     fun says(what: Any?) = questions.remove(questions.keys.first())!!(what)
+
+    /** The tab that the next window will show; null for the one that asks. */
+    var inFront: EngineTab? = null
+    override fun isInFront(tab: EngineTab) = inFront.let { it == null || it === tab }
 
     var takesWindows = true
     val windows = mutableListOf<Pair<EngineTab, EngineTab>>()

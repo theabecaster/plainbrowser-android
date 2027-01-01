@@ -126,7 +126,7 @@ internal class SiteSettingsMenu(private val words: MenuWords, private val choose
             SitePermission.Location -> string.s_location_15b61974 to Glyph.Location
             SitePermission.Motion -> return null
         }
-        val choice = if (value == SitePermissionValue.OFF_IN_SETTINGS) SiteChoice.PhoneSettings else SiteChoice.Permission(permission, isAllowed = value != SitePermissionValue.ALLOWED)
+        val choice = if (value == SitePermissionValue.OFF_IN_SETTINGS) SiteChoice.PhoneSettings(permission) else SiteChoice.Permission(permission, isAllowed = value != SitePermissionValue.ALLOWED)
         return row("menu.permission.${permission.storedText}", name, glyph, choice, words.read(value.label), value == SitePermissionValue.ALLOWED, isEnabled = value != SitePermissionValue.RESTRICTED)
     }
 

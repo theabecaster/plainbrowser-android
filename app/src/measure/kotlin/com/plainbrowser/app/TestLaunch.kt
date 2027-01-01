@@ -12,10 +12,9 @@ import com.plainbrowser.core.signposts.HardwareProbe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** The browser's window by its alias in the manifest beside this file, and the two windows of the tests. Any app may start the launcher with an extra, so the extra counts through these alone. */
+/** The browser's window by its alias in the manifest beside this file, and the one window of the tests. Any app may start the launcher with an extra, so the extra counts through these two alone. */
 private const val ENTRY = "com.plainbrowser.app.TestEntry"
 private const val REFERENCE = "com.plainbrowser.app.PerfReferenceActivity"
-private const val PERMISSION = "com.plainbrowser.app.PermissionActivity"
 private const val EXTRA = "plain.args"
 
 /** What a measured build takes, with the number of values behind each name (docs/plan/01, 2.11). `traffic` adds [trafficArguments]. */
@@ -40,7 +39,7 @@ object TestLaunch {
         private set
 
     /** Only the shell may start these. The process may be a test's while a start of it comes from any app: each one is asked for itself. */
-    private fun isTest(start: Intent) = start.component?.className.let { it == ENTRY || it == REFERENCE || it == PERMISSION }
+    private fun isTest(start: Intent) = start.component?.className.let { it == ENTRY || it == REFERENCE }
 
     /** A text that a test sent beside its arguments, or null. */
     fun extra(start: Intent, name: String): String? = if (isTest(start)) start.getStringExtra(name) else null

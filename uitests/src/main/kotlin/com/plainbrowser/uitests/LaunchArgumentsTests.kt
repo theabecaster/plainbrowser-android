@@ -49,14 +49,6 @@ class LaunchArgumentsTests {
         changesTwice(app, "a sheet", "command open") { openAsALink("https://heron.example/") }
     }
 
-    /** Android does not report the window that a dialog lies over, so only the provider can say it. */
-    @Test fun aLogChangesUnderADialog() {
-        val app = IsolatedApp(entry = TestAddress.PERMISSION)
-        app.launch()
-        app.tap("permissionDialog")
-        changesTwice(app, "a dialog", "overlay") { app.tap("permissionDialogNote") }
-    }
-
     private fun changesTwice(app: IsolatedApp, under: String, event: String, act: () -> Unit) {
         act()
         app.waitForNote(event)
@@ -120,7 +112,7 @@ class LaunchArgumentsTests {
     }
 
     @Test fun anotherAppIsRefusedAtEveryDoorOfTheTests() {
-        for (closed in listOf("TestEntry", "BrowserActivity", "PerfReferenceActivity", "PermissionActivity")) {
+        for (closed in listOf("TestEntry", "BrowserActivity", "PerfReferenceActivity")) {
             assertThrows(closed, SecurityException::class.java) { start(closed, TestIsolation.IN_MEMORY) }
         }
         val _ = assertThrows(SecurityException::class.java) { context.contentResolver.query(IsolatedApp.probe(MARKER), null, null, null, null) }

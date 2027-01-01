@@ -60,6 +60,13 @@
    "classes": ["LifecycleTests"],
    "inside": ["scripts/pages-phone.sh"]
   },
+  "what a page asks for": {
+   "about": "The camera, the microphone, the location and files: Plain's question, Android's own, and the rows in Site Settings.",
+   "paths": ["app/src/main/**/PagePicker.kt", "app/src/main/**/Awaited.kt", "platform/android/src/main/**/CameraFiles.kt", "app/src/main/**/PagesOfTheShell.kt", "ui/shell/src/main/**/PagePrompts.kt", "ui/shell/src/main/**/PromptLine.kt",
+    "engine/web/src/main/**/SitePermissions.kt", "engine/web/src/main/**/PageAsks.kt", "platform/android/src/main/**/SystemAccess*.kt"],
+   "classes": ["PermissionTests"],
+   "inside": ["scripts/questions-phone.sh"]
+  },
   "the pool of the page views": {
    "about": "One pool in the process, and a page that goes to a new window or another one without a load.",
    "paths": ["app/src/main/**/TabPages.kt", "app/src/main/**/PagesOfTheShell.kt", "engine/web/src/main/**/EnginePool.kt", "engine/web/src/main/**/WindowEngines.kt", "engine/web/src/main/**/ProfileGate.kt", "ui/shell/src/main/**/PageArea.kt",

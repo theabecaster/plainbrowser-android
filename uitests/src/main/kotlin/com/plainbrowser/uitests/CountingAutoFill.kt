@@ -9,12 +9,13 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.util.Log
 
-/** Fills nothing. It says in the log for which field it was asked, by the field's name. */
+/** Fills nothing. It says in the log for which field it was asked, by the field's name or what may fill it, and for which site. */
 class CountingAutoFill : AutofillService() {
     override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
         val structure = request.fillContexts.last().structure
         val field = (0 until structure.windowNodeCount).firstNotNullOfOrNull { focused(structure.getWindowNodeAt(it).rootViewNode) }
-        Log.i("PlainAutoFill", "asked: ${field?.contentDescription}")
+        val name = field?.contentDescription ?: field?.autofillHints?.joinToString()
+        Log.i("PlainAutoFill", "asked: $name" + field?.webDomain?.let { " for $it" }.orEmpty())
         callback.onSuccess(null)
     }
 

@@ -119,7 +119,7 @@ internal val PageQuestion<*>.said get() = when (this) {
     is PageQuestion.Says -> "$site says $text"
     is PageQuestion.Confirms -> "$site asks $text"
     is PageQuestion.WantsText -> "$site wants $text, $given"
-    is PageQuestion.Allows -> error("the page asks through wants")
+    is PageQuestion.Allows, is PageQuestion.LeavesPlain -> error("no view asks this way")
     is PageQuestion.Files -> "wants ${ask.wants}, ${ask.accept}${if (ask.isCapture) " now" else ""}${ask.name?.let { ", $it" }.orEmpty()}"
     is PageQuestion.SignIn -> "$host: who?${if (isInClear) " in clear" else ""}${if (hasFailed) " again" else ""}"
 }

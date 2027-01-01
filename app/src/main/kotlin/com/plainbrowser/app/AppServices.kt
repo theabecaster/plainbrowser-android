@@ -2,12 +2,15 @@ package com.plainbrowser.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.webkit.MimeTypeMap
+import androidx.activity.result.ActivityResult
 import com.plainbrowser.core.browsercore.BackgroundWork
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
@@ -283,6 +286,15 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         quietEnd.windowClosed()
     }
 
+    /** What the pages may use of the phone. Main thread. */
+    internal val permissions get() = shell.permissions
+
+    internal val windowsUp = WindowsUp()
+
+    /** What a window waits for from Android's questions, and from other apps. */
+    internal val phoneQuestions = Awaited<Boolean>()
+    internal val pickedFiles = Awaited<ActivityResult> { late -> main.launch(Dispatchers.IO) { PagePicker.letGo(context, late.data) } }
+
     /** Made for the first page that asks: it listens to the network from then on. */
     internal val access by lazy(LazyThreadSafetyMode.NONE) { systemAccess(context, accessOfBuild(main)) }
 
@@ -291,10 +303,19 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     private val shell by lazy(LazyThreadSafetyMode.NONE) {
         val links = OpenDoor(BuildConfig.LINK_SCHEME, BuildConfig.DEBUG)
-        val window = { tab: TabID -> windows.store.windowID(tab)?.let(windows::live) as? Activity }
-        // A notice has no place on the screen before docs/plan/03, P3-15 (`WITHOUT_A_PLACE`).
-        val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window) { access }, tell = { _, _ -> false })
-        PagesOfTheShell(window, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, blocker.choices::forgetPrivate)
+        // Each time of the store that is there then: another one comes once it is read.
+        val windowID = { tab: TabID -> windows.store.windowID(tab) }
+        val window = { tab: TabID -> windowID(tab)?.let(windows::live) as? Activity }
+        val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window, windowID, windowsUp) { access }) { tab, notice -> (window(tab.id) as? BrowserActivity)?.tell(tab, notice) == true }
+        permissions.changed = { site, isPrivate -> windows.allLive.forEach { (it as? BrowserActivity)?.siteChanged(site, isPrivate) } }
+        val isInFront = { tab: TabID -> windows.store.run { windowID(tab)?.let(::window) }?.panes?.contains(tab) == true }
+        // Only in a window that shows the tab: nothing opens over another page.
+        suspend fun opens(tab: TabID, intent: Intent): Awaited.Answer<ActivityResult>? {
+            windowsUp.until(windowID(tab) ?: return null)
+            return (window(tab) as? BrowserActivity)?.takeIf { isInFront(tab) && !it.isFinishing }?.answerOf(intent)
+        }
+        val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { isInFront(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
+        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate)
     }
 
     /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */

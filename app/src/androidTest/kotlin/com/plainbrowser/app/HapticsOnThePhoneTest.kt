@@ -175,8 +175,11 @@ class HapticsOnThePhoneTest {
     }
 
     /** Answers `/` with [page] and everything else with a frame that says what it finds. The same port under another name is another site. */
-    /** @param path where its page is */
-    internal class Site(private val page: String, at: Int = 0, private val path: String = "/") : AutoCloseable {
+    /**
+     * @param path where its page is
+     * @param key what a browser has to send as its authorization
+     */
+    internal class Site(private val page: String, at: Int = 0, private val path: String = "/", private val key: String? = null) : AutoCloseable {
         private val socket = ServerSocket(at, 50, InetAddress.getByName("127.0.0.1"))
         val port = socket.localPort
 
@@ -192,7 +195,12 @@ class HapticsOnThePhoneTest {
                             client.use {
                                 val lines = it.getInputStream().bufferedReader()
                                 val path = lines.readLine()?.split(' ')?.getOrNull(1) ?: return@use
-                                while (!lines.readLine().isNullOrEmpty()) Unit
+                                val sent = generateSequence { lines.readLine()?.ifEmpty { null } }.toList()
+                                if (key != null && sent.none { it.equals("Authorization: $key", ignoreCase = true) }) {
+                                    val refusal = "<title>refused</title>"
+                                    it.getOutputStream().write("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"x\"\r\nContent-Type: text/html\r\nContent-Length: ${refusal.length}\r\nConnection: close\r\n\r\n$refusal".toByteArray())
+                                    return@use
+                                }
                                 if (path == this@Site.path) { val _ = asked.incrementAndGet() }
                                 val text = (if (path == this@Site.path) page.replace("PORT", "$port") else "<script>parent.postMessage([location.hash.slice(1), 'vibrate' in navigator], '*')</script>").toByteArray()
                                 it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${text.size}\r\nConnection: close\r\n\r\n".toByteArray() + text)

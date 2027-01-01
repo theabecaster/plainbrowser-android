@@ -148,7 +148,7 @@ class SiteSettingsMenuTests {
         assertEquals(listOf("[-camera (Restricted)]"), of(SitePermissionValue.RESTRICTED).said().last())
         assertEquals(listOf(SiteChoice.Permission(SitePermission.Camera, false)), of(SitePermissionValue.ALLOWED).choose("menu.permission.camera"))
         assertEquals(listOf(SiteChoice.Permission(SitePermission.Camera, true)), of(SitePermissionValue.NOT_ALLOWED_HERE).choose("menu.permission.camera"))
-        assertEquals(listOf(SiteChoice.PhoneSettings), of(SitePermissionValue.OFF_IN_SETTINGS).choose("menu.permission.camera"))
+        assertEquals(listOf(SiteChoice.PhoneSettings(SitePermission.Camera)), of(SitePermissionValue.OFF_IN_SETTINGS).choose("menu.permission.camera"))
         assertEquals("no phone with Android asks for it", listOf<List<String>>(), menu(SiteFacts(permissions = mapOf(SitePermission.Motion to SitePermissionValue.ALLOWED))).sections.said().drop(3))
     }
 }

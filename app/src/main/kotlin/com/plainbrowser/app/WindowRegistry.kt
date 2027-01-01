@@ -71,6 +71,10 @@ class WindowRegistry(
     /** The one that the person used last is the last. */
     private val live = LinkedHashMap<WindowID, OpenWindow>()
     private var inUse: WindowID? = null
+
+    /** The last one that was, also while its Activity is made anew. */
+    var lastUsed: WindowID? = null
+        private set
     private var nextLook: Job? = null
     /** A window has been drawn. */
     private var hasDrawn = false
@@ -103,6 +107,7 @@ class WindowRegistry(
     }
 
     fun live(window: WindowID): OpenWindow? = live[window]
+    val allLive: List<OpenWindow> get() = live.values.toList()
 
     /** One of its tabs was picked in another window: what lies over that window goes, and it comes to the front. False: it has no Activity. */
     fun bringForward(window: WindowID): Boolean {
@@ -171,6 +176,7 @@ class WindowRegistry(
     fun used(window: WindowID) {
         live.remove(window)?.let { live[window] = it }
         inUse = window
+        lastUsed = window
     }
 
     /** The person uses another one, a door is in front, or another app. */

@@ -57,6 +57,33 @@ class PageWindowsTests {
         assertEquals("https://b.com/", child.state.value.address)
     }
 
+    /** The opener writes into an empty window, and into no other. */
+    @Test fun aWindowSpeaksForItsOpenerOnlyWhileItIsEmpty() {
+        page.events.opensWindow()
+        val child = shell.windows.last().first
+        val view = engine.pages.last()
+        assertEquals("https://a.com", child.speaker(null))
+        view.events.changed(PageState("about:blank"))
+        assertEquals("https://a.com", child.speaker(null))
+        view.events.opensWindow()
+        assertEquals("https://a.com", shell.windows.last().first.speaker(null), "and so does one that it opens")
+        view.events.changed(PageState("https://b.com/", isLoading = true, isOnItsWay = true))
+        assertEquals("https://a.com", child.speaker(null), "the empty page is there until the other comes")
+        assertEquals("https://c.com", child.speaker("https://c.com"), "a frame has its own name")
+        view.events.changed(PageState("https://b.com/", failure = PageFailure("https://b.com/", LoadFailure.TimedOut, false, 1)))
+        assertEquals("https://a.com", child.speaker(null), "nor does one that never came")
+        view.events.changed(PageState("https://b.com/"))
+        assertEquals("https://b.com", child.speaker(null))
+        view.events.changed(PageState("https://c.com/", isLoading = true, isOnItsWay = true))
+        assertEquals("https://b.com", child.speaker(null))
+        view.events.changed(PageState("blob:https://b.com/6a1f"))
+        assertEquals("https://b.com", child.speaker(null))
+        for (none in listOf("about:blank", "data:text/html,x")) {
+            view.events.changed(PageState(none))
+            assertNull(child.speaker(null), none)
+        }
+    }
+
     /** Nothing could bring it back. */
     @Test fun aWindowWithoutAnAddressIsNotGivenBack() {
         page.events.opensWindow()
@@ -161,7 +188,7 @@ class PageWindowsTests {
         assertEquals(listOf("asks AsksForAnotherApp"), shell.heard(), "one tap opens one thing")
         window.show(listOf(opener))
         page.events.leavesPlain("mailto:a@b.c", hasGesture = true, isMainFrame = true)
-        assertEquals(listOf("asks AsksForAnotherApp"), shell.heard(), "and its own page has spent it")
+        assertEquals(listOf("takes AsksForAnotherApp away", "asks AsksForAnotherApp"), shell.heard(), "and its own page has spent it")
     }
 
     @Test fun aTapKeepsItsFirstTime() {

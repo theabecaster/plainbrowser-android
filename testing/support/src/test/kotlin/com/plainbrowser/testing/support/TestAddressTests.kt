@@ -19,7 +19,7 @@ class TestAddressTests {
         assertEquals("intent:#Intent;launchFlags=0x10008000;component=a/com.plainbrowser.app.TestEntry;S.plain.args=x;end", TestAddress.of("a", "x", anew = true))
 
     @Test fun anotherWindowHasItsOwnEntry() =
-        assertEquals("intent:#Intent;component=a/com.plainbrowser.app.PermissionActivity;S.plain.args=x;end", TestAddress.of("a", "x", entry = TestAddress.PERMISSION))
+        assertEquals("intent:#Intent;component=a/com.plainbrowser.app.PerfReferenceActivity;S.plain.args=x;end", TestAddress.of("a", "x", entry = TestAddress.REFERENCE))
 
     @Test fun anyTextIsCarried() {
         val value = TestAddress.of("a", "é\" +").substringAfter("S.plain.args=").removeSuffix(";end")

@@ -8,8 +8,6 @@ object TestAddress {
     const val ENTRY = "com.plainbrowser.app.TestEntry"
     /** The smallest window with a field. */
     const val REFERENCE = "com.plainbrowser.app.PerfReferenceActivity"
-    /** Asks for a permission and opens a dialog, until the browser does. */
-    const val PERMISSION = "com.plainbrowser.app.PermissionActivity"
     const val EXTRA = "plain.args"
 
     /**

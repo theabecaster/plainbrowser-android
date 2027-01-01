@@ -1,6 +1,3 @@
 <resources>
-    <item name="permissionAsk" type="id" />
-    <item name="permissionDialog" type="id" />
-    <item name="permissionDialogNote" type="id" />
     <item name="referenceMove" type="id" />
 </resources>

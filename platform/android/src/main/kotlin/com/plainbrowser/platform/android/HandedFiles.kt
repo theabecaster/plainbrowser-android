@@ -17,8 +17,9 @@ import java.util.UUID
 internal class HandedFolder(private val context: Context, private val name: String) {
     private val folder get() = handedFolder(context).resolve(name)
 
-    fun make(fileName: String): File {
+    fun make(fileName: String, known: (File) -> Unit = {}): File {
         val file = folder.resolve(UUID.randomUUID().toString()).resolve(fileName)
+        known(file)
         if (!file.parentFile!!.mkdirs()) throw FileNotFoundException("no place for a file")
         return file
     }

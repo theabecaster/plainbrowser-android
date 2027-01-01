@@ -159,6 +159,16 @@ internal fun String.firstCharacters(count: Int): String {
     return substring(0, end)
 }
 
+/** The characters as a person counts them that fit whole into [units] of Kotlin's `length`. */
+fun String.wholeCharacters(units: Int): String {
+    if (length <= units) return this
+    // Two more tell whether the last character goes on there, and no character is read to an end that may be far.
+    val start = substring(0, minOf(length, units + 2))
+    var end = 0
+    while (end < units) end = Graphemes.end(start, end).takeIf { it <= units } ?: break
+    return start.substring(0, end)
+}
+
 /** Whether the text has fewer than [count] characters as a person counts them. */
 internal fun String.hasFewerCharactersThan(count: Int): Boolean = length < count || firstCharacters(count - 1).length == length
 

@@ -4,11 +4,13 @@ import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.dialogLimit
 import com.plainbrowser.core.browsercore.dialogWindow
+import com.plainbrowser.core.browsercore.pageTextLimit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -127,6 +129,20 @@ class PageAsksTests {
         assertEquals(listOf("me word"), answers)
     }
 
+    /** What takes it off the screen knows the dialog and its window. */
+    @Test fun aSignInThatWaitsLetsGoOfItsWindow() {
+        signIn()
+        val close = shell.closes.last()
+        System.gc()
+        assertNotNull(close.get(), "it is open")
+        window.show(listOf(null))
+        System.gc()
+        assertNull(close.get())
+        window.show(listOf(tab))
+        shell.says(PageQuestion.Credentials("me", "word"))
+        assertEquals(listOf("me word"), answers)
+    }
+
     @Test fun aPageCannotPileUpSignIns() {
         window.show(listOf(null))
         repeat(FixedChoices.dialogLimit + 3) { signIn() }
@@ -171,12 +187,123 @@ class PageAsksTests {
         assertEquals(3, answers.size, "a view that is over has its answer at once")
     }
 
+    // --- The window is made anew ---
+
+    private fun next(name: String = "B") = pool.window(FakeWindow(name, engine.said)).also { it.isSeen = true }
+
+    @Test fun whatIsOpenWaitsForTheNextWindow() {
+        confirms()
+        signIn()
+        asks(PageQuestion.LeavesPlain())
+        window.leave()
+        assertEquals(emptyList<String>(), answers)
+        assertTrue(shell.questions.isEmpty(), "the old window shows none any more")
+        asks(PageQuestion.WantsText(null, "Name?", "x"))
+        pool.giveBackMemory()
+        assertFalse(page.isClosed)
+        shell.heard()
+        next().show(listOf(tab))
+        assertEquals(listOf("asks Confirms", "asks SignIn", "asks AsksForAnotherApp", "asks WantsText"), shell.heard())
+        for (answer in listOf(true, null, false, "Heron")) shell.says(answer)
+        assertEquals(listOf("true", "null", "false", "Heron"), answers)
+    }
+
+    @Test fun theNextWindowWithAnotherTabAnswersAsIfItWereLeft() {
+        confirms()
+        signIn()
+        val other = pool.makeTab(address = "https://b.com/")
+        window.leave()
+        shell.inFront = other
+        val next = next()
+        next.show(listOf(other))
+        assertEquals(listOf("false"), answers, "the sign-in waits")
+        next.show(listOf(tab))
+        shell.says(PageQuestion.Credentials("me", "word"))
+        assertEquals(listOf("false", "me word"), answers)
+    }
+
+    @Test fun aWindowThatEndsForGoodAnswersAtOnce() {
+        confirms()
+        signIn()
+        files()
+        window.leave(isForGood = true)
+        assertEquals(listOf("false", "null"), answers)
+        assertEquals(listOf<Any?>(null), got)
+        confirms()
+        assertEquals(3, answers.size)
+    }
+
+    /** All pages of a profile share a process, and one that waits for its answer holds up the others. */
+    @Test fun aPageThatIsWantedElsewhereEndsAnOpenMessage() {
+        val other = pool.makeTab(address = "https://b.com/")
+        val beside = next("C")
+        // It is loaded already: only the choice speaks for it.
+        val third = pool.makeTab(address = "https://d.com/")
+        beside.show(listOf(third))
+        engine.pages.last().comes()
+        beside.show(listOf(other))
+        val wanted = listOf<Pair<String, () -> Unit>>(
+            "a load" to { other.load("https://c.com/") }, "a reload" to { other.reload() },
+            "another tab" to { beside.show(listOf(third)) },
+            "a finger on the page" to { beside.touched(0) }, "its window comes to the front" to { beside.isWanted() },
+        )
+        for ((what, act) in wanted) {
+            answers.clear()
+            confirms()
+            signIn()
+            assertEquals(emptyList<String>(), answers)
+            act()
+            assertEquals(listOf("false"), answers, what)
+            shell.says(null)
+            beside.show(listOf(other))
+        }
+        clock += FixedChoices.dialogWindow
+        confirms()
+        answers.clear()
+        window.leave()
+        other.reload()
+        assertEquals(listOf("false"), answers, "also in a window that has been put away")
+    }
+
+    @Test fun aWindowThatComesBackAndAPrivatePageLeaveAMessageOpen() {
+        val other = pool.makeTab(address = "https://b.com/")
+        val beside = next("C")
+        beside.show(listOf(other))
+        confirms()
+        beside.leave()
+        next("D").show(listOf(other))
+        pool.makeTab(address = "https://p.com/", isPrivate = true).also { next("E").show(listOf(it)) }.reload()
+        val behind = pool.makeTab()
+        behind.load("https://e.com/")
+        window.touched(0)
+        window.isWanted()
+        assertEquals(emptyList<String>(), answers)
+    }
+
+    @Test fun aPageSaysOnlySoMuch() {
+        val long = "x".repeat(FixedChoices.pageTextLimit + 1)
+        asks(PageQuestion.Says(null, long))
+        asks(PageQuestion.Confirms(null, long))
+        asks(PageQuestion.WantsText(null, long, long))
+        val texts = shell.questions.keys.flatMap { when (it) { is PageQuestion.Says -> listOf(it.text); is PageQuestion.Confirms -> listOf(it.text); is PageQuestion.WantsText -> listOf(it.text, it.given); else -> emptyList() } }
+        assertEquals(List(4) { FixedChoices.pageTextLimit }, texts.map { it.length })
+
+        // A person at a computer, five units, and an accent on its own sign: cut before the character that would not fit whole.
+        val person = "\uD83D\uDC69\u200D\uD83D\uDCBB"
+        val fit = (FixedChoices.pageTextLimit - 1) / person.length
+        val people = PageQuestion.WantsText(null, "x" + person.repeat(FixedChoices.pageTextLimit), "x".repeat(FixedChoices.pageTextLimit - 1) + "e\u0301")
+        assertEquals("x" + person.repeat(fit), people.text)
+        assertEquals("x".repeat(FixedChoices.pageTextLimit - 1), people.given)
+    }
+
     // --- What is asked ---
 
     @Test fun aSiteIsNamedAsOnTheIPhone() {
         assertEquals("https://a.com", PageQuestion.siteOf("https://a.com/x?y#z"))
         assertEquals("http://a.com:8080", PageQuestion.siteOf("http://a.com:8080/x"))
-        for (none in listOf("about:blank", "about:srcdoc", "data:text/html,x", "")) assertNull(PageQuestion.siteOf(none))
+        assertEquals("https://a.com", PageQuestion.siteOf("blob:https://a.com/6a1f"))
+        assertEquals("http://a.com:8080", PageQuestion.siteOf("BLOB:http://a.com:8080/6a1f"))
+        for (none in listOf("about:blank", "about:srcdoc", "data:text/html,x", "", "blob:null/6a1f", "blob:blob:https://a.com/6a1f", "blob:")) assertNull(PageQuestion.siteOf(none))
     }
 
     @Test fun aPasswordInClear() {

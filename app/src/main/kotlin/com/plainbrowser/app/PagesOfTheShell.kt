@@ -10,6 +10,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OutsideLinks
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.shared.PlainCommand
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.LocalAddress
@@ -23,33 +24,55 @@ import com.plainbrowser.engine.web.TabShell
 import com.plainbrowser.platform.android.SystemAccess
 import com.plainbrowser.platform.android.SystemFeature
 import com.plainbrowser.platform.android.permissions
+import com.plainbrowser.ui.shell.Typed
 import java.net.URISyntaxException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/**
- * What a page says that has no place on the screen yet: a question of these gets the answer of one that nobody is asked, and the rest is not told. The dialogs come with docs/plan/03, P3-15, whose
- * row names each of them: this set is empty when that step is done.
- */
-internal val WITHOUT_A_PLACE = setOf(
-    PageWord.AsksForAnotherApp, PageWord.NothingOpened, PageWord.Says, PageWord.Confirms, PageWord.WantsText, PageWord.SignIn, PageWord.Allows, PageWord.IsOff, PageWord.Files, PageWord.HeldBack,
-)
+/** What a page says that has no place on the screen yet: it is not told. The row of the step that gives it one names it. */
+internal val WITHOUT_A_PLACE = setOf(PageWord.HeldBack)
 
 /** The shell for the pages of all tabs. Main thread. */
-internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit, override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks, private val forgetPrivate: () -> Unit) : TabShell {
+internal class PagesOfTheShell(
+    private val window: (TabID) -> Activity?, private val isInFront: (TabID) -> Boolean, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit,
+    override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks, private val scope: CoroutineScope, private val picker: PagePicker,
+    private val forgetPrivate: () -> Unit,
+) : TabShell {
     override fun privateSessionEnded() = forgetPrivate()
     override val searchEngine get() = FixedChoices.defaultSearchEngine
     override fun openInApp(tab: EngineTab, address: String) = (window(tab.id) as? OpenWindow)?.let { links.opens(address, it) } == true
 
-    override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) = answer(false)
-
+    @Suppress("UNCHECKED_CAST") // Each question says what its answer is.
     override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit {
-        answer(question.unasked)
-        return {}
+        val prompts = (window(tab.id) as? BrowserActivity)?.prompts?.takeIf { it.canAsk() } ?: return {}.also { answer(question.unasked) }
+        val typed = Typed(question::typed)
+        return when (question) {
+            is PageQuestion.Says -> prompts.says(tab.speaker(question.site), question.text) { answer(Unit as A) }
+            is PageQuestion.Confirms -> prompts.confirms(tab.speaker(question.site), question.text, answer as (Boolean) -> Unit)
+            is PageQuestion.WantsText -> prompts.wantsText(tab.speaker(question.site), question.text, question.given, typed, answer as (String?) -> Unit)
+            is PageQuestion.SignIn -> prompts.signIn(question.host, question.isInClear, question.hasFailed, typed) { user, password ->
+                answer((if (user != null && password != null) PageQuestion.Credentials(user, password) else null) as A)
+            }
+            is PageQuestion.LeavesPlain -> prompts.leavesPlain({ answer(question.unasked) }, answer as (Boolean?) -> Unit)
+            is PageQuestion.Allows -> prompts.allows(question.site, question.permissions, { answer(question.unasked) }) {
+                answer(when (it) { true -> PageQuestion.Said.Yes; false -> PageQuestion.Said.No; null -> PageQuestion.Said.Neither } as A)
+            }
+            is PageQuestion.Files -> pick(tab, question, answer as (PageQuestion.PickedFiles?) -> Unit)
+        }
     }
 
+    private fun pick(tab: EngineTab, question: PageQuestion.Files, answer: (PageQuestion.PickedFiles?) -> Unit): () -> Unit {
+        val job = scope.launch { answer(picker.pick(tab, question.ask)) }
+        return { job.cancel() }
+    }
+
+    override fun isInFront(tab: EngineTab) = isInFront(tab.id)
     override fun opened(tab: EngineTab, from: EngineTab) = pages().take(tab, from)
     override fun wantsToClose(tab: EngineTab) = pages().end(tab)
 
-    override fun tell(tab: EngineTab, word: PageWord) = Unit
+    override fun tell(tab: EngineTab, word: PageWord) { if (word == PageWord.NothingOpened) (window(tab.id) as? BrowserActivity)?.tellNothingOpened(tab) }
     override fun heldBack(tab: EngineTab, notice: PopupNotice) = null
 
     /** The menu comes with docs/plan/03, SH-151. */
@@ -69,12 +92,28 @@ internal class PagesOfTheShell(private val window: (TabID) -> Activity?, private
     override fun followOwn(tab: EngineTab, address: String) { command(address)?.let(follow) }
 }
 
-/** What the phone allows, as the window of the tab hears it. Android's own question comes with docs/plan/03, P3-15: until then nobody is asked, and nothing changes. */
-internal class WindowAccess(private val window: (TabID) -> Activity?, access: () -> SystemAccess) : PhoneAccess {
+/** What the phone allows, as the window of the tab hears it, and Android's own question over that window. */
+internal class WindowAccess(private val window: (TabID) -> Activity?, private val windowID: (TabID) -> WindowID?, private val up: WindowsUp, access: () -> SystemAccess) : PhoneAccess {
     private val access by lazy(LazyThreadSafetyMode.NONE, access)
 
-    override suspend fun state(tab: EngineTab, feature: SystemFeature) = access.state(feature, feature.permissions.any { window(tab.id)?.shouldShowRequestPermissionRationale(it) == true })
-    override suspend fun ask(tab: EngineTab, features: List<SystemFeature>) = Unit
+    private fun mayExplain(tab: EngineTab, feature: SystemFeature) = feature.permissions.any { window(tab.id)?.shouldShowRequestPermissionRationale(it) == true }
+
+    override suspend fun state(tab: EngineTab, feature: SystemFeature) = access.state(feature, mayExplain(tab, feature))
+
+    override fun mayAsk(tab: EngineTab) = windowID(tab.id)?.let(up::isUp) == true && window(tab.id) is BrowserActivity
+
+    override suspend fun untilItMayAsk(tab: EngineTab): Boolean {
+        up.until(windowID(tab.id) ?: return false)
+        return mayAsk(tab)
+    }
+
+    /** To its end, also when the page that wanted it has gone: Android gives a second question the answer of nobody. */
+    override suspend fun ask(tab: EngineTab, features: List<SystemFeature>) = withContext(NonCancellable) {
+        val window = window(tab.id) as? BrowserActivity ?: return@withContext
+        val how = window.askAndroid(features.flatMap { it.permissions })
+        if (how == BrowserActivity.Asked.Nobody) return@withContext
+        for (feature in features) { val _ = access.answered(feature, mayExplain(tab, feature), wasShown = how == BrowserActivity.Asked.Shown) }
+    }
 }
 
 /** A link in a page, as what Android starts for it. The page wrote it, so it names no part of an app and carries no rights. */

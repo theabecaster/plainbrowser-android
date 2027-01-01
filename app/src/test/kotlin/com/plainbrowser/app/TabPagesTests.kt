@@ -129,8 +129,8 @@ class TabPagesTests {
     }
 
     private object NoShell : TabShell {
+        override fun isInFront(tab: EngineTab) = true
         override fun privateSessionEnded() = Unit
-        override fun ask(tab: EngineTab, word: PageWord, answer: (Boolean) -> Unit) = Unit
         override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}
         var opened: (EngineTab, EngineTab) -> Boolean = { _, _ -> false }
         var closes: (EngineTab) -> Unit = {}
@@ -142,6 +142,8 @@ class TabPagesTests {
         override fun openInApp(tab: EngineTab, address: String) = false
         override val permissions = SitePermissions(CoroutineScope(Dispatchers.Unconfined), StoredAnswers { error("no page asks here") }, object : PhoneAccess {
             override suspend fun state(tab: EngineTab, feature: SystemFeature) = error("no page asks here")
+            override fun mayAsk(tab: EngineTab) = true
+            override suspend fun untilItMayAsk(tab: EngineTab) = true
             override suspend fun ask(tab: EngineTab, features: List<SystemFeature>) = Unit
         }) { _, _ -> false }
         override fun openOutside(tab: EngineTab, address: String) = false

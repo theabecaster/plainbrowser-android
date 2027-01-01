@@ -36,7 +36,25 @@ interface TabVisits {
  * One tab, as the engine has it: the state of its page and the person's commands. [EnginePool] makes it. It stays when its view goes; its address and title bring
  * the page back. Main thread.
  */
-class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, isAwaited: Boolean = false, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null, isByItself: Boolean = false) {
+class EngineTab internal constructor(val id: TabID, private val pool: EnginePool, address: String?, title: String, isListed: Boolean, isKnown: Boolean = true, isAwaited: Boolean = false, internal val profile: ProfileID = Profile.defaultID, val isPrivate: Boolean = false, /** The tab whose page opened this one. */ val opener: TabID? = null, isByItself: Boolean = false, /** The site of that page, as it was then. */ openerSite: String? = null) {
+    /**
+     * Of the page that is there, `PageQuestion.siteOf`. Until the first one comes the window is empty, and the page that opened it can write into it. An address that is
+     * only on its way, or that failed, says nothing: the page before it may be there still.
+     */
+    internal var site = openerSite
+        private set
+    private var isEmpty = true
+
+    /** In whose name a page of this tab says something: of the frame at [site], else of the page around it. Null: nobody can tell. */
+    fun speaker(site: String?): String? = site ?: this.site
+
+    /** A document at [address] is there. */
+    internal fun holds(address: String) {
+        if (isEmpty && address == "about:blank") return
+        isEmpty = false
+        site = PageQuestion.siteOf(address)
+    }
+
     /** Its pages, whether a view has them or not. */
     internal var history = TabHistory(
         // An address that a page made for itself brings nothing back. If its file says no more, the tab stands on a page that is gone.

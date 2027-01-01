@@ -62,6 +62,21 @@ class SystemAccessTests {
         assertEquals(NEVER_ASKED, state(LOCATION))
     }
 
+    /** Android reports it like a permission that was never asked for, and answers our question without showing it. */
+    @Test fun whatTheSettingsTookAwayNeedsTheSettings() {
+        for (feature in listOf(CAMERA, LOCATION)) {
+            phone.granted += feature
+            assertEquals(ALLOWED, state(feature))
+            phone.granted -= feature
+            assertEquals(NEVER_ASKED, state(feature))
+            assertEquals(DENIED_FOR_GOOD, runBlocking { access.answered(feature, mayExplain = false, wasShown = false) })
+            newProcess()
+            assertEquals(DENIED_FOR_GOOD, state(feature))
+            phone.granted += feature
+            assertEquals(ALLOWED, state(feature))
+        }
+    }
+
     @Test fun aPolicyIsNotTheirRefusal() {
         phone.isCameraOffByPolicy = true
         phone.granted += CAMERA
@@ -81,6 +96,7 @@ class SystemAccessTests {
 
     @Test fun dictateNeedsARecognizerFirst() {
         assertEquals(NEVER_ASKED, state(DICTATION))
+        assertEquals("closed without an answer", DENIED, answered(DICTATION))
         answered(DICTATION, mayExplain = true)
         assertEquals("one permission, two features", DENIED_FOR_GOOD, state(MICROPHONE))
         phone.granted += MICROPHONE
