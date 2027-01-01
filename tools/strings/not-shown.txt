@@ -401,3 +401,4 @@ engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/MessagesStore.k
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/PaperShaders.kt	*	shader code
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabHistory.kt	Load	the name of a step that hides its address, for a log
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	return __plainPlace()	a script that only the page reads
+ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/PrivacyReportModel.kt	Row	the name of a type in a log, never shown

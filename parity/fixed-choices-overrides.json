@@ -48,6 +48,7 @@
   "galleryGroundSaturation": "The same ground: how strong the page's colours are.",
   "galleryGroundShare": "The same ground: how much of the page is left.",
   "galleryGroundGrey": "The same ground: the grey under what is left.",
+  "trackerHostsShown": "iOS lays out only the two lines that it shows; Android lays out the whole text, so its length has a limit.",
   "launchFirstFrameLimit": "Android counts a launch from the start of the process, so a first run's wait has to end within the launch's budget.",
   "launchWindows": "Android tells of no window that went while Plain was not running, so the records of windows need an end of their own.",
   "commandsPerTurn": "On iOS each link is a call of its own from the system.",
