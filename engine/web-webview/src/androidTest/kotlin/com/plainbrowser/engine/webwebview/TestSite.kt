@@ -116,7 +116,7 @@ internal class TestSite(private val isSecure: Boolean = false, isOnTheNetwork: B
             else -> "text/html; charset=utf-8" to page.orEmpty()
         }
         val status = if (page == null && type.startsWith("text/html")) "404 Not Found" else "200 OK"
-        val head = "HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: ${body.toByteArray().size}\r\nCache-Control: ${if (isStored) "max-age=3600" else "no-store"}\r\nConnection: close\r\n\r\n"
+        val head = "HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: ${body.toByteArray().size + if (path == breaksOff) 9 else 0}\r\nCache-Control: ${if (isStored) "max-age=3600" else "no-store"}\r\nConnection: close\r\n\r\n"
         connection.getOutputStream().apply {
             write(head.toByteArray())
             if (path == holdsBodyOf) {
@@ -125,6 +125,7 @@ internal class TestSite(private val isSecure: Boolean = false, isOnTheNetwork: B
             }
             write(body.toByteArray())
         }.flush()
+        if (path == breaksOff) bodies.acquire()
     }
 
     override fun close() = socket.close()
@@ -134,6 +135,9 @@ internal class TestSite(private val isSecure: Boolean = false, isOnTheNetwork: B
 
     /** The answer of this path begins and has no body until [letBodyGo]: the engine is on the page, and there is no document yet. */
     @Volatile var holdsBodyOf: String? = null
+
+    /** The page of this path has all its words and is not whole: at [letBodyGo] the connection ends. */
+    @Volatile var breaksOff: String? = null
     private val bodies = Semaphore(0)
     fun letBodyGo() = bodies.release()
 

@@ -4,8 +4,15 @@ import android.Manifest
 import android.net.Uri
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
+import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.engine.web.EngineViewEvents
+import com.plainbrowser.engine.web.scripts.ScriptWorld
+import com.plainbrowser.testing.webcontract.tell
+import java.io.IOException
+import java.util.concurrent.Semaphore
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,6 +70,133 @@ class WebViewWishesTests {
         }
     }
 
+    /** The engine brings the question of a page that asks at once before its word that the page is there. */
+    @Test fun aQuestionWaitsForTheWordOfItsPage() = onStage(limit = 120.seconds) {
+        asking().use { site ->
+            val here = "http://localhost:${site.port}"
+            for ((path, wish) in listOf("places" to "Location", "audio" to "Microphone")) for (way in listOf("the first page", "the same site", "another site", "a reload")) {
+                val (told, page) = Told().let { it to page(it) }
+                val words = LateWords(page, only = "ended")
+                when (way) {
+                    "the same site" -> page.load("$here/a")
+                    "another site" -> page.load("http://127.0.0.1:${site.port}/a")
+                    "a reload" -> page.load("$here/$path")
+                }
+                if (way != "the first page") until("$way, $path: one is there") { told.now.run { !isLoading && title in setOf("a", "code 1 1", "NotAllowedError") } }
+                told.wishes.clear()
+                words.holds = true
+                if (way == "a reload") page.reload() else page.load("$here/$path")
+                until("$way, $path: it waits") { page.wishes.waits == 1 }
+                assertEquals("$way, $path: nobody is asked yet", emptyList<String>(), told.wishes)
+                told.allows = null
+                words.speaks()
+                assertEquals("$way, $path: asked once", listOf("$here wants $wish"), told.wishes)
+                told.wished.single()(false)
+                until("$way, $path: it has its answer") { told.now.run { !isLoading && title in setOf("code 1 1", "NotAllowedError") } }
+                assertEquals("$way, $path: and is not taken back", listOf("$here wants $wish"), told.wishes)
+                assertEquals(0, page.wishes.waits)
+                end(page)
+            }
+        }
+    }
+
+    @Test fun aQuestionThatWaitsEndsWithItsPage() = onStage(limit = 120.seconds) {
+        asking().use { site ->
+            for (path in listOf("places", "audio")) for (way in listOf("another page", "the view", "the process")) {
+                val (told, page) = Told().apply { allows = true }.let { it to page(it) }
+                val words = LateWords(page, only = "ended").apply { holds = true }
+                page.load("http://localhost:${site.port}/$path")
+                until("$way, $path: it waits") { page.wishes.waits == 1 }
+                when (way) {
+                    "the view" -> end(page)
+                    "the process" -> {
+                        (page.view as WebView).webViewRenderProcess!!.terminate()
+                        until("the process is gone") { told.deaths == 1 }
+                    }
+                    else -> {
+                        val next = "http://127.0.0.1:${site.port}/a"
+                        page.load(next)
+                        until("the next page is there") { (page.view as WebView).copyBackForwardList().currentItem?.url == next }
+                        words.speaks()
+                    }
+                }
+                assertEquals("$way, $path", 0, page.wishes.waits)
+                assertEquals("$way, $path: nobody is asked", emptyList<String>(), told.wishes)
+                if (way != "the view") end(page)
+            }
+        }
+    }
+
+    /** A reload that the server leaves without an answer: the page that stands there may ask meanwhile, and nobody can say of which of the two it is. */
+    @Test fun aQuestionDoesNotOutliveItsLoad() = onStage(limit = 120.seconds) {
+        for (way in listOf("stopped", "replaced", "reloaded", "failed", "answered")) {
+            val gate = Semaphore(0)
+            val reloads = AtomicInteger(-1)
+            TestSite {
+                if (it == "/calm" && reloads.incrementAndGet() > 0) {
+                    gate.acquire()
+                    if (way == "failed") throw IOException()
+                }
+                places.replace("asks", it.drop(1)).replace("; ask()</script>", "</script>")
+            }.use { site ->
+                site.isStored = false
+                val here = "http://localhost:${site.port}"
+                val told = Told().apply { allows = null }
+                val page = there(told, "$here/calm", "calm")
+                page.reload()
+                until("$way: the reload is under way") { reloads.get() > 0 }
+                val _ = page.scripts.evaluate(checkNotNull(page.scripts.mainFrame), ScriptWorld.PAGE, "ask(); 0", 5.seconds)
+                until("$way: it waits") { page.wishes.waits == 1 }
+                assertEquals(way, emptyList<String>(), told.wishes)
+                when (way) {
+                    "stopped" -> page.stop()
+                    "replaced" -> page.load("$here/next")
+                    "reloaded" -> page.reload()
+                    else -> gate.release()
+                }
+                until("$way: it waits no more") { page.wishes.waits == 0 }
+                if (way == "stopped" || way == "reloaded") {
+                    until("$way: its page is asked about") { told.wishes == listOf("$here wants Location") }
+                    if (way == "reloaded") assertTrue("the later load has no end yet", told.now.isLoading)
+                    told.wished.single()(false)
+                    if (way == "stopped") until("and has its answer") { told.now.title == "code 1 1" }
+                } else {
+                    until("$way: the load is over") { !told.now.isLoading }
+                    still()
+                    // The site is asked for once, by the page that is there. Nobody is asked for one that failed.
+                    assertEquals(way, if (way == "failed") emptyList() else listOf("$here wants Location"), told.wishes)
+                    told.wished.toList().forEach { it(false) }
+                }
+                if (way != "failed" && way != "answered") gate.release(2)
+                end(page)
+            }
+        }
+    }
+
+    /** The person says yes when the page that asked has broken off. */
+    @Test fun aYesForAPageThatBrokeOffIsANo() {
+        val phone = InstrumentationRegistry.getInstrumentation()
+        phone.uiAutomation.grantRuntimePermission(phone.targetContext.packageName, Manifest.permission.RECORD_AUDIO)
+        onStage {
+            asking().use { site ->
+                for ((path, no) in listOf("audio" to "NotAllowedError", "places" to "code 1 1")) {
+                    site.breaksOff = "/$path"
+                    val told = Told().apply { allows = null }
+                    val page = page(told)
+                    page.load("http://localhost:${site.port}/$path")
+                    until("$path: it asks") { told.wished.isNotEmpty() }
+                    site.letBodyGo()
+                    until("$path: it breaks off: ${told.now}") { told.now.failure != null }
+                    told.wished.toList().forEach { it(true) }
+                    until("$path: the page hears no: ${(page.view as WebView).title}") { (page.view as WebView).title == no }
+                    end(page)
+                }
+            }
+        }
+    }
+
+    private fun asking() = TestSite { if (it == "/places") places else if (it == "/audio") asks("{audio: true}") else "<title>a</title>" }
+
     /** Plain has no approval for them, and this engine then has none of it: a site offers its password by itself, and nobody has to be told. */
     @Test fun aPageSeesNoPasskeys() = onStage {
         TestSite { "<script>navigator.credentials.get({publicKey: {challenge: new Uint8Array(16)}}).then(() => 'got', (it) => it.name).then((it) => { document.title = [typeof PublicKeyCredential, it].join(' ') })</script>" }.use { site ->
@@ -109,13 +243,14 @@ class WebViewWishesTests {
 
     private class Request(private val from: String, private vararg val wanted: String) : PermissionRequest() {
         val said = mutableListOf<String>()
+        var hears = {}
         override fun getOrigin(): Uri = Uri.parse(from)
         override fun getResources() = arrayOf(*wanted)
-        override fun grant(resources: Array<String>) { said += "grant ${resources.joinToString { it.substringAfterLast('.') }}" }
+        override fun grant(resources: Array<String>) { said += "grant ${resources.joinToString { it.substringAfterLast('.') }}"; hears() }
         override fun deny() { said += "deny" }
     }
 
-    private fun EngineViewEvents.wishes(page: String? = "https://a.com/page") = PageWishes(this) { page }
+    private fun EngineViewEvents.wishes(page: String? = "https://a.com/page") = PageWishes(this, { page }, { emptySet() })
 
     @Test fun theEngineNeverKeepsAnAnswer() {
         for (isAllowed in listOf(true, false)) {
@@ -169,5 +304,92 @@ class WebViewWishesTests {
         wishes.takesBackLocation()
         assertEquals("both that were open", listOf(false, false), said)
         assertEquals(1, told.wishes.count { it.endsWith("Camera") })
+    }
+
+    @Test fun whoWaitsHasOneAnswer() {
+        val camera = PermissionRequest.RESOURCE_VIDEO_CAPTURE
+        // What happens to one that waits, and what it and a location hear of it.
+        val ends = listOf<Pair<String, PageWishes.(PermissionRequest) -> Unit>>(
+            "taken back" to { takesBack(it); takesBackLocation() }, "the view or its process is gone" to { over() },
+            "its page is there" to { settled() }, "a page of another site is there" to { settled() }, "no page is there" to { settled() },
+        )
+        for ((end, comes) in ends) {
+            val told = Told().apply { allows = true }
+            var there: String? = null
+            var arriving = setOf("one", "two")
+            val wishes = PageWishes(told, { there }, { arriving })
+            val (request, places) = Request("https://a.com/", camera) to mutableListOf<Boolean>()
+            wishes.asks(request)
+            wishes.asksForLocation("https://a.com/", GeolocationPermissions.Callback { _, allow, _ -> places += allow })
+            arriving = setOf("two", "three")
+            wishes.settled()
+            assertEquals("$end: one of its loads is under way still", 2, wishes.waits)
+            assertEquals(emptyList<String>(), request.said + told.wishes)
+            // One that began after the question brings no answer to it.
+            arriving = setOf("three")
+            there = when (end) { "its page is there" -> "https://a.com/page"; "a page of another site is there" -> "https://b.com/"; else -> null }
+            repeat(2) { wishes.comes(request) }
+            assertEquals("$end: at once", 0, wishes.waits)
+            wishes.settled()
+            wishes.over()
+            val isAsked = end == "its page is there"
+            assertEquals(end, if (isAsked) "grant VIDEO_CAPTURE" else "deny", request.said.single())
+            assertEquals(end, listOf(isAsked), places)
+            assertEquals(end, if (isAsked) listOf("https://a.com wants Camera", "https://a.com wants Location") else emptyList(), told.wishes)
+            assertEquals(end, 0, wishes.waits)
+        }
+    }
+    /** The answer to the first may end the second in the same moment. */
+    @Test fun whatTheFirstAnswerBringsCountsForTheNext() {
+        val camera = PermissionRequest.RESOURCE_VIDEO_CAPTURE
+        for (way in listOf("taken back", "the view is gone", "another page", "nothing")) {
+            val told = Told().apply { allows = true }
+            var there = "https://a.com/page"
+            var arriving = setOf("one")
+            val wishes = PageWishes(told, { there }, { arriving })
+            val (first, second) = Request("https://a.com/", camera) to Request("https://a.com/", camera)
+            first.hears = {
+                when (way) {
+                    "taken back" -> wishes.takesBack(second)
+                    "the view is gone" -> wishes.over()
+                    "another page" -> there = "https://b.com/"
+                }
+            }
+            wishes.asks(first)
+            wishes.asks(second)
+            arriving = emptySet()
+            wishes.settled()
+            assertEquals(way, listOf("grant VIDEO_CAPTURE"), first.said)
+            assertEquals(way, listOf(if (way == "nothing") "grant VIDEO_CAPTURE" else "deny"), second.said)
+            assertEquals(way, if (way == "nothing") 2 else 1, told.wishes.size)
+            assertEquals(way, 0, wishes.waits)
+        }
+    }
+    @Test fun aYesIsForThePageThatAsked() {
+        for ((then, isGranted) in listOf("https://a.com/other" to true, "https://b.com/page" to false, null to false)) {
+            val told = Told().apply { allows = null }
+            var there: String? = "https://a.com/page"
+            val wishes = PageWishes(told, { there }, { emptySet() })
+            val (request, places) = Request("https://a.com/", PermissionRequest.RESOURCE_VIDEO_CAPTURE) to mutableListOf<Boolean>()
+            wishes.asks(request)
+            wishes.asksForLocation("https://a.com/", GeolocationPermissions.Callback { _, allow, _ -> places += allow })
+            there = then
+            told.wished.toList().forEach { it(true) }
+            assertEquals("$then", listOf(if (isGranted) "grant VIDEO_CAPTURE" else "deny"), request.said)
+            assertEquals("$then", listOf(isGranted), places)
+        }
+    }
+
+    @Test fun whoAsksAfterTheEndHearsNo() {
+        val told = Told().apply { allows = true }
+        val wishes = PageWishes(told, { "https://a.com/page" }, { setOf("one") })
+        val said = mutableListOf<String>()
+        fun asks(name: String, hears: () -> Unit = {}) = wishes.asksForLocation("https://a.com/", GeolocationPermissions.Callback { _, allow, _ -> said += "$name $allow"; hears() })
+        asks("first") { asks("in answer") }
+        wishes.over()
+        asks("later")
+        assertEquals(listOf("first false", "in answer false", "later false"), said)
+        assertEquals(0, wishes.waits)
+        assertEquals(emptyList<String>(), told.wishes)
     }
 }

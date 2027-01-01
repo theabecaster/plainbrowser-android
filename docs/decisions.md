@@ -2293,6 +2293,9 @@ How `HeldPopups` works here:
   never chose.
 - **The whole decision is asked again right before the page gets anything** (`SitePermissions.stillMay`): the site's answer for each thing and Android's. A question may stand open for long, and the person can take something back in another window meanwhile. Then the page gets a no.
 - **A question goes to a page that is seen.** When its window leaves sight, a page of the same site that waits for the same answer, and is seen, asks in its place.
+- **A question that comes before its page waits for the page.** A page that asks as it loads is heard before the engine says that the page is there, and until then no name for the question is certain. It waits for the end of
+  that load, not of one that began later, and is asked in the name of the page that stands there then. If that is another site or a page that failed, or the view or its process goes, the page hears no, and nothing is kept as a person's answer.
+  A yes that comes when the page that asked is gone or has failed is a no for the page.
 - **A file input that wants the camera at once asks Android alone.** No site is asked about: the person sees the picture that they take, and hands it over. Without the grant the picker opens.
 - **"Location is off" is not told.** It is about the whole phone, and nothing in Plain says it yet. The page gets its no, and the row in Site Settings opens the phone's own switch.
 - **Android's answer waits for the window.** A window that is made anew under Android's question gets the answer before it has its page. So the page is told once the page is there again; if another tab

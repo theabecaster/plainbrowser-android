@@ -188,8 +188,8 @@ internal fun WebViewPage.tellsOrder(told: Told) = WebViewCompat.addNavigationLis
     override fun onNavigationCompleted(navigation: Navigation) { told.order += "ended ${navigation.url}, a page ${navigation.didCommit()}, status ${navigation.statusCode}, error ${runCatching { navigation.webResourceError?.errorCode }.getOrElse { "unknown" }}" }
 })
 
-/** Hands the engine's words of loads on to a page, and keeps them while [holds]: in which order the engine says them cannot be chosen. */
-internal class LateWords(private val page: WebViewPage) : NavigationListener {
+/** Hands the engine's words of loads on to a page, and keeps them, or [only] that one, while [holds]: in which order the engine says them cannot be chosen. */
+internal class LateWords(private val page: WebViewPage, private val only: String? = null) : NavigationListener {
     var holds = false
     private val kept = mutableListOf<Pair<String, () -> Unit>>()
 
@@ -198,7 +198,7 @@ internal class LateWords(private val page: WebViewPage) : NavigationListener {
         WebViewCompat.addNavigationListener(page.view as WebView, this)
     }
 
-    private fun says(name: String, word: () -> Unit) { if (holds) kept += name to word else word() }
+    private fun says(name: String, word: () -> Unit) { if (holds && (only == null || only == name)) kept += name to word else word() }
 
     /** @return what it kept */
     fun speaks(): List<String> {

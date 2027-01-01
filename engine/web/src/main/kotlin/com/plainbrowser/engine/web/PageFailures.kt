@@ -16,6 +16,10 @@ class PageFailures<N : Any> {
     var shown: PageFailure? = null
         private set
 
+    /** The page that is there failed or was stopped. So it stays until another one comes, also while the failure of a later load is [shown] over it. */
+    var isOfPage = false
+        private set
+
     private var open: N? = null
     private var number = 0
 
@@ -52,6 +56,7 @@ class PageFailures<N : Any> {
         if (open != null || unread != address) return false
         unread = null
         shown = failure(address, reason, isOverPage = false)
+        isOfPage = true
         return true
     }
 
@@ -61,6 +66,7 @@ class PageFailures<N : Any> {
         command()
         unread = null
         shown = failure(address, LoadFailure.BlockedByPlain, isOverPage = !isThere)
+        if (isThere) isOfPage = true
     }
 
     /** The page has everything on it. */
@@ -81,6 +87,7 @@ class PageFailures<N : Any> {
                 // The engine gives no reason when a server says "404" or "500" and sends no page.
                 val reason = errors[address] ?: if (!isErrorPage) null else if (status >= 400) LoadFailure.BadResponse else LoadFailure.Other
                 shown = reason?.let { failure(address, it, isOverPage = false) }
+                isOfPage = reason != null
                 unread = address.takeIf { reason == null }
             }
             // A refused certificate ends as a stop does. A 204 and a file have an answer, and a redirect to a bad certificate has the one of the redirect.
@@ -94,7 +101,10 @@ class PageFailures<N : Any> {
     private fun failure(address: String, reason: LoadFailure, isOverPage: Boolean) = PageFailure(address, reason, isOverPage, ++number)
 
     /** Under it is the engine's error page, which never shows: nobody can leave it for that one. */
-    fun standsForEntry() { shown = shown?.copy(isOverPage = false) }
+    fun standsForEntry() {
+        shown = shown?.copy(isOverPage = false) ?: return
+        isOfPage = true
+    }
 
     /** @return the page before shows again. Else there is an entry to go back from, or nothing */
     fun leave(): Boolean {

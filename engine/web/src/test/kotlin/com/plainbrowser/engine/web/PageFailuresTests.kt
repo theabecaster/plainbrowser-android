@@ -92,9 +92,20 @@ class PageFailuresTests {
         failures.started("one")
         failures.certificate(bad)
         endsWithout()
+        assertFalse(failures.isOfPage, "the page before is whole")
         failures.standsForEntry()
         assertFalse(failures.leave())
         assertEquals(LoadFailure.NotPrivate, reason())
+        assertTrue(failures.isOfPage)
+    }
+
+    /** The engine brought the page after all, in the moment in which Plain stopped it. */
+    @Test fun nothingSaidStandsForNoEntry() {
+        failures.started("one")
+        failures.ended("one", bad, 200, didCommit = true, isErrorPage = false)
+        failures.standsForEntry()
+        assertNull(failures.shown)
+        assertFalse(failures.isOfPage)
     }
 
     @Test fun anotherFailureIsNotQuiet() {
@@ -137,6 +148,28 @@ class PageFailuresTests {
         assertEquals(false, failures.error("https://other.example/", LoadFailure.BadResponse))
         assertEquals(true, failures.error(bad, LoadFailure.NotAnswering))
         assertEquals(PageFailure(bad, LoadFailure.NotAnswering, isOverPage = false, number = 2), failures.shown)
+    }
+
+    /** What is said of the next load takes the place of what was said of the page, which has failed all the same. */
+    @Test fun aPageThatFailedStaysOneUntilAnotherComes() {
+        for (way in listOf("broke off", "an error page", "stopped")) {
+            failures.started("one")
+            failures.ended("one", bad, 200, didCommit = true, isErrorPage = way == "an error page")
+            if (way == "broke off") assertTrue(failures.error(bad, LoadFailure.NotAnswering))
+            if (way == "stopped") failures.refused(bad, isThere = true)
+            assertTrue(failures.isOfPage, way)
+            failures.started("two")
+            failures.certificate("https://other.example/")
+            endsWithout("two", "https://other.example/")
+            assertEquals(true, failures.shown?.isOverPage, way)
+            assertTrue(failures.isOfPage, "$way: and another load after it")
+            failures.started("three")
+            assertTrue(failures.isOfPage, "$way: while the next one comes")
+            failures.ended("three", bad, 200, didCommit = true, isErrorPage = false)
+            assertFalse(failures.isOfPage, "$way: another page is there")
+        }
+        failures.refused(bad, isThere = false)
+        assertFalse(failures.isOfPage, "the page before is as it was")
     }
 
     @Test fun aPageWithEverythingOnItFailsNoMore() {

@@ -285,14 +285,21 @@ class WebViewPage internal constructor(
     internal val scripts = WebViewScriptHost(web, ScriptView.TAB, texts, own, Messages((texts.handlers - ScriptWorld.PAGE).values.flatMapTo(HashSet()) { it.keys }, isDebug), scope)
     /** Tests say a word of it themselves: in which order the engine does is not theirs to choose. */
     internal val navigations: NavigationListener = Navigations()
-    private val wishes = PageWishes(events, ::pageOfTheEngine)
+    internal val wishes = PageWishes(events, ::pageOfTheEngine, ::arriving)
     private val files = PageFiles(events, own = { app.ownProviders })
 
     /**
      * The address of the page that is there, when Plain and the engine agree on its site. One of them may be a page ahead for a moment, and then an answer would go to
-     * another site than the question names.
+     * another site than the question names. What stands in the place of a page that failed asks for nothing.
      */
-    private fun pageOfTheEngine(): String? = loads.addressOfPage?.takeIf { PageOrigin.of(it).address == PageOrigin.of(web.copyBackForwardList().currentItem?.url.orEmpty()).address }
+    private fun pageOfTheEngine(): String? = loads.addressOfPage?.takeIf { !failures.isOfPage && PageOrigin.of(it).address == PageOrigin.of(web.copyBackForwardList().currentItem?.url.orEmpty()).address }
+
+    /** The engine may show what Plain has no word of yet. Where the site stays the same only the entry tells: the load that is under way stands there already. */
+    private fun arriving(): Set<Navigation> {
+        if (underWay.isEmpty()) return emptySet()
+        val here = if (pageOfTheEngine() == null) null else web.copyBackForwardList().currentItem?.url
+        return underWay.filterTo(HashSet()) { here == null || it.url == here }
+    }
 
     override val view: View get() = web
     override val holdsKeys get() = web.hasFocus()
@@ -627,6 +634,7 @@ class WebViewPage internal constructor(
     override fun close() {
         if (isOver) return
         isOver = true
+        wishes.over()
         decisions.close()
         tries.over()
         WebViewCompat.removeNavigationListener(web, navigations)
@@ -727,7 +735,7 @@ class WebViewPage internal constructor(
             if (!navigation.isSameDocument && (navigation.didCommit() || !isTriedAgain)) {
                 failures.ended(navigation, navigation.url, navigation.statusCode, navigation.didCommit(), navigation.didCommitErrorPage())
             }
-            if (isTriedAgain) return
+            if (isTriedAgain) return wishes.settled()
             if (loads.isAsked(navigation) && (!navigation.didCommit() || navigation.didCommitErrorPage())) keptIsOver()
             if (navigation.didCommit()) {
                 pick.drop()
@@ -765,6 +773,7 @@ class WebViewPage internal constructor(
                 }
             }
             tell()
+            wishes.settled()
         }
 
         override fun onPageLoadEvent(page: Page) {
@@ -866,6 +875,7 @@ class WebViewPage internal constructor(
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             if (!isOver) {
                 isNewest()
+                wishes.over()
                 decisions.close()
                 scripts.rendererGone()
                 events.died()
