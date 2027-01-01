@@ -1,6 +1,8 @@
 package com.plainbrowser.ui.designsystem.compose
 
 import android.app.UiAutomation
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Rect
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -130,6 +132,26 @@ class SheetPartsOnThePhoneTest {
         val gap = 8 * activity.resources.displayMetrics.density
         assertTrue("${find("Clear").place} $title", title.left >= find("Clear").place.right + gap - 1)
         assertTrue("$title ${find("Done").place}", title.right <= find("Done").place.left - gap + 1)
+    }
+
+    /** A name of several lines has its symbol at the first one, and a name of one line in its middle. */
+    @Test fun aRowsSymbolStandsAtTheFirstLine() = shows(fontScale = 2f, content = {
+        Column(Modifier.width(240.dp)) {
+            ValueLabel("About", null, glyph = Glyph.About)
+            ValueLabel("Set as Default Browser", null, glyph = Glyph.Open)
+        }
+    }) { activity ->
+        val one = find("About").place
+        val long = find("Set as Default Browser").place
+        assertTrue("several lines: $long after $one", long.height() > one.height() * 3 / 2)
+        fun Bitmap.symbolOf(name: Rect) = (name.top until name.bottom).filter { y -> (0 until name.left).any { x -> getPixel(x, y).let { Color.blue(it) - Color.red(it) > 80 } } }
+        // TalkBack knows the rows before the screen shows them.
+        val picture = generateSequence { frames(2); reader.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false) }.take(60).firstOrNull { it.symbolOf(one).isNotEmpty() && it.symbolOf(long).isNotEmpty() }
+        checkNotNull(picture) { "no symbol beside $one and $long" }
+        fun middleOfSymbol(name: Rect) = picture.symbolOf(name).run { (first() + last()) / 2f - name.top }
+        val near = 3 * activity.resources.displayMetrics.density
+        assertEquals(one.height() / 2f, middleOfSymbol(one), near)
+        assertEquals(one.height() / 2f, middleOfSymbol(long), near)
     }
 
     /** Two long words at the largest text in a narrow sheet: neither lies on the other, each can be hit, and TalkBack says all of them. */

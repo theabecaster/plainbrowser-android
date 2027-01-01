@@ -61,6 +61,7 @@ import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.PlainSheet
 import com.plainbrowser.ui.designsystem.SheetContent
+import com.plainbrowser.ui.designsystem.SheetPages
 import com.plainbrowser.ui.designsystem.Toast
 import java.lang.reflect.Proxy
 import java.util.UUID
@@ -2114,17 +2115,60 @@ class BrowserScreenTest {
 
     private var closeFeature: ((() -> Unit)?) -> Unit = {}
     private var menuOfFeature: PlainMenu? = null
+    /** What stands in the sheet of a case that needs more than one screen. */
+    private var screensOfFeature: ((Context) -> SheetContent)? = null
     /** A list with a search in it. */
     private val features = FeatureSheets { name ->
         if (name != "birds" && name != HISTORY_SHEET) null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
             closeFeature = place::close
             menuOfFeature = place.menu
-            object : SheetContent {
+            screensOfFeature?.invoke(context) ?: object : SheetContent {
                 override val view = EditText(context).apply { setText("birds") }
                 override fun setFoot(pixels: Int) = Unit
             }
         }
     }
+    /** Back goes one screen in the sheet, with the finger too, and only then the sheet. */
+    @Test
+    fun backGoesThroughTheScreensOfASheet() {
+        lateinit var pages: SheetPages
+        class Words(context: Context, words: String) : SheetContent {
+            override val view = EditText(context).apply { setText(words) }
+            override fun setFoot(pixels: Int) = Unit
+        }
+        screensOfFeature = { context -> SheetPages(context, Words(context, "birds")).also { pages = it } }
+        inScreen { screen, _ ->
+            onMain { screen.show(onPage, page); assertTrue(screen.present("birds")) }
+            frames(30)
+            val sheet = onMain { screen.birds()!! }
+            val opened = onMain { screen.backState(BackState()).sheet!! }
+            assertEquals(0, opened.page)
+            onMain { pages.push(Words(screen.context, "eggs")) }
+            frames(60)
+            onMain {
+                val now = screen.backState(BackState()).sheet!!
+                assertEquals(opened.id to 1, now.id to now.page)
+                assertTrue("another place for Back", now.moves > opened.moves)
+                val rest = sheet.getChildAt(1).translationY
+                screen.backHeld(0.5f)
+                assertTrue("the screen goes with the finger", pages.getChildAt(1).translationX > 0)
+                assertEquals("the sheet does not", rest, sheet.getChildAt(1).translationY, 1f)
+                screen.backCancelled()
+            }
+            frames(60)
+            onMain {
+                assertEquals(1, pages.depth)
+                assertTrue(screen.back())
+                assertEquals(0 to true, pages.depth to screen.isSheetOpen)
+            }
+            frames(60)
+            onMain {
+                assertTrue(screen.back())
+                assertFalse(screen.isSheetOpen)
+            }
+        }
+    }
+
     private fun BrowserScreen.birds() = covers().filterIsInstance<PlainSheet>().singleOrNull { it.withText("birds") != null }
 
     @Test

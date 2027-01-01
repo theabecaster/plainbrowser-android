@@ -30,6 +30,7 @@ internal class TypedLoad(val tab: TabID, val text: String, val address: String, 
  *
  * @param online whether there is internet, from now on
  * @param known the hosts that the person knows
+ * @param resultsOf the results of the chosen engine, in a private tab too. It may take a moment: a typed address does not wait for the settings
  * @param goes loads an address in place of the one that failed. `note` is what the person is told
  * @param seen returns when the tab's window is on the screen
  * @param again asks for the typed address once more. False: the person does not see its tab
@@ -37,7 +38,7 @@ internal class TypedLoad(val tab: TabID, val text: String, val address: String, 
  */
 internal class AddressCorrections(
     private val scope: CoroutineScope, private val work: CoroutineContext, private val lookup: HostLookup, private val isOnline: () -> Boolean, private val online: () -> Flow<Boolean>,
-    private val known: suspend () -> Set<String>, private val resultsOf: (String) -> String?, private val goes: (TypedLoad, address: String, note: Note) -> Unit, private val seen: suspend (TabID) -> Unit, private val again: (TypedLoad) -> Boolean,
+    private val known: suspend () -> Set<String>, private val resultsOf: suspend (String) -> String?, private val goes: (TypedLoad, address: String, note: Note) -> Unit, private val seen: suspend (TabID) -> Unit, private val again: (TypedLoad) -> Boolean,
     private val changed: (TabID) -> Unit,
 ) {
     sealed interface Note {
@@ -72,7 +73,7 @@ internal class AddressCorrections(
         private suspend fun act(outcome: HostCorrection.Outcome, tried: String, failure: PageFailure) {
             when (outcome) {
                 is HostCorrection.Outcome.Go -> HostCorrection.withHost(load.address, outcome.host)?.let { goes(load, it, Note.WentTo(outcome.host)) }
-                HostCorrection.Outcome.Search -> resultsOf(load.text)?.let { goes(load, it, Note.Searched(tried)) }
+                HostCorrection.Outcome.Search -> whileFailed(failure) { resultsOf(load.text) }?.let { goes(load, it, Note.Searched(tried)) }
                 is HostCorrection.Outcome.Suggest -> {
                     shown = Shown.Offer(load, tried, outcome.hosts)
                     changed(load.tab)
@@ -112,8 +113,8 @@ internal class AddressCorrections(
             } finally { Signposter.end(Signposts.addressCorrection, interval, end) }
         }
 
-        /** Null: another load has begun in the tab. */
-        private suspend fun <A : Any> whileFailed(failure: PageFailure, look: suspend () -> A): A? = coroutineScope {
+        /** Null: another load has begun in the tab, or there is no answer. */
+        private suspend fun <A : Any> whileFailed(failure: PageFailure, look: suspend () -> A?): A? = coroutineScope {
             var answer: A? = null
             val looks = launch { answer = look() }
             val watch = launch {

@@ -81,7 +81,6 @@ val FixedChoices.recentsWordDoubt get() = 500.milliseconds
 /** On a slow phone the focus may go later than that. Until then it covers the window again; after it, what takes the focus has nothing to do with the word. */
 val FixedChoices.recentsWordLate get() = 2.seconds
 
-
 /** In a burst that never pauses the window comes after this long. A person who sees nothing for longer taps again. */
 val FixedChoices.doorWait get() = 200.milliseconds
 
@@ -400,3 +399,6 @@ val FixedChoices.launchWindows get() = 25
 
 /** An answer of Android's that comes sooner is its own: no person reads and taps so fast. On emulators a silent one was over in 17 to 73 ms. */
 val FixedChoices.androidQuestionShortest get() = 300.milliseconds
+
+/** Plain is AGPL-3.0, so its source is always one tap away: this app's own. */
+val FixedChoices.sourceURL get() = "https://github.com/theabecaster/plainbrowser-android"

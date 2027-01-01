@@ -220,6 +220,14 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
 
     /** Words that another app shares, beside [CopyLink] for a link. */
     SharedText("text.quote", R.drawable.glyph_shared_text),
+
+    // --- Settings ---
+
+    /** Plain's own colours. A page's are [DarkPage] and its two others. */
+    Appearance("paintpalette", R.drawable.glyph_appearance),
+    About("info.circle", R.drawable.glyph_about),
+    /** At a row's end: it leaves the sheet for a page. */
+    Leaves("arrow.up.right", R.drawable.glyph_leaves),
     ;
 
     /** The drawing for [size]. Glyphs with no heavier drawing are not used where one is asked for. */

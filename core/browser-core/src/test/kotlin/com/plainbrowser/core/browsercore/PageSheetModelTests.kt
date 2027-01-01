@@ -145,20 +145,20 @@ class PageSheetModelTests {
         val sheet = today(article.copy(isForeignLanguage = true, hasDownloads = true, canGoForward = true))
         assertEquals(listOf("Back", "Forward", "CopyLink", "Reload"), sheet.head())
         assertEquals("Share", sheet.tiles())
-        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "History ReadingList Favorites"), sheet.said())
+        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(false, sheet.isEmpty)
     }
 
     @Test fun thePlacesAreThereWithoutAPage() {
-        for (state in listOf(start, start.copy(isPrivate = true), ChromeState())) assertEquals(listOf("History ReadingList Favorites"), today(state).said())
+        for (state in listOf(start, start.copy(isPrivate = true), ChromeState())) assertEquals(listOf("History ReadingList Favorites Settings"), today(state).said())
         assertEquals(true, PageSheetModel.of(ControlRules(start), PageSheetFacts(), { false }).isEmpty)
     }
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {
         assertEquals(listOf(listOf(SiteSettingsItem.Blocking)), today(page).siteSettings)
-        assertEquals(listOf("History ReadingList Favorites"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
+        assertEquals(listOf("History ReadingList Favorites Settings"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
         val sheet = PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { it == SiteSettingsItem.DesktopSite })
-        assertEquals(listOf("SiteSettings", "History ReadingList Favorites"), sheet.said())
+        assertEquals(listOf("SiteSettings", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(listOf(listOf(SiteSettingsItem.DesktopSite)), sheet.siteSettings)
     }
 

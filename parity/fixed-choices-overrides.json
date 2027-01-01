@@ -53,6 +53,7 @@
   "doorTopWait": "iOS does not say that a link's app is in front before the person is at it.",
   "recentsWordDoubt": "iOS tells a scene that it resigns; Android gives a word that may come to nothing.",
   "recentsWordLate": "iOS tells a scene that it resigns; Android gives a word that may come to nothing.",
+  "sourceURL": "Each app names its own repository.",
   "doorWait": "On iOS a link has no Activity of its own that a window could cover.",
   "importMaxKeptBytes": "An iPhone app may use far more memory than an Android app's heap has.",
   "importMaxWorkBytes": "Android's own limit to the work that a made file may ask for.",

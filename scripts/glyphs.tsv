@@ -123,3 +123,7 @@ pageAsMade	circle.slash	hide_source	-	-	678	55
 openTab	square.on.square	own(squares)	-	-	702	54
 # The share sheet's (PlainShare/ShareViews.swift).
 sharedText	text.quote	own(quote)	-	-	668	54
+# Settings and About (SettingsView.swift, AboutView.swift).
+appearance	paintpalette	palette	-	-	800	56
+about	info.circle	info	-	-	678	56
+leaves	arrow.up.right	arrow_outward	-	-	491	58

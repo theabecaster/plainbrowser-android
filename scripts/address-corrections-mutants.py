@@ -27,6 +27,7 @@ RULES = [
     ("still looking while it waits", FIX, "            shown = null\n", ""),
     ("the offer outlives its error", FIX, "                    val _ = load.state.first { it.failure != failure || it.isLoading }\n                }", "                    val _ = load.state.first { false }\n                }"),
     ("typed for any page", FIX, "open[tab]?.load?.takeIf { HostCorrection.isSame(it.address, failure.address) }", "open[tab]?.load"),
+    ("words that waited replace another page", FIX, "whileFailed(failure) { resultsOf(load.text) }?.let {", "resultsOf(load.text)?.let {"),
     ("a forgotten one goes on", FIX, "open.remove(tab)?.job?.cancel()", "open.remove(tab)"),
 ]
 NAMES = [

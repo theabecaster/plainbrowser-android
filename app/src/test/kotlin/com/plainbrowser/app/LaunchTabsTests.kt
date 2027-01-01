@@ -95,4 +95,39 @@ class LaunchTabsTests {
         val tab = entered(isPrivate = true)
         assertEquals(listOf(tab), store.tabs(window, isPrivate = true).map { it.id })
     }
+
+    /** What was entered comes only now. */
+    private fun comes(own: TabID?, isPrivate: Boolean = false, now: Boolean = isPrivate, isFreshSearch: Boolean = false) =
+        store.tabForEntered(EnteredPlace(window, own, isPrivate, isFreshSearch), now) { store.tabs[it]?.url == null }
+
+    @Test fun whatComesLateStaysWithItsTab() {
+        val heron = open("heron")
+        assertEquals("still in front", heron, comes(heron))
+        val egret = open("egret")
+        assertEquals(heron, comes(heron))
+        assertEquals("nothing comes to the front for it", egret, store.selectedTabID(window))
+        assertNull("its page stays, and no tab opens behind another one", comes(heron, isFreshSearch = true))
+        store.close(heron)
+        assertNull(comes(heron))
+        assertEquals(listOf(egret), store.tabs(window).map { it.id })
+    }
+
+    @Test fun whatComesLateStaysInItsMode() {
+        val secret = open("secret", isPrivate = true)
+        assertEquals(secret, comes(secret, isPrivate = true))
+        val heron = open("heron")
+        assertEquals("the private tab is there, and not in front", secret, comes(secret, isPrivate = true, now = false))
+        store.close(secret)
+        assertNull(comes(secret, isPrivate = true, now = false))
+        assertNull("there was no tab yet", comes(null, isPrivate = true, now = false))
+        assertEquals(listOf(heron), store.tabs(window).map { it.id })
+    }
+
+    /** The stored page came while the words waited. */
+    @Test fun aPageThatCameMeanwhileStays() {
+        val heron = open("heron")
+        val late = comes(null)!!
+        assertEquals(listOf(heron, late), store.tabs(window).map { it.id })
+        assertEquals(heron, store.openerOf(store.tabs.getValue(late)))
+    }
 }

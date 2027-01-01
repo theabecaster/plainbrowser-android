@@ -6,9 +6,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ResolveInfoFlags
 import androidx.core.net.toUri
-import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OutsideLinks
 import com.plainbrowser.core.browsercore.PressedElement
+import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.shared.PlainCommand
@@ -35,10 +35,10 @@ import kotlinx.coroutines.withContext
 internal class PagesOfTheShell(
     private val window: (TabID) -> Activity?, private val isInFront: (TabID) -> Boolean, private val pages: () -> TabPages, private val command: (String) -> PlainCommand?, private val follow: (PlainCommand) -> Unit,
     override val permissions: SitePermissions, override val popupSites: SiteLists, private val links: AppLinks, private val scope: CoroutineScope, private val picker: PagePicker,
-    private val forgetPrivate: () -> Unit,
+    private val forgetPrivate: () -> Unit, private val engine: () -> SearchEngine,
 ) : TabShell {
     override fun privateSessionEnded() = forgetPrivate()
-    override val searchEngine get() = FixedChoices.defaultSearchEngine
+    override val searchEngine get() = engine()
     override fun openInApp(tab: EngineTab, address: String) = (window(tab.id) as? OpenWindow)?.let { links.opens(address, it) } == true
 
     @Suppress("UNCHECKED_CAST") // Each question says what its answer is.

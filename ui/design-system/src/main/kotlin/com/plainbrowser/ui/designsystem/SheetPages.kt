@@ -144,6 +144,8 @@ class SheetPages(context: Context, first: SheetContent) : ViewGroup(context), Sh
     }
 
     private fun drop(page: Page) {
+        // The person is done with it: the next one of its kind begins anew.
+        page.content.gone()
         removeView(page.view)
         if (leaving === page) leaving = null
         way.jump(0.0)

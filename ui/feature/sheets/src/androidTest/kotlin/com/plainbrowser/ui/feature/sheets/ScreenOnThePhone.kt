@@ -61,7 +61,7 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
             // Another process is asked, and it tells nobody when it has changed.
             Thread.sleep(16)
         }
-        error("$what did not come")
+        error("$what did not come: ${said()}")
     }
     protected fun until(what: String, holds: () -> Boolean) { val _ = waitFor(what) { true.takeIf { holds() } } }
 

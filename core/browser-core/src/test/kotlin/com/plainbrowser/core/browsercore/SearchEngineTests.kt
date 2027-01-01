@@ -77,6 +77,16 @@ class SearchEngineTests {
     @Test fun customEngineReplacesEveryPlaceholder() =
         assertEquals("https://x.example/z?q=z", SearchEngine.custom("X", "https://x.example/%s?q=%s").resultsURL("z"))
 
+    @Test fun aTypedAddressNamesItsEngine() {
+        for ((typed, name, template) in listOf(
+            Triple(" wiki.example/?q=%s ", "wiki.example", "https://wiki.example/?q=%s"), Triple("http://www.wiki.example/?q=%s", "wiki.example", "http://www.wiki.example/?q=%s"),
+            Triple("https://%s.example/", "test.example", "https://%s.example/"),
+        )) SearchEngine.typed(typed).let { assertEquals(listOf(name, template, "custom"), listOf(it.name, it.template, it.id), typed) }
+        for ((typed, problem) in listOf("" to TemplateProblem.NotAWebURL, "wiki.example" to TemplateProblem.MissingPlaceholder, "ftp://wiki.example/%s" to TemplateProblem.NotAWebURL, "https://" to TemplateProblem.NotAWebURL)) {
+            assertEquals(problem, assertThrows(SearchEngine.TemplateException::class.java, { SearchEngine.typed(typed) }, typed).problem, typed)
+        }
+    }
+
     @Test fun invalidCustomTemplates() {
         for ((name, template, problem) in listOf(
             Triple("Name", "https://example.com/search?q=", TemplateProblem.MissingPlaceholder),

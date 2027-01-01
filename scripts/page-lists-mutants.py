@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings"
 """
 import pathlib
 import sys
@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY, LATER = "HistoryModel.kt", "ReadingListModel.kt"
+HISTORY, LATER, SETTINGS = "HistoryModel.kt", "ReadingListModel.kt", "SettingsModel.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -56,6 +56,19 @@ BREAKS = [
     ("later: it follows for ever", LATER, "        follows?.cancel()\n", ""),
     ("later: an empty title is one", LATER, "item.title?.trim()?.ifEmpty { null } ?: address", "item.title ?: address"),
     ("later: www. is a site's name", LATER, """?.removePrefix("www.")""", ""),
+    ("settings: a choice before they are read", SETTINGS, "if (engine == (chosen ?: return).searchEngine) return", "if (engine == chosen?.searchEngine) return"),
+    ("settings: an address before they are read", SETTINGS, "        if (chosen == null) return null\n", ""),
+    ("settings: a failure is kept quiet", SETTINGS, "it.copy(failure = SettingsFailure.NotSaved)", "it"),
+    ("settings: a failed read is kept quiet", SETTINGS, "it.copy(failure = SettingsFailure.NotRead)", "it"),
+    ("settings: a failure is told for ever", SETTINGS, "it.copy(failure = null)", "it"),
+    ("settings: the same choice counts", SETTINGS, "if (engine == (chosen ?: return).searchEngine) return", "if (chosen == null) return"),
+    ("settings: a wrong address says nothing", SETTINGS, "it.copy(typedProblem = wrong.problem)", "it"),
+    ("settings: a wrong address stays wrong", SETTINGS, "it.copy(typed = address, typedProblem = null)", "it.copy(typed = address)"),
+    ("settings: what was typed is forgotten", SETTINGS, "it.copy(typed = address, typedProblem = null)", "it.copy(typedProblem = null)"),
+    ("settings: the same words take the fault away", SETTINGS, "if (address != shown.value.address) ", ""),
+    ("settings: an empty field is filled again", SETTINGS, "typed ?: customEngine?.template.orEmpty()", "typed?.ifEmpty { null } ?: customEngine?.template.orEmpty()"),
+    ("settings: what another window saves is not heard", SETTINGS, "source.current.collect { show() }", "show()"),
+    ("settings: it follows for ever", SETTINGS, "follows?.cancel()", "Unit"),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], LATER: ["ReadingListModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

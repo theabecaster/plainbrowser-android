@@ -13,6 +13,7 @@ import mutants  # noqa: E402
 
 TIMES, MEMORY, EARLY, SCREEN = "LaunchIntervals.kt", "LaunchMemory.kt", "EarlyResult.kt", "LaunchScreen.kt"
 WRITER, OPENED, CLEARER = "LaunchRecords.kt", "LaunchTabs.kt", "BrowsingDataClearer.kt"
+ENTERED, ENGINE = "Entered.kt", "SettingsOfApp.kt"
 REGISTRY, LATE, STORE = "WindowRegistry.kt", "LateSession.kt", "TabStore.kt"
 
 SECTIONS = [
@@ -78,6 +79,18 @@ TABS = [
     ("the last tab of the list is the one seen last", OPENED, "maxByOrNull { it.lastActiveAt }", "lastOrNull()"),
     ("a fresh search takes the page's tab", OPENED, "!isFreshSearch || ", "true || "),
     ("every address gets a tab", OPENED, "!isFreshSearch || ", ""),
+    ("what comes late goes to the tab in front", OPENED, "(place.tab == null || place.tab == shown)", "true"),
+    ("what comes late follows the window's mode", OPENED, "if (isPrivate == place.isPrivate && (", "if (("),
+    ("what comes late replaces a page that came meanwhile", OPENED, " || place.tab != shown", ""),
+    ("what comes late takes a fresh tab's page", OPENED, " && (!place.isFreshSearch || isEmpty(it))", ""),
+    ("words that were replaced go too", ENTERED, "fun replaced() { waiting?.cancel() }", "fun replaced() { }"),
+    ("words wait on after something else", ENTERED, "        replaced()\n        val place", "        val place"),
+    ("words go where the person is by then", ENTERED, "EnteredLoad(found, place,", "EnteredLoad(found, here(),"),
+    ("words of a closed tab go to it when it is opened again", ENTERED, "                    itself.cancel()\n", ""),
+    ("words before the first frame do not wait for it", ENTERED, "            drawn()\n", ""),
+    ("words leave the address of before to be searched for", ENTERED, "        if (!place.isFreshSearch) place.tab?.let(forget)\n", ""),
+    ("words entered afresh end what the tab looks for", ENTERED, "if (!place.isFreshSearch) place.tab", "place.tab"),
+    ("words do not wait for the settings", ENGINE, "        source.load()\n        return now\n", "        return now\n"),
     ("an empty tab stays behind", OPENED, " || isEmpty(shown)", ""),
     ("Back does not lead to the page", OPENED, "opener = shown, ", ""),
     ("the second window has no launch", SCREEN, "if (kept == Kept.Anothers || !isFirst && kept == Kept.Nothing)", "if (kept == Kept.Anothers || !isFirst)"),
@@ -107,7 +120,7 @@ SETS = [
     (RECORD, {MEMORY: ["LaunchMemoryTests"]}, "core/storage", "test", None),
     (KEPT, {MEMORY: ["LaunchMemoryTests"]}, "core/storage", "test", None),
     (LEFT, {WRITER: ["LaunchRecordsTests"]}, "app", "testDevFullDebugUnitTest", None),
-    (TABS, {OPENED: ["LaunchTabsTests"], SCREEN: ["LaunchScreenTests"], REGISTRY: ["WindowRegistryTests"]}, "app", "testDevFullDebugUnitTest", None),
+    (TABS, {OPENED: ["LaunchTabsTests"], ENTERED: ["EnteredTests"], ENGINE: ["EnteredTests"], SCREEN: ["LaunchScreenTests"], REGISTRY: ["WindowRegistryTests"]}, "app", "testDevFullDebugUnitTest", None),
     (JOINED, {LATE: ["LaunchTabsTests"], STORE: ["LaunchTabsTests"]}, "app", "testDevFullDebugUnitTest", "core/browser-core/src/main/kotlin/com/plainbrowser/core/browsercore/"),
     (CLEAR, {CLEARER: ["BrowsingDataClearerTests"]}, "core/storage", "test", None),
     (WAIT, {EARLY: ["EarlyResultTests"]}, "core/browser-core", "test", None),

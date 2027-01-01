@@ -9,6 +9,7 @@
   "LaunchArgumentsTests/anotherAppIsRefusedAtEveryDoorOfTheTests": "The door for launch arguments is Android's own (docs/plan/01, 2.11)",
   "LaunchArgumentsTests/anotherAppStartsAnOrdinaryLaunch": "The door for launch arguments is Android's own (docs/plan/01, 2.11)",
   "LaunchArgumentsTests/anotherAppTellsARunningTestNothing": "The door for launch arguments is Android's own (docs/plan/01, 2.11)",
+  "AppearanceTests/theChoiceHoldsFromTheFirstFrameWhateverThePhoneIs": "Android draws the first window by its own night mode, before the app reads a setting",
   "PermissionTests/aLogChangesUnderADialog": "The door for launch arguments is Android's own (docs/plan/01, 2.11)",
   "PermissionTests/aPermissionRefusedAndGranted": "Android's question about a permission is a window of another app (docs/plan/01, 2.10)",
   "PermissionTests/aQuestionLeftOpenDoesNotStopTheNextLaunch": "Android's question about a permission is a window of another app (docs/plan/01, 2.10)",

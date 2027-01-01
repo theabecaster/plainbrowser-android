@@ -2331,3 +2331,17 @@ How `HeldPopups` works here:
 - **The strip under the status bar belongs to the page:** it has the page's own ground (`PageState.ground`), so a dark page has a dark strip in a light Plain. Before a tab's first page has told its ground, and where Plain says something in a page's place, the window's ground is there. Between two pages of one tab it stays as it is.
 - **The signs of the status bar follow what is seen behind them** (`BrowserScreen.signsChanged`): light below the white of `darkGroundWhite`, else dark, also in a private window. The dimming of a sheet and of the open address field counts as strong as it is in that frame, also under a finger: they turn where the ground behind them does. The navigation bar stands on the window's ground and follows its look.
 - The page begins under the strip and does not pass through it: a header in another colour than the page's ground ends there.
+
+## 2027-01-01: Settings (P3-40)
+
+- **The chosen look is Android's to keep** (`setApplicationNightMode`), so the splash and the first frame of the next launch have it before Plain has read anything. Each process tells it once again what the
+  settings say, for they are the ones that count.
+- **Words wait for the engine that was chosen,** however slow the settings are to read: a search in the first moment of a cold start would otherwise go to Plain's own. Only a read that failed leaves them to
+  that one. They belong to the tab where they were entered and to its mode, and are dropped when it is closed; the next thing that is entered takes their place until they load (`Entered`). An address waits for nothing.
+- **Nothing can be chosen before the settings are read,** and the rows are faint until then. A choice counts in the whole app at the tap (`SettingsStore.current`): in every window,
+  and for the next search. It is written after the ones before it. One that cannot be saved goes back to what is stored, and the window where it was made says so.
+- **What was typed as an engine's address waits in the field while the sheet is open,** as on the iPhone, and is written nowhere.
+- **"Set as Default Browser" stands there only while Plain can be chosen and is not** (`BrowserRole.Open`), and leaves as soon as Android says that Plain has the role.
+- **Large text grows as the phone has it.** Android enlarges large letters less than small ones: at 200 % a row's 17 sp are 29 dp, its footer's 13 are 25. The person chose that in the phone, so Plain adds
+  nothing to it, and the iPhone's sizes above that have no counterpart.
+- **A part that is not built has no row.**

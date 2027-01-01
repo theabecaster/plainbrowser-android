@@ -218,17 +218,28 @@ private const val COLUMN = 28f
 /** Where the line under a row with a symbol begins ([CardRow]). */
 @Composable fun glyphRowLine(): Float = SheetList.inset + glyphColumn() + Spacing.m
 
-/** A row's symbol in its own column, and beside it what the row says: words that take a second line begin under the first. */
-@Composable fun GlyphRow(glyph: Glyph, content: @Composable () -> Unit) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.m.dp), Alignment.CenterVertically) {
-    Box(Modifier.width(glyphColumn().dp), Alignment.Center) { PlainGlyph(glyph, GlyphSize.Row, null, color = Palette.accentOnPaper.color) }
-    Box(Modifier.weight(1f)) { content() }
+/** How far the middle of a line stands over its baseline, as a part of the text's size. */
+private const val MIDDLE_OF_LINE = 0.34f
+
+/** A row's symbol in its own column, at the first line of what the row says beside it: words that take a second line begin under the first. */
+@Composable fun GlyphRow(glyph: Glyph, isEnabled: Boolean = true, content: @Composable () -> Unit) {
+    val middle = with(LocalDensity.current) { (style(TextStyle.Body, Palette.ink).fontSize.toPx() * MIDDLE_OF_LINE).roundToInt() }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.m.dp)) {
+        Box(Modifier.width(glyphColumn().dp).alignBy { it.measuredHeight / 2 + middle }, Alignment.Center) {
+            PlainGlyph(glyph, GlyphSize.Row, null, color = ink(Palette.accentOnPaper, isEnabled).color)
+        }
+        Box(Modifier.weight(1f).alignByBaseline()) { content() }
+    }
 }
 
+/** What nobody can choose now is as faint as a button that does nothing. */
+internal fun ink(color: PlainColor, isEnabled: Boolean) = if (isEnabled) color else Palette.inkDisabled
+
 /** A name and its value: side by side, and one under the other where the two do not fit a line. */
-@Composable private fun Labeled(name: String, value: (@Composable () -> Unit)?) = FlowRow(
+@Composable private fun Labeled(name: String, isEnabled: Boolean = true, value: (@Composable () -> Unit)?) = FlowRow(
     Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(name, Modifier.padding(end = Spacing.m.dp), style = style(TextStyle.Body, Palette.ink))
+    Text(name, Modifier.padding(end = Spacing.m.dp), style = style(TextStyle.Body, ink(Palette.ink, isEnabled)))
     value?.invoke()
 }
 
@@ -238,9 +249,9 @@ private const val COLUMN = 28f
  * @param value null: there is none now
  * @param spoken what TalkBack reads for a value that is short on the screen ("2": "2 friend requests")
  */
-@Composable fun ValueLabel(name: String, value: String?, spoken: String? = null, glyph: Glyph? = null) {
+@Composable fun ValueLabel(name: String, value: String?, spoken: String? = null, glyph: Glyph? = null, isEnabled: Boolean = true) {
     val words = @Composable {
-        Labeled(name, value?.let {
+        Labeled(name, isEnabled, value?.let {
             {
                 val mayBreak = isLargestText(LocalResources.current) && Hyphenation.mayBreak(it)
                 Text(
@@ -250,30 +261,33 @@ private const val COLUMN = 28f
             }
         })
     }
-    if (glyph != null) GlyphRow(glyph) { words() } else words()
+    if (glyph != null) GlyphRow(glyph, isEnabled) { words() } else words()
 }
 
 /**
  * A row that picks one of a few values from a menu, which opens at the row's value. All of the row opens it.
  *
  * @param choices values that are equal to themselves when they are made anew: other ones close the menu
+ * @param chosen null: nobody knows yet, and the row names none
  */
-@Composable fun <Choice> ChoiceRow(
-    place: CardPlace, name: String, glyph: Glyph, choices: List<Choice>, title: (Choice) -> String, chosen: Choice, id: String? = null, choose: (Choice) -> Unit,
+@Composable fun <Choice : Any> ChoiceRow(
+    place: CardPlace, name: String, glyph: Glyph, choices: List<Choice>, title: (Choice) -> String, chosen: Choice?, id: String? = null, isEnabled: Boolean = true, choose: (Choice) -> Unit,
 ) {
     // The menu is this row's, and offers these choices. The row goes, becomes another in the same place, or has others to choose from: the menu goes.
     val anchor = rememberMenuAnchor(id, name, choices)
-    CardRow(place, lineFrom = glyphRowLine(), id = id, onClick = {
+    CardRow(place, lineFrom = glyphRowLine(), id = id, isEnabled = isEnabled, onClick = {
         val rows = choices.map { MenuItem.Action(title(it), isOn = it == chosen) { choose(it) } }
         anchor.open(listOf(MenuSection(rows)), name)
     }) {
-        GlyphRow(glyph) {
-            Labeled(name) {
-                Row(Modifier.anchors(anchor), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
-                    Text(title(chosen), style = style(TextStyle.Body, Palette.accentOnPaper))
-                    PlainGlyph(Glyph.Expand, GlyphSize.Status, null, color = Palette.accentOnPaper.color)
+        GlyphRow(glyph, isEnabled) {
+            Labeled(name, isEnabled, chosen?.let {
+                {
+                    Row(Modifier.anchors(anchor), Arrangement.spacedBy(Spacing.xs.dp), Alignment.CenterVertically) {
+                        Text(title(it), style = style(TextStyle.Body, ink(Palette.accentOnPaper, isEnabled)))
+                        PlainGlyph(Glyph.Expand, GlyphSize.Status, null, color = ink(Palette.accentOnPaper, isEnabled).color)
+                    }
                 }
-            }
+            })
         }
     }
 }

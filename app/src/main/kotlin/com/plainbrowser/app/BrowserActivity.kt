@@ -30,7 +30,6 @@ import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.plainbrowser.core.browsercore.AddressBarInput
 import com.plainbrowser.core.browsercore.BackHold
 import com.plainbrowser.core.browsercore.BackRules
 import com.plainbrowser.core.browsercore.BackState
@@ -38,7 +37,6 @@ import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FaviconRules
-import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
@@ -102,9 +100,11 @@ import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import com.plainbrowser.ui.feature.sheets.PageListActions
+import com.plainbrowser.ui.feature.sheets.SettingsActions
 import com.plainbrowser.ui.feature.sheets.favoritesSheet
 import com.plainbrowser.ui.feature.sheets.historySheet
 import com.plainbrowser.ui.feature.sheets.readingListSheet
+import com.plainbrowser.ui.feature.sheets.settingsSheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.DidYouMeanView
@@ -116,6 +116,7 @@ import com.plainbrowser.ui.shell.PagePrompts
 import com.plainbrowser.ui.shell.READING_LIST_SHEET
 import com.plainbrowser.ui.shell.PageStateView
 import com.plainbrowser.ui.shell.PageStep
+import com.plainbrowser.ui.shell.SETTINGS_SHEET
 import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.WindowReader
@@ -127,7 +128,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -201,6 +206,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Not [kept]: from Android 17 on a new start of the launcher's window gets it too, and then a test would not have its store emptied.
         TestLaunch.begin(this, restored = savedInstanceState != null)
         super.onCreate(savedInstanceState)
+        noteLook()
         val claimed = windows.created(this, saved)
         services.windowMade(taskId)
         id = claimed.id
@@ -227,6 +233,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
         // Another window may take its tabs while nobody sees this one, and what it showed must not count as shown.
         lifecycleScope.launch { windows.flows.window(id).collect { if (it == null) showPages() } }
+        // The pill names a search by the engine's own page.
+        lifecycleScope.launch { services.settings.current.map { services.searchEngine }.distinctUntilChanged().drop(1).collect { showBars() } }
         windows.arrived(this, id, copy)
         watchFirstFrame()
     }
@@ -584,16 +592,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private fun offer(of: AddressCorrections.Shown.Offer): DidYouMeanView.Content {
         val load = of.load
-        fun does(what: Meant, address: String?, typed: String? = null) {
-            if (watched?.id != load.tab || address == null) return
+        fun does(what: Meant, then: () -> Unit) {
+            if (watched?.id != load.tab) return
             Signposter.event(Signposts.didYouMeanAction, what)
-            loadTyped(load.tab, address, typed)
+            entered.replaced()
+            then()
         }
         return DidYouMeanView.Content(
-            of.tried, of.hosts, load.text, { does(Meant.Pick, of.address(it)) }, { does(Meant.Search, FixedChoices.defaultSearchEngine.resultsURL(load.text)) },
+            of.tried, of.hosts, load.text, { host -> of.address(host)?.let { does(Meant.Pick) { loadTyped(load.tab, it, null) } } }, { does(Meant.Search) { entered.search(load.text) } },
         ) {
             retry.begin(load.tab, load.address, failures)
-            does(Meant.Retry, load.address, load.text)
+            does(Meant.Retry) { loadTyped(load.tab, load.address, load.text) }
         }
     }
 
@@ -893,7 +902,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         factsOf = page?.address ?: shown?.url
         facts = siteFacts(factsOf)
         screen.show(
-            state, PillPage.of(page?.address ?: shown?.url ?: stored?.url, FixedChoices.defaultSearchEngine, notSecure),
+            state, PillPage.of(page?.address ?: shown?.url ?: stored?.url, services.searchEngine, notSecure),
             HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true), facts,
         )
         showState(watched?.takeIf { it.id == shown?.id })
@@ -1015,32 +1024,29 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** False: there was nothing to go to. */
     private fun go(text: String): Boolean {
-        val input = AddressBarInput.of(text)
-        val typed = input?.destination(FixedChoices.defaultSearchEngine)
-        if (typed == null) {
-            Haptics.play(HapticKind.NothingThere)
-            return false
-        }
-        // The search is the engine's own address and stays as it is.
-        val address = if (input is AddressBarInput.Url) LinkTracking.cleaned(typed, LinkTracking.Use.Navigation) else typed
-        load(address, typed = text.takeIf { input is AddressBarInput.Url })
-        return true
+        val isSomething = entered.go(text)
+        if (!isSomething) Haptics.play(HapticKind.NothingThere)
+        return isSomething
     }
 
-    /**
-     * @param learned the text that it was picked for
-     * @param typed an address in the person's own words, which may be corrected
-     */
-    private fun load(address: String, learned: String? = null, typed: String? = null) {
-        // The search closes before the first frame is there.
-        val isFreshSearch = values.isFreshSearch
-        firstFrame.after {
-            // Without this the store would open the tab in another window.
-            if (windows.store.window(id) == null) return@after
-            val tab = windows.store.tabForEntered(id, isPrivate, isFreshSearch, places::isEmpty)
-            if (learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, learned, address) }
-            loadTyped(tab, address, typed)
-        }
+    private val entered by lazy(LazyThreadSafetyMode.NONE) {
+        Entered(
+            lifecycleScope, services.chosenEngine::onceRead, ::drawn, ::here,
+            gone = { tab -> val _ = windows.flows.window(id).first { windows.store.tabs[tab] == null } },
+            // Before the first frame nothing has failed yet.
+            forget = { if (firstFrame.isDrawn) services.browser().corrections.forget(it) }, ::load,
+        )
+    }
+
+    /** The search closes before the first frame is there, so this is asked as something is entered. */
+    private fun here() = EnteredPlace(id, windows.store.selectedTabID(id), isPrivate, values.isFreshSearch)
+
+    private fun load(entered: EnteredLoad) {
+        // Without this the store would open the tab in another window.
+        if (windows.store.window(id) == null) return
+        val tab = windows.store.tabForEntered(entered.place, isPrivate, places::isEmpty) ?: return
+        if (entered.learned != null) windows.store.tabs[tab]?.let { services.visits.picked(it, entered.learned, entered.address) }
+        loadTyped(tab, entered.address, entered.typed)
     }
 
     private fun loadTyped(tab: TabID, address: String, typed: String?) {
@@ -1060,7 +1066,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     }
 
     private val places = object : SearchPlaces {
-        override fun load(address: String, learned: String?) = this@BrowserActivity.load(address, learned)
+        override fun load(address: String, learned: String?) = entered.pick(address, learned)
+        override fun search(words: String) = entered.search(words)
         override fun isEmpty(tab: TabID) = windows.store.tabs[tab]?.url == null &&
             watched?.takeIf { it.id == tab }?.state?.value?.run { address != null || isLoading || failure != null } != true
         override fun comeForward(window: WindowID) = windows.bringForward(window)
@@ -1087,21 +1094,31 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             FAVORITES_SHEET -> FeatureSheet(Words.string.s_favorites_7a1f2a83, Signposts.favoritesEditorOpen) { context, place ->
                 favoritesSheet(context, place.name, place.menu, services.favorites(profile), PagesOf(place), profile)
             }
+            SETTINGS_SHEET -> FeatureSheet(Words.string.s_settings_74a883a0, Signposts.settingsShow) { context, place ->
+                settingsSheet(context, place.name, place.menu, services.settingsModel(), aboutPlain(), services.offersBrowser, object : SettingsActions {
+                    override fun askForBrowserRole() = this@BrowserActivity.askForBrowserRole()
+                    override fun open(url: String) = place.close { val _ = windows.store.open(url = url, window = id, isPrivate = isPrivate) }
+                    override fun done() = place.close()
+                })
+            }
             else -> null
         }
     }
 
     private inner class PagesOf(private val sheet: SheetPlace) : PageListActions {
-        override fun open(url: String) = sheet.close { load(url) }
+        override fun open(url: String) = sheet.close { entered.pick(url, learned = null) }
         override fun copy(url: String) = asked.copy(url)
         override fun done() = sheet.close()
     }
+
+    private fun noteLook() = TestIsolation.note(if (resources.configuration.isNightModeActive) "lookNight" else "lookDay")
 
     private val shape = Configuration()
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val what = shape.updateFrom(newConfig)
+        if (what and ActivityInfo.CONFIG_UI_MODE != 0) noteLook()
         if (what and ActivityInfo.CONFIG_SCREEN_SIZE != 0) turns() else newLayout()
         // Size and look the views follow by themselves. Words and sizes of text they were made with.
         if (what and MADE_WITH != 0) change(isPrivate)
@@ -1210,6 +1227,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         services.prepareLinks()
         lifecycleScope.launch { drawAhead() }
         services.followFavorites()
+        services.followAppearance()
     }
 
     // --- The search's drawings, ahead of its first opening ---

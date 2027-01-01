@@ -1,6 +1,7 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.engine.web.HostLookup
 import com.plainbrowser.engine.web.PageFailure
@@ -31,6 +32,8 @@ class AddressCorrectionsTests {
     private var isOnline by online::value
     private val onScreen = MutableStateFlow(true)
     private var isInFront = true
+    private var engine = SearchEngine.typed("https://search.example/?q=%s")
+    private var settings = CompletableDeferred(Unit)
     private val asked = mutableListOf<String>()
     private var number = 0
     private val looked = CopyOnWriteArrayList<String>()
@@ -40,7 +43,7 @@ class AddressCorrectionsTests {
         var changes = 0
         private val over = CompletableDeferred<Unit>()
         val corrections = AddressCorrections(
-            scope, EmptyCoroutineContext, HostLookup { looked += it; it in there }, { isOnline }, { online }, { asksHistory++; before(); visited }, { "https://search.example/?q=$it" },
+            scope, EmptyCoroutineContext, HostLookup { looked += it; it in there }, { isOnline }, { online }, { asksHistory++; before(); visited }, { settings.await(); engine.resultsURL(it) },
             { _, to, note ->
                 said += "$to " + when (note) {
                     is AddressCorrections.Note.WentTo -> "went to ${note.host}"
@@ -101,6 +104,32 @@ class AddressCorrectionsTests {
         isHeard()
         assertNull("another load takes it away", case.shown())
         assertEquals(2, case.changes)
+    }
+
+    /** A typed address is faster than the settings of a cold start, and its name may fail before they are read. */
+    @Test fun wordsWaitForTheEngineThatWasChosen() = run {
+        settings = CompletableDeferred()
+        val case = Case(this, "https://xqzvw.com/", text = "xqzvw.com")
+        case.fails()
+        isHeard()
+        assertEquals(emptyList<String>(), said)
+        assertEquals("the error does not come meanwhile", AddressCorrections.Shown.Looking, case.shown())
+        engine = SearchEngine.typed("https://chosen.example/?q=%s")
+        settings.complete(Unit)
+        case.settles()
+        assertEquals(listOf("https://chosen.example/?q=xqzvw.com searched for xqzvw.com"), said)
+    }
+
+    @Test fun wordsThatWaitGiveWayToAnotherPage() = run {
+        settings = CompletableDeferred()
+        val case = Case(this, "https://xqzvw.com/", text = "xqzvw.com")
+        case.fails()
+        isHeard()
+        case.state.value = PageState("https://b.com/", isLoading = true)
+        isHeard()
+        settings.complete(Unit)
+        isHeard()
+        assertEquals(emptyList<String>(), said)
     }
 
     @Test fun nothingLikelyIsSearchedForAsItWasTyped() = run {

@@ -17,3 +17,18 @@ internal fun TabStore.tabForEntered(window: WindowID, isPrivate: Boolean, isFres
         open(window = window, opener = shown, isPrivate = isPrivate).also { if (shown == null && isFreshSearch) markOverStoredPage(it) }
     }
 }
+
+/** Where something was entered: the tab that was in front then, if there was one, and the window's mode. */
+internal class EnteredPlace(val window: WindowID, val tab: TabID?, val isPrivate: Boolean, val isFreshSearch: Boolean)
+
+/**
+ * The tab for what was entered in [place] and comes only now: with another tab or the other mode in front it stays with its own. Null: that one is gone, or keeps its page.
+ *
+ * @param isPrivate the window's mode now
+ */
+internal fun TabStore.tabForEntered(place: EnteredPlace, isPrivate: Boolean, isEmpty: (TabID) -> Boolean): TabID? {
+    val shown = selectedTabID(place.window)
+    // A page that came into an empty window meanwhile, like the stored one, stays too.
+    if (isPrivate == place.isPrivate && (place.tab == null || place.tab == shown)) return tabForEntered(place.window, isPrivate, place.isFreshSearch || place.tab != shown, isEmpty)
+    return place.tab?.takeIf { tabs[it]?.isPrivate == place.isPrivate && (!place.isFreshSearch || isEmpty(it)) }
+}

@@ -1,7 +1,6 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
-import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OpenTabSearch
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.TabID
@@ -24,6 +23,8 @@ import kotlinx.coroutines.launch
 internal interface SearchPlaces {
     /** Goes to [address]. @param learned the text that it was picked for; null teaches the field nothing */
     fun load(address: String, learned: String?)
+    /** Goes to the results of the chosen engine. */
+    fun search(words: String)
     /** Nothing is in the tab, and nothing is on its way to it. */
     fun isEmpty(tab: TabID): Boolean
     /** Brings that window to the front. False: it has no Activity. */
@@ -123,7 +124,7 @@ internal class WindowSearch(
             is SearchRow.Suggested -> when (val it = row.suggestion) {
                 // A private tab teaches the field nothing.
                 is AddressBarSuggestion.Page -> places.load(it.url, typed.takeIf { !isPrivate() })
-                is AddressBarSuggestion.Search -> places.load(FixedChoices.defaultSearchEngine.resultsURL(it.text) ?: return false, learned = null)
+                is AddressBarSuggestion.Search -> places.search(it.text)
             }
         }
         return true

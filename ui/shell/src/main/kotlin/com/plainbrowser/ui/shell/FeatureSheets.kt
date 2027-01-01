@@ -18,6 +18,7 @@ fun interface FeatureSheets {
 const val HISTORY_SHEET = "history"
 const val FAVORITES_SHEET = "favorites"
 const val READING_LIST_SHEET = "readingList"
+const val SETTINGS_SHEET = "settings"
 
 /**
  * One of them: History, Settings, a report.

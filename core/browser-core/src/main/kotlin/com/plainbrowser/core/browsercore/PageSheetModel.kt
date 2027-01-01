@@ -50,7 +50,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     ReadingList("menu.readingList"),
     Packages("menu.packages", "03 P3-41"),
     Favorites("menu.editFavorites"),
-    Settings("menu.settings", "03 P3-40"),
+    Settings("menu.settings"),
 }
 
 /** What the person does in the sheet. The shell decides what becomes of the sheet by it. */

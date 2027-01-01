@@ -94,5 +94,16 @@ data class SearchEngine internal constructor(
             if (sample == null || !sample.isWeb || sample.host.isNullOrEmpty()) throw TemplateException(TemplateProblem.NotAWebURL)
             return SearchEngine(CUSTOM_ID, trimmedName, trimmed, SuggestionSource.DuckDuckGo)
         }
+
+        /** The engine of an address that a person typed. Its name is the site's, so there is one thing to type, and `https://` may be left out. */
+        @Throws(TemplateException::class)
+        fun typed(address: String): SearchEngine {
+            val trimmed = address.swiftTrimmed()
+            val template = if (trimmed.isEmpty() || "://" in trimmed) trimmed else "https://$trimmed"
+            val host = WebAddress.of(template.replace(PLACEHOLDER, "test"))?.host.orEmpty()
+            // Without a host it is no web address, whatever else is missing.
+            if (host.isEmpty()) throw TemplateException(TemplateProblem.NotAWebURL)
+            return custom(if (host.startsWith("www.", ignoreCase = true)) host.drop(4) else host, template)
+        }
     }
 }

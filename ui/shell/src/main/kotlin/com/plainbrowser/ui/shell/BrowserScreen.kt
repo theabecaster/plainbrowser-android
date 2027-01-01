@@ -76,6 +76,7 @@ import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.PlainSheet
+import com.plainbrowser.ui.designsystem.SheetPages
 import com.plainbrowser.ui.designsystem.SheetStop
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.SpringDriver
@@ -238,7 +239,11 @@ class BrowserScreen(
     private val sheet by lazySheet
 
     /** A feature's sheet, from [present] until it is gone. */
-    private class Feature(val name: String, val sheet: PlainSheet) {
+    private class Feature(val name: String, val sheet: PlainSheet, private val pages: SheetPages?) {
+        /** The screens over its first one, while there are any. */
+        val deeper get() = pages?.takeIf { it.depth > 0 }
+        /** Goes up with every other screen on top. */
+        var moves = 0L
         /** What was chosen in it, which it leaves for. */
         var then: (() -> Unit)? = null
     }
@@ -1186,7 +1191,12 @@ class BrowserScreen(
             }
         })
         val sheet = PlainSheet(context, content, listOf(SheetStop.Large), context.getString(feature.title))
-        opened = Feature(name, sheet)
+        val pages = content as? SheetPages
+        opened = Feature(name, sheet, pages)
+        pages?.turned = {
+            opened.moves++
+            coversChanged()
+        }
         this.feature = opened
         // As a window goes, its sheet's content has left it before the sheet, and nobody closed anything.
         join(sheet) {
@@ -1251,6 +1261,7 @@ class BrowserScreen(
                 PageSheetItem.History -> close { val _ = present(HISTORY_SHEET) }
                 PageSheetItem.ReadingList -> close { val _ = present(READING_LIST_SHEET) }
                 PageSheetItem.Favorites -> close { val _ = present(FAVORITES_SHEET) }
+                PageSheetItem.Settings -> close { val _ = present(SETTINGS_SHEET) }
                 else -> error("${item.name} waits for ${item.waitsFor}")
             }
         }
@@ -1342,21 +1353,27 @@ class BrowserScreen(
     /** [page] with what this screen has over it, also while that is leaving. */
     fun backState(page: BackState) = page.copy(
         menu = if (isLabelShown) labelOpening else menuOpening.takeIf { isMenuShown },
-        sheet = sheetOpening?.takeIf { isSheetShown }?.let(::BackPages),
+        sheet = sheetOpening?.takeIf { isSheetShown }?.let { BackPages(it, feature?.deeper?.depth ?: 0, feature?.moves ?: 0) },
         search = fieldOpening.takeIf { isFieldOpen },
     )
 
     /** The finger holds Back, [progress] of the way. */
     fun backHeld(progress: Float) {
         if (isMenuOpen) return
-        if (isSheetOpen) sheetNow?.let { return it.backHeld(progress) }
+        if (isSheetOpen) {
+            feature?.deeper?.let { return it.backHeld(progress) }
+            sheetNow?.let { return it.backHeld(progress) }
+        }
         if (!isFieldOpen || pull.isOn || isSheetShown) return
         take()
         move(heldFrom * (1 - SearchSheet.BACK * progress))
     }
 
     fun backCancelled() {
-        if (isSheetOpen) sheetNow?.let { return it.backCancelled() }
+        if (isSheetOpen) {
+            feature?.deeper?.let { return it.backCancelled() }
+            sheetNow?.let { return it.backCancelled() }
+        }
         if (isFieldOpen && isHeld && !pull.isOn) stay()
     }
 
@@ -1365,6 +1382,7 @@ class BrowserScreen(
         isLabelShown -> true.also { dropLabel() }
         isMenuOpen -> true.also { lazyMenu.value.close() }
         // On its way out the sheet still holds the keys, and nobody types into it any more.
+        isSheetOpen && feature?.deeper?.pop() == true -> true
         isSheetOpen -> true.also { if (sheetNow?.askToClose() == true) keys.passOn(::takeKeys) }
         // One is on its way out, and was meant.
         isMenuShown || isSheetShown -> true

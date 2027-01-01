@@ -38,6 +38,7 @@ class WindowSearchTests {
 
     private val places = object : SearchPlaces {
         override fun load(address: String, learned: String?) { asked += "load $address for $learned" }
+        override fun search(words: String) { asked += "search $words" }
         override fun isEmpty(tab: TabID) = store.tabs[tab]?.url == null
         override fun comeForward(window: WindowID) = (window in live).also { if (it) asked += "forward" }
         override fun nothingThere() { asked += "bump" }
@@ -169,8 +170,7 @@ class WindowSearchTests {
         assertTrue(search.pick(page(), "her"))
         assertTrue(search.pick(page(), null))
         assertTrue(search.pick(SearchRow.Suggested(AddressBarSuggestion.Search("heron nest")), "her"))
-        assertEquals(listOf("load https://heron.example/ for her", "load https://heron.example/ for null"), asked.take(2))
-        assertTrue(asked[2], asked[2].contains("heron") && asked[2].endsWith("for null"))
+        assertEquals(listOf("load https://heron.example/ for her", "load https://heron.example/ for null", "search heron nest"), asked)
     }
 
     @Test fun aPrivateFieldTeachesNothing() {

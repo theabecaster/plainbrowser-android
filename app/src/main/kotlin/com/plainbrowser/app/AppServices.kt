@@ -38,6 +38,7 @@ import com.plainbrowser.core.storage.MemoryRelease
 import com.plainbrowser.core.storage.RestoreGate
 import com.plainbrowser.core.storage.SavedPage
 import com.plainbrowser.core.storage.SealedFiles
+import com.plainbrowser.core.storage.SettingsStore
 import com.plainbrowser.core.storage.ShareAnswer
 import com.plainbrowser.core.storage.ShareListAnswer
 import com.plainbrowser.core.storage.SharePlace
@@ -67,6 +68,7 @@ import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.webwebview.WebViewFactory
 import com.plainbrowser.engine.webwebview.rules
 import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.android.BrowserRole
 import com.plainbrowser.platform.android.DefaultBrowser
 import com.plainbrowser.platform.android.KeystoreKeys
 import com.plainbrowser.platform.android.PhoneStart
@@ -89,6 +91,7 @@ import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
 import com.plainbrowser.ui.feature.sheets.HistoryModel
 import com.plainbrowser.ui.feature.sheets.ReadingListModel
+import com.plainbrowser.ui.feature.sheets.SettingsModel
 import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.UUID
@@ -103,7 +106,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -154,6 +162,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         scope.launchBeside { ImportReader.clear(importFolder(context)) }
         scope.launchBeside { CameraFiles(context).clear() }
         scope.launchBeside { Pictures(context).clearPrivate() }
+        scope.launchBeside { settings.load() }
         core
     }
 
@@ -162,6 +171,23 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** For a start of the process in which perhaps nobody asks for the core: what is owed must still be found. Returns at once. */
     fun startCore() { scope.launchStart(shared) }
+
+    /** What the person chose, for every window. Read as the core comes. */
+    internal val settings by lazy { SettingsStore({ core().main }, scope) }
+
+    private val settingsOfApp by lazy { SettingsOfApp(settings) }
+    internal val chosenEngine by lazy { ChosenEngine(settingsOfApp) }
+    /** For what the screen shows. What sends words to it asks [ChosenEngine.onceRead]. */
+    internal val searchEngine get() = chosenEngine.now
+
+    private var isDressed = false
+
+    /** Plain's own light or dark is the system's to keep, so the next launch and its splash have it from their first frame. Once in a process. */
+    internal fun followAppearance() {
+        if (isDressed) return
+        isDressed = true
+        scope.launchBeside { settings.current.filterNotNull().map { it.settings.appearance }.distinctUntilChanged().collect { AppearanceOfApp.set(context, it) } }
+    }
 
     /** For the card in another app's share sheet. */
     internal val shareSaves by lazy { ShareSaves(databases) }
@@ -192,7 +218,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     private val main by lazy(LazyThreadSafetyMode.NONE) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
-    private val appLinks by lazy(LazyThreadSafetyMode.NONE) { AppLinks(TimeSource.Monotonic, { FixedChoices.defaultSearchEngine }) }
+    private val appLinks by lazy(LazyThreadSafetyMode.NONE) { AppLinks(TimeSource.Monotonic, ::searchEngine) }
 
     /** The private tabs' file is not there yet: `AppTabs` reads none and says that it wrote one, until E6 brings it. */
     private val registry by lazy(LazyThreadSafetyMode.NONE) {
@@ -319,6 +345,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** Each window reads it again when it is used. */
     internal val defaultBrowser by lazy(LazyThreadSafetyMode.NONE) { DefaultBrowser(context) }
+    /** Plain can be made the browser, and is not. */
+    internal val offersBrowser by lazy(LazyThreadSafetyMode.NONE) { defaultBrowser.role.map { it == BrowserRole.Open }.stateIn(main, SharingStarted.Eagerly, false) }
 
     private val shell by lazy(LazyThreadSafetyMode.NONE) {
         val links = OpenDoor(BuildConfig.LINK_SCHEME, BuildConfig.DEBUG)
@@ -334,7 +362,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             return (window(tab) as? BrowserActivity)?.takeIf { isInFront(tab) && !it.isFinishing }?.answerOf(intent)
         }
         val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { isInFront(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
-        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate)
+        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate, ::searchEngine)
     }
 
     /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */
@@ -389,6 +417,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** For one opening of the Favorites screen. A change goes on when the window has gone. */
     internal fun favorites(profile: ProfileID?) = FavoritesModel(FavoritesOfProfile { store(profile) }, main)
+
+    /** For one opening of Settings. A choice is saved also when the window has gone. */
+    internal fun settingsModel() = SettingsModel(settingsOfApp, main, picked = { Haptics.play(HapticKind.Selection) }, refused = { Haptics.play(HapticKind.NothingThere) })
 
     /** For one opening of the Reading List screen. A change goes on when the window has gone. */
     internal fun readingList(profile: ProfileID?) = ReadingListModel(ReadingListOfProfile { store(profile) }, main)
@@ -452,7 +483,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             main, Dispatchers.Default, HostLookup(has = lookupOfBuild(::hasAddress)), { network.isConnected }, { network.connected },
             // Without the history there are still the endings and the sites that everybody knows.
             known = { try { core().main.knownHosts() } catch (gone: CancellationException) { throw gone } catch (_: Exception) { emptySet() } },
-            resultsOf = FixedChoices.defaultSearchEngine::resultsURL,
+            resultsOf = { chosenEngine.onceRead().resultsURL(it) },
             goes = { load, address, note ->
                 pages.load(load.tab, address, VisitKind.Typed)
                 window(load.tab)?.tellCorrection(load.tab, note)

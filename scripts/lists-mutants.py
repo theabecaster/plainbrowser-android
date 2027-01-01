@@ -139,7 +139,11 @@ STORAGE = [
     ("setting: a wrong type is no damage", SETTINGS, " else isDamaged = true", ""),
     ("setting: the old name of Left is lost", SETTINGS, 'if (texts[SettingKey.TabLayout] == "sideTabs") TabLayout.Left else ', ""),
     ("setting: a list is not sorted", SETTINGS, "lines - line).sorted()", "lines - line)"),
-    ("setting: what failed shows", STORE, "database().writer.write { db ->", "state.value = StoredSettings(change(state.value!!.settings)); database().writer.write { db ->"),
+    ("setting: a choice counts once it is written", STORE, "        tell { onTheirWay += mine }\n", ""),
+    ("setting: one that failed stays", STORE, " finally { tell { onTheirWay -= mine } }", " finally { }"),
+    ("setting: a choice waits for the one before", STORE, "onTheirWay.fold(it)", "onTheirWay.take(1).fold(it)"),
+    ("setting: a written one is not there", STORE, "                        stored = it\n", ""),
+    ("setting: one's own engine is on offer once it is written", STORE, "next.searchEngine.takeIf { it.isCustom } ?: customEngine", "customEngine"),
     # Choices for sites
     ("choice: a zoom is taken as it is", KINDS, "?.let(PageZoom::nearestStep)", ""),
     ("choice: a zoom without end is one", KINDS, ".takeIf(Double::isFinite)", ".takeIf { true }"),

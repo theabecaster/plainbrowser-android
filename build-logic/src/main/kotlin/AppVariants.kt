@@ -1,6 +1,7 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.TestExtension
+import com.android.build.api.dsl.VariantDimension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.TestAndroidComponentsExtension
@@ -26,6 +27,12 @@ import javax.inject.Inject
 
 private const val DEV_HOST = "api.dev.plainbrowser.com"
 private const val PROD_HOST = "api.plainbrowser.com"
+
+/** Its name for the phone and for its own About. */
+private fun VariantDimension.isCalled(name: String) {
+    manifestPlaceholders["appLabel"] = name
+    buildConfigField("String", "APP_NAME", "\"$name\"")
+}
 
 /**
  * What a build of each `env` is. The link scheme comes from here alone, never from the build type (FE-064). The id is the app's name for Android and
@@ -93,7 +100,7 @@ internal fun Project.plainApp(android: ApplicationExtension, components: Applica
         for (env in Env.entries) productFlavors.create(env.key) {
             dimension = "env"
             applicationId = env.id
-            manifestPlaceholders["appLabel"] = env.label
+            isCalled(env.label)
             manifestPlaceholders["linkScheme"] = env.scheme
             buildConfigField("String", "LINK_SCHEME", "\"${env.scheme}\"")
             // A build type's own key wins over this one, so it signs release (and benchmark for the phone) alone.
@@ -116,7 +123,7 @@ internal fun Project.plainApp(android: ApplicationExtension, components: Applica
             matchingFallbacks += "release"
             applicationIdSuffix = ".$PREVIEW"
             versionNameSuffix = "-$PREVIEW-not-for-release"
-            manifestPlaceholders["appLabel"] = "Plain Preview"
+            isCalled("Plain Preview")
             signingConfig = signingConfigs.getByName("debug")
         }
         // Every phone with Android 15 that we support is arm64; the emulators of a Linux machine are not. A library may bring more, and a phone

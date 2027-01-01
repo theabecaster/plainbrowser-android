@@ -33,6 +33,11 @@
    "classes": ["ShareTests"],
    "inside": ["scripts/first-window-phone.sh"]
   },
+  "Plain's own light or dark": {
+   "about": "What is chosen in Settings holds from the first frame of the next launch.",
+   "paths": ["app/src/main/**/SettingsOfApp.kt", "ui/feature/sheets/src/main/**/Settings*.kt", "core/storage/src/main/**/Setting*.kt"],
+   "classes": ["AppearanceTests"]
+  },
   "a window on a fold": {
    "about": "When a window learns of its fold, and what a fold leaves alone.",
    "paths": ["app/src/main/**/BrowserActivity.kt", "ui/shell/src/main/**/WindowReader.kt", "ui/shell/src/main/**/BrowserScreen.kt", "core/browser-core/src/main/**/WindowFacts.kt", "core/browser-core/src/main/**/WindowMemory.kt"],
