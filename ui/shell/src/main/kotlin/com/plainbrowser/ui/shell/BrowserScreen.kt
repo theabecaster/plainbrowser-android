@@ -208,8 +208,8 @@ class BrowserScreen(
         signsVeiled()
     }
 
-    /** In each frame that a sheet or the field moves. */
-    private fun signsVeiled() = signs.veiled(sheet = sheetNow?.dimming ?: 0f, field = search?.dimming ?: 0f)
+    /** In each frame that a sheet, the field or a held row's menu moves. */
+    private fun signsVeiled() = signs.veiled(sheet = sheetNow?.dimming ?: 0f, field = search?.dimming ?: 0f, menu = if (lazyMenu.isInitialized()) lazyMenu.value.dimming else 0f)
 
     /**
      * The page's own ground, from which the bar's glass takes its light (docs/plan/03, SH-163), and the strip under the status bar its colour.
@@ -286,6 +286,7 @@ class BrowserScreen(
                 if (it.isOpen) menuOpening = nextOpening()
                 coversChanged()
             }
+            it.dims = ::signsVeiled
             it.clearPart = room.clear
             addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
@@ -439,7 +440,7 @@ class BrowserScreen(
         val ahead = if (lists != HistoryLists.BackAndForward) null else {
             MenuSection(actions.history(forward = true).map { row(it, Glyph.Disclosure) }.asReversed(), context.getString(Words.string.s_forward_f1c65e14))
         }
-        openMenu(Menu(listOfNotNull(ahead, near).filter { it.items.isNotEmpty() }), button)
+        openMenu(Menu(listOfNotNull(ahead, near).filter { it.items.isNotEmpty() }, startsAtFoot = true), button)
     }
 
     private enum class HistoryLists { Back, Forward, BackAndForward }
@@ -471,7 +472,7 @@ class BrowserScreen(
         val plain = lazyMenu.value
         button.handTo(plain::follow)
         bar.gate.menuOpened()
-        val opening = plain.open(menu, button) {
+        val opening = plain.open(menu, button, isOverPage = true) {
             bar.gate.menuClosed()
             gone()
         }
@@ -589,6 +590,11 @@ class BrowserScreen(
         private fun Double.pixels(density: Float) = (this * density).roundToInt()
     }
 
+    /** The half beside a fold that is clear, for what stands over the screen in a window of its own. Null: no fold divides the window. */
+    internal val clearPart get() = room.clear
+    /** The card of a page's question follows it: there is one at a time. */
+    internal var clearPartChanged: (() -> Unit)? = null
+
     private fun stand(facts: WindowFacts) {
         if (facts == room.facts) return
         val was = room.clear
@@ -597,6 +603,7 @@ class BrowserScreen(
             if (lazySheet.isInitialized()) sheet.clearPart = room.clear
             feature?.sheet?.clearPart = room.clear
             if (lazyMenu.isInitialized()) lazyMenu.value.clearPart = room.clear
+            clearPartChanged?.invoke()
             // Forward's place hangs on the half's width. Before the bar's sides, which put everything at rest.
             apply()
         }

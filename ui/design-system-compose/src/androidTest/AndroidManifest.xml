@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:supportsRtl="true" android:theme="@style/Theme.Plain">
         <!-- As the browser's own window will be: it stays while the phone changes between light, dark and higher contrast. -->
-        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" android:configChanges="uiMode|assetsPaths" />
+        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" android:configChanges="uiMode|assetsPaths|orientation|screenSize|smallestScreenSize|screenLayout" />
         <activity android:name="com.plainbrowser.ui.designsystem.compose.HostWindow" android:exported="false" />
+        <activity android:name="com.plainbrowser.ui.designsystem.compose.SoftwareWindow" android:exported="false" android:hardwareAccelerated="false" />
     </application>
 </manifest>

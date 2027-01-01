@@ -1,33 +1,29 @@
 package com.plainbrowser.ui.shell
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
-import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewStructure
-import android.view.WindowManager
-import android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HostDisplay
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.platform.strings.R.string
+import com.plainbrowser.ui.designsystem.CardDialog
+import com.plainbrowser.ui.designsystem.CardDialog.Asks
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import kotlin.reflect.KMutableProperty0
 
 /**
- * What the pages of a window ask the person, as dialogs. Main thread. Each function returns what takes its question away.
+ * What the pages of a window ask the person, each on a card over its page. Main thread. Each function returns what takes its question away.
  *
- * @param context has the look of the window's mode, now
+ * @param screen the window's own now: it has the look of its mode
  */
-class PagePrompts(private val context: () -> Context, /** The window is not about to end. */ val canAsk: () -> Boolean) {
+class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not about to end. */ val canAsk: () -> Boolean) {
     private val line = PromptLine()
 
     /**
@@ -35,38 +31,26 @@ class PagePrompts(private val context: () -> Context, /** The window is not abou
      *
      * @param answer gets null when the person said neither, and when the question could not be shown
      */
-    // The words are no title: Android cuts a long one, and with it the site that asks.
     fun allows(site: String, permissions: List<SitePermission>, answer: (Boolean?) -> Unit) = ask<Boolean?>(null, answer) { say ->
-        setMessage(context.getString(permissionQuestion(permissions), HostDisplay.address(site)))
-        setNegativeButton(string.s_dont_allow_a033f9a3) { _, _ -> say(false) }
-        setPositiveButton(string.s_allow_e213c161) { _, _ -> say(true) }
-        emptyList()
+        Asks(getString(permissionQuestion(permissions), HostDisplay.address(site)), null, getText(string.s_allow_e213c161), getText(string.s_dont_allow_a033f9a3), onNo = { say(false) }) { say(true) }
     }
 
     /** `alert()`. @param site null: nobody can tell, and the address above the page has to do */
     fun says(site: String?, text: String, answer: () -> Unit) = ask(Unit, { answer() }) {
-        speaks(site, text)
-        setPositiveButton(string.s_ok_565339bc, null)
-        emptyList()
+        Asks(site?.let(::whole), text, getText(string.s_ok_565339bc), isTitleAnAddress = true) {}
     }
 
     /** `confirm()` */
     fun confirms(site: String?, text: String, answer: (Boolean) -> Unit) = ask(false, answer) { say ->
-        speaks(site, text)
-        setNegativeButton(string.s_cancel_19766ed6, null)
-        setPositiveButton(string.s_ok_565339bc) { _, _ -> say(true) }
-        emptyList()
+        Asks(site?.let(::whole), text, getText(string.s_ok_565339bc), getText(string.s_cancel_19766ed6), isTitleAnAddress = true) { say(true) }
     }
 
     /** `prompt()`. @param answer gets null for Cancel */
     fun wantsText(site: String?, text: String, given: String, typed: Typed, answer: (String?) -> Unit) = ask<String?>(null, answer, typed = typed) { say ->
-        speaks(site, text)
-        val field = Field(context, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val field = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         field.setText(given)
         field.setSelection(field.length())
-        setNegativeButton(string.s_cancel_19766ed6, null)
-        setPositiveButton(string.s_ok_565339bc) { _, _ -> say(field.text.toString()) }
-        listOf(field)
+        Asks(site?.let(::whole), text, getText(string.s_ok_565339bc), getText(string.s_cancel_19766ed6), isTitleAnAddress = true, isYesMain = false, fields = listOf(field)) { say(field.text.toString()) }
     }
 
     /**
@@ -77,94 +61,78 @@ class PagePrompts(private val context: () -> Context, /** The window is not abou
      */
     fun signIn(host: String, isInClear: Boolean, hasFailed: Boolean, typed: Typed, answer: (user: String?, password: String?) -> Unit) =
         ask<Pair<String, String>?>(null, { answer(it?.first, it?.second) }, typed = typed) { say ->
-            val asks = context.getString(if (isInClear) string.s_asks_you_to_sign_in_and_your_password_wo_98359495 else string.s_asks_you_to_sign_in_5668622e, host)
-            setTitle(string.s_sign_in_bcc0bcc9)
-            setMessage(if (hasFailed) context.getString(string.s_that_user_name_or_password_didnt_work_45e25d4c) + "\n" + asks else asks)
+            val asks = getString(if (isInClear) string.s_asks_you_to_sign_in_and_your_password_wo_98359495 else string.s_asks_you_to_sign_in_5668622e, host)
             val site = (if (isInClear) "http://" else "https://") + host
-            val user = Field(context, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, string.s_user_name_a969d04e, View.AUTOFILL_HINT_USERNAME, site)
-            val password = Field(context, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, string.s_password_e7cf3ef4, View.AUTOFILL_HINT_PASSWORD, site)
-            setNegativeButton(string.s_cancel_19766ed6, null)
-            setPositiveButton(string.s_sign_in_bcc0bcc9) { _, _ -> say(user.text.toString() to password.text.toString()) }
-            listOf(user, password)
+            val user = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, string.s_user_name_a969d04e, View.AUTOFILL_HINT_USERNAME, site)
+            val password = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, string.s_password_e7cf3ef4, View.AUTOFILL_HINT_PASSWORD, site)
+            Asks(
+                getText(string.s_sign_in_bcc0bcc9), if (hasFailed) getString(string.s_that_user_name_or_password_didnt_work_45e25d4c) + "\n" + asks else asks,
+                getText(string.s_sign_in_bcc0bcc9), getText(string.s_cancel_19766ed6), isOneWhole = true, fields = listOf(user, password),
+            ) { say(user.text.toString() to password.text.toString()) }
         }
 
     /** "Open this link in another app?" It names no app: any may take a scheme. @param nobody the question could not be shown */
     fun leavesPlain(nobody: () -> Unit, answer: (Boolean) -> Unit) = ask(false, answer, nobody) { say ->
-        setMessage(string.s_open_this_link_in_another_app_e5f7e29c)
-        setNegativeButton(string.s_cancel_19766ed6, null)
-        setPositiveButton(string.s_open_ed077f3d) { _, _ -> say(true) }
-        emptyList()
+        Asks(getText(string.s_open_this_link_in_another_app_e5f7e29c), null, getText(string.s_open_ed077f3d), getText(string.s_cancel_19766ed6)) { say(true) }
     }
 
-    /** The site stands above the page's words, whole, and stays there while they scroll. */
-    private fun AlertDialog.Builder.speaks(site: String?, text: String) {
-        setMessage(text)
-        if (site == null) return
-        val name = TextView(context)
-        name.setTextAppearance(android.R.style.TextAppearance_Material_DialogWindowTitle)
-        name.text = HostDisplay.address(site).take(FixedChoices.dialogTextLimit)
-        name.textDirection = View.TEXT_DIRECTION_LTR
-        name.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        name.isAccessibilityHeading = true
-        val side = context.dialogPadding()
-        name.setPaddingRelative(side, side * 3 / 4, side, 0)
-        setCustomTitle(name)
-    }
+    /** The site stands above the page's words, whole, and stays there while they scroll: nobody takes them for Plain's. */
+    private fun whole(site: String) = HostDisplay.address(site).take(FixedChoices.dialogTextLimit)
 
     /**
      * @param unsaid the answer when the person leaves the question by Back
      * @param nobody in its place where the question could not be shown
      * @param typed what stood in the fields when the question was last taken off a screen
-     * @param make fills the dialog in and returns its fields, in their order
+     * @param make what the card asks
      */
-    private fun <A> ask(unsaid: A, answer: (A) -> Unit, nobody: () -> Unit = { answer(unsaid) }, typed: Typed? = null, make: AlertDialog.Builder.(say: (A) -> Unit) -> List<EditText>) = line.ask turn@{ over ->
+    private fun <A> ask(unsaid: A, answer: (A) -> Unit, nobody: () -> Unit = { answer(unsaid) }, typed: Typed? = null, make: Context.(say: (A) -> Unit) -> Asks) = line.ask turn@{ over ->
         var said = unsaid
+        var isAnswered = false
+        // Once, and as the person says it: a window that ends while the card goes takes no answer with it.
+        fun tell() {
+            if (isAnswered) return
+            isAnswered = true
+            answer(said)
+        }
         fun goesOn(): () -> Unit {
             nobody()
             over()
             return {}
         }
         if (!canAsk()) return@turn goesOn()
-        val builder = AlertDialog.Builder(context())
-        val fields = builder.make { said = it }
-        if (fields.isNotEmpty()) builder.setView(column(builder.context, fields))
-        val dialog = builder.setOnDismissListener {
-            answer(said)
+        val screen = screen()
+        val context = screen.context
+        val asks = context.make { said = it }
+        val fields = asks.fields
+        val dialog = CardDialog(context, screen, asks)
+        dialog.answered = ::tell
+        dialog.clearPart = screen.clearPart
+        val follows = { dialog.clearPart = screen.clearPart }
+        screen.clearPartChanged = follows
+        fun letsGo() { if (screen.clearPartChanged === follows) screen.clearPartChanged = null }
+        dialog.setOnDismissListener {
+            letsGo()
+            tell()
             over()
-        }.create()
-        dialog.setCanceledOnTouchOutside(false)
-        if (fields.isNotEmpty()) dialog.window?.setSoftInputMode(SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-        if (builder.context.isPrivateLook) dialog.window?.decorView?.importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        }
+        if (context.isPrivateLook) dialog.window?.decorView?.importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
         typed?.texts?.takeIf { it.size == fields.size }?.forEachIndexed { at, text -> fields[at].run { setText(text); setSelection(length()) } }
-        // Android has taken the window away, and told nobody yet.
-        try { dialog.show() } catch (_: WindowManager.BadTokenException) { return@turn goesOn() }
+        fields.forEachIndexed { at, field -> field.imeOptions = field.imeOptions or if (at == fields.lastIndex) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT }
+        if (!dialog.comes()) {
+            letsGo()
+            typed?.texts = null
+            return@turn goesOn()
+        }
         fields.firstOrNull()?.requestFocus()
         fields.lastOrNull()?.setOnEditorActionListener { _, _, event ->
             // A key of a keyboard comes twice, down and up.
-            if (event == null || event.action == KeyEvent.ACTION_DOWN) dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) dialog.answerYes()
             true
         }
         return@turn {
-            if (dialog.isShowing) typed?.texts = fields.map { "${it.text}" }
+            if (dialog.isShowing && !isAnswered) typed?.texts = fields.map { "${it.text}" }
             dialog.dismiss()
         }
-    }
-
-    private fun column(context: Context, fields: List<EditText>) = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        val side = context.dialogPadding()
-        // The line of a field stands a little inside of it.
-        setPaddingRelative(side * 5 / 6, side / 3, side * 5 / 6, 0)
-        fields.forEachIndexed { at, field ->
-            field.imeOptions = field.imeOptions or if (at == fields.lastIndex) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
-            addView(field)
-        }
-    }
-
-    private fun Context.dialogPadding(): Int {
-        val value = TypedValue()
-        val _ = theme.resolveAttribute(android.R.attr.dialogPreferredPadding, value, true)
-        return TypedValue.complexToDimensionPixelSize(value.data, resources.displayMetrics)
     }
 
     /**
@@ -180,7 +148,7 @@ class PagePrompts(private val context: () -> Context, /** The window is not abou
             isSingleLine = true
             // `isSingleLine` shows what was typed.
             if (type and InputType.TYPE_MASK_VARIATION == InputType.TYPE_TEXT_VARIATION_PASSWORD) transformationMethod = PasswordTransformationMethod.getInstance()
-            imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or (if (context.isPrivateLook) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
+            if (context.isPrivateLook) imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
             if (words != null) setHint(words)
             if (filled != null) setAutofillHints(filled) else importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
         }

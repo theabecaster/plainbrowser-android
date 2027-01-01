@@ -44,12 +44,15 @@
 1 testing/web-contract/src/main/kotlin/com/plainbrowser/testing/webcontract/Marks.kt
 4 testing/web-contract/src/main/kotlin/com/plainbrowser/testing/webcontract/PageCases.kt
 2 testing/web-contract/src/main/kotlin/com/plainbrowser/testing/webcontract/ScriptCases.kt
+2 ui/design-system-compose/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/compose/CardDialogOnThePhoneTest.kt
 2 ui/design-system-compose/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/compose/FirstHapticTest.kt
+1 ui/design-system-compose/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/compose/MenuOnThePhoneTest.kt
 2 ui/design-system-compose/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/compose/SheetOnThePhoneTest.kt
 4 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperLayerTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperPosesTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/SplashArtTest.kt
 2 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryClockOnAnEmulatorTest.kt
+1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryOnThePhoneTest.kt
 1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/PageSheetOnThePhoneTest.kt
 5 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/ScreenOnThePhone.kt
 2 ui/shell/src/androidTest/kotlin/com/plainbrowser/ui/shell/AddressFieldTest.kt

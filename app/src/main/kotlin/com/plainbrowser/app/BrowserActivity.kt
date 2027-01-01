@@ -783,7 +783,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     // --- What its pages ask ---
 
-    internal val prompts = PagePrompts({ screen.context }) { !isFinishing && !isDestroyed }
+    internal val prompts = PagePrompts({ screen }) { !isFinishing && !isDestroyed }
     private fun <I, O, A : Any> Awaited<A>.register(key: String, contract: ActivityResultContract<I, O>, answer: (O) -> A): ActivityResultLauncher<I> {
         lateinit var launcher: ActivityResultLauncher<I>
         launcher = activityResultRegistry.register(key, contract) {

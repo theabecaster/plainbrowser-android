@@ -26,6 +26,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.Window
+import android.view.WindowInsets
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
@@ -45,6 +46,7 @@ import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.platform.android.CameraFiles
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.testing.phone.PhoneSettings
 import java.io.FileNotFoundException
 import java.net.BindException
 import java.net.InetAddress
@@ -172,9 +174,9 @@ class PageQuestionsOnThePhoneTest {
     private val services get() = (app.applicationContext as PlainApplication).services
     private fun tab(id: TabID) = onMain { services.browser().pages.tab(id)!! }
 
-    private fun picture(name: String) {
+    private fun picture(name: String, by: UiAutomation = automation) {
         instrumentation.waitForIdleSync()
-        fun now() = automation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        fun now() = by.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
         // Nothing says when Android has moved a dialog in, but then the screen stands still.
         var last = now()
         val still = soon("the screen stands still") { now().let { next -> next.takeIf { it.sameAs(last) }.also { last = next } } }
@@ -454,6 +456,43 @@ class PageQuestionsOnThePhoneTest {
         } finally { speaks(null) }
     }
 
+    /** The window ends while the card still goes: the page has the answer, and nobody asks again. */
+    @Test fun anAnswerOutlivesItsWindow() {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>let n = 0; onclick = () => { const said = confirm('Leave?'); document.title = ++n + ' ' + said; };</script>""")
+        for ((at, isYes) in listOf(true, false).withIndex()) {
+            tapPage()
+            val _ = asked()
+            val old = window
+            onMain {
+                assertTrue(question()!!.findViewById<View>(if (isYes) android.R.id.button1 else android.R.id.button2).performClick())
+                old.recreate()
+            }
+            window = eventually("the next window") { (windows.live(old.id) as BrowserActivity?)?.takeIf { it !== old && it.firstFrame.isDrawn } }
+            says(tab, "it has it") { it == "${at + 1} $isYes" }
+            nobodyAsks()
+        }
+    }
+
+    /** Another page takes the place of the one that asked while the card still goes: the site keeps the answer, and Android is not asked for a page that is not there. */
+    @Test fun anAnswerOutlivesItsPage() = HapticsOnThePhoneTest.Site("<!doctype html><title>another</title>").use { other ->
+        for (isYes in listOf(true, false)) {
+            port = aFreePort()
+            val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>onclick = () => navigator.mediaDevices.getUserMedia({ video: true });</script>""")
+            tapPage()
+            assertEquals(app.getString(Words.string.s_allow_to_use_your_camera_0485ce31, "127.0.0.1:$port"), asked())
+            onMain {
+                assertTrue(question()!!.findViewById<View>(if (isYes) android.R.id.button1 else android.R.id.button2).performClick())
+                assertTrue("the card is on its way out", question() != null)
+                services.browser().pages.tab(tab)!!.load("http://127.0.0.1:${other.port}/")
+            }
+            says(tab, "the other page") { it == "another" }
+            val answer = if (isYes) SitePermissionValue.ALLOWED else SitePermissionValue.NOT_ALLOWED_HERE
+            soon("the site keeps $answer, it has ${kept()}") { true.takeIf { kept() == mapOf(SitePermission.Camera to answer) } }
+            eventually("the card has gone") { true.takeIf { question() == null } }
+            assertTrue("Android asks: ${texts()}", roots().none { it.findAccessibilityNodeInfosByViewId(ALLOW).orEmpty().isNotEmpty() })
+        }
+    }
+
     /** Else its words could pass for Plain's own. */
     @Test fun aBlankWindowSpeaksInTheNameOfItsOpener() {
         val _ = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>onclick = () => { const next = window.open('about:blank'); next.setTimeout(() => next.confirm('Allow it?'), 1500); };</script>""")
@@ -498,7 +537,48 @@ class PageQuestionsOnThePhoneTest {
         picture("sign-in-again")
         signs("heron", "secret")
         says(tab, "it lets them in") { it == "inside" }
-        nobodyAsks()
+        // The answer is out before the card has gone.
+        eventually("the question has gone") { true.takeIf { question() == null } }
+    }
+
+    /** A phone on its side has little room over its keyboard: who asks is seen, and both answers are whole. */
+    @Test fun aServerWantsAPasswordWithThePhoneOnItsSide() {
+        server?.close()
+        server = HapticsOnThePhoneTest.Site("<title>inside</title>", port, key = "Basic " + Base64.encodeToString("heron:secret".toByteArray(), Base64.NO_WRAP))
+        val before = shell("settings get system font_scale").trim()
+        fun isOnItsSide() = window.window.decorView.run { width > height }
+        try {
+            for (scale in listOf("1.0", "2.0")) {
+                PhoneSettings.set("system", "font_scale", scale)
+                eventually("the letters' size") { true.takeIf { window.resources.configuration.fontScale == scale.toFloat() } }
+                // From here on only the automation that turned the phone: another kind would turn it back.
+                PhoneSettings.setRotation(isTurned = true)
+                eventually("on its side") { true.takeIf { isOnItsSide() } }
+                val _ = onMain { windows.store.open(url = "$site/", window = window.id) }
+                val asked = asked()
+                eventually("the keyboard") { true.takeIf { question()?.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true } }
+                picture("sign-in-side-$scale", by = instrumentation.uiAutomation)
+                onMain {
+                    val seen = Rect()
+                    val words = question()!!.findViewById<TextView>(android.R.id.message)
+                    val letters = Rect().also { words.paint.getTextBounds(asked, 0, words.layout.getLineEnd(0), it) }
+                    assertTrue("$asked: it is seen", words.getLocalVisibleRect(seen))
+                    assertTrue("$asked: its first line's letters, $seen", seen.top <= words.layout.getLineBaseline(0) + letters.top && seen.bottom >= words.layout.getLineBottom(0))
+                    for (id in listOf(android.R.id.button1, android.R.id.button2)) question()!!.findViewById<TextView>(id).let { assertTrue("${it.text}", it.getGlobalVisibleRect(seen) && seen.height() == it.height) }
+                }
+                fun lineIsSeen() = fields().first().let { onMain { Rect().run { it.getLocalVisibleRect(this) && top <= it.totalPaddingTop && bottom >= it.totalPaddingTop + it.layout.getLineBottom(0) } } }
+                if (scale == "1.0") assertTrue("the field's line", lineIsSeen())
+                fields().first().let { onMain { it.append("h") } }
+                soon("the typed letter is seen") { true.takeIf { lineIsSeen() } }
+                picture("sign-in-side-typed-$scale", by = instrumentation.uiAutomation)
+                answer(false)
+                eventually("the question has gone") { true.takeIf { question() == null } }
+                PhoneSettings.setRotation(isTurned = false)
+                eventually("upright") { true.takeIf { !isOnItsSide() } }
+            }
+        } finally {
+            PhoneSettings.putBack { setRotation(isTurned = false); set("system", "font_scale", before) }
+        }
     }
 
     @Test fun aLinkForAnAppThatNobodyHas() {

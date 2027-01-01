@@ -23,9 +23,23 @@
         <item name="android:forceDarkAllowed">false</item>
     </style>
 
-    <!-- The questions of pages. Its ground and its ink are those of the window that asks, private or not. -->
+    <!-- Android's own dialogs over a page, such as the choices of its lists. Ground and ink are those of the window that asks, private or not. -->
     <style name="ThemeOverlay.Plain.Dialog" parent="android:ThemeOverlay.Material.Dialog.Alert">
         <item name="android:dialogCornerRadius">28dp</item>
+    </style>
+
+    <!-- The window of a question on a card: all of the screen, and nothing of its own to be seen. The card moves, and the window does not. -->
+    <style name="ThemeOverlay.Plain.CardDialog" parent="">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Plain.Card</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
     <!-- A door shows nothing of its own: no starting window, and a clear one with clear bars. Android slides it over what is there, and any part of it that has a colour

@@ -239,6 +239,19 @@ WEBVIEW = [
     ("network: asked although it is allowed", FAILURES, " && !mayUseLocalNetwork())", ")"),
 ]
 
+LINE, PROMPTS = "PromptLine.kt", "PagePrompts.kt"
+CARDS = [
+    ("line: the last that asks is shown over the others", LINE, "line.firstOrNull()?.takeIf", "line.lastOrNull()?.takeIf"),
+    ("line: each new one shows the first again", LINE, "?.takeIf { !it.hasBegun } ?: return", " ?: return"),
+    ("line: nobody comes after the first", LINE, "if (line.remove(turn)) next()", "line.remove(turn)"),
+    ("line: taken out of the line it still comes", LINE, " else line -= turn", ""),
+    ("line: taken away it stays on the screen", LINE, "if (turn.hasBegun) turn.close?.invoke() else line -= turn", "line -= turn"),
+    ("allow: the microphone is not named", PROMPTS, "if (isBoth) string.s_allow_to_use_your_camera_and_microphone_0af201c7 else ", ""),
+    ("allow: the camera is not named", PROMPTS, "if (isBoth) string.s_allow_to_use_your_microphone_and_camera_bfefb09c else ", ""),
+    ("allow: a camera that nobody asked for is named", PROMPTS, "SitePermission.Camera in permissions && ", ""),
+    ("allow: a microphone that nobody asked for is named", PROMPTS, " && SitePermission.Microphone in permissions", ""),
+]
+
 RULE_TESTS = {LINKS: ["AppLinkRulesTests"], FILES: ["FileInputRulesTests"], MENU: ["LinkMenuRulesTests"], SITE: ["PermissionSiteTests"]}
 ENGINE_TESTS = {TAB: ["PageWindowsTests"], POOL: ["PageAsksTests", "SitePermissionsTests"], QUESTION: ["PageAsksTests", "PageWindowsTests"], PERMISSIONS: ["SitePermissionsTests", "PageAsksTests"], ASKS: ["PageAsksTests", "SitePermissionsTests"], SLOT: ["PageAsksTests", "PageWindowsTests", "SitePermissionsTests"], ENGINES: ["PageAsksTests"], TRY: ["HttpsTryTests"], WAYS: ["LoadAddressesTests"], SHELL: ["PageExitsTests"], LEADING: ["LeadingLoadTests"], PICTURES: ["LinkMenuTests"]}
 SETS = [
@@ -247,6 +260,7 @@ SETS = [
     (ENGINE, ENGINE_TESTS, "engine/web", "testDebugUnitTest", ["SitePermissionsTests", "PageAsksTests", "PageWindowsTests", "PageExitsTests", "LeadingLoadTests", "LinkMenuTests", "HttpsTryTests", "LoadAddressesTests"]),
     (WEBVIEW, {FAILURES: ["WebViewFailuresTests"]}, "engine/web-webview", "testDebugUnitTest", ["WebViewFailuresTests"]),
     (APP, {APPS: ["CommandTests"], WINDOWS: ["CommandTests"], AWAITED: ["AwaitedTests"], UP: ["WindowsUpTests"], WATCH: ["QuestionWatchTests"]}, "app", "testDevBrowserDebugUnitTest", ["CommandTests", "AwaitedTests", "WindowsUpTests", "QuestionWatchTests"]),
+    (CARDS, {LINE: ["PromptLineTests"], PROMPTS: ["PermissionQuestionTests"]}, "ui/shell", "testDebugUnitTest", ["PromptLineTests", "PermissionQuestionTests"]),
 ]
 
 if __name__ == "__main__":

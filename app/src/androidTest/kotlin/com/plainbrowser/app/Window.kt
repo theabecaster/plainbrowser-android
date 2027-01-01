@@ -117,8 +117,10 @@ internal val BrowserActivity.isInField get() = screen.isFieldFocused
 
 /** A new window opens with its field, and a finger beside that only closes it. In the product whatever brings another tab clears the screen first. */
 internal fun BrowserActivity.clearForPage() {
-    onMain { screen.clear {} }
-    eventually("the bar") { true.takeIf { !isInField && !hasKeyboard } }
+    // A sheet keeps the finger until it has gone.
+    var isClear = false
+    onMain { screen.clear { isClear = true } }
+    eventually("the bar") { true.takeIf { isClear && !isInField && !hasKeyboard } }
 }
 
 private fun areas(view: View): List<PageArea> =

@@ -4,9 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.os.PowerManager
 import android.view.View
 import android.view.WindowManager
+import java.util.concurrent.Executor
 import java.util.function.Consumer
 
 /**
@@ -44,6 +46,15 @@ internal class GlassSystem private constructor() {
         glasses += glass
     }
 
+    /** As it stands now, for glass that is no [GlassView]: where none of those has the system listen, the phone is asked. */
+    fun now(of: View): GlassConditions {
+        if (ofTest == null && watch?.listens != true) ofPhone = says(of.context.getSystemService(WindowManager::class.java), of.context.getSystemService(PowerManager::class.java))
+        return conditions
+    }
+
+    private fun says(windows: WindowManager, power: PowerManager) =
+        ofPhone.copy(blursAcrossWindows = windows.isCrossWindowBlurEnabled, savesBattery = power.isPowerSaveMode, heat = power.currentThermalStatus)
+
     /** Some of [glass] may be on the screen from this frame on. */
     fun seen(glass: GlassView) { watch?.askOnce(glass) }
 
@@ -64,6 +75,7 @@ internal class GlassSystem private constructor() {
         private val app = first.context.applicationContext
         private val display = first.display
         private var windows: WindowManager? = null
+        val listens get() = windows != null
         private val power by lazy(LazyThreadSafetyMode.NONE) { app.getSystemService(PowerManager::class.java) }
         private val blurs = Consumer<Boolean> { if (watch === this) ofPhone = ofPhone.copy(blursAcrossWindows = it) }
 
@@ -75,7 +87,7 @@ internal class GlassSystem private constructor() {
 
         private fun ask(windows: WindowManager) {
             hasAsked = true
-            ofPhone = ofPhone.copy(blursAcrossWindows = windows.isCrossWindowBlurEnabled, savesBattery = power.isPowerSaveMode, heat = power.currentThermalStatus)
+            ofPhone = says(windows, power)
         }
 
         private fun begin() {
@@ -109,6 +121,14 @@ internal class GlassSystem private constructor() {
 object GlassForTests {
     /** Hears on its thread who makes a drawing. */
     @Volatile var makes: (() -> Unit)? = null
+    /** Gets the work on each copy of a window, and may hold it back. */
+    @Volatile var copies: Executor? = null
+    /** Hears of each picture of a window as it is made, on its thread. */
+    @Volatile var pictures: ((Bitmap) -> Unit)? = null
+
+    /** What the card's glass shows of what lies behind it. */
+    fun behind(menu: PlainMenu) = menu.picture
+    fun behind(dialog: CardDialog) = dialog.picture
 
     /** @param isOpaque true: all glass is opaque, as `-PlainOpaqueMaterial` of a test launch asks; false: none of it, on an emulator without blurs too; null: as the phone has it */
     fun set(isOpaque: Boolean?) { GlassSystem.shared.ofTest = isOpaque?.let { GlassSystem.FREE.copy(isForcedOpaque = it) } }

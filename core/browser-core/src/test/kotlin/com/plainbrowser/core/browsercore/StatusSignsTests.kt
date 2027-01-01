@@ -71,6 +71,17 @@ class StatusSignsTests {
         assertEquals(listOf(false, true), told)
     }
 
+    /** A held row's menu over its sheet: this ground is light under either of them. */
+    @Test fun aHeldRowsMenuDimsTheSheetsGroundOnceMore() {
+        signs.over(0xFFC0C0C0.toInt(), 0x40000000, 0)
+        signs.veiled(1f, 0f)
+        signs.veiled(0f, 0f, menu = 1f)
+        assertEquals(listOf(false), told)
+        signs.veiled(1f, 0f, menu = 1f)
+        signs.veiled(1f, 0f)
+        assertEquals(listOf(false, true, false), told)
+    }
+
     @Test fun anotherGroundOrAnotherVeilUnderAnOpenSheetIsAnotherMatter() {
         signs.over(white, night, 0)
         signs.veiled(1f, 0f)

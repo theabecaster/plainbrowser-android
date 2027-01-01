@@ -1,7 +1,23 @@
 package com.plainbrowser.ui.designsystem
 
-/** What a [PlainMenu] offers. It is made as the menu opens, so it says what is true then. */
-class Menu(val sections: List<MenuSection>, val title: String? = null)
+/**
+ * What a [PlainMenu] offers. It is made as the menu opens, so it says what is true then.
+ *
+ * @property startsAtFoot its last row is the nearest one: where they do not all fit, the first ones are scrolled away
+ * @property hasAccentSigns its signs have the accent, also the one of a red row: the menus of a sheet's rows
+ * @property asks it is a question ([asking])
+ */
+class Menu private constructor(val sections: List<MenuSection>, val title: String?, val startsAtFoot: Boolean, val hasAccentSigns: Boolean, internal val asks: Asked?) {
+    constructor(sections: List<MenuSection>, title: String? = null, startsAtFoot: Boolean = false, hasAccentSigns: Boolean = false) : this(sections, title, startsAtFoot, hasAccentSigns, null)
+
+    /** What a question says under its title. */
+    internal class Asked(val message: String?)
+
+    companion object {
+        /** A question (`confirmationDialog`): a smaller card that points at what asked, its words, and each answer on a capsule. A touch beside it is the way out. */
+        fun asking(title: String?, message: String?, answers: List<MenuItem.Action>) = Menu(listOf(MenuSection(answers)), title, false, false, Asked(message))
+    }
+}
 
 /**
  * Rows with a line between them and the next section's.
@@ -31,7 +47,9 @@ sealed class MenuItem(val title: String, val subtitle: String?, val glyph: Glyph
 }
 
 /** What the menu shows now. [leadsBack]: its title is the way back to the page above. */
-internal class MenuPage(val title: String?, val sections: List<MenuSection>, val leadsBack: Boolean)
+internal class MenuPage(
+    val title: String?, val sections: List<MenuSection>, val leadsBack: Boolean, val startsAtFoot: Boolean = false, val hasAccentSigns: Boolean = false, val asks: Menu.Asked? = null,
+)
 
 /** How a page comes: with the menu, from the one above it, back to that, or in the place of itself. */
 internal enum class MenuChange { Fresh, Deeper, Back, Same }
@@ -54,7 +72,7 @@ internal class MenuTurns(private val paper: MenuPaper, private val closed: () ->
         val path = mutableListOf<MenuItem.More>()
         var isLeaving = false
         val sections get() = path.lastOrNull()?.sections ?: menu.sections
-        fun page() = MenuPage(path.lastOrNull()?.title ?: menu.title, sections.filter { it.items.isNotEmpty() }, leadsBack = path.isNotEmpty())
+        fun page() = MenuPage(path.lastOrNull()?.title ?: menu.title, sections.filter { it.items.isNotEmpty() }, path.isNotEmpty(), menu.startsAtFoot && path.isEmpty(), menu.hasAccentSigns, menu.asks)
     }
 
     private var now: Opening? = null

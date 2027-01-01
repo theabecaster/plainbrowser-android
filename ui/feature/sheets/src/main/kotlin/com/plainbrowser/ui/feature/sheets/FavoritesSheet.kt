@@ -194,7 +194,7 @@ private data class Moving(val id: Long, val after: List<Long>, val over: List<Fa
                         MenuItem.Action(copy, glyph = Glyph.CopyLink) { actions.copy(row.url) },
                     )),
                     MenuSection(listOf(MenuItem.Action(delete, glyph = Glyph.Delete, isDestructive = true) { model.delete(row) })),
-                ), row.name,
+                ), row.name, ofRow = place,
             )
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {

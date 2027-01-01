@@ -126,7 +126,7 @@ class PageStateView(context: Context) : StatePaper(context) {
 
     private companion object {
         /** From a button's words to its edge, measured on the iPhone. */
-        const val BESIDE_WORDS = 9.5f
+        const val BESIDE_WORDS = 12f
         const val OVER_WORDS = 7f
         /** Lighter under the finger, as the iPhone's. */
         fun pressed(color: Int) = color and 0xFFFFFF or (0xBF shl 24)

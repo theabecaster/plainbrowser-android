@@ -80,6 +80,7 @@
   "idleDatabaseClose": "iOS keeps every profile's database open. Plan 04, D6 closes an idle one.",
   "observerRetryWait": "Plan 04, D6 has a failed read tried again.",
   "glassBlur": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
+  "menuGlassBlur": "iOS's menus are the system's. Plan 03, P3-67 has Android draw its own.",
   "glassSaturation": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
   "glassRimInk": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",
   "glassRimInkByDay": "iOS's glass is the system's. Plan 03, 2.5 has Android draw its own.",

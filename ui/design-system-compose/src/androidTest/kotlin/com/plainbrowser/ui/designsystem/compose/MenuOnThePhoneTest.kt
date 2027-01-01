@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.ui.designsystem.Glyph
@@ -42,7 +43,10 @@ class MenuOnThePhoneTest {
 
     private class Page(val frame: FrameLayout, val behind: View, val button: View, val menu: PlainMenu) { var taps = 0; val said = mutableListOf<String>() }
 
-    private fun withMenu(isLarge: Boolean = false, isMirrored: Boolean = false, isAtBottom: Boolean = false, test: (Page) -> Unit) = inWindow { activity ->
+    private fun withMenu(isLarge: Boolean = false, isMirrored: Boolean = false, isAtBottom: Boolean = false, test: (Page) -> Unit) =
+        inWindow { withMenuIn(it, isLarge, isMirrored, isAtBottom, test) }
+
+    private fun withMenuIn(activity: ComponentActivity, isLarge: Boolean = false, isMirrored: Boolean = false, isAtBottom: Boolean = false, test: (Page) -> Unit) {
         val page = onMain {
             val context = if (!isLarge) activity else large(activity)
             val density = activity.resources.displayMetrics.density
@@ -75,6 +79,10 @@ class MenuOnThePhoneTest {
     private fun View.all(): List<View> = listOf(this) + ((this as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { group.getChildAt(it).all() } } ?: emptyList())
     private fun PlainMenu.words(text: String) = all().filterIsInstance<TextView>().last { it.text.toString() == text }
     private fun PlainMenu.row(text: String) = words(text).parent as View
+    private fun Page.seesWholeNow(text: String) = menu.row(text).run { val seen = android.graphics.Rect(); getGlobalVisibleRect(seen) && seen.height() == height }
+    private fun Page.seesWhole(text: String) = onMain { seesWholeNow(text) }
+    private fun Page.scrolledTo() = menu.all().filterIsInstance<android.widget.ScrollView>().single().scrollY
+    private fun Page.scrolled() = onMain { menu.all().filterIsInstance<android.widget.ScrollView>().joinToString { "at ${it.scrollY}, ${it.height} of ${it.getChildAt(0).height}, focus ${it.findFocus() != null}" } }
     private fun View.place() = RectF().also { val at = IntArray(2); getLocationInWindow(at); it.set(at[0].toFloat(), at[1].toFloat(), at[0] + width * 1f, at[1] + height * 1f) }
     private fun Page.stands(text: String) = eventually("$text stands", true) { menu.isOpen && menu.getChildAt(0).run { alpha == 1f && scaleX == 1f } && menu.words(text).run { isShown && width > 0 && generateSequence(this as View) { it.parent as? View }.all { it.alpha == 1f } } }
 
@@ -92,7 +100,7 @@ class MenuOnThePhoneTest {
         assertTrue(MenuPresence.isOpen)
         val share = onMain { page.menu.row("Share").place() }
         val density = page.frame.resources.displayMetrics.density
-        assertTrue("48 dp for a finger", share.height() >= 48 * density - 1)
+        assertEquals("a row as high as the iPhone's", 42 * density, share.height(), 2f)
         page.tap(share)
         page.tap(share)
         eventually("gone", View.GONE) { page.menu.visibility }
@@ -112,17 +120,115 @@ class MenuOnThePhoneTest {
         assertEquals("the page is under the finger again", 1, onMain { page.taps })
     }
 
+    /** A bar's menu lies over its button, on the side with room; a held row's stands beside it. */
     @Test fun itStandsAtItsButtonOnTheSideWithRoom() {
-        withMenu { page ->
-            page.open(MenuSection(listOf(page.does("One"), page.does("Two"))))
+        for (isBeside in listOf(false, true)) for (isAtBottom in listOf(false, true)) withMenu(isAtBottom = isAtBottom) { page ->
+            onMain { page.menu.open(Menu(listOf(MenuSection(listOf(page.does("One"), page.does("Two"))))), page.button, isBeside = isBeside) }
             page.stands("Two")
-            assertTrue("under it", onMain { page.menu.row("One").place().top > page.button.place().bottom })
+            onMain {
+                val card = page.menu.row("One").place().apply { union(page.menu.row("Two").place()) }
+                val button = page.button.place()
+                assertTrue("the same order", page.menu.row("Two").place().top > page.menu.row("One").place().top)
+                if (isBeside) assertTrue("$card at $button", if (isAtBottom) card.bottom < button.top else card.top > button.bottom)
+                else assertTrue("$card at $button", if (isAtBottom) card.bottom < button.bottom && card.bottom > button.top else card.top > button.top && card.top < button.bottom)
+            }
         }
-        withMenu(isAtBottom = true) { page ->
-            page.open(MenuSection(listOf(page.does("One"), page.does("Two"))))
-            page.stands("Two")
-            assertTrue("over it, in the same order", onMain { page.menu.row("Two").place().run { bottom < page.button.place().top && top > page.menu.row("One").place().top } })
+    }
+
+    /** As on the iPhone: everything but the row grows darker, the row stays as it is, and a button's menu leaves the window alone. */
+    @Test fun aHeldRowsMenuDimsAllButTheRow() {
+        for (isBeside in listOf(true, false)) inWindow { activity ->
+            withMenuIn(activity) { page ->
+                onMain { page.menu.open(Menu(listOf(MenuSection(listOf(page.does("One"))))), page.button, isBeside = isBeside) }
+                page.stands("One")
+                eventually("the dimming", if (isBeside) 1f else 0f) { page.menu.dimming }
+                val (row, density) = onMain { page.button.place() to page.frame.resources.displayMetrics.density }
+                fun grey(x: Float, y: Float) = Color.green(activity.onScreen(page.frame, x.toInt(), y.toInt()))
+                assertEquals("far from the row", if (isBeside) 204 else 255, grey(8 * density, page.frame.height - 120 * density))
+                if (isBeside) {
+                    // No dimming, which would take 51. The menu's wide shadow falls on it, a step or two, as on the iPhone.
+                    assertEquals("the row", 254f, grey(row.centerX(), row.centerY()).toFloat(), 1f)
+                    assertEquals("as far from it as on the iPhone", 16 * density, onMain { page.menu.row("One").place().top } - 10 * density - row.bottom, 2f)
+                }
+                onMain { page.menu.close() }
+                eventually("gone", listOf(View.GONE, 0f)) { listOf(page.menu.visibility, page.menu.dimming) }
+                assertEquals(255, grey(8 * density, page.frame.height - 120 * density))
+            }
         }
+    }
+
+    /** Back's list: the nearest page is its last row, at the finger, and the far ones are scrolled away. */
+    @Test fun aListThatStartsAtItsFootShowsItsLastRow() = withMenu(isAtBottom = true) { page ->
+        for (startsAtFoot in listOf(true, false)) {
+            onMain { page.menu.open(Menu(listOf(MenuSection(List(40) { page.does("Page $it") })), startsAtFoot = startsAtFoot), page.button) }
+            page.stands("Page 39")
+            assertEquals("from its foot: $startsAtFoot, ${page.scrolled()}", !startsAtFoot to startsAtFoot, page.seesWhole("Page 0") to page.seesWhole("Page 39"))
+            onMain { page.menu.close() }
+            eventually("gone", View.GONE) { page.menu.visibility }
+        }
+    }
+
+    private fun Page.openAtItsFoot() {
+        onMain { menu.open(Menu(listOf(MenuSection(List(40) { does("Page $it") })), startsAtFoot = true), button) }
+        stands("Page 39")
+    }
+    private fun Page.isLower(by: Int) {
+        val high = frame.height - by
+        onMain { menu.layoutParams = FrameLayout.LayoutParams(-1, high) }
+        eventually("as high as asked", high) { menu.height }
+    }
+
+    /** Another row comes to an open list, which shows it, and stays where the person has moved it. */
+    @Test fun aRowThatComesToAListAtItsFootIsSeen() {
+        for (isMoved in listOf(false, true)) withMenu(isAtBottom = true) { page ->
+            page.openAtItsFoot()
+            if (isMoved) onMain { page.menu.all().filterIsInstance<android.widget.ScrollView>().single().scrollTo(0, 0) }
+            onMain { page.menu.change(Menu(listOf(MenuSection(List(41) { page.does("Page $it") })), startsAtFoot = true)) }
+            page.stands("Page 40")
+            assertEquals("moved: $isMoved, ${page.scrolled()}", isMoved to !isMoved, page.seesWhole("Page 0") to page.seesWhole("Page 40"))
+        }
+    }
+
+    /** The window gets lower and higher under an open list. */
+    @Test fun aListAtItsFootStaysThereInAnotherHeight() = withMenu(isAtBottom = true) { page ->
+        page.openAtItsFoot()
+        for (less in listOf(page.frame.height / 4, 0)) {
+            page.isLower(less)
+            assertTrue("$less less, ${page.scrolled()}", page.seesWhole("Page 39"))
+        }
+    }
+
+    @Test fun aListThatAFingerMovedStaysWhereItIsInAnotherHeight() = withMenu(isAtBottom = true) { page ->
+        // With no row in the keyboard's focus: Android would keep that one in sight.
+        instrumentation.setInTouchMode(true)
+        eventually("a finger", true) { page.frame.isInTouchMode }
+        page.openAtItsFoot()
+        val row = onMain { page.menu.row("Page 30").place() }
+        val from = SystemClock.uptimeMillis()
+        onMain { page.touch(MotionEvent.ACTION_DOWN, row.centerX(), row.centerY(), from) }
+        for (at in 1..5) onMain { page.touch(MotionEvent.ACTION_MOVE, row.centerX(), row.centerY() + at * row.height(), from) }
+        // It rests before it lifts, so nothing is thrown.
+        SystemClock.sleep(200)
+        onMain { page.touch(MotionEvent.ACTION_MOVE, row.centerX(), row.centerY() + 5 * row.height(), from) }
+        onMain { page.touch(MotionEvent.ACTION_UP, row.centerX(), row.centerY() + 5 * row.height(), from) }
+        frames(2)
+        val moved = onMain { page.scrolledTo() }
+        assertFalse("moved, ${page.scrolled()}", page.seesWhole("Page 39"))
+        page.isLower(page.frame.height / 4)
+        assertEquals(page.scrolled(), moved, onMain { page.scrolledTo() })
+    }
+
+    /** The row that a key went to is seen whole; the list was not scrolled for it. */
+    @Test fun aListInWhichAKeyWentOnKeepsThatRowInSight() = withMenu(isAtBottom = true) { page ->
+        try {
+            instrumentation.setInTouchMode(false)
+            eventually("a key", false) { page.frame.isInTouchMode }
+            page.openAtItsFoot()
+            val high = onMain { (0..39).first { page.seesWholeNow("Page $it") } }
+            onMain { assertTrue(page.menu.row("Page ${high + 1}").requestFocus()) }
+            page.isLower(page.frame.height / 4)
+            eventually("Page ${high + 1} is whole", true) { page.seesWholeNow("Page ${high + 1}") }
+        } finally { instrumentation.setInTouchMode(true) }
     }
 
     @Test fun aPageOfItsOwnOpensInPlaceAndItsHeadLeadsBack() = withMenu { page ->
@@ -328,7 +434,7 @@ class MenuOnThePhoneTest {
                 }
                 val first = page.menu.row("Open in Background 1")
                 val room = if (mirrored) first.width - page.menu.words("Open in Background 1").right else page.menu.words("Open in Background 1").left
-                assertTrue("the check and the glyph stand before the words: $room", room > first.width / 8)
+                assertTrue("the check stands before the words: $room", room > first.width / 10)
                 assertTrue("it scrolls", generateSequence(first.parent) { it.parent }.filterIsInstance<android.widget.ScrollView>().first().canScrollVertically(1))
             }
         }

@@ -39,9 +39,9 @@ internal fun <T> onMain(work: () -> T): T {
 }
 
 /** A window of the app; gone afterwards. */
-internal fun inWindow(test: (ComponentActivity) -> Unit) {
+internal fun inWindow(kind: Class<out ComponentActivity> = ComponentActivity::class.java, test: (ComponentActivity) -> Unit) {
     val activity = instrumentation.startActivitySync(
-        Intent(instrumentation.targetContext, ComponentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        Intent(instrumentation.targetContext, kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     ) as ComponentActivity
     try { test(activity) } finally { onMain { activity.finish() } }
 }
@@ -201,3 +201,6 @@ internal fun ComponentActivity.picture(): Bitmap {
     assertEquals(PixelCopy.SUCCESS, result.get())
     return picture
 }
+
+/** Its manifest keeps the graphics chip out. */
+class SoftwareWindow : ComponentActivity()

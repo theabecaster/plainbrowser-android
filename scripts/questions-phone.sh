@@ -11,7 +11,7 @@ here=${0:A:h} folder=${1:?the folder with the two APKs} app=com.plainbrowser.app
 adb() { $ANDROID_HOME/platform-tools/adb "$@" }
 on() { adb shell "$@" </dev/null }
 source $here/lib/phone-state.zsh
-tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=19
+tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=22
 for file in app app-test; do [[ -f $folder/$file.apk ]] || { print -u2 "refused: no $folder/$file.apk"; exit 2 }; done
 phone_is_a_persons && { print -u2 "refused: this is no emulator"; exit 2 }
 # Android itself is always in the list: no answer does not mean "not there".

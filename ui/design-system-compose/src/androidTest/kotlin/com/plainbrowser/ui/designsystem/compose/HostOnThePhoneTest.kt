@@ -52,6 +52,20 @@ class HostWindow : ComponentActivity(), PlainWindow {
     }
 }
 
+internal fun inHostWindow(test: (HostWindow) -> Unit) {
+    val context = instrumentation.context
+    HostWindow.id = UUID.randomUUID()
+    val window = instrumentation.startActivitySync(Intent(context, HostWindow::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as HostWindow
+    try { test(window) } finally { onMain { HostWindow.latest?.finish(); HostWindow.latest = null } }
+}
+
+/** As Android makes it after a turn: the next Activity of the same window, which has drawn its first frame. */
+internal fun HostWindow.madeAnew(): HostWindow {
+    onMain { recreate() }
+    eventually("the next Activity", true) { HostWindow.latest !== this }
+    return onMain { HostWindow.latest!!.also { it.firstFrame.drawn() } }
+}
+
 @RunWith(AndroidJUnit4::class)
 class HostOnThePhoneTest {
     private val texts = mutableMapOf<String, MutableState<String>>()
@@ -70,13 +84,6 @@ class HostOnThePhoneTest {
 
     /** One place in the source for every host, as the app's sheets have: Compose names a value by the place that remembers it. */
     private fun full(context: Context, name: String) = PlainComposeHost(context, name) { Everything() }
-
-    private fun inHostWindow(test: (HostWindow) -> Unit) {
-        val context = instrumentation.context
-        HostWindow.id = UUID.randomUUID()
-        val window = instrumentation.startActivitySync(Intent(context, HostWindow::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as HostWindow
-        try { test(window) } finally { onMain { HostWindow.latest?.finish(); HostWindow.latest = null } }
-    }
 
     private fun HostWindow.show(names: Set<String>, view: (Context) -> View) {
         texts.clear()
@@ -120,9 +127,7 @@ class HostOnThePhoneTest {
         onMain { window.firstFrame.drawn() }
         window.show(names) { full(it, "a") }
         onMain { for ((name, text) in texts) text.value = "heron $name" }
-        onMain { window.recreate() }
-        eventually("the next Activity", true) { HostWindow.latest !== window }
-        val next = onMain { HostWindow.latest!!.also { it.firstFrame.drawn() } }
+        val next = window.madeAnew()
         next.show(names) { full(it, "a") }
         assertEquals(names.associateWith { "heron $it" }, onMain { texts.mapValues { it.value.value } })
         // The control: the same content under another name has nothing.

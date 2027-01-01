@@ -87,7 +87,8 @@ internal fun Context.looking(isDark: Boolean = false, isPrivate: Boolean = false
         uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or (if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
         setLocales(LocaleList(Locale.forLanguageTag(language)))
     }
-    return ContextThemeWrapper(createConfigurationContext(own), Theme.style.Theme_Plain).withPrivateLook(isPrivate)
+    // The window stays within reach: a dialog needs it.
+    return ContextThemeWrapper(this, Theme.style.Theme_Plain).apply { applyOverrideConfiguration(own) }.withPrivateLook(isPrivate)
 }
 
 /** What the display was given of this window. */

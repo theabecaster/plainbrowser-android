@@ -1,7 +1,6 @@
 package com.plainbrowser.ui.shell
 
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -14,6 +13,7 @@ import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.ContextThemeWrapper
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -321,6 +321,29 @@ class BrowserScreenTest {
         (height - bar.bottom) / resources.displayMetrics.density.toDouble()
     }
 
+    private class Kept { var texts: List<String>? = listOf("heron", "secret") }
+
+    /** Android has taken the window away: nobody answers, once, nothing of it stays, and the next question comes. */
+    @Test fun aQuestionThatCannotBeShownLeavesNothing() = inScreen { screen, frame ->
+        val said = mutableListOf<String>()
+        onMain {
+            val gone = BrowserScreen(
+                ContextThemeWrapper(instrumentation.targetContext, android.R.style.Theme_DeviceDefault_NoActionBar), WindowMemory().values(UUID.randomUUID(), isPrivate = false), frame, KeyHandOff {}, actions, more = FakeMore(), features = features,
+            )
+            var at = gone
+            val kept = Kept()
+            val prompts = PagePrompts({ at }) { true }
+            val _ = prompts.signIn("example.com", isInClear = false, hasFailed = false, Typed(kept::texts)) { user, password -> said += "$user $password" }
+            assertEquals(listOf("null null"), said)
+            assertEquals(listOf(null, null), listOf(gone.clearPartChanged, kept.texts))
+            at = screen
+            val close = prompts.says("https://example.com", "Hello") { said += "heard" }
+            assertNotNull("the next one is there", screen.clearPartChanged)
+            close()
+        }
+        eventually("once each", listOf("null null", "heard")) { said.toList() }
+    }
+
     @Test fun theBarRestsOnTheGestureLinesInset() = inScreen(Edge(32, 0, 24, 30)) { screen, _ -> assertEquals(32.0, screen.under(), 0.6) }
     @Test fun aPhoneWithATallerInsetLiftsIt() = inScreen(Edge(41, 0, 24, 30)) { screen, _ -> assertEquals(41.0, screen.under(), 0.6) }
     @Test fun threeButtonsLiftItOverThem() = inScreen(Edge(48, 48, 48, 0)) { screen, _ -> assertEquals(48.0, screen.under(), 0.6) }
@@ -419,7 +442,7 @@ class BrowserScreenTest {
             assertEquals("under the sentence", 16f, (seen(main).first - top(sentence) - sentence.height) / density, 0.5f)
             assertEquals("between the buttons", 4f, (seen(second).first - seen(main).second) / density, 0.5f)
             val words = (main as TextView).run { paint.measureText("$text") }
-            assertEquals("no wider than its words ask", words / density + 19, main.width / density, 1f)
+            assertEquals("no wider than its words ask", words / density + 24, main.width / density, 1f)
             // The safe area ends over the gestures, which are higher than the phone's bar here.
             val middle = (top(screen.pages) + screen.height - 40 * density) / 2
             assertEquals("its place", -48f, ((top(sentence) + seen(second).second) / 2f - middle) / density, 1f)
@@ -802,7 +825,8 @@ class BrowserScreenTest {
             val resources = screen.resources
             val now = Configuration(resources.configuration).apply { uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night }
             resources.updateConfiguration(now, resources.displayMetrics)
-            (screen.context.applicationContext as Application).onConfigurationChanged(now)
+            // As on a phone: the Activity tells the views in it.
+            ((screen.parent as View).context as ComponentActivity).onConfigurationChanged(now)
         }
         try {
             onMain { screen.show(onPage, page) }
@@ -2977,7 +3001,7 @@ class BrowserScreenTest {
         frames(30)
         onMain {
             val (row, back) = listOf(screen.withText("Second")!!, screen.find(R.id.browserBack)).map { view -> IntArray(2).also(view::getLocationInWindow)[1].let { it..it + view.height } }
-            assertTrue("it stands over its button, and near: $row, Back $back", row.last <= back.first && back.first - row.last < screen.height / 4)
+            assertTrue("its foot is the button's: $row, Back $back", row.last <= back.last && back.last - row.last < screen.height / 10)
         }
         assertTrue(onMain { screen.back() })
         eventually("Back closes it", emptyList<String>()) { screen.menu() }

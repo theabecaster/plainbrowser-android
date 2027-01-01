@@ -19,8 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -30,6 +32,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,11 +47,16 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.plainbrowser.ui.designsystem.BorderedButton
+import com.plainbrowser.ui.designsystem.MenuPresence
 import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Palette
+import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
+import kotlinx.coroutines.awaitCancellation
 
 /**
  * A question with its answers, in the order they stand (FeatureUI/Passport/AccessibleQuestion.swift). [cancel] stands last, and is the answer of whoever
@@ -84,7 +93,7 @@ class RowDraft private constructor(val id: Long, val text: TextFieldState) {
 /** The question that a sheet asks about one of its rows, null while there is none. It is there again in a window that Android has made anew. */
 @Composable fun rememberRowDraft(): MutableState<RowDraft?> = rememberSaveable(stateSaver = RowDraft.saver) { mutableStateOf(null) }
 
-/** One answer for one question: the first one counts, and it happens once the sheet is gone, so what it opens never meets the sheet. */
+/** One answer for one question: the first one counts, and it happens once [leave] has let the question go, so what it opens never meets it. */
 class QuestionTurns(private val question: Question, private val leave: () -> Unit) {
     private var answer: (() -> Unit)? = null
     private var isOver = false
@@ -179,6 +188,44 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
         ) { words ->
             if (field.text.text.isEmpty()) Text(field.name, style = style(TextStyle.Body, Palette.placeholderInk), maxLines = 1)
             words()
+        }
+    }
+}
+
+/**
+ * [question] on a small card that points at what asked it (`confirmationDialog`), over it where there is room. Nothing behind it grows dark, and it has no
+ * Cancel: a touch beside it and Back are the way out. With larger text it grows, and scrolls where the window ends.
+ *
+ * In a window made anew it waits until that is in sight. It ends without an answer if the person does something else in the sheet first, or whoever asks takes it away.
+ *
+ * @param at where it points: the row's own content or the button
+ * @param changesForm it is the other form from [Question.isSheet] on: only where the iPhone's is an `AccessibleQuestion`
+ * @param gone the question is over; the answer runs right after that, while the card still goes
+ */
+@Composable fun AskQuestion(question: Question, at: MenuAnchor, changesForm: Boolean = false, gone: () -> Unit) {
+    val fontScale = LocalDensity.current.fontScale
+    val points = remember(question, at) { at.canAsk && !(changesForm && Question.isSheet(fontScale)) }
+    if (!points) return AskQuestion(question, gone)
+    val isGone by rememberUpdatedState(gone)
+    val view = LocalView.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(question, at) {
+        fun isEnding() = lifecycle.currentState == Lifecycle.State.DESTROYED
+        var isAsked = false
+        var card: PlainMenu.Opening? = null
+        try {
+            if (!at.untilInSight(view)) return@LaunchedEffect
+            // A menu that led here goes first: both are the window's one card.
+            MenuPresence.untilClosed()
+            isAsked = true
+            card = at.ask(question, ::isEnding) { isGone() }
+            awaitCancellation()
+        } finally {
+            card?.close()
+            if (!isAsked && !isEnding()) {
+                isGone()
+                question.cancelled()
+            }
         }
     }
 }

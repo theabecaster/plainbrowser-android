@@ -95,7 +95,6 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
 @Composable internal fun HistoryScreen(model: HistoryModel, actions: PageListActions, foot: Dp) {
     val state by model.state.collectAsState()
     val typed = rememberTextFieldState()
-    var asked by remember { mutableStateOf<HistoryClearRange?>(null) }
     DisposableEffect(model) {
         model.load()
         onDispose(model::close)
@@ -108,7 +107,7 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
     Column(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("history")) {
         SheetHeader(
             stringResource(Words.string.s_history_0e769600),
-            leading = { if (!state.isEmptyHistory) ClearButton { asked = it } },
+            leading = { if (!state.isEmptyHistory) ClearButton(model::clear) },
             trailing = { SheetHeaderButton(stringResource(Words.string.s_done_11a6767d), isMain = true, id = "sheetDone", action = actions::done) },
         )
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -129,7 +128,6 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
         }
     }
 
-    asked?.let { AskQuestion(clearQuestion(it, model::clear)) { asked = null } }
     if (state.couldNotChange) AskQuestion(failure(model::told)) { }
 }
 
@@ -150,7 +148,8 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
     }
 }
 
-@Composable private fun ClearButton(choose: (HistoryClearRange) -> Unit) {
+@Composable private fun ClearButton(clear: (HistoryClearRange) -> Unit) {
+    var asked by remember { mutableStateOf<HistoryClearRange?>(null) }
     val anchor = rememberMenuAnchor()
     val name = stringResource(Words.string.s_clear_281a59ab)
     val hour = stringResource(Words.string.s_last_hour_fb4408ad)
@@ -160,13 +159,14 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
         SheetHeaderButton(name, id = "history.clear") {
             anchor.open(
                 listOf(MenuSection(listOf(
-                    MenuItem.Action(hour, id = "history.clear.lastHour") { choose(HistoryClearRange.LastHour) },
-                    MenuItem.Action(today, id = "history.clear.today") { choose(HistoryClearRange.Today) },
-                    MenuItem.Action(all, id = "history.clear.all", isDestructive = true) { choose(HistoryClearRange.All) },
+                    MenuItem.Action(hour, id = "history.clear.lastHour") { asked = HistoryClearRange.LastHour },
+                    MenuItem.Action(today, id = "history.clear.today") { asked = HistoryClearRange.Today },
+                    MenuItem.Action(all, id = "history.clear.all", isDestructive = true) { asked = HistoryClearRange.All },
                 ))), name,
             )
         }
     }
+    asked?.let { AskQuestion(clearQuestion(it, clear), anchor) { asked = null } }
 }
 
 @Composable private fun clearQuestion(range: HistoryClearRange, clear: (HistoryClearRange) -> Unit): Question {
@@ -222,7 +222,7 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
                 listOf(
                     MenuSection(listOf(MenuItem.Action(open, glyph = Glyph.Open, action = opens), MenuItem.Action(copy, glyph = Glyph.CopyLink) { actions.copy(row.url) })),
                     MenuSection(listOf(MenuItem.Action(delete, glyph = Glyph.Delete, isDestructive = true) { model.delete(row) })),
-                ), row.title,
+                ), row.title, ofRow = place,
             )
         }) { TimedRowLabel(row.title, row.address, time) }
     }

@@ -34,6 +34,7 @@ BREAKS = [
     ("signs: a veil is always whole", SIGNS, "/ 255.0 * share", "/ 255.0"),
     ("signs: the field dims nothing", SIGNS, "under(fieldVeil, field, ground ?: return)", "ground ?: return"),
     ("signs: the sheet dims nothing", SIGNS, "under(sheetVeil, sheet, ", "under(0, sheet, "),
+    ("signs: a held row's menu dims nothing", SIGNS, "under(sheetVeil, menu, ", "under(0, menu, "),
     ("signs: the field over the sheet", SIGNS, "under(sheetVeil, sheet, under(fieldVeil, field, ground ?: return))", "under(fieldVeil, field, under(sheetVeil, sheet, ground ?: return))"),
     ("signs: the field has the sheet's veil", SIGNS, "under(fieldVeil, field", "under(sheetVeil, field"),
     ("fit: Reload stays beside a name that is cut", FIT, "wholeName <= pillWidth - leadingRoom(glyphs.count) - RELOAD_ROOM", "true"),

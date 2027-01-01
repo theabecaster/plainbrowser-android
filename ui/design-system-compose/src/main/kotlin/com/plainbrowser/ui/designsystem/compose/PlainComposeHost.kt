@@ -2,7 +2,10 @@ package com.plainbrowser.ui.designsystem.compose
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.Composable
@@ -67,6 +70,45 @@ class PlainComposeHost(context: Context, private val name: String, private val o
     override fun onDetachedFromWindow() {
         state?.keep()
         super.onDetachedFromWindow()
+    }
+
+    private val hands = mutableListOf<() -> Unit>()
+
+    /** Runs [hand] as the person does something here: a touch, a wheel, a key, or TalkBack's press or scroll. @return ends that */
+    internal fun onHand(hand: () -> Unit): () -> Unit {
+        hands += hand
+        return { hands -= hand }
+    }
+
+    private fun acts() = hands.toList().forEach { it() }
+
+    /** With the focus nowhere in it, a key comes by this way alone. */
+    private val keys = OnUnhandledKeyEventListener { _, event ->
+        if (event.action == KeyEvent.ACTION_DOWN) acts()
+        false
+    }
+
+    init { addOnUnhandledKeyEventListener(keys) }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) acts()
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_SCROLL) acts()
+        return super.dispatchGenericMotionEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) acts()
+        return super.dispatchKeyEvent(event)
+    }
+
+    /** TalkBack presses and scrolls without a touch. */
+    override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED || event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) acts()
+        return super.onRequestSendAccessibilityEvent(child, event)
     }
 
     /** The person is done with it: the next time it begins empty. */

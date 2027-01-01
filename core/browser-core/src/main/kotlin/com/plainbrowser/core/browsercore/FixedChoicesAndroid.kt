@@ -109,6 +109,9 @@ val FixedChoices.documentsPerView get() = 1000
 val FixedChoices.glassBlur get() = 20.0
 val FixedChoices.glassSaturation get() = 1.4
 
+/** How far a menu's glass blurs what lies behind, in dp: a line of print is gone, and the edge of a sheet is still seen, as in the iPhone's pictures. */
+val FixedChoices.menuGlassBlur get() = 12.0
+
 /**
  * The white at the very edge of glass over a page, by night and by day; it is gone a few dp further in. The page itself cannot be blurred there, and this says that it
  * is glass. So much is in pictures of the iPhone's bar (docs/decisions.md, "The phone's bar").

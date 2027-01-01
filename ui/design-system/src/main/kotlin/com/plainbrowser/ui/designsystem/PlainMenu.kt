@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Outline
-import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.KeyEvent
@@ -19,9 +18,10 @@ import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.ScrollView
 import com.plainbrowser.core.browsercore.HapticKind
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 /**
- * Plain's one menu (docs/plan/03, 2.2 item 8): a card of paper in the window, at the button it belongs to, that grows out of it. It lies over the whole
+ * Plain's one menu (docs/plan/03, 2.2 item 8): a card of glass in the window, at the button it belongs to, that grows out of it. It lies over the whole
  * of its host, clear, and while it is open a touch beside the card closes it and does nothing else. The rules are [MenuTurns]' and [MenuPlacement]'s.
  *
  * System Back is the window's (`BackRules`, CloseMenu): it calls [close]. The host does not clip its children, or the shadow ends in a line.
@@ -30,19 +30,28 @@ import kotlin.math.roundToInt
 class PlainMenu(context: Context) : ViewGroup(context) {
     private val density = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
-    private val card = MenuCard(context, ::choose) { turns.back() }
+    private val card = MenuCard(context, ::choose, ::close) { turns.back() }
     private val turns: MenuTurns = MenuTurns(Face()) { finish() }
     private val placement = MenuPlacement()
     private val cover = Cover(this)
+    private val behind = MenuBehind { glass, acrossX, acrossY -> card.glass.stand(glass, acrossX, acrossY, isUnseen = card.alpha == 0f) }
+
+    internal val picture get() = card.glass.behind
 
     private val stage = ViewStage(this, card)
     private val growth = SpringDriver(Motion.popoverOpen, value = Motion.popoverStartScale, restDistance = LEAST_SCALE)
     private val ink = CurveDriver()
+    private val dim = CurveDriver()
+    private val heldRow = HeldRow(density)
 
     /** The button's place in the window, asked again at each layout. */
     private var button: ((RectF) -> Boolean)? = null
     private var opening: Opening? = null
     private val buttonPlace = RectF()
+    private var isBeside = false
+    private var own = Look.of(context)
+    private var phonesLook = Look.ofPhone(context)
+    private var isOverPage = false
     private var whenClosed: (() -> Unit)? = null
 
     /** Plays the tick as a held finger goes from row to row. */
@@ -57,6 +66,18 @@ class PlainMenu(context: Context) : ViewGroup(context) {
             requestLayout()
         }
 
+    /** How much of its dimming the menu of a held row has over the window now, 0 to 1. A button's menu dims nothing. */
+    var dimming = 0f
+        private set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+            dims?.invoke()
+        }
+    /** Runs in each frame that [dimming] changes. */
+    var dims: (() -> Unit)? = null
+    private val lit get() = if (isBeside) 1 - (Palette.sheetDim[phonesLook] ushr 24) / 255.0 else 1.0
+
     /** It takes choices; false from the moment it goes. */
     val isOpen get() = turns.isOpen
 
@@ -64,7 +85,14 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         visibility = GONE
         clipChildren = false
         addView(card)
-        followLook(card::color)
+        followPhonesLook {
+            phonesLook = it
+            looksAgain()
+        }
+        followLook {
+            own = it
+            looksAgain()
+        }
         accessibilityDelegate = object : AccessibilityDelegate() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
@@ -84,15 +112,17 @@ class PlainMenu(context: Context) : ViewGroup(context) {
      * Opens [menu] at [button], a view of the same window.
      *
      * @param name what TalkBack calls a menu that has no title: the button's own name
+     * @param isBeside [button] is a thing of a list that was held, and stays to be seen; else the menu lies over it
+     * @param isOverPage it lies over the web page: in a private window too it is light by day, as on the iPhone. Over a private sheet it is dark
      * @param closed runs once it is gone, whatever closed it
      */
-    fun open(menu: Menu, button: View, name: CharSequence? = button.contentDescription, closed: (() -> Unit)? = null): Opening {
+    fun open(menu: Menu, button: View, name: CharSequence? = button.contentDescription, isBeside: Boolean = false, isOverPage: Boolean = false, closed: (() -> Unit)? = null): Opening {
         lateinit var opening: Opening
         val leaves = object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) = Unit
             override fun onViewDetachedFromWindow(view: View) = opening.close()
         }
-        opening = open(menu, name, { button.removeOnAttachStateChangeListener(leaves); closed?.invoke() }) {
+        opening = open(menu, name, { button.removeOnAttachStateChangeListener(leaves); closed?.invoke() }, isBeside, isOverPage) {
             button.getLocationInWindow(there)
             it.set(there[0].toFloat(), there[1].toFloat(), there[0] + button.width * button.scaleX, there[1] + button.height * button.scaleY)
             button.isAttachedToWindow
@@ -104,25 +134,44 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     /**
      * The same at something that is no view.
      *
+     * @param rowCorner in dp, of a held row while the rest is dimmed
      * @param button sets its place in the window; false: it is gone, and so the menu goes
      * @return this opening, for whoever goes away before it
      */
-    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, button: (RectF) -> Boolean): Opening {
+    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, isBeside: Boolean = false, isOverPage: Boolean = false, rowCorner: Float = HeldRow.CORNER, button: (RectF) -> Boolean): Opening {
         val opening = Opening()
         turns.open(menu) {
             this.opening = opening
             this.button = button
+            this.isBeside = isBeside
+            this.isOverPage = isOverPage
+            heldRow.corner = rowCorner
+            card.color(shown(), lit)
             whenClosed = closed
             card.name = name
+            takeBehind()
             held.opens()
         }
         return opening
+    }
+
+    /** In a private window the look stays the same as the phone goes dark, and that of a menu over its page does not, nor the dimming around a held row. */
+    private fun shown() = if (isOverPage && own.isPrivate) phonesLook else own
+
+    private fun looksAgain() {
+        if (card.look == shown() && card.glass.lit == lit) return
+        dropBehind()
+        card.color(shown(), lit)
+        invalidate()
     }
 
     /** One opening of the menu. Whoever opened it can close that one and no other. */
     inner class Opening internal constructor() {
         val isOpen get() = opening === this && turns.isOpen
         fun close() { if (opening === this) turns.close() }
+
+        /** What it stands at may be in another place, also in the midst of a frame: the card, its pointer and the bright part go along. Where nothing of it is seen any more, the menu closes. */
+        fun moves() { if (opening === this) follow() }
     }
 
     /** Other choices in the open menu: the zoom's new percentage. */
@@ -137,10 +186,43 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
     private fun choose(item: MenuItem) = turns.choose(item)
 
+    /** Where the phone wants no blurs, the glass is opaque. Higher contrast only makes it firmer, as on the iPhone. */
+    private fun takeBehind() {
+        if (lingers) {
+            waits = afterNextFrame {
+                lingers = false
+                if (turns.isOpen) takeBehind()
+            }
+            return
+        }
+        if (GlassSystem.shared.now(this).tier(hasBackdrop = true, isHighContrast = false) == GlassTier.Blur) (parent as? View)?.let { behind.take(it, card.look, lit) }
+    }
+
+    /** A picture of another size or another look is of nothing that is there. */
+    private fun dropBehind() {
+        behind.drop()
+        card.glass.dropBehind()
+    }
+
+    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+        if (!behind.isOf(width, height)) dropBehind()
+    }
+
+    /** No frame without the menu that went has been drawn since: a copy of the window could have it in it, however clear it was at its end. */
+    private var lingers = false
+    /** Ends the wait for that frame. */
+    private var waits = {}
+
     private fun finish() {
+        waits()
+        lingers = true
+        waits = afterNextFrame { lingers = false }
         growth.stop()
         ink.stop()
+        dim.stop()
+        dimming = 0f
         letGo { held.closes() }
+        dropBehind()
         card.clear()
         button = null
         opening = null
@@ -163,27 +245,34 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
         override fun arrive() {
             visibility = VISIBLE
-            // A key or a switch opened it: the first row is where the next key goes. A finger's menu leaves the focus, and with it an open keyboard, where it is.
+            // A key or a switch opened it: the row it starts at is where the next key goes. A finger's menu leaves the focus, and with it an open keyboard, where it is.
             cover.lay { if (!isInTouchMode) card.focusFirst() }
             changed?.invoke()
             card.startsFresh = true
             val scales = !stage.reducesMotion
-            setScale(if (scales) Motion.popoverStartScale.toFloat() else 1f)
+            val small = if (card.asks) AskMotion.START_SCALE else Motion.popoverStartScale
+            setScale(if (scales) small.toFloat() else 1f)
             if (scales) {
-                growth.jump(Motion.popoverStartScale)
-                growth.animate(1.0, stage, spring = Motion.popoverOpen, fromFirstFrame = true) { setScale(it.toFloat()) }
+                growth.jump(small)
+                growth.animate(1.0, stage, spring = if (card.asks) AskMotion.open else Motion.popoverOpen, fromFirstFrame = true) { setScale(it.toFloat()) }
             }
             card.alpha = 0f
             val fade = if (scales) Motion.popoverCardFade else Motion.crossfadeDuration
             ink.run(fade, Curve.EaseOut, stage) { card.alpha = it.toFloat() }
+            if (isBeside) dim.run(DIMS, Curve.EaseOut, ViewStage(this@PlainMenu)) { dimming = it.toFloat() }
         }
 
         override fun leave(gone: () -> Unit) {
             letGo { held.closes() }
             card.isDone = true
             val from = card.alpha
-            if (!stage.reducesMotion) growth.animate(Motion.popoverEndScale, stage, spring = Motion.popoverClose) { setScale(it.toFloat()) }
-            ink.run(if (stage.reducesMotion) Motion.crossfadeDuration else Motion.popoverLeaveFade, Curve.EaseOut, stage, completion = gone) { card.alpha = from * (1 - it.toFloat()) }
+            dim.stop()
+            val dimmed = dimming
+            if (!stage.reducesMotion) growth.animate(if (card.asks) AskMotion.END_SCALE else Motion.popoverEndScale, stage, spring = if (card.asks) AskMotion.close else Motion.popoverClose) { setScale(it.toFloat()) }
+            ink.run(if (stage.reducesMotion) Motion.crossfadeDuration else if (card.asks) AskMotion.leaveFade else Motion.popoverLeaveFade, Curve.EaseOut, stage, completion = gone) {
+                card.alpha = from * (1 - it.toFloat())
+                dimming = dimmed * (1 - it.toFloat())
+            }
         }
 
         private fun setScale(scale: Float) {
@@ -206,20 +295,50 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         card.layout(0, 0, width, height)
-        val button = button ?: return
+        if (!finds(buttonPlace)) return
+        stand()
+    }
+
+    /** False: nothing is open, or what it stands at is gone, and the menu goes too. */
+    private fun finds(place: RectF): Boolean {
+        val button = button ?: return false
+        if (!button(place)) {
+            close()
+            return false
+        }
         getLocationInWindow(here)
-        if (!button(buttonPlace)) return close()
-        buttonPlace.offset(-here[0].toFloat(), -here[1].toFloat())
+        place.offset(-here[0].toFloat(), -here[1].toFloat())
+        return true
+    }
+
+    private val now = RectF()
+
+    private fun follow() {
+        if (width == 0 || !finds(now) || now == buttonPlace) return
+        buttonPlace.set(now)
+        // With what it belongs to, and not after it.
+        card.startsFresh = true
+        if (!isLayoutRequested) stand()
+    }
+
+    private fun stand() {
         val system = rootWindowInsets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
         val from = maxOf(system?.left ?: 0, clearPart?.left ?: 0)
         val to = minOf(width - (system?.right ?: 0), clearPart?.right ?: width)
-        val most = to - from - 2 * Spacing.s * density
-        val wide = minOf((if (isLargestText(resources)) WIDE_LARGEST else WIDE) * density, most).toInt().toFloat()
+        val isLargest = isLargestText(resources)
+        val most = (to - from - 2 * (if (isLargest) Spacing.l else Spacing.s) * density).coerceAtLeast(0f)
+        val wide = minOf((if (card.asks) (if (isLargest && !card.isShortAt((WIDE_QUESTION * density).toInt())) WIDE_QUESTION_LARGEST else WIDE_QUESTION) else if (isLargest) WIDE_LARGEST else WIDE) * density, most).toInt().toFloat()
         placement.place(
             buttonPlace.left, buttonPlace.top, buttonPlace.right, buttonPlace.bottom, wide, card.heightFor(wide.toInt()).toFloat(),
-            from.toFloat(), maxOf(system?.top ?: 0, clearPart?.top ?: 0).toFloat(), to.toFloat(), minOf(height - (system?.bottom ?: 0), clearPart?.bottom ?: height).toFloat(), density,
+            from.toFloat(), maxOf(system?.top ?: 0, clearPart?.top ?: 0).toFloat(), to.toFloat(), minOf(height - (system?.bottom ?: 0), clearPart?.bottom ?: height).toFloat(), density, apart = BESIDE, covers = !isBeside && !card.asks, asks = card.asks, sideways = !isLargest,
         )
         card.stand(placement, stage)
+        invalidate()
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        if (dimming > 0) heldRow.draw(canvas, width, height, buttonPlace, phonesLook, dimming)
+        super.dispatchDraw(canvas)
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
@@ -231,16 +350,16 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
     private var downX = 0f
     private var downY = 0f
-    private var isBeside = false
+    private var fallsBeside = false
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) isBeside = !card.holds(event.x, event.y)
-        return isBeside || !turns.isOpen
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) fallsBeside = !card.holds(event.x, event.y)
+        return fallsBeside || !turns.isOpen
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN && isBeside) close()
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && fallsBeside) close()
         return true
     }
 
@@ -291,29 +410,35 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     }
 
     private companion object {
-        /** In dp: the iPhone's menus are 250 pt wide. At the largest text a word needs more. */
+        /** In dp, as the iPhone's menus. At the largest text they go to 16 from the sides of a phone. */
         const val WIDE = 250f
-        const val WIDE_LARGEST = 340f
+        const val WIDE_LARGEST = 370f
+        const val WIDE_QUESTION = 240f
+        const val WIDE_QUESTION_LARGEST = 366f
         const val LEAST_SCALE = 0.0005
+        /** From a held row to its menu. */
+        const val BESIDE = 16f
+        val DIMS = 0.2.seconds
     }
 }
 
 /** The card and what is on it. It covers the menu's whole view, so a page of another height changes what is drawn and lays out no host. */
 @SuppressLint("ViewConstructor")
-private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit, private val back: () -> Unit) : ViewGroup(context) {
+private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit, private val close: () -> Unit, private val back: () -> Unit) : ViewGroup(context) {
     private val density = resources.displayMetrics.density
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    val glass = CardGlass(this)
     private val frame = Frame(context)
-    private var look = Look.of(context)
+    val look get() = glass.look
 
-    private val shape = RectF()
+    private val shape = glass.shape
     private val from = RectF()
     private val to = RectF()
     private val change = SpringDriver(Motion.content, value = 1.0, restDistance = 0.002)
     private val words = CurveDriver()
     private var page: Page? = null
     private var leaving: Page? = null
+    /** It is a question, and points at its button. */
+    val asks get() = page?.rows is QuestionRows
     /** The next place is the first one, and is taken with no motion. */
     var startsFresh = true
     var isDone = false
@@ -327,16 +452,10 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
         addView(frame)
     }
 
-    fun color(look: Look) {
-        this.look = look
-        val high = look.isHighContrast
-        val ground = if (look.isDark && !look.isPrivate && !high) Palette.surface else Palette.paperCard
-        fill.color = ground[look]
-        fill.setSoftShadow(SHADOW_RADIUS * density, SHADOW_DOWN * density, Palette.floatingShadow[look].withAlpha(SHADOW_INK))
-        edge.color = (if (high) Palette.paperHairline else Palette.cardEdge)[look]
-        edge.strokeWidth = if (high) density.roundToInt().coerceAtLeast(1).toFloat() else Edge.pixels(density).toFloat()
+    /** @param lit as in [MenuBlur.glass] */
+    fun color(look: Look, lit: Double) {
+        glass.color(look, lit)
         page?.rows?.color(look)
-        invalidate()
     }
 
     fun show(next: MenuPage, how: MenuChange) {
@@ -352,9 +471,14 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
         }
         leaving?.let(frame::removeView)
         leaving = page
-        val scrolled = if (how == MenuChange.Same) page?.scrollY ?: 0 else 0
-        val fresh = Page(context, MenuRows(context, next, look, choose, back))
+        // A list at its foot shows the row that comes there, and one that the person has moved stays where it is.
+        val scrolled = page?.takeIf { how == MenuChange.Same }?.run { if (staysAtFoot) Int.MAX_VALUE else scrollY } ?: 0
+        val fresh = Page(context, if (next.asks != null) QuestionRows(context, next, look, choose) { close() } else MenuRows(context, next, look, choose, back))
         page = fresh
+        if (how == MenuChange.Fresh && next.startsAtFoot) fresh.startsAt = Int.MAX_VALUE
+        fresh.staysAtFoot = next.startsAtFoot && (how != MenuChange.Same || scrolled == Int.MAX_VALUE)
+        // Its rows are measured before Android has given them the window's direction, and lines once laid out keep theirs.
+        fresh.layoutDirection = layoutDirection
         frame.addView(fresh)
         accessibilityPaneTitle = next.title ?: name
         val old = leaving ?: return
@@ -388,6 +512,9 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
     fun row(item: MenuItem): View? = page?.rows?.row(item)
     fun focusFirst() { page?.rows?.focusFirst() }
 
+    /** Its question needs no wider card. */
+    fun isShortAt(width: Int) = (page?.rows as? QuestionRows)?.isShortAt(width) ?: true
+
     fun heightFor(width: Int): Int {
         val rows = page?.rows ?: return 0
         rows.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -397,6 +524,7 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
     fun stand(place: MenuPlacement, stage: MotionStage) {
         pivotX = place.left + place.pivotX
         pivotY = place.top + place.pivotY
+        glass.outline.points(if (place.pointsFrom == CardSide.Left || place.pointsFrom == CardSide.Right) pivotY else pivotX, place.pointsFrom)
         frame.measure(MeasureSpec.makeMeasureSpec(place.width.roundToInt(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(place.height.roundToInt(), MeasureSpec.EXACTLY))
         frame.layout(place.left.roundToInt(), place.top.roundToInt(), place.left.roundToInt() + frame.measuredWidth, place.top.roundToInt() + frame.measuredHeight)
         // The paper ends where its rows do, on whole pixels.
@@ -423,8 +551,8 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
     private fun between(old: Float, new: Float, share: Float) = old + (new - old) * share
 
     private fun reshape() {
+        glass.lightUp()
         frame.show(shape)
-        invalidate()
     }
 
     // It grows out of its button: what stands under a finger is found as it is drawn.
@@ -454,13 +582,7 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
     // The menu lays out the frame once it knows the place (stand).
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) = Unit
 
-    override fun onDraw(canvas: Canvas) {
-        if (shape.isEmpty) return
-        val corner = CORNER * density
-        canvas.drawRoundRect(shape, corner, corner, fill)
-        val inset = edge.strokeWidth / 2
-        canvas.drawRoundRect(shape.left + inset, shape.top + inset, shape.right - inset, shape.bottom - inset, corner - inset, corner - inset, edge)
-    }
+    override fun onDraw(canvas: Canvas) = glass.draw(canvas)
 
     /** Clips the pages to the card, whose corners are round, by an outline: the graphics chip's own clip, set anew in each frame of a change. */
     private inner class Frame(context: Context) : ViewGroup(context) {
@@ -469,7 +591,7 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
         init {
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(seen, CORNER * density)
+                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(seen, CardOutline.CORNER * density)
             }
         }
 
@@ -488,27 +610,41 @@ private class MenuCard(context: Context, private val choose: (MenuItem) -> Unit,
         }
     }
 
-    private class Page(context: Context, val rows: MenuRows) : ScrollView(context) {
-        /** Where it is scrolled to with its first layout. */
+    private class Page(context: Context, val rows: MenuContent) : ScrollView(context) {
+        /** Where it is scrolled to with its first layout; no further than its last row. */
         var startsAt = 0
+        /** Until a finger or a key moves it. */
+        var staysAtFoot = false
+        private var isLaying = false
 
         init {
             isVerticalScrollBarEnabled = false
             addView(rows)
         }
 
-        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-            super.onLayout(changed, left, top, right, bottom)
-            if (startsAt > 0) scrollTo(0, startsAt)
-            startsAt = 0
+        /** In another height Android would leave the last row cut, or glide to the row with the focus. */
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            if (staysAtFoot && oldh > 0) startsAt = Int.MAX_VALUE else super.onSizeChanged(w, h, oldw, oldh)
         }
-    }
 
-    private companion object {
-        /** In dp. The shadow is the toast's: both lie over a page. */
-        const val CORNER = 26f
-        const val SHADOW_RADIUS = 10f
-        const val SHADOW_DOWN = 3f
-        const val SHADOW_INK = 0.18
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            isLaying = true
+            super.onLayout(changed, left, top, right, bottom)
+            // Android adds the height to the place before it compares: the largest number overflows and is never held at the last row
+            if (startsAt > 0) scrollTo(0, minOf(startsAt, maxOf(0, rows.height - height)))
+            startsAt = 0
+            isLaying = false
+        }
+
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            if (!isLaying) staysAtFoot = false
+        }
+
+        /** A key may go to another row with nothing scrolled: then that row is the one to keep in sight. */
+        override fun requestChildFocus(child: View?, focused: View?) {
+            super.requestChildFocus(child, focused)
+            if (focused !== rows.firstForKeys) staysAtFoot = false
+        }
     }
 }

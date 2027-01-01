@@ -12,6 +12,7 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.TextView
@@ -22,9 +23,21 @@ import kotlin.math.roundToInt
 fun isLargestText(resources: Resources) =
     isLargestText(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TextStyle.Subheadline.sp, resources.displayMetrics), resources.displayMetrics.density)
 
+/** What stands on a menu's card: the rows of one page, or a question. */
+internal abstract class MenuContent(context: Context) : ViewGroup(context) {
+    abstract fun color(look: Look)
+    /** Other values in the same views; false: it has other ones, and nothing has changed. */
+    abstract fun takes(next: MenuPage, look: Look): Boolean
+    abstract fun row(item: MenuItem): View?
+    abstract fun itemAt(x: Float, y: Float): MenuItem?
+    /** What a key starts at. */
+    abstract val firstForKeys: View?
+    fun focusFirst() { firstForKeys?.requestFocus() }
+}
+
 /** One page of a menu: its title, and its rows with a line between two sections. */
 @SuppressLint("ViewConstructor")
-internal class MenuRows(context: Context, page: MenuPage, look: Look, private val choose: (MenuItem) -> Unit, back: () -> Unit) : ViewGroup(context) {
+internal class MenuRows(context: Context, page: MenuPage, look: Look, private val choose: (MenuItem) -> Unit, back: () -> Unit) : MenuContent(context) {
     private val density = resources.displayMetrics.density
     private val rows = mutableListOf<Pair<MenuItem, MenuRow>>()
     private val titles = mutableListOf<TextView>()
@@ -35,13 +48,16 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
     private val firsts = mutableSetOf<View>()
     private val line = Paint()
     private val form = page.form()
+    // The columns are the page's: a check mark or a glyph on one row moves the words of all.
+    private val inRows = page.sections.filter { !it.isSideBySide }.flatMap { it.items }
+    private val hasChecks = inRows.any { it is MenuItem.Action && it.isOn == true }
+    /** At the largest text the words have all the width, as on the iPhone. */
+    private val hasGlyphs = inRows.any { it.glyph != null } && !isLargestText(resources)
+    private val hasAccentSigns = page.hasAccentSigns
+    private val startsAtFoot = page.startsAtFoot
 
     init {
         setWillNotDraw(false)
-        val items = page.sections.filter { !it.isSideBySide }.flatMap { it.items }
-        // The columns are the page's: a check mark or a glyph on one row moves the words of all.
-        val hasChecks = items.any { it is MenuItem.Action && it.isOn == true }
-        val hasGlyphs = items.any { it.glyph != null }
         head = if (page.leadsBack && page.title != null) MenuRow(context, page.title, null, Glyph.Back, hasChecks = false, hasGlyphs = true, leads = false).apply {
             isHead = true
             setOnClickListener { back() }
@@ -52,7 +68,7 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
             val before = childCount
             section.title?.let { addTitle(it) }
             if (section.isSideBySide) addLine(*section.items.map { row(it, MenuRow(context, it.title, null, it.glyph, hasChecks = false, hasGlyphs = false, leads = false, isUpright = true)) }.toTypedArray())
-            else for (item in section.items) addLine(row(item, MenuRow(context, item.title, item.subtitle, item.glyph, hasChecks, hasGlyphs, leads = item is MenuItem.More)))
+            else for (item in section.items) addLine(row(item, MenuRow(context, item.title, item.subtitle, item.glyph.takeIf { hasGlyphs }, hasChecks, hasGlyphs, leads = item is MenuItem.More)))
             if (at > 0 || head != null) getChildAt(before)?.let(firsts::add)
         }
         color(look)
@@ -64,6 +80,7 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
     }
 
     private fun row(item: MenuItem, row: MenuRow) = row.also {
+        it.hasAccentSign = hasAccentSigns
         it.show(item) { choose(item) }
         rows += item to it
     }
@@ -73,7 +90,7 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
      *
      * @return false: it has other rows, and nothing has changed
      */
-    fun takes(next: MenuPage, look: Look): Boolean {
+    override fun takes(next: MenuPage, look: Look): Boolean {
         if (next.form() != form) return false
         val held = rows.indexOfFirst { it.second.isFocused }
         next.sections.flatMap { it.items }.forEachIndexed { at, item ->
@@ -100,23 +117,24 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
         title.ellipsize = TextUtils.TruncateAt.END
         title.textAlignment = TEXT_ALIGNMENT_VIEW_START
         title.isAccessibilityHeading = true
-        val side = (SIDE * density).roundToInt()
-        title.setPaddingRelative(side, (Spacing.m * density).roundToInt(), side, (Spacing.xs * density).roundToInt())
+        val columns = MenuColumns(context, hasChecks, hasGlyphs)
+        title.setPaddingRelative(columns.glyph, (TITLE_OVER * density).roundToInt(), columns.side, (TITLE_UNDER * density).roundToInt())
         titles += title
         addLine(title)
     }
 
-    fun color(look: Look) {
-        line.color = Palette.paperHairline[look]
-        titles.forEach { it.setTextColor(Palette.inkSecondary[look]) }
+    override fun color(look: Look) {
+        line.color = MenuInk.line[look]
+        titles.forEach { it.setTextColor(MenuInk.quiet[look]) }
         head?.color(look)
         rows.forEach { it.second.color(look) }
         invalidate()
     }
 
-    fun row(item: MenuItem) = rows.firstOrNull { it.first === item }?.second
-    fun itemAt(x: Float, y: Float) = rows.firstOrNull { (item, row) -> x >= row.left && x < row.right && y >= row.top && y < row.bottom && item.isEnabled }?.first
-    fun focusFirst() { rows.firstOrNull { it.first.isEnabled }?.second?.requestFocus() }
+    override fun row(item: MenuItem) = rows.firstOrNull { it.first === item }?.second
+    override fun itemAt(x: Float, y: Float) = rows.firstOrNull { (item, row) -> x >= row.left && x < row.right && y >= row.top && y < row.bottom && item.isEnabled }?.first
+    /** The row that a list starts at: in one that starts at its foot the last. */
+    override val firstForKeys: View? get() = (if (startsAtFoot) rows.asReversed() else rows).firstOrNull { it.first.isEnabled }?.second
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
@@ -159,10 +177,36 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
     }
 
     internal companion object {
-        /** In dp: the words' distance from the card's sides, the card's ends, and what a line between two sections takes. */
-        const val SIDE = 20f
-        const val END = 6f
-        const val BETWEEN = 13f
+        /** In dp: the lines' distance from the card's sides, the card's ends, what a line between two sections takes, and a title's room over and under it. */
+        const val SIDE = 24f
+        const val END = 10f
+        const val BETWEEN = 21f
+        const val TITLE_OVER = 8f
+        const val TITLE_UNDER = 11f
+    }
+}
+
+/** Where the parts of a page's rows begin, in pixels from the side that is read first. The check mark's column is as wide as the mark, which grows with the words. */
+internal class MenuColumns(context: Context, hasChecks: Boolean, hasGlyphs: Boolean) {
+    private val density = context.resources.displayMetrics.density
+    private val glyphSide = GlyphSize.Row.pixels(context)
+    val side = (MenuRows.SIDE * density).roundToInt()
+    val checkSide = (glyphSide * CHECK_SHARE).roundToInt()
+    /** It lies a little outside the line's end, which keeps the signs near it. */
+    val check = side - (CHECK_OUT * density).roundToInt()
+    val glyph = side + if (hasChecks) (CHECKS * density).roundToInt().coerceAtLeast(check + checkSide - side + (LEAST * density).roundToInt()) else 0
+    /** A column of 32 dp, and more only where the sign has grown out of it. */
+    val glyphMiddle = glyph + maxOf((GLYPHS * density).roundToInt(), glyphSide) / 2
+    val words = if (hasGlyphs) glyph + maxOf((GLYPHS * density).roundToInt(), glyphSide) + (AFTER_GLYPH * density).roundToInt() else glyph
+
+    private companion object {
+        /** In dp, but for the first. */
+        const val CHECK_SHARE = 0.5f
+        const val CHECK_OUT = 2f
+        const val CHECKS = 15f
+        const val GLYPHS = 32f
+        const val AFTER_GLYPH = 8f
+        const val LEAST = 2f
     }
 }
 
@@ -173,7 +217,7 @@ internal class MenuRows(context: Context, page: MenuPage, look: Look, private va
  */
 @SuppressLint("ViewConstructor")
 internal class MenuRow(
-    context: Context, title: String, subtitle: String?, private val symbol: Glyph?, private val hasChecks: Boolean, private val hasGlyphs: Boolean, private val leads: Boolean,
+    context: Context, title: String, subtitle: String?, private val symbol: Glyph?, hasChecks: Boolean, hasGlyphs: Boolean, private val leads: Boolean,
     private val isUpright: Boolean = false,
 ) : ViewGroup(context) {
     private val density = resources.displayMetrics.density
@@ -213,6 +257,9 @@ internal class MenuRow(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    /** [Menu.hasAccentSigns] */
+    var hasAccentSign = false
+
     /** What [item] says now. Its glyph and whether it has a second line are the view's own. */
     fun show(item: MenuItem, chosen: () -> Unit) {
         words.text = item.title
@@ -227,15 +274,15 @@ internal class MenuRow(
 
     fun color(look: Look) {
         val ink = when {
-            !isEnabled -> Palette.inkDisabled
-            isDestructive -> Palette.destructive
-            else -> Palette.ink
+            !isEnabled -> MenuInk.dimmed
+            isDestructive -> MenuInk.destructive
+            else -> MenuInk.words
         }[look]
         words.setTextColor(ink)
-        more?.setTextColor((if (isEnabled) Palette.inkSecondary else Palette.inkDisabled)[look])
-        glyph?.setTint(ink)
-        arrow?.setTint(Palette.inkSecondary[look])
-        check.color = if (isEnabled) Palette.accentOnPaper[look] else ink
+        more?.setTextColor(MenuInk.quiet[look])
+        glyph?.setTint(if (hasAccentSign && isEnabled) Palette.accentOnPaper[look] else ink)
+        arrow?.setTint(ink)
+        check.color = ink
         background = StateListDrawable().apply {
             val on = ColorDrawable(Palette.pressed[look])
             addState(intArrayOf(android.R.attr.state_pressed), on)
@@ -246,11 +293,11 @@ internal class MenuRow(
     }
 
     private val isMirrored get() = layoutDirection == LAYOUT_DIRECTION_RTL
-    private val side get() = (MenuRows.SIDE * density).roundToInt()
+    private val columns = MenuColumns(context, hasChecks, hasGlyphs)
+    private val side get() = columns.side
     private val gap get() = (Spacing.m * density).roundToInt()
-    /** The column of the check marks is as wide as the mark, which grows with the words. */
-    private val checkSide get() = (glyphSide * CHECK_SHARE).roundToInt()
-    private val before get() = if (isUpright) gap / 2 else side + (if (hasChecks) checkSide + gap else 0) + if (hasGlyphs) glyphSide + gap else 0
+    private val checkSide get() = columns.checkSide
+    private val before get() = if (isUpright) gap / 2 else columns.words
     private val after get() = if (isUpright) gap / 2 else side + if (leads) arrowSide + gap else 0
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -259,9 +306,12 @@ internal class MenuRow(
         val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         words.measure(room, free)
         more?.measure(room, free)
-        val high = words.measuredHeight + (more?.let { it.measuredHeight + (LINE * density).roundToInt() } ?: 0) + over
-        setMeasuredDimension(across, maxOf((Metrics.tapTarget * density).roundToInt(), high + 2 * (UPRIGHT * density).roundToInt()))
+        val high = words.measuredHeight + (more?.measuredHeight ?: 0) + over
+        setMeasuredDimension(across, maxOf((least * density).roundToInt(), high + 2 * (UPRIGHT * density).roundToInt()))
     }
+
+    /** A finger that explores with TalkBack gets Android's whole size. */
+    private val least = if (context.getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled) Metrics.tapTarget else ROW
 
     /** What the glyph takes over the words. */
     private val over get() = if (isUpright && glyph != null) glyphSide + (Spacing.xs * density).roundToInt() else 0
@@ -276,13 +326,13 @@ internal class MenuRow(
             return
         }
         val x = if (isMirrored) after else before
-        val high = words.measuredHeight + (more?.let { it.measuredHeight + (LINE * density).roundToInt() } ?: 0)
+        val high = words.measuredHeight + (more?.measuredHeight ?: 0)
         var y = (height - high) / 2
         words.layout(x, y, x + words.measuredWidth, y + words.measuredHeight)
-        y += words.measuredHeight + (LINE * density).roundToInt()
+        y += words.measuredHeight
         more?.layout(x, y, x + more.measuredWidth, y + more.measuredHeight)
         val middle = height / 2
-        val glyphFrom = side + if (hasChecks) checkSide + gap else 0
+        val glyphFrom = columns.glyphMiddle - glyphSide / 2
         glyph?.run {
             val start = if (isMirrored) width - glyphFrom - glyphSide else glyphFrom
             setBounds(start, middle - glyphSide / 2, start + glyphSide, middle - glyphSide / 2 + glyphSide)
@@ -293,7 +343,7 @@ internal class MenuRow(
         }
         // A check mark reads the same way in every language.
         val wide = checkSide.toFloat()
-        val start = if (isMirrored) (width - side - checkSide).toFloat() else side.toFloat()
+        val start = (if (isMirrored) width - columns.check - checkSide else columns.check).toFloat()
         checkPath.rewind()
         checkPath.moveTo(start + wide * 0.08f, middle + wide * 0.05f)
         checkPath.lineTo(start + wide * 0.36f, middle + wide * 0.36f)
@@ -323,9 +373,8 @@ internal class MenuRow(
     }
 
     private companion object {
-        /** In dp: between the two lines, and over and under them. */
-        const val LINE = 2f
+        /** In dp: the least height of a row, as the iPhone's, and the room over and under the words. */
+        const val ROW = 42f
         const val UPRIGHT = 10f
-        const val CHECK_SHARE = 0.72f
     }
 }

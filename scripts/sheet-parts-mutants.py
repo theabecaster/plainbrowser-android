@@ -3,7 +3,7 @@
 (docs/testing.md).
 
     scripts/sheet-parts-mutants.py [<words of a break's name> ...]    a build job; "fitted", "presence", "menu", "place", "label", "stops", "foot", "button",
-                                                                      "held", "covers", "room", "keyboard"
+                                                                      "held", "covers", "room", "keyboard", "glass", "asks", "dialog"
     scripts/sheet-parts-mutants.py compose [<words> ...]              those of :ui:design-system-compose: "header", "rows", "question", "swipe"
 """
 import pathlib
@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
 FITTED, PRESENCE, MENU, PLACE, LABEL = (name + ".kt" for name in ("FittedSheet", "MenuPresence", "Menu", "MenuPlacement", "LargeLabel"))
-STOPS, BUTTON = "SheetStops.kt", "BorderedButton.kt"
+STOPS, BUTTON, GLASS, DIALOG = "SheetStops.kt", "BorderedButton.kt", "MenuGlass.kt", "DialogRules.kt"
 HELD, COVER, ROOM, KEYS = (name + ".kt" for name in ("HeldFinger", "Cover", "SheetRoom", "KeyboardMove"))
 HEADER, ROWS, QUESTION, SWIPE, REORDER = (name + ".kt" for name in ("HeaderPlace", "ListRules", "Question", "SwipeRules", "ReorderRules"))
 
@@ -49,18 +49,33 @@ VIEWS = [
     ("menu: the one before never ends", MENU, "        while (now != null) end()\n", ""),
     ("menu: closed while it is still seen", MENU, "        opening.isLeaving = true\n", "        opening.isLeaving = true\n        MenuPresence.ended(opening)\n"),
     ("menu: counts as open for ever", MENU, "        closed()\n        MenuPresence.ended(opening)\n    }", "        closed()\n    }"),
-    ("place: always under the button", PLACE, "isAbove = high > under && over > under", "isAbove = false"),
-    ("place: over the button when both fit", PLACE, "isAbove = high > under && over > under", "isAbove = over > under"),
-    ("place: over it with less room", PLACE, "high > under && over > under", "high > under"),
-    ("place: past the window's side", PLACE, ".coerceIn(areaLeft + gap, areaRight - gap - width)", ""),
+    ("place: always under the button", PLACE, "else minOf(high, HIGHEST * density) > under && over > under", "else false"),
+    ("place: over the button when both fit", PLACE, "else minOf(high, HIGHEST * density) > under && over > under", "else over > under"),
+    ("place: over it with less room", PLACE, "minOf(high, HIGHEST * density) > under && over > under", "minOf(high, HIGHEST * density) > under"),
+    ("place: past the window's side", PLACE, ".coerceIn(areaLeft + side, areaRight - side - width)", ""),
     ("place: grows out of its middle", PLACE, "pivotX = (middle - left).coerceIn(0f, width)", "pivotX = width / 2"),
     ("place: grows out of thin air", PLACE, "(middle - left).coerceIn(0f, width)", "(middle - left)"),
-    ("place: longer than its room", PLACE, "height = minOf(high, maxOf(under, over))", "height = high"),
-    ("place: grows from the far end", PLACE, "pivotY = if (isAbove) height else 0f", "pivotY = 0f"),
+    ("place: longer than its room", PLACE, "height = minOf(high, maxOf(under, over), HIGHEST * density)", "height = minOf(high, HIGHEST * density)"),
+    ("place: as high as its rows", PLACE, "height = minOf(high, maxOf(under, over), HIGHEST * density)", "height = minOf(high, maxOf(under, over))"),
+    ("place: grows from the far end", PLACE, "else (if (isAbove) height else 0f)", "else 0f"),
     ("place: a sliver beside a tall button", PLACE, "if (height < minOf(high, LEAST * density)) {", "if (false) {"),
-    ("place: narrower than its window lets it", PLACE, "minOf(wide, areaRight - areaLeft - gap * 2)", "minOf(wide, areaRight - areaLeft - gap * 3)"),
-    ("place: behind the keyboard with its button", PLACE, "minOf(buttonTop, areaBottom)", "buttonTop"),
-    ("place: behind the bar with its button", PLACE, "maxOf(buttonBottom, areaTop)", "buttonBottom"),
+    ("place: narrower than its window lets it", PLACE, "minOf(wide, areaRight - areaLeft - side * 2)", "minOf(wide, areaRight - areaLeft - side * 3)"),
+    ("place: behind the keyboard with its button", PLACE, "minOf(if (covers) buttonBottom else buttonTop, areaBottom)", "(if (covers) buttonBottom else buttonTop)"),
+    ("place: behind the bar with its button", PLACE, "maxOf(if (covers) buttonTop else buttonBottom, areaTop)", "(if (covers) buttonTop else buttonBottom)"),
+    ("place: beside the button it should lie over", PLACE, "val off = if (covers) 0f else if (asks)", "val off = if (asks)"),
+    ("place: out of the card's end, not the button", PLACE, "if (covers) ((buttonTop + buttonBottom) / 2 - top).coerceIn(0f, height) else ", ""),
+    ("asks: under it though it fits over", PLACE, "minOf(high, HIGHEST * density) <= over || over > under", "over > under"),
+    ("asks: over it without room", PLACE, "minOf(high, HIGHEST * density) <= over || over > under", "true"),
+    ("asks: as far away as a menu", PLACE, "else if (asks) CardOutline.POINTER * density else apart", "else apart"),
+    ("asks: the pointer off the card's edge", PLACE, "pivotX = pivotX.coerceIn(minOf(it, width / 2), maxOf(width - it, width / 2))", "Unit"),
+    ("asks: grows out of the card, not the tip", PLACE, " + (if (!asks) 0f else if (isAbove) off else -off)", ""),
+    ("asks: a menu points too", PLACE, "if (asks) pointsFrom = if", "pointsFrom = if"),
+    ("asks: a row's question at its side", PLACE, "buttonRight - buttonLeft >= wide || ", ""),
+    ("asks: higher than the side allows", PLACE, "high > minOf(areaBottom - areaTop, HIGHEST * density) || ", ""),
+    ("asks: at the side of what a bar covers", PLACE, " || middle - least < areaTop", ""),
+    ("asks: at a side without room", PLACE, "        if (!isRight && buttonLeft - needs < areaLeft) return false\n", ""),
+    ("asks: always to the right", PLACE, "val isRight = buttonRight + needs <= areaRight", "val isRight = true"),
+    ("asks: past the window's top", PLACE, "(middle - high / 2).coerceIn(areaTop, areaBottom - high)", "middle - high / 2"),
     ("held: points before it has moved", HELD, "return hasMoved && isHolding", "return isHolding"),
     ("held: points only away from its press", HELD, "abs(y - downY) > slop) hasMoved = true", "abs(y - downY) > slop) hasMoved = true else hasMoved = false"),
     ("held: any finger", HELD, "        if (id != finger) return false\n", ""),
@@ -150,6 +165,37 @@ VIEWS = [
     ("finger: another finger is a jump", STOPS, "    fun goesOnAt(y: Float) { at = y }", "    fun goesOnAt(y: Float) = moved(y)"),
     ("button: the iPhone's red in higher contrast", BUTTON, "if (look.isHighContrast) towards", "if (false) towards"),
     ("button: firmer in every look", BUTTON, "if (look.isHighContrast) towards", "if (true) towards"),
+    ("glass: as bright as it comes", GLASS, "if (light <= BRIGHTEST) return color", "if (true) return color"),
+    ("glass: no colour stays", GLASS, "(value - grey) * share", "(value - grey) * 0"),
+    ("glass: one curve for both contrasts by day", GLASS, "(if (look.isHighContrast) dayFirm else day)", "day"),
+    ("glass: one curve for both contrasts at night", GLASS, "(if (look.isHighContrast) nightFirm else night)", "night"),
+    ("glass: turned on its side", GLASS, "to[x * height + y] = sum", "to[y * width + x] = sum"),
+    ("glass: one of the copy's pixels for all", GLASS, "sum.toFloat() / (rows.count() * columns.count())", "(copy[rows.first * width + columns.first] ushr shift and 255).toFloat()"),
+    ("glass: dark past its edges", GLASS, "weights[at] * from[y * width + (x + at - reach).coerceIn(0, width - 1)]", "weights[at] * if (x + at - reach in 0 until width) from[y * width + x + at - reach] else 0f"),
+    ("glass: quiet words in one tone", GLASS, "firmer(0.40, 0.58, 0.52, 0.60)", "firmer(0.40, 0.58)"),
+    ("glass: quiet words no firmer at night", GLASS, "firmer(0.40, 0.58, 0.52, 0.60)", "firmer(0.40, 0.58, 0.52, 0.58)"),
+    ("dialog: each answer counts", DIALOG, "        if (isOver) return\n", ""),
+    ("dialog: over only once it has gone", DIALOG, "        isOver = true\n        leave()", "        leave()\n        isOver = true"),
+    ("dialog: it goes before it says", DIALOG, "        answer()\n        if (!hasEnded) leave()", "        leave()\n        answer()"),
+    ("dialog: goes once more after its end", DIALOG, "if (!hasEnded) leave()", "leave()"),
+    ("dialog: taken away it still hears", DIALOG, "fun ends() {\n        isOver = true\n", "fun ends() {\n"),
+    ("dialog: the site has what the words leave", DIALOG, "maxOf(room / 2, room - message)", "room - message"),
+    ("dialog: the site has half at most", DIALOG, "maxOf(room / 2, room - message)", "room / 2"),
+    ("dialog: a site higher than its words", DIALOG, "minOf(title, maxOf(room / 2, room - message))", "maxOf(room / 2, room - message)"),
+    ("dialog: a title of less than nothing", DIALOG, "room - message)).coerceAtLeast(0)", "room - message))"),
+    ("dialog: a warning in a part that scrolls alone", DIALOG, "(isOneWhole || room", "(room"),
+    ("dialog: a card scrolls that has room", DIALOG, "title + message > room && ", ""),
+    ("dialog: large answers push the words out", DIALOG, "minOf(answers - spare, most - least)", "answers - spare"),
+    ("dialog: the whole space under low answers", DIALOG, "minOf(answers - spare, most - least)", "minOf(answers, most - least)"),
+    ("dialog: low answers beside free room", DIALOG, "maxOf(minOf(answers - spare, most - least), most - words)", "minOf(answers - spare, most - least)"),
+    ("dialog: answers higher than they are", DIALOG, "minOf(answers, maxOf(minOf(answers - spare, most - least), most - words))", "maxOf(minOf(answers - spare, most - least), most - words)"),
+    ("dialog: a low card begins at its title", DIALOG, "minOf(warning, maxOf(0, all - room))", "0"),
+    ("dialog: a low card begins at its foot", DIALOG, "minOf(warning, maxOf(0, all - room))", "maxOf(0, all - room)"),
+    ("dialog: it begins where it cannot roll to", DIALOG, "minOf(warning, maxOf(0, all - room))", "warning"),
+    ("dialog: a low window hides the words", DIALOG, "room < minOf(title, least) + minOf(message, least)", "false"),
+    ("dialog: a short title needs as much as a long one", DIALOG, "minOf(title, least) +", "least +"),
+    ("dialog: words over the answers", DIALOG, "minOf(message, room - given)", "message"),
+    ("dialog: words of less than nothing", DIALOG, "minOf(message, room - given).coerceAtLeast(0)", "minOf(message, room - given)"),
 ]
 COMPOSE = [
     ("header: in the middle of its room", HEADER, "minOf(maxOf(width / 2, start + half), maxOf(start, end) - half)", "(start + end) / 2"),
@@ -201,4 +247,4 @@ if sys.argv[1:2] == ["compose"]:
                           "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"))
 sys.exit(mutants.main("sheet-parts-mutants", VIEWS, {FITTED: ["FittedSheetTests"], PRESENCE: ["MenuPresenceTests", "MenuTurnsTests"], MENU: ["MenuTurnsTests"],
                                                      PLACE: ["MenuPlacementTests"], LABEL: ["LargeLabelTests"], HELD: ["HeldFingerTests"], COVER: ["CoversTests"], ROOM: ["SheetRoomTests"], KEYS: ["KeyboardMoveTests"],
-                                                     STOPS: ["SheetStopsTests", "SheetFootTests", "FingerTravelTests"], BUTTON: ["InkContrastTests"]}, "ui/design-system", "testDebugUnitTest"))
+                                                     STOPS: ["SheetStopsTests", "SheetFootTests", "FingerTravelTests"], BUTTON: ["InkContrastTests"], GLASS: ["MenuGlassTests"], DIALOG: ["DialogRulesTests"]}, "ui/design-system", "testDebugUnitTest"))

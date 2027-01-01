@@ -131,6 +131,20 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         assertEquals(listOf("open https://example.org/"), onMain { asked.toList() })
     }
 
+    /** A hold on a swiped row closes it and no more; the next one opens its menu. */
+    @Test fun aHoldOnASwipedRowOnlyClosesIt() = inSheet { _ ->
+        val place = Rect().also(row("Example")::getBoundsInScreen)
+        val x = place.left + place.width() / 4f
+        fun holds() = goes(x, place.exactCenterY(), x, place.exactCenterY(), holds = { Thread.sleep(1000) })
+        drags(row("Example"), -0.25f)
+        frames()
+        holds()
+        frames()
+        assertTrue("no menu", words("Copy Link").isEmpty())
+        holds()
+        has("Copy Link")
+    }
+
     private fun opened(title: String): Rect {
         val place = Rect().also(row(title)::getBoundsInScreen)
         drags(row(title), -0.25f)
@@ -251,8 +265,11 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         has("Clear today's history?")
         frames()
         picture(activity, "question")
-        press("Cancel")
+        // It has no Cancel: a touch beside it is the way out.
+        assertTrue("no Cancel in ${said()}", words("Cancel").isEmpty())
+        activity.resources.displayMetrics.run { tapOn(widthPixels / 2, heightPixels * 3 / 4) }
         hasNot("Clear today's history?")
+        assertEquals("the touch did nothing else", emptyList<String>(), onMain { asked.toList() })
         has("Birds of the coast")
         press("Clear…")
         press("Today")
