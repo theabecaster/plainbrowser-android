@@ -6,11 +6,14 @@ import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.Appearance
 import com.plainbrowser.core.browsercore.BrowserSettings
+import com.plainbrowser.core.browsercore.PrivacyReportSummary
+import com.plainbrowser.core.browsercore.PrivacyReportSummary.Entry
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.storage.StoredSettings
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +36,11 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
 
     private val source = Source()
     private val offers = MutableStateFlow(true)
+    private val stopped = MutableStateFlow(0)
+    private val report = object : PrivacyReportStore {
+        override suspend fun report() = stopped.value.let { if (it == 0) PrivacyReportSummary.empty else PrivacyReportSummary(it, 1, listOf(Entry("ads.example", 1)), listOf(Entry("news.example", it))) }
+        override fun changes() = stopped.map { 0 }
+    }
     private val about = AboutPlain("Plain", "1.0", "42", "https://source.example/", "https://plain.example/privacy", "https://plain.example/terms", "https://plain.example/support")
     private val does = object : SettingsActions {
         override fun open(url: String) { asked += "open $url" }
@@ -40,7 +48,7 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         override fun done() { asked += "done" }
     }
     private fun inSheet(isDark: Boolean = false, isPrivate: Boolean = false, language: String = "en-US", fontScale: Float = 1f, test: (ComponentActivity) -> Unit) =
-        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> settingsSheet(place, "settings", menu, SettingsModel(source, scope), about, offers, does) }, test)
+        inSheet(isDark, isPrivate, language, fontScale, { place, menu -> settingsSheet(place, "settings", menu, SettingsModel(source, scope), PrivacyReportModel(report, scope), about, offers, does) }, test)
 
     private fun pressId(id: String) = check(waitFor(id) { byId(id).firstOrNull() }.presses().performAction(AccessibilityNodeInfo.ACTION_CLICK)) { id }
     private fun isThere(id: String) = until(id) { byId(id).isNotEmpty() }
@@ -105,6 +113,23 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
             until("only Google is marked") { marked() == listOf("google") }
             isThere("settings.engine.custom")
         }
+    }
+
+    /** Another window goes on stopping trackers while the sheet is open. */
+    @Test fun thePrivacyReportSaysHowManyAndLeadsToTheDays() = inSheet { _ ->
+        fun says(words: String) = until(words) { byId("settings.privacyReport").firstOrNull()?.all()?.any { "${it.text}" == words } == true }
+        says("0 trackers")
+        stopped.value = 3
+        says("3 trackers")
+        pressId("settings.privacyReport")
+        has("news.example")
+        isGone("settings.about")
+        stopped.value = 4
+        has("4 trackers")
+        pressId("BackButton")
+        isThere("settings.about")
+        stopped.value = 1
+        says("1 tracker")
     }
 
     @Test fun theAppearanceIsPickedFromAMenu() = inSheet { activity ->

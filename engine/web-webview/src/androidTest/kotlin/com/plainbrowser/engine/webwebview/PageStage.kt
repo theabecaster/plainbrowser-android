@@ -18,6 +18,8 @@ import com.plainbrowser.engine.web.PageQuestion
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.ProfileGate
+import com.plainbrowser.engine.web.StoppedTrackers
+import com.plainbrowser.engine.web.TrackersOfPage
 import com.plainbrowser.engine.web.scripts.FrameDocument
 import com.plainbrowser.engine.web.scripts.HeldPopup
 import com.plainbrowser.testing.webcontract.FramesServer
@@ -60,6 +62,13 @@ internal class Told : EngineViewEvents {
     val visits = mutableListOf<String>()
     override fun visited(address: String, title: String) { visits += "$address [$title]" }
     override fun named(address: String, title: String) { visits += "$address is now [$title]" }
+
+    /** The Privacy Report's counts, each as it was told. */
+    val trackers = mutableListOf<TrackersOfPage>()
+    override fun trackers(of: TrackersOfPage) { trackers += of }
+
+    val stopped = mutableListOf<StoppedTrackers>()
+    override fun stopped(trackers: StoppedTrackers) { stopped += trackers }
 
     /** How many pages have gone, the empty one of the beginning too. */
     var pagesGone = 0

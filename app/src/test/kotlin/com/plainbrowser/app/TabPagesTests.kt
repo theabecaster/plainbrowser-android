@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
@@ -15,6 +16,7 @@ import com.plainbrowser.core.storage.SealedFiles
 import com.plainbrowser.core.storage.TabStateFiles
 import com.plainbrowser.core.storage.Databases
 import com.plainbrowser.core.storage.RestoreGate
+import com.plainbrowser.core.storage.privacyReport
 import com.plainbrowser.core.storage.recentVisits
 import com.plainbrowser.engine.web.AuxiliaryView
 import com.plainbrowser.engine.web.EngineFactory
@@ -45,6 +47,7 @@ import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.web.TabShell
+import com.plainbrowser.engine.web.StoppedTrackers
 import com.plainbrowser.engine.web.scripts.ScriptView
 import com.plainbrowser.platform.android.SystemFeature
 import java.io.File
@@ -820,6 +823,63 @@ class TabPagesTests {
         page.named("https://a.example/", "A")
         page.visited("https://a.example/two", "Two")
         assertEquals(listOf("https://a.example/ A Typed", "https://a.example/two Two Link"), history())
+    }
+
+    /** What was stopped in a private tab is in no report but that of its page. */
+    @Test fun whatWasStoppedIsInTheReportAndNothingOfAPrivateTab() = runBlocking {
+        for (isPrivate in listOf(false, true)) {
+            val _ = store.open(url = "https://$isPrivate.example/", window = window, isPrivate = isPrivate)
+            show()
+            Engine.pages.last().events.stopped(StoppedTrackers(mapOf("$isPrivate.tracker.example" to Clock.System.now()), "www.$isPrivate.example"))
+        }
+        visits.flush()
+        val report = databases.main().privacyReport()
+        assertEquals(listOf("false.tracker.example") to listOf("false.example"), report.trackers.map { it.name } to report.sites.map { it.name })
+    }
+
+    /** The last ones of a page are judged when it has gone, and its tab may be closed by then. A clear takes those alone that were stopped before it. */
+    @Test fun whatAClosedTabHadStoppedIsInTheReport() = runBlocking {
+        val before = Clock.System.now()
+        val gone = listOf(false, true).map { isPrivate ->
+            val id = store.open(url = "https://$isPrivate.example/", window = window, isPrivate = isPrivate)
+            show()
+            val page = Engine.pages.last().events
+            store.close(id)
+            isPrivate to page
+        }
+        visits.flush()
+        databases.main().history.clearHistory()
+        for ((isPrivate, page) in gone) {
+            page.stopped(StoppedTrackers(mapOf("old.example" to before, "$isPrivate.tracker.example" to Clock.System.now()), "$isPrivate.example"))
+        }
+        visits.flush()
+        assertEquals(listOf("false.tracker.example"), databases.main().privacyReport().trackers.map { it.name })
+    }
+
+    @Test fun whatATabThatTheNextStoreHasNotHadStoppedIsInTheReport() = runBlocking {
+        val _ = store.open(url = "https://a.example/", window = window)
+        show()
+        pages.follow(TabStore())
+        Engine.pages.single().events.stopped(StoppedTrackers(mapOf("t.example" to Clock.System.now()), "a.example"))
+        visits.flush()
+        assertEquals(listOf("t.example"), databases.main().privacyReport().trackers.map { it.name })
+    }
+
+    /** The engine has the view of such a tab before the store has the tab. */
+    @Test fun whatATabThatAPageOpenedHadStoppedIsInTheReportAfterItsEndToo() = runBlocking {
+        for (isPrivate in listOf(false, true)) {
+            val _ = store.open(url = "https://$isPrivate.example/", window = window, isPrivate = isPrivate)
+            show()
+            Engine.pages.last().events.opensWindow()
+            val child = store.window(window)!!.selectedTabID!!
+            val page = Engine.pages.last()
+            assertEquals(isPrivate, store.tabs[child]!!.isPrivate)
+            store.close(child)
+            assertTrue(page.isClosed)
+            page.events.stopped(StoppedTrackers(mapOf("$isPrivate.tracker.example" to Clock.System.now()), "child.example"))
+        }
+        visits.flush()
+        assertEquals(listOf("false.tracker.example"), databases.main().privacyReport().trackers.map { it.name })
     }
 
     @Test fun aTypedLoadThatCameToNothingMakesNoLinkATypedOne() {

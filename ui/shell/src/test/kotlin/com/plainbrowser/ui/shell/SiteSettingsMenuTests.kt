@@ -6,9 +6,11 @@ import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageAppearanceIndicator
+import com.plainbrowser.core.browsercore.PageReport
 import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetFacts
 import com.plainbrowser.core.browsercore.PageSheetModel
+import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.SiteAppearance
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
@@ -69,10 +71,12 @@ class SiteSettingsMenuTests {
         assertEquals("the zoom alone stands side by side", listOf(true, false, false), menu.sections.map { it.isSideBySide })
     }
 
+    private fun report(count: Int) = PageReport("news.test", PageTrackers(List(count) { "t$it.example" }.associateWith { setOf(it) }), isPrivate = false)
+
     @Test fun aSiteWithAllOfThem() {
         val menu = menu(
             SiteFacts(
-                zoom = 1.25, isDesktop = true, wasOpenedAnyway = true, blockedTrackers = 7, popups = true, appearance = SiteAppearance(PageAppearance.Dark, isOwn = true, hasDefault = true),
+                zoom = 1.25, isDesktop = true, wasOpenedAnyway = true, report = report(7), popups = true, appearance = SiteAppearance(PageAppearance.Dark, isOwn = true, hasDefault = true),
                 permissions = SitePermission.entries.associateWith { SitePermissionValue.ALLOWED },
             ),
             page.copy(hiddenItemCount = 3),
@@ -95,7 +99,7 @@ class SiteSettingsMenuTests {
 
     @Test fun whatIsOff() = assertEquals(
         listOf("-desktop_site", "-content_blocking", "-cookie_banner_blocking", appearance, "-pop_ups (popups_blocked)"),
-        menu(SiteFacts(isBlocking = false, wasOpenedAnyway = true, blockedTrackers = 7, popups = false), page.copy(isCookieBannersOff = true)).sections.said()[2],
+        menu(SiteFacts(isBlocking = false, wasOpenedAnyway = true, report = report(7), popups = false), page.copy(isCookieBannersOff = true)).sections.said()[2],
     )
 
     @Test fun aPDFCanBeZoomedAndNothingElse() = assertEquals(listOf(listOf("zoom_out", "100%", "zoom_in")), menu(state = page.copy(isWebPage = false, isPDF = true)).sections.said())
@@ -153,8 +157,8 @@ class SiteSettingsMenuTests {
     }
 
     @Test fun whatOpensSomethingIsNotFelt() {
-        val menu = menu(SiteFacts(blockedTrackers = 1)).sections
-        for ((id, choice) in listOf("menu.privacyReport" to SiteChoice.PrivacyReport, "menu.hideItems" to SiteChoice.HideItems)) {
+        val menu = menu(SiteFacts(report = report(1))).sections
+        for ((id, choice) in listOf("menu.privacyReport" to SiteChoice.PrivacyReport(report(1)), "menu.hideItems" to SiteChoice.HideItems)) {
             assertEquals(listOf(choice), menu.choose(id))
             assertEquals(null, chosen.single().haptic)
         }

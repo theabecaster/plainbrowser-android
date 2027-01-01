@@ -19,6 +19,7 @@ import com.plainbrowser.core.browsercore.popupLimit
 import com.plainbrowser.core.browsercore.popupWindow
 import kotlin.coroutines.resume
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +33,9 @@ interface TabVisits {
 
     /** The page at [address] has another title now, never an empty one. */
     fun named(address: String, title: String)
+
+    /** Also when the tab has been closed since. */
+    fun stopped(trackers: StoppedTrackers) {}
 }
 
 /**
@@ -197,6 +201,15 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     val heldPopups: StateFlow<Int> = held.asStateFlow()
 
     internal fun holds(popups: Int) { held.value = popups }
+
+    private val counted = MutableStateFlow<TrackersOfPage?>(null)
+
+    /** The trackers that were stopped on the page that is there, whatever is on its way. In memory, and gone with the page. */
+    val trackers: StateFlow<TrackersOfPage?> = counted.asStateFlow()
+
+    internal fun counts(trackers: TrackersOfPage) { counted.value = trackers }
+
+    internal fun stopped(trackers: StoppedTrackers) { if (isListed) visits?.stopped(trackers) }
 
     /** Its page's process ended while it was on screen. Until it is loaded again nothing shows but the ground. */
     private val dead = MutableStateFlow(false)
@@ -382,6 +395,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     internal fun put(tier: Tier) {
         level.value = tier
         if (tier != Tier.Discarded) return
+        counted.value = null
         owed = null
         // A page that was on its way ends with the view: the tab is on the one that it showed.
         val shown = history.shown?.takeIf { !history.isNext }

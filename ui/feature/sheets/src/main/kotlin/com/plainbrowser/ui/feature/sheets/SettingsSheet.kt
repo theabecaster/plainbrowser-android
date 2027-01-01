@@ -89,16 +89,18 @@ interface SettingsActions {
 /**
  * The Settings sheet (SettingsView.swift, FE-004): one card for each kind of thing, and the screens that its rows lead to. A row is there only once what it sets is in Plain.
  *
+ * @param report the last 30 days of the window's profile
  * @param offersBrowser Plain can be made the phone's browser, and is not
  */
-fun settingsSheet(context: Context, name: String, menu: PlainMenu, model: SettingsModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, actions: SettingsActions): SheetContent {
+fun settingsSheet(context: Context, name: String, menu: PlainMenu, model: SettingsModel, report: PrivacyReportModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, actions: SettingsActions): SheetContent {
     lateinit var pages: SheetPages
     fun screen(id: String, content: @Composable (Dp) -> Unit) = ComposeSheetContent(context, id) { foot -> CompositionLocalProvider(LocalPlainMenu provides menu) { content(foot) } }
     val back = { val _ = pages.pop() }
     val first = screen(name) { foot ->
         SettingsScreen(
-            model, about, offersBrowser, foot, actions::askForBrowserRole, actions::done,
+            model, report, about, offersBrowser, foot, actions::askForBrowserRole, actions::done,
             openEngines = { pages.push(screen("$name.searchEngine") { SearchEngineScreen(model, back, it) }) },
+            openReport = { pages.push(screen("$name.privacyReport") { LastDaysScreen(report, it, back) }) },
             openAbout = { pages.push(screen("$name.about") { AboutScreen(about, actions::open, back, it) }) },
         )
     }
@@ -116,7 +118,8 @@ fun settingsSheet(context: Context, name: String, menu: PlainMenu, model: Settin
 private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp)) }
 
 @Composable internal fun SettingsScreen(
-    model: SettingsModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, foot: Dp, askForBrowserRole: () -> Unit, done: () -> Unit, openEngines: () -> Unit, openAbout: () -> Unit,
+    model: SettingsModel, report: PrivacyReportModel, about: AboutPlain, offersBrowser: StateFlow<Boolean>, foot: Dp, askForBrowserRole: () -> Unit, done: () -> Unit,
+    openEngines: () -> Unit, openReport: () -> Unit, openAbout: () -> Unit,
 ) {
     val state by model.state.collectAsState()
     val offers by offersBrowser.collectAsState()
@@ -124,6 +127,11 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
     DisposableEffect(model) {
         model.load()
         onDispose(model::close)
+    }
+    val days by report.state.collectAsState()
+    DisposableEffect(report) {
+        report.load()
+        onDispose(report::close)
     }
     val titles = Appearance.entries.associateWith { it.title() }
     Cards("settings", stringResource(Words.string.s_settings_74a883a0), foot, trailing = { SheetHeaderButton(stringResource(Words.string.s_done_11a6767d), isMain = true, id = "sheetDone", action = done) }) {
@@ -144,6 +152,12 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
             ChoiceRow(
                 CardPlace.Only, stringResource(Words.string.s_appearance_3907fa7f), Glyph.Appearance, Appearance.entries, titles::getValue, state.settings.appearance.takeIf { state.isLoaded },
                 id = "settings.appearance", isEnabled = state.isLoaded, choose = model::choose,
+            )
+        }
+        gap()
+        item("data") {
+            ScreenRow(
+                CardPlace.Only, stringResource(Words.string.s_privacy_report_ba5dbbaf), days.summary?.let { trackers(it.trackerCount) }, Glyph.ContentBlocking, id = "settings.privacyReport", onClick = openReport,
             )
         }
         gap()

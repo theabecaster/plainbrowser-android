@@ -3,9 +3,12 @@ package com.plainbrowser.engine.webwebview
 import android.webkit.ServiceWorkerClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import com.plainbrowser.core.browsercore.BlockedLoad
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.engine.contentblocking.BlockDecision
+import com.plainbrowser.engine.contentblocking.LoadKind
 import com.plainbrowser.engine.contentblocking.PageBlocker
+import com.plainbrowser.engine.contentblocking.of
 import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.PageRules
 import java.io.IOException
@@ -15,7 +18,13 @@ import java.io.InputStream
 fun PageBlocker.rules(isPrivate: Boolean): PageRules = object : PageRules {
     override val hasAny get() = this@rules.hasAny
     override fun stops(address: String) = stopsPage(address, isPrivate)
-    override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?) = decide(address, method, headers, source, isPrivate) != BlockDecision.LOAD
+    override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?, counts: (BlockedLoad) -> Unit): Boolean {
+        val decision = decide(address, method, headers, source, isPrivate)
+        if (decision == BlockDecision.LOAD) return false
+        BlockedLoad.of(address, LoadKind.ofWebView(isForMainFrame = false, method, address, headers), decision)?.let(counts)
+        return true
+    }
+    override fun trackers(loads: List<BlockedLoad>, page: PageOrigin) = judge.trackers(loads, page)
 }
 
 /** One request, on a thread of the engine. WebView copies the headers each time that they are read, so they are read once, and only by whoever needs them. */
@@ -47,8 +56,8 @@ internal class Asked(val request: WebResourceRequest) {
 }
 
 /** For a load that is no page of a tab. Rules that fail stop nothing. */
-internal inline fun PageRules.stops(asked: Asked, source: (headers: Map<String, String>) -> PageOrigin?) = hasAny && try {
-    stopsLoad(asked.address, asked.request.method, asked.headers, source(asked.headers))
+internal inline fun PageRules.stops(asked: Asked, noinline counts: (BlockedLoad) -> Unit = {}, source: (headers: Map<String, String>) -> PageOrigin?) = hasAny && try {
+    stopsLoad(asked.address, asked.request.method, asked.headers, source(asked.headers), counts)
 } catch (_: Exception) { false }
 
 /** For a page. False too when nobody can answer yet. */

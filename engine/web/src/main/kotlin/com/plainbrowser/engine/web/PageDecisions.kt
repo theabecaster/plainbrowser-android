@@ -22,6 +22,9 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         /** The page that is there may be seen: the rules let it stay or take too long, or the person wants no more of it. */
         fun allowed() {}
 
+        /** Each page that comes: the rules let it stay, or refuse it. Null: they are asked, and it is told again. */
+        fun judged(stays: Boolean?) {}
+
         /** Another navigation is on its way or asked for: what is said of the page that is there may not touch that one. */
         val isLeaving: Boolean
 
@@ -98,8 +101,10 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         forget()
         isRefused = arrival == PageLineage.Arrival.Refused
         page.cover(isRefused)
+        val isAsked = !isRefused && arrival != PageLineage.Arrival.Known && rules.hasAny
+        page.judged(if (isAsked) null else !isRefused)
         if (isRefused) return refuse(address)
-        if (arrival == PageLineage.Arrival.Known || !rules.hasAny) return
+        if (!isAsked) return
         val asked = number
         isAsking = true
         if (!isHistory) {
@@ -112,6 +117,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
                 if (number != asked) return@main
                 forget()
                 isRefused = stops
+                page.judged(!stops)
                 if (!stops) return@main uncover()
                 page.cover(true)
                 refuse(address)
@@ -151,6 +157,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
     fun stop() {
         command()
         val address = untold
+        if (isAsking) page.judged(true)
         forget()
         if (!isRefused) uncover()
         if (address != null) page.refused(address, isThere = true)

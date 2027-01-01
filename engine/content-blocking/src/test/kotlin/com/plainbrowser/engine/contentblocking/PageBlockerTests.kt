@@ -37,7 +37,7 @@ class PageBlockerTests {
     private val choices = stored.map { sites -> SiteOverlay({ sites }) { site, isIn -> val _ = if (isIn) sites.add(site) else sites.remove(site) } }
         .let { (blocking, cookies, opened) -> BlockingChoices(blocking, cookies, opened) }
     private var isMain = false
-    private fun blocker(files: RuleFiles = this.files) = PageBlocker(Blocker(files, {}, calls), choices) { isMain }
+    private fun blocker(files: RuleFiles = this.files) = PageBlocker(Blocker(files, {}, calls), choices, judge = TrackerJudge(files)) { isMain }
     private val page = PageOrigin.of("https://www.shop.example/a")
     private val load = "https://cdn.example/x"
 
@@ -109,7 +109,7 @@ class PageBlockerTests {
         val now = object : PageBlocker.Now() {
             override fun read() = super.read().also { if (looks++ == 0) blocker.ready() }
         }
-        blocker = PageBlocker(Blocker(files, {}, calls), choices, now) { false }
+        blocker = PageBlocker(Blocker(files, {}, calls), choices, now, TrackerJudge(files)) { false }
         assertTrue(blocker.hasAny)
         assertTrue(looks > 0)
     }

@@ -8,7 +8,7 @@ import com.plainbrowser.ui.designsystem.SheetContent
 /**
  * The sheets of the features, by name. The name alone is what a window keeps of an open one, so it says nothing of a page, and the sheet comes back on its first page.
  *
- * @return null: this version has no such sheet
+ * @return null: this version has no such sheet, or the page has nothing for it
  */
 fun interface FeatureSheets {
     fun of(name: String): FeatureSheet?
@@ -19,6 +19,9 @@ const val HISTORY_SHEET = "history"
 const val FAVORITES_SHEET = "favorites"
 const val READING_LIST_SHEET = "readingList"
 const val SETTINGS_SHEET = "settings"
+
+/** The Privacy Report of the page that is there, from its row in Site Settings. */
+const val PRIVACY_REPORT_SHEET = "privacyReport"
 
 /**
  * One of them: History, Settings, a report.

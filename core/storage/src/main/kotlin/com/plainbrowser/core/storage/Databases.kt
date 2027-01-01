@@ -136,6 +136,8 @@ class Databases internal constructor(
             profiles[profile]
         }
         return withContext(NonCancellable) {
+            // Nobody gets this database any more, whatever becomes of its files.
+            database?.history?.goes()
             database?.close()
             // Only now: one whose close failed is still open, and the next try has to close it.
             synchronized(lock) { profiles -= profile }

@@ -11,6 +11,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** One change of history. A batch applies them in their order. */
 internal sealed interface HistoryChange {
@@ -58,8 +62,11 @@ class HistoryRecorder internal constructor(
     /** All of it was deleted, and the file is larger than it has to be. */
     private val onEmptied: () -> Unit = {},
 ) {
+    private val trackersWritten = MutableStateFlow(0)
+
     private val queue = KeptBatches<HistoryChange>(WriteSites.historyBatch, interval, batchSize, pause = pause) { changes ->
         writer.write { db -> for (change in changes) if (!isOfEndedPage(db, change)) apply(db, change) }
+        if (changes.any { it is HistoryChange.Trackers }) trackersWritten.update { it + 1 }
     }
 
     /**
@@ -72,6 +79,22 @@ class HistoryRecorder internal constructor(
     @Volatile
     internal var generation = 0
         private set
+
+    private val deleted = MutableStateFlow(0)
+
+    /** How many deletes are done, whoever asked for them. What was read before the last one may have what is gone. */
+    val deletes: StateFlow<Int> = deleted.asStateFlow()
+
+    /** How many batches with blocked trackers were written. */
+    val trackerWrites: StateFlow<Int> = trackersWritten.asStateFlow()
+
+    /** The profile itself goes, and its rows with it. */
+    internal fun goes() = deleted.update { it + 1 }
+
+    private suspend fun delete(rows: (Database) -> Unit) {
+        writer.write(rows)
+        goes()
+    }
 
     /** Always a new visit, also when it was read from here. */
     fun record(visit: HistoryVisit) = add(HistoryChange.Visit(visit.copy(id = null)))
@@ -125,15 +148,15 @@ class HistoryRecorder internal constructor(
      * tells anything. Writes every row of history, and with [end] the indexes anew.
      */
     internal suspend fun clear(end: Instant?, more: (Database) -> Unit) {
-        val delete = { db: Database ->
+        val rows = { db: Database ->
             if (end == null) clear(db, null) else clearUntil(db, end)
             more(db)
         }
-        if (end == null) remove(Removal(null, null, clock()), delete) else queue.after { writer.write(delete) }
+        if (end == null) remove(Removal(null, null, clock()), rows) else queue.after { delete(rows) }
         onEmptied()
     }
 
-    private suspend fun remove(removal: Removal, delete: (Database) -> Unit) {
+    private suspend fun remove(removal: Removal, rows: (Database) -> Unit) {
         // First this, then the queue: whoever tells something from here on sees it, and what was told before is still in the queue.
         synchronized(removals) {
             removals.removeAll(removal::contains)
@@ -141,7 +164,7 @@ class HistoryRecorder internal constructor(
             generation++
             if (removals.size > FixedChoices.historyRemovalsKept) removals.removeAt(0)
         }
-        queue.after(removal::covers) { writer.write(delete) }
+        queue.after(removal::covers) { delete(rows) }
     }
 
     /** One step, or a delete could come between the look and the queue. */

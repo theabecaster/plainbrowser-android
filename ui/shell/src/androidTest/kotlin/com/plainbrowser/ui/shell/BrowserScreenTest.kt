@@ -42,9 +42,11 @@ import com.plainbrowser.core.browsercore.OpenSheet
 import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageMarks
+import com.plainbrowser.core.browsercore.PageReport
 import com.plainbrowser.core.browsercore.PageSheetCell
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.PageSheetRow
+import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SiteAppearance
@@ -121,7 +123,7 @@ class BrowserScreenTest {
         override fun nextTab() { asked += "next" }
         override fun newTab() { asked += "new" }
         override fun showAllTabs() { asked += "all" }
-        override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += "$choice"; keptFor += of.address; return { asked += "seen" } }
+        override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += if (choice is SiteChoice.PrivacyReport) "PrivacyReport" else "$choice"; chosen = choice; keptFor += of.address; return { asked += "seen" } }
         override fun reloadFromOrigin() { asked += "fresh" }
         override fun history(forward: Boolean) = if (forward) ahead else behind
     }
@@ -2255,6 +2257,29 @@ class BrowserScreenTest {
         assertEquals(emptyList<String>(), asked)
     }
 
+    private var chosen: SiteChoice? = null
+    private fun BrowserScreen.saysOfReport() = onMain { siteMenu!!.withId("menu.privacyReport")!!.createAccessibilityNodeInfo().run { "$text $contentDescription" } }
+    private fun report(site: String, count: Int) = PageReport(site, PageTrackers(List(count) { "t$it.$site" }.associateWith { setOf(it) }), isPrivate = false)
+
+    /** Another page of the site, which has none, and then one of another site. */
+    @Test
+    fun theReportStaysThatOfThePageTheSheetWasOpenedFor() {
+        val its = report("example.com", 2)
+        for (other in listOf(page to report("example.com", 1), page to null, PillPage("https://example.org/") to report("example.org", 1))) {
+            withSite(site = SiteFacts(report = its)) { screen, _ ->
+                chosen = null
+                val said = screen.saysOfReport()
+                onMain { screen.show(onWebPage, other.first, site = SiteFacts(report = other.second)) }
+                frames(3)
+                assertEquals(said, screen.saysOfReport())
+                screen.pressRow("menu.privacyReport")
+                eventually("it opens", listOf("PrivacyReport", "seen")) { asked.toList() }
+                assertEquals(SiteChoice.PrivacyReport(its), chosen)
+            }
+            asked.clear()
+        }
+    }
+
     /** Chosen in time, and the page goes on while the sheet leaves. */
     @Test
     fun aChoiceDoesNotGoOnWithThePage() = withSite { screen, _ ->
@@ -2316,11 +2341,12 @@ class BrowserScreenTest {
 
     private var closeFeature: ((() -> Unit)?) -> Unit = {}
     private var menuOfFeature: PlainMenu? = null
+    private var hasGone = false
     /** What stands in the sheet of a case that needs more than one screen. */
     private var screensOfFeature: ((Context) -> SheetContent)? = null
     /** A list with a search in it. */
     private val features = FeatureSheets { name ->
-        if (name != "birds" && name != HISTORY_SHEET) null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
+        if (name != "birds" && name != HISTORY_SHEET || hasGone) null else FeatureSheet(Words.string.s_history_0e769600, Signposts.historyShow) { context, place ->
             closeFeature = place::close
             menuOfFeature = place.menu
             screensOfFeature?.invoke(context) ?: object : SheetContent {
@@ -2530,6 +2556,22 @@ class BrowserScreenTest {
             assertNull("not in the same turn: the window may get another screen in it", screen.birds())
         }
         eventually("it comes", true) { screen.birds()?.isOpen == true }
+    }
+
+    /** Nor does another sheet come in its place. */
+    @Test
+    fun aFeaturesSheetWhoseSubjectHasGoneStaysAway() = inScreen(isFirstFrameDrawn = false, arePlacesReady = false, begins = { it.sheet = OpenSheet("birds") }) { screen, frame ->
+        onMain(frame::drawn)
+        frames(10)
+        onMain {
+            hasGone = true
+            screen.arePlacesReady = true
+        }
+        frames(10)
+        onMain {
+            assertEquals(0, screen.covers().size)
+            assertTrue("and holds up nothing", screen.focusField())
+        }
     }
 
     /** More leads to the same places. */

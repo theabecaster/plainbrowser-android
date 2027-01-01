@@ -50,8 +50,10 @@ import com.plainbrowser.core.browsercore.PageFacts
 import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PagePopups
+import com.plainbrowser.core.browsercore.PageReport
 import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.PillPage
+import com.plainbrowser.core.browsercore.PrivacyReportSite
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.RecentsPicture
 import com.plainbrowser.core.browsercore.RetryWatch
@@ -102,9 +104,11 @@ import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.followLook
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import com.plainbrowser.ui.feature.sheets.PageListActions
+import com.plainbrowser.ui.feature.sheets.PageTrackersReport
 import com.plainbrowser.ui.feature.sheets.SettingsActions
 import com.plainbrowser.ui.feature.sheets.favoritesSheet
 import com.plainbrowser.ui.feature.sheets.historySheet
+import com.plainbrowser.ui.feature.sheets.privacyReportSheet
 import com.plainbrowser.ui.feature.sheets.readingListSheet
 import com.plainbrowser.ui.feature.sheets.settingsSheet
 import com.plainbrowser.ui.shell.BrowserActions
@@ -114,6 +118,7 @@ import com.plainbrowser.ui.shell.FAVORITES_SHEET
 import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
+import com.plainbrowser.ui.shell.PRIVACY_REPORT_SHEET
 import com.plainbrowser.ui.shell.PagePrompts
 import com.plainbrowser.ui.shell.READING_LIST_SHEET
 import com.plainbrowser.ui.shell.PageStateView
@@ -779,7 +784,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (isAnother) {
             unwatch()
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
-            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
+            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.trackers.map { it?.all?.count }.distinctUntilChanged()) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
         showBars()
     }
@@ -1027,6 +1032,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             if (choice is SiteChoice.Permission) return choose(choice, of)
             if (choice is SiteChoice.Popups) return null.also { allowPopups(choice.isAllowed, of) }
             if (choice is SiteChoice.PhoneSettings) return { openSettings(choice.of) }
+            if (choice is SiteChoice.PrivacyReport) return {
+                chosenReport = choice.page
+                val _ = screen.present(PRIVACY_REPORT_SHEET)
+                chosenReport = null
+            }
             val sites = services.blocking
             when (choice) {
                 is SiteChoice.Blocking -> Signposter.interval(Signposts.contentBlockingSiteToggle) { sites.blockingOff.set(of.host, isIn = !choice.isOn, isPrivate) }
@@ -1044,7 +1054,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun siteFacts(address: String?): SiteFacts {
         if (engines == null || address == null) return SiteFacts()
         val on = services.blocking.on(PageOrigin.of(address), isPrivate)
-        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, permissions = sitePermissions, popups = popups(watched?.takeIf { it.id == windows.store.selectedTabID(id) }))
+        val tab = watched?.takeIf { it.id == windows.store.selectedTabID(id) }
+        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, report = tab?.let(::reportOf), permissions = sitePermissions, popups = popups(tab))
     }
 
     /** Null: the page on screen is another one, still loads, or failed. */
@@ -1153,8 +1164,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             FAVORITES_SHEET -> FeatureSheet(Words.string.s_favorites_7a1f2a83, Signposts.favoritesEditorOpen) { context, place ->
                 favoritesSheet(context, place.name, place.menu, services.favorites(profile), PagesOf(place), profile)
             }
+            // Of the page that is there. One that has none does not come back with the window.
+            PRIVACY_REPORT_SHEET -> (chosenReport ?: watched?.let(::reportOf))?.let { page ->
+                FeatureSheet(Words.string.s_privacy_report_ba5dbbaf, Signposts.privacyReportOpen) { context, place ->
+                    privacyReportSheet(context, place.name, place.menu, PageTrackersReport(page) { services.privacyReport(profile) }) { place.close() }
+                }
+            }
             SETTINGS_SHEET -> FeatureSheet(Words.string.s_settings_74a883a0, Signposts.settingsShow) { context, place ->
-                settingsSheet(context, place.name, place.menu, services.settingsModel(), aboutPlain(), services.offersBrowser, object : SettingsActions {
+                settingsSheet(context, place.name, place.menu, services.settingsModel(), services.privacyReport(profile), aboutPlain(), services.offersBrowser, object : SettingsActions {
                     override fun askForBrowserRole() = this@BrowserActivity.askForBrowserRole()
                     override fun open(url: String) = place.close { val _ = windows.store.open(url = url, window = id, isPrivate = isPrivate) }
                     override fun done() = place.close()
@@ -1162,6 +1179,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             }
             else -> null
         }
+    }
+
+    /** From its row, only while its sheet is made: nothing else keeps what a page had stopped. */
+    private var chosenReport: PageReport? = null
+
+    private fun reportOf(tab: EngineTab): PageReport? {
+        val counted = tab.trackers.value ?: return null
+        return counted.on(tab.state.value)?.takeIf { it.count > 0 }?.let { PageReport(PrivacyReportSite.name(counted.page.host.orEmpty()), it, tab.isPrivate) }
     }
 
     private inner class PagesOf(private val sheet: SheetPlace) : PageListActions {

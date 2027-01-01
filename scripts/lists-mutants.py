@@ -59,6 +59,8 @@ STORAGE = [
     ("recorder: a title names the oldest visit", RECORDER, "ORDER BY visitedAt DESC LIMIT 1", "ORDER BY visitedAt LIMIT 1"),
     ("recorder: an empty title counts", RECORDER, "            if (change.title.isEmpty()) return\n", ""),
     ("recorder: a deleted page's picks stay", RECORDER, "            InputHistory.delete(db, url)\n", ""),
+    ("recorder: nobody hears of new trackers", RECORDER, "trackersWritten.update { it + 1 }", "Unit"),
+    ("recorder: every batch is one of trackers", RECORDER, "if (changes.any { it is HistoryChange.Trackers }) ", ""),
     ("recorder: a deleted page's site stays", RECORDER, "PrivacyReportSite.ofPage(url)?.let { PrivacyReportRows.delete(db, it) }", ""),
     ("recorder: a clear leaves the picks", RECORDER, '"historyVisit", "historyPlace", "inputHistory", "trackerBlock")', '"historyVisit", "historyPlace", "trackerBlock")'),
     ("recorder: a clear leaves words in the index", RECORDER, "                emptyIndexes(db)\n", ""),

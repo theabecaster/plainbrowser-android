@@ -75,6 +75,7 @@ import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.PageSource
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.PageTitle
+import com.plainbrowser.engine.web.PageTrackerCount
 import com.plainbrowser.engine.web.PageVisits
 import com.plainbrowser.engine.web.scripts.FormWords
 import com.plainbrowser.engine.web.scripts.FrameDocument
@@ -104,7 +105,7 @@ import org.json.JSONObject
 class WebViewPage internal constructor(
     private val app: Context, give: (WebView) -> Unit, texts: BridgeTexts, own: List<PageScript>, private val events: EngineViewEvents,
     /** Hears all that the page's scripts say, after this view. The features that answer them come with their steps. */
-    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isDebug: Boolean, private val closed: (WebViewPage) -> Unit,
+    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isPrivate: Boolean, isDebug: Boolean, private val closed: (WebViewPage) -> Unit,
 ) : EngineView {
     /** What the view takes for its window: one of its own, so that it can go to another and hold on to none. */
     private val context = MutableContextWrapper(app)
@@ -203,6 +204,7 @@ class WebViewPage internal constructor(
             override fun stopLoading() = web.stopLoading()
             override fun sendsNothing() = forms.drop()
             override fun allowed() = tell()
+            override fun judged(stays: Boolean?) = trackers.judged(stays)
             override val isLeaving get() = loads.isAwaited || underWay.isNotEmpty()
             override val mayStillCome get() = underWay.isNotEmpty() || isAhead
             override fun refused(address: String, isThere: Boolean) {
@@ -221,6 +223,10 @@ class WebViewPage internal constructor(
                 events.refused(address, isThere)
             }
         },
+    )
+
+    private val trackers: PageTrackerCount<Page> = PageTrackerCount<Page>(
+        decisions.lineage, isPrivate, MainLater(), beside = { COUNTING.launch { it() } }, main = { COUNTING.launch(Dispatchers.Main) { it() } }, judge = rules::trackers, show = events::trackers, record = events::stopped,
     )
 
     private val tries: HttpsTry<Navigation> = HttpsTry<Navigation>(secure, MainLater(), object : HttpsTry.Page {
@@ -636,6 +642,7 @@ class WebViewPage internal constructor(
         isOver = true
         wishes.over()
         decisions.close()
+        trackers.close()
         tries.over()
         WebViewCompat.removeNavigationListener(web, navigations)
         forms.drop()
@@ -768,6 +775,7 @@ class WebViewPage internal constructor(
                     loads.committed(navigation, navigation.url, navigation.page)
                     isOnErrorPage = false
                     progress.came()
+                    trackers.committed(navigation.url, navigation.page)
                     decisions.committed(navigation.url, navigation.isHistory)
                     if (failures.shown != null) brokeOff()
                 }
@@ -781,7 +789,10 @@ class WebViewPage internal constructor(
             tell()
         }
 
-        override fun onPageDeleted(page: Page) = loads.gone(page)
+        override fun onPageDeleted(page: Page) {
+            loads.gone(page)
+            trackers.gone(page)
+        }
     }
 
     private inner class Client : WebViewClient() {
@@ -861,7 +872,7 @@ class WebViewPage internal constructor(
                 // Here and now: a word to the main thread may come after the end of a quick navigation.
                 answers.requested(address, isForm = request.method == "POST")
             }
-            val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, decisions.lineage::sourceOf)
+            val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, { trackers.stopped(it, asked.headers) }, decisions.lineage::sourceOf)
             return if (stops) refused(asked) else null
         }
 
@@ -982,6 +993,9 @@ private val PAGES = setOf(OutsideLinks.Kind.Web, OutsideLinks.Kind.InPage)
 
 /** For the page rules, one question after the other. */
 private val ASKING = Dispatchers.Default.limitedParallelism(1)
+
+/** Apart from [ASKING]: the first count reads files of some megabytes, and no page waits for that. It outlives the view of a regular tab, whose last trackers are told when it has gone. */
+private val COUNTING = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
 
 /**
  * In two halves. After a frozen process wakes, the first one may be over at once, before the engine has posted a begin that waited. That has the second half to be told.

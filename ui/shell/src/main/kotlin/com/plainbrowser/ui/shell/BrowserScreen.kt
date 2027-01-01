@@ -370,7 +370,8 @@ class BrowserScreen(
         this.page = page.copy(isPrivate = context.isPrivateLook)
         apply()
         if (!isSameSite()) return
-        siteShown = site
+        // Another page of the site has trackers of its own, and the row goes on saying what it opens.
+        siteShown = site.copy(report = siteShown.report)
         if (siteOpening?.isOpen == true) lazyMenu.value.change(siteMenu())
     }
 
@@ -1172,6 +1173,8 @@ class BrowserScreen(
         val was = waiting ?: return
         val feature = features.of(was.id)
         if (feature != null) return open(was.id, feature)
+        // What it was about has gone.
+        if (was.id != SHEET) { waiting = null; return }
         // The field that came back may lie under it.
         openWithMarks(SheetStop.entries.firstOrNull { it.name == was.stop } ?: more.stops.first()) { waiting === was }
     }
@@ -1387,9 +1390,11 @@ class BrowserScreen(
 
     /** A step of the zoom shows in the open menu. Any other choice is saved at once as well, and seen and felt when the sheet has gone. */
     private fun siteChosen(choice: SiteChoice) {
-        val then = if (isSameSite()) actions.site(choice, siteOf) else null
+        // A report says itself whose it is.
+        fun isMeant() = choice is SiteChoice.PrivacyReport || isSameSite()
+        val then = if (isMeant()) actions.site(choice, siteOf) else null
         fun act() {
-            if (!isSameSite()) return
+            if (!isMeant()) return
             choice.haptic?.let(Haptics::play)
             then?.invoke()
         }

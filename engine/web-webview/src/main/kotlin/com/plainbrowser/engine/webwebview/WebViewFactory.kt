@@ -95,7 +95,7 @@ class WebViewFactory(
     /** @param own other scripts than those of a regular tab */
     internal fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
         val texts = checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }
-        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isDebug, closed = { pages -= it }).also {
+        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isPrivate, isDebug, closed = { pages -= it }).also {
             pages += it
             settleTimers()
         }

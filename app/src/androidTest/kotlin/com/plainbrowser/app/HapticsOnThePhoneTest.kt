@@ -179,8 +179,8 @@ class HapticsOnThePhoneTest {
      * @param path where its page is
      * @param key what a browser has to send as its authorization
      */
-    internal class Site(private val page: String, at: Int = 0, private val path: String = "/", private val key: String? = null) : AutoCloseable {
-        private val socket = ServerSocket(at, 50, InetAddress.getByName("127.0.0.1"))
+    internal class Site(private val page: String, at: Int = 0, private val path: String = "/", private val key: String? = null, host: String = "127.0.0.1") : AutoCloseable {
+        private val socket = ServerSocket(at, 50, InetAddress.getByName(host))
         val port = socket.localPort
 
         /** So often was its page asked for. */

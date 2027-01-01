@@ -91,6 +91,7 @@ import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
 import com.plainbrowser.ui.feature.sheets.HistoryFailure
 import com.plainbrowser.ui.feature.sheets.HistoryModel
+import com.plainbrowser.ui.feature.sheets.PrivacyReportModel
 import com.plainbrowser.ui.feature.sheets.ReadingListModel
 import com.plainbrowser.ui.feature.sheets.SettingsModel
 import java.net.InetAddress
@@ -428,6 +429,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     /** For one opening of the History screen. A delete goes on when the window has gone. */
     internal fun history(profile: ProfileID?) = HistoryModel(HistoryOfProfile(visits::flush) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure)) { Haptics.play(HapticKind.Success) }
     private val historyFailures = HashMap<ProfileID?, HistoryFailure>()
+
+    /** For one opening of the report. @param profile as in [history] */
+    internal fun privacyReport(profile: ProfileID?) = PrivacyReportModel(PrivacyReportOfProfile(visits::flush) { core().databases.database(checkNotNull(profile) { "no window" }) }, main)
 
     /** A window leaves the screen, and Plain may end at any moment. */
     internal fun writeOwed() {

@@ -385,6 +385,9 @@ val FixedChoices.messagesDeletionsNotHere get() = 1000
  */
 val FixedChoices.pageSheetChipScale get() = 0.85f
 
+/** So many letters of the hosts under a tracker's name are there at most, about forty hosts: a page can ask hundreds, and all of them are laid out before the sheet shows. */
+val FixedChoices.trackerHostsShown get() = 1000
+
 /** How long the caret of a field in Compose is there, and then away. Android's own fields, the address among them, take the same half second. */
 val FixedChoices.caretBlink get() = 500.milliseconds
 

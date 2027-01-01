@@ -123,8 +123,10 @@ class PageSheetModelTests {
         assertEquals("SwapPanes ClosePane SidePane", built(start.copy(canSplit = true, isSplit = true, canShowSidePane = true, usesTopBar = true)).said().first(), "an empty pane too")
     }
 
+    private val report = PageReport("news.test", PageTrackers(mapOf("t.example" to setOf("t.example"))), isPrivate = false)
+
     @Test fun theSitesRows() {
-        val site = SiteFacts(wasOpenedAnyway = true, blockedTrackers = 3, popups = false, permissions = mapOf(SitePermission.Camera to SitePermissionValue.ALLOWED))
+        val site = SiteFacts(wasOpenedAnyway = true, report = report, popups = false, permissions = mapOf(SitePermission.Camera to SitePermissionValue.ALLOWED))
         val zoom = listOf(SiteSettingsItem.ZoomOut, SiteSettingsItem.ZoomReset, SiteSettingsItem.ZoomIn)
         val all = listOf(
             SiteSettingsItem.DesktopSite, SiteSettingsItem.Blocking, SiteSettingsItem.OpenedPages, SiteSettingsItem.PrivacyReport, SiteSettingsItem.CookieBanners, SiteSettingsItem.Appearance,
@@ -157,6 +159,9 @@ class PageSheetModelTests {
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {
         assertEquals(listOf(listOf(SiteSettingsItem.Blocking)), today(page).siteSettings)
+        fun rows(site: SiteFacts) = PageSheetModel.of(ControlRules(page), PageSheetFacts(site = site)).siteSettings.flatten()
+        assertEquals(listOf(SiteSettingsItem.Blocking, SiteSettingsItem.PrivacyReport), rows(SiteFacts(report = report)))
+        assertEquals(listOf(SiteSettingsItem.Blocking), rows(SiteFacts(isBlocking = false, report = report)))
         assertEquals(listOf("NewTab AllTabs", "History ReadingList Favorites Settings"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
         val sheet = PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { it == SiteSettingsItem.DesktopSite })
         assertEquals(listOf("SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())

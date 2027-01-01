@@ -308,6 +308,39 @@ class HistoryRecorderTests {
         assertEquals(0, it.database.count("trackerBlock"))
     }
 
+    /** Whoever shows what was read before reads again. */
+    @Test fun eachDeleteIsToldOnceItIsDoneAndNothingElseIs() = recording {
+        suspend fun told(act: suspend HistoryRecorder.() -> Unit): Int {
+            val before = it.recorder.deletes.value
+            it.recorder.act()
+            return it.recorder.deletes.value - before
+        }
+        suspend fun stops() { it.recorder.recordTrackers(listOf("t.example"), "a.test"); it.recorder.flush() }
+        assertEquals(0, told { stops() })
+        assertEquals(1, told { deleteHistory("https://a.test/") })
+        assertEquals(1, told { clearHistory(t0 - 1.hours) })
+        assertEquals(1, told { clearHistory() })
+        assertEquals(1, told { clear(null) {} })
+        assertEquals(1, told { clear(t0) {} })
+        it.now += 1.seconds
+        stops()
+        it.database.writer.write { db -> db.execute("CREATE TEMP TRIGGER kept BEFORE DELETE ON main.trackerBlock BEGIN SELECT RAISE(ABORT, 'no'); END") }
+        assertEquals(0, told { val _ = assertThrowsSuspending<Exception> { clearHistory() } }, "one that failed has deleted nothing")
+    }
+
+    @Test fun aBatchWithTrackersIsToldOnceItIsWritten() = recording {
+        suspend fun told(act: HistoryRecorder.() -> Unit): Int {
+            val before = it.recorder.trackerWrites.value
+            it.recorder.act()
+            assertEquals(before, it.recorder.trackerWrites.value, "not before it is in the database")
+            it.recorder.flush()
+            return it.recorder.trackerWrites.value - before
+        }
+        assertEquals(1, told { for (host in listOf("a.test", "b.test")) recordTrackers(listOf("t.example"), host) })
+        assertEquals(0, told { recordTitle("A", "https://a.test/") }, "no page brings the reports to read again")
+        assertEquals(0, told { }, "nor does a read that found nothing to write")
+    }
+
     @Test fun deletingAPageRemovesItsSite() = recording {
         for (host in listOf("news.test", "other.test")) it.recorder.recordTrackers(listOf("a.example"), host)
         it.recorder.flush()

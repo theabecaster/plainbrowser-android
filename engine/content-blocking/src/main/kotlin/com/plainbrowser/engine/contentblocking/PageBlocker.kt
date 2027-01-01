@@ -16,8 +16,8 @@ import java.util.concurrent.TimeUnit
  * The blocker as pages and workers ask it, with what the person chose for their sites. One for the process, any thread. Whoever asks before [prepare] is done waits for it,
  * so that no page of a launch goes out unblocked. Only the main thread never waits.
  */
-class PageBlocker internal constructor(private val blocker: Blocker, val choices: BlockingChoices, private val now: Now = Now(), private val isMain: () -> Boolean) {
-    constructor(assets: AssetManager, choices: BlockingChoices) : this(Blocker(AssetRuleFiles(assets), quietWorker()), choices, isMain = { Looper.getMainLooper().isCurrentThread })
+class PageBlocker internal constructor(private val blocker: Blocker, val choices: BlockingChoices, private val now: Now = Now(), /** Names what was stopped, for the Privacy Report. */ val judge: TrackerJudge, private val isMain: () -> Boolean) {
+    constructor(assets: AssetManager, choices: BlockingChoices) : this(Blocker(AssetRuleFiles(assets), quietWorker()), choices, judge = TrackerJudge(AssetRuleFiles(assets)), isMain = { Looper.getMainLooper().isCurrentThread })
 
     internal enum class Rules { AWAITED, ABSENT, THERE }
 

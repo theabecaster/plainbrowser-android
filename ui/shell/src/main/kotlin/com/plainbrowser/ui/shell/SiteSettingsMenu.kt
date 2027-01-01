@@ -52,8 +52,8 @@ internal class SiteSettingsMenu(private val words: MenuWords, private val choose
         SiteSettingsItem.DesktopSite -> listOf(switch(item, string.s_desktop_site_c0a65b60, Glyph.DesktopSite, site.isDesktop, SiteChoice::Desktop))
         SiteSettingsItem.Blocking -> listOf(switch(item, string.s_content_blocking_d84d1295, Glyph.ContentBlocking, site.isBlocking, SiteChoice::Blocking))
         SiteSettingsItem.OpenedPages -> listOf(row(item.id, string.s_open_blocked_pages_48a5fcd7, Glyph.OpenBlockedPages, SiteChoice.ForgetOpenedPages, isOn = true))
-        SiteSettingsItem.PrivacyReport -> listOf(
-            row(item.id, string.s_privacy_report_ba5dbbaf, Glyph.PrivacyReport, SiteChoice.PrivacyReport, words.count(plurals.s_trackers_blocked_926d87a1, site.blockedTrackers)),
+        SiteSettingsItem.PrivacyReport -> listOfNotNull(
+            site.report?.let { row(item.id, string.s_privacy_report_ba5dbbaf, Glyph.PrivacyReport, SiteChoice.PrivacyReport(it), words.count(plurals.s_trackers_blocked_926d87a1, it.trackers.count)) },
         )
         SiteSettingsItem.CookieBanners ->
             listOf(switch(item, string.s_cookie_banner_blocking_f59015c9, Glyph.CookieBanners, rules.cookieBanners != CookieBannersItem.TurnOn, SiteChoice::CookieBanners))

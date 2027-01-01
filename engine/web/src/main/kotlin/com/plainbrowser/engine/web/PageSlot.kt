@@ -11,6 +11,13 @@ import com.plainbrowser.engine.web.scripts.HeldPopup
 internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Boolean, private val later: Later, private val pool: EnginePool) : EngineViewEvents {
     /** Null for the warm one. */
     var tab: EngineTab? = null
+        set(value) {
+            field = value
+            if (value != null) owner = value
+        }
+
+    /** [tab], also when the view has been closed. */
+    private var owner: EngineTab? = null
     private val asks = PageAsks(pool.shell, { window?.isSeen == true }, ::shown)
     private val exits = PageExits(pool.clock, pool.shell, asks, ::shown)
     private val popups = HeldPopups(
@@ -110,6 +117,8 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun placed(place: PagePlace, origin: String, isAsked: Boolean) { if (!isOver) tab?.placed(place, origin, isAsked) }
     override fun visited(address: String, title: String) { if (!isOver) tab?.visited(address, title) }
     override fun named(address: String, title: String) { if (!isOver) tab?.named(address, title) }
+    override fun trackers(of: TrackersOfPage) { if (!isOver) tab?.counts(of) }
+    override fun stopped(trackers: StoppedTrackers) { owner?.stopped(trackers) }
     override fun followsLink() = exits.wentOn()
     override fun leavesPlain(address: String, hasGesture: Boolean, isMainFrame: Boolean) {
         val tab = tab

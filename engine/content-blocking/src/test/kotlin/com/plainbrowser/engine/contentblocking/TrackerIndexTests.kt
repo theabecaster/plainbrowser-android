@@ -1,5 +1,6 @@
 package com.plainbrowser.engine.contentblocking
 
+import com.plainbrowser.core.browsercore.BlockedLoad
 import com.plainbrowser.core.browsercore.BlockedTracker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.JsonText
@@ -177,17 +178,17 @@ class TrackerIndexTests {
         val opened = mutableListOf<String>()
         val judge = TrackerJudge { opened += it; files.open(it) }
         val load = listOf(loads[LoadKind.IMAGE]!!, BlockedLoad.of("https://other.example/", LoadKind.IMAGE, BlockDecision.NETWORK)!!)
-        assertEquals(emptyList<BlockedTracker>(), judge.trackers(load, PageOrigin.unknown))
+        assertEquals(listOf(null, null), judge.trackers(load, PageOrigin.unknown))
         assertEquals(emptyList<String>(), opened)
-        repeat(2) { assertEquals(listOf(BlockedTracker("ads.example", "ads.example")), judge.trackers(load, PageOrigin.of("https://news.test/a"))) }
+        repeat(2) { assertEquals(listOf(BlockedTracker("ads.example", "ads.example"), null), judge.trackers(load, PageOrigin.of("https://news.test/a"))) }
         assertEquals(listOf(TrackerJudge.TRACKERS, TrackerJudge.EXCEPTIONS), opened)
     }
 
     @Test fun `the judge knows a secure page, and counts nothing without its files`() {
         val load = listOf(BlockedLoad.of("http://ads.example/a", LoadKind.IMAGE, BlockDecision.NETWORK)!!)
-        assertEquals(0, TrackerJudge(files).trackers(load, PageOrigin.of("https://news.test/")).size)
-        assertEquals(0, TrackerJudge(files).trackers(load, PageOrigin.of("HTTPS://news.test/")).size)
-        assertEquals(1, TrackerJudge(files).trackers(load, PageOrigin.of("http://news.test/")).size)
-        assertEquals(0, TrackerJudge { throw FileNotFoundException(it) }.trackers(load, PageOrigin.of("http://news.test/")).size)
+        assertEquals(0, TrackerJudge(files).trackers(load, PageOrigin.of("https://news.test/")).filterNotNull().size)
+        assertEquals(0, TrackerJudge(files).trackers(load, PageOrigin.of("HTTPS://news.test/")).filterNotNull().size)
+        assertEquals(1, TrackerJudge(files).trackers(load, PageOrigin.of("http://news.test/")).filterNotNull().size)
+        assertEquals(0, TrackerJudge { throw FileNotFoundException(it) }.trackers(load, PageOrigin.of("http://news.test/")).filterNotNull().size)
     }
 }

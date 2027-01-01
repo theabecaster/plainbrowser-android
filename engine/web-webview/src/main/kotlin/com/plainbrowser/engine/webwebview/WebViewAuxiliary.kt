@@ -68,7 +68,7 @@ internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Uni
             }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val asked = Asked(request)
-                val stops = LocalAddress.isRefused(asked.address) || if (request.isForMainFrame) stopsPage(asked.address) else rules.stops(asked, lineage::sourceOf)
+                val stops = LocalAddress.isRefused(asked.address) || if (request.isForMainFrame) stopsPage(asked.address) else rules.stops(asked, source = lineage::sourceOf)
                 return if (stops) refused(asked) else null
             }
 

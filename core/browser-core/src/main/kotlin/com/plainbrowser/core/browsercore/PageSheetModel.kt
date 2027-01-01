@@ -70,7 +70,7 @@ enum class SiteSettingsItem(val id: String, val waitsFor: String? = null) {
     DesktopSite("menu.desktopSite", "02 7.14"),
     Blocking("menu.blocking"),
     OpenedPages("menu.openedPages"),
-    PrivacyReport("menu.privacyReport", "02 7.8"),
+    PrivacyReport("menu.privacyReport"),
     CookieBanners("menu.cookieBanners", "02 7.12"),
     Appearance("menu.pageAppearance", "02 7.14"),
     Popups("menu.popups"),
@@ -107,11 +107,12 @@ data class PageSheetFacts(
 /**
  * What a site's rows need beside [ControlRules].
  *
+ * @property report null: no tracker was stopped on the page
  * @property popups whether the site may open them; null: it never tried
  * @property permissions what it asked for
  */
 data class SiteFacts(
-    val zoom: Double = PageZoom.ACTUAL_SIZE, val isDesktop: Boolean = false, val isBlocking: Boolean = true, val wasOpenedAnyway: Boolean = false, val blockedTrackers: Int = 0,
+    val zoom: Double = PageZoom.ACTUAL_SIZE, val isDesktop: Boolean = false, val isBlocking: Boolean = true, val wasOpenedAnyway: Boolean = false, val report: PageReport? = null,
     val appearance: SiteAppearance = SiteAppearance(), val popups: Boolean? = null, val permissions: Map<SitePermission, SitePermissionValue> = emptyMap(),
 )
 
@@ -222,7 +223,7 @@ data class PageSheetModel(
                 if (rules.blockingToggle) {
                     add(SiteSettingsItem.Blocking)
                     if (site.isBlocking && site.wasOpenedAnyway) add(SiteSettingsItem.OpenedPages)
-                    if (site.isBlocking && site.blockedTrackers > 0) add(SiteSettingsItem.PrivacyReport)
+                    if (site.isBlocking && site.report != null) add(SiteSettingsItem.PrivacyReport)
                 }
                 if (rules.cookieBanners != CookieBannersItem.Hidden) add(SiteSettingsItem.CookieBanners)
                 if (rules.pageAppearanceMenu) add(SiteSettingsItem.Appearance)

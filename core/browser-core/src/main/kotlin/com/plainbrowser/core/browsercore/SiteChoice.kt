@@ -26,7 +26,8 @@ sealed class SiteChoice(val haptic: HapticKind? = HapticKind.Selection) {
     data class Blocking(val isOn: Boolean) : SiteChoice()
     /** The pages that were opened although Plain blocks them are blocked again. */
     data object ForgetOpenedPages : SiteChoice()
-    data object PrivacyReport : SiteChoice(null)
+    /** That of the page that the sheet was opened for, also when the tab has gone on. */
+    data class PrivacyReport(val page: PageReport) : SiteChoice(null)
     data class CookieBanners(val isOn: Boolean) : SiteChoice()
     data class Appearance(val pick: PageAppearance) : SiteChoice()
     data object AppearanceForAllSites : SiteChoice()

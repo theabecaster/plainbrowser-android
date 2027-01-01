@@ -21,7 +21,9 @@ import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.PageAppearance
+import com.plainbrowser.core.browsercore.PageReport
 import com.plainbrowser.core.browsercore.PageSheetItem
+import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.SiteAppearance
 import com.plainbrowser.core.browsercore.SiteFacts
@@ -139,7 +141,7 @@ class BarPicturesTest {
 
     private val more = FakeMore(isThere = null, high = 700, builds = SiteSettingsItem.entries.toSet())
     private val site = SiteFacts(
-        zoom = 1.15, wasOpenedAnyway = true, blockedTrackers = 7, popups = false, appearance = SiteAppearance(PageAppearance.Dark, isOwn = true),
+        zoom = 1.15, wasOpenedAnyway = true, report = PageReport("news.example", PageTrackers(List(7) { "t$it.example" }.associateWith { setOf(it) }), isPrivate = false), popups = false, appearance = SiteAppearance(PageAppearance.Dark, isOwn = true),
         permissions = mapOf(SitePermission.Camera to SitePermissionValue.ALLOWED, SitePermission.Location to SitePermissionValue.OFF_IN_SETTINGS),
     )
 

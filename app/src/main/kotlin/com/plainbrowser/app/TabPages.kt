@@ -1,13 +1,16 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
+import com.plainbrowser.engine.web.StoppedTrackers
 import com.plainbrowser.engine.web.TabVisits
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -20,7 +23,10 @@ import kotlinx.coroutines.launch
  * @param isOfNow the tab was opened in this process. The page of any other one comes back, and is no visit
  */
 class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, private val visits: Visits, private val links: AppLinks, private val states: TabStates, private val isOfNow: (TabStore, TabID) -> Boolean = { store, id -> id in store.madeTabIDs }) {
-    private class Open(val tab: EngineTab, val told: Job)
+    private class Open(val tab: EngineTab, val told: Job, val last: Last)
+
+    /** The stored tab as it was when it was closed: its page may have something to say after that. */
+    private class Last { var entry: TabEntry? = null }
 
     /** Those with a load that the person typed, until its visit or its end. */
     private val typed = HashSet<TabID>()
@@ -38,12 +44,13 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
     /** At the beginning, and when another store has taken the place of the last one. */
     fun follow(next: TabStore) {
         stop()
+        val before = if (::store.isInitialized) store.tabs else emptyMap()
         store = next
         stop = next.observe { _, change ->
-            change.tabs.forEach { if (it.closed) close(it.id) }
+            change.tabs.forEach { if (it.closed) close(it.id, it.before) }
             if (change.tabs.any { it.closed }) endPrivateSession()
         }
-        open.keys.filter { it !in next.tabs }.forEach(::close)
+        open.keys.filter { it !in next.tabs }.forEach { close(it, before[it]) }
         endPrivateSession()
     }
 
@@ -91,6 +98,7 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
 
     private fun listen(tab: EngineTab, comesBack: Boolean = false) {
         val id = tab.id
+        val last = Last()
         tab.visits = object : TabVisits {
             override fun visited(address: String, title: String) {
                 seen += id
@@ -101,6 +109,7 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
             }
 
             override fun named(address: String, title: String) { store.tabs[id]?.let { visits.named(it, address, title) } }
+            override fun stopped(trackers: StoppedTrackers) { (last.entry ?: store.tabs[id])?.let { visits.stopped(it, trackers) } }
         }
         val told = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             tab.state.collect {
@@ -110,7 +119,7 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
                 store.updatePage(id, address, title.ifEmpty { null })
             }
         }
-        open[id] = Open(tab, told)
+        open[id] = Open(tab, told, last)
         states.follow(tab, comesBack)
     }
 
@@ -121,10 +130,11 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         if (kind == VisitKind.Typed && tab.state.value.isLoading) typed += id else typed -= id
     }
 
-    private fun close(id: TabID) {
+    private fun close(id: TabID, entry: TabEntry?) {
         typed -= id
         val _ = links.done(id)
         val gone = open.remove(id) ?: return
+        gone.last.entry = entry
         gone.told.cancel()
         states.closed(id)
         pool.close(gone.tab)

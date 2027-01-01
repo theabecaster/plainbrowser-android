@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "report"
 """
 import pathlib
 import sys
@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
-HISTORY, LATER, TRIED, SETTINGS = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt"
+HISTORY, LATER, TRIED, SETTINGS, REPORT = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "PrivacyReportModel.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -79,6 +79,17 @@ BREAKS = [
     ("settings: an empty field is filled again", SETTINGS, "typed ?: customEngine?.template.orEmpty()", "typed?.ifEmpty { null } ?: customEngine?.template.orEmpty()"),
     ("settings: what another window saves is not heard", SETTINGS, "source.current.collect { show() }", "show()"),
     ("settings: it follows for ever", SETTINGS, "follows?.cancel()", "Unit"),
+    ("report: an old answer lands on a new one", REPORT, "            ensureActive()\n", ""),
+    ("report: a screen that has gone listens on", REPORT, "    fun close() {\n        follows?.cancel()\n", "    fun close() {\n"),
+    ("report: what was deleted stays until the next answer", REPORT, "if (deletes != null && it != deletes) shown.value = PrivacyReportState()", "Unit"),
+    ("report: a delete brings no new read", REPORT, "                    readAgain()\n", "                    if (read == null) readAgain()\n"),
+    ("report: what was added empties the screen", REPORT, "if (deletes != null && it != deletes)", "if (deletes != null)"),
+    ("report: a private page leads to the days", REPORT, "if (page.isPrivate) null else days()", "days()"),
+    ("report: every host is named", REPORT, "hosts.length <= 2 * half", "true"),
+    ("report: a failed read is an empty report", REPORT, "catch (_: Exception) { PrivacyReportState(hasFailed = true) }", "catch (_: Exception) { PrivacyReportState(PrivacyReportSummary.empty) }"),
+    ("report: old rows stay under a failure", REPORT, "catch (_: Exception) { PrivacyReportState(hasFailed = true) }", "catch (_: Exception) { shown.value.copy(hasFailed = true) }"),
+    ("report: the tracker's own name is a host beside it", REPORT, "it != tracker && ", ""),
+    ("report: www. says more", REPORT, ' && it != "www.$tracker"', ""),
 ]
 
-sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], REPORT: ["PrivacyReportModelTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

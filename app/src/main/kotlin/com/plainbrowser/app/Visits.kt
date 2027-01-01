@@ -6,6 +6,7 @@ import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.isRecordable
 import com.plainbrowser.core.storage.HistoryRecorder
 import com.plainbrowser.core.storage.HistoryVisit
+import com.plainbrowser.engine.web.StoppedTrackers
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Clock
@@ -69,6 +70,14 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
         if (typed.isBlank() || !isKept(tab, address)) return
         val at = now()
         tell(tab.profileID) { it.recordPick(typed, address, at) }
+    }
+
+    /** For the Privacy Report, which a private tab is in no more than in the history. */
+    fun stopped(tab: TabEntry, trackers: StoppedTrackers) {
+        if (tab.isPrivate) return
+        // One change for each time: a clear between two of them takes the older one alone.
+        val byTime = trackers.trackers.entries.groupBy({ it.value }, { it.key })
+        tell(tab.profileID) { for ((at, names) in byTime) it.recordTrackers(names, trackers.host, at) }
     }
 
     private fun isKept(tab: TabEntry, address: String) = !tab.isPrivate && isRecordable(address)

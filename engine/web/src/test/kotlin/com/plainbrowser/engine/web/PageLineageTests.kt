@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import com.plainbrowser.engine.web.PageLineage.Arrival
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -105,5 +106,57 @@ class PageLineageTests {
         pages.refused(b, asked(b))
         pages.refused(a, older)
         assertEquals(Arrival.Refused, pages.committed(b), "the newer refusal stands")
+    }
+
+    private fun owner(vararg headers: Pair<String, String>) = pages.pageOf(headers.toMap())?.run { origin.address to (navigation != null) }
+
+    /** What is counted of a page is what its own document asked for. */
+    @Test fun aLoadIsOfADocumentOrOfNone() {
+        assertNull(owner(), "no page is there")
+        commit(a)
+        assertEquals("https://a.example/" to false, owner())
+        assertEquals("https://a.example/" to false, owner("Referer" to a))
+        assertNull(owner("Referer" to "https://frame.example/"))
+        pages.began(b)
+        assertNull(owner(), "either page's")
+        assertEquals("https://b.example/" to true, owner("Referer" to b))
+        assertEquals("https://a.example/" to false, owner("Referer" to a))
+        assertNull(owner("Referer" to "https://frame.example/"))
+        pages.began("https://a.example/next")
+        assertEquals("https://a.example/" to true, owner())
+        assertEquals("https://a.example/" to true, owner("Referer" to a))
+        pages.requested("https://a.example/form")
+        assertNull(owner(), "the page that comes may be of any site")
+    }
+
+    /** Told by each way, when the lineage knows it already. */
+    @Test fun eachChangeOfWhatIsOnItsWayIsTold() {
+        val told = mutableListOf<Int?>()
+        pages.moved = { told += pages.coming?.navigation }
+        pages.began(a)
+        pages.began(b)
+        val second = pages.coming?.navigation
+        pages.hop(a)
+        assertEquals(3 to second, told.size to told.last(), "a redirect too")
+        pages.ended()
+        pages.requested(b)
+        assertEquals(5, told.size)
+        pages.requested(b)
+        assertEquals(5, told.size, "the request of one that is known")
+        pages.committed(b)
+        assertEquals(6 to null, told.size to told.last())
+    }
+
+    @Test fun eachNavigationHasItsNumber() {
+        assertNull(pages.coming?.navigation)
+        pages.began(a)
+        val first = pages.coming?.navigation
+        assertNotNull(first)
+        pages.hop(b)
+        assertEquals(first, pages.coming?.navigation)
+        pages.began(a)
+        assertNotEquals(first, pages.coming?.navigation)
+        pages.committed(a)
+        assertNull(pages.coming?.navigation)
     }
 }

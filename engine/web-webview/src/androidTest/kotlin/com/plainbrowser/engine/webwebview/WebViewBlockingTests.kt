@@ -8,6 +8,7 @@ import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
+import com.plainbrowser.core.browsercore.BlockedLoad
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SiteOverlay
@@ -84,7 +85,7 @@ class WebViewBlockingTests {
      * A page that asks for each of [LOADS] and then has the title "done", and a worker that asks for the same once it is told to, or once somebody opens `/plain?wake`. A worker that is to
      * be `nameless` sends no `Referer`.
      */
-    private fun site(at: Int = 0) = TestSite(at = at, onward = { when (it) { "/onward" -> 302 to LISTED; "/mailed" -> 302 to "mailto:heron@plain.invalid"; else -> if (it.startsWith("/sent?")) 307 to it.substringAfter('?') else null } }, answer = { path ->
+    private fun site(at: Int = 0, isOnTheNetwork: Boolean = false) = TestSite(at = at, isOnTheNetwork = isOnTheNetwork, onward = { when (it) { "/onward" -> 302 to LISTED; "/mailed" -> 302 to "mailto:heron@plain.invalid"; else -> if (it.startsWith("/sent?")) 307 to it.substringAfter('?') else null } }, answer = { path ->
         when (path.substringBefore('?')) {
             "/worker.js" -> WordSite.raw("200 OK", "/* */ const ask = async (word) => { for (const a of [...$ASKED, '$OVER']) await fetch(a + '?worker' + word, word.startsWith('nameless') ? { referrerPolicy: 'no-referrer' } : {}).catch(() => 0); }; " +
                 "onfetch = (e) => { if (e.request.url.includes('?through')) e.respondWith(fetch(e.request)); if (e.request.url.endsWith('?opened')) e.respondWith(fetch(e.request).then((r) => new Response('<title>done, ' + r.status + ' by the worker</title>', { headers: { 'Content-Type': 'text/html' } }))); const word = e.request.url.split('/plain?')[1]; if (word && word.startsWith('wake')) e.waitUntil(ask(word)); }; onmessage = (e) => e.waitUntil(e.data === 'sees' ? fetch('$AD?sees').then((r) => r.status, (x) => x.name).then((w) => e.source.postMessage(w)) : ask(e.data).then(() => e.source.postMessage(0)));", "Cache-Control: no-store")
@@ -104,6 +105,8 @@ class WebViewBlockingTests {
             "/quiet" -> "<!doctype html><meta name=referrer content=no-referrer><script src='$AD?$word'></script><title>done $word</title>"
             "/named" -> "<!doctype html><script src='$AD?$word'></script><title>done $word</title>"
             "/around" -> "<title>around</title><script>const f = document.createElement('iframe'); f.src = 'http://localhost:' + location.port + '/named?$word'; f.onload = () => { document.title = 'done'; }; document.documentElement.append(f);</script>"
+            "/tracked" -> "<title>tracked</title><script src='$GTM'></script><img src='$GTM'><script>const f = document.createElement('iframe'); f.src = 'http://$ALLOWED:' + location.port + '/frame'; document.documentElement.append(f);</script>"
+            "/frame" -> "<title>frame</title><script src='$FRAMED' onerror='fetch(\"/frame-stopped\")'></script>"
             "/form" -> "<title>form</title><meta name=viewport content='width=device-width'><form method=post action='/sent?$word'><button style='position:fixed;inset:0;width:100%;height:100%'>Send</button></form>"
             "/link" -> "<title>link</title><meta name=viewport content='width=device-width'><a href='$LISTED' style='position:fixed;inset:0'>Go</a>"
             "/plain" -> "<title>plain</title><p>A page."
@@ -132,6 +135,33 @@ class WebViewBlockingTests {
             stored[1] += "localhost"
             page.isDone(told, "${site.here}/page?none")
             assertEquals(LOADS, site.wentOut("none"))
+            page.close()
+        }
+    }
+
+    /** What the page's own document asks for counts, once for each address. A frame's loads do not, and a page that comes back from the cache has its count again. */
+    @Test fun theTrackersOfAPageAreCounted() = run {
+        site(isOnTheNetwork = true).use { site ->
+            val told = Told()
+            val page = page(told)
+            suspend fun comes(path: String) {
+                page.load("http://$COUNTED:${site.port}$path")
+                until("$path is there") { told.now.run { address == "http://$COUNTED:${site.port}$path" && !isLoading } }
+            }
+            comes("/tracked")
+            until("it is counted") { told.stopped.isNotEmpty() }
+            until("what its frame asks for is stopped too") { site.count("/frame-stopped") == 1 }
+            still()
+            val count = told.trackers.last()
+            assertEquals(mapOf("googletagmanager.com" to setOf("www.googletagmanager.com")), count.all.hosts)
+            assertEquals(listOf(setOf("googletagmanager.com") to COUNTED), told.stopped.map { it.trackers.keys to it.host })
+            comes("/plain")
+            assertEquals("the next page has none", 0, told.trackers.last().all.count)
+            page.goBack()
+            until("the page is back") { told.now.run { title == "tracked" && !isLoading } }
+            until("with its count") { told.trackers.last().all == count.all }
+            still()
+            assertEquals("it came from the cache, and nothing is recorded twice", 1 to 1, site.count("/tracked") to told.stopped.size)
             page.close()
         }
     }
@@ -252,7 +282,7 @@ class WebViewBlockingTests {
         class Rules(private val pages: Boolean) : PageRules {
             override val hasAny = true
             override fun stops(address: String) = pages
-            override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?) = !pages
+            override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?, counts: (BlockedLoad) -> Unit) = !pages
         }
         fun answer(destination: String, pages: Boolean) = WebViewWorkers(Rules(pages)).shouldInterceptRequest(Request(destination))?.let { if (it.statusCode == 403) "empty" else "error" }
         assertEquals("a frame, by the rules for loads", listOf("empty", "empty"), listOf("iframe", "frame").map { answer(it, pages = false) })
@@ -491,5 +521,12 @@ class WebViewBlockingTests {
         const val ALLOWED = "allowed.localhost"
         val ASKED = LOADS.joinToString(prefix = "[", postfix = "]") { "'$it'" }
         const val LISTED = "https://ad.doubleclick.net/ddm/clk/1"
+
+        /** A page on this device that the report counts. It leaves out `localhost` with all names below it, and 127.0.0.1. */
+        const val COUNTED = "127.0.0.2"
+
+        /** Each of a tracker that the report knows. None goes out. */
+        const val GTM = "https://www.googletagmanager.com/gtm.js?id=GTM-PLAINTEST"
+        const val FRAMED = "https://sb.scorecardresearch.com/beacon.js"
     }
 }

@@ -99,7 +99,7 @@ enum class PageLook {
     Invisible,
 }
 
-/** What a page view tells. Main thread. Nothing comes any more once it was closed. */
+/** What a page view tells. Main thread. Nothing comes any more once it was closed, but for [stopped]. */
 interface EngineViewEvents {
     fun changed(state: PageState)
 
@@ -135,6 +135,12 @@ interface EngineViewEvents {
 
     /** The page that is there has another title than it was told with. */
     fun named(address: String, title: String) {}
+
+    /** The Privacy Report's count of the page that is there: with each page that comes, and when it has more. */
+    fun trackers(of: TrackersOfPage) {}
+
+    /** Trackers for the profile's record, each once for a page. What a page asked for last is judged when it has gone, and then the view may be closed. */
+    fun stopped(trackers: StoppedTrackers) {}
 
     /** A finger or a key opened something in the page, perhaps. */
     fun tapped() {}

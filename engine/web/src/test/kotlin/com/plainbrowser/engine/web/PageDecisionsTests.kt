@@ -31,11 +31,13 @@ class PageDecisionsTests {
     private var mayStillCome = false
     private var silenced = 0
     private var allowed = 0
+    private val judged = mutableListOf<Boolean?>()
     private val besides = mutableListOf<() -> Unit>()
     private val decisions = PageDecisions(rules, time, { besides += it }, { it() }, object : PageDecisions.Page {
         override fun cover(isOn: Boolean) { isCovered = isOn }
         override fun stopLoading() { log += "stops loading" }
         override fun allowed() { allowed++ }
+        override fun judged(stays: Boolean?) { judged += stays }
         override fun sendsNothing() { silenced++ }
         override val isLeaving get() = this@PageDecisionsTests.isLeaving
         override val mayStillCome get() = this@PageDecisionsTests.mayStillCome
@@ -68,6 +70,23 @@ class PageDecisionsTests {
         assertFalse(decisions.isAsking)
         assertEquals(1, allowed)
         assertEquals(listOf("stops loading", "refused $listed, there true"), log)
+        assertEquals(listOf(null, true, null, false), judged)
+    }
+
+    /** One word for each page at its commit, and the person's own when they wait no longer. */
+    @Test fun itIsToldWhetherAPageStays() {
+        decisions.committed(a)
+        decisions.stop()
+        answer()
+        assertEquals(listOf(null, true), judged)
+        load(b)
+        answer()
+        decisions.committed(b)
+        assertTrue(decisions.request(listed))
+        decisions.committed(listed)
+        rules.hasAny = false
+        decisions.committed(a)
+        assertEquals(listOf(null, true, true, false, true), judged)
     }
 
     @Test fun aLoadWaitsForItsAnswer() {

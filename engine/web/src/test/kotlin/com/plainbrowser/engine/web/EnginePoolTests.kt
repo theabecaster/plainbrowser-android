@@ -3,8 +3,9 @@ package com.plainbrowser.engine.web
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
-import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
+import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ScrollPlace
 import com.plainbrowser.core.browsercore.TabRestorationState
@@ -19,6 +20,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
@@ -684,7 +686,43 @@ class EnginePoolTests {
         tab.visits = object : TabVisits {
             override fun visited(address: String, title: String) { told += "$address [$title]" }
             override fun named(address: String, title: String) { told += "$address is now [$title]" }
+            override fun stopped(trackers: StoppedTrackers) { told += "${trackers.trackers.keys} on ${trackers.host}" }
         }
+    }
+
+    private fun trackers(vararg all: String) = TrackersOfPage(PageTrackers(all.associateWith { setOf(it) }), PageOrigin.of("https://a.example/"))
+    private fun stopped(vararg all: String) = StoppedTrackers(all.associateWith { Instant.fromEpochMilliseconds(0) }, "a.example")
+
+    @Test fun theTrackersOfAPageAreTheTabsAndGoWithIt() {
+        start()
+        val (one, other) = tabs("one", "other")
+        val told = visitsOf(one)
+        show(one)
+        one.load("https://a.example/")
+        page(0).comes()
+        page(0).events.trackers(trackers("t1.example"))
+        page(0).events.stopped(stopped("t1.example"))
+        assertEquals(1, one.trackers.value?.all?.count)
+        show(other)
+        pool.giveBackMemory()
+        assertEquals(Tier.Discarded, one.tier.value)
+        page(0).events.trackers(trackers("t1.example"))
+        assertNull(one.trackers.value)
+        page(0).events.stopped(stopped("t2.example"))
+        assertEquals(listOf("[t1.example] on a.example", "[t2.example] on a.example"), told, "what was judged when the view had gone")
+    }
+
+    /** Nothing of a post's page is written down, but its menu can say what was stopped. */
+    @Test fun thePageOfAPostTellsNoTracker() {
+        start()
+        val post = pool.makeTab(isListed = false)
+        val told = visitsOf(post)
+        show(post)
+        post.load("https://post.example/")
+        page(0).events.trackers(trackers("t1.example"))
+        page(0).events.stopped(stopped("t1.example"))
+        assertEquals(emptyList<String>(), told)
+        assertEquals(1, post.trackers.value?.all?.count)
     }
 
     @Test fun thePageOfATabFromBeforeComesBackAndWhatIsAskedForIsNew() {
