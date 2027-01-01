@@ -81,6 +81,12 @@ val FixedChoices.recentsWordDoubt get() = 500.milliseconds
 /** On a slow phone the focus may go later than that. Until then it covers the window again; after it, what takes the focus has nothing to do with the word. */
 val FixedChoices.recentsWordLate get() = 2.seconds
 
+/**
+ * Android's question for the default browser that is refused sooner than this was not shown. No person reads and answers in that time; on an emulator a silenced one was over in 17 ms.
+ * Only where the focus says nothing: a slower phone takes longer.
+ */
+val FixedChoices.browserQuestionShortest get() = 300.milliseconds
+
 /** In a burst that never pauses the window comes after this long. A person who sees nothing for longer taps again. */
 val FixedChoices.doorWait get() = 200.milliseconds
 

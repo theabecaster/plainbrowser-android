@@ -47,6 +47,7 @@ import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
 import com.plainbrowser.engine.webwebview.WebViewFactory
 import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.android.DefaultBrowser
 import com.plainbrowser.platform.android.KeystoreKeys
 import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
@@ -273,6 +274,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** Made for the first page that asks: it listens to the network from then on. */
     internal val access by lazy(LazyThreadSafetyMode.NONE) { systemAccess(context, accessOfBuild(main)) }
+
+    /** Each window reads it again when it is used. */
+    internal val defaultBrowser by lazy(LazyThreadSafetyMode.NONE) { DefaultBrowser(context) }
 
     private val shell by lazy(LazyThreadSafetyMode.NONE) {
         val links = OpenDoor(BuildConfig.LINK_SCHEME, BuildConfig.DEBUG)

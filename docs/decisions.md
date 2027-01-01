@@ -2228,3 +2228,10 @@ How `HeldPopups` works here:
 - **`SealedBundle.request` is the body of the request, always the same bytes.** Sealed anew it is another bundle with another hash. What becomes of the old one is for the outbox to decide (second part).
 - **A group's name or picture names the commit that it is sealed at,** so it is written into the body when it is sealed, not when somebody typed it.
 - **Not shown by a case:** that the copy of the body in `BundleSealer` is cleared after use.
+
+## 2026-12-31: Plain as the default browser (P3-34, part 1)
+
+- **Android's own question, and its list of default apps where it shows none.** The question's result is only yes or not yes. From the second time on it offers "Don't ask again", and with that ticked Android answers no at once and shows nothing. A question that
+  shows takes the window's focus and a silenced one does not, so a no without a loss of focus opens the list (`BrowserQuestion`). Where the window had no focus to lose, only a no within 300 ms does (`browserQuestionShortest`). A phone that cannot ask at all opens it at once. Nothing of it is remembered.
+- **The role is read again whenever a window is used again and after each answer,** off the main thread (`DefaultBrowser`): Android tells nobody that it changed.
+- **Android's list lies in Plain's own task,** so Back leads to Plain.

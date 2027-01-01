@@ -21,6 +21,7 @@ import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -72,6 +73,7 @@ import com.plainbrowser.platform.android.Clips
 import com.plainbrowser.platform.android.ClosedNetwork
 import com.plainbrowser.platform.android.SystemAccess
 import com.plainbrowser.platform.android.SystemFeature
+import com.plainbrowser.platform.android.browserRoleQuestion
 import com.plainbrowser.platform.android.mayUseLocalNetwork
 import com.plainbrowser.platform.android.permissions
 import com.plainbrowser.platform.android.whileStarted
@@ -95,6 +97,7 @@ import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.WindowReader
 import kotlin.coroutines.resume
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -232,6 +235,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // The settings may have stood beside Plain, and then there is no [onStart]. The page comes by itself if they allow it now.
         if (saysLocalNetwork) lookAtLocalNetwork(::localNetworkNow)
         services.doorKeeper.windowInUse()
+        firstFrame.after(::lookAtBrowserRole)
     }
 
     override fun onStop() {
@@ -328,6 +332,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         privateCover.windowFocus(hasFocus)
+        if (!hasFocus) browserQuestion.losesFocus()
         tellKeys()
     }
 
@@ -498,6 +503,24 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // It is open again, perhaps since the person was in the settings: what they wanted comes by itself.
         if (closed == null && why is Failed && why.closed != null) watched?.takeIf { it.id == id }?.let { tryAgain(it, why.failure) } else showBars()
     }
+
+    internal val browserQuestion = BrowserQuestion(TimeSource.Monotonic, ::openDefaultApps)
+    private val browserAnswer = registerForActivityResult(StartActivityForResult()) {
+        browserQuestion.answered(isYes = it.resultCode == RESULT_OK)
+        lookAtBrowserRole()
+    }
+
+    /** Asks the person, by Android's own question, to make Plain the default browser. Where Android shows none, its list of default apps opens. */
+    internal fun askForBrowserRole() = browserQuestion.ask(hasWindowFocus()) {
+        Signposter.event(Signposts.defaultBrowserPrompt)
+        browserAnswer.launch(browserRoleQuestion(this))
+    }
+
+    private fun openDefaultApps() = try {
+        startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    } catch (_: RuntimeException) { }
+
+    private fun lookAtBrowserRole() { lifecycleScope.launch { services.defaultBrowser.refresh() } }
 
     private fun openOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
 
