@@ -48,17 +48,4 @@ object PageGround {
         fun mixed(shift: Int) = ((color shr shift and 0xFF) * (1 - strength) + (veil shr shift and 0xFF) * strength).roundToInt() shl shift
         return 0xFF shl 24 or mixed(16) or mixed(8) or mixed(0)
     }
-
-    /** From which strength of a dark [veil] on [color] is a dark ground: 0 if it is one by itself. */
-    fun turnsAt(veil: Int, color: Int): Double {
-        if (isDark(color)) return 0.0
-        var light = 0.0
-        var dark = 1.0
-        // To a tenth of a step of a colour.
-        repeat(12) {
-            val middle = (light + dark) / 2
-            if (isDark(under(veil, middle, color))) dark = middle else light = middle
-        }
-        return dark
-    }
 }

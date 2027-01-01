@@ -1,13 +1,22 @@
 package com.plainbrowser.app
 
+import android.app.UiModeManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.view.View
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.ui.designsystem.Look
+import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.shell.R as Shell
+import java.io.File
 import java.util.Base64
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,6 +68,41 @@ class StoppedPagesOnThePhoneTest : PagesTest(hasFieldSheet = false) {
             eventually("the page before the stopped one") { said(id)?.takeIf { it.name == "heron" } }
         } finally {
             onMain { services.blocking.openedPages.set("127.0.0.1", isIn = false, isPrivate = false) }
+        }
+    }
+
+    /** As on the iPhone, whose blue is the same by day and at night, and whose private button is pale. The pictures stay in the app's files. */
+    @Test fun itLooksAsOnTheIPhone(): Unit = stopped().use { site ->
+        val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
+        fun looks(name: String, fill: Int, words: Int) {
+            val id = onMain { windows.store.selectedTabID(first.id)!! }
+            stops(name, id, site, goBack, openAnyway)
+            val since = TimeSource.Monotonic.markNow()
+            checkNotNull(waitFor { true.takeIf { since.elapsedNow() > 1.5.seconds } })
+            val picture = automation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+            val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "stopped").apply { mkdirs() }
+            File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            val button = first.findViewById<TextView>(Shell.id.pageStateButton)
+            val (x, y) = onMain { IntArray(2).also(button::getLocationOnScreen) }
+            val inside = (y until y + button.height).flatMap { down -> (x until x + button.width).map { picture.getPixel(it, down) } }.groupingBy { it }.eachCount()
+            assertEquals("$name: the button's fill", fill.toUInt().toString(16), inside.maxBy { it.value }.key.toUInt().toString(16))
+            assertTrue("$name: its words", words in inside)
+        }
+        try {
+            for (isNight in listOf(false, true)) {
+                modes.setApplicationNightMode(if (isNight) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
+                eventually("night $isNight") { true.takeIf { first.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == if (isNight) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO } }
+                first.open("heron")
+                first.leaveField()
+                looks(if (isNight) "night" else "day", 0xFF2973FF.toInt(), Color.WHITE)
+            }
+            first.goPrivate()
+            val id = onMain { windows.store.open(url = page("bittern"), window = first.id, isPrivate = true) }
+            eventually("the private page speaks") { said(id)?.takeIf { it.name == "bittern" } }
+            first.leaveField()
+            looks("private", Palette.accent[Look.Coal], Palette.onAccent[Look.Coal])
+        } finally {
+            modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
         }
     }
 

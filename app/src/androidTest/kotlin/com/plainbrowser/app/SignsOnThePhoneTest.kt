@@ -68,7 +68,8 @@ abstract class SignsTest(hasFieldSheet: Boolean = true) : PagesTest(hasFieldShee
         val contrasts get() = listOf(contrast(0.0, 0.1, 0.05), if (isWide) contrast(0.83, 0.885, 0.05) else contrast(0.75, 0.855, 0.05), contrast(if (isWide) 0.885 else 0.86, 0.95, 0.02))
         /** An open fold's strip: its signs keep their size and stand closer to the end. */
         private val isWide get() = width > high * 16
-        val isReadable get() = contrasts.all { it > 60 }
+        /** Black on a white page under a sheet at night, 5.4 to 1, stands out by 57. */
+        val isReadable get() = contrasts.all { it > 50 }
         /** What stands out most, wherever it is. */
         val loudest get() = colors.maxOf { abs(Color.luminance(it) - Color.luminance(ground)) } * 255
     }
@@ -83,6 +84,13 @@ abstract class SignsTest(hasFieldSheet: Boolean = true) : PagesTest(hasFieldShee
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return Strip(IntArray(picture.width * high).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, high) }, picture.width)
             .also { note("$name: strip ${it.ground.toUInt().toString(16)}, contrast ${it.contrasts}") }
+    }
+
+    /** The page [color] under a whole sheet: the iPhone's dimming, black of 0.20 by day and of 0.48 at night. */
+    protected fun dims(name: String, color: Int, isNight: Boolean) {
+        val ground = Color.green(strip(name).ground)
+        val wanted = color * if (isNight) 0.52 else 0.8
+        assertTrue("$name: $ground, not $wanted", abs(ground - wanted) < 2)
     }
 
     protected fun isReadable(name: String, color: Int?, isDark: Boolean) {
@@ -174,6 +182,7 @@ class SignsOnThePhoneTest : SignsTest() {
             onMain { first.findViewById<View>(Shell.id.browserMore).performClick() }
             eventually("the sheet") { true.takeIf { first.screen.isSheetOpen } }
             isReadable(name, null, isDark = false)
+            dims(name, 0xFA, isNight)
             onMain { first.screen.back() }
             eventually("it is gone") { true.takeIf { !first.screen.isSheetOpen } }
             // Light enough by itself, and not under the sheet at night.
@@ -184,6 +193,25 @@ class SignsOnThePhoneTest : SignsTest() {
             onMain { first.screen.back() }
             isReadable("$name-gray-after", 0xFF999999.toInt(), isDark = false)
         }
+    }
+
+    /** The window is dark by day too, and the page behind its sheet is dimmed as in any other. */
+    @Test fun aSheetInAPrivateWindowDimsByThePhonesDayAndNight() {
+        night(false)
+        first.goPrivate()
+        opens("#fafafa", isPrivate = true)
+        onMain { first.findViewById<View>(Shell.id.browserMore).performClick() }
+        eventually("the sheet") { true.takeIf { first.screen.isSheetOpen } }
+        isReadable("private-day-sheet", null, isDark = false)
+        dims("private-day-sheet", 0xFA, isNight = false)
+        night(true)
+        dims("private-sheet-as-night-comes", 0xFA, isNight = true)
+        onMain { first.screen.back() }
+        eventually("it is gone") { true.takeIf { !first.screen.isSheetOpen } }
+        night(true)
+        onMain { first.findViewById<View>(Shell.id.browserMore).performClick() }
+        eventually("the sheet at night") { true.takeIf { first.screen.isSheetOpen } }
+        dims("private-night-sheet", 0xFA, isNight = true)
     }
 
     /** Before it has its place nobody knows whether the sheet dims the page: a popover does not. */

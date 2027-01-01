@@ -45,6 +45,13 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             state?.clearPart = value
         }
 
+    /** From the end of the pages to the end of the phone's safe area, in pixels: Plain's bar stands there. */
+    var belowPages = 0
+        set(value) {
+            field = value
+            (state as? PageStateView)?.below = value
+        }
+
     /** A finger or a key reached a pane, also through its cover. */
     var touched: ((pane: Int) -> Unit)? = null
 
@@ -55,7 +62,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     var keyComes: (() -> Unit)? = null
 
     /** Over all panes: why no page can be shown. Null: one can. */
-    fun say(state: PageStateView.State?) = if (state == null) putState(null) else ((this.state as? PageStateView) ?: PageStateView(context).also(::putState)).show(state)
+    fun say(state: PageStateView.State?) = if (state == null) putState(null) else ((this.state as? PageStateView) ?: PageStateView(context).also { it.below = belowPages; putState(it) }).show(state)
 
     /** In its place: the sites that a typed address may have meant. They fade in over the paper of before, with less movement too: nothing moves. */
     fun offer(content: DidYouMeanView.Content) {

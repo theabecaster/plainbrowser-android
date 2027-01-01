@@ -1,8 +1,6 @@
 package com.plainbrowser.core.browsercore
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class StatusSignsTests {
@@ -18,33 +16,54 @@ class StatusSignsTests {
         assertEquals(0xFF804000.toInt(), PageGround.under(0xFF0000, 0.5, 0xFF008000.toInt()))
     }
 
-    @Test fun eachGroundTurnsAtItsOwnStrength() {
-        assertEquals(0.0, PageGround.turnsAt(night, 0xFF101418.toInt()))
-        for (ground in listOf(white, gray, 0xFF808080.toInt(), 0xFFFFD000.toInt())) {
-            val at = PageGround.turnsAt(night, ground)
-            assertTrue(PageGround.isDark(PageGround.under(night, at, ground)), ground.toUInt().toString(16))
-            assertFalse(PageGround.isDark(PageGround.under(night, at - 0.005, ground)), ground.toUInt().toString(16))
-        }
+    /** As on the iPhone: a sheet by day leaves white light, and at night too. */
+    @Test fun aSheetOverWhiteLeavesTheSignsDark() {
+        for (veil in listOf(0x33000000, 0x7A000000)) signs.run { over(white, veil, night); veiled(1f, 0f) }
+        assertEquals(listOf(false), told)
+    }
+
+    /** By day the field's veil is as strong as a sheet's, and has a colour. */
+    @Test fun eachHasItsOwnVeil() {
+        val ground = 0xFFA0A0A0.toInt()
+        signs.over(ground, sheetVeil = 0x10000000, fieldVeil = night)
+        signs.veiled(1f, 0f)
+        assertEquals(listOf(false), told)
+        signs.veiled(0f, 1f)
+        assertEquals(listOf(false, true), told)
+        signs.over(ground, sheetVeil = night, fieldVeil = 0x10000000)
+        assertEquals(listOf(false, true, false), told)
+        signs.veiled(1f, 0f)
+        assertEquals(listOf(false, true, false, true), told)
+        // The same strength of white does not darken.
+        signs.over(ground, sheetVeil = 0x66FFFFFF, fieldVeil = night)
+        assertEquals(listOf(false, true, false, true, false), told)
+    }
+
+    /** White over the page and then black is dark, and black and then white is not. */
+    @Test fun aSheetLiesOverTheField() {
+        signs.over(gray, sheetVeil = 0xB3000000.toInt(), fieldVeil = 0xE6FFFFFF.toInt())
+        signs.veiled(1f, 1f)
+        assertEquals(listOf(false, true), told)
     }
 
     /** A sheet comes, a finger holds it almost out of the window, and it comes back. */
     @Test fun theyTurnOnTheWayOfASheet() {
-        signs.over(gray, night)
+        signs.over(gray, night, 0)
         for (sheet in listOf(0f, 0.2f, 0.6f, 1f, 0.7f, 0.1f, 0.05f, 0.9f)) signs.veiled(sheet, 0f)
         assertEquals(listOf(false, true, false, true), told)
     }
 
     @Test fun mostGroundsNeverTurn() {
-        signs.over(white, night)
+        signs.over(white, night, 0)
         for (step in 0..10) signs.veiled(step / 10f, 0f)
-        signs.over(0xFF101418.toInt(), night)
+        signs.over(0xFF101418.toInt(), night, 0)
         for (step in 0..10) signs.veiled(step / 10f, 0f)
         assertEquals(listOf(false, true), told)
     }
 
     /** One of the two alone leaves this ground light. */
     @Test fun aSheetOverTheOpenFieldIsDarkerThanEither() {
-        signs.over(0xFFC0C0C0.toInt(), 0x40000000)
+        signs.over(0xFFC0C0C0.toInt(), 0x40000000, 0x40000000)
         signs.veiled(1f, 0f)
         signs.veiled(0f, 1f)
         assertEquals(listOf(false), told)
@@ -53,16 +72,16 @@ class StatusSignsTests {
     }
 
     @Test fun anotherGroundOrAnotherVeilUnderAnOpenSheetIsAnotherMatter() {
-        signs.over(white, night)
+        signs.over(white, night, 0)
         signs.veiled(1f, 0f)
-        signs.over(gray, night)
+        signs.over(gray, night, 0)
         assertEquals(listOf(false, true), told)
-        signs.over(gray, 0x10000000)
+        signs.over(gray, 0x10000000, 0)
         assertEquals(listOf(false, true, false), told)
     }
 
     @Test fun whoeverBeginsToListenHearsHowItIs() {
-        signs.over(gray, night)
+        signs.over(gray, night, 0)
         signs.veiled(1f, 0f)
         val later = ArrayList<Boolean>()
         signs.changed = { later += it }

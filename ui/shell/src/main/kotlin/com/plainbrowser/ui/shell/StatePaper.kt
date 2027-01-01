@@ -24,6 +24,11 @@ abstract class StatePaper(context: Context) : ScrollView(context) {
 
     private var keyboard = 0
     private var underKeyboard = 0
+    /** How much the keyboard leaves of what lies under this view, in pixels. */
+    protected var leftBelow = Int.MAX_VALUE
+        private set
+
+    protected open fun leftBelowChanged() = Unit
 
     /** Where the words stand, in this view: the side of a fold that the bar is on. The paper fills all of it. Null: everywhere. */
     var clearPart: Rect? = null
@@ -54,7 +59,13 @@ abstract class StatePaper(context: Context) : ScrollView(context) {
 
     private fun makeRoom() {
         val place = IntArray(2).also(::getLocationInWindow)
-        val under = maxOf(0, keyboard - (rootView.height - place[1] - height))
+        val outside = rootView.height - place[1] - height
+        val left = if (keyboard == 0) Int.MAX_VALUE else maxOf(0, outside - keyboard)
+        if (left != leftBelow) {
+            leftBelow = left
+            leftBelowChanged()
+        }
+        val under = maxOf(0, keyboard - outside)
         if (under == underKeyboard) return
         underKeyboard = under
         requestLayout()

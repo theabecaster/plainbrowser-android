@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
 import android.graphics.text.LineBreaker
 import android.text.Layout
@@ -31,33 +32,45 @@ class PageStateView(context: Context) : StatePaper(context) {
         class Button(val title: String, val action: () -> Unit)
     }
 
+    /** What a finger has over and under a button that is seen, in pixels: together the whole difference, whatever the screen's density. */
+    private val unseen = pixels(Metrics.tapTarget) - pixels(Metrics.controlSize)
+    private val unseenOver = unseen / 2
+
     private val message = TextView(context).apply {
         id = R.id.pageStateMessage
         setTextStyle(TextStyle.Body)
         gravity = Gravity.CENTER
-        maxWidth = pixels(MOST_WIDE)
-        breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
+        maxWidth = pixels(readableWidth(textSize / resources.displayMetrics.density))
+        // Each line as full as it gets, as in the iPhone's label.
+        breakStrategy = LineBreaker.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         followLook { setTextColor(Palette.textPrimary[it]) }
     }
     private val button = button(R.id.pageStateButton).apply {
         followLook {
             fun fill(color: Int) = GradientDrawable().apply { cornerRadius = pixels(Metrics.tapTarget).toFloat(); setColor(color) }
-            background = StateListDrawable().apply {
+            val fills = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_pressed), fill(pressed(Palette.accent[it])))
                 addState(intArrayOf(), fill(Palette.accent[it]))
                 setExitFadeDuration(Motion.quick.duration.inWholeMilliseconds.toInt())
             }
+            // Seen as high as the iPhone's, and a finger has Android's height.
+            background = InsetDrawable(fills, 0, unseenOver, 0, unseen - unseenOver)
+            pad()
             setTextColor(Palette.onAccent[it])
         }
     }
     private val second = button(R.id.pageStateSecond).apply {
         background = null
+        pad()
         followLook {
             val color = Palette.accent[it]
             setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(pressed(color), color)))
         }
     }
+
+    /** After each background, which brings a padding of its own. */
+    private fun Button.pad() = setPadding(pixels(BESIDE_WORDS), pixels(OVER_WORDS) + unseenOver, pixels(BESIDE_WORDS), pixels(OVER_WORDS) + unseen - unseenOver)
 
     private fun button(id: Int) = Button(context).apply {
         this.id = id
@@ -66,19 +79,38 @@ class PageStateView(context: Context) : StatePaper(context) {
         stateListAnimator = null
         minHeight = pixels(Metrics.tapTarget)
         minWidth = pixels(Metrics.tapTarget)
-        setPadding(pixels(Spacing.m), pixels(Spacing.s), pixels(Spacing.m), pixels(Spacing.s))
+        // Android's own button is never narrower than 88.
+        minimumWidth = minWidth
+    }
+
+    private val column = LinearLayout(context)
+
+    /** How far the phone's safe area goes on under this view, in pixels: under Plain's bar. */
+    var below = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            placeColumn()
+        }
+
+    override fun leftBelowChanged() = placeColumn()
+
+    /** The iPhone's stands two steps above the middle of the safe area, which begins where this view does. Over the keyboard it is the middle of what that leaves. */
+    private fun placeColumn() {
+        val up = pixels(Spacing.xl * 4) - minOf(below, leftBelow)
+        val around = pixels(Spacing.xl)
+        column.setPadding(pixels(Spacing.s), around + maxOf(0, -up), pixels(Spacing.s), around + maxOf(0, up))
     }
 
     init {
         val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
-        addView(LinearLayout(context).apply {
+        placeColumn()
+        addView(column.apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            // The iPhone's stands two steps above the middle.
-            setPadding(pixels(Spacing.xl), pixels(Spacing.xl), pixels(Spacing.xl), pixels(Spacing.xl * 5))
             addView(message, LinearLayout.LayoutParams(wrap, wrap))
-            addView(button, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = pixels(Spacing.l) })
-            addView(second, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = pixels(Spacing.xs) })
+            addView(button, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = pixels(Spacing.l) - unseenOver })
+            addView(second, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = pixels(Spacing.xs) - unseen })
         })
     }
 
@@ -93,9 +125,13 @@ class PageStateView(context: Context) : StatePaper(context) {
     }
 
     private companion object {
-        /** A line of text stays readable on a wide window, in dp. */
-        const val MOST_WIDE = 560f
+        /** From a button's words to its edge, measured on the iPhone. */
+        const val BESIDE_WORDS = 9.5f
+        const val OVER_WORDS = 7f
         /** Lighter under the finger, as the iPhone's. */
         fun pressed(color: Int) = color and 0xFFFFFF or (0xBF shl 24)
     }
 }
+
+/** How wide a line of text may get on a wide window, in dp, where [text] is the size of its words: a straight line through the iPhone's widths at seven text sizes. */
+internal fun readableWidth(text: Float) = 896 + 51.6f * (text - 17)

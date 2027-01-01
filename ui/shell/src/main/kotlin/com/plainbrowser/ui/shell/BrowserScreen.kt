@@ -85,6 +85,7 @@ import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.ToastQueue
 import com.plainbrowser.ui.designsystem.ViewStage
 import com.plainbrowser.ui.designsystem.followLook
+import com.plainbrowser.ui.designsystem.followPhonesLook
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import com.plainbrowser.ui.designsystem.moveOrCrossfade
 import com.plainbrowser.ui.designsystem.opensMenusIn
@@ -174,6 +175,7 @@ class BrowserScreen(
     /** What the signs of the status bar stand on: it belongs to the page, which begins under it. */
     private val strip = View(context).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     private var look = Look.of(context)
+    private var phonesLook = Look.ofPhone(context)
 
     private var state = ChromeState(isPrivate = context.isPrivateLook)
     private var page = PillPage(isPrivate = context.isPrivateLook)
@@ -194,7 +196,7 @@ class BrowserScreen(
     private var stripColor: Int? = null
 
     private fun showSigns() {
-        signs.over(stripColor ?: Paper.flat(look), Palette.sheetScrim[look])
+        signs.over(stripColor ?: Paper.flat(look), Palette.sheetDim[phonesLook], Palette.sheetScrim[look])
         signsVeiled()
     }
 
@@ -324,6 +326,7 @@ class BrowserScreen(
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, 0))
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         followLook { look = it; showSigns() }
+        followPhonesLook { phonesLook = it; showSigns() }
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.pressed = ::pressed
         bar.pill.setOnClickListener {
@@ -535,6 +538,7 @@ class BrowserScreen(
             setMargins(insets.left, 0, insets.right, 0)
         }
         (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight(height))
+        pages.belowPages = maxOf(0, height - insets.top - pagesHeight(height) - (insets.bottom.safeBottom * density).roundToInt())
         pages.clearPart = room.clear?.let { Rect(it).apply { offset(-insets.left, -insets.top) } }
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM

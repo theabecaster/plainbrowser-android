@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Runs the tests of real pages in Plain's own windows (`PagesOnThePhoneTest`, `KeysOnThePhoneTest` for who gets a keyboard's keys, `KeyboardOnThePhoneTest` for what a page has beside the bar and the keyboard, `SignsOnThePhoneTest` for the clock over a page, whose pictures come into `shots/signs`, `PageAreaTest` for where they
-# stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came, `StoppedPagesOnThePhoneTest` for one that Plain's rules stopped, and `HistoryInAWindowTest`, `FavoritesInAWindowTest`, `ReadingListInAWindowTest` and `SettingsInAWindowTest` for the way from More to a page; docs/plan/02, step 7.3, and 03, 2.9.1),
+# stand, and `BarOnThePhoneTest` for the bar over them, and `FailedLoadsOnThePhoneTest` for what stands there when none came, `StoppedPagesOnThePhoneTest` for one that Plain's rules stopped, whose pictures come into `shots/stopped`, and `HistoryInAWindowTest`, `FavoritesInAWindowTest`, `ReadingListInAWindowTest` and `SettingsInAWindowTest` for the way from More to a page; docs/plan/02, step 7.3, and 03, 2.9.1),
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
 # and then of a tab that comes from the disk (`PagesAfterTheProcessTest`). `ground` alone runs `PageGroundOnThePhoneTest`, what stands under a page until it draws: its slow pages take minutes of their own.
 #
@@ -50,6 +50,7 @@ judge() {
 output=$(run 8 $tests); judge
 [[ -n $sheets ]] && { on am force-stop $app; output=$(run 5 $sheets); judge }
 [[ ${2:-} == (|signs|popover) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/signs shots/ >/dev/null }
+[[ ${2:-} == (|failed) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/stopped shots/ >/dev/null }
 # The permission cannot be taken back in a running process.
 if [[ $ANDROID_SERIAL == emulator-* && ${2:-} == (|links-and-neighbours) ]]; then on pm revoke $app android.permission.ACCESS_LOCAL_NETWORK; on am force-stop $app; output=$(run 1 com.plainbrowser.app.LocalNetworkBesideSettingsTest); judge; fi
 # Each a process of its own: the second finds on the disk what the first left.

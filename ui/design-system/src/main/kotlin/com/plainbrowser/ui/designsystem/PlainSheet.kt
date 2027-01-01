@@ -129,8 +129,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         scrim.setOnClickListener { askToClose() }
         // The page's own way out has a name for TalkBack, that of the action below.
         scrim.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        followPhonesLook { scrim.setBackgroundColor(Palette.sheetDim[it]) }
         followLook { look ->
-            scrim.setBackgroundColor(Palette.sheetScrim[look])
             Paper.applyTo(panel)
             panel.color(look)
         }
@@ -373,8 +373,9 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
                 isOpening = false
                 if (stage.reducesMotion) {
                     driver.jump(to.toDouble())
-                    show(to)
+                    // First: whoever hears of the dimming hears only what a frame shows.
                     alpha = 0f
+                    show(to)
                     ink.run(Motion.crossfadeDuration, Curve.EaseOut, stage) { alpha = it.toFloat() }
                 } else {
                     // It began as the finger left, so the first frame has it on its way already. From its beginning that frame would show nothing.

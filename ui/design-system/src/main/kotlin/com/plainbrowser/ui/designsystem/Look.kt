@@ -35,12 +35,14 @@ import android.content.res.Configuration
         /** Whether a contrast of Android's setting is higher contrast. */
         fun isHigh(contrast: Float) = contrast >= HIGH_FROM
 
-        /** The look of what is drawn with this context. Not for `onDraw`: it asks the system. */
-        fun of(context: Context): Look {
+        /** The phone's own look, whatever the window is: for what is over a page and no private surface itself. */
+        fun ofPhone(context: Context): Look {
             val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
             val high = isHigh(context.getSystemService(UiModeManager::class.java).contrast)
-            val look = Look(isDark = dark, isHighContrast = high)
-            return if (context.isPrivateLook) look.inPrivate else look
+            return Look(isDark = dark, isHighContrast = high)
         }
+
+        /** The look of what is drawn with this context. Not for `onDraw`: it asks the system. */
+        fun of(context: Context): Look = ofPhone(context).let { if (context.isPrivateLook) it.inPrivate else it }
     }
 }

@@ -205,8 +205,11 @@ object Palette {
     }
     /** The search sheet's handle, about 3:1 on the card. */
     val sheetGrabber = thinInk(regular = 0.42 to 0.5, high = 0.65 to 0.75)
-    /** Over the page while the search sheet is open. */
+    /** Over the page while the address field is open. */
     val sheetScrim = outside(of(light = of(INK, 0.22), dark = of(0x000000, 0.36)), of(0x000000, 0.4))
+
+    /** Over the page while any other sheet is open, as the iPhone's system dims it in pictures. By the phone's day or night, also in a private window ([Look.ofPhone]). */
+    val sheetDim = of(light = of(0x000000, 0.2), dark = of(0x000000, 0.48))
 
     // --- Gradients, start to end ---
 

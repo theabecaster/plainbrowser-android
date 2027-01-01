@@ -96,6 +96,7 @@ object PaletteRoles {
             Role("sheetTint", Palette.sheetTint),
             Role("sheetGrabber", Palette.sheetGrabber),
             Role("sheetScrim", Palette.sheetScrim),
+            Role("sheetDim", Palette.sheetDim),
         ),
         "Gradients" to listOf(
             Role("focusRim", Palette.focusRim),

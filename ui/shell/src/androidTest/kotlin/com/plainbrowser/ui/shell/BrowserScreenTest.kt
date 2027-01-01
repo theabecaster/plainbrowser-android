@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Insets
+import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
@@ -56,6 +57,7 @@ import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.PaperDrawable
 import com.plainbrowser.ui.designsystem.PaperToastView
 import com.plainbrowser.ui.designsystem.PlainMenu
@@ -65,6 +67,7 @@ import com.plainbrowser.ui.designsystem.SheetPages
 import com.plainbrowser.ui.designsystem.Toast
 import java.lang.reflect.Proxy
 import java.util.UUID
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -236,6 +239,52 @@ class BrowserScreenTest {
         onMain {
             screen.pages.say(PageStateView.State("You're offline.", button("Reload")))
             assertEquals("no second one is left", View.GONE, screen.find(R.id.pageStateSecond).visibility)
+        }
+    }
+
+    /** The iPhone's place and sizes: 48 above the middle of the safe area, and buttons seen 44 high that take a finger on 48. */
+    @Test
+    fun aSentenceStandsWhereTheIPhonesDoes() = inScreen(Edge(mandatory = 40, tappable = 0, drawn = 24, sides = 0)) { screen, _ ->
+        onMain { screen.pages.say(PageStateView.State("The site refused the connection.", PageStateView.State.Button("Go Back") {}, PageStateView.State.Button("Open Anyway") {})) }
+        frames(3)
+        onMain {
+            val density = screen.resources.displayMetrics.density
+            fun top(view: View) = IntArray(2).also(view::getLocationInWindow)[1] - IntArray(2).also(screen::getLocationInWindow)[1]
+            val (sentence, main, second) = listOf(R.id.pageStateMessage, R.id.pageStateButton, R.id.pageStateSecond).map { screen.find(it) }
+            // The quiet one has no ground: it is seen as far from its words as the other.
+            val beside = (7 * density).roundToInt()
+            fun seen(button: View) = (button.background as? InsetDrawable)?.drawable?.bounds?.let { top(button) + it.top to top(button) + it.bottom }
+                ?: (top(button) + button.paddingTop - beside to top(button) + button.height - button.paddingBottom + beside)
+            assertNotNull("the main one has a ground", main.background as? InsetDrawable)
+            for (button in listOf(main, second)) {
+                assertEquals("what takes a finger", 48f, button.height / density, 0.5f)
+                assertEquals("what is seen", 44f, (seen(button).second - seen(button).first) / density, 0.5f)
+            }
+            assertEquals("under the sentence", 16f, (seen(main).first - top(sentence) - sentence.height) / density, 0.5f)
+            assertEquals("between the buttons", 4f, (seen(second).first - seen(main).second) / density, 0.5f)
+            val words = (main as TextView).run { paint.measureText("$text") }
+            assertEquals("no wider than its words ask", words / density + 19, main.width / density, 1f)
+            // The safe area ends over the gestures, which are higher than the phone's bar here.
+            val middle = (top(screen.pages) + screen.height - 40 * density) / 2
+            assertEquals("its place", -48f, ((top(sentence) + seen(second).second) / 2f - middle) / density, 1f)
+            val look = Look.of(screen.context)
+            assertEquals(Palette.textPrimary[look], (sentence as TextView).currentTextColor)
+            assertEquals(Palette.onAccent[look], main.currentTextColor)
+            assertEquals(Palette.accent[look], (second as TextView).currentTextColor)
+        }
+    }
+
+    /** The bar lies behind the keyboard then, and its room is nobody's. */
+    @Test
+    fun aSentenceStandsInTheMiddleOfWhatTheKeyboardLeaves() = inScreen(Edge(mandatory = 24, tappable = 0, drawn = 24, sides = 0, keyboard = 300)) { screen, _ ->
+        onMain { screen.pages.say(PageStateView.State("The site refused the connection.", PageStateView.State.Button("Go Back") {})) }
+        frames(5)
+        onMain {
+            val density = screen.resources.displayMetrics.density
+            fun top(view: View) = IntArray(2).also(view::getLocationInWindow)[1] - IntArray(2).also(screen::getLocationInWindow)[1]
+            val (sentence, main) = listOf(R.id.pageStateMessage, R.id.pageStateButton).map { screen.find(it) }
+            val middle = (top(screen.pages) + screen.height - 300 * density) / 2
+            assertEquals(-48f, ((top(sentence) + top(main) + main.height) / 2f - middle) / density, 2f)
         }
     }
 

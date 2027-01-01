@@ -24,19 +24,24 @@ fun Context.withPrivateLook(isPrivate: Boolean): Context = when (isPrivate) {
  * went dark, or to higher contrast, and the activity stayed. A view that comes back into a window catches up first. One is enough for a list
  * or a bar: it hands the look on to its parts.
  */
-fun View.followLook(change: (Look) -> Unit) {
-    val follower = LookFollower(this, change)
+fun View.followLook(change: (Look) -> Unit) = follow(Look::of, change)
+
+/** The same with [Look.ofPhone], which changes also where a private window stays dark. */
+fun View.followPhonesLook(change: (Look) -> Unit) = follow(Look::ofPhone, change)
+
+private fun View.follow(read: (Context) -> Look, change: (Look) -> Unit) {
+    val follower = LookFollower(this, read, change)
     addOnAttachStateChangeListener(follower)
     if (isAttachedToWindow) follower.onViewAttachedToWindow(this)
 }
 
-private class LookFollower(private val view: View, private val change: (Look) -> Unit) :
+private class LookFollower(private val view: View, private val read: (Context) -> Look, private val change: (Look) -> Unit) :
     View.OnAttachStateChangeListener, ComponentCallbacks, UiModeManager.ContrastChangeListener {
     private val manager = view.context.getSystemService(UiModeManager::class.java)
-    private var look = Look.of(view.context).also(change)
+    private var look = read(view.context).also(change)
 
     private fun update() {
-        val now = Look.of(view.context)
+        val now = read(view.context)
         if (now == look) return
         look = now
         change(now)

@@ -881,10 +881,12 @@ class SheetOnThePhoneTest {
     @Test fun withLessMovementItComesWithoutARide() = withSheet(both, isOpen = false) { page ->
         setMotion("0")
         eventually("motion is off", true) { MotionPolicy.reduces }
-        onMain { page.sheet.open() }
+        val told = mutableListOf<Float>()
+        onMain { page.sheet.dimmed = { told += page.sheet.dimming }; page.sheet.open() }
         eventually("laid out", true) { page.panel.width > 0 }
         assertEquals(page.frame.height / 2f, page.top(), 1f)
         eventually("seen", 1f) { page.sheet.alpha }
+        onMain { assertEquals("its dimming only grows", told.sorted(), told) }
         onMain { page.sheet.close() }
         eventually("gone", View.GONE) { page.sheet.visibility }
     }

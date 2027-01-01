@@ -30,7 +30,7 @@ class PaletteTests {
     @Test fun `every colour is the iPhone's in every look`() {
         val theirs = theirs()
         assertTrue("only ${theirs.size} were read", theirs.size > 80)
-        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "textTertiary", "inkHalf", "placeholderInk", "destructive"), ours.keys)
+        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "textTertiary", "inkHalf", "placeholderInk", "destructive", "sheetDim"), ours.keys)
         for ((name, colors) in theirs) assertEquals(name, colors, ours.getValue(name).map(::answers))
     }
 
@@ -57,6 +57,15 @@ class PaletteTests {
         // The private placeholder at night is the coal's ink with the same strength.
         assertEquals("C2F4F4F4", hex(Palette.placeholderInk[Look.Coal]))
         assertEquals("E6F4F4F4", hex(Palette.placeholderInk[Look(isDark = true, isPrivate = true, isHighContrast = true)]))
+    }
+
+    /** White under a whole sheet, in pictures of an iPhone 17, with higher contrast too. */
+    @Test fun `a sheet dims the page as on the iPhone`() {
+        for (look in listOf(Look.Day, Look.Night, Look(isDark = false, isHighContrast = true), Look(isDark = true, isHighContrast = true))) {
+            val dim = Palette.sheetDim[look]
+            assertEquals("black", 0, dim and 0xFFFFFF)
+            assertEquals("$look", if (look.isDark) 133 else 204, Math.round(255 * (1 - (dim ushr 24) / 255f)))
+        }
     }
 
     /** On a card, as measured in pictures of an iPhone 17: a row's second line and its chevron. */
