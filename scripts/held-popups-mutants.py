@@ -57,7 +57,7 @@ RULES = [
     ("tab: it stays nobody's when the person asks", TAB, "        isNobodys = false\n", ""),
     ("pool: the session's sites stay", POOL, "        shell.popupSites.privateSessionEnded()\n", ""),
     ("pool: a tab without a place is loaded", POOL, "if (!shell.opened(child, opener)) return close(child)\n        // Now", "val _ = shell.opened(child, opener)\n        // Now"),
-    ("pool: Open opens one that is nobody's", POOL, "opener = opener.id, isByItself)", "opener = opener.id, true)"),
+    ("pool: Open opens one that is nobody's", POOL, "opener = opener.id, isByItself = isByItself)", "opener = opener.id, isByItself = true)"),
 ]
 
 if __name__ == "__main__":
