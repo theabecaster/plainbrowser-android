@@ -21,6 +21,7 @@
 1 engine/messages/src/test/kotlin/com/plainbrowser/engine/messages/StreamLifeTests.kt
 2 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/PageStage.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/TestSite.kt
+1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewBlockingTests.kt
 3 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewCosts.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewPressesTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageCoverTests.kt
