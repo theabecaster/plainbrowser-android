@@ -205,6 +205,34 @@ object Motion {
     const val answerWaitCalm = 0.45
 }
 
+// --- What the iPhone's system moves by itself. Its `Motion` has no names for these, so they stand beside ours. ---
+
+/**
+ * How the card of a page's question comes and goes: the numbers fit a film of the iPhone's. One spring moves the size, the ink and
+ * the dimming; on its way out the card keeps its size.
+ */
+internal object DialogMotion {
+    val spring = Spring(0.26.seconds)
+    const val START_SCALE = 1.2
+}
+
+/** How the card of a question that points at what asked comes and goes: the numbers fit a film of the iPhone's. */
+internal object AskMotion {
+    /** It grows out of the tip of its pointer from nearly nothing. */
+    val open = Spring(0.2.seconds)
+    /** Its size on the way out. Nobody sees the end of it: the ink has gone before. */
+    val close = Spring(0.25.seconds)
+    const val START_SCALE = 0.2
+    const val END_SCALE = 0.1
+    val leaveFade = 0.15.seconds
+}
+
+/** The menu of a held row. */
+internal object RowMenuMotion {
+    /** The window around the row steps back while the menu grows: over soon after it stands. */
+    val dimming = 0.2.seconds
+}
+
 /** How long what is felt and heard takes, for [SpeechFloor]. No motion, and here because no other file writes a time. */
 internal object SpeechTime {
     /** A haptic's moment. */

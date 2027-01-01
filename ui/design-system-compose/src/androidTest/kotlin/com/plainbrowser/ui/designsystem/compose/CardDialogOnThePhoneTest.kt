@@ -23,6 +23,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.testing.phone.PhoneSettings
+import com.plainbrowser.testing.phone.PhoneShell
 import com.plainbrowser.ui.designsystem.CardDialog
 import com.plainbrowser.ui.designsystem.CardDialog.Asks
 import com.plainbrowser.ui.designsystem.GlassForTests
@@ -124,7 +125,7 @@ class CardDialogOnThePhoneTest {
 
     @Test fun backIsNoAnswerAndATouchBesideItIsNothing() = asking(make = { says(it) }) { stage ->
         stage.stands()
-        instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand("input tap 30 ${onMain { (stage.title.place().top - 100 * stage.density).toInt() }}").close()
+        val _ = shell("input tap 30 ${onMain { (stage.title.place().top - 100 * stage.density).toInt() }}")
         frames(40)
         assertTrue("it still asks", onMain { stage.stands })
         onMain {
@@ -440,7 +441,7 @@ class CardDialogOnThePhoneTest {
                 assertFalse("only its edge is seen", field.isSeen())
                 stage.roll.place().let { it.centerX().toInt() to (it.bottom - edge / 2).toInt() }
             }
-            instrumentation.uiAutomation.executeShellCommand("input tap $x $y").close()
+            val _ = PhoneShell.ask(instrumentation.uiAutomation, "input tap $x $y")
         }
         onMain { first.append("h") }
         isSeen("the first letter", first)
@@ -521,7 +522,7 @@ class CardDialogOnThePhoneTest {
     @Test fun aFieldTouchedLaterLeavesTheWarningWhereThereIsRoom() = asking(make = { signsIn() }) { stage ->
         fun touch(field: View) {
             val (x, y) = onMain { Rect().also { assertTrue(field.getGlobalVisibleRect(it)) }.let { it.centerX() to it.centerY() } }
-            instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand("input tap $x $y").close()
+            val _ = shell("input tap $x $y")
         }
         stage.stands()
         val first = stage.field

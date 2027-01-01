@@ -31,7 +31,7 @@ internal object MenuInk {
  * share. The words keep 4.5 to 1 over every page (WCAG AA), so at night the glass over a bright one is a little darker than the iPhone's.
  */
 internal object MenuTone {
-    private class Curve(private val share: Double, vararg points: Pair<Int, Int>) {
+    private class Tones(private val share: Double, vararg points: Pair<Int, Int>) {
         private val greys = DoubleArray(256) { at ->
             val next = points.indexOfFirst { it.first >= at }.coerceAtLeast(1)
             val (from, low) = points[next - 1]
@@ -48,10 +48,10 @@ internal object MenuTone {
         }
     }
 
-    private val day = Curve(0.95, 0 to 136, 55 to 166, 63 to 170, 204 to 236, 255 to 254)
-    private val dayFirm = Curve(0.57, 0 to 191, 55 to 207, 63 to 209, 255 to 255)
-    private val night = Curve(1.13, 0 to 32, 28 to 62, 63 to 78, 133 to 111, 255 to 114)
-    private val nightFirm = Curve(0.68, 0 to 30, 28 to 43, 63 to 44, 133 to 54, 255 to 75)
+    private val day = Tones(0.95, 0 to 136, 55 to 166, 63 to 170, 204 to 236, 255 to 254)
+    private val dayFirm = Tones(0.57, 0 to 191, 55 to 207, 63 to 209, 255 to 255)
+    private val night = Tones(1.13, 0 to 32, 28 to 62, 63 to 78, 133 to 111, 255 to 114)
+    private val nightFirm = Tones(0.68, 0 to 30, 28 to 43, 63 to 44, 133 to 54, 255 to 75)
 
     /** White words of [MenuInk] have 4.5 to 1 on a ground of this luminance, and a little over. */
     private const val BRIGHTEST = 0.171

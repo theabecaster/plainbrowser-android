@@ -340,14 +340,14 @@ class PageQuestionsOnThePhoneTest {
         app.getSystemService(ActivityManager::class.java).appTasks.single { it.taskInfo?.taskId == window.taskId }.moveToFront()
         val _ = asked()
         try {
-            for (turn in listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_0)) {
-                val isWide = turn == UiAutomation.ROTATION_FREEZE_90
-                assertTrue(automation.setRotation(turn))
+            for (isWide in listOf(true, false)) {
+                // From here on only the automation that turned the phone: another kind would turn it back.
+                PhoneSettings.setRotation(isTurned = isWide)
                 window = eventually("the phone is turned") { (windows.live(window.id) as BrowserActivity?)?.takeIf { it.resources.configuration.run { screenWidthDp > screenHeightDp } == isWide && it.firstFrame.isDrawn } }
                 val _ = asked()
-                if (isWide) picture("turned")
+                if (isWide) picture("turned", by = instrumentation.uiAutomation)
             }
-        } finally { automation.setRotation(UiAutomation.ROTATION_UNFREEZE) }
+        } finally { PhoneSettings.putBack { setRotation(isTurned = false) } }
         assertEquals("the page waits", "asks", title(tab))
         answer(false)
         says(tab, "it has its answer") { it == "1 no" }

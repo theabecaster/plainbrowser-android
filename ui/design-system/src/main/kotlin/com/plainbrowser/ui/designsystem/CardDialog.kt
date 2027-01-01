@@ -37,7 +37,6 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.regularWindowHeight
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * A question in the middle of the window, on a card of the menus' glass, as the iPhone's alerts: a title shown whole, words that scroll under it, fields, and
@@ -124,15 +123,6 @@ class CardDialog(context: Context, private val behind: View, asks: Asks) : Dialo
         card.end()
         super.dismiss()
     }
-}
-
-/**
- * How the card comes and goes. The iPhone's system does that by itself: these numbers fit a film of it. One spring moves the size, the ink and
- * the dimming; on its way out the card keeps its size.
- */
-internal object DialogMotion {
-    val spring = Spring(0.26.seconds)
-    const val START_SCALE = 1.2
 }
 
 /** It covers the whole window: the dimming, and the card in the middle of what the bars and the keyboard leave free. */

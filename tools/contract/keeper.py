@@ -2,9 +2,10 @@
 """Runs a command and leaves nothing of it behind. `swift test` starts its test helper in a process group of its own, so a signal to the group of `swift test`
 does not reach the helper: one with a loop without an end then runs on for hours.
 
-A second process, the keeper, stands beside the command. It knows every process that belongs to it: all of its session, and each child of one of these, also
-when that has left the session or its parent has gone. It ends them all (TERM, then KILL) when the command is over, when it is told to, and when the program
-that asked for it is gone, in whatever way: that one holds the other end of a pipe.
+A second process, the keeper, stands beside the command. It knows every process that belongs to it: all of its session, and each child of one of these that it
+has seen beside its parent, also when that parent has gone since. It looks about three times a second: one that leaves the session and loses its parent between
+two looks stays unknown. It ends them all (TERM, then KILL) when the command is over, when it is told to, and when the program that asked for it is gone, in
+whatever way: that one holds the other end of a pipe.
 
     keeper.py <command>...          the keeper itself; its stdin is the pipe
 """

@@ -13,7 +13,6 @@ import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.Button
 import android.widget.TextView
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 /** A question on a menu's card: its title, what it means, and each answer on a capsule as wide as the card allows. */
 @SuppressLint("ViewConstructor")
@@ -160,14 +159,4 @@ internal class QuestionRows(context: Context, page: MenuPage, look: Look, privat
         /** Of an answer on more than one line; one line is round at its ends. */
         const val CORNER = 32f
     }
-}
-
-/** How a question's card comes and goes. The iPhone's system does that by itself and has no names for it: these numbers fit a film of it. */
-internal object AskMotion {
-    /** It grows out of the tip of its pointer from nearly nothing. */
-    val open = Spring(0.2.seconds)
-    val close = Spring(0.25.seconds)
-    const val START_SCALE = 0.2
-    const val END_SCALE = 0.1
-    val leaveFade = 0.15.seconds
 }

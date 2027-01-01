@@ -18,7 +18,6 @@ import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.ScrollView
 import com.plainbrowser.core.browsercore.HapticKind
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Plain's one menu (docs/plan/03, 2.2 item 8): a card of glass in the window, at the button it belongs to, that grows out of it. It lies over the whole
@@ -259,7 +258,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
             card.alpha = 0f
             val fade = if (scales) Motion.popoverCardFade else Motion.crossfadeDuration
             ink.run(fade, Curve.EaseOut, stage) { card.alpha = it.toFloat() }
-            if (isBeside) dim.run(DIMS, Curve.EaseOut, ViewStage(this@PlainMenu)) { dimming = it.toFloat() }
+            if (isBeside) dim.run(RowMenuMotion.dimming, Curve.EaseOut, ViewStage(this@PlainMenu)) { dimming = it.toFloat() }
         }
 
         override fun leave(gone: () -> Unit) {
@@ -418,7 +417,6 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         const val LEAST_SCALE = 0.0005
         /** From a held row to its menu. */
         const val BESIDE = 16f
-        val DIMS = 0.2.seconds
     }
 }
 

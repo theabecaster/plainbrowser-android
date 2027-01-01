@@ -32,14 +32,30 @@ for job in os.environ["PLAIN_MUTANTS"].split(";"):
     way = job.split(":")[2]
     if way == "stubborn": signal.signal(signal.SIGTERM, signal.SIG_IGN)
     if way == "leaves":
-        # A child in a session of its own, whose parent goes: only who saw it before knows it.
-        subprocess.Popen([sys.executable, "-c", "import signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(600)", sys.argv[1]], start_new_session=True)
-        time.sleep(1.5)
+        # A child in a session of its own, whose parent goes: only who saw it before knows it, so the parent waits until the keeper has.
+        child = subprocess.Popen([sys.executable, "-c", "import signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(600)", sys.argv[1]], start_new_session=True)
+        seen = os.environ["PLACE"] + "/seen"
+        while not os.path.exists(seen) or str(child.pid) not in open(seen).read().split(): time.sleep(0.05)
+        open(os.environ["PLACE"] + "/left", "w").close()
         sys.exit(1)
     if way in ("never", "stubborn"): forever()
     if way == "dies": os.abort()
     with open(out, "a") as log: log.write(("same" if way == "same" else "differs") + "\\t\\n")
 """
+# The keeper itself, which also writes down whom it knows each time it has looked.
+TELLS = """import os, sys
+sys.path.insert(0, %r)
+import keeper
+looks = keeper.Tree.left
+def left(tree):
+    here = looks(tree)
+    seen = os.environ["PLACE"] + "/seen"
+    with open(seen + ".new", "w") as file: file.write(" ".join(map(str, tree.known)))
+    os.replace(seen + ".new", seen)
+    return here
+keeper.Tree.left = left
+sys.exit(keeper.keep(sys.argv[1:]))
+""" % str(ROOT / "tools/contract")
 
 
 class Keeper(unittest.TestCase):
@@ -75,9 +91,9 @@ class Keeper(unittest.TestCase):
             time.sleep(0.1)
         return wanted()
 
-    def tried(self, *ways):
+    def tried(self, *ways, seconds=2):
         jobs = ["tabs:%d:%s" % (n, way) for n, way in enumerate(ways)]
-        with mock.patch.object(mutants, "PATIENCE", -8):         # and ten seconds on top
+        with mock.patch.object(mutants, "PATIENCE", seconds - 10):         # ten seconds come on top
             found = mutants.attempt(self.place, self.out, jobs, self.out, self.log)
         return [found[job][0] for job in jobs]
 
@@ -92,7 +108,11 @@ class Keeper(unittest.TestCase):
         self.assertEqual(self.running(), [])
 
     def test_a_child_in_a_session_of_its_own_whose_parent_is_gone_is_ended_too(self):
-        self.assertEqual(self.tried("leaves", "same"), [self.ENDED, "same"])
+        tells = self.place / "tells.py"
+        tells.write_text(TELLS)
+        with mock.patch.object(keeper, "__file__", str(tells)):
+            self.assertEqual(self.tried("leaves", "same", seconds=60), [self.ENDED, "same"])
+        self.assertTrue((self.place / "left").exists(), "the keeper never saw the child while its parent was there")
         self.assertEqual(self.running(), [])
 
     def test_a_process_whose_words_are_no_utf8_hides_no_helper(self):

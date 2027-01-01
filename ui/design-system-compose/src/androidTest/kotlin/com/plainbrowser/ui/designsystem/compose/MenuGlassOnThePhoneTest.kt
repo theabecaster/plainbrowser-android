@@ -1,13 +1,15 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.view.View
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.GlassForTests
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.Look
@@ -27,7 +29,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A menu's glass over a page of the engine. Its pictures go into the app's folder `parts`. Emulator only: it walks through the looks of the phone. */
+/** A menu's glass over what the window shows, by a stand-in for a page: `MenuOverAPageTest` of the app has the engine's own. Its pictures go into the app's folder `parts`. Emulator only: it walks through the looks of the phone. */
 @RunWith(AndroidJUnit4::class)
 class MenuGlassOnThePhoneTest {
     @get:Rule val byDay = PhoneByDay()
@@ -48,19 +50,23 @@ class MenuGlassOnThePhoneTest {
         ), "Site Settings"), button, isBeside = isBeside, isOverPage = isOverPage, closed = closed)
     }
 
-    /** A page of two halves, [left] and [right], with print on it. */
+    /** Two halves, [left] and [right], with print on them. */
+    private class Page(context: Context, private val left: Int, private val right: Int) : View(context) {
+        private val ground = Paint()
+        private val dp = resources.displayMetrics.density
+        private val print = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.GRAY; textSize = 20 * dp }
+        override fun onDraw(canvas: Canvas) {
+            canvas.drawRect(0f, 0f, width / 2f, height.toFloat(), ground.apply { color = left })
+            canvas.drawRect(width / 2f, 0f, width.toFloat(), height.toFloat(), ground.apply { color = right })
+            for (line in 1..20) canvas.drawText("A page with some print on it.", 8 * dp, line * 43 * dp, print)
+        }
+    }
+
     private fun over(left: String, right: String = left, look: Look = Look.Day, test: (Stage) -> Unit) = inWindow { activity ->
-        var isDrawn = false
         val stage = onMain {
             activity.window.setDecorFitsSystemWindows(false)
             val density = activity.resources.displayMetrics.density
-            val page = WebView(activity).apply {
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView, url: String) = view.postVisualStateCallback(1, object : WebView.VisualStateCallback() { override fun onComplete(id: Long) { isDrawn = true } })
-                }
-                // Not loadData: there a colour's # ends the page.
-                loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;background:linear-gradient(90deg,$left 50%,$right 50%);font:20px sans-serif;color:#888'>" + "<p>A page with some print on it.".repeat(20), "text/html", "utf-8", null)
-            }
+            val page = Page(activity, Color.parseColor(left), Color.parseColor(right))
             val button = View(activity).apply { contentDescription = "More" }
             val menu = PlainMenu(activity.withPrivateLook(look.isPrivate))
             activity.setContentView(FrameLayout(activity).apply {
@@ -70,7 +76,7 @@ class MenuGlassOnThePhoneTest {
             })
             Stage(activity, button, menu)
         }
-        eventually("the page is drawn", true) { isDrawn && activity.hasWindowFocus() }
+        eventually("the window", true) { activity.hasWindowFocus() }
         frames(10)
         // Beside the print, in the first and the last pixels of the page's width.
         val sides = listOf(2, activity.window.decorView.width - 3).map { activity.onScreen(stage.button.parent as View, it, activity.window.decorView.height / 2) }
@@ -223,18 +229,17 @@ class MenuGlassOnThePhoneTest {
 
     /** No other glass is on the screen that would have asked the phone. */
     @Test fun thePhoneIsAskedAsAMenuOpens() {
-        val shell = { command: String -> instrumentation.uiAutomation.executeShellCommand(command).let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { said -> said.readBytes() } } }
         onMain { GlassForTests.set(isOpaque = null) }
         try {
             over("#ffffff") { stage ->
-                shell("settings put global disable_window_blurs 1")
+                PhoneSettings.set("global", "disable_window_blurs", "1")
                 eventually("no blurs", false) { stage.activity.windowManager.isCrossWindowBlurEnabled }
                 copies.hold()
                 onMain { stage.open() }
                 stage.stands()
                 assertEquals(0, copies.count)
             }
-        } finally { shell("settings delete global disable_window_blurs") }
+        } finally { PhoneSettings.putBack { set("global", "disable_window_blurs", "null") } }
     }
 
     @Test fun thePictureGoesWithItsMenu() = over("#ffffff", look = Look.Coal) { stage ->

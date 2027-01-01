@@ -198,13 +198,13 @@ private data class Moving(val id: Long, val after: List<Long>, val over: List<Fa
             )
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val width = Motion.reflow
-                AnimatedVisibility(isEditing, enter = fadeIn() + expandHorizontally(width.spec(), Alignment.Start), exit = fadeOut() + shrinkHorizontally(width.spec(), Alignment.Start)) {
+                val comes = Motion.reflow
+                AnimatedVisibility(isEditing, enter = fadeIn(comes.spec()) + expandHorizontally(comes.spec(), Alignment.Start), exit = fadeOut(comes.spec()) + shrinkHorizontally(comes.spec(), Alignment.Start)) {
                     // TalkBack deletes by the row's actions.
                     MinusMark(Modifier.clearAndSetSemantics {}.clickable(remember { MutableInteractionSource() }, null) { swiped.show(row.id) }.padding(end = BESIDE.dp))
                 }
                 PageRowLabel(row.name, row.address, Modifier.weight(1f))
-                AnimatedVisibility(isEditing, enter = fadeIn(), exit = fadeOut()) { ReorderHandle(row.id, reorder) }
+                AnimatedVisibility(isEditing, enter = fadeIn(comes.spec()), exit = fadeOut(comes.spec())) { ReorderHandle(row.id, reorder) }
             }
         }
     }
