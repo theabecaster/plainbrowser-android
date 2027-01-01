@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.tabgallery
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LayoutRect
 import com.plainbrowser.core.browsercore.WindowClass
 import com.plainbrowser.core.browsercore.galleryGridHeight
 import kotlin.math.abs
@@ -111,14 +112,18 @@ internal data class TabGalleryMetrics(
     /** Even, so that the middle gap stays on the fold. Fewer and wider where the wide count would leave titles unreadable. */
     val columns = if (isWideCountReadable && !isSparse) wideCount else FixedChoices.tabGalleryColumns.narrow
 
+    /** What two rows leave each preview of the grid. */
+    private val roomForTwoRows = (contentHeight - spacing) / 2 - headerHeight
+
     val cardWidth: Double = if (isCascade) {
         max(1.0, floor(min(contentWidth * cascadeWidthFraction, (contentHeight - headerHeight) / thumbnailAspect)))
     } else {
         // No wider than leaves room for two rows: a page of the grid always shows four tabs at least.
-        val forTwoRows = max(1.0, floor(((contentHeight - spacing) / 2 - headerHeight) / thumbnailAspect))
+        val forTwoRows = max(1.0, floor(roomForTwoRows / thumbnailAspect))
         min(min(gridCardWidth(columns), forTwoRows), if (isSparse) FixedChoices.tabGallerySparseCardWidth else Double.MAX_VALUE)
     }
-    val thumbnailHeight = rounded(cardWidth * thumbnailAspect)
+    /** Rounded down where up would take the second row from a card whose width was chosen for two. */
+    val thumbnailHeight = rounded(cardWidth * thumbnailAspect).let { if (!isCascade && it > roomForTwoRows && roomForTwoRows >= 1) floor(roomForTwoRows) else it }
 
     /** With its title row. */
     val cardHeight = headerHeight + thumbnailHeight
@@ -139,8 +144,7 @@ internal data class TabGalleryMetrics(
 
     private fun gridCardWidth(columns: Int) = max(1.0, floor((contentWidth - margin * 2 - spacing * (columns - 1)) / columns))
 
-    /** Two at least, for a card is no wider than they allow: rounded, it may still be half a dp too high, and the count would lose one. */
-    val rows = floor((contentHeight + spacing) / (cardHeight + spacing)).toInt().coerceIn(minGridRows, maxGridRows)
+    val rows = floor((contentHeight + spacing) / (cardHeight + spacing)).toInt().coerceIn(1, maxGridRows)
     val cardsPerPage = columns * rows
 
     /** The rows that a page centres: all of a full page, or only those that a sparse grid has. */
@@ -234,6 +238,15 @@ internal data class TabGalleryMetrics(
          */
         fun cascadeTopInset(width: Double, height: Double, safeTop: Double) = if (width > height) 0.0 else safeTop
 
+        /**
+         * The lower edge of the cameras over the top of the cards, which stand between [left] and [right] in a gallery [height] high. One that reaches past the middle is at a side, and
+         * none takes more than a fifth of the height from the cards.
+         */
+        fun occludedTop(cameras: List<LayoutRect>, left: Double, right: Double, height: Double): Double {
+            val atTheTop = cameras.filter { it.maxX > left && it.minX < right && it.minY < height / 4 && it.maxY <= height / 2 }
+            return min(atTheTop.maxOfOrNull { it.maxY } ?: 0.0, height / 5)
+        }
+
         const val margin = 16.0
         const val spacing = 16.0
         /** A cascade card's share of the width. */
@@ -267,7 +280,6 @@ internal data class TabGalleryMetrics(
         const val closeInset = 2.0
         /** A card has its × while this much of it is uncovered: the next card lies over the last 22% of the focused one. */
         const val closeMinimumShownFraction = 0.5
-        const val minGridRows = 2
         const val maxGridRows = 3
         /** Faster than this, in dp in a millisecond, is a flick. */
         const val minimumFlick = 0.3

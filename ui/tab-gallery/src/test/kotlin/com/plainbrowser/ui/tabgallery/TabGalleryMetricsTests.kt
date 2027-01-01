@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.tabgallery
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LayoutRect
 import com.plainbrowser.core.browsercore.galleryGridHeight
 import kotlin.math.abs
 import kotlin.math.floor
@@ -146,6 +147,75 @@ class TabGalleryMetricsTests {
                 val end = grid.gridPoint(grid.cardsPerPage - 1).y + grid.thumbnailHeight / 2
                 assertTrue("$window: its last row ends at $end", end <= height - safeBottom - 60 - TabGalleryMetrics.margin + 1)
             }
+        }
+    }
+
+    @Test fun onlyACameraAtTheTopLowersTheCascade() {
+        fun top(width: Double, height: Double, vararg cameras: LayoutRect) = TabGalleryMetrics.occludedTop(cameras.toList(), 0.0, width, height)
+        val strip = LayoutRect(0.0, 0.0, 54.0, 402.0)
+        assertEquals("a strip down the left side", 0.0, top(874.0, 402.0, strip), 0.0)
+        assertEquals("down the right side", 0.0, top(874.0, 402.0, strip.copy(x = 820.0)), 0.0)
+        assertEquals("along the top", 54.0, top(402.0, 874.0, LayoutRect(0.0, 0.0, 402.0, 54.0)), 0.0)
+        val camera = LayoutRect(399.7, 29.3, 37.0, 37.0)
+        val column = LayoutRect(382.0, 0.0, 84.0, 174.0)
+        assertEquals("below the safe area", 66.3, top(466.0, 678.0, camera), 0.001)
+        assertEquals("the deeper one counts, and a fifth at most", 678.0 / 5, top(466.0, 678.0, column, camera), 0.001)
+        assertEquals("beside the cards", 0.0, top(382.0, 678.0, camera, column), 0.0)
+        assertEquals("low down", 0.0, top(466.0, 678.0, LayoutRect(0.0, 500.0, 84.0, 100.0)), 0.0)
+        assertEquals("under the top quarter, and over the middle", 0.0, top(466.0, 678.0, LayoutRect(200.0, 180.0, 37.0, 37.0)), 0.0)
+        assertEquals("none", 0.0, top(466.0, 678.0), 0.0)
+    }
+
+    /** As Android gives them: a box from the window's edge to the far side of the hole. */
+    @Test fun aCameraAtTheSideOfAPhoneOnItsSideLowersNothing() {
+        fun top(camera: LayoutRect, left: Double, right: Double) = TabGalleryMetrics.occludedTop(listOf(camera), left, right, 411.0)
+        assertEquals("in the middle of the left side", 0.0, top(LayoutRect(0.0, 180.0, 54.0, 51.0), 54.0, 923.0), 0.0)
+        assertEquals("of the right side", 0.0, top(LayoutRect(869.0, 180.0, 54.0, 51.0), 0.0, 869.0), 0.0)
+        assertEquals("in a corner, beside the cards", 0.0, top(LayoutRect(0.0, 10.0, 54.0, 40.0), 54.0, 923.0), 0.0)
+        assertEquals("at the top of an upright one", 52.0, TabGalleryMetrics.occludedTop(listOf(LayoutRect(180.0, 0.0, 51.0, 52.0)), 0.0, 411.0, 923.0), 0.0)
+    }
+
+    /**
+     * In every window a card is as high as its width and the page's shape make it, but where that is a part of a dp too high for the two rows its width was chosen for.
+     */
+    private fun twoRowsShowWhereverTheWidthWasChosenForThem(tabCount: Int, safeBottom: Double, titleLineHeight: Double) {
+        var lacksRows = 0
+        var underTheBar = 0
+        var changed = 0
+        var cut = 0
+        for (width in 320..1_400) for (height in 320..1_400) {
+            val it = TabGalleryMetrics(
+                width.toDouble(), height.toDouble(), safeTop = 24.0, safeBottom = safeBottom, isCompactWidth = false, titleLineHeight = titleLineHeight, bottomChrome = 68.0, tabCount = tabCount,
+            )
+            val natural = rounded(it.cardWidth * it.thumbnailAspect)
+            val room = (it.contentHeight - TabGalleryMetrics.spacing) / 2 - it.headerHeight
+            val isPromised = room >= it.thumbnailAspect
+            val isCut = isPromised && natural > room
+            if (isCut) cut++
+            if (it.thumbnailHeight != if (isCut) natural - 1 else natural) changed++
+            if (!isPromised) continue
+            if (it.rows < 2) lacksRows++
+            if (!isCut) continue
+            val end = it.gridPoint((it.centeredRows - 1) * it.columns).y + it.thumbnailHeight / 2
+            // The rows' middle is a whole dp: half a dp of the margin over the bar at most.
+            if (end > height - safeBottom - it.bottomChrome - TabGalleryMetrics.margin + 0.5) underTheBar++
+        }
+        assertEquals("windows without a second row", 0, lacksRows)
+        assertEquals("with a row under the bar", 0, underTheBar)
+        assertEquals("of another size than the page's shape gives", 0, changed)
+        assertTrue("the sizes this is about are among them", cut > 0)
+    }
+
+    @Test fun twoRowsShowWithAFullGrid() = twoRowsShowWhereverTheWidthWasChosenForThem(0, 20.0, 18.0)
+    @Test fun twoRowsShowWithAFewTabs() = twoRowsShowWhereverTheWidthWasChosenForThem(3, 20.0, 18.0)
+    @Test fun twoRowsShowWithLargeTextAndHalfADpBelow() = twoRowsShowWhereverTheWidthWasChosenForThem(0, 20.5, 44.0)
+    @Test fun twoRowsShowWithAFewTabsAndPartsOfADp() = twoRowsShowWhereverTheWidthWasChosenForThem(3, 21 + 1.0 / 3, 30.4)
+
+    @Test fun aWindowWithoutRoomForTwoRowsStillHasACard() {
+        // At 217.5 two rows leave a preview three quarters of a dp.
+        for (height in listOf(200.0, 217.5)) {
+            val low = TabGalleryMetrics(900.0, height, safeTop = 24.0, safeBottom = 20.0, isCompactWidth = false, titleLineHeight = 18.0, bottomChrome = 68.0)
+            assertTrue("$height high: ${low.cardWidth} by ${low.thumbnailHeight}", low.cardWidth >= 1 && low.thumbnailHeight >= 1)
         }
     }
 

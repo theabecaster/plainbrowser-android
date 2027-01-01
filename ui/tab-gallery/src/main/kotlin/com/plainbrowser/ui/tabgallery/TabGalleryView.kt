@@ -14,6 +14,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.plainbrowser.core.browsercore.GalleryRules
 import com.plainbrowser.core.browsercore.GalleryState
+import com.plainbrowser.core.browsercore.LayoutRect
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
@@ -213,7 +214,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     private var left = 0
     private var bottom = 0
     private var right = 0
-    private var camera = 0
+    private var cameras = emptyList<LayoutRect>()
 
     /** It comes into a window that stands already, and Android tells such a view of no insets by itself. */
     override fun onAttachedToWindow() {
@@ -238,8 +239,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         top = safe.top
         right = safe.right
         bottom = px(insets.atTheBottom(density).safeBottom.toFloat())
-        // A camera at the upper edge only: one at the side is in the insets.
-        camera = insets.displayCutout?.boundingRectTop?.bottom ?: 0
+        cameras = insets.displayCutout?.boundingRects.orEmpty().map { LayoutRect(dp(it.left), dp(it.top), dp(it.width()), dp(it.height())) }
         requestLayout()
         return insets
     }
@@ -273,7 +273,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
                 width = dp(wide), height = dp(high), safeTop = dp(top), safeLeft = dp(left), safeBottom = dp(bottom), safeRight = dp(right),
                 isCompactWidth = isCompact, titleLineHeight = dp(title.lineHeight.roundToInt()), bottomChrome = max(0.0, dp(high - bottom - bar.top)),
                 pageTopInset = if (isCompact) TabGalleryMetrics.cascadeTopInset(dp(wide), dp(high), dp(top)) else 0.0,
-                occludedTop = if (camera < high / 4) min(dp(camera), dp(high) / 5) else 0.0,
+                occludedTop = TabGalleryMetrics.occludedTop(cameras, dp(left), dp(wide - right), dp(high)),
             ),
             title,
         )
