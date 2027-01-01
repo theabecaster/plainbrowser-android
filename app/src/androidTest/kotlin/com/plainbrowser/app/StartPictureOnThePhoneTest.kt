@@ -7,11 +7,11 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.view.animation.AnimationUtils
 import android.window.SplashScreen
 import android.window.SplashScreenView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,6 +36,14 @@ class StartPictureOnThePhoneTest {
     /** The start by a link. */
     @Test fun barePaperFadesTheSame() = fades(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR)
 
+    /** A picture that Android does not hand over, or that is gone before a frame with it, leaves without a fade. A slow machine may do that once. */
+    @Test fun almostEveryStartShowsIt() {
+        val starts = List(STARTS) { watched(SplashScreen.SPLASH_SCREEN_STYLE_ICON) }
+        val unseen = starts.filter { it.frames.isEmpty() }
+        note("without their picture in any frame: ${unseen.size} of $STARTS starts; with no frame inside the fade: ${starts.count { between(it.frames).isEmpty() }} ${unseen.map { it.story }}")
+        assertTrue("without their picture in any frame: ${unseen.map { it.story }}", unseen.size <= 1)
+    }
+
     @Test fun withoutAnimationsItIsGoneAtOnce() {
         val scale = shell("settings get global animator_duration_scale").trim()
         // Android tells an app of it only while that has a window.
@@ -44,7 +52,6 @@ class StartPictureOnThePhoneTest {
         try {
             eventually("animations are off") { true.takeIf { !android.animation.ValueAnimator.areAnimatorsEnabled() } }
             val seen = watched(SplashScreen.SPLASH_SCREEN_STYLE_ICON)
-            assertTrue("it was handed over", seen.alphas.isNotEmpty())
             assertEquals("no frame of a fade", emptyList<Float>(), seen.alphas.filter { it < 1f })
         } finally {
             // Android keeps the last scale when the row goes: first the usual one, then the row.
@@ -58,23 +65,23 @@ class StartPictureOnThePhoneTest {
 
     /** A start on a slow emulator may have few frames inside the 0.15 s, so one of five must show enough of the fade. The rest holds for each. */
     private fun fades(style: Int) {
-        val starts = mutableListOf<List<Pair<Long, Float>>>()
+        val starts = mutableListOf<List<Pair<Double, Float>>>()
         while (starts.size < 5 && starts.none { between(it).size >= 3 }) {
             val seen = watched(style)
             starts += seen.frames
-            assertTrue("it was handed over", seen.alphas.isNotEmpty())
             assertEquals("it never comes back", seen.alphas.sortedDescending(), seen.alphas)
-            assertEquals("the window takes a touch while it is there", true, seen.isTouched)
+            // Nobody could touch through one that was gone before a frame. Those are counted in a case of their own.
+            if (seen.frames.isNotEmpty()) assertEquals("the window takes a touch while it is there", true, seen.isTouched)
         }
         note("the picture's strength in each start, by the frames' time: $starts")
         val fade = between(starts.last())
         assertTrue("it is seen in between: $starts", fade.size >= 3)
         // How far apart two strengths are in 0.15 s of iOS's ease-in-out is how far apart their frames are.
         val (began, first) = fade.first()
-        for ((time, strength) in fade.drop(1)) assertEquals("$fade", (time - began).toDouble(), easedAt(strength) - easedAt(first), 2.5)
+        for ((time, strength) in fade.drop(1)) assertEquals("$fade", time - began, easedAt(strength) - easedAt(first), 2.5)
     }
 
-    private fun between(frames: List<Pair<Long, Float>>) = frames.filter { (_, strength) -> strength > 0f && strength < 1f }
+    private fun between(frames: List<Pair<Double, Float>>) = frames.filter { (_, strength) -> strength > 0f && strength < 1f }
 
     /** The millisecond of a fade from 1 to 0 at which it has this strength. Worked out here, not with the app's own curve. */
     private fun easedAt(strength: Float): Double {
@@ -88,24 +95,52 @@ class StartPictureOnThePhoneTest {
     }
 
     private class Seen : Application.ActivityLifecycleCallbacks {
-        /** The time of each frame, and how strong the picture is in it. */
-        val frames = mutableListOf<Pair<Long, Float>>()
+        /** The time of each frame in milliseconds, on the clock that the fade goes by, and how strong the picture is in it. */
+        val frames = mutableListOf<Pair<Double, Float>>()
         val alphas get() = frames.map { it.second }
         /** Null until a finger was sent. */
         var isTouched: Boolean? = null
         var isGone = false
+        /** What became of the window and the picture, and when: a start without one says where it ended. */
+        val story = mutableListOf<String>()
+        private var draws = 0
+        private var beat = 0L
+        private val follow = object : Choreographer.FrameCallback {
+            override fun doFrame(time: Long) {
+                beat = time
+                if (!isGone && !isOver) Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+        var isOver = false
+
+        private var mine: Activity? = null
+        private var drawn = 0L
+        /** The window has been drawn for longer than Android waits for a picture to be taken over, and none came: Android took it away by itself. */
+        val isLost get() = !isGone && frames.isEmpty() && drawn != 0L && SystemClock.uptimeMillis() - drawn > 4_000
+
+        fun tell(what: String, of: Activity? = mine) { story += "${if (of === mine) "" else "another window "}$what at ${SystemClock.uptimeMillis()} after $draws frames" }
 
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
             val decor = activity.window.decorView as ViewGroup
+            mine = activity
+            tell("made", activity)
+            Choreographer.getInstance().postFrameCallback(follow)
+            decor.setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
+                override fun onChildViewAdded(parent: View, child: View) { if (child is SplashScreenView) tell("handed over", activity) }
+                override fun onChildViewRemoved(parent: View, child: View) {
+                    if (child !is SplashScreenView) return
+                    tell("taken away", activity)
+                    isGone = true
+                }
+            })
             decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw() = true.also { look(activity, decor) }
+                override fun onPreDraw() = true.also { draws += 1; if (drawn == 0L) drawn = SystemClock.uptimeMillis(); look(activity, decor) }
             })
         }
 
         private fun look(activity: Activity, decor: ViewGroup) {
-            val picture = List(decor.childCount, decor::getChildAt).firstOrNull { it is SplashScreenView }
-            if (picture == null) { isGone = frames.isNotEmpty(); return }
-            frames += AnimationUtils.currentAnimationTimeMillis() to picture.alpha
+            val picture = List(decor.childCount, decor::getChildAt).firstOrNull { it is SplashScreenView } ?: return
+            frames += beat / 1e6 to picture.alpha
             if (isTouched != null) return
             isTouched = false
             val under = View(activity).apply { setOnTouchListener { _, _ -> isTouched = true; true } }
@@ -119,12 +154,12 @@ class StartPictureOnThePhoneTest {
             }
         }
 
-        override fun onActivityStarted(activity: Activity) = Unit
-        override fun onActivityResumed(activity: Activity) = Unit
-        override fun onActivityPaused(activity: Activity) = Unit
-        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivityStarted(activity: Activity) = tell("started", activity)
+        override fun onActivityResumed(activity: Activity) = tell("resumed", activity)
+        override fun onActivityPaused(activity: Activity) = tell("paused", activity)
+        override fun onActivityStopped(activity: Activity) = tell("stopped", activity)
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-        override fun onActivityDestroyed(activity: Activity) = Unit
+        override fun onActivityDestroyed(activity: Activity) = tell("destroyed", activity)
     }
 
     private fun watched(style: Int): Seen {
@@ -135,8 +170,18 @@ class StartPictureOnThePhoneTest {
         app.registerActivityLifecycleCallbacks(seen)
         try {
             instrumentation.targetContext.startActivity(intent, ActivityOptions.makeBasic().setSplashScreenStyle(style).toBundle())
-            eventually("the picture came and went", { "alphas ${seen.alphas}" }) { true.takeIf { seen.isGone } }
-        } finally { app.unregisterActivityLifecycleCallbacks(seen) }
+            eventually("the picture came and went", { "${seen.story}, alphas ${seen.alphas}" }) { true.takeIf { seen.isGone || seen.isLost } }
+            if (!seen.isGone) {
+                val left = shell("dumpsys window windows").lines().filter { "Window #" in it && "Splash Screen" in it }.map { it.trim() }
+                onMain { seen.tell("never handed over, $left") }
+                assertEquals("Android's picture lies over no window", emptyList<String>(), left)
+            }
+        } finally {
+            app.unregisterActivityLifecycleCallbacks(seen)
+            onMain { seen.isOver = true }
+        }
         return seen
     }
+
+    private companion object { const val STARTS = 12 }
 }

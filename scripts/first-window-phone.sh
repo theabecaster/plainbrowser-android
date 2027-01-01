@@ -32,7 +32,7 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#threeWindowsAreLeft 1"
   "app-test.apk $app.test com.plainbrowser.app.WindowThroughRecentsTest#allComeBack 1"
   "app-test.apk $app.test com.plainbrowser.app.FirstFrameOnThePhoneTest 1"
-  "app-test.apk $app.test com.plainbrowser.app.StartPictureOnThePhoneTest 3"
+  "app-test.apk $app.test com.plainbrowser.app.StartPictureOnThePhoneTest 4"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#firstItOpensToSearch 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenThePageIsInTheBarFromTheFirstFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenItsPictureIsOnTheFirstFrame 1"
