@@ -7,9 +7,11 @@ scripts/messages-client-mutants.py [words of a break's name]
 One break was tried and is not here, since 6,000 walks did not notice it. In `Operations.unheard` the line `wish.job = null` keeps whoever comes from joining the
 job whose refusal was just settled. That job clears the same field itself a few instructions later, and nothing in between waits, so no test can hold it there.
 """
+import pathlib
 import sys
 
-from lib import mutants
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+import mutants  # noqa: E402
 
 ERROR, PACE, CALLS, STREAM = "ServerError.kt", "ReconnectPace.kt", "ServerCalls.kt", "LiveStream.kt"
 EVENTS, ROWS, JSON = "EventStream.kt", "QueueRows.kt", "StrictJSON.kt"

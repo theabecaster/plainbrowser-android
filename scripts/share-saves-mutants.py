@@ -67,9 +67,6 @@ INPUTS = [
 ]
 
 if __name__ == "__main__":
-    ends = [
-        mutants.main("share-saves-mutants-input", INPUTS, {INPUT: ["SharedInputTests"]}, only=["*SharedInputTests"]),
-        mutants.main("share-saves-mutants-page", PAGES, {PAGE: ["SharedPageTests"]}, only=["*SharedPageTests"]),
-        mutants.main("share-saves-mutants", STORE, {SAVES: ["ShareSavesTests"]}, module="core/storage", only=["*ShareSavesTests"]),
-    ]
-    sys.exit(max(ends))
+    wanted = mutants.pick(INPUTS + PAGES + STORE)
+    parts = [(INPUTS, INPUT, "SharedInputTests", "core/browser-core"), (PAGES, PAGE, "SharedPageTests", "core/browser-core"), (STORE, SAVES, "ShareSavesTests", "core/storage")]
+    sys.exit(max(mutants.main("share-saves-mutants", breaks, {file: [tests]}, module=module, only=[f"*{tests}"]) for breaks, file, tests, module in parts if any(b in wanted for b in breaks)))

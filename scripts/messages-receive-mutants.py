@@ -6,9 +6,11 @@ scripts/messages-receive-mutants.py [words of a break's name]
 
 One break is not here, since no test can notice it: without the first line of `QueueDrain.pass` each page costs a transaction that writes nothing.
 """
+import pathlib
 import sys
 
-from lib import mutants
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+import mutants  # noqa: E402
 
 DRAIN, PLACES, LEDGER, STORE, LIVE, SESSION, NAMES = "QueueDrain.kt", "QueuePlaces.kt", "StoreLedger.kt", "MessagesStore.kt", "LiveStream.kt", "AccountStore.kt", "StoredMentions.kt"
 

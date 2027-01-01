@@ -78,7 +78,7 @@ BREAKS = [
     ("layout: a glyph far from its words", LAYOUT, "aside = (buttonWidth - ownButtonWidth) / 2 + reachAcross", "aside = 0f"),
     ("layout: a glyph alone beside its middle", LAYOUT, "(buttonWidth - ownButtonWidth) / 2 + reachAcross", "(buttonWidth - ownButtonWidth) / 2"),
     ("circle: bubbles that fill their disc", CIRCLE, "0.8f - 0.02f * (text - TextStyle.Body.sp)", "0.8f"),
-    ("glyph: a bar's grows on", GLYPH, "isSemibold = true, most = 21f)", "isSemibold = true, most = 40f)"),
+    ("glyph: a bar's grows on", GLYPH, "PILL_MOST = 23f", "PILL_MOST = 40f"),
     ("glyph: a bar's shrinks", GLYPH, "coerceIn(textSize, most)", "coerceAtMost(most)"),
     ("glyph: a bar's in halves", GLYPH, "Math.round(text).toFloat().coerceIn", "text.coerceIn"),
     ("layout: the first largest size is a usual one", LAYOUT, "density >= LARGEST_FROM", "density > LARGEST_FROM"),

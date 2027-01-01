@@ -14,6 +14,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts/lib"))
+import mutants  # noqa: E402
+
 RUST = "engine/content-blocking/rust"
 LISTS, ENGINES, LIVE, JNI = "blocker/src/lists.rs", "blocker/src/engines.rs", "blocker/src/live.rs", "jni/src/lib.rs"
 
@@ -119,8 +122,7 @@ def run(copy):
 
 
 def main():
-    copy, wanted, bad = ROOT / "build/blocker-rust-mutants", sys.argv[1:], []
-    breaks = [b for b in BREAKS if not wanted or any(w in b[0] for w in wanted)]
+    copy, breaks, bad = ROOT / "build/blocker-rust-mutants", mutants.pick(BREAKS), []
     shutil.rmtree(copy, ignore_errors=True)
     for part in (RUST, "tools/blocklists"):
         # New times on the files: cargo would take what the last run left of a broken rule for up to date.

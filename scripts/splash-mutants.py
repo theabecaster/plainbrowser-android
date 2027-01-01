@@ -114,10 +114,10 @@ PICTURE_TESTS = {RELIEF: LIGHT, IMPRINT: LIGHT, GRAIN: LIGHT, CACHE: ["SplashCac
 
 
 def main():
-    wanted = sys.argv[1:]
+    wanted = mutants.pick(BREAKS + PICTURES)
 
     def some(breaks):
-        return not wanted or any(word in b[0] for b in breaks for word in wanted)
+        return any(b in wanted for b in breaks)
 
     shapes = mutants.main("splash-mutants", BREAKS, TESTS) if some(BREAKS) else 0
     pictures = mutants.main(

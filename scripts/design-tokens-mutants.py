@@ -37,7 +37,7 @@ BREAKS = [
     ("tile: no wrap at the edge", TILE, "((i % side) + side) % side", "i.coerceIn(0, side - 1)"),
     ("glyph: never the heavier drawing", GLYPH, "val isSemibold = size.isSemibold && semibold != 0", "val isSemibold = false"),
     ("glyph: a hole where there is no heavier one", GLYPH, "size.isSemibold && semibold != 0", "size.isSemibold"),
-    ("glyph: a plate that grows with text", GLYPH, "isSemibold = true, growsWithText = false", "isSemibold = true"),
+    ("glyph: a plate that grows with text", GLYPH, "PLATE_SHARE).toFloat(), GlyphScale.Medium, isSemibold = true, growsWithText = false", "PLATE_SHARE).toFloat(), GlyphScale.Medium, isSemibold = true"),
     ("glyph: the mark's one drawing for all", GLYPH, "size.scale.takeIf { mark != null }", "GlyphScale.Medium"),
     ("glyph: the mark's scales swapped", GLYPH, "if (isSemibold) mark!!.semiboldSmall else mark!!.small", "if (isSemibold) mark!!.semiboldLarge else mark!!.large"),
     ("glyph: beside text without the scale", GLYPH, "text * BOX * scale.share", "text * BOX"),

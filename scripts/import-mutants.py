@@ -89,7 +89,7 @@ BREAKS = [
     ("work: no limit", WORK, "if (done > most) throw ImportException(ImportFailure.TooLarge)", ""),
     ("files: the copies stay", READER, "                folder.deleteRecursively()\n", ""),
     ("files: another app's failure is thrown on", READER, "    } catch (_: SecurityException) {\n        refuse()\n    }", "    }"),
-    ("files: a cancel is not heard", READER, "checkpoint = { context.ensureActive() }", "checkpoint = {}"),
+    ("files: a cancel is not heard", READER, "checkpoint = { context.ensureActive(); onWork(it) }", "checkpoint = { onWork(it) }"),
     ("files: each history keeps its name", READER, "ImportReader.nameHistorySources(sources))", "sources)"),
     ("kept: no limit", KEPT, "        bytes += cost(texts)\n        if (bytes > limit) throw ImportException(ImportFailure.TooLarge)", "        bytes += cost(texts)"),
     ("kept: a row costs half", KEPT, "const val ROW = 128", "const val ROW = 48"),
@@ -118,7 +118,7 @@ BROWSER = [
 CONNECTION, STRANGER = "Connection.kt", "StrangersFile.kt"
 SQLITE = [
     ("stranger: its schema is trusted", CONNECTION, "if (role == ConnectionRole.STRANGER) distrust()", ""),
-    ("stranger: SQLite looks for its log", CONNECTION, "&immutable=1", ""),
+    ("stranger: SQLite looks for its log", CONNECTION, "else \"immutable=1\"", "else \"immutable=0\""),
     ("stranger: its name is no path", CONNECTION, "File(path).absoluteFile.toURI().rawPath.let", "path.let"),
     ("stranger: SQLite makes an index", CONNECTION, 'executeUncached("PRAGMA automatic_index = OFF")', ""),
     ("stranger: a schema of any size", CONNECTION, "TURNS_FOR_A_SCHEMA)", "1_000_000)"),

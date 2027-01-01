@@ -73,8 +73,6 @@ WRITER = [
 ]
 
 if __name__ == "__main__":
-    ends = [
-        mutants.main("widget-file-mutants-file", SHARED, {FILE: ["SharedFavoritesTests"]}, module="core/shared", only=["*SharedFavoritesTests"]),
-        mutants.main("widget-file-mutants", WRITER, {SYNC: ["SystemSyncTests"]}, module="engine/system-sync", task="testDebugUnitTest"),
-    ]
-    sys.exit(max(ends))
+    wanted = mutants.pick(SHARED + WRITER)
+    parts = [(SHARED, FILE, "SharedFavoritesTests", "core/shared", "test"), (WRITER, SYNC, "SystemSyncTests", "engine/system-sync", "testDebugUnitTest")]
+    sys.exit(max(mutants.main("widget-file-mutants", breaks, {file: [tests]}, module, task, only=[f"*{tests}"]) for breaks, file, tests, module, task in parts if any(b in wanted for b in breaks)))

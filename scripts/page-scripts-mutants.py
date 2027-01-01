@@ -120,9 +120,9 @@ WEBVIEW += [
 TESTS = {BOOK: ["FrameBookTests"], CALLS: ["OpenCallsTests"], TEXT: ["ScriptTextTests"], POPUP: ["HeldPopupTests"], SHIPPED: ["ShippedScriptsTests"], WORLD: ["ScriptWorldTests"], ACTS: ["WaitingActsTests"], REPLY: ["OpenRepliesTests"], ORIGIN: ["EngineOriginTests"]}
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:]
+    wanted = mutants.pick(CORE + WEBVIEW)
     bad = 0
     for module, breaks, tests in (("engine/web", CORE, TESTS), ("engine/web-webview", WEBVIEW, {WORDS: ["BridgeWordsTests"], CHANNEL: ["WorldChannelTests"]})):
-        if not wanted or any(word in name for name, *_ in breaks for word in wanted):
+        if any(b in wanted for b in breaks):
             bad |= mutants.main("page-scripts-mutants", breaks, tests, module, "testDebugUnitTest")
     sys.exit(bad)

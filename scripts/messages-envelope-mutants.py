@@ -75,7 +75,7 @@ BREAKS = [
     ("seal: another key derivation", CRYPTO, "HPKE.kdf_HKDF_SHA256", "HPKE.kdf_HKDF_SHA512"),
     ("seal: another cipher", CRYPTO, "HPKE.aead_CHACHA20_POLY1305", "HPKE.aead_AES_GCM256"),
     ("seal: something in the AAD", CRYPTO, "private val NO_AAD = ByteArray(0)", "private val NO_AAD = ByteArray(1)"),
-    ("seal: info is not given", CRYPTO, "setupBaseS(X25519PublicKeyParameters(recipient.raw), info)", "setupBaseS(X25519PublicKeyParameters(recipient.raw), ByteArray(0))"),
+    ("seal: info is not given", CRYPTO, "setupBaseS(it, info)", "setupBaseS(it, ByteArray(0))"),
     ("open: info is not given", CRYPTO, "setupBaseR(sealed.enc.raw, pair, info)", "setupBaseR(sealed.enc.raw, pair, ByteArray(0))"),
     ("push: another hash in the name", CRYPTO, 'Mac.getInstance("HmacSHA256")', 'Mac.getInstance("HmacSHA512")'),
     ("matrix: a text with no push", MATRIX, "setOf(Notify.Normal, Notify.Ping)", "setOf(Notify.Normal, Notify.Ping, Notify.None)"),

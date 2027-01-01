@@ -68,7 +68,7 @@ STORAGE = [
     ("posts: one noted again stays the oldest", POSTS, '"INSERT OR REPLACE INTO androidPostFrame (tabID, post, showsPost) VALUES (?, ?, ?)"', '"INSERT INTO androidPostFrame (tabID, post, showsPost) VALUES (?, ?, ?) ON CONFLICT(tabID) DO UPDATE SET post = excluded.post, showsPost = excluded.showsPost"'),
     ("posts: one that is gone stays", POSTS, 'if (post == null) return@noteIn db.execute("DELETE FROM androidPostFrame WHERE tabID = ?", arguments(tab.iosText))', "if (post == null) return@noteIn"),
     ("posts: what is stored wins", POSTS, "stored.filter { it.first !in noted } + noted.mapNotNull { (tab, value) -> value?.let { tab to it } }", "noted.mapNotNull { (tab, value) -> value?.let { tab to it } } + stored"),
-    ("posts: 200 chats are too many", POSTS, "if (stored.size <= FixedChoices.tabPostLimit)", "if (stored.size < FixedChoices.tabPostLimit)"),
+    ("posts: 200 chats are too many", POSTS, "if (stored.size > FixedChoices.tabPostLimit)", "if (stored.size >= FixedChoices.tabPostLimit)"),
     ("posts: too many chats take this run's along", POSTS, ".filter { it !in openers }", ""),
     ("posts: an end stays in memory", POSTS, "            posts[tab] = null\n            openers[tab] = null\n", ""),
     ("posts: an end leaves the chat", POSTS, "for (table in tables) {\n                db.execute(\"DELETE FROM $table WHERE tabID IN", "for (table in tables.take(1)) {\n                db.execute(\"DELETE FROM $table WHERE tabID IN"),

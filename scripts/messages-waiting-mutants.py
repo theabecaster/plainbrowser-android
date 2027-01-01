@@ -4,9 +4,11 @@
 Each break is made in a copy of the repository under build/ and tried there; the files of the working tree are not touched.
 scripts/messages-waiting-mutants.py [words of a break's name]
 """
+import pathlib
 import sys
 
-from lib import mutants
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
+import mutants  # noqa: E402
 
 ROWS, CHAINS, LEDGER, DRAIN = "ServerRows.kt", "StoreChains.kt", "StoreLedger.kt", "QueueDrain.kt"
 

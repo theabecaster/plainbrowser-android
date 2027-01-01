@@ -76,7 +76,7 @@ ENGINE = [
     ("ask: a yes to a page that has left the screen", PERMISSIONS, "decide(request) && request.isShown() &&", "decide(request) &&"),
     ("ask: a page that left during its question gets a no", PERMISSIONS, "!request.isShown() -> request.untilShown()", "!request.isShown() -> return false"),
     ("ask: a question that nobody sees stays open", ASKS, "if (one.question is PageQuestion.SignIn) waiting += one", "if (one.question is PageQuestion.SignIn || one.question is PageQuestion.Allows) waiting += one"),
-    ("file: a page goes under its picker", SLOT, " || asks.hasPicker", ""),
+    ("file: a page goes under its picker", SLOT, " && tab?.opener != null || hasPicker", " && tab?.opener != null"),
     ("ask: Android's no is a yes", PERMISSIONS, "now.values.all { it == AccessState.ALLOWED } || refused(request, now)", "true"),
     ("ask: private answers reach the disk", PERMISSIONS, "if (isPrivate) private else regular", "regular"),
     ("ask: private answers outlive the session", PERMISSIONS, "        private.answers.clear()\n", ""),

@@ -72,14 +72,28 @@ def split(failed, classes):
     return counts, others
 
 
+def package(module):
+    """Where the files of [module] are, if a script says nothing else."""
+    return f"{module}/src/main/kotlin/com/plainbrowser/{module.replace('-', '')}/"
+
+
+def pick(breaks, words=None):
+    """The breaks whose names have one of [words], the command line's if none are given: all without a word. A word that chooses nothing, or an option,
+    ends the script here, before anything is copied or built."""
+    words = sys.argv[1:] if words is None else words
+    found = [b for b in breaks if not words or any(word in b[0] for word in words)]
+    if not found or any(word.startswith("-") for word in words):
+        sys.exit(f"{' '.join(words)!r} is in no break's name. Arguments are words of those names, without any all of them run.")
+    return found
+
+
 def main(name, breaks, tests, module="core/browser-core", task="test", sources=None, only=()):
     """Each break: its name, the file, the line as it is, the line broken. [tests]: for each file the classes that test its rules.
     [module] is the module's folder, [task] its test task: testDebugUnitTest in an Android module.
     [sources] is where the files are, if not in the module's package. [only]: the test classes to run, else all of the module's."""
-    sources = sources or f"{module}/src/main/kotlin/com/plainbrowser/{module.replace('-', '')}/"
+    sources = sources or package(module)
     copy = ROOT / "build" / name
-    wanted = sys.argv[1:]
-    breaks = [b for b in breaks if not wanted or any(w in b[0] for w in wanted)]
+    breaks = pick(breaks)
     there = {path.stem for path in (ROOT / module).glob("src/test*/**/*.kt")}
     wrong = {f for _, f, _, _ in breaks if not tests.get(f)} | {c for classes in tests.values() for c in classes if c not in there}
     if wrong:

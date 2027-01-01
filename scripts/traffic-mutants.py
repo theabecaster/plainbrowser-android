@@ -121,7 +121,7 @@ SESSION_BREAKS = [
 
 
 def session(wanted):
-    breaks, bad = [one for one in SESSION_BREAKS if not wanted or any(word in one[0] for word in wanted)], []
+    breaks, bad = mutants.pick(SESSION_BREAKS, wanted), []
     with tempfile.TemporaryDirectory() as folder:
         copy = pathlib.Path(folder)
         for part in ("scripts", "tools/tests", "gradle"):

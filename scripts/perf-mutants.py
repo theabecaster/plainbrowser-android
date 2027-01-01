@@ -125,7 +125,7 @@ PYTHON = [
     ("the next test begins beside a failed one", PHONE, "            if not self.stopped:\n", "            if False:\n"),
     ("a test that cannot be ended is no fault", PHONE, "                if wrong:\n                    raise Refused(f\"the test", "                if False:\n                    raise Refused(f\"the test"),
     ("whether it is awake is waited for without end", PHONE, "text=True, timeout=AWAKE_SECONDS)", "text=True)"),
-    ("what is not ours is not named", PHONE, "        if strange:\n            self.say(f\"not ours, left alone: {', '.join(strange)}\")", "        if False:\n            self.say(f\"not ours, left alone: {', '.join(strange)}\")"),
+    ("what is not ours is not named", PHONE, "        if strange:\n            self.say(f\"not ours, left alone: {', '.join(strange)} in", "        if False:\n            self.say(f\"not ours, left alone: {', '.join(strange)} in"),
     ("a test that failed counts as measured", RUNS, "{'FAIL' if faults else 'pass'}, {len(medians)} of {whole}", "{'FAIL' if faults else 'pass'}, {whole - missing} of {whole}"),
     ("what is not built is not said", RUNS, "    if missing:\n", "    if False:\n"),
     ("the window's calls are not asked for", RULES, "(calls > 0, f\"interaction", "(True, f\"interaction"),
@@ -184,7 +184,7 @@ PYTHON = [
 
 
 def scripts(wanted):
-    breaks = [b for b in PYTHON if not wanted or any(w in b[0] for w in wanted)]
+    breaks = mutants.pick(PYTHON, wanted)
     bad = []
     with tempfile.TemporaryDirectory() as folder:
         copy = pathlib.Path(folder, "copy")

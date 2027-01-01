@@ -44,7 +44,7 @@ BREAKS = [
     ("id: a time of any variant", IDS, " && id.lo and LOW_62.inv() == VARIANT)", ")"),
     ("id: the random bits reach the version", IDS, "(randomA and 0xFFF).toULong()", "randomA.toUInt().toULong()"),
     ("json: 33 levels", JSON, "if (depth >= MAX_DEPTH)", "if (depth > MAX_DEPTH)"),
-    ("json: a name twice", JSON, "if (!names.add(name)) refuse(JSONError.DuplicateMember)", "names.add(name)"),
+    ("json: a name twice", JSON, "if (!names.add(name) && isStrict) refuse(JSONError.DuplicateMember)", "names.add(name)"),
     ("json: something after the value", JSON, "if (at != bytes.size) refuse()\n            return value", "return value"),
     ("json: 2^53 is a whole number", JSON, "(1uL shl 53) - 1uL", "(1uL shl 53)"),
     ("json: 07 is a number", JSON, "if (bytes[whole] == ZERO && at - whole > 1) refuse()\n", ""),

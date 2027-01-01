@@ -207,7 +207,7 @@ BREAKS = [
     ("write: ranges without a text", ENCODER, "if (text.isNullOrEmpty()) emptyArray()", "if (text.isNullOrEmpty()) arrayOf(MessageMentions.MEMBER to json(ranges))"),
     ("write: a text as it is", ENCODER, "private fun clean(text: String) = jsonOf(MessageText.sanitized(text))", "private fun clean(text: String) = jsonOf(text)"),
     ("write: what is no character is counted", TEXT, "else -> isNoncharacter(scalar)", "else -> false"),
-    ("write: what is no character in a name of a file", JSON, "if (text.any { it >= '\\uD800' }) text.keepingScalars { !MessageText.isNoncharacter(it) } else text", "text"),
+    ("write: what is no character in a name of a file", TEXT, "if (text.any { it >= '\\uD800' }) text.keepingScalars { !isNoncharacter(it) } else text", "text"),
     ("write: only 32 of them", TEXT, "scalar in 0xFDD0..0xFDEF || ", ""),
     ("write: only those of the first plane", TEXT, "scalar and 0xFFFE == 0xFFFE", "scalar == 0xFFFE || scalar == 0xFFFF"),
     ("write: a long name goes whole", ENCODER, "jsonOf(MessageText.sanitized(text).firstScalars(most))", "jsonOf(MessageText.sanitized(text))"),

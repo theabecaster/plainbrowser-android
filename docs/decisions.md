@@ -404,6 +404,7 @@ decides the rest.
 - **The operation of a tap is called `open`** in a `plain-row:` address. The plan had no name for it.
 - **A command says its kind and nothing else when it is printed.** `toString` gives the signpost name, so no address, word or id of a link can reach a log by accident.
 - **A broken rule counts as noticed only by a failed assertion in the tests of its file.** A time limit that ran out, an exception and a failure elsewhere do not count (`scripts/lib/mutants.py`).
+- **The lint holds each break to its line** (`scripts/lib/mutant_rows.py`): a line that has moved on would leave its rule without a proof, and nobody would hear of it before the next run.
 
 ## 2026-12-27: Small rules (C1.6)
 

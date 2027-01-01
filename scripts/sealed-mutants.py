@@ -67,7 +67,7 @@ STORAGE = [
     ("rows: they are written as they are", WRITER, "if (rows == null || rows == storedRows) {", "if (rows == null) {"),
     ("rows: a new folder is not synced", DURABLE, "Files.createDirectories(toPath()) }\n    syncFolder()", "Files.createDirectories(toPath()) }"),
     ("rows: the content is not synced", DURABLE, "            step(DiskStep.Sync, next) { out.fd.sync() }\n", ""),
-    ("rows: the name is not synced", DURABLE, "REPLACE_EXISTING) }\n    file.syncFolder()", "REPLACE_EXISTING) }"),
+    ("rows: the name is not synced", DURABLE, "REPLACE_EXISTING) } }\n    file.syncFolder()", "REPLACE_EXISTING) } }"),
     ("rows: rows that a loss of power takes back count", WRITER, "        if (!isSafe) database.makeDurable()\n", ""),
     ("rows: rows that were read count as synced", WRITER, "            isSafe = false\n            session", "            isSafe = true\n            session"),
     ("rows: a delete forgets what a close owed meanwhile", APP, "= files.deleteOthers().also { if (!it) owesDelete = true }", "= files.deleteOthers().also { owesDelete = !it }"),
