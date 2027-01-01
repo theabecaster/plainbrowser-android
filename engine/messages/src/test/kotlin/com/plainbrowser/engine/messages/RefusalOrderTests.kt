@@ -6,6 +6,7 @@ import com.plainbrowser.core.messagescore.Base64URL
 import com.plainbrowser.core.messagescore.DeletionScope
 import com.plainbrowser.core.messagescore.ID16
 import com.plainbrowser.core.messagescore.PendingDelete
+import com.plainbrowser.core.messagescore.ProofWord
 import com.plainbrowser.core.messagescore.ResetProofs
 import com.plainbrowser.engine.messages.AccountLife.Who
 import com.plainbrowser.engine.messages.SecretItem.Origin
@@ -462,6 +463,7 @@ class RefusalOrderTests {
     }
 
     private suspend fun AccountPhone.shows() = live.events().first { it is MessagesEvent.Account }.let { (it as MessagesEvent.Account).state }
+    private suspend fun AccountPhone.says() = live.events().first { it is MessagesEvent.Ended }.let { (it as MessagesEvent.Ended).why }
 
     /** What lies in the folder cannot be listed for a moment: that is not "nobody". */
     @Test fun aFolderThatCannotBeListedForAMomentEndsNoSession() = test { server ->
@@ -600,11 +602,171 @@ class RefusalOrderTests {
                 assertTrue(file.setReadable(true))
                 assertEquals(why == null, plain.ask().isSuccess)
                 val expected = when (why) { null -> AccountState.READY; SessionEnd.DELETED -> AccountState.SIGNED_OUT; else -> AccountState.SIGN_IN_AGAIN }
-                // Nobody was known to be here when the word of a deletion came, so it is nobody's news.
-                val reason = why.takeUnless { it == SessionEnd.DELETED && isHeardBefore }
-                until({ "$why, $isHeardBefore: ${plain.state} ${plain.ended}" }) { plain.state == expected && plain.ended == reason }
+                until({ "$why, $isHeardBefore: ${plain.state} ${plain.ended}" }) { plain.state == expected && plain.ended == why }
                 until({ "$why, $isHeardBefore: the start has run. ${plain.log} ${server.asked.map { it.path }}" }) { plain.life.hasStarted }
             }
+        }
+    }
+
+    /** What this phone has done itself towards a deletion. [WANTED]: written down, and it ended before the server was asked. [SENT]: asked for, and the answer was lost. */
+    private enum class OwnDeletion { NONE, WANTED, SENT }
+
+    /**
+     * Nobody is known to be here yet, and the word takes all that says who was. She reads that it was done elsewhere, whenever the file can be read again: before the word is written, or right
+     * after that has failed. The second order names her by itself, for her session opens, and is here so that both say the same. If the server was asked from here, she reads nothing of elsewhere.
+     */
+    @Test fun aDeletionThatIsHeardOfBeforeAnybodyIsKnownIsSaid() = test { server ->
+        for (own in OwnDeletion.entries) for (isReadInBetween in listOf(false, true)) {
+            val phone = phone()
+            AccountPhone(phone, server).use { plain ->
+                plain.lives(ann)
+                plain.account.payOwed()
+                when (own) {
+                    OwnDeletion.NONE -> plain.notes.write(Deletions(mapOf(ben.id to PendingDelete(DeletionScope.AccountOnly)), emptyList()))
+                    OwnDeletion.WANTED -> { val _ = plain.life.wantDeletion() }
+                    OwnDeletion.SENT -> {
+                        server.loses = { it.path == "/v1/account/delete" }
+                        assertEquals(DeletionAnswer.Unknown, plain.account.deleteAccount())
+                        server.loses = { false }
+                    }
+                }
+                assertEquals(listOf(own == OwnDeletion.SENT).filter { own != OwnDeletion.NONE }, plain.notes.deletions().wishes.map { it.isSent })
+            }
+            val file = phone.owed.resolve("deletions.json")
+            assertTrue(file.setReadable(false))
+            val behind = Behind()
+            AccountPhone(phone, server, behind).use { plain ->
+                plain.account.start()
+                assertEquals(AccountState.LOADING, plain.shows())
+                val hears = plain.live.hears(ann.id, plain.custody.token(SecretItem.Session)!!.use { it.sent() })
+                // Nobody looks but this test.
+                behind.isHeld = true
+                hears(refused(SessionEnd.DELETED))
+                if (isReadInBetween) plain.folder.looks = { assertTrue(file.setReadable(true)); it } else assertTrue(file.setReadable(true))
+                plain.live.refresh()
+                plain.folder.looks = { it }
+                assertEquals(AccountState.SIGNED_OUT, plain.shows())
+                plain.live.refresh()
+                val reason = SessionEnd.DELETED.takeUnless { own == OwnDeletion.SENT }
+                assertEquals(AccountState.SIGNED_OUT to reason, plain.shows() to plain.says(), "$own, in between: $isReadInBetween")
+                assertEquals(Who.Nobody, plain.life.who())
+                behind.isHeld = false
+            }
+        }
+    }
+
+    /**
+     * Her session is over, and she is asked to sign in again. The start asks with its token, hears that the account is deleted, and has erased everything before the same word, from a question that
+     * was asked earlier, is written. Nothing says by then who was here, and it is her news all the same.
+     */
+    @Test fun aDeletionThatTheStartHearsOfFirstIsSaid() = test { server ->
+        val phone = phone()
+        val token = AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            plain.custody.token(SecretItem.Session)!!.use { held -> held.sent().also { plain.life.ended(held.id, ProofWord.CannotSay, null) } }
+        }
+        val behind = Behind()
+        AccountPhone(phone, server, behind).use { plain ->
+            assertTrue((plain.life.who() as Who.Here).isOver)
+            val hears = plain.live.hears(ann.id, token)
+            server.end(ann, ""","reason":"${SessionEnd.DELETED.wireName}"""")
+            behind.isHeld = true
+            hears(refused(SessionEnd.DELETED))
+            plain.life.start()
+            assertEquals(Who.Nobody, plain.life.who())
+            plain.live.refresh()
+            assertEquals(AccountState.SIGNED_OUT to SessionEnd.DELETED, plain.shows() to plain.says())
+            behind.isHeld = false
+        }
+    }
+
+    /** At one look her session cannot be read, and at the next it can. That is not "nobody": the word waits until it is known whose news it is, and then it is hers. */
+    @Test fun aLookThatFailsTakesNoReasonAway() = test { server ->
+        var at = 0
+        while (true) {
+            val phone = phone()
+            AccountPhone(phone, server).use { plain ->
+                plain.lives(ann)
+                plain.account.payOwed()
+            }
+            val file = phone.messages.resolve(StoreFolder.SESSION)
+            assertTrue(file.setReadable(false))
+            val behind = Behind()
+            var looks = 0
+            AccountPhone(phone, server, behind).use { plain ->
+                plain.account.start()
+                assertEquals(AccountState.LOADING, plain.shows())
+                val hears = plain.live.hears(ann.id, plain.custody.token(SecretItem.Session)!!.use { it.sent() })
+                behind.isHeld = true
+                assertTrue(file.setReadable(true))
+                hears(refused(SessionEnd.DELETED))
+                plain.folder.looks = { if (looks++ == at) FolderFacts(FolderFacts.Session.NotNow, it.isEraseOwed, it.hasOthers) else it }
+                plain.live.refresh()
+                plain.folder.looks = { it }
+                plain.live.refresh()
+                assertEquals(AccountState.SIGNED_OUT to SessionEnd.DELETED, plain.shows() to plain.says(), "look $at")
+                assertEquals(Who.Nobody, plain.life.who())
+                behind.isHeld = false
+            }
+            if (looks <= at++) break
+        }
+        assertTrue(at > 2, "$at looks")
+    }
+
+    /** The same process has shown her, so her name is still known. She has left all the same, and the session is over at once. */
+    @Test fun aDeletionAfterASignOutThatWaitsIsNotSaidToWhoeverIsLeft() = test { server ->
+        val phone = phone()
+        val list = phone.owed.resolve("signouts.json")
+        val behind = Behind()
+        AccountPhone(phone, server, behind).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            assertEquals(AccountState.READY, plain.shows().let { if (it == AccountState.SETTING_UP) AccountState.READY else it })
+            val hears = plain.live.hears(ann.id, plain.custody.token(SecretItem.Session)!!.use { it.sent() })
+            if (!list.exists()) { phone.owed.mkdirs(); list.writeText("""{"owed":[]}""") }
+            assertTrue(list.setReadable(false))
+            plain.life.signOut()
+            assertEquals(Who.Leaving, plain.life.who())
+            plain.live.refresh()
+            behind.isHeld = true
+            hears(refused(SessionEnd.DELETED))
+            assertEquals(AccountState.SIGNED_OUT to null, plain.shows() to plain.says())
+            plain.live.refresh()
+            assertTrue(list.setReadable(true))
+            plain.life.payOwed()
+            plain.live.refresh()
+            assertEquals(AccountState.SIGNED_OUT to null, plain.shows() to plain.says())
+            assertEquals(Who.Nobody, plain.life.who())
+            behind.isHeld = false
+        }
+    }
+
+    /** She has tapped Sign Out, and that waits. What the server says of her account then is no news for whoever holds the phone. */
+    @Test fun aDeletionAfterASignOutThatWaitsIsNotSaid() = test { server ->
+        val phone = phone()
+        val list = phone.owed.resolve("signouts.json")
+        AccountPhone(phone, server).use { plain ->
+            plain.lives(ann)
+            plain.account.payOwed()
+            if (!list.exists()) { phone.owed.mkdirs(); list.writeText("""{"owed":[]}""") }
+            assertTrue(list.setReadable(false))
+            plain.life.signOut()
+            assertEquals(Who.Leaving, plain.life.who())
+        }
+        val behind = Behind()
+        AccountPhone(phone, server, behind).use { plain ->
+            plain.account.start()
+            assertEquals(AccountState.LOADING, plain.shows())
+            val hears = plain.live.hears(ann.id, plain.custody.token(SecretItem.Session)!!.use { it.sent() })
+            behind.isHeld = true
+            hears(refused(SessionEnd.DELETED))
+            plain.live.refresh()
+            assertTrue(list.setReadable(true))
+            plain.life.payOwed()
+            plain.live.refresh()
+            assertEquals(AccountState.SIGNED_OUT to null, plain.shows() to plain.says())
+            behind.isHeld = false
         }
     }
 

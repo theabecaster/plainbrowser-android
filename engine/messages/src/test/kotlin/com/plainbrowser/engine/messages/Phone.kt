@@ -64,7 +64,7 @@ internal class Vault(session: SavedSession?) : SessionVault {
         over = if (why == SessionEnd.DELETED) Loaded.Nobody else Loaded.Over(session.account, why)
         told += "ended $why"
     }
-    override suspend fun isOwnDeletion(session: SavedSession) = false
+    override suspend fun isNews(session: SavedSession) = this.session?.account == session.account
     override suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?) = replace(session, session) { told += "banned $isBanned $rule" }
 
     /** What a Sign Out does to the disk. */

@@ -85,8 +85,8 @@ class LiveMessages internal constructor(
 
     private class End(val session: SavedSession, val why: SessionEnd?, val word: ProofWord) {
         var isWritten = false
-        /** For a deletion: somebody here has asked for it. Null: nobody can tell yet, and nobody is told anything. */
-        var isOwn: Boolean? = null
+        /** For a deletion: whoever holds the phone is to read of it. Null: nobody can tell yet, and nobody is told anything. */
+        var isNews: Boolean? = null
         /** What the server has said of a token only gets stronger: that the account is deleted, then a proof, then any other reason, then none. */
         val strength get() = when { why == SessionEnd.DELETED -> 3; word is ProofWord.Proof -> 2; why != null -> 1; else -> 0 }
     }
@@ -180,7 +180,7 @@ class LiveMessages internal constructor(
 
     private fun shown(end: End): Shown {
         val isDeletion = end.why == SessionEnd.DELETED
-        return Shown(unlessTooOld(if (isDeletion) AccountState.SIGNED_OUT else AccountState.SIGN_IN_AGAIN), ended = end.why.takeIf { !isDeletion || end.isOwn == false }, whose = end.session.account, token = end.session.token)
+        return Shown(unlessTooOld(if (isDeletion) AccountState.SIGNED_OUT else AccountState.SIGN_IN_AGAIN), ended = end.why.takeIf { !isDeletion || end.isNews == true }, whose = end.session.account, token = end.session.token)
     }
 
     /** That an account is deleted ends each session of it, whichever token was asked with. */
@@ -279,7 +279,11 @@ class LiveMessages internal constructor(
 
     private suspend fun writeEnds() {
         for (end in ends.values.filter { !it.isWritten }) quietly {
-            if (end.why == SessionEnd.DELETED && end.isOwn == null) end.isOwn = vault.isOwnDeletion(end.session)
+            if (end.why == SessionEnd.DELETED) {
+                val isNews = end.isNews ?: vault.isNews(end.session).also { end.isNews = it }
+                // Once it is written nobody is here, and it shows for the one whom this names.
+                if (isNews && shown.value.whose == null) show { it.copy(whose = end.session.account) }
+            }
             vault.ended(end.session, end.why, end.word)
             end.isWritten = true
         }

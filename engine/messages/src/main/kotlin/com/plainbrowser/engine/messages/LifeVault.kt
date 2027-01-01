@@ -47,7 +47,7 @@ class LifeVault(private val life: AccountLife, private val folder: StoreFolder) 
 
     override suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord) = life.ended(session.token.id, word, why?.asEndReason, session.account)
 
-    override suspend fun isOwnDeletion(session: SavedSession) = life.isOwnDeletion(session.account)
+    override suspend fun isNews(session: SavedSession) = life.isNews(session.account)
 
     override suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?) {
         val lease = (life.who() as? Who.Here)?.lease as? SignIn ?: return

@@ -164,6 +164,9 @@ class AccountLife(
     /** Accounts whose deletion somebody here has asked for, and that are deleted: it is on the disk, whatever is left to do. */
     private val deletedHere = HashSet<ID16>()
 
+    /** Of each account that is deleted: whether that is news here ([isNews]). */
+    private val news = HashMap<ID16, Boolean>()
+
     /** Accounts that the server has deleted, whether or not the disk has it. It is never asked for that again. */
     private val deletedThere = HashSet<ID16>()
 
@@ -546,11 +549,21 @@ class AccountLife(
     suspend fun isDeletedHere(account: ID16): Boolean = turn { account in deletedHere }
 
     /**
-     * Somebody here has asked for the deletion of [account], and it was sent.
+     * Whoever holds the phone is to read that [account] was deleted elsewhere: its session is here, and nobody here has sent a wish for that. Whoever has left reads nothing of it, also while
+     * their Sign Out still waits. It is decided once, before anything of the deletion is written, for after that nothing says who was here.
      *
      * @throws IOException it cannot be told now
      */
-    suspend fun isOwnDeletion(account: ID16): Boolean = turn { account in deletedHere || notes.deletions().wishes.any { it.account == account && it.isSent } }
+    suspend fun isNews(account: ID16): Boolean = turn { decidesNews(account) }
+
+    private suspend fun decidesNews(account: ID16): Boolean = news.getOrPut(account) {
+        if (notes.deletions().wishes.any { it.account == account && it.isSent }) return@getOrPut false
+        when (val who = whoIn(reading())) {
+            is Who.Here -> who.account == account
+            Who.NotNow -> throw NotNow()
+            else -> false
+        }
+    }
 
     private suspend fun forget(wish: DeletionWish) {
         val there = notes.deletions()
@@ -1039,6 +1052,7 @@ class AccountLife(
             if (step.epoch != null && (epoch != step.epoch || session?.account != step.account)) throw PlanIsOld()
             val state = state()
             val isOwn = notes.deletions().wishes.any { it.account == step.account && it.isSent }
+            val _ = decidesNews(step.account)
             debts { all ->
                 val there = all[step.account]
                 all[step.account] = if (there != null) {

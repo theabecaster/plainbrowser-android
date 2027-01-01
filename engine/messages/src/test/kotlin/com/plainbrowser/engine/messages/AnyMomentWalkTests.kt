@@ -185,7 +185,7 @@ class AnyMomentWalkTests {
                 try { slowly { disk.refused(session) } } finally { if (name in askers) askers[name!!] = statuses }
             }
             override suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord) = slowly { disk.ended(session, why, word) }
-            override suspend fun isOwnDeletion(session: SavedSession) = false
+            override suspend fun isNews(session: SavedSession) = slowly { disk.isNews(session) }
             override suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?) = slowly { disk.banned(session, isBanned, rule) }
         }
 

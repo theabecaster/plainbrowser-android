@@ -67,11 +67,11 @@ interface SessionVault {
     suspend fun ended(session: SavedSession, why: SessionEnd?, word: ProofWord)
 
     /**
-     * Its account was deleted because somebody here has asked for that.
+     * Whoever holds the phone is to read that its account was deleted elsewhere. Asked before the end is written, for after that nobody can tell.
      *
      * @throws IOException it cannot be told now
      */
-    suspend fun isOwnDeletion(session: SavedSession): Boolean
+    suspend fun isNews(session: SavedSession): Boolean
 
     /** Whether it is banned now, and by which rule. */
     suspend fun banned(session: SavedSession, isBanned: Boolean, rule: Int?)
