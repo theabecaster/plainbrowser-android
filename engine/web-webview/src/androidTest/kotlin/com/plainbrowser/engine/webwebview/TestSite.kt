@@ -151,12 +151,13 @@ internal class TestSite(private val isSecure: Boolean = false, isOnTheNetwork: B
     fun holdScript() = "{ const hold = new XMLHttpRequest(); hold.open('GET', '$HOLD' + Math.random(), false); hold.send(); }"
     fun letGo() = gate.release()
 
-    private companion object {
+    companion object {
+        /** What begins with it is answered once the test lets it go. */
         const val HOLD = "/hold"
-        val contexts = ConcurrentHashMap<String, SSLContext>()
+        private val contexts = ConcurrentHashMap<String, SSLContext>()
 
         /** The build made it (PageTestCertificate.kt), and it names `localhost` alone. */
-        fun secure(name: String): SSLContext {
+        private fun secure(name: String): SSLContext {
             val word = "page-tests".toCharArray()
             val store = KeyStore.getInstance("PKCS12")
             InstrumentationRegistry.getInstrumentation().context.assets.open("page-tests.p12").use { store.load(it, word) }

@@ -197,6 +197,12 @@ val FixedChoices.historyStepWait get() = 1.seconds
 /** How long a page may lie under a plain cover while the page rules are asked about it (`PageDecisions`). After that it shows, and a late "no" still counts. */
 val FixedChoices.pagesBackstopWait get() = 100.milliseconds
 
+/**
+ * How long a load of the next page waits for the engine's word that the page is there (`PageLineage.stops`), which ends the wait at once. On an emulator with WebView 149 the word came 3 ms
+ * after such a load in the median and up to 19 ms on a quiet machine; on a busy one 50 ms was too short once in 180 loads. A page that never comes costs its loads the whole time.
+ */
+val FixedChoices.earlyLoadWait get() = 100.milliseconds
+
 /** How long the words of a page wait after it lost the keys: it may be going (`bridge.js`). The end of a page came within 1 ms of that on an emulator with WebView 149. */
 val FixedChoices.pageBlurWait get() = 100.milliseconds
 

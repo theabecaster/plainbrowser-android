@@ -20,6 +20,9 @@ interface PageRules {
      */
     fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?, counts: (BlockedLoad) -> Unit = {}): Boolean = false
 
+    /** Whether the person chose something for the site of [page] that lets more through. */
+    fun hasException(page: PageOrigin): Boolean = false
+
     /** The trackers among [loads] that were stopped on [page]. Not on the main thread. */
     fun trackers(loads: List<BlockedLoad>, page: PageOrigin): List<BlockedTracker?> = loads.map { null }
 

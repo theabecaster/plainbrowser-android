@@ -868,6 +868,8 @@ decides the rest.
 - **A service worker has the blocker from the moment Plain takes its profile** (`WebViewProfiles`), in every launch,
   since an earlier one may have left it. It has the regular tabs' rules until a private view gets the profile. Its loads say themselves where it is. One that does not say has no
   exception. The loads of a preview are blocked as those of a tab; the reader's and a post's pages are Plain's own.
+- **A page's first loads can come before the engine's word that the page is there,** and a load that names no page is nobody's until then: what is allowed on one page must not reach the next. If only
+  the person's choice for the page on its way would let it through, the load waits for that word (`PageLineage.stops`), on the engine's thread. All loads of one navigation have the same 100 ms: the engine has few threads for them, and other loads need those too. Without such a choice nothing waits. The last loads of the page before look the same, and go out if the next page comes while they wait.
 - **A stopped load fails as one without a network,** for a script, a picture, `fetch` and a worker alike, as on the iPhone. A page could take an answer with a status for the site's own, and sign the person out on a 403. WebView has no
   such answer for an app; a body that cannot be opened gives it (`NoWay`). A page and a frame get an empty document instead: for an error WebView shows a page of its own, in a frame too.
   What tells a frame from a `fetch` is the header `Upgrade-Insecure-Requests` beside an `Accept` for HTML, because WebView shows an app no `Sec-Fetch-Dest` (it is asked first).

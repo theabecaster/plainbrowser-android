@@ -50,6 +50,8 @@ class SiteOverlay(private val stored: () -> Set<String>, private val store: (sit
         return SiteKey.isIn(host) { isEntry(it) }
     }
 
+    fun hasAny(isPrivate: Boolean) = stored().isNotEmpty() || isPrivate && chosen.isNotEmpty()
+
     internal fun isEntry(site: String, isPrivate: Boolean): Boolean = entries(isPrivate)(site)
 
     private fun entries(isPrivate: Boolean): (String) -> Boolean {

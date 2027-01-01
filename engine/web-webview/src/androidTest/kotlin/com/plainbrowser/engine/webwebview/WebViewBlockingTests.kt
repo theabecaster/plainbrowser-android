@@ -103,13 +103,14 @@ class WebViewBlockingTests {
                 "await navigator.serviceWorker.register('/worker.js'); const r = await navigator.serviceWorker.ready; all.push(await new Promise((done) => { navigator.serviceWorker.onmessage = (e) => done(e.data); r.active.postMessage('sees'); })); document.title = 'done: ' + all.join(', '); })()</script>"
             "/framed" -> "<title>framed</title><script>navigator.serviceWorker.ready.then(() => { const f = document.createElement('iframe'); f.src = 'http://$ALLOWED:' + location.port + '$AD?$word'; f.onload = () => { document.title = 'done, ' + !!navigator.serviceWorker.controller; }; document.documentElement.append(f); })</script>"
             "/quiet" -> "<!doctype html><meta name=referrer content=no-referrer><script src='$AD?$word'></script><title>done $word</title>"
+            "/many" -> "<!doctype html><meta name=referrer content=no-referrer>${(0 until 20).joinToString("") { "<script src='$AD?$word-$it'></script>" }}<title>done $word</title>"
             "/named" -> "<!doctype html><script src='$AD?$word'></script><title>done $word</title>"
             "/around" -> "<title>around</title><script>const f = document.createElement('iframe'); f.src = 'http://localhost:' + location.port + '/named?$word'; f.onload = () => { document.title = 'done'; }; document.documentElement.append(f);</script>"
             "/tracked" -> "<title>tracked</title><script src='$GTM'></script><img src='$GTM'><script>const f = document.createElement('iframe'); f.src = 'http://$ALLOWED:' + location.port + '/frame'; document.documentElement.append(f);</script>"
             "/frame" -> "<title>frame</title><script src='$FRAMED' onerror='fetch(\"/frame-stopped\")'></script>"
             "/form" -> "<title>form</title><meta name=viewport content='width=device-width'><form method=post action='/sent?$word'><button style='position:fixed;inset:0;width:100%;height:100%'>Send</button></form>"
             "/link" -> "<title>link</title><meta name=viewport content='width=device-width'><a href='$LISTED' style='position:fixed;inset:0'>Go</a>"
-            "/plain" -> "<title>plain</title><p>A page."
+            "/plain", TestSite.HOLD -> "<title>plain</title><p>A page."
             AD -> if (word == "opened") "<title>opened</title>" else null
             else -> null
         }
@@ -252,6 +253,63 @@ class WebViewBlockingTests {
             // It names its page: one that does not may come before the word of the commit, and is nobody's then.
             page.isDone(told, "http://$ALLOWED:${site.port}/named?own")
             assertEquals("on the site itself it goes out", 1, site.count("$AD?own"))
+            page.close()
+        }
+    }
+
+    /** It may come before the engine's word that its page is there, and it does not say whose it is. */
+    @Test fun theFirstLoadHasTheChoiceOfItsOwnPage() = run {
+        site().use { site ->
+            stored[0] += ALLOWED
+            val told = Told()
+            val page = page(told)
+            repeat(30) { round ->
+                page.isDone(told, "http://$ALLOWED:${site.port}/quiet?to$round")
+                assertEquals("the allowed one, $round", 1, site.count("$AD?to$round"))
+                page.isDone(told, "${site.here}/quiet?from$round")
+                assertEquals("the one after it, $round", 0, site.count("$AD?from$round"))
+            }
+            repeat(10) { round ->
+                page.isDone(told, "http://$ALLOWED:${site.port}/many?many$round")
+                assertEquals("all of many at once, $round", 20, (0 until 20).sumOf { site.count("$AD?many$round-$it") })
+                page.isDone(told, "${site.here}/quiet?between$round")
+            }
+            page.close()
+        }
+    }
+
+    /** The page before asks for much while an allowed one is long on its way: each listed load of it may be the first of the next page. */
+    @Test fun loadsThatWaitHoldUpNoOther() = run {
+        site().use { site ->
+            val told = Told()
+            val page = page(told)
+            val web = page.view as WebView
+            suspend fun times(word: String): Pair<List<Int>, List<Int>> {
+                page.isDone(told, "${site.here}/quiet?$word")
+                val before = site.held
+                page.load("http://$ALLOWED:${site.port}${TestSite.HOLD}?$word")
+                until("the next page is on its way") { site.held == before + 1 }
+                web.evaluateJavascript(
+                    "{ const listed = [], others = [], from = performance.now(), ends = (e, all) => { e.onload = e.onerror = () => { all.push(Math.round(performance.now() - from)); " +
+                        "if (listed.length + others.length == 60) document.title = 'ended ' + listed + ';' + others; }; }; " +
+                        "for (let n = 0; n < 40; n++) { const s = document.createElement('script'); ends(s, listed); s.src = '$AD?$word' + n; document.head.append(s); } " +
+                        "for (let n = 0; n < 20; n++) { const i = new Image(); ends(i, others); i.src = '/near.svg?$word' + n; } }",
+                    null,
+                )
+                until("all have ended") { web.title.orEmpty().startsWith("ended ") }
+                val (listed, others) = web.title.orEmpty().substringAfter(' ').split(';').map { it.split(',').map(String::toInt) }
+                site.letGo()
+                until("the next page is there") { told.now.run { address.orEmpty().endsWith("?$word") && title == "plain" && !isLoading } }
+                for (n in 0 until 40) assertEquals("$word$n", 0, site.count("$AD?$word$n"))
+                return listed to others
+            }
+            val _ = times("first")
+            val free = times("free")
+            stored[0] += ALLOWED
+            val waiting = times("waiting")
+            instrumentation.tell("40 listed loads and then 20 others, ms until each ended: without an exception $free, with one $waiting")
+            // One after another they would take 800 ms and more.
+            assertTrue("the others came ${waiting.second.max()} ms later, and ${free.second.max()} without an exception", waiting.second.max() < free.second.max() + 200)
             page.close()
         }
     }

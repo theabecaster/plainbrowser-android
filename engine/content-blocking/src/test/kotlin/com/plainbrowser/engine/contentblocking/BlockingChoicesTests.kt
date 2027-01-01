@@ -31,4 +31,21 @@ class BlockingChoicesTests {
         assertEquals(SiteChoices(), choices.on(page, isPrivate = true))
         assertEquals(List(3) { emptySet<String>() }, stored)
     }
+
+    /** One that is missed here has its site's first loads blocked. */
+    @Test fun `a choice of any kind is one`() {
+        fun has() = listOf(false, true).map { choices.hasAny(isPrivate = it) }
+        assertEquals(listOf(false, false), has())
+        for (sites in stored) {
+            sites += "shop.example"
+            assertEquals(listOf(true, true), has())
+            sites.clear()
+        }
+        for (sites in listOf(choices.blockingOff, choices.cookieBannersOff, choices.openedPages)) {
+            sites.set(page.host, isIn = true, isPrivate = true)
+            assertEquals(listOf(false, true), has())
+            sites.forgetPrivate()
+        }
+        assertEquals(listOf(false, false), has())
+    }
 }

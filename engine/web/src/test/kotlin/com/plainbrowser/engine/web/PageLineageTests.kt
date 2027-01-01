@@ -1,10 +1,18 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.engine.web.PageLineage.Arrival
+import java.util.concurrent.CompletableFuture
+import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
+import kotlin.time.toJavaDuration
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTimeout
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class PageLineageTests {
@@ -106,6 +114,155 @@ class PageLineageTests {
         pages.refused(b, asked(b))
         pages.refused(a, older)
         assertEquals(Arrival.Refused, pages.committed(b), "the newer refusal stands")
+    }
+
+    /**
+     * What happens to a load that is stopped but on a site of [allowed], and which pages it was judged for. [meanwhile] runs once it is known that the next page would let it through, which is
+     * the last thing before the wait.
+     */
+    private fun early(vararg headers: Pair<String, String>, allowed: Set<String> = setOf("b.example"), of: PageLineage = pages, meanwhile: () -> Unit = {}): Pair<Boolean, List<String>> {
+        val judged = ArrayList<String>()
+        val stops = of.stops(headers.toMap(), { it.host in allowed }) { page ->
+            judged += page.address
+            (page.host !in allowed).also { if (!it) meanwhile() }
+        }
+        return stops to judged
+    }
+
+    @Test fun anEarlyLoadWaitsForItsPage() {
+        commit(a)
+        pages.began(b)
+        assertEquals(false to listOf("", "https://b.example/"), early { pages.committed(b) })
+        pages.began(a)
+        pages.hop(b)
+        assertEquals(false, early { pages.committed(b) }.first, "after a redirect")
+        pages.requested("https://b.example/form")
+        assertEquals(false, early { pages.committed("https://b.example/sent") }.first, "after a form")
+        commit(a)
+        pages.began(b)
+        assertEquals(false, early { pages.committed(b); pages.began(a) }.first, "its page is there, whatever comes next")
+    }
+
+    @Test fun anEarlyLoadStaysStoppedWithoutItsPage() {
+        commit(a)
+        pages.began(b)
+        assertEquals(true, early { pages.ended() }.first, "none came")
+        pages.began(b)
+        assertEquals(true, early { pages.began(b); pages.committed(b) }.first, "the page of a later navigation")
+        commit(a)
+        pages.requested(b)
+        assertEquals(true, early { pages.committed("https://c.example/") }.first, "a form went on to another site")
+        commit(a)
+        pages.began(b)
+        assertEquals(true, early { pages.hop("https://c.example/"); pages.committed("https://c.example/") }.first, "so did a link")
+    }
+
+    /** Each has the address of the page that was waited for. */
+    @Test fun onlyAPageThatTrulyCameLetsALoadGo() {
+        commit(a)
+        pages.began(b)
+        assertEquals(true, early { pages.committed(b, isPage = false) }.first, "an error page")
+        commit(a)
+        pages.requested(b)
+        assertEquals(true, early { pages.refused(b, checkNotNull(pages.coming?.navigation)); pages.committed(b) }.first, "the empty answer to what was refused")
+        commit(a)
+        pages.opens(b) { false }
+        assertEquals(false, early { pages.committed(b) }.first, "the control")
+    }
+
+    /** A view that hears of its navigations by their first requests. */
+    @Test fun aSecondNavigationToOneAddressIsANewOne() {
+        commit(a)
+        assertEquals(false, pages.opens(b) { false })
+        assertEquals(true, early { pages.opens(b) { false }; pages.committed(b) }.first)
+        commit(a)
+        assertEquals(true, pages.opens(b) { it == b })
+        assertEquals(Arrival.Refused, pages.committed(b))
+        pages.opens(a) { pages.began(b); true }
+        assertEquals(Arrival.Known, pages.committed(b), "a late answer is of the navigation before")
+    }
+
+    @Test fun anInterruptedLoadStaysStopped() {
+        commit(a)
+        pages.began(b)
+        val stopped = early { Thread.currentThread().interrupt() }.first
+        assertTrue(Thread.interrupted(), "whoever interrupted it still finds it so")
+        assertEquals(true, stopped)
+    }
+
+    /** What a view's last requests say comes after its end. */
+    @Test fun nobodyWaitsInAViewThatIsOver() = assertTimeout(10.seconds.toJavaDuration()) {
+        for (late in listOf<(PageLineage) -> Unit>({ it.began(b) }, { it.hop(b) }, { it.requested(b) }, { it.opens(b) { false } })) {
+            val slow = PageLineage(30.seconds)
+            slow.began(b)
+            assertEquals(true, early(of = slow) { slow.close() }.first)
+            late(slow)
+            assertNull(slow.coming)
+            assertEquals(true, early(of = slow).first)
+        }
+    }
+
+    /** The pages that are told of a stopped load. [first] runs while it is judged for the first time, [then] once the next page would let it through. */
+    private fun counted(first: () -> Unit, then: () -> Unit): Pair<Boolean, List<String>> {
+        val told = ArrayList<String>()
+        var isFirst = true
+        val stops = pages.stops(emptyMap(), { it.host == "b.example" }, { told += it.origin.address }) { page ->
+            if (isFirst) first()
+            isFirst = false
+            (page.host != "b.example").also { if (!it) then() }
+        }
+        return stops to told
+    }
+
+    @Test fun aLoadCountsOnceForItsOwnPageAndOnlyIfItStaysStopped() {
+        commit(a)
+        pages.began(b)
+        assertEquals(false to emptyList<String>(), counted({ pages.committed(b) }, {}), "it went out")
+        commit(a)
+        assertEquals(true to listOf("https://a.example/"), counted({ commit(b) }, {}), "the next page came while it was judged")
+        commit(a)
+        pages.began(b)
+        assertEquals(true to emptyList<String>(), counted({}, { pages.ended() }), "nobody's")
+    }
+
+    /** Else the 30 seconds pass. */
+    @Test fun aLoadThatWaitsGoesOnAtOnceWhenItsPageIsThereOrNoneComes() = assertTimeout(10.seconds.toJavaDuration()) {
+        for ((end, stops) in listOf<Pair<(PageLineage) -> Unit, Boolean>>({ it: PageLineage -> val _ = it.committed(b) } to false, { it: PageLineage -> it.ended() } to true, { it: PageLineage -> it.close() } to true)) {
+            val slow = PageLineage(30.seconds)
+            slow.began(b)
+            val said = CompletableFuture<Boolean>()
+            val load = thread(isDaemon = true) { said.complete(early(of = slow).first) }
+            while (load.state != Thread.State.TIMED_WAITING && !said.isDone) Thread.onSpinWait()
+            end(slow)
+            assertEquals(stops, said.get())
+        }
+    }
+
+    @Test fun theWaitForAPageHasOneEndForAllItsLoads() {
+        val limit = 300.milliseconds
+        val some = PageLineage(limit)
+        fun time() = measureTimedValue { early(of = some).first }.also { assertEquals(true, it.value) }.duration
+        repeat(2) { round ->
+            some.began(b)
+            time().let { assertTrue(it >= limit, "round $round: it took $it") }
+            time().let { assertTrue(it < limit / 2, "round $round: the one after it took $it") }
+        }
+    }
+
+    /** Else the 30 seconds pass. */
+    @Test fun onlyAnExceptionOfTheNextPageIsWaitedFor() = assertTimeout(10.seconds.toJavaDuration()) {
+        val slow = PageLineage(30.seconds)
+        slow.began(a)
+        val _ = slow.committed(a)
+        assertEquals(true to listOf("https://a.example/"), early(of = slow), "no other page is on its way")
+        slow.began(b)
+        assertEquals(true to listOf(""), early(of = slow, allowed = emptySet()), "no exception")
+        assertEquals(true to listOf(""), early(of = slow, allowed = setOf("a.example")), "one of the page before")
+        assertEquals(true to listOf(""), early("Referer" to "https://c.example/", of = slow), "a frame's own load")
+        assertEquals(true to listOf(""), early("Origin" to "null", of = slow), "a frame that has no site")
+        assertEquals(true to listOf("https://a.example/"), early("Referer" to "https://a.example/", of = slow), "the page before says that it is its own")
+        assertEquals(false to listOf("https://b.example/"), early("Referer" to "https://b.example/", of = slow), "and this one says whose it is")
+        assertEquals(true, slow.stops(emptyMap(), { true }) { true }, "the exception is for something else")
     }
 
     private fun owner(vararg headers: Pair<String, String>) = pages.pageOf(headers.toMap())?.run { origin.address to (navigation != null) }

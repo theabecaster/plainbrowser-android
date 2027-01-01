@@ -12,6 +12,9 @@ class BlockingChoices(
     /** The sites whose blocked page was opened anyway. */
     val openedPages: SiteOverlay,
 ) {
+    /** Whether the person chose something for any site. */
+    fun hasAny(isPrivate: Boolean) = blockingOff.hasAny(isPrivate) || cookieBannersOff.hasAny(isPrivate) || openedPages.hasAny(isPrivate)
+
     /** What holds on [page]. A page that nobody knows has no exception. */
     fun on(page: PageOrigin, isPrivate: Boolean) = SiteChoices(
         blocksContent = !blockingOff.contains(page.host, isPrivate),

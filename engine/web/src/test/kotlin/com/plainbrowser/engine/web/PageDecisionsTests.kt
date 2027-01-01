@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.pagesBackstopWait
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -56,6 +57,32 @@ class PageDecisionsTests {
         decisions.committed("https://else.example/")
         assertFalse(isCovered)
         assertEquals(0, asked.size + besides.size + time.waits)
+    }
+
+    /** A load that waits on the engine's thread is for a page that truly came (`PageLineage.stops`). */
+    @Test fun anErrorPageLetsNoLoadGo() {
+        for (hasFailed in listOf(true, false)) {
+            load(a)
+            answer()
+            decisions.committed(a)
+            load(b)
+            answer()
+            val stops = decisions.lineage.stops(emptyMap(), { it.host == "b.example" }) { page -> (page.host != "b.example").also { if (!it) decisions.committed(b, hasFailed = hasFailed) } }
+            assertEquals(hasFailed, stops)
+        }
+    }
+
+    /** So a load that waits for it on the engine's thread goes on at once (`PageLineage.stops`). */
+    @Test fun noPageIsOnItsWayOnceTheTabIsOverOrItsProcessGone() {
+        for (end in listOf<() -> Unit>({ decisions.command() }, { decisions.stop() }, { decisions.close() })) {
+            load(b)
+            answer()
+            assertEquals("https://b.example/", decisions.lineage.coming?.origin?.address)
+            end()
+            assertNull(decisions.lineage.coming)
+        }
+        decisions.request(b)
+        assertNull(decisions.lineage.coming, "its last request comes late")
     }
 
     /** A page behind its cover is not told to history before the rules let it stay. */

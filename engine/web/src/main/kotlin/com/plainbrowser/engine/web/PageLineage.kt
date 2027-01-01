@@ -1,12 +1,17 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.earlyLoadWait
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
 
 /**
  * Which page a view's loads belong to, and which addresses of the navigation on its way were asked of the [PageRules]. For an engine that tells the two apart in no
  * call. Any thread.
  */
-class PageLineage {
+class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
     /** Runs after each change of [coming]: on the thread that made it, and without the lock. */
     @Volatile var moved: () -> Unit = {}
 
@@ -19,6 +24,16 @@ class PageLineage {
 
     /** Counts navigations, for the word of the engine's thread about one that is over by then. */
     private var number = 0
+
+    /** Open until the navigation on its way is over, however it ends. */
+    private var end = CountDownLatch(1)
+
+    /** When all loads that wait for the one on its way give up. The engine has few threads for them: each with a time of its own would hold up the others, one after another. */
+    private var waitsUntil: Long? = null
+
+    /** The [end] of the one that brought the page on screen. Null for an error page and for the empty answer to what was refused. */
+    private var broughtBy: CountDownLatch? = null
+    private var isOver = false
 
     /** What the first request of the one on its way was refused with. The empty answer becomes a page, and only then it is over. */
     private var refused: String? = null
@@ -42,8 +57,24 @@ class PageLineage {
     }
 
     private fun leads(address: String, isAsked: Boolean) {
+        if (isOver) return
         onItsWay = PageOrigin.of(address)
         if (isAsked) asked += address
+    }
+
+    /**
+     * The first request of a navigation, for a view that hears of it in no other way. It is a new one, also to the address of the one before. True: the rules stop it, and
+     * it gets an empty answer.
+     */
+    fun opens(address: String, stops: (String) -> Boolean): Boolean {
+        val navigation = synchronized(this) {
+            begin(address)
+            number
+        }
+        moved()
+        if (!stops(address)) return false
+        val _ = refused(address, navigation)
+        return true
     }
 
     /** The request for a page goes out. A number: nobody told of it, as of a posted form, so this navigation begins here and [address] is to be asked now. */
@@ -68,13 +99,14 @@ class PageLineage {
     /** [New]: no callback showed this address, so it is to be asked now. */
     enum class Arrival { Known, New, Refused }
 
-    /** The page at [address] is there. */
-    fun committed(address: String): Arrival = synchronized(this) {
+    /** The page at [address] is there. @param isPage it is no error page */
+    fun committed(address: String, isPage: Boolean = true): Arrival = synchronized(this) {
         val arrival = when (address) {
             refused -> Arrival.Refused
             !in asked -> Arrival.New
             else -> Arrival.Known
         }
+        broughtBy = end.takeIf { isPage && arrival != Arrival.Refused }
         end()
         onScreen = PageOrigin.of(address)
         arrival
@@ -86,27 +118,86 @@ class PageLineage {
         moved()
     }
 
+    /** The view is over: no page comes any more, whatever its last requests say, and no load waits for one. */
+    fun close() {
+        synchronized(this) {
+            isOver = true
+            end()
+        }
+        moved()
+    }
+
     private fun end() {
         number++
+        end.countDown()
+        end = CountDownLatch(1)
+        waitsUntil = null
         refused = null
         onItsWay = null
         asked.clear()
     }
+
+    /** What is known in one moment. All that is said of a load comes from one: a page that comes meanwhile changes nothing of whose it is. */
+    private class Look(private val onScreen: PageOrigin, val onItsWay: PageOrigin?, private val isTold: Boolean, private val number: Int, val end: CountDownLatch, headers: Map<String, String>) {
+        val names by lazy(LazyThreadSafetyMode.NONE) { names(headers) }
+
+        fun source(): PageOrigin {
+            val next = onItsWay ?: return onScreen
+            listOf(next, onScreen).firstOrNull { it.host != null && it.address in names }?.let { return it }
+            return if (names.isEmpty() && isTold && next.address == onScreen.address) onScreen else PageOrigin.unknown
+        }
+
+        fun owner(): Loader? {
+            val next = onItsWay
+            return when {
+                next == null -> Loader(onScreen, null).takeIf { names.isEmpty() || onScreen.address in names }
+                next.address in names || isTold && names.isEmpty() && next.address == onScreen.address -> Loader(next, number)
+                onScreen.address in names -> Loader(onScreen, null)
+                else -> null
+            }?.takeIf { it.origin.host != null }
+        }
+    }
+
+    @Synchronized private fun look(headers: Map<String, String>) = Look(onScreen, onItsWay, isTold, number, end, headers)
 
     /**
      * The page on screen, while no other is on its way: also for what a frame of another site loads in it. WebView tells of a commit a moment after the page has begun to
      * load things, so until then a load has to name one of the two pages. Else it is nobody's: it may be of the next one, and must not have what is allowed on the page before.
      * One that names nobody is theirs where both are of one site, and sure to be.
      */
-    fun sourceOf(headers: Map<String, String>): PageOrigin {
-        val (onScreen, onItsWay, isTold) = synchronized(this) { Triple(onScreen, onItsWay, isTold) }
-        val next = onItsWay ?: return onScreen
-        val names = names(headers)
-        listOf(next, onScreen).firstOrNull { it.host != null && it.address in names }?.let { return it }
-        return if (names.isEmpty() && isTold && next.address == onScreen.address) onScreen else PageOrigin.unknown
+    fun sourceOf(headers: Map<String, String>): PageOrigin = look(headers).source()
+
+    /**
+     * Whether a load is stopped: [stops] says it for a page. One that names nobody, and that only an exception for the page on its way would let through, waits a moment for
+     * that page. Never on the main thread, which says that the page is there.
+     *
+     * @param counts hears of a load that stays stopped, with the page that it was of ([pageOf]) when it was asked for
+     */
+    fun stops(headers: Map<String, String>, hasException: (PageOrigin) -> Boolean, counts: (Loader) -> Unit = {}, stops: (PageOrigin) -> Boolean): Boolean {
+        val look = look(headers)
+        if (!stops(look.source()) || isOfTheNextPage(look, hasException, stops)) return false
+        look.owner()?.let(counts)
+        return true
     }
 
-    private fun names(headers: Map<String, String>) = headers.filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }.values.mapTo(HashSet()) { PageOrigin.of(it).address }
+    private fun isOfTheNextPage(look: Look, hasException: (PageOrigin) -> Boolean, stops: (PageOrigin) -> Boolean): Boolean {
+        val next = look.onItsWay ?: return false
+        if (look.names.isNotEmpty() || !hasException(next) || stops(next)) return false
+        try {
+            val _ = look.end.await(timeLeft(look.end), TimeUnit.NANOSECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            return false
+        }
+        return synchronized(this) { broughtBy === look.end && onScreen.address == next.address }
+    }
+
+    /** Begins with the first that waits. */
+    @Synchronized private fun timeLeft(of: CountDownLatch): Long {
+        if (of !== end) return 0
+        val now = System.nanoTime()
+        return (waitsUntil ?: (now + limit.inWholeNanoseconds).also { waitsUntil = it }) - now
+    }
 
     /** @param navigation the one that brings the page. Null: it is there */
     class Loader(val origin: PageOrigin, val navigation: Int?) {
@@ -121,16 +212,9 @@ class PageLineage {
      * The page whose own document wants something. Null for a frame of another site, which names itself, and while nobody can tell. A frame of the same site passes for the
      * page, and so does one that names nobody. Of two pages of one site it is the next one: that may come to nothing, and then it was the one that is there.
      */
-    fun pageOf(headers: Map<String, String>): Loader? {
-        val names = names(headers)
-        return synchronized(this) {
-            val next = onItsWay
-            when {
-                next == null -> Loader(onScreen, null).takeIf { names.isEmpty() || onScreen.address in names }
-                next.address in names || isTold && names.isEmpty() && next.address == onScreen.address -> Loader(next, number)
-                onScreen.address in names -> Loader(onScreen, null)
-                else -> null
-            }
-        }?.takeIf { it.origin.host != null }
+    fun pageOf(headers: Map<String, String>): Loader? = look(headers).owner()
+
+    private companion object {
+        fun names(headers: Map<String, String>) = headers.filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }.values.mapTo(HashSet()) { PageOrigin.of(it).address }
     }
 }

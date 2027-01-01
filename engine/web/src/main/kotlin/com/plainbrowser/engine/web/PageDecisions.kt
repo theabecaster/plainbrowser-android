@@ -95,9 +95,9 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         return true
     }
 
-    /** @param isHistory one of the list. If it asked for nothing it was kept whole, and was asked about when it first came: it is asked again, since the rules may be others by now, but shows at once. */
-    fun committed(address: String, isHistory: Boolean = false) {
-        val arrival = lineage.committed(address)
+    /** @param isHistory one of the list. If it asked for nothing it was kept whole, and was asked about when it first came: it is asked again, since the rules may be others by now, but shows at once. @param hasFailed it is an error page */
+    fun committed(address: String, isHistory: Boolean = false, hasFailed: Boolean = false) {
+        val arrival = lineage.committed(address, isPage = !hasFailed)
         forget()
         isRefused = arrival == PageLineage.Arrival.Refused
         page.cover(isRefused)
@@ -165,6 +165,7 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
 
     fun close() {
         command()
+        lineage.close()
         forget()
     }
 

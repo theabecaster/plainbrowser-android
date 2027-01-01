@@ -8,9 +8,11 @@ import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.engine.contentblocking.BlockDecision
 import com.plainbrowser.engine.contentblocking.LoadKind
 import com.plainbrowser.engine.contentblocking.PageBlocker
+import com.plainbrowser.engine.contentblocking.SiteChoices
 import com.plainbrowser.engine.contentblocking.of
 import com.plainbrowser.engine.web.LocalAddress
 import com.plainbrowser.engine.web.PageHiding
+import com.plainbrowser.engine.web.PageLineage
 import com.plainbrowser.engine.web.PageRules
 import java.io.IOException
 import java.io.InputStream
@@ -25,6 +27,7 @@ fun PageBlocker.rules(isPrivate: Boolean): PageRules = object : PageRules {
         BlockedLoad.of(address, LoadKind.ofWebView(isForMainFrame = false, method, address, headers), decision)?.let(counts)
         return true
     }
+    override fun hasException(page: PageOrigin) = choices.hasAny(isPrivate) && choices.on(page, isPrivate) != SiteChoices()
     override fun trackers(loads: List<BlockedLoad>, page: PageOrigin) = judge.trackers(loads, page)
     override fun hides(address: String, source: PageOrigin): PageHiding? = this@rules.hides(address, source, isPrivate).takeIf { it.isNotEmpty() }?.let { rules ->
         object : PageHiding {
@@ -63,10 +66,19 @@ internal class Asked(val request: WebResourceRequest) {
     }
 }
 
-/** For a load that is no page of a tab. Rules that fail stop nothing. */
-internal inline fun PageRules.stops(asked: Asked, noinline counts: (BlockedLoad) -> Unit = {}, source: (headers: Map<String, String>) -> PageOrigin?) = hasAny && try {
-    stopsLoad(asked.address, asked.request.method, asked.headers, source(asked.headers), counts)
-} catch (_: Exception) { false }
+/**
+ * For a load that is no page of a tab. Rules that fail stop nothing.
+ *
+ * @param lineage of the view that loads. Null: a worker
+ * @param counts hears of a load that stays stopped, with the page that it was of when it was asked for
+ */
+internal fun PageRules.stops(asked: Asked, lineage: PageLineage?, counts: (BlockedLoad, PageLineage.Loader) -> Unit = { _, _ -> }): Boolean {
+    var load: BlockedLoad? = null
+    fun stops(source: PageOrigin?) = stopsLoad(asked.address, asked.request.method, asked.headers, source) { load = it }
+    return hasAny && try {
+        if (lineage == null) stops(null) else lineage.stops(asked.headers, ::hasException, { page -> load?.let { counts(it, page) } }, ::stops)
+    } catch (_: Exception) { false }
+}
 
 /** For a page. False too when nobody can answer yet. */
 internal fun PageRules.stopsPage(address: String) = hasAny && try { stops(address) == true } catch (_: Exception) { false }
@@ -75,7 +87,7 @@ internal fun PageRules.stopsPage(address: String) = hasAny && try { stops(addres
 internal class WebViewWorkers(private val rules: PageRules) : ServiceWorkerClient() {
     override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
         val asked = Asked(request)
-        val stops = LocalAddress.isRefused(asked.address) || rules.hasAny && if (asked.isDocument && !asked.isFrame) rules.stopsPage(asked.address) else rules.stops(asked) { null }
+        val stops = LocalAddress.isRefused(asked.address) || rules.hasAny && if (asked.isDocument && !asked.isFrame) rules.stopsPage(asked.address) else rules.stops(asked, lineage = null)
         return if (stops) refused(asked) else null
     }
 }

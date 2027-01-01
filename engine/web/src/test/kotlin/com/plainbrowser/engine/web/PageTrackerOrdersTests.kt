@@ -111,7 +111,7 @@ class PageTrackerOrdersTests {
             val tracker = "t${++stops}.example"
             val loader = coming?.takeIf { it.site == names } ?: Loader(null, names)
             val before = mains.size + besides.size + time.waits
-            count.stopped(load(tracker), mapOf("Referer" to address(names)))
+            lineage.pageOf(mapOf("Referer" to address(names)))?.let { count.stopped(load(tracker), it) }
             if (isOver) assertEquals(before, mains.size + besides.size + time.waits)
             tells(loader, tracker)
         }
@@ -119,7 +119,7 @@ class PageTrackerOrdersTests {
         private fun word() {
             val (loader, of, tracker) = checkNotNull(heard)
             heard = null
-            count.stopped(load(tracker), Instant.fromEpochMilliseconds(0), of)
+            count.stopped(load(tracker), of, Instant.fromEpochMilliseconds(0))
             tells(loader, tracker)
         }
 

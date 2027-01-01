@@ -793,7 +793,7 @@ class WebViewPage internal constructor(
                     isOnErrorPage = navigation.didCommitErrorPage()
                     progress.came()
                     trackers.committed(navigation.url, navigation.page)
-                    decisions.committed(navigation.url, navigation.isHistory)
+                    decisions.committed(navigation.url, navigation.isHistory, hasFailed = navigation.didCommitErrorPage())
                     if (failures.shown != null) brokeOff()
                 }
             }
@@ -889,7 +889,7 @@ class WebViewPage internal constructor(
                 // Here and now: a word to the main thread may come after the end of a quick navigation.
                 answers.requested(address, isForm = request.method == "POST")
             }
-            val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, { trackers.stopped(it, asked.headers) }, decisions.lineage::sourceOf)
+            val stops = LocalAddress.isRefused(address) || if (request.isForMainFrame) decisions.request(address) else rules.stops(asked, decisions.lineage) { load, page -> trackers.stopped(load, page) }
             return if (stops) refused(asked) else null
         }
 

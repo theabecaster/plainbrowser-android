@@ -77,14 +77,8 @@ class PageTrackerCount<P : Any>(
 
     init { lineage.moved = ::moved }
 
-    /** Any thread. */
-    fun stopped(load: BlockedLoad, headers: Map<String, String>) {
-        val at = now()
-        lineage.pageOf(headers)?.let { stopped(load, at, it) }
-    }
-
-    /** What this thread knows of the page may be over by now. */
-    internal fun stopped(load: BlockedLoad, at: Instant, of: PageLineage.Loader) {
+    /** Any thread, and what it knows of the page may be over by now. */
+    fun stopped(load: BlockedLoad, of: PageLineage.Loader, at: Instant = now()) {
         val isNew = synchronized(this) {
             // In the lock with what follows: a stop that came after the last ones were taken would wait for ever.
             if (isOver) return

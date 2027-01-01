@@ -120,16 +120,18 @@ class WebViewHidingCosts {
 
     /**
      * An allowed page, reached from another site, loads what is listed as its first thing (`PageLineage.sourceOf`): one that names itself in no request, and one that does. Each load is told with the
-     * page that it was taken for, and with the time from it to the engine's word on the main thread that the page is there.
+     * page that it was first taken for, and with the time from it to the engine's word on the main thread that the page is there. Whether it was blocked says the site: a load may be judged again.
+     * `-e rounds 3` in a process of its own shows the first pages after a start, where that word comes latest.
      */
     @Test fun earlyLoads() {
-        class Early(val at: Long, val source: String?, val isStopped: Boolean)
+        class Early(val at: Long, val source: String?)
         val loads = ConcurrentHashMap<String, Early>()
         val real = blocker.rules(isPrivate = false)
         val rules = object : PageRules by real {
             override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?, counts: (BlockedLoad) -> Unit): Boolean {
                 val at = SystemClock.elapsedRealtimeNanos()
-                return real.stopsLoad(address, method, headers, source, counts).also { loads[address.substringAfter('?')] = Early(at, source?.host, it) }
+                loads.putIfAbsent(address.substringAfter('?'), Early(at, source?.host))
+                return real.stopsLoad(address, method, headers, source, counts)
             }
         }
         onStage(5.minutes, rules = rules) {
@@ -157,15 +159,14 @@ class WebViewHidingCosts {
                     until(address) { told.now.run { this.address == address && !isLoading && title.isNotEmpty() } }
                 }
                 for (kind in listOf("early", "named")) {
-                    val times = 60
+                    val times = InstrumentationRegistry.getArguments().getString("rounds")?.toInt() ?: 60
                     val found = List(times) { n ->
                         isAt("http://allowed.localhost:${site.port}/before?$n")
                         isAt("http://page.localhost:${site.port}/$kind?$n")
                         val load = checkNotNull(loads["$kind$n"]) { "no load of round $n" }
-                        assertEquals("what was stopped did not go out, $n", if (load.isStopped) 0 else 1, site.count("/prebid-library.js?$kind$n"))
-                        Triple(load, (there - load.at) / 1e6, (taken - load.at) / 1e6)
+                        Triple(load, (there - load.at) / 1e6, (taken - load.at) / 1e6) to (site.count("/prebid-library.js?$kind$n") == 0)
                     }
-                    val (stopped, went) = found.partition { (load) -> load.isStopped }
+                    val (stopped, went) = found.partition { (_, isBlocked) -> isBlocked }.toList().map { some -> some.map { it.first } }
                     fun said(of: List<Triple<Early, Double, Double>>) = of.groupBy { (load) -> load.source ?: "nobody" }.mapValues { (_, some) -> some.sortedBy { it.second }.joinToString(" ") { (_, there, taken) -> "${there.short()}/${taken.short()}" } }
                     phone.tell("$kind load of an allowed page, from another site: blocked in ${stopped.size} of $times; ms until the engine's word and until it was taken, by the page that the load was taken for: blocked ${said(stopped)}")
                     phone.tell("$kind load: went out ${said(went)}")

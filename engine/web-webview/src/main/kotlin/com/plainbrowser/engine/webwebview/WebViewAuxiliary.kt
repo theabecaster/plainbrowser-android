@@ -51,7 +51,7 @@ internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Uni
             override fun onNavigationCompleted(navigation: Navigation) {
                 if (navigation.isSameDocument) return
                 underWay -= navigation
-                if (navigation.didCommit()) { val _ = lineage.committed(navigation.url) } else if (underWay.isEmpty()) lineage.ended()
+                if (navigation.didCommit()) { val _ = lineage.committed(navigation.url, isPage = !navigation.didCommitErrorPage()) } else if (underWay.isEmpty()) lineage.ended()
             }
         })
         web.webViewClient = object : WebViewClient() {
@@ -64,11 +64,11 @@ internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Uni
                     else -> return true
                 }
                 // The request of a redirect is seen here alone.
-                return request.isForMainFrame && request.isRedirect && stopsPage(address)
+                return request.isForMainFrame && request.isRedirect && stopsHop(address)
             }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val asked = Asked(request)
-                val stops = LocalAddress.isRefused(asked.address) || if (request.isForMainFrame) stopsPage(asked.address) else rules.stops(asked, source = lineage::sourceOf)
+                val stops = LocalAddress.isRefused(asked.address) || if (request.isForMainFrame) lineage.opens(asked.address, rules::stopsPage) else rules.stops(asked, lineage)
                 return if (stops) refused(asked) else null
             }
 
@@ -81,7 +81,7 @@ internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Uni
         }
     }
 
-    private fun stopsPage(address: String): Boolean {
+    private fun stopsHop(address: String): Boolean {
         if (rules.stopsPage(address)) return true
         lineage.hop(address)
         return false
@@ -97,6 +97,7 @@ internal class WebViewAuxiliary(private val app: Context, give: (WebView) -> Uni
     override fun close(ended: () -> Unit) {
         if (isOver) return
         isOver = true
+        lineage.close()
         web.stopLoading()
         scripts.close()
         scope.cancel()

@@ -106,6 +106,7 @@
   "rewarmRetries": "As on iOS, in EngineChoices there.",
   "historyStepWait": "WebKit goes to an entry that is given to it. Here a script goes there where WebView's own step would pass a page by, and a script may be stuck.",
   "pagesBackstopWait": "WebKit asks its content rules at every hop. WebView shows no hop of a form that is sent on, so its page is asked about when it is there.",
+  "earlyLoadWait": "WebKit asks its content rules with the page that a load belongs to. WebView names no page, and tells of a new one after its first loads.",
   "pageBlurWait": "WebKit keeps a page for Back whatever its scripts say as it goes. Chromium throws it out for a word that comes once the next page is there.",
   "pageGroundWait": "WebKit tells the colour under the page by itself. Here a script reads it, and a page may change it at every frame.",
   "hideNamesPerQuestion": "WebKit hides by the lists itself. Here a page asks the app for the rules of its classes and ids.",

@@ -38,7 +38,7 @@ class PageTrackerCountTests {
     }
 
     private val now get() = told.last().all.hosts.keys.sorted()
-    private fun stops(tracker: String, headers: Map<String, String> = ofA) = count.stopped(BlockedLoad("https://$tracker/x", "script"), headers)
+    private fun stops(tracker: String, headers: Map<String, String> = ofA) { lineage.pageOf(headers)?.let { count.stopped(BlockedLoad("https://$tracker/x", "script"), it) } }
     private fun commits(address: String, page: String? = address, stays: Boolean? = true) {
         count.committed(address, page)
         val _ = lineage.committed(address)
@@ -328,10 +328,10 @@ class PageTrackerCountTests {
         count.committed(a, a)
         val _ = lineage.committed(a)
         count.judged(true)
-        count.stopped(BlockedLoad("https://t1.example/x", "script"), ofA)
+        lineage.pageOf(ofA)?.let { count.stopped(BlockedLoad("https://t1.example/x", "script"), it) }
         held.removeAt(0)()
         time.pass(FixedChoices.blockedLoadBatchDelay)
-        count.stopped(BlockedLoad("https://t2.example/x", "script"), ofA)
+        lineage.pageOf(ofA)?.let { count.stopped(BlockedLoad("https://t2.example/x", "script"), it) }
         count.close()
         return held to WeakReference(page)
     }
@@ -365,7 +365,7 @@ class PageTrackerCountTests {
             count.committed(a, a)
             val _ = lineage.committed(a)
             count.judged(true)
-            count.stopped(BlockedLoad("https://t1.example/x", "script"), ofA)
+            lineage.pageOf(ofA)?.let { count.stopped(BlockedLoad("https://t1.example/x", "script"), it) }
             time.pass(FixedChoices.blockedLoadBatchDelay)
             val busy = Thread(held.single())
             synchronized(count) {
