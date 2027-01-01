@@ -360,7 +360,7 @@ BREAKS = [
     ("tab: a pick of another page", TAB, "else if (history.has(step)) step(step.offset)", "else step(step.offset)"),
     ("tab: Back goes by the engine", TAB, "canGoBack = state.canGoBack && !isAlone || history.canGoBack", "canGoBack = state.canGoBack && !isAlone"),
     ("tab: a stopped window goes back to its empty page", TAB, "state.canGoBack && !isAlone", "state.canGoBack"),
-    ("pool: an expired page gets a view", POOL, " || place.tab.state.value.isExpired) null", ") null"),
+    ("pool: an expired page is told at every look", POOL, " || place.tab.state.value.isExpired) null", ") null"),
     ("pool: a form is loaded with its view", POOL, "        if (entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }\n", ""),
     ("pool: the page behind an expired one goes on", POOL, "        tab.expired()\n        slotOf(tab)?.let(::remove)\n", "        tab.expired()\n"),
     ("pool: a stopped step stays", POOL, "        if (!hadBegun) { val _ = tab.history.cameToNothing() }\n", ""),

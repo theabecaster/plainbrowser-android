@@ -42,7 +42,9 @@ class HostLookup(asks: CoroutineDispatcher = Dispatchers.IO, private val has: (S
     private fun ask(host: String, question: Question) {
         questions.launch {
             if (synchronized(open) { question.waiting == 0 && open.remove(host) != null }) return@launch
-            try { question.answer.complete(has(host)) } finally { synchronized(open) { open -= host } }
+            // Gone from the list before anybody hears: who asks after an answer asks anew.
+            val isThere = try { has(host) } finally { synchronized(open) { open -= host } }
+            question.answer.complete(isThere)
         }
     }
 }

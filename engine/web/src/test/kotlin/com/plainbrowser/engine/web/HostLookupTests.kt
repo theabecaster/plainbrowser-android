@@ -8,12 +8,12 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -79,8 +79,8 @@ class HostLookupTests {
             val gone = launch { busy.lookup.resolving(listOf("slow.example"), 30.seconds) }
             busy.begun.await()
             gone.cancelAndJoin()
-            val next = async { busy.lookup.resolving(listOf("slow.example"), 30.seconds) }
-            yield()
+            // Unconfined: it waits for the name before the next line.
+            val next = async(Dispatchers.Unconfined) { busy.lookup.resolving(listOf("slow.example"), 30.seconds) }
             busy.goesOn()
             assertEquals(setOf("slow.example"), next.await())
             assertEquals(1, busy.asked.size)

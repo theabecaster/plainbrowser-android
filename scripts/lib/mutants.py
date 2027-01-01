@@ -4,6 +4,7 @@ A break is noticed when an assertion of a test of that file's rules fails. A run
 them run. A test whose wait ended for nothing counts too, and the list says so: a slow machine looks the same. Another exception, a failure of another
 test and a run that does not end are printed and do not count. Tests of a time limit (`@Tag("timing")`) do not run here."""
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,15 @@ def split(failed, classes):
     counts = [f"{c}.{test}{marks[how]}" for c, test, how in failed if how != "threw" and c in classes]
     others = [f"{c}.{test}{marks[how]}" for c, test, how in failed if how == "threw" or c not in classes]
     return counts, others
+
+
+def keep(folder, name, out):
+    """All that Gradle said of a break with which no test ran, in a file of its own: its last lines do not tell a line that does not compile from a Gradle
+    that broke off. Returns the file."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / (re.sub(r"\W+", "-", name).strip("-") + ".txt")
+    path.write_text(f"{name}\nexit {out.returncode}\n\n{out.stdout}\n{out.stderr}")
+    return path
 
 
 def package(module):
@@ -139,7 +149,8 @@ def main(name, breaks, tests, module="core/browser-core", task="test", sources=N
             if counts:
                 print(f"noticed  {name}: {', '.join(counts[:3])} ({time.monotonic() - took[0]:.0f} s, its tests {took[1]:.0f} s)", flush=True)
             else:
-                why = "no test noticed" if count else "it does not compile: " + out.stderr[-300:]
+                # The job brings build/test back by itself.
+                why = "no test noticed" if count else f"no test ran, {keep(ROOT / 'build/test/mutants', name, out).relative_to(ROOT)} says why: {out.stderr[-300:]}"
                 if others:
                     why = f"only what does not count: {', '.join(others[:3])}"
                 print(f"SURVIVED {name}: {why}", flush=True)

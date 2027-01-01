@@ -1,5 +1,6 @@
 """scripts/lib/mutants.py: which failed tests count as having noticed a broken rule. scripts/lib/mutant_rows.py: whether each break has its line."""
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -27,6 +28,13 @@ class Mutants(unittest.TestCase):
         counts, others = mutants.split(failed, {"RuleTests"})
         self.assertEqual(counts, ["RuleTests.wrong", "RuleTests.plain", "RuleTests.slow (only a wait ended)", "RuleTests.stuck (only a wait ended)"])
         self.assertEqual(others, ["RuleTests.threw threw", "OtherTests.far"])
+
+    def test_all_that_gradle_said_is_kept_where_no_test_ran(self):
+        out = subprocess.CompletedProcess([], 1, "e: a line\n", "why\n" + "at x\n" * 200)
+        with tempfile.TemporaryDirectory() as folder:
+            path = mutants.keep(Path(folder, "test/mutants"), "state: the file's place/storage", out)
+            self.assertEqual(path.name, "state-the-file-s-place-storage.txt")
+            self.assertEqual(path.read_text(), "state: the file's place/storage\nexit 1\n\n" + out.stdout + "\n" + out.stderr)
 
     def test_a_file_without_tests_is_refused(self):
         breaks = [("a rule", "Rule.kt", "a", "b")]

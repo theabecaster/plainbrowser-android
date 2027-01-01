@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertDoesNotThrow
 
 class EnginePoolTests {
     private val engine = FakeEngine()
@@ -344,9 +345,11 @@ class EnginePoolTests {
 
     @Test fun nothingIsMadeBeforeTheEngineIsThere() {
         val (a, b) = tabs("a", "b")
-        show(a)
-        b.load("https://late.example/")
-        pool.warmUp()
+        assertDoesNotThrow("the names of the profiles are not known yet") {
+            show(a)
+            b.load("https://late.example/")
+            pool.warmUp()
+        }
         assertEquals(0, engine.pages.size)
         assertTrue(b.state.value.isLoading)
         start()
@@ -605,8 +608,10 @@ class EnginePoolTests {
         show(tab("a"))
         pool.prepare()
         assertNull(pool.trouble.value)
-        engine.isThere(EngineTrouble.DoesNotStart)
-        pool.warmUp()
+        assertDoesNotThrow("nobody asks for a profile") {
+            engine.isThere(EngineTrouble.DoesNotStart)
+            pool.warmUp()
+        }
         assertEquals(EngineTrouble.DoesNotStart, pool.trouble.value)
         assertEquals(0, engine.pages.size)
     }
@@ -1218,6 +1223,9 @@ class EnginePoolTests {
         start()
         val old = tab("a")
         show(old)
+        page(0).comes("a")
+        page(0).goesTo(address("b"))
+        val row = old.historySteps(forward = false).single()
         pool.close(old)
         val again = pool.makeTab(old.id, "https://a.example/", "a")
         show(again)
@@ -1228,6 +1236,8 @@ class EnginePoolTests {
         old.stop()
         old.goBack()
         old.goForward()
+        old.go(row)
+        assertNull(old.source(), "the page is another tab's")
         pool.close(old)
         assertEquals(emptyList<String>(), engine.heard())
         assertEquals(PageState("https://a.example/", "a"), again.state.value)
@@ -1864,13 +1874,14 @@ class EnginePoolTests {
         page(0).goesTo(address("b"), isForm = true)
         show(null)
         pool.giveBackMemory()
+        var changes = 0
+        a.changes = { changes++ }
         show(a)
         assertEquals("b back=true forward=false expired", a.reach)
         assertEquals(1, engine.pages.size)
-        val expired = a.state.value
         show(null)
         show(a)
-        assertEquals(expired, a.state.value, "it is told once")
+        assertEquals(1, changes, "it is told once")
         a.load(address("x"))
         page(1).comes()
         assertEquals("x back=true forward=false", a.reach)
@@ -2368,7 +2379,7 @@ class EnginePoolTests {
     /** iOS: `auxiliarySlotsHoldAndReleaseTheirWebView`. */
     @Test fun aSlotHoldsOneViewUntilItIsReleased() {
         val (page, sidePane) = AuxiliarySlot() to AuxiliarySlot()
-        assertNull(pool.auxiliaryView(page, ScriptView.READER))
+        assertNull(assertDoesNotThrow("the engine is not there yet") { pool.auxiliaryView(page, ScriptView.READER) })
         start()
         val first = pool.auxiliaryView(page, ScriptView.READER)
         assertSame(engine.auxiliaries.single(), first)
