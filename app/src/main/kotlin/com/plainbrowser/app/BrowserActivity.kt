@@ -392,11 +392,12 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         setContentView(screen)
         privateCover.follow(isPrivate)
         if (engines != null) joinEngine()
+        screen.signsChanged = { isOverDark -> window.insetsController?.setSystemBarsAppearance(if (isOverDark) 0 else APPEARANCE_LIGHT_STATUS_BARS, APPEARANCE_LIGHT_STATUS_BARS) }
         screen.followLook { look ->
             ground = Paper.flat(look)
             window.setBackgroundDrawable(ColorDrawable(ground))
-            val light = APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (look.isDark) 0 else light, light)
+            // The window's ground lies under that bar, and the page's under the other.
+            window.insetsController?.setSystemBarsAppearance(if (look.isDark) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS, APPEARANCE_LIGHT_NAVIGATION_BARS)
         }
     }
 
@@ -765,8 +766,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             state, PillPage.of(page?.address ?: shown?.url, FixedChoices.defaultSearchEngine, notSecure),
             HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true), facts,
         )
-        screen.ground(page?.ground)
         showState(watched?.takeIf { it.id == shown?.id })
+        // Where Plain says something in the page's place, its own ground is there.
+        screen.ground(page?.ground?.takeIf { said == null }, isOfPageBefore = page?.address != null && shown?.id == arrival?.tab && said == null)
         val now = Arrival(shown?.id, page?.arrival)
         if (now != arrival) navigation += 1
         arrival = now

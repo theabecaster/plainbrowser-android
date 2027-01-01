@@ -102,6 +102,11 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
      * again at each layout. Null: a wide window has a card.
      */
     var anchor: ((RectF) -> Boolean)? = null
+    /** How much of its scrim's whole ink lies over the page now, 0 to 1. */
+    val dimming get() = if (visibility == VISIBLE) scrim.alpha * alpha else 0f
+    /** Runs in each frame that may have changed [dimming]. */
+    var dimmed: (() -> Unit)? = null
+
     /** Runs as it opens and once it is gone: the window's Back changes with it. */
     var changed: (() -> Unit)? = null
     /** Runs once it is gone, whatever closed it. */
@@ -143,6 +148,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         isOpen = true
         stop = stops.first()
         isOpening = true
+        // Nothing is dark before it has its place: only then it is known whether it is a popover.
+        scrim.alpha = 0f
         alpha = 1f
         panel.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         visibility = VISIBLE
@@ -278,6 +285,13 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         panel.translationY = at
         // The page behind a popover keeps its light, as on the iPhone.
         scrim.alpha = if (popover.isIt) 0f else places?.dim(at) ?: 0f
+        dimmed?.invoke()
+    }
+
+    /** As it fades, with the motion of the phone turned down. */
+    override fun setAlpha(alpha: Float) {
+        super.setAlpha(alpha)
+        dimmed?.invoke()
     }
 
     // --- Its place ---

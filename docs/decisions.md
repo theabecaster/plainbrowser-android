@@ -2287,3 +2287,9 @@ How `HeldPopups` works here:
   shows takes the window's focus, so a no without a loss of focus opens the list (`QuestionWatch`, for all of Android's questions). So does a no within 300 ms (`androidQuestionShortest`): nobody answers so fast, and a silent answer can take the focus for a moment. A phone that cannot ask at all opens it at once. Nothing of it is remembered.
 - **The role is read again whenever a window is used again and after each answer,** off the main thread (`DefaultBrowser`): Android tells nobody that it changed.
 - **Android's list lies in Plain's own task,** so Back leads to Plain.
+
+## 2026-12-31: The clock over a page (SH-163)
+
+- **The strip under the status bar belongs to the page:** it has the page's own ground (`PageState.ground`), so a dark page has a dark strip in a light Plain. Before a tab's first page has told its ground, and where Plain says something in a page's place, the window's ground is there. Between two pages of one tab it stays as it is.
+- **The signs of the status bar follow what is seen behind them** (`BrowserScreen.signsChanged`): light below the white of `darkGroundWhite`, else dark, also in a private window. The dimming of a sheet and of the open address field counts as strong as it is in that frame, also under a finger: they turn where the ground behind them does. The navigation bar stands on the window's ground and follows its look.
+- The page begins under the strip and does not pass through it: a header in another colour than the page's ground ends there.

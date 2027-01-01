@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -50,6 +51,7 @@ import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.SearchSheetGeometry
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
+import com.plainbrowser.core.browsercore.StatusSigns
 import com.plainbrowser.core.browsercore.WindowFacts
 import com.plainbrowser.core.browsercore.WindowValues
 import com.plainbrowser.core.browsercore.messagesButton
@@ -62,6 +64,7 @@ import com.plainbrowser.ui.designsystem.Cover
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.designsystem.LargeLabelPopup
+import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
@@ -153,6 +156,10 @@ class BrowserScreen(
     /** Where the engine puts the page. */
     val pages = PageArea(context)
 
+    /** What the signs of the status bar stand on: it belongs to the page, which begins under it. */
+    private val strip = View(context).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private var look = Look.of(context)
+
     private var state = ChromeState(isPrivate = context.isPrivateLook)
     private var page = PillPage(isPrivate = context.isPrivateLook)
     private var reach = HistoryReach()
@@ -162,8 +169,35 @@ class BrowserScreen(
 
     private var isPageDark = false
 
-    /** The page's own ground, from which the bar's glass takes its light (docs/plan/03, SH-163). Null: it is not told yet, and the glass stays as it is. */
-    fun ground(color: Int?) {
+    private val signs = StatusSigns()
+    /** The signs of the status bar have something dark behind them, or no more. Whoever sets it hears at once how it is. */
+    var signsChanged
+        get() = signs.changed
+        set(value) { signs.changed = value }
+
+    /** The strip's colour. Null: the window's own ground is seen. */
+    private var stripColor: Int? = null
+
+    private fun showSigns() {
+        signs.over(stripColor ?: Paper.flat(look), Palette.sheetScrim[look])
+        signsVeiled()
+    }
+
+    /** In each frame that a sheet or the field moves. */
+    private fun signsVeiled() = signs.veiled(sheet = sheetNow?.dimming ?: 0f, field = search?.dimming ?: 0f)
+
+    /**
+     * The page's own ground, from which the bar's glass takes its light (docs/plan/03, SH-163), and the strip under the status bar its colour.
+     *
+     * @param color null: it is not told yet, and the glass stays as it is
+     * @param isOfPageBefore the strip stays too: the next page of the same tab is on its way
+     */
+    fun ground(color: Int?, isOfPageBefore: Boolean = true) {
+        if (color != null || !isOfPageBefore) {
+            stripColor = color
+            strip.background = color?.let(::ColorDrawable)
+            showSigns()
+        }
         val isDark = PageGround.isDark(color ?: return)
         if (isDark == isPageDark) return
         isPageDark = isDark
@@ -201,6 +235,7 @@ class BrowserScreen(
 
     private fun join(sheet: PlainSheet, closed: () -> Unit) {
         sheet.changed = { coversChanged() }
+        sheet.dimmed = ::signsVeiled
         sheet.closed = {
             // Not at once: the window may be going, and with it one child after the other.
             if (feature?.sheet === sheet) {
@@ -267,7 +302,9 @@ class BrowserScreen(
         isFocusableInTouchMode = true
         defaultFocusHighlightEnabled = false
         Paper.applyTo(this)
+        addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, 0))
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        followLook { look = it; showSigns() }
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.pressed = ::pressed
         bar.pill.setOnClickListener {
@@ -474,6 +511,10 @@ class BrowserScreen(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val height = MeasureSpec.getSize(heightMeasureSpec)
         stand(reader.facts(MeasureSpec.getSize(widthMeasureSpec), height))
+        (strip.layoutParams as LayoutParams).run {
+            this.height = insets.top
+            setMargins(insets.left, 0, insets.right, 0)
+        }
         (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight(height))
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM
@@ -708,6 +749,7 @@ class BrowserScreen(
         rest.set(pill.left.toFloat(), bar.top + pill.top.toFloat(), pill.right.toFloat(), bar.top + pill.bottom.toFloat())
         val travel = maxOf(0f, rest.top - field.top)
         search?.setProgress(progress, travel)
+        signsVeiled()
         bar.ride(-travel * progress.toFloat().coerceIn(0f, 1f), SearchSheetGeometry.barAlpha(progress), SearchSheetGeometry.hostAlpha(progress), comesBack = field.isLeaving)
         field.morph(progress, rest, isMoving = way.isRunning)
     }
@@ -982,6 +1024,7 @@ class BrowserScreen(
     private fun coversChanged() {
         if (isLabelShown && (isMenuOpen || isFieldOpen && !isLabelOfSheet || isSheetOpen != isLabelOfSheet)) return dropLabel()
         coverChanged?.invoke(isCovered)
+        showSigns()
     }
 
     // Each opening is another thing to Back, which never closes the next one of its kind.

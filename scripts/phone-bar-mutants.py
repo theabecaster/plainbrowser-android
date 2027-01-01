@@ -4,7 +4,7 @@
 scripts/phone-bar-mutants.py [part of a name ...]
 
 Runs in the job queue. It takes about half a minute for each rule. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (lead, fit, row, inset, gate, history), to run one alone.
+The names begin with the part they belong to (lead, fit, row, inset, gate, history, signs), to run one alone.
 """
 import pathlib
 import sys
@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
-LEAD, FIT, ROW, INSET, GATE, HISTORY = "PillLead.kt", "PillFit.kt", "PhoneBarSlots.kt", "BottomInset.kt", "BarGate.kt", "HistoryMenu.kt"
+LEAD, FIT, ROW, INSET, GATE, HISTORY, SIGNS = "PillLead.kt", "PillFit.kt", "PhoneBarSlots.kt", "BottomInset.kt", "BarGate.kt", "HistoryMenu.kt", "StatusSigns.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -27,6 +27,16 @@ BREAKS = [
     ("history: a site with its www", HISTORY, '?.removePrefix("www.")', ""),
     ("history: blue counts as light", HISTORY, "0.0722 * light(0)", "0.7152 * light(0)"),
     ("history: no ground is dark", HISTORY, "< light(FixedChoices.darkGroundWhite)", "< 0.0"),
+    ("signs: a veil is not seen", HISTORY, "* (1 - strength) +", "* 1.0 +"),
+    ("signs: a dark ground waits for a veil", HISTORY, "if (isDark(color)) return 0.0", "if (isDark(color)) return 1.0"),
+    ("signs: they turn at the whole veil", HISTORY, "        return dark\n", "        return 1.0\n"),
+    ("signs: a listener waits for the next turn", SIGNS, "            isOverDark?.let { value?.invoke(it) }\n", ""),
+    ("signs: told in each frame", SIGNS, "if (isDark == isOverDark) return\n", ""),
+    ("signs: another ground turns where the last one did", SIGNS, "ground == this.ground && ", ""),
+    ("signs: the night has the day's veil", SIGNS, " && veil == this.veil", ""),
+    ("signs: a veil is always whole", SIGNS, "whole * sheet", "whole"),
+    ("signs: the field dims nothing", SIGNS, "(1 - whole * field)", "1"),
+    ("signs: the sheet dims nothing", SIGNS, "(1 - whole * sheet)", "1"),
     ("fit: Reload stays beside a name that is cut", FIT, "wholeName <= pillWidth - leadingRoom(glyphs.count) - RELOAD_ROOM", "true"),
     ("fit: Reload without its room", FIT, "wholeName <= pillWidth - leadingRoom(glyphs.count) - RELOAD_ROOM", "wholeName <= pillWidth - leadingRoom(glyphs.count)"),
     ("fit: the glyphs stay while a site is cut", FIT, "if (parts?.isRegistrable == true) wholeName else", "if (false) wholeName else"),
@@ -89,7 +99,8 @@ TESTS = {
     ROW: ["PhoneBarSlotsTests"],
     INSET: ["BottomInsetTests"],
     GATE: ["BarGateTests"],
-    HISTORY: ["HistoryMenuTests"],
+    HISTORY: ["HistoryMenuTests", "StatusSignsTests"],
+    SIGNS: ["StatusSignsTests"],
 }
 
 if __name__ == "__main__":

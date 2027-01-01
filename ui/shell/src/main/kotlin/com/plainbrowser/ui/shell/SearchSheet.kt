@@ -26,7 +26,9 @@ internal class SearchSheet(context: Context, private val dismissed: (Dismissal) 
     enum class Dismissal { Outside, Grabber, Swipe, Escape, Back }
 
     private val density = resources.displayMetrics.density
-    private val frost = View(context)
+    private val frost = View(context).apply { alpha = 0f }
+    /** How much of its whole ink the frost has over the page now, 0 to 1. */
+    val dimming get() = frost.alpha
     private val paper = Card(context)
     val card: View get() = paper
     /** The band over the field, where the grabber is drawn. */
