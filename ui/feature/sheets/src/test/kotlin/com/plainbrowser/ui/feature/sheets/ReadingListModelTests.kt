@@ -1,22 +1,21 @@
 package com.plainbrowser.ui.feature.sheets
 
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.storage.ReadingListItem
 import java.io.IOException
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,7 +24,8 @@ import org.junit.Test
 
 /** ReadingListModelTests.swift, and what a store that fails, waits or is changed by another adds. */
 class ReadingListModelTests {
-    private val scope = CoroutineScope(Dispatchers.Unconfined + Job())
+    private val time = TestTime()
+    private val scope = CoroutineScope(time + Job())
     @After fun end() = scope.cancel()
 
     private val start = Instant.fromEpochSeconds(1_000)
@@ -210,8 +210,9 @@ class ReadingListModelTests {
         val store = Store(item(1, "tides"), item(2, "bread"))
         val model = loaded(store)
         for (text in listOf("t", "ti", "tid", " tid ")) model.search(text)
+        time.passes(FixedChoices.historySearchDelay - 1.milliseconds)
         assertEquals(listOf(""), store.asked)
-        val _ = runBlocking { withTimeoutOrNull(5_000) { model.state.first { it.unread.size == 1 } } }
+        time.passes(1.milliseconds)
         assertEquals("tides | ", model.said())
         assertEquals(listOf("", "tid"), store.asked)
     }

@@ -6,24 +6,22 @@ import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +29,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HistoryModelTests {
-    private val scope = CoroutineScope(Dispatchers.Unconfined + Job())
+    private val time = TestTime()
+    private val scope = CoroutineScope(time + Job())
     @After fun end() = scope.cancel()
 
     private var zone = ZoneId.of("America/New_York")
@@ -82,8 +81,7 @@ class HistoryModelTests {
 
     private var cleared = 0
     private val failure = HistoryFailure()
-    private fun model(store: Store) = HistoryModel(store, scope, { clock }, { zone }, Dispatchers.Unconfined, failure) { cleared++ }
-    private fun HistoryModel.until(what: (HistoryState) -> Boolean): HistoryState = runBlocking { withTimeout(5_000) { state.first(what) } }
+    private fun model(store: Store) = HistoryModel(store, scope, { clock }, { zone }, time, failure) { cleared++ }
     private fun HistoryState.said() = days.map { day -> "${day.date}: ${day.rows.joinToString(" ") { it.address }}" }
 
     private val few = listOf(
@@ -129,7 +127,10 @@ class HistoryModelTests {
         model.load()
         store.asked.clear()
         for (text in listOf("o", "or", " org ")) model.search(text)
-        assertEquals(listOf("2026-12-10: example.org"), model.until { it.days.size != 3 }.said())
+        time.passes(FixedChoices.historySearchDelay - 1.milliseconds)
+        assertEquals("the typing has not rested yet", emptyList<String>(), store.asked)
+        time.passes(1.milliseconds)
+        assertEquals(listOf("2026-12-10: example.org"), model.state.value.said())
         assertEquals(listOf("org ${FixedChoices.historyPageSize}"), store.asked)
     }
 
@@ -137,7 +138,8 @@ class HistoryModelTests {
         val model = model(Store(few))
         model.load()
         model.search("dinosaurs")
-        assertFalse(model.until { it.days.isEmpty() }.isEmptyHistory)
+        time.passes(FixedChoices.historySearchDelay)
+        assertTrue(model.state.value.run { days.isEmpty() && !isEmptyHistory })
     }
 
     /** An answer to an older question never lands on a newer one. */
@@ -244,7 +246,7 @@ class HistoryModelTests {
         gone.clear(HistoryClearRange.All)
         gone.close()
         val open = List(2) { model(store).apply { load() } }
-        val elsewhere = HistoryModel(store, scope, { clock }, { zone }, Dispatchers.Unconfined, HistoryFailure()).apply { load() }
+        val elsewhere = HistoryModel(store, scope, { clock }, { zone }, time, HistoryFailure()).apply { load() }
         assertFalse(open.any { it.state.value.couldNotChange })
         store.fails = true
         store.clearing!!.complete(Unit)
@@ -362,7 +364,8 @@ class HistoryModelTests {
         here.load()
         there.load()
         there.search("com")
-        assertEquals(3, there.until { it.days.sumOf { day -> day.rows.size } == 3 }.days.size)
+        time.passes(FixedChoices.historySearchDelay)
+        assertEquals(listOf("2026-12-10: example.com/birds", "2026-12-09: example.com/a%20b", "2025-07-01: example.com/old"), there.state.value.said())
         here.delete(here.state.value.days[0].rows[0])
         assertEquals(listOf("2026-12-09: example.com/a%20b", "2025-07-01: example.com/old"), there.state.value.said())
         assertEquals("com ${FixedChoices.historyPageSize}", store.asked.last { it.startsWith("com") })
