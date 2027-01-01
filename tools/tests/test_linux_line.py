@@ -209,6 +209,34 @@ class Line(unittest.TestCase):
         self.assertTrue(job.wants_two(words.group(0), None))
 
 
+class Reds(unittest.TestCase):
+    def test_a_red_says_its_message_and_the_lines_of_the_stack_that_are_ours(self):
+        spec = importlib.util.spec_from_file_location("linux_box", ROOT / "scripts/linux/box.py")
+        box = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(box)
+        ours = "".join(f"\n\tat app//com.plainbrowser.app.Pages.step{n}(Pages.kt:{n})" for n in range(20))
+        reports = {
+            "TEST-jvm.xml": f"""<testsuite><testcase classname="com.plainbrowser.app.TabPagesTests" name="first"><failure message="the address&#10;expected: &lt;a&gt;{'x' * 5000}">E: the address
+\tat org.junit.Assert.fail(Assert.java:89){ours}\nCaused by: java.io.IOException: no answer</failure></testcase><testcase classname="a.B" name="good"/></testsuite>""",
+            "TEST-emulator.xml": """<testsuite><testcase classname="a.OnThePhoneTest" name="second"><error>java.lang.AssertionError: never
+\tat org.junit.Assert.fail(Assert.java:89)\n\tat com.plainbrowser.ui.Row.press(Row.kt:7)\nCaused by: java.io.IOException: gone\n\tat java.net.Socket.read(Socket.java:1)</error></testcase>
+<testcase classname="a.B" name="left"><skipped/></testcase></testsuite>""",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in reports.items():
+                Path(folder, name).write_text(text)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                box.count_cases(Path(folder), Path(folder, "reports.json"))
+        first, *lines = said.getvalue().splitlines()
+        self.assertIn("1 passed, 2 failed, 1 skipped", first)
+        self.assertEqual(lines[:4], ["  failed: OnThePhoneTest/second", "    java.lang.AssertionError: never", "    at com.plainbrowser.ui.Row.press(Row.kt:7)", "    Caused by: java.io.IOException: gone"])
+        self.assertEqual(lines[4:6], ["  failed: TabPagesTests/first", "    the address"])
+        self.assertEqual(lines[6][:18], "    expected: <a>x")
+        self.assertEqual(len("\n".join(line[4:] for line in lines[5:7])), 4000)
+        self.assertEqual(lines[7:], [f"    at app//com.plainbrowser.app.Pages.step{n}(Pages.kt:{n})" for n in range(12)])
+
+
 class Closing(unittest.TestCase):
     """The part that runs in the queue's slot, with an ssh that plays the box: it says what it was asked, and a job lasts until its client goes."""
     BOX = """#!/bin/sh

@@ -8,6 +8,7 @@ home folder but ours, no variable of the box's desktop, and /tmp is its own. The
 import fcntl
 import json
 import os
+import re
 import selectors
 import shutil
 import subprocess
@@ -81,6 +82,17 @@ def foreign_apps(source, paths):
                 yield str(file.relative_to(source))
 
 
+OURS = re.compile(r"at (\S*/)?com\.plainbrowser\.|Caused by: ")
+
+
+def words_of(wrong):
+    """What a failure in a report says: its message, and the first 12 lines of its stack that are ours or name a cause. An emulator's report has both in one text."""
+    text = wrong.text or ""
+    message = wrong.get("message") or re.split(r"\n\s*at ", text, maxsplit=1)[0]
+    stack = [line.strip()[:300] for line in text.splitlines() if OURS.match(line.strip())]
+    return "".join(f"\n    {line}" for line in message.strip()[:4000].splitlines() + stack[:12])
+
+
 def count_cases(source, target):
     """The reports of tests in the tree, JUnit's of the JVM and of an emulator: their names for the client, and what they hold, said aloud."""
     reports, ran, skipped, failed = [], 0, 0, []
@@ -95,11 +107,12 @@ def count_cases(source, target):
             failed.append(f"{file.name} cannot be read")
             continue
         for case in cases:
-            kinds = {part.tag for part in case}
+            kinds = {part.tag: part for part in case}
             ran += "skipped" not in kinds
             skipped += "skipped" in kinds
-            if kinds & {"failure", "error"}:
-                failed.append(f"{case.get('classname', '').split('.')[-1]}/{case.get('name')}")
+            wrong = kinds.get("failure", kinds.get("error"))
+            if wrong is not None:
+                failed.append(f"{case.get('classname', '').split('.')[-1]}/{case.get('name')}{words_of(wrong)}")
     target.write_text(json.dumps(reports), encoding="utf-8")
     if (source / "build/test/summary.txt").is_file():
         return                                   # run_tests.py has counted, and its second tries leave reports of one case
