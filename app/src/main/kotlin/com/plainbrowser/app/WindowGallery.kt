@@ -13,6 +13,7 @@ import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.signposts.Interval
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.engine.web.TabPictures
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Cover
 import com.plainbrowser.core.browsercore.HapticKind
@@ -21,6 +22,7 @@ import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.SpringDriver
 import com.plainbrowser.ui.designsystem.Toast
 import com.plainbrowser.ui.designsystem.ViewStage
+import com.plainbrowser.ui.shell.PageArea
 import com.plainbrowser.ui.tabgallery.TabGallerySource
 import com.plainbrowser.ui.tabgallery.TabGalleryView
 import java.util.UUID
@@ -42,6 +44,9 @@ internal interface GalleryHost {
     fun search()
     /** On the page, where the gallery has gone with its last card. */
     fun offerReopen(batch: UUID)
+    val pictures: TabPictures<Bitmap>
+    /** Of the pages on the screen: their cards are about to show them. */
+    fun takePictures()
     /** The gallery came or went, or shows the other list: Back, the system's bars and what other apps may see go by it. */
     fun galleryChanged()
 }
@@ -76,6 +81,8 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         showing = Signposter.begin(Signposts.galleryShow)
         val first = Signposter.begin(Signposts.galleryShowFirstFrame)
         opening = UUID.randomUUID()
+        // Before anything lies over the pages.
+        host.takePictures()
         val gallery = put(isPrivate)
         gallery.alpha = 0f
         host.galleryChanged()
@@ -96,6 +103,8 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         tabs = list
         val gallery = TabGalleryView(activity, Source(list), activity.lifecycleScope)
         view = gallery
+        // Its cards show private pages, also over a regular one.
+        if (isPrivate) PageArea.showsPrivate(activity.window)
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         root.addView(gallery, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         gallery.prepareToShow(middle, read)
@@ -238,8 +247,7 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
             if (batch != null) host.offerReopen(batch)
         }
 
-        // No tab has a picture yet.
-        override fun cached(id: TabID): Bitmap? = null
-        override suspend fun picture(id: TabID): Bitmap? = null
+        override fun cached(id: TabID) = host.pictures.cached(id)
+        override suspend fun picture(id: TabID) = host.pictures.picture(id)
     }
 }

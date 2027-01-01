@@ -42,6 +42,8 @@ class EnginePoolTests {
     private var pool = EnginePool(engine, time, FakeShell(), FakeProfiles().gate)
     private val parent = FakeWindow("A", engine.said)
     private val window by lazy { pool.window(parent).also { it.isSeen = true } }
+    /** A window has pages of one mode. */
+    private val ofPrivate by lazy { pool.window(FakeWindow("P", engine.said)).also { it.isSeen = true } }
 
     @AfterEach fun end() = pool.end()
 
@@ -52,7 +54,7 @@ class EnginePoolTests {
 
     private fun tab(name: String) = pool.makeTab(address = "https://$name.example/", title = name)
     private fun tabs(vararg names: String) = names.map { tab(it) }
-    private fun show(vararg tabs: EngineTab?, on: WindowEngines = window) = on.show(tabs.toList())
+    private fun show(vararg tabs: EngineTab?, on: WindowEngines = if (tabs.any { it?.isPrivate == true }) ofPrivate else window) = on.show(tabs.toList())
 
     /** The pages in the order of their making: a tab's is that of its first showing, as long as no view was made ahead. */
     private fun page(number: Int) = engine.pages[number]
@@ -902,7 +904,7 @@ class EnginePoolTests {
         assertEquals(setOf(0), parent.covered)
         page(0).comes()
         assertEquals(setOf(0), parent.covered)
-        page(0).words.single()()
+        page(0).words.last()()
         assertEquals(emptySet<Int>(), parent.covered)
     }
 
@@ -920,7 +922,7 @@ class EnginePoolTests {
         assertEquals(0, parent.uncoverings)
         page(0).comes()
         assertEquals(0, parent.cover(new))
-        page(0).words.single()()
+        page(0).words.last()()
         assertNull(parent.cover(new))
         // From page to page the view shows the old one until the new one is drawn.
         new.load("https://c.example/")
@@ -937,8 +939,9 @@ class EnginePoolTests {
         assertSame(parent, page(1).parent)
         show(b)
         assertEquals(0, parent.cover(b))
+        assertTrue(b in parent.coming, "a page is on its way: its picture may lie there")
         page(1).comes()
-        page(1).words.single()()
+        page(1).words.last()()
         assertNull(parent.cover(b))
     }
 
@@ -1348,12 +1351,13 @@ class EnginePoolTests {
             assertFalse(tab.state.value.isLoading, "end $at")
             assertEquals(before + 1, parent.uncoverings, "who waits is told, end $at")
             assertEquals(0, parent.cover(tab), "end $at")
+            assertFalse(tab in parent.coming, "no picture of a page that does not come, end $at")
             // What it says of itself later is no end of a load.
             page.comesToNothing()
             assertEquals(before + 1, parent.uncoverings, "end $at")
             tab.load("https://page.example/")
             page.comes()
-            page.words.single()()
+            page.words.last()()
             assertNull(parent.cover(tab), "end $at")
         }
     }
@@ -1384,7 +1388,7 @@ class EnginePoolTests {
             page.comes(isLoading = true)
             time.pass(30.seconds)
             assertEquals(0, parent.cover(tab), "$name: it is there, and not drawn")
-            page.words.single()()
+            page.words.last()()
             assertNull(parent.cover(tab), name)
         }
     }
@@ -1431,7 +1435,7 @@ class EnginePoolTests {
         val a = tab("a")
         show(a)
         page(0).comes()
-        page(0).words.single()()
+        page(0).words.last()()
         page(0).events.changed(PageState("https://bad.example/", failure = PageFailure("https://bad.example/", LoadFailure.NotPrivate, isOverPage = true, number = 1)))
         a.load("https://page.example/")
         page(0).comes()
@@ -1463,7 +1467,7 @@ class EnginePoolTests {
         show(a)
         assertEquals(listOf(1, 0), listOf(parent.covered.size, page(0).words.size))
         page(0).comes()
-        page(0).words.single()()
+        page(0).words.last()()
         assertEquals(emptySet<Int>(), parent.covered)
         val b = pool.makeTab()
         b.load("https://b.example/file.zip")
@@ -1505,7 +1509,7 @@ class EnginePoolTests {
         val a = tab("a")
         show(a)
         page(0).comes()
-        page(0).words.single()()
+        page(0).words.last()()
         fun comes(use: () -> Unit): List<String> {
             page(0).holdsKeys = false
             show(null)
@@ -1530,15 +1534,15 @@ class EnginePoolTests {
         val (a, b) = tabs("a", "b")
         show(a)
         page(0).comes()
-        page(0).words.single()()
+        page(0).words.last()()
         show(b)
         page(1).comes()
-        page(1).words.single()()
+        page(1).words.last()()
         assertEquals(listOf("page 0 in A", "page 0 into A, pane 0", "page 0 stays drawn", "page 0 loads https://a.example/"), engine.heard().filter { "page 0" in it }.take(4))
         show(a)
-        assertEquals(listOf("page 0 wakes", "page 0 Shown", "page 1 Invisible", "page 1 rests"), engine.heard())
+        assertEquals(listOf("page 0 wakes", "page 0 Shown", "page 0 is drawn", "page 1 Invisible", "page 1 rests"), engine.heard())
         assertEquals(emptySet<Int>(), parent.covered)
-        assertEquals(1, page(0).words.size)
+        assertEquals(2, page(0).words.size, "its cover and its document asked, and nobody since")
     }
 
     @Test fun threeStayInTheWindowAndTheOthersLeaveIt() {
@@ -1567,9 +1571,9 @@ class EnginePoolTests {
         show(b)
         page(1).comes()
         assertEquals(listOf(null, 0), listOf(a, b).map(parent::cover))
-        page(0).words.single()()
+        page(0).words.last()()
         assertEquals(0, parent.cover(b))
-        page(1).words.single()()
+        page(1).words.last()()
         assertEquals(emptySet<Int>(), parent.covered)
     }
 
@@ -1579,7 +1583,7 @@ class EnginePoolTests {
         show(a, b)
         engine.pages.forEach {
             it.comes()
-            it.words.single()()
+            it.words.last()()
         }
         tabs("c", "d", "e").let { (c, d, e) -> show(c, d); show(e) }
         assertNull(page(0).parent)
@@ -1692,7 +1696,7 @@ class EnginePoolTests {
         assertEquals(emptySet<Int>(), parent.covered)
         assertEquals(0, pool.pageCount)
         page(0).events.changed(PageState("https://late.example/"))
-        page(0).words.single()()
+        page(0).words.last()()
         assertEquals("https://a.example/", a.state.value.address)
     }
 

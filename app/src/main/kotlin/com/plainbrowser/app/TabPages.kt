@@ -4,8 +4,10 @@ import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
+import com.plainbrowser.core.browsercore.TabThumbnail
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.StoppedTrackers
@@ -86,6 +88,12 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         listen(tab)
         store.open(opener = from.id, inBackground = !store.isOnScreen(from.id), id = tab.id)
         return true
+    }
+
+    /** Whoever shows the picture of a tab looks for it again when this number is another. It only grows, so one that was seen is never taken for a later one, also after a start. */
+    fun pictureChanged(id: TabID) {
+        val was = store.tabs[id]?.thumbnail?.revision ?: 0
+        store.setThumbnail(TabThumbnail("${id.iosText}.jpg", was + 1), id)
     }
 
     /** A page that a page opened closes itself, or an app took the link that the tab was made for: then the one before is in front again. */

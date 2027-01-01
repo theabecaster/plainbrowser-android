@@ -122,6 +122,7 @@ import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
 import com.plainbrowser.ui.shell.HISTORY_SHEET
 import com.plainbrowser.ui.shell.PRIVACY_REPORT_SHEET
+import com.plainbrowser.ui.shell.PageArea
 import com.plainbrowser.ui.shell.PagePrompts
 import com.plainbrowser.ui.shell.READING_LIST_SHEET
 import com.plainbrowser.ui.shell.PageStateView
@@ -297,6 +298,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onPause() {
         isUp = false
+        // Before anything comes over the page.
+        engines?.pauses()
         reminder.left()
         reminder.sightChanged()
         services.windowsUp.left(id)
@@ -329,6 +332,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         windows.store.launchRecord(id, windows.isLoaded, isPrivate, state, watched?.state?.value?.security == PageSecurity.NotSecure, Clock.System.now())?.let { services.launchRecords.left(id, it) }
         services.writeOwed()
         services.writeStates()
+        engines?.leaves()
         engines?.isSeen = false
         services.windowsSeen.left(id)
         ahead?.seen(false)
@@ -456,6 +460,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.source = search
         screen.isUnderGallery = gallery.isOpen
         showBars()
+        if (isPrivate) PageArea.showsPrivate(window)
         put(screen)
         hideFromOthers()
         if (engines != null) joinEngine()
@@ -505,6 +510,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun change(isPrivate: Boolean) {
         // The next screen is another mode's, or has other words: the picture is not of it.
         awaitsPage = false
+        if (isPrivate != this.isPrivate) engines?.takePictures()
         val old = screen
         old.keep()
         // Its field may come back in the next one, as in another Activity.
@@ -523,6 +529,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         engines?.leave()
         engines = services.browser().pool.window(screen.pages).also {
             screen.pages.touched = it::touched
+            screen.pages.pictureOf = { tab -> services.browser().pictures.cached(tab.id) }
             screen.pages.keyComes = it::releaseKeyHolders
             it.isSeen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         }
@@ -1221,6 +1228,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             override fun search() { val _ = screen.focusField() }
             override val closing get() = this@BrowserActivity.closing
             override fun offerReopen(batch: UUID) = this@BrowserActivity.offerReopen(batch)
+            override val pictures get() = services.browser().pictures
+            override fun takePictures() { engines?.takePictures() }
             override fun galleryChanged() {
                 screen.isUnderGallery = gallery.isOpen
                 showSystemBars()

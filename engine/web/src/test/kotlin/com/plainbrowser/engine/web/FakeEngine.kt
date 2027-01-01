@@ -1,8 +1,10 @@
 package com.plainbrowser.engine.web
 
+import android.graphics.Bitmap
 import android.content.Context
 import android.view.View
 import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.engine.web.scripts.ScriptHost
@@ -327,6 +329,31 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         comes()
     }
 
+    /** `history.pushState`. */
+    fun pushes(address: String) {
+        events.begins(isByPage = true, isInside = true, navigation = Any())
+        this.address = address
+        list = list.take(at + 1) + address
+        at++
+        lists()
+        comes()
+    }
+
+    /** What it asked for last did not come. @param isOverPage the page before is in the view still */
+    fun fails(address: String, isOverPage: Boolean) {
+        val failure = PageFailure(address, LoadFailure.NotFound, isOverPage, number = 1)
+        if (isOverPage) return fails(failure)
+        isAsked = false
+        hasBegun = false
+        commits(isErrorPage = true)
+        events.failed(under)
+        this.address = address
+        list = list.take(at + 1) + address
+        at++
+        lists(isAnother = true, hasFailed = true)
+        events.changed(PageState(address, failure = failure))
+    }
+
     /** The engine has done what [goBack] and the like asked for. */
     fun isAt(place: Int, hasFailed: Boolean = false) {
         begun(isByPage = false, isReload = place == at, isStep = place != at)
@@ -456,11 +483,15 @@ internal class FakeWindow(private val name: String, private val said: MutableLis
         said += "${(page as FakePage).name} out of $name"
     }
 
+    /** Whose cover says that a page is on its way. */
+    val coming = mutableSetOf<EngineTab>()
+
     /** Those under which the page gets its keys. */
     private val withKeys = HashSet<EngineTab>()
     fun givesKeys(tab: EngineTab) = tab in withKeys
-    override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) {
+    override fun cover(pane: Int, tab: EngineTab, comes: Boolean, isDrawn: Boolean) {
         covers[tab] = pane
+        if (comes) coming += tab else coming -= tab
         if (isDrawn) withKeys += tab else withKeys -= tab
     }
     var uncoverings = 0
@@ -471,7 +502,32 @@ internal class FakeWindow(private val name: String, private val said: MutableLis
         uncoverings++
         uncovered[tab] = uncoverings(tab) + 1
     }
+    override var mayHoldPrivate = false
+    override fun drawsAnew(page: EngineView) { said += "${(page as FakePage).name} is drawn" }
+    override fun showing(page: EngineView) = PageShown.NotYet
     override fun toString() = name
+}
+
+internal class FakeCamera : TabCamera {
+    val said = mutableListOf<String>()
+    /** When a picture is there, or has come to nothing. */
+    var takes = { ended: (isTaken: Boolean) -> Unit -> ended(true) }
+    override fun take(id: TabID, isPrivate: Boolean, address: String, page: EngineView, parent: PageParent, moment: PictureMoment, ended: (isTaken: Boolean) -> Unit) {
+        val pages = (parent as FakeWindow).pages
+        said += "${(page as FakePage).name}${if (isPrivate) ", private" else ""}${if (pages.last() === page) "" else ", under another"}${mapOf(PictureMoment.WindowPauses to ", at a pause", PictureMoment.WindowStops to ", the last")[moment].orEmpty()}"
+        takes(ended)
+    }
+    /** What a capture has for an answer, whenever that comes. */
+    var answer = CompletableDeferred<Bitmap?>().also { it.complete(null) }
+    override suspend fun capture(page: EngineView, parent: PageParent, width: Int): Bitmap? {
+        said += "${(page as FakePage).name}, $width wide"
+        return answer.await()
+    }
+    override fun showsNone(id: TabID) { said += "none" }
+    override fun closed(id: TabID) { said += "closed" }
+    override fun endPrivateSession() { said += "private ends" }
+    override fun giveBackMemory() { said += "gives back" }
+    fun heard() = said.toList().also { said.clear() }
 }
 
 /** Time that goes on when the test says so. */

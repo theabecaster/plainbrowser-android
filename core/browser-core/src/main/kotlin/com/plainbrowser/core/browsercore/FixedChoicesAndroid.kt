@@ -416,6 +416,30 @@ val FixedChoices.messagesDeletionsNotHere get() = 1000
  */
 val FixedChoices.pageSheetChipScale get() = 0.85f
 
+/** The pictures of tabs have so many pixels for each dp of `thumbnailWidth`: the pixels of a dense screen on a card. */
+val FixedChoices.tabPicturePixelsPerDp get() = 3.0
+
+/** Of a hundred, in the file: nothing is seen of the loss at the size of a card. */
+val FixedChoices.tabPictureQuality get() = 70
+
+/** A picture of 32 by 32 averages in which no channel is further than this from the first is one colour. It is more than the noise of making it small, and far less than any line of text. */
+val FixedChoices.blankPictureTolerance get() = 6
+
+/** Of a page that drew itself for its picture, so little may be something else than one colour, and it still tells nothing: the buttons over a map that is missing. A title and two lines are more. */
+val FixedChoices.drawnPictureShare get() = 0.05
+
+/** About eight pictures of tabs at 5 MB each. The others come back from their files. */
+val FixedChoices.tabPictureMemoryBytes get() = 40L shl 20
+
+/** So many files of tabs are decoded at a time: a gallery that opens asks for up to 16 at once. */
+val FixedChoices.tabPictureReaders get() = 4
+
+/** So long the picture of a page may take. After it the tab keeps the one before. */
+val FixedChoices.tabPictureWait get() = 400.milliseconds
+
+/** So many frames after a change of tabs a copy of the window is of the tab that stands there. Two: Android says "drawn" also of a frame that it left out. */
+val FixedChoices.tabPictureFrames get() = 2
+
 /** So many letters of the hosts under a tracker's name are there at most, about forty hosts: a page can ask hundreds, and all of them are laid out before the sheet shows. */
 val FixedChoices.trackerHostsShown get() = 1000
 

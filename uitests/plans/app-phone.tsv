@@ -6,6 +6,7 @@ scripts/autofill-emulator.sh	-	37.2,35	20	on 35 aSignInAsksForItsServer is skipp
 scripts/default-browser-emulator.sh	-	37.2,35	20	-
 scripts/link-router-phone.sh	-	37.2,35	230	-
 scripts/pages-phone.sh	pages	37.2	205	phone:35 has WebView 124, and no page opens below 147. aNetworkThatIsClosedToPlain switches Android's firewall: on an emulator alone, never on the Pixel
+scripts/pages-phone.sh	pictures	37.2	110	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	beside	37.2	130	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	sheets	37.2	100	phone:35 has WebView 124, and no page opens below 147
 scripts/gallery-phone.sh	-	37.2,35	70	-

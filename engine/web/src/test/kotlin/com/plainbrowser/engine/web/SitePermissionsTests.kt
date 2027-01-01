@@ -505,16 +505,16 @@ class SitePermissionsTests {
 
     /** Through the pool: a page says itself that it is private, and the end of the session takes the answers along. */
     @Test fun aPrivatePageAsksAnewInTheNextSession() {
+        val apart = pool.window(FakeWindow("P", engine.said)).also { it.isSeen = true }
         for (session in 1..2) {
             val private = pool.makeTab(address = SITE, isPrivate = true)
-            window.show(listOf(private))
+            apart.show(listOf(private))
             val its = engine.pages.last().also { it.comes() }
             wants(Camera, of = its)
             assertEquals(listOf("asks Allows"), heard(), "session $session")
             says(true)
             wants(Camera, of = its)
             assertEquals(listOf(true, true), got())
-            window.show(listOf(tab))
             pool.close(private)
             pool.endPrivateSession()
             heard()
@@ -847,7 +847,7 @@ class SitePermissionsTests {
     @Test fun aQuestionNobodyAnsweredIsANoForThisOnce() {
         val private = pool.makeTab(address = SITE, isPrivate = true)
         for (shown in listOf(tab, private)) {
-            window.show(listOf(shown))
+            (if (shown === tab) window else pool.window(FakeWindow("private", engine.said)).also { it.isSeen = true }).show(listOf(shown))
             val its = if (shown === tab) page else engine.pages.last().also { it.comes() }
             wants(Camera, Microphone, of = its)
             shell.says(null)

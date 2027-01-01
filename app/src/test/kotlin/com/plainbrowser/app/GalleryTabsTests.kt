@@ -3,6 +3,7 @@ package com.plainbrowser.app
 import com.plainbrowser.core.browsercore.GalleryAfterLastCard
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
+import com.plainbrowser.core.browsercore.TabThumbnail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -40,6 +41,14 @@ class GalleryTabsTests {
         val after = regular.tabs
         assertEquals("Next", after[0].name)
         assertSame(before[1], after[1])
+    }
+
+    /** The card looks for its picture again when the number is another. */
+    @Test fun aCardHasTheNumberOfItsPicture() {
+        val one = tab("one")
+        assertNull(regular.tabs.single().picture)
+        store.setThumbnail(TabThumbnail("one.jpg", 3), one)
+        assertEquals(3, regular.tabs.single().picture)
     }
 
     @Test fun reopenBringsBackWhatThisCloseTookAndOnlyOnce() {

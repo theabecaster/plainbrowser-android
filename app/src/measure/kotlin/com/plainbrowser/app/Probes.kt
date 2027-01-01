@@ -16,6 +16,7 @@ import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import android.widget.Space
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.signposts.HardwareProbe
 import java.util.Collections
@@ -23,7 +24,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 
-/** The values a test reads from outside, by the iPhone's identifiers: each a [ProbeView] in every window, and a row of [ProbeProvider]. */
+/** The values a test reads from outside, by the iPhone's identifiers: each a [probe] in every window, and a row of [ProbeProvider]. */
 object Probes {
     private val values = ConcurrentHashMap<String, String>()
     private val decors = Collections.newSetFromMap(WeakHashMap<ViewGroup, Boolean>())
@@ -34,7 +35,7 @@ object Probes {
     fun set(id: String, value: String) {
         check(Looper.getMainLooper().isCurrentThread) { "a probe is written on the main thread" }
         if (values.put(id, value) == value) return
-        for (decor in decors) decor.findViewWithTag<ProbeView>(id)?.changed() ?: add(id, decor)
+        for (decor in decors) decor.findViewWithTag<View>(id)?.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) ?: add(id, decor)
     }
 
     /** Main thread. */
@@ -45,41 +46,37 @@ object Probes {
 
     private fun add(id: String, decor: ViewGroup) {
         val side = ceil(decor.resources.displayMetrics.density).toInt()
-        decor.addView(ProbeView(decor.context, id), FrameLayout.LayoutParams(side, side, Gravity.TOP or Gravity.LEFT))
+        decor.addView(probe(decor.context, id), FrameLayout.LayoutParams(side, side, Gravity.TOP or Gravity.LEFT))
     }
 }
 
 /**
- * One value as a node: a view that is there and shown, so that UiAutomator does not skip it, and that draws nothing and takes no touch.
+ * One value as a node: a [Space] that is shown, so that UiAutomator does not skip it. It draws nothing and takes no touch, and is of no class of its own, for `PageArea` passes over that one alone.
  * It stands below the system's bars: Android calls a node invisible when another window, such as the status bar's, lies over all of it.
  */
-private class ProbeView(context: Context, private val id: String) : View(context) {
-    init {
-        tag = id
-        setWillNotDraw(true)
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+private fun probe(context: Context, id: String) = Space(context).apply {
+    tag = id
+    // A new one is invisible.
+    visibility = View.VISIBLE
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    accessibilityDelegate = object : View.AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.viewIdResourceName = id
+            info.text = Probes.value(id)
+        }
     }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        requestApplyInsets()
-    }
-
-    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+    setOnApplyWindowInsetsListener { view, insets ->
         // The window's own: what arrives here may have lost what the views before this one used up.
-        val bars = (rootWindowInsets ?: insets).getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        translationX = bars.left.toFloat()
-        translationY = bars.top.toFloat()
-        return insets
+        val bars = (view.rootWindowInsets ?: insets).getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        view.translationX = bars.left.toFloat()
+        view.translationY = bars.top.toFloat()
+        insets
     }
-
-    fun changed() = sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-
-    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
-        super.onInitializeAccessibilityNodeInfo(info)
-        info.viewIdResourceName = id
-        info.text = Probes.value(id)
-    }
+    addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) = view.requestApplyInsets()
+        override fun onViewDetachedFromWindow(view: View) = Unit
+    })
 }
 
 private const val STORED_ROW = "storedRow"

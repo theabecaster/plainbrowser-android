@@ -400,6 +400,8 @@ platform/android/src/main/kotlin/com/plainbrowser/platform/android/Pictures.kt	P
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/MessagesStore.kt	conversation_server_id, sender_account, sender_device, client_id	part of an SQL statement: no screen shows it
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/PaperShaders.kt	*	shader code
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabHistory.kt	Load	the name of a step that hides its address, for a log
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	Capture	the name of a type in a log, never shown
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	a private picture is never a file	what an error of the program says, for a log
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	return __plainPlace()	a script that only the page reads
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Reminder	a file
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	default browser	the identity of a row, compared and never shown

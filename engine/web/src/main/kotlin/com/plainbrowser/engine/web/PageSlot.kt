@@ -35,7 +35,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             if (wasShown != (value == Stand.Shown)) if (wasShown) {
                 asks.disappeared()
                 popups.disappeared()
-            } else asks.appeared()
+            } else {
+                isPictured = false
+                asks.appeared()
+            }
         }
     var pane = -1
     var isResting = false
@@ -81,6 +84,49 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     /** The view has a page. Before its first one there is nothing to load again and nothing to look at. */
     var hasPage = false
         private set
+
+    /** The address of the document that the view draws. Null: none, or the one that came last is not drawn yet. */
+    var drawn: String? = null
+        private set
+
+    /** The last document that came, by its address and the number of its arrival. */
+    private var came: Pair<String, Long>? = null
+
+    /** Nothing says that it looks different since its last picture: no other document or address, no touch and no return to the screen. */
+    var isPictured = false
+
+    /** The last picture that was asked for, until it is there or has come to nothing. */
+    var coming: Any? = null
+
+    /** How many came. An address that a page writes over its own is none. */
+    var documents = 0
+        private set
+
+    private fun drawsNothing() {
+        came = null
+        drawn = null
+        documents++
+    }
+
+    private fun came(address: String, arrival: Long) {
+        val last = came
+        if (last == address to arrival) return
+        isPictured = false
+        // The page has only given itself another address.
+        if (last != null && arrival > 0 && last.second == arrival) {
+            came = address to arrival
+            if (drawn != null) drawn = address
+            return
+        }
+        drawsNothing()
+        came = address to arrival
+        val mine = documents
+        page.whenDrawn {
+            if (mine != documents || isOver) return@whenDrawn
+            drawn = came?.first
+            window?.parent?.drawsAnew(page)
+        }
+    }
 
     /** Also while its state speaks only of the next one: that was asked for before the first page came. */
     val isOnPage get() = hasPage || tab?.history?.hasPage == true
@@ -199,6 +245,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         window?.another(tab)
         if (!isErrorPage) return
         hasFailed = true
+        drawsNothing()
         // A page that was not drawn lies under such a cover already.
         if (hasDrawn) loses(tab)
     }
@@ -324,6 +371,14 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             hasPage = true
             tab.isNobodys = false
             hasFailed = false
+            when (state.failure?.isOverPage) {
+                // The document that a window begins with is no page.
+                null -> if (state.isEmpty) drawsNothing() else came(state.address, state.arrival)
+                // The engine's own error page is nobody's picture.
+                false -> drawsNothing()
+                // The page before is in the view still, whatever address failed.
+                true -> Unit
+            }
         } else if (state.address == null && !state.isLoading) {
             // A failure was all that it had, and that is over.
             hasPage = false

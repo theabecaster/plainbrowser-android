@@ -62,6 +62,7 @@ import com.plainbrowser.engine.browserimport.ImportReader
 import com.plainbrowser.engine.contentblocking.BlockingChoices
 import com.plainbrowser.engine.contentblocking.PageBlocker
 import com.plainbrowser.engine.systemsync.SystemSync
+import com.plainbrowser.engine.web.BitmapForm
 import com.plainbrowser.engine.web.EnginePool
 import com.plainbrowser.engine.web.HostLookup
 import com.plainbrowser.engine.web.MainLater
@@ -69,6 +70,8 @@ import com.plainbrowser.engine.web.SiteList
 import com.plainbrowser.engine.web.SiteLists
 import com.plainbrowser.engine.web.SitePermissions
 import com.plainbrowser.engine.web.StoredAnswers
+import com.plainbrowser.engine.web.TabPictures
+import com.plainbrowser.engine.web.WindowCamera
 import com.plainbrowser.engine.webwebview.WebViewFactory
 import com.plainbrowser.engine.webwebview.rules
 import com.plainbrowser.platform.android.CameraFiles
@@ -89,6 +92,7 @@ import com.plainbrowser.platform.android.releaseMemoryWhenAsked
 import com.plainbrowser.platform.android.reminderFile
 import com.plainbrowser.platform.android.storeFolder
 import com.plainbrowser.platform.android.systemAccess
+import com.plainbrowser.platform.android.tabPictureFolder
 import com.plainbrowser.platform.android.tabStateFolder
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
@@ -106,6 +110,7 @@ import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Instant
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -129,7 +134,7 @@ import kotlinx.coroutines.withContext
 class CoreServices internal constructor(val databases: Databases, val main: AppDatabase, val edition: EditionCore)
 
 /** What only a window needs: the engine and what stands around it. Each part comes with its step. */
-class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages, internal val corrections: AddressCorrections)
+class BrowserServices internal constructor(val pool: EnginePool, val pages: TabPages, val pictures: TabPictures<Bitmap>, internal val camera: WindowCamera, internal val corrections: AddressCorrections)
 
 /** No answer, and a phone that forbids to ask, are both a no. It holds its thread. */
 private fun hasAddress(host: String) = try { InetAddress.getAllByName(host).isNotEmpty() } catch (_: UnknownHostException) { false } catch (_: SecurityException) { false }
@@ -498,11 +503,14 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     internal fun prepareStates() { if (lazyStates.isInitialized()) lazyStates.value.run { main.launch { prepare() } } }
 
-    /** The files of tabs that no row names. Late enough to be in nobody's way, and only with the stored tabs in: without them every file would seem left. */
-    private suspend fun removeLeftStates() {
+    /** The files and the pictures of tabs that no row names. Late enough to be in nobody's way, and only with the stored tabs in: without them every file would seem left. */
+    private suspend fun removeLeftOnes(pictures: TabPictures<*>, began: Instant) {
         delay(FixedChoices.systemSyncLaunchDelay)
         val open = withContext(Dispatchers.Main) { windows.store.tabs.keys.toSet().takeIf { windows.isLoaded } } ?: return
-        tabFiles.removeOrphans(open + core().main.tabs.referencedTabIDs())
+        val keep = open + core().main.tabs.referencedTabIDs()
+        // One of a tab that came since is younger.
+        withContext(Dispatchers.Main) { pictures.prune(keep, began) }
+        tabFiles.removeOrphans(keep)
     }
 
     /** Asked only once a load has failed. */
@@ -518,9 +526,14 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             siteChoices.loadOthers()
         }
         val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
-        val pool = EnginePool(engineOfBuild(engine), MainLater(), shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) })
-        val pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
-        scope.launchBeside { removeLeftStates() }
+        val later = MainLater()
+        lateinit var pages: TabPages
+        val pictures = TabPictures(BitmapForm, main, { tabPictureFolder(context) }, changed = { pages.pictureChanged(it) })
+        val camera = WindowCamera(pictures, later)
+        val pool = EnginePool(engineOfBuild(engine), later, shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) }, camera = camera)
+        pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
+        val began = Clock.System.now()
+        scope.launchBeside { removeLeftOnes(pictures, began) }
         windows.follow(pages::follow)
         prepareStates()
         pool.prepare {
@@ -542,7 +555,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             changed = { window(it)?.showBarsOf(it) },
         )
         pages.closed = corrections::forget
-        BrowserServices(pool, pages, corrections)
+        BrowserServices(pool, pages, pictures, camera, corrections)
     }
     private val browserServices: BrowserServices by lazyBrowser
 

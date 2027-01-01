@@ -27,4 +27,5 @@
     <item name="pillPreviousTab" type="id" />
     <item name="searchClose" type="id" />
     <item name="searchRows" type="id" />
+    <item name="windowShowedPrivate" type="id" />
 </resources>

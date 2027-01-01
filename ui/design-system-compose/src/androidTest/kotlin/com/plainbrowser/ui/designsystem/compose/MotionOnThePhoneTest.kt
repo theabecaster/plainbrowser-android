@@ -3,6 +3,7 @@ package com.plainbrowser.ui.designsystem.compose
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
 import android.app.Application
+import android.app.Dialog
 import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Bitmap
@@ -17,6 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,6 +47,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.minutes
 
 /** Motion with a real display, real views and the phone's own setting. */
 @RunWith(AndroidJUnit4::class)
@@ -294,6 +297,47 @@ class MotionOnThePhoneTest {
         }
         eventually("over", 2) { ended }
         eventually("only the new", Color.GREEN) { frame.seenAt(100, 100) }
+    }
+
+    /** A page's picture lies with the graphics chip. A fade that starts while another one shows it goes on from what is on the screen. */
+    @Test fun aCrossfadeThatStartsInAnotherKeepsAPictureOfTheGraphicsChip() = inWindow { activity ->
+        val (first, second) = HandClock() to HandClock()
+        val (host, view) = onMain {
+            val red = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).run { eraseColor(Color.RED); copy(Bitmap.Config.HARDWARE, false) }
+            val host = FrameLayout(activity).apply { setBackgroundColor(Color.WHITE) }
+            val view = ImageView(activity).apply { setImageBitmap(red) }
+            host.addView(view, FrameLayout.LayoutParams(200, 200))
+            activity.setContentView(host)
+            host to view
+        }
+        eventually("laid out", true) { view.isShown && view.width > 0 && view.windowVisibility == View.VISIBLE }
+        onMain {
+            host.crossfade(clock = first) { view.translationX = 300f }
+            first.frame(100_000_000)
+        }
+        val before = listOf(100, 400).map { activity.onScreen(host, it, 100) }
+        assertEquals("half of each", 127.5, Color.green(before[0]).toDouble(), 6.0)
+        onMain { host.crossfade(clock = second) { view.translationX = 600f } }
+        for ((was, now) in before.zip(listOf(100, 400).map { activity.onScreen(host, it, 100) }))
+            for (part in listOf<(Int) -> Int>(Color::red, Color::green, Color::blue)) assertEquals("it goes on from what was there", part(was).toDouble(), part(now).toDouble(), 6.0)
+        onMain { second.frame(300_000_000) }
+        assertEquals(listOf(Color.WHITE, Color.WHITE, Color.RED), listOf(100, 400, 700).map { activity.onScreen(host, it, 100) })
+    }
+
+    /** The old looks of the fades under way are known to the whole process: one that stayed would hold its closed window. */
+    @Test fun aWindowThatClosesInTheMiddleOfAFadeLeavesNoOldLook() = inWindow { activity ->
+        val looks = Class.forName("com.plainbrowser.ui.designsystem.OldView").getDeclaredField("covering").apply { isAccessible = true }.get(null) as Set<*>
+        var ended = 0
+        val (window, host) = onMain {
+            val host = FrameLayout(activity).apply { setBackgroundColor(Color.WHITE) }
+            Dialog(activity).apply { setContentView(host, FrameLayout.LayoutParams(200, 200)); show() } to host
+        }
+        eventually("laid out", true) { host.isShown && host.width > 0 && host.windowVisibility == View.VISIBLE }
+        onMain { host.crossfade(duration = 10.minutes, completion = { ended++ }) { host.setBackgroundColor(Color.BLUE) } }
+        assertEquals("under way", 1 to 0, onMain { looks.size to ended })
+        onMain { window.dismiss() }
+        eventually("over", 1) { ended }
+        assertEquals(emptySet<Any>(), onMain { looks.toSet() })
     }
 
     private class Part(val stage: ComposeStage, val host: ComposeView, val driver: SpringDriver)

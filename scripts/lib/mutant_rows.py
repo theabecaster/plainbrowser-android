@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts/lib"))
 import mutants  # noqa: E402
 
 # How a script is started so that it hands over all its rows, if not without a word.
-STARTS = {"messages-store": [[], ["--walk"]], "perf": [["trace"]], "traffic": [["map"]], "blocker-rust": []}
+STARTS = {"messages-store": [[], ["--walk"]], "perf": [["trace"]], "tab-pictures": [[], ["over"]], "traffic": [["map"]], "blocker-rust": []}
 # The lists that a script breaks in a loop of its own, and the folder of their files.
 OWN = {"perf": ("PYTHON", ""), "traffic": ("SESSION_BREAKS", ""), "blocker-rust": ("BREAKS", "RUST")}
 

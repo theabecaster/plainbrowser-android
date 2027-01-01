@@ -23,6 +23,7 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
     var isSeen = false
         set(value) {
             if (field && !value) pool.goes()
+            if (!field && value) pool.drawOn(this)
             field = value
             if (!value) hasFinger = false
             // A page that is drawn at once takes its cover out.
@@ -38,10 +39,14 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
             pool.settle()
         }
 
-    /** What each pane shows. A tab that is closed shows nothing. All panes at once: two that trade places never leave the screen. A tab that another window shows comes here from there. */
+    /** That of the first page. */
+    private var isPrivate: Boolean? = null
+
+    /** What each pane shows. A tab that is closed shows nothing, and one of the other mode than the window's first page never does. All panes at once: two that trade places never leave the screen. A tab that another window shows comes here from there. */
     fun show(tabs: List<EngineTab?>) {
         check(!isGone) { "a window that is gone shows nothing" }
-        val open = tabs.map { tab -> tab?.takeUnless { it.isClosed } }
+        val mode = isPrivate ?: tabs.firstNotNullOfOrNull { it?.isPrivate }.also { isPrivate = it }
+        val open = tabs.map { tab -> tab?.takeUnless { it.isClosed || it.isPrivate != mode } }
         val shown = open.filterNotNull()
         require(shown.distinct().size == shown.size) { "a tab is in one pane only" }
         val new = shown - panes.filterNotNull().toSet()
@@ -52,6 +57,20 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
 
     /** A key is about to go out, or the next holder has the keys. Without this call the page that left hands them on after the frame. */
     fun releaseKeyHolders() = pool.releaseKeys(this)
+
+    /** The pictures of the tabs that it shows, which stay or go with the screen: all tabs are about to be shown, or another screen comes in the place of this one. While their pages are still there, so before [leave]. */
+    fun takePictures() = pool.takePictures(this)
+
+    /**
+     * The person leaves the window, and Android may end Plain unseen: the next start shows the cards as they are now. Before [isSeen] is false. Only of pages that may have changed since their last
+     * picture, and never in a window that has shown a private one. Nobody waits for them, and one that comes to nothing leaves the one before.
+     */
+    fun leaves() = takeChanged(PictureMoment.WindowStops)
+
+    /** As [leaves], while the window still has its surface, so that the picture is a copy. It comes often, in a split and under each dialog of Android's: a page that has not changed costs nothing. */
+    fun pauses() = takeChanged(PictureMoment.WindowPauses)
+
+    private fun takeChanged(moment: PictureMoment) { if (!parent.mayHoldPrivate) pool.takeChangedPictures(this, moment) }
 
     /**
      * The Activity is destroyed, or makes its screen anew. The pages live on, without a window; the next one gets a [WindowEngines] of its own.
@@ -79,7 +98,7 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
 
     private fun cover(pane: Int, page: EngineView, tab: EngineTab, isEmpty: Boolean, isLoading: Boolean) {
         uncover(tab)
-        parent.cover(pane, tab, isDrawn = !isEmpty)
+        parent.cover(pane, tab, comes = isLoading, isDrawn = !isEmpty)
         val covered = Covered(pane, PageCover(later), isDrawn = !isEmpty)
         covers[tab] = covered
         covered.cover.isSeen = isSeen
@@ -90,11 +109,14 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
         }
     }
 
+    /** The page of [tab] has not been drawn yet, and its cover lies over it. */
+    internal fun hidesPage(tab: EngineTab) = tab in covers
+
     /** The page went to another pane, and its cover goes with it. */
     internal fun moved(tab: EngineTab, pane: Int) {
         val covered = covers[tab] ?: return
         covered.pane = pane
-        parent.cover(pane, tab, covered.isDrawn)
+        parent.cover(pane, tab, comes = covered.cover.isLoading, isDrawn = covered.isDrawn)
     }
 
     /** Something is on its way for [tab]: whoever waits for a page waits for its cover. */
@@ -124,7 +146,7 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
     internal fun uncover(tab: EngineTab) { covers[tab]?.cover?.end() }
 
     /** A finger or a key reached [pane], also on its cover: the person wants the page there. The shell says so. */
-    fun touched(pane: Int) { pool.wanted(panes.getOrNull(pane) ?: return) }
+    fun touched(pane: Int) { pool.touched(panes.getOrNull(pane) ?: return) }
 
     /** The person came here from another window. Not when this one is only made anew. */
     fun isWanted() = panes.filterNotNull().forEach(pool::wanted)

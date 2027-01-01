@@ -355,10 +355,20 @@ interface PageParent {
      * Something of ours over [pane] while the page under it has drawn nothing: its picture, or the ground that the page had. Never white at night.
      * It is [tab]'s, and goes with it: asked again with another pane, it moves there. For a moment two tabs may each have one over the same pane.
      *
+     * @param comes a page is on its way. Without one a picture would stay, and be taken for a page that answers to no finger.
      * @param isDrawn the person has seen the page under it, and types on. One that was never drawn gets no key
      */
-    fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean)
+    fun cover(pane: Int, tab: EngineTab, comes: Boolean, isDrawn: Boolean)
     fun uncover(tab: EngineTab)
+
+    /** From the next frame on [page] shows something else than before: another document, or itself again. */
+    fun drawsAnew(page: EngineView)
+
+    /** The window has shown a private page, so no copy of it is ever a regular tab's picture: its last frame may be that page whatever stands in it now. */
+    val mayHoldPrivate: Boolean
+
+    /** What a copy of the window has of [page] now. */
+    fun showing(page: EngineView): PageShown
 }
 
 /** Runs something later on the main thread. */

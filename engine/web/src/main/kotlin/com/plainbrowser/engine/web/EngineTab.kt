@@ -115,6 +115,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     /** @param isBack it is the page that got back what is kept */
     internal fun hasAnotherPage(isBack: Boolean) {
+        documents++
         if (!isBack || kept?.address != history.shown?.address) kept = null
         if (owed?.isOnItsWay == true) owed = null
     }
@@ -137,9 +138,12 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** The address and the title that the stored tab gets: those of the page that it shows, as in [restoration]. Before its first page, what was asked for. */
     fun stored(): Pair<String?, String> {
         val now = page.value
-        val shown = history.shown?.takeIf { now.isOnItsWay || it.address != now.address } ?: return now.address?.let(LocalAddress::stored) to now.title
+        val shown = shownEntry() ?: return now.address?.let(LocalAddress::stored) to now.title
         return LocalAddress.stored(shown.address) to shown.title.orEmpty()
     }
+
+    /** Null: [page] itself says more of it, or there was none yet. */
+    private fun shownEntry() = page.value.let { now -> history.shown?.takeIf { now.isOnItsWay || it.address != now.address } }
 
     /** The page that it shows answered a form. */
     val isAtForm get() = history.shown?.kind == PageEntry.Kind.Form
@@ -179,7 +183,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
                 file.knows(history.comesInto(state.entries, state.current, file.standIn ?: ownEntry))
                 isStillWanted()
             }
-            page.value = page.value.reaching()
+            tell(page.value.reaching())
         }
         pool.isBack(this)
         return file.hasPage
@@ -203,6 +207,30 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     private val page = MutableStateFlow(PageState(address, title))
     val state: StateFlow<PageState> = page.asStateFlow()
+
+    /** A page that the tab has shown. [document] counts those that came since the tab was made. 0: it is from before. */
+    internal class ShownPage(val address: String, val document: Int) {
+        /** Neither loaded again nor under another address that it gave itself. */
+        fun isOther(than: ShownPage) = address != than.address && (document == 0 || document != than.document)
+    }
+    private var documents = 0
+
+    /** The one that the picture of the tab is of. Null: it has none. A stored tab may have one, of the page that it was left at. */
+    internal var pictured: ShownPage? = address?.takeIf { isKnown && isListed }?.let { ShownPage(it, 0) }
+
+    /** The page that the tab shows, as [stored] names it. */
+    internal val shownPage get() = (shownEntry()?.address ?: page.value.address)?.let { ShownPage(it, documents) }
+
+    private fun tell(next: PageState) {
+        page.value = next
+        val before = pictured ?: return
+        val now = shownPage ?: return
+        if (!before.isOther(now)) pictured = now
+        else {
+            pictured = null
+            pool.losesPicture(this)
+        }
+    }
 
     // What its pages may do in a while. The tab's, as on the iPhone: a view that goes and comes back begins no new count.
     internal val dialogs = RateLimiter(FixedChoices.dialogLimit, FixedChoices.dialogWindow, pool.clock)
@@ -382,7 +410,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         }
         // Under a failure without an entry lies the page before, if there was one.
         val isAlone = state.failure?.isOverPage == true && !hasShown
-        page.value = next.copy(canGoBack = state.canGoBack && !isAlone || history.canGoBack, canGoForward = history.canGoForward)
+        tell(next.copy(canGoBack = state.canGoBack && !isAlone || history.canGoBack, canGoForward = history.canGoForward))
         changes?.invoke()
     }
 
@@ -395,28 +423,29 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
             if (page.value.failure == null) last = page.value
             part.value = 0.0
         }
-        page.value = page.value.copy(address = address, title = "", isLoading = true, isOnItsWay = true, security = PageSecurity.None, ground = null, isExpired = false).reaching()
+        tell(page.value.copy(address = address, title = "", isLoading = true, isOnItsWay = true, security = PageSecurity.None, ground = null, isExpired = false).reaching())
     }
 
     /** Nothing brings back the page that the tab has come to. */
     internal fun expired() {
         val entry = history.here ?: return
+        documents++
         // No number of a view, so that it counts as another page than any of them.
-        page.value = PageState(entry.address, entry.title.orEmpty(), isExpired = true, arrival = -1 - maxOf(page.value.arrival, 0)).reaching()
+        tell(PageState(entry.address, entry.title.orEmpty(), isExpired = true, arrival = -1 - maxOf(page.value.arrival, 0)).reaching())
         last = page.value
         part.value = 0.0
         changes?.invoke()
     }
 
     /** Its page is on its way, and nobody knows its address yet. */
-    internal fun opens() { page.value = page.value.copy(isLoading = true) }
+    internal fun opens() { tell(page.value.copy(isLoading = true)) }
 
     /** @param hadBegun a load that never went out leaves the tab as it was */
     internal fun stopped(hadBegun: Boolean) {
         file.stopped()
         // Whoever stops a load wants no other one now.
         owed?.run { isOnItsWay = false; isDue = false }
-        page.value = if (hadBegun) page.value.copy(isLoading = false, isOnItsWay = false) else last
+        tell(if (hadBegun) page.value.copy(isLoading = false, isOnItsWay = false) else last)
     }
 
     internal fun progressed(value: Double) { part.value = value }
@@ -428,7 +457,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         owed = null
         // A page that was on its way ends with the view: the tab is on the one that it showed.
         val shown = history.shown?.takeIf { !history.isNext }
-        if (!page.value.isExpired) page.value = PageState(shown?.address ?: (file.coming ?: file.standing)?.address ?: page.value.address, if (shown == null || shown.address == page.value.address) page.value.title else shown.title.orEmpty()).reaching()
+        if (!page.value.isExpired) tell(PageState(shown?.address ?: (file.coming ?: file.standing)?.address ?: page.value.address, if (shown == null || shown.address == page.value.address) page.value.title else shown.title.orEmpty()).reaching())
         part.value = 0.0
         last = page.value
     }

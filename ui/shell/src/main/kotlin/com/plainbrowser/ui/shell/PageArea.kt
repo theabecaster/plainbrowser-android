@@ -2,14 +2,24 @@ package com.plainbrowser.ui.shell
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.view.Window
+import android.widget.Space
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
+import com.plainbrowser.engine.web.PageFrames
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.engine.web.PageRect
+import com.plainbrowser.engine.web.PageShown
 import com.plainbrowser.ui.designsystem.Cover
 import com.plainbrowser.ui.designsystem.CurveDriver
 import com.plainbrowser.ui.designsystem.Motion
@@ -23,7 +33,25 @@ import com.plainbrowser.ui.designsystem.ViewStage
 @SuppressLint("ViewConstructor")
 class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** Which pane a child fills. The view's own tag and id belong to others. */
-    private class InPane(var pane: Int, var holdsKeys: Boolean = false) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
+    private open class InPane(var pane: Int, var holdsKeys: Boolean = false) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
+
+    /** @property isAlone nothing lies over the page, it is whole and lets nothing through */
+    private data class Seen(val place: PageRect, val isAlone: Boolean)
+
+    /** @property seen as the frame after the last change has it. Null: nobody sees the page there, or it is new */
+    private class OfPage(pane: Int) : InPane(pane) { var seen: Seen? = null }
+
+    /** The picture as wide as the pane, from its upper edge. */
+    private class PictureView(context: Context, private val picture: Bitmap?) : View(context) {
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val place = RectF()
+
+        override fun onDraw(canvas: Canvas) {
+            val picture = picture ?: return
+            place.set(0f, 0f, width.toFloat(), picture.height * (width.toFloat() / picture.width))
+            canvas.drawBitmap(picture, null, place, paint)
+        }
+    }
 
     private val covers = HashMap<EngineTab, View>()
     private var state: StatePaper? = null
@@ -57,6 +85,9 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
 
     /** A page has been drawn, or none comes: its cover is gone. */
     var uncovered: (() -> Unit)? = null
+
+    /** What the page of a tab looked like when it left, if that is in memory. */
+    var pictureOf: (EngineTab) -> Bitmap? = { null }
 
     /** A key is about to go to a page. One that has left hands the keys on first. */
     var keyComes: (() -> Unit)? = null
@@ -103,7 +134,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
 
     /** It has its size at once: its load begins before the next layout, and a page that scrolls at its load needs the size. */
     override fun add(page: EngineView, pane: Int, below: Boolean) {
-        addView(page.view, if (below) 0 else childCount - covers.size - countOfState, InPane(pane))
+        addView(page.view, if (below) 0 else childCount - covers.size - countOfState, OfPage(pane))
         if (width == 0 || height == 0) return
         measure(page.view, width, height)
         lay(page.view, width, height)
@@ -114,14 +145,14 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** In the same frame, and without the fade or the hold of a layout: the pool counts on it. */
     override fun remove(page: EngineView) = removeView(page.view)
 
-    override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) {
+    override fun cover(pane: Int, tab: EngineTab, comes: Boolean, isDrawn: Boolean) {
         val there = covers[tab]
         if (there != null) {
             (there.layoutParams as InPane).holdsKeys = !isDrawn
             return put(there, pane)
         }
-        // The ground of the window's look: never white at night. The page's picture comes with step 7.9.
-        val cover = View(context).also {
+        // The ground of the window's look, never white at night, also under a picture that is shorter than the pane.
+        val cover = PictureView(context, if (comes) pictureOf(tab) else null).also {
             it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             // Nobody can have meant the page with a tap on it. Every touch ends here.
             it.isClickable = true
@@ -136,6 +167,102 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         removeView(covers.remove(tab) ?: return)
         uncovered?.invoke()
     }
+
+    // --- What its frames show ---
+
+    private val frames = PageFrames()
+
+    /** There for the two frames after a change alone. Its callback comes on the main thread once the frame of this very drawing is in the window. */
+    private val beforeDrawing = ViewTreeObserver.OnPreDrawListener {
+        val shown = frames.draws(note = ::note, more = ::invalidate)
+        if (shown == null) listen(false) else viewTreeObserver.registerFrameCommitCallback(shown)
+        true
+    }
+    private var isListening = false
+
+    private fun listen(isOn: Boolean) {
+        if (isOn == isListening) return
+        isListening = isOn
+        if (isOn) viewTreeObserver.addOnPreDrawListener(beforeDrawing) else viewTreeObserver.removeOnPreDrawListener(beforeDrawing)
+    }
+
+    private fun changes() {
+        frames.changes()
+        if (isAttachedToWindow) listen(true)
+    }
+
+    private inline fun eachPage(work: (View, OfPage) -> Unit) {
+        for (at in 0 until childCount) getChildAt(at).let { view -> (view.layoutParams as? OfPage)?.let { work(view, it) } }
+    }
+
+    private fun note() = eachPage { view, page -> page.seen = seen(view) }
+
+    /** What comes over the pages or leaves them brings a layout of the window, so nothing has to say that it does. What only fades or slides brings none: [showing] finds that. */
+    private val afterLayout = ViewTreeObserver.OnGlobalLayoutListener {
+        var hasChanged = false
+        eachPage { view, page -> if (seen(view) != page.seen) hasChanged = true }
+        if (hasChanged) changes()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnGlobalLayoutListener(afterLayout)
+        listen(true)
+    }
+
+    override fun onDetachedFromWindow() {
+        listen(false)
+        viewTreeObserver.removeOnGlobalLayoutListener(afterLayout)
+        frames.clear()
+        super.onDetachedFromWindow()
+    }
+
+    override fun drawsAnew(page: EngineView) {
+        (page.view.layoutParams as? OfPage)?.seen = null
+        changes()
+        // There may be no other reason for a frame.
+        page.view.invalidate()
+    }
+
+    override val mayHoldPrivate get() = rootView.getTag(R.id.windowShowedPrivate) == true
+
+    override fun showing(page: EngineView): PageShown {
+        val now = seen(page.view) ?: return PageShown.NotYet
+        val before = (page.view.layoutParams as OfPage).seen
+        // It has changed since the last frame, or without a layout, as what fades or slides does.
+        if (before != now) drawsAnew(page)
+        return when {
+            !now.isAlone || before != null && before != now -> PageShown.Apart
+            before == now && frames.isSettled -> PageShown.At(now.place)
+            else -> PageShown.NotYet
+        }
+    }
+
+    /** Null: nobody sees it. */
+    private fun seen(view: View): Seen? {
+        if (!view.isVisible || view.alpha == 0f || view.width == 0 || view.height == 0) return null
+        val place = IntArray(2).also(view::getLocationInWindow).let { (x, y) -> PageRect(x, y, x + view.width, y + view.height) }
+        return Seen(place, isAlone = view.foreground == null && view.isWhole && !isUnder(view, place))
+    }
+
+    /** [View.getLocalVisibleRect] counts from the beginning of what the view scrolls. */
+    private val View.isWhole get() = Rect().let { getLocalVisibleRect(it) && it == Rect(scrollX, scrollY, scrollX + width, scrollY + height) }
+
+    /** Whether anything that is drawn after [view] lies over [place], in this area or beside one of the views around it, or something shows through it. */
+    private fun isUnder(view: View, place: PageRect): Boolean {
+        var one = view
+        while (true) {
+            if (one.alpha < 1f) return true
+            val around = one.parent as? ViewGroup ?: return false
+            for (at in around.indexOfChild(one) + 1 until around.childCount) {
+                val other = around.getChildAt(at)
+                if (!drawsNothing(other.javaClass) && other.isVisible && other.alpha > 0f && IntArray(2).also(other::getLocationInWindow).let { (x, y) -> place.meets(PageRect(x, y, x + other.width, y + other.height)) }) return true
+            }
+            one = around
+        }
+    }
+
+    private val View.isVisible get() = visibility == VISIBLE
 
     /**
      * TalkBack does not come to a page that nobody can see yet, under a cover here or one of its own view. Not by [Cover], nor by a mark on the page: it may take the keys
@@ -212,8 +339,17 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         return !isHeld && super.dispatchKeyEvent(event)
     }
 
-    private companion object {
+    companion object {
         /** No pane's number: the whole area. */
-        const val ALL = -1
+        private const val ALL = -1
+
+        /** [Space] alone, by its contract. Any other kind may show something, also one without a background: a surface, a foreground, a shadow. What is wrongly passed over gets into a tab's picture. */
+        internal fun drawsNothing(kind: Class<out View>) = kind == Space::class.java
+
+        /**
+         * Before the first frame of a private page in [window], or of the picture of one. It is never taken back: the note lies on the view that Android hands on with the surface to an Activity that it makes anew,
+         * and whether a stop gives the surface back is not certain after that.
+         */
+        fun showsPrivate(window: Window) = window.decorView.setTag(R.id.windowShowedPrivate, true)
     }
 }

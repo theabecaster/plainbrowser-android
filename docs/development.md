@@ -600,7 +600,8 @@ python3 tools/web-scripts/web-scripts.py build --out build/page-scripts   # what
   contract cases run too, with `ground` the measurement of `ground.js`.
 - **Pages in an app that R8 has been through:** `scripts/shrunk-pages-phone.py <app-dev-browser-benchmark.apk>` does and sees everything from outside, against a server on this
   computer: an address, the bridge's word for a sound, a second page, the one before. The tests that run inside the app do not fit a shrunk one.
-- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back, `scripts/address-corrections-mutants.py` for typed addresses whose site is not found. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
+- **The picture of a tab in an app without a test's values:** `scripts/copied-pages-phone.py <app-dev-browser-benchmark.apk>` sees in Android's trace that the window's pixels were copied.
+- **Mutants:** `scripts/page-scripts-mutants.py` for the scripts, `scripts/engine-pool-mutants.py` for the pool of pages, `scripts/tab-pictures-mutants.py` for the pictures of tabs, `scripts/page-asks-mutants.py` for what pages ask of the phone and for links of apps, `scripts/held-popups-mutants.py` for pop-ups that were held back, `scripts/address-corrections-mutants.py` for typed addresses whose site is not found. Build jobs; the second takes about four minutes, and the first word of the names (`pool:`) narrows it.
 
 ## The engine spike (`spikes/engine/`)
 
@@ -785,7 +786,7 @@ A job that starts an emulator is a simulator job, the queue's default kind. Outs
   make again or delete it. Look at it and delete it by hand, with `avdmanager delete avd -n <name>`.
 - 24 GB must stay free, when an emulator is made and when one is started, with 1 GB more for the job. A new `phone:37.2` needs about 5 GB, so 29 free are enough.
 - **`phone:35` opens no page of Plain:** its image has WebView 124, and the floor is 147 (docs/plan/02, 2.2). Whatever opens one asks `scripts/lib/web_floor.py` before it
-  installs anything, and is refused there. So these never run on it: `traffic-session.py` with the part `page`, `shrunk-pages-phone.py`, `pages-phone.sh`, `engine-pages-phone.sh`
+  installs anything, and is refused there. So these never run on it: `traffic-session.py` with the part `page`, `shrunk-pages-phone.py`, `copied-pages-phone.py`, `pages-phone.sh`, `engine-pages-phone.sh`
   with and without `contract`, the drivers of `spikes/engine/`, and any UI test that opens a page. Its class has the mark `@OpensPages`, and the larger sets of
   `scripts/check.sh` keep it off `phone:35`. What needs no page does run there: `:core:sqlite`, `:platform:android`, `smoke.sh`, the UI tests without `@OpensPages`.
 - Our locks and the emulators' logs are in `/tmp/plain-avd/`, which only we can write in.

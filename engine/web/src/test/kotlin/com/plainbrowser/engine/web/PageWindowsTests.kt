@@ -85,7 +85,7 @@ class PageWindowsTests {
             view.events.changed(empty.copy(address = "https://b.com/", isLoading = true, isOnItsWay = true))
             assertEquals(0, parent.cover(child), "a page is on its way")
             view.events.changed(next)
-            view.words.single()()
+            view.words.toList().forEach { it() }
             assertNull(parent.cover(child), "${next.address}")
             pool.close(child)
             window.show(listOf(opener))

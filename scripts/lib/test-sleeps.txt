@@ -9,6 +9,7 @@
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateCoverOnThePhoneTest.kt
 2 app/src/androidTest/kotlin/com/plainbrowser/app/SettingsInAWindowTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/StoppedPagesOnThePhoneTest.kt
+1 app/src/androidTest/kotlin/com/plainbrowser/app/TabPicturesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/Window.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/WindowAfterTheProcessTest.kt
 1 app/src/test/kotlin/com/plainbrowser/app/HistoryOfProfileTests.kt

@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.designsystem
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -117,7 +118,12 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
         canvas.translate(-area.left.toFloat(), -area.top.toFloat())
         canvas.clipRect(area)
         canvas.translate(-group.scrollX.toFloat(), -group.scrollY.toFloat())
+        // Android paints a layer inside a recording into a bitmap of the main memory, and ends the app where a bitmap of the graphics chip lies in it.
+        for (old in covering) old.setLayerType(View.LAYER_TYPE_NONE, null)
         group.draw(canvas)
+        if (view is Covering) covering += view
+        // Painted once by the graphics chip, and only its alpha changes.
+        for (old in covering) old.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         picture.endRecording()
         if (makesLayer) group.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         area.offset(group.scrollX, group.scrollY)
@@ -129,6 +135,7 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
 
     override fun remove() {
         group.overlay.remove(view)
+        covering -= view
         if (makesLayer) group.setLayerType(View.LAYER_TYPE_NONE, null)
     }
 
@@ -138,11 +145,12 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
 
     @SuppressLint("ViewConstructor")
     private class Covering(group: ViewGroup, picture: Picture) : Drawn(group, picture) {
-        // Painted once by the graphics chip, and only its alpha changes.
-        init { setLayerType(LAYER_TYPE_HARDWARE, null) }
-
         override fun show(share: Float) { alpha = share }
-        override fun onDraw(canvas: Canvas) = canvas.drawPicture(picture)
+
+        /** Into the recording of another fade a picture with bitmaps of the graphics chip goes only as one such bitmap. */
+        override fun onDraw(canvas: Canvas) {
+            if (canvas.isHardwareAccelerated || !picture.requiresHardwareAcceleration()) canvas.drawPicture(picture) else canvas.drawBitmap(Bitmap.createBitmap(picture), 0f, 0f, null)
+        }
     }
 
     /** New look times its share, and the old one times the rest on top: the sum, also where both let something through. */
@@ -168,6 +176,9 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
     }
 
     companion object {
+        /** The old looks of the fades under way. */
+        private val covering = mutableSetOf<View>()
+
         fun of(host: View): OldView? {
             if (!ViewStage(host).isShown || host.width == 0 || host.height == 0) return null
             // Only a group can hold a view over itself.

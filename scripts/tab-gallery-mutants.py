@@ -99,6 +99,7 @@ CARDS = [
 LISTS = [
     ("list: Plain's own empty tab is a card", LIST, "if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabs(", "store().tabs("),
     ("list: a tab is made anew each time", LIST, "?.takeIf { it.first === entry }", "?.takeIf { false }"),
+    ("list: a card does not hear of its picture", LIST, "entry.thumbnail?.revision", "null"),
     ("list: a tab that is gone takes the offer along", LIST, "if (id in store().tabs) closed = ", "closed = "),
     ("list: New Tab beside an empty one", LIST, "val lone = store().loneFallback(window, isPrivate)", "val lone: TabID? = null"),
     ("list: a search opens after the last card", LIST, "shown != null || showsPrivate == isPrivate", "shown != null"),

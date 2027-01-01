@@ -1,5 +1,6 @@
 package com.plainbrowser.engine.web
 
+import android.graphics.Bitmap
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.Profile
@@ -35,7 +36,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class EnginePool(
     private val factory: EngineFactory, private val later: Later, internal val shell: TabShell, private val profiles: ProfileGate, private val mostPages: Int = FixedChoices.maxPages, private val mostKept: Int = FixedChoices.maxKeptPages,
-    internal val clock: TimeSource = TimeSource.Monotonic,
+    internal val clock: TimeSource = TimeSource.Monotonic, private val camera: TabCamera = TabCamera.None,
 ) {
     private val slots = LinkedHashMap<TabID, PageSlot>()
     private val windows = mutableListOf<WindowEngines>()
@@ -209,6 +210,7 @@ class EnginePool(
         slots.values.filter { it.tab?.isPrivate == true }.forEach(::remove)
         ofPrivate.toList().forEach(::release)
         privates.end(fading.toList())
+        camera.endPrivateSession()
         fading.clear()
         shell.permissions.privateSessionEnded()
         shell.popupSites.privateSessionEnded()
@@ -254,7 +256,66 @@ class EnginePool(
         waiting -= tab.id
         asked -= tab
         slotOf(tab)?.let(::remove)
+        camera.closed(tab.id)
         settle()
+    }
+
+    /** The picture of a tab that stays on the screen. */
+    fun takePicture(tab: EngineTab) { slotOf(tab)?.takeIf { it.stand == Stand.Shown }?.let { takePicture(it) } }
+
+    /** As [WindowEngines.takePictures]. */
+    internal fun takePictures(window: WindowEngines) = slots.values.filter { it.stand == Stand.Shown && it.window === window }.forEach { takePicture(it) }
+
+    /** As [WindowEngines.pauses] and [WindowEngines.leaves]. */
+    internal fun takeChangedPictures(window: WindowEngines, moment: PictureMoment) =
+        slots.values.filter { it.stand == Stand.Shown && it.window === window && it.hasDrawn && (!it.isPictured || moment == PictureMoment.WindowStops && it.coming != null) }.forEach { takePicture(it, moment) }
+
+    /** The pages of [window] are seen again, and draw on. */
+    internal fun drawOn(window: WindowEngines) = slots.values.filter { it.window === window }.forEach { it.isPictured = false }
+
+    /** As [WindowEngines.touched]. */
+    internal fun touched(tab: EngineTab) {
+        slotOf(tab)?.isPictured = false
+        wanted(tab)
+    }
+
+    /**
+     * The page of [tab] as it is on the screen, at most [width] pixels wide and without what lies over it, for the caller alone. Null: none is there, it is a private one, it has drawn nothing
+     * but one flat colour, the window has not shown it yet, the tab has gone on, or the window does not answer in time. It begins before this returns to the main thread's queue, so the page may leave in the same turn.
+     */
+    suspend fun capture(tab: EngineTab, width: Int): Bitmap? {
+        val slot = slotOf(tab)?.takeIf { it.stand == Stand.Shown && it.isDrawn } ?: return null
+        val window = slot.window ?: return null
+        if (tab.isPrivate || tab.state.value.failure != null || window.hidesPage(tab)) return null
+        val document = slot.documents
+        return camera.capture(slot.page, window.parent, width)?.takeIf { slotOf(tab) === slot && slot.documents == document && slot.isDrawn }
+    }
+
+    /** [tab] has gone on from the page that its picture shows. */
+    internal fun losesPicture(tab: EngineTab) = camera.showsNone(tab.id)
+
+    /** What its view draws is the page that the tab names. Not while another is on its way, and for a moment after it came. */
+    private val PageSlot.isDrawn get() = hasPage && drawn != null && drawn == tab?.state?.value?.address
+
+    /**
+     * A tab that is left before its view has drawn anything has none, not even the one of before: its card shows the site. While a page that was drawn makes way for the next one, or lies
+     * under the failure of that, it is the one that the tab shows.
+     */
+    private fun takePicture(slot: PageSlot, moment: PictureMoment = PictureMoment.PageLeaves) {
+        val tab = slot.tab ?: return
+        val window = slot.window ?: return
+        val shown = tab.shownPage ?: return
+        // A page that did not come has none, and takes none away: a stored tab keeps that of the page that it was left at.
+        if (tab.isListed && !slot.hasDrawn && tab.state.value.failure == null) return camera.showsNone(tab.id)
+        if (!tab.isListed || !slot.hasPage || slot.drawn != shown.address || window.hidesPage(tab)) return
+        tab.pictured = shown
+        slot.isPictured = true
+        val picture = Any()
+        slot.coming = picture
+        camera.take(tab.id, tab.isPrivate, shown.address, slot.page, window.parent, moment) { isTaken ->
+            if (!isTaken) slot.isPictured = false
+            if (slot.coming === picture) slot.coming = null
+        }
     }
 
     // --- Pages that are no tab's ---
@@ -307,6 +368,7 @@ class EnginePool(
     /** Memory is short: every tab that nobody sees and that does nothing gives its view back, and the warm one goes. */
     fun giveBackMemory() {
         warm.drop()
+        camera.giveBackMemory()
         slots.values.filter { !isShown(it) && !it.isBusy }.sortedBy { it.stand != Stand.Kept }.forEach(::discard)
         settle()
     }
@@ -551,6 +613,8 @@ class EnginePool(
         new.takeLast(maxOf(room, 0)).forEach { val _ = open(it) }
 
         val byTab = places.associateBy { it.tab.id }
+        // While they are on the screen, and nothing has come over them.
+        slots.values.filter { it.stand == Stand.Shown && it.tab?.id !in byTab }.forEach { takePicture(it) }
         fun pages() = slots.map { (id, slot) ->
             val home = slot.window ?: windows.firstOrNull { id in it.neighbours }
             Tiers.Page(
@@ -626,6 +690,7 @@ class EnginePool(
             if (isThere) {
                 move(slot, place)
                 look(slot, PageLook.Shown)
+                place.window.parent.drawsAnew(page)
             } else {
                 look(slot, PageLook.Shown)
                 putIn(slot, place.window, place.pane, below = false)

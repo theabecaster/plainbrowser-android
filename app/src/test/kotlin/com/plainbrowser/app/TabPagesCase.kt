@@ -26,6 +26,7 @@ import com.plainbrowser.engine.web.PageHistory
 import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageParent
 import com.plainbrowser.engine.web.PageQuestion
+import com.plainbrowser.engine.web.PageShown
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.PageWord
 import com.plainbrowser.engine.web.PhoneAccess
@@ -172,8 +173,11 @@ abstract class TabPagesCase {
         override fun add(page: EngineView, pane: Int, below: Boolean) = Unit
         override fun move(page: EngineView, pane: Int) = Unit
         override fun remove(page: EngineView) = Unit
-        override fun cover(pane: Int, tab: EngineTab, isDrawn: Boolean) = Unit
+        override fun cover(pane: Int, tab: EngineTab, comes: Boolean, isDrawn: Boolean) = Unit
         override fun uncover(tab: EngineTab) = Unit
+        override fun drawsAnew(page: EngineView) = Unit
+        override val mayHoldPrivate get() = false
+        override fun showing(page: EngineView) = PageShown.NotYet
     }
 
     internal object Profiles : EngineProfiles {
@@ -215,7 +219,10 @@ abstract class TabPagesCase {
     internal fun pages(isOfNow: () -> Boolean) = TabPages(pool, CoroutineScope(Dispatchers.Unconfined + told), visits, links, ClearGeneration { folder.root }.let { generation ->
         TabStates(CoroutineScope(Dispatchers.Unconfined + writingStates), generation, TabStateFiles(SealedFiles("tab-state", TestKeys(), KeyLosses { folder.root }) { throw IOException("none here") }, generation)) { TabStateFiles.Read.Unreadable }
     }) { _, _ -> isOfNow() }
-    internal val shown = pool.window(Ground).also { it.isSeen = true }
+    private fun window() = pool.window(Ground).also { it.isSeen = true }
+    internal var shown = window()
+        private set
+    private var isPrivate: Boolean? = null
 
     init {
         Engine.pages.clear()
@@ -239,7 +246,18 @@ abstract class TabPagesCase {
         writingStates.cancel()
     }
 
-    internal fun show() = shown.show(pages.shownIn(store.window(window)))
+    /** As Plain's own window: another mode has a window of its own for the engine. */
+    internal fun show() {
+        val tabs = pages.shownIn(store.window(window))
+        tabs.firstNotNullOfOrNull { it?.isPrivate }?.let {
+            if (isPrivate == !it) {
+                shown.leave()
+                shown = window()
+            }
+            isPrivate = it
+        }
+        shown.show(tabs)
+    }
 
     internal suspend fun until(what: String, isSo: () -> Boolean) { assertTrue("never: $what", withTimeoutOrNull(5.seconds) { while (!isSo()) yield() } != null) }
 

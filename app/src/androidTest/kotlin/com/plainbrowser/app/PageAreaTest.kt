@@ -1,5 +1,7 @@
 package com.plainbrowser.app
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
@@ -20,6 +22,7 @@ import com.plainbrowser.ui.shell.PageStateView
 import java.util.UUID
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -100,6 +103,29 @@ class PageAreaTest {
         assertEquals("they traded places", right to left, a.view.place to b.view.place)
     }
 
+    /** Its picture is as wide as the pane, and the paper is under it. With no page on its way there is the paper alone. */
+    @Test fun aCoverShowsThePictureOfItsPage() = onMain {
+        val picture = Bitmap.createBitmap(40, 50, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        area.pictureOf = { asked -> picture.takeIf { asked === tab } }
+        fun shown(): Pair<Int, Int> {
+            lay()
+            val drawn = Bitmap.createBitmap(800, 1000, Bitmap.Config.ARGB_8888).also { area.draw(Canvas(it)) }
+            return drawn.getPixel(400, 990) to drawn.getPixel(400, 10)
+        }
+        area.panes = listOf(Rect(0, 0, 800, 1000))
+        area.cover(0, tab, comes = true, isDrawn = true)
+        assertEquals(Color.RED to Color.RED, shown())
+        area.panes = listOf(Rect(0, 0, 400, 1000), Rect(400, 0, 800, 1000))
+        area.cover(1, tab, comes = true, isDrawn = true)
+        val (below, above) = shown()
+        assertEquals(Color.RED, above)
+        assertNotEquals("the picture ends at 500", Color.RED, below)
+        area.uncover(tab)
+        area.cover(1, tab, comes = false, isDrawn = true)
+        assertNotEquals(Color.RED, shown().second)
+        area.uncover(tab)
+    }
+
     /** A page may be there before the next layout, and a scroll at its load needs the size. */
     @Test fun aPageHasItsSizeAtOnce() = onMain {
         val (a, b) = page() to page()
@@ -115,14 +141,14 @@ class PageAreaTest {
         val (a, b, c) = Triple(page(), page(), page())
         area.panes = listOf(left, right)
         area.add(a, 0, below = false)
-        area.cover(1, tab, isDrawn = true)
+        area.cover(1, tab, comes = true, isDrawn = true)
         val cover = children.last()
         area.add(b, 1, below = false)
         area.add(c, 0, below = true)
         assertEquals(listOf(c.view, a.view, b.view, cover), children)
         lay()
         assertEquals(right, cover.place)
-        area.cover(0, tab, isDrawn = true)
+        area.cover(0, tab, comes = true, isDrawn = true)
         lay()
         assertEquals("the same cover in the other pane", listOf(c.view, a.view, b.view, cover) to left, children to cover.place)
         area.uncover(tab)
@@ -182,14 +208,14 @@ class PageAreaTest {
         area.panes = listOf(left, right)
         area.add(a, 0, below = false)
         area.add(b, 1, below = false)
-        area.cover(0, tab, isDrawn = true)
+        area.cover(0, tab, comes = true, isDrawn = true)
         lay()
         for (x in listOf(100f, 600f)) for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) finger(action, x)
         assertEquals(listOf(b.view, b.view), fingers)
         assertEquals(listOf(b.view), reached())
         a.view.requestFocus()
         assertTrue("it may take the keys, for who types goes on", a.view.hasFocus())
-        area.cover(1, tab, isDrawn = true)
+        area.cover(1, tab, comes = true, isDrawn = true)
         assertEquals("the cover went to the other pane", listOf(a.view), reached())
         area.uncover(tab)
         fingers.clear()
@@ -212,7 +238,7 @@ class PageAreaTest {
         area.add(a, 0, below = false)
         area.add(b, 1, below = false)
         lay()
-        area.cover(0, tab, isDrawn = false)
+        area.cover(0, tab, comes = true, isDrawn = false)
         a.view.requestFocus()
         for (code in listOf(KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_ESCAPE))
             for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) assertEquals("$code is left to Plain and the phone", false, key(action, code))
@@ -230,7 +256,7 @@ class PageAreaTest {
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) key(action, KeyEvent.KEYCODE_ENTER)
         assertEquals("and the next one", both(a.view, KeyEvent.KEYCODE_ENTER), keys)
         keys.clear()
-        area.cover(0, tab, isDrawn = false)
+        area.cover(0, tab, comes = true, isDrawn = false)
         key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER)
         b.view.requestFocus()
         key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER, keyboard = 2)
@@ -240,7 +266,7 @@ class PageAreaTest {
         assertEquals(both(b.view, KeyEvent.KEYCODE_ENTER), keys)
         keys.clear()
         a.view.requestFocus()
-        area.cover(0, tab, isDrawn = true)
+        area.cover(0, tab, comes = true, isDrawn = true)
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) key(action, KeyEvent.KEYCODE_A)
         assertEquals("under the cover of a page that was drawn", both(a.view, KeyEvent.KEYCODE_A), keys)
     }
@@ -249,7 +275,7 @@ class PageAreaTest {
         val b = page()
         area.panes = listOf(left, right)
         area.add(b, 1, below = false)
-        area.cover(0, tab, isDrawn = true)
+        area.cover(0, tab, comes = true, isDrawn = true)
         lay()
         for (x in listOf(100f, 410f, 600f)) finger(MotionEvent.ACTION_DOWN, x)
         assertEquals("on the cover, between the panes, and the page", listOf(0, 1), touched)

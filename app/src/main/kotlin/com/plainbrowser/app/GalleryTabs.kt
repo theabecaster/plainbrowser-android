@@ -29,8 +29,7 @@ internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean,
     /** A list that holds nothing but the empty tab Plain made itself has no tab. */
     private fun tabsInStore() = if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabs(window, isPrivate)
 
-    // No tab has a picture yet.
-    private fun card(entry: TabEntry) = GalleryTab(entry.id, entry.url, entry.title.orEmpty(), entry.isPrivate, picture = null)
+    private fun card(entry: TabEntry) = GalleryTab(entry.id, entry.url, entry.title.orEmpty(), entry.isPrivate, entry.thumbnail?.revision)
 
     val selected get() = store().selectedTabID(window)
 
