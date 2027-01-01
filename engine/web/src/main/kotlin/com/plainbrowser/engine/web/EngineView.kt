@@ -64,6 +64,9 @@ interface EngineView {
     /** A page that failed lies over the one before, which shows again. False: there is no such one. */
     fun leaveFailure(): Boolean = false
 
+    /** While a load is to take the place of an error page that nobody was told of: as [stop], so that the list has that page. Else nothing. */
+    fun settles() = Unit
+
     /** Says [EngineViewEvents.listed] now: the steps of a frame come without a word of the engine. */
     fun tellList()
 

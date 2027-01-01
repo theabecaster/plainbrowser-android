@@ -359,6 +359,28 @@ class WebViewHttpsTests {
         }
     }
 
+    /** The person's next command comes while the address in the clear is on its way: the error page is a page of the list by then, and the late answer is nobody's. */
+    @Test fun theNextCommandFindsTheErrorPage() {
+        for ((what, goes) in listOf<Pair<String, (WebViewPage) -> Unit>>("Back" to { it.goBack() }, "Forward" to { it.goForward() }, "Reload" to { it.reload() })) run { servers ->
+            val told = Told()
+            val page = pageBefore(told, servers)
+            page.load(servers.address("slow"))
+            // The server has heard it, and takes its time.
+            until("$what: it is asked for in the clear") { servers.plain.last("/slow").isNotEmpty() }
+            assertEquals("$what: no answer yet", true to 0, told.now.isLoading to servers.plain.count("/slow"))
+            page.settles()
+            assertFalse("$what: nothing is to come: ${told.now}", told.now.isLoading)
+            assertEquals("$what: the page before lies behind it", listOf("before"), page.historySteps(forward = false, limit = 9).map { it.title })
+            goes(page)
+            until("$what: it has come to its end: ${told.now}") { told.now.run { !isLoading && (what != "Back" || title == "before") } }
+            // Longer than the server takes.
+            repeat(3) { still() }
+            assertEquals("$what: where it stands", what == "Back", told.now.title == "before")
+            assertEquals("$what: nothing more in the clear", 1, servers.plain.count("/slow"))
+            endsOnce(what, told, page)
+        }
+    }
+
     @Test fun aLinkThatGoesOverHttpsEndsOnce() = run { servers ->
         for (path in listOf("good", "refused", "untrusted")) {
             val told = Told()

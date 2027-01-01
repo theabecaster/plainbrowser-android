@@ -309,6 +309,7 @@ class WebViewPage internal constructor(
             }
             HttpsTry.Way.Link -> goOn(address) { tries.cannotGo() }
             HttpsTry.Way.InPlace -> {
+                decisions.pageHasGone()
                 cover(true)
                 isOnErrorPage = true
                 isErrorUntold = true
@@ -717,6 +718,8 @@ class WebViewPage internal constructor(
         val _ = showsErrorPage()
         tell()
     }
+
+    override fun settles() { if (isErrorUntold) stop() }
 
     /** It failed without an entry, and the engine's reload would ask for the one that is there. Only the engine's list knows that one: nothing is told of the error page of a try over https. */
     private fun isOfAnother(failure: PageFailure) = failure.isOverPage || hasNoPage && failure.address != web.copyBackForwardList().currentItem?.url

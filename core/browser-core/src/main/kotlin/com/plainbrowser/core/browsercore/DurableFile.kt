@@ -19,7 +19,7 @@ enum class DiskStep { Write, Sync, Move, Delete, MakeFolder, SyncFolder }
 /** For a test: hears of each step that ended, and of the file it was about, for a move under the new name. */
 @Volatile var diskWatch: ((DiskStep, File) -> Unit)? = null
 
-/** Has the drive write down the names in a folder. Internal, so that nothing outside this module can take it away: only the tests' `NoFolderFlush` does. */
+/** Has the drive write down the names in a folder. Internal, so that nothing outside this module can take it away: only the tests' `UnflushedFolders` does. */
 @Volatile internal var flushFolder: (File) -> Unit = { folder -> FileChannel.open(folder.toPath(), READ).use { it.force(true) } }
 
 private inline fun <T> step(step: DiskStep, file: File, work: () -> T): T = work().also { diskWatch?.invoke(step, file) }

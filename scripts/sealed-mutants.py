@@ -98,6 +98,7 @@ STORAGE = [
     ("number: site data of before a clear counts", STATES, "if (now != null && capturedAt == now) state", "if (now != null) state"),
     ("number: nobody knows it, and site data counts", STATES, "if (now != null && capturedAt == now) state", "if (capturedAt == now) state"),
     ("number: what waits without one is of none", STATES, "found(state, capturedAt ?: generation.first)", "found(state, capturedAt)"),
+    ("number: the writer does not ask for it", STATES, "if (generation.current == null) generation.load()", ""),
     ("number: what is written without one is of none", STATES, "(save.capturedAt ?: generation.first) == number", "save.capturedAt == number"),
     ("number: what was captured before a clear is written with it", STATES, "if (number != null && (save.capturedAt ?: generation.first) == number) save.state", "if (number != null) save.state"),
     ("number: who reads is not told", STATES, ".apply { at = now }", ""),
@@ -124,8 +125,8 @@ STORAGE = [
     ("state: a list of any length is written", STATES, "state.fitting(sealed.room)", "state"),
     ("state: the nearest pages go first", STATES, "if (current - from >= to - 1 - current) sizes[from++] else sizes[--to]", "if (current - from < to - 1 - current) sizes[from++] else sizes[--to]"),
     ("key: a start reads whole files", SEALED, "DataInputStream(file.inputStream()).use { header(headOf(it)) }", "header(Files.readAllBytes(file.toPath()))"),
-    ("state: an orphan stays", STATES, "if (tab == null || (tab !in kept && synchronized(lock) { tab !in saved })) sealed.delete(name)", ""),
-    ("state: what was saved now is an orphan", STATES, "(tab !in kept && synchronized(lock) { tab !in saved })", "tab !in kept"),
+    ("state: an orphan stays", STATES, "if (tab == null || synchronized(lock) { tab !in saved }) sealed.delete(name)", ""),
+    ("state: what was saved now is an orphan", STATES, "if (tab == null || synchronized(lock) { tab !in saved }) sealed", "sealed"),
 ]
 
 # These the walk through many starts has to find alone.

@@ -428,8 +428,19 @@ class TabStateFilesTests {
         val process = Process(phone)
         process.save(tab, state("one"))
         assertEquals(Read.Found(state("one", siteData = false)), process.files.read(tab))
-        phone.isFolderGone = false
-        assertEquals(Read.Found(state("one")), Process(phone).run { files.save(tab, false, state("one"), null); files.read(tab) }, "whoever reads asks for it")
+    }
+
+    /** The engine may give a state before anybody has asked for the number. Whoever comes first, the reader or the writer, asks for it. */
+    @Test fun aStateFromBeforeTheNumberKeepsItsSiteData() {
+        withPhone { phone -> assertEquals(Read.Found(state("one")), Process(phone).run { files.save(tab, false, state("one"), null); files.read(tab) }) }
+        withPhone { phone ->
+            val process = Process(phone)
+            process.files.save(tab, false, state("one"), null)
+            process.files.flush()
+            assertTrue(process.files.isAllWritten)
+            assertEquals(Read.Found(state("one")), process.files.read(tab), "in the same process")
+            assertEquals(Read.Found(state("one")), phone.process().files.read(tab), "and in the next one")
+        }
     }
 
     /** What is read says up to which clear it is right: another one may come before anybody uses it. */

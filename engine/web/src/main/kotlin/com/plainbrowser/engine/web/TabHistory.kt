@@ -86,6 +86,8 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
 
     /** That of a step from [current]. Null: there is no such entry. */
     internal fun mark(by: Int) = markAt(current + by)
+    /** So many steps from [current] to that one. Null: it is there no more. */
+    internal fun stepsTo(mark: Mark) = placeOf(mark)?.minus(current)
     private fun markAt(place: Int) = items.getOrNull(place)?.let { Mark(it.entry.address, this, it.number) }
     private fun placeOf(mark: Mark): Int? = items.indexOfFirst { mark.of === this && it.number == mark.number }.takeIf { it >= 0 }
 

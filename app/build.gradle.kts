@@ -61,6 +61,7 @@ dependencies {
     "fullImplementation"(project(":google:credentials"))
 
     testImplementation(libs.junit4)
+    testImplementation(project(mapOf("path" to ":core:browser-core", "configuration" to "noFolderFlush")))
     androidTestImplementation(project(":testing:phone"))
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.test.runner)

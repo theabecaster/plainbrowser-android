@@ -514,14 +514,13 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     internal fun prepareStates() { if (lazyStates.isInitialized()) lazyStates.value.run { main.launch { prepare() } } }
 
-    /** The files and the pictures of tabs that no row names. Late enough to be in nobody's way, and only with the stored tabs in: without them every file would seem left. */
-    private suspend fun removeLeftOnes(pictures: TabPictures<*>, began: Instant) {
+    /** The pictures of tabs that no row names. Late enough to be in nobody's way, and only with the stored tabs in: without them every one would seem left. */
+    private suspend fun removeLeftPictures(pictures: TabPictures<*>, began: Instant) {
         delay(FixedChoices.systemSyncLaunchDelay)
         val open = withContext(Dispatchers.Main) { windows.store.tabs.keys.toSet().takeIf { windows.isLoaded } } ?: return
         val keep = open + core().main.tabs.referencedTabIDs()
         // One of a tab that came since is younger.
         withContext(Dispatchers.Main) { pictures.prune(keep, began) }
-        tabFiles.removeOrphans(keep)
     }
 
     /** Asked only once a load has failed. */
@@ -552,8 +551,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val downloads = downloads(SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs }, pool).also { downloadsIfAny = it }
         pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
         val began = Clock.System.now()
-        scope.launchBeside { removeLeftOnes(pictures, began) }
+        scope.launchBeside { removeLeftPictures(pictures, began) }
         windows.follow(pages::follow)
+        windows.follow { store -> if (windows.isLoaded) lazyStates.value.sweep(store) { core().main.tabs.referencedTabIDs() } }
         prepareStates()
         main.launch {
             delay(FixedChoices.systemSyncLaunchDelay)

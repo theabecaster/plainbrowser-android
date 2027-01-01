@@ -2509,6 +2509,17 @@ class EnginePoolTests {
         assertEquals(listOf(address("c"), address("b"), address("a")), a.historySteps(forward = false).map { it.address })
     }
 
+    /** Nobody has heard of the engine's error page so far, and the list gets it as the person picks. */
+    @Test fun aPickFindsItsPageBehindAnErrorPageThatIsNew() {
+        val a = discarded()
+        show(a)
+        page(1).comes()
+        val row = a.historySteps(forward = false).last()
+        page(1).whenItSettles = { page(1).goesTo(address("d"), hasFailed = true) }
+        a.go(row)
+        assertEquals(address("a"), page(1).address)
+    }
+
     @Test fun aPickOfAPageThatTheEngineDoesNotHaveLoadsIt() {
         val a = discarded()
         show(a)

@@ -434,6 +434,7 @@ class EnginePool(
         slot?.commanded()
         // Only a failure may be all that the view has.
         val page = slot?.page.takeIf { tab.history.hasPage }
+        page?.settles()
         val state = tab.state.value
         val failed = tab.file.failed
         // The page before is there still, and it is the one that was loaded again. What is to be done with it is asked anew.
@@ -461,12 +462,16 @@ class EnginePool(
         if (to != null) goTo(tab, to, isFromOrigin, step.isPersons) else load(tab, address, isFromOrigin, isReturn = tab.isKnown && !step.isPersons, step.isPersons, step.entry)
     }
 
+    /** As [EngineView.settles], over a page. */
+    internal fun settles(tab: EngineTab) { slotOf(tab)?.takeIf { it.isOnPage }?.page?.settles() }
+
     /** Back and Forward, and a pick of a page that the engine does not have. */
     internal fun step(tab: EngineTab, by: Int) {
         if (tab.isClosed) return
         val slot = slotOf(tab)
         slot?.commanded()
         val page = slot?.takeIf { it.isOnPage }?.page
+        settles(tab)
         page?.tellList()
         if (by == -1 && tab.hasShown && page?.leaveFailure() == true) return
         val step = tab.history.step(by)

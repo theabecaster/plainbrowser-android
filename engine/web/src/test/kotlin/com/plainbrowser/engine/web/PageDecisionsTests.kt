@@ -292,6 +292,23 @@ class PageDecisionsTests {
         assertEquals(emptyList<String>(), log)
     }
 
+    /** The engine's error page took its place, and nobody has heard of that so far. */
+    @Test fun aRefusalOfAPageThatHasGoneIsForNobody() {
+        for (isLate in listOf(false, true)) {
+            decisions.committed(listed)
+            isLeaving = true
+            if (!isLate) answer()
+            decisions.pageHasGone()
+            answer()
+            isLeaving = false
+            assertFalse(decisions.isRefused)
+            decisions.stop()
+            decisions.ended()
+            assertFalse(isCovered)
+            assertEquals(emptyList<String>(), log)
+        }
+    }
+
     @Test fun itIsToldWhenTheNewerNavigationComesToNothing() {
         refusedWhileLeaving()
         decisions.ended()

@@ -11,9 +11,9 @@ tasks.test {
     inputs.file(rootDir.resolve("contract/vectors/messages/share-input.json")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// For the walks of :engine:messages. The tests here reach what is internal, and no other module can.
+// For the walks of :engine:messages and :app. The tests here reach what is internal, and no other module can.
 val noFolderFlush = tasks.register<Jar>("noFolderFlush") {
     archiveClassifier = "no-folder-flush"
-    from(sourceSets.test.get().output.classesDirs) { include("**/NoFolderFlush*.class") }
+    from(sourceSets.test.get().output.classesDirs) { include("**/NoFolderFlush*.class", "**/UnflushedFolders*.class") }
 }
 configurations.consumable("noFolderFlush") { outgoing.artifact(noFolderFlush) }

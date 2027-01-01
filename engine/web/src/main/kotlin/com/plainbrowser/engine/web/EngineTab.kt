@@ -385,7 +385,12 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         if (step.entry !is PageEntry && !history.isUnanswered(step.offset)) command {
             file.moves(history.mark(step.offset))
             it.go(step)
-        } else if (history.has(step)) step(step.offset)
+        } else if (history.has(step)) {
+            // The list may get an error page by that, and the row's page is one step further.
+            val entry = history.mark(step.offset)
+            pool.settles(this)
+            entry?.let(history::stepsTo)?.let(::step)
+        }
     }
 
     /**

@@ -19,6 +19,7 @@ import com.plainbrowser.app.TabEvent.Script
 import com.plainbrowser.app.TabEvent.Stop
 import com.plainbrowser.app.TabEvent.StorageTurns
 import com.plainbrowser.app.TabEvent.WaitIsOver
+import com.plainbrowser.core.browsercore.DiskStep
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HttpsFirst
 import com.plainbrowser.core.browsercore.LoadFailure
@@ -26,6 +27,8 @@ import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.TabStore
+import com.plainbrowser.core.browsercore.UnflushedFolders
+import com.plainbrowser.core.browsercore.diskWatch
 import com.plainbrowser.core.browsercore.tabStateReadLimit
 import com.plainbrowser.core.storage.ClearGeneration
 import com.plainbrowser.core.storage.KeyLosses
@@ -50,6 +53,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -60,6 +64,31 @@ import org.junit.Test
 abstract class TabFileOrders : TabPagesCase() {
     /** From a start with a load under way. Four take minutes: for a change of these rules, with `-Pplain.tabOrders=4`. */
     private val most = Integer.getInteger("plain.tabOrders", 3)
+
+    /** Tens of thousands of files, and each would wait for the drive. That it is asked, and when, is looked at here; that it then does it, in `DurableFileTests`. */
+    private val folders = UnflushedFolders()
+    private val onTheDrive = HashSet<String>()
+    private val isMoved = HashSet<String>()
+    private val tooEarly = HashSet<String>()
+
+    init {
+        diskWatch = { step, file ->
+            when (step) {
+                DiskStep.Sync -> onTheDrive += file.path
+                DiskStep.Move -> {
+                    if (!onTheDrive.remove("${file.path}.new")) tooEarly += file.name
+                    isMoved += file.parent!!
+                }
+                DiskStep.SyncFolder -> isMoved -= file.path
+                else -> Unit
+            }
+        }
+    }
+
+    @After fun flushesAgain() {
+        diskWatch = null
+        folders.close()
+    }
 
     /** A tab that comes back, over and over: its process, its view and its file, with the word of each given by the test alone. */
     private inner class Life(at: Int, saved: String, openAt: Char?, private val isInTheClear: Boolean, private val place: File) {
@@ -475,6 +504,7 @@ abstract class TabFileOrders : TabPagesCase() {
             Engine.toldToStop = { viewOf(it).stops() }
             Engine.toldToReload = { viewOf(it).reloads() }
             Engine.toldToTellList = { viewOf(it).run { if (!isUntold && it.list.isNotEmpty()) it.events.listed(it.list, it.at) } }
+            Engine.toldToSettle = { viewOf(it).run { if (isUntold) stops() } }
             Engine.toldToGoBack = { viewOf(it).steps(-1) }
             Engine.toldToGoForward = { viewOf(it).steps(1) }
             Engine.toldToLeaveFailure = { viewOf(it).leavesFailure() }
@@ -615,6 +645,8 @@ abstract class TabFileOrders : TabPagesCase() {
         try {
             val canBe = events.all(life::does)
             if (canBe) life.check { "${start.saved} ${start.at}: $events" }
+            assertEquals("moved before it was on the drive: $events", emptySet<String>(), tooEarly)
+            assertEquals("moved, and the drive was not asked to keep that: $events", emptySet<String>(), isMoved)
             return canBe
         } finally { life.leaves() }
     }
@@ -722,6 +754,11 @@ class TabOpeningOrdersTests : TabFileOrders() {
 
 /** A place inside the page that is there, and pages that are tried over https. */
 class TabInsideOrdersTests : TabFileOrders() {
+    /** The engine's error page is there, and nobody has heard of it, since the same address in the clear is to take its place. */
+    @Test fun everyOrderOverAnErrorPageThatIsToGo() = plays(
+        Start(1, ReadEnds, Comes, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, saved = "abcd"),
+        Start(3, ReadEnds, Comes, Form, TabEvent.FailsWithPage, TabEvent.AsksInTheClear, TabEvent.FailsWithPage),
+    )
     @Test fun everyOrderAfterAPlaceInsideThePage() = plays(Start(2, ReadEnds, Comes, TabEvent.AsksInside), Start(0, ReadEnds, Comes, saved = "a1cd"), Start(1, ReadEnds, Comes, saved = "a1cd"))
     @Test fun everyOrderOfPagesInTheClear() = plays(Start(3, ReadEnds, isInTheClear = true), Start(3, ReadEnds, TabEvent.FailsWithPage, isInTheClear = true), Start(3, ReadEnds, Comes, Asks, isInTheClear = true))
 }
@@ -766,6 +803,10 @@ class TabCrossingOrdersTests : TabFileOrders() {
             playsOne("a page is loaded again, and Back's still comes before it", Start(3, ReadEnds, Comes, Back, TabEvent.Begins, Reload, TabEvent.EarlierComes, Comes)),
             playsOne("and its server sends it on", Start(2, ReadEnds, Comes, Forward, TabEvent.Begins, Reload, TabEvent.EarlierComes, TabEvent.ComesElsewhere)),
             playsOne("an error page that was to go is loaded again", Start(3, ReadEnds, Comes, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, Reload, Comes)),
+            playsOne("the same over a form that failed", Start(3, ReadEnds, Comes, Form, TabEvent.FailsWithPage, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, Reload, Comes)),
+            playsOne("Back from an error page that was to go", Start(3, ReadEnds, Comes, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, Back, Comes)),
+            playsOne("Back to a form that failed, as the next load has begun", Start(3, ReadEnds, Comes, Form, TabEvent.FailsWithPage, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, TabEvent.Begins, Back)),
+            playsOne("nothing is ahead of an error page that was to go", Start(1, ReadEnds, Comes, TabEvent.AsksInTheClear, TabEvent.FailsWithPage, Forward, saved = "abcd")),
             playsOne("Back after a stopped link counts from the page that is there", Start(3, ReadEnds, Comes, Back, TabEvent.Begins, TabEvent.LinkIsRefused, Back, Back)),
             playsOne("Back from what is stopped over an error page", Start(3, ReadEnds, Comes, Back, TabEvent.FailsWithPage, Asks, TabEvent.IsRefused, Back)),
             playsOne("a link over https that fails after a place inside the page was asked for", Start(3, ReadEnds, Comes, TabEvent.LinkOverHttps, TabEvent.AsksInside, Ends, TabEvent.FailsWithPage)),

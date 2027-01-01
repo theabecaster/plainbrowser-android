@@ -272,7 +272,7 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
     private val Tab.leavesFailure get() = failed != null && engines.isNotEmpty() && hasShown && !(isStopped && (here.isError || isCovered))
 
     /** The engine counts its own steps by itself. */
-    private val Tab.canStep get() = wanted == null && loads.none { it.isEnginesStep || it.isInPlace }
+    private val Tab.canStep get() = wanted == null && loads.none { it.isEnginesStep }
 
     /** A step between two places of one document. */
     private val Load.isInPage get() = isInside || isEnginesStep && tab.run { !here.isError && !to!!.isError && here.document === to.document } || !hasBegun && isToAPlaceInside
@@ -324,13 +324,13 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
             TabEvent.AsksInTheClear -> asks(Load(clearOf(name), isPersons = true, isByPlain = true))
             TabEvent.AsksAgain -> asks(Load(address, isPersons = true, isByPlain = true))
             TabEvent.AsksInside -> asks(Load("${tab.here.name.substringBefore('#')}#${name.filter(Char::isDigit)}", isPersons = true, isByPlain = true))
-            TabEvent.Back -> if (!tab.leavesFailure) steps(tab.list[tab.from - 1]) else {
+            TabEvent.Back -> if (settles().let { !tab.leavesFailure }) steps(tab.list[tab.from - 1]) else {
                 tab.hasTap = false
                 areOlder()
                 tab.failed = null
                 tab.isStopped = false
             }
-            TabEvent.Forward -> steps(tab.list[tab.from + 1])
+            TabEvent.Forward -> settles().let { tab.list.getOrNull(tab.from + 1)?.let(::steps) }
             TabEvent.Reload -> reloads()
             TabEvent.Stop -> if (tab.wanted != null) tab.wanted = null else endsAll()
             TabEvent.Begins -> begins()
@@ -637,10 +637,12 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
         tab.hasChanged = true
     }
 
+    /** Over a page the person's next word is for the error page that is there, and not for what was to take its place. */
+    private fun settles() { if (tab.engines.isNotEmpty() && tab.loads.any { it.isInPlace }) endsAll() }
+
     private fun reloads() {
         if (!tab.mayLoad || isExpired) return
-        // That one is loaded again.
-        if (tab.engines.isNotEmpty()) errorStays()
+        settles()
         // A page that did not come as it was loaded again is there still.
         val failed = tab.failed?.takeUnless { it.isReload }
         // While there is no page, the one that was to come.

@@ -3,6 +3,7 @@ package com.plainbrowser.app
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabRestorationState
+import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.pagePlaceWait
 import com.plainbrowser.core.browsercore.tabStateReadLimit
 import com.plainbrowser.core.browsercore.tabStateSaveDelay
@@ -13,6 +14,7 @@ import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.TabFile
 import com.plainbrowser.engine.web.Tier
 import kotlin.time.Duration
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -49,6 +51,26 @@ class TabStates(private val scope: CoroutineScope, private val generation: Clear
 
     /** Reads that are under way, also for a tab that was closed since. */
     private val reading = LinkedHashMap<Kept, Job>()
+
+    private var hasSwept = false
+
+    /**
+     * The files of tabs that nobody has any more go, once in a process and late enough to be in nobody's way.
+     *
+     * @param store has the stored tabs in: without them every file would seem left
+     * @param named the tabs that the database names. Where it cannot say, all files stay
+     */
+    fun sweep(store: TabStore, named: suspend () -> Set<TabID>) {
+        if (hasSwept) return
+        hasSwept = true
+        scope.launch {
+            wait(FixedChoices.systemSyncLaunchDelay)
+            try {
+                val kept = named()
+                files.removeOrphans(kept + store.tabs.keys)
+            } catch (error: CancellationException) { throw error } catch (_: Exception) { hasSwept = false }
+        }
+    }
 
     /** This process has written its file: when it is opened again it comes back from that. */
     fun has(tab: TabID) = tab in known

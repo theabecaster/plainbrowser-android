@@ -209,6 +209,16 @@ class SealedFilesTests {
         assertEquals("second", phone.Start().sealed.text("b"))
     }
 
+    /** What websites keep in the tabs may be hundreds of megabytes: this one is larger than any array. */
+    @Test fun aStartReadsNoMoreThanTheHeaders() = withPhone { phone ->
+        phone.Start().sealed.put("a", "one")
+        phone.keys.there["plain.tab-state.2"] = ByteArray(32)
+        phone.keys.there["plain.tab-state.3"] = ByteArray(32)
+        RandomAccessFile(phone.a, "rw").use { it.setLength(3L shl 30) }
+        phone.Start().sealed.tidy()
+        assertEquals(names(1, 3), phone.keys.there.keys)
+    }
+
     @Test fun aKeyThatNoFileNamesGoesAtTheStart() = withPhone { phone ->
         phone.keys.there["another.app.1"] = ByteArray(32)
         phone.keys.there["plain.private-tabs.1"] = ByteArray(32)

@@ -5,8 +5,10 @@ import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.TabEntry
 import com.plainbrowser.core.browsercore.TabID
+import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.VisitKind
+import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.core.browsercore.tabStateReadLimit
 import com.plainbrowser.core.storage.ClearGeneration
 import com.plainbrowser.core.storage.KeyLosses
@@ -234,6 +236,14 @@ class TabPagesTests : TabPagesCase() {
             val tab = pages.tab(id)!!
             opens!!.complete()
             until("its file is read") { tab.file.mayWrite || tab.file.state == TabFile.State.Unreadable }
+        }
+
+        /** Returns once the sweep has gone by every file, or failed. */
+        suspend fun sweeps(named: suspend () -> Set<TabID>) {
+            val others = job.children.toSet()
+            states.sweep(store, named)
+            val sweep = job.children.toSet() - others
+            until("the sweep is over") { sweep.all { it.isCompleted } }
         }
 
         /** Somebody clears website data. */
@@ -500,6 +510,24 @@ class TabPagesTests : TabPagesCase() {
         only.states.flush()
         assertEquals(2, (only.files.read(id) as? TabStateFiles.Read.Found)?.state?.entries?.size)
         only.ends()
+    }
+
+    @Test fun theFilesOfTabsThatAreGoneGo() = runBlocking {
+        val (open, named, gone) = List(3) { store.open(url = "https://a.example/$it", window = window) }
+        val first = Process(this, isFirst = true)
+        val state = TabRestorationState("https://a.example/", "A")
+        for (tab in listOf(open, named, gone)) first.files.save(tab, isPrivate = false, state, capturedAt = 0)
+        first.files.flush()
+        first.ends()
+        listOf(named, gone).forEach(store::close)
+        fun there() = listOf(open, named, gone).map { folder.root.resolve("phone/TabState/${it.iosText}").exists() }
+        val now = Process(this)
+        now.rest.complete(Unit)
+        now.sweeps { throw IOException("the database does not answer") }
+        assertEquals(listOf(true, true, true), there())
+        now.sweeps { setOf(named) }
+        assertEquals(listOf(true, true, false), there())
+        now.ends()
     }
 
     @Test fun aDiskThatGivesNothingStopsNoPage() = runBlocking {

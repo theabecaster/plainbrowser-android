@@ -88,6 +88,7 @@ abstract class TabPagesCase {
         override fun canGo(forward: Boolean) = if (forward) at < list.lastIndex else at > 0
         override fun leaveFailure() = Engine.toldToLeaveFailure(this)
         override fun tellList() = Engine.toldToTellList(this)
+        override fun settles() = Engine.toldToSettle(this)
 
         /** As it was told last. */
         var list = listOf<PageHistory.Entry>()
@@ -124,6 +125,7 @@ abstract class TabPagesCase {
         var toldToGoBack: (Page) -> Unit = {}
         var toldToGoForward: (Page) -> Unit = {}
         var toldToTellList: (Page) -> Unit = {}
+        var toldToSettle: (Page) -> Unit = {}
         var toldToLeaveFailure: (Page) -> Boolean = { false }
         override fun prepare(done: (EngineTrouble?) -> Unit) = done(null)
         override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean) = Page(events).also { pages += it }
@@ -240,6 +242,7 @@ abstract class TabPagesCase {
         Engine.toldToGoBack = {}
         Engine.toldToGoForward = {}
         Engine.toldToTellList = {}
+        Engine.toldToSettle = {}
         Engine.toldToLeaveFailure = { false }
         shown.leave()
         store.closeAllTabs(window, isPrivate = true)

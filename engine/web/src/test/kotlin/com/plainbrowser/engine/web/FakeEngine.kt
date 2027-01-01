@@ -215,6 +215,14 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     }
 
     override fun reload() = say("reloads")
+    /** What the list gets as it is told to settle. */
+    var whenItSettles = {}
+    override fun settles() {
+        val settles = whenItSettles
+        // What was untold is told once.
+        whenItSettles = {}
+        settles()
+    }
     override fun goBack() = say("back")
     override fun goForward() = say("forward")
 

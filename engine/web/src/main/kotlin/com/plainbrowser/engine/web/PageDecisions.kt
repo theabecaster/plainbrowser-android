@@ -140,6 +140,12 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         page.refused(address, isThere = true)
     }
 
+    /** The page is there no more, and what stands in its place is none that the rules are asked about: a late word of theirs is for nobody. */
+    fun pageHasGone() {
+        forget()
+        isRefused = false
+    }
+
     /** A navigation came to nothing, or to a place in the page. If another one is on its way or waits for its answer, what is known belongs to that one. */
     fun ended() {
         if (page.isLeaving) return

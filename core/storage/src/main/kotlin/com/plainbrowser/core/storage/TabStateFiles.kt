@@ -188,12 +188,12 @@ class TabStateFiles(private val sealed: SealedFiles, private val generation: Cle
     /** Deletes the files of tabs that are gone. [kept]: every tab the database names, and the open ones. Only once the session is read. */
     suspend fun removeOrphans(kept: Set<TabID>) = scope.async {
         try {
-            inTurn {
-                sealed.tidy()
-                for (name in sealed.names()) {
-                    val tab = uuidOrNull(name)
-                    if (tab == null || (tab !in kept && synchronized(lock) { tab !in saved })) sealed.delete(name)
-                }
+            sealed.tidy()
+            for (name in sealed.names()) {
+                val tab = uuidOrNull(name)
+                if (tab != null && tab in kept) continue
+                // A tab that is opened meanwhile gets its turn in between.
+                inTurn { if (tab == null || synchronized(lock) { tab !in saved }) sealed.delete(name) }
             }
         } catch (error: Exception) {
             WriteFailures.note(WriteSites.orphanedTabStates, error)

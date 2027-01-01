@@ -439,6 +439,9 @@ BREAKS = [
     ("lineage: the end of a view wakes nobody", LINEAGE, "            isOver = true\n            end()\n", "            isOver = true\n"),
     ("lineage: a load counts before its last word", LINEAGE, "        if (!stops(look.source()) || isOf", "        look.owner()?.let(counts)\n        if (!stops(look.source()) || isOf"),
     ("lineage: a load is of the page that came meanwhile", LINEAGE, "        look.owner()?.let(counts)\n", "        pageOf(headers)?.let(counts)\n"),
+    ("decisions: a page that has gone is refused", DECISIONS, "    fun pageHasGone() {\n        forget()\n", "    fun pageHasGone() {\n"),
+    ("decisions: a page that was refused and has gone keeps its cover", DECISIONS, "        forget()\n        isRefused = false\n", "        forget()\n"),
+    ("pick: an error page moves the row's page", TAB, "entry?.let(history::stepsTo)?.let(::step)", "step(step.offset)"),
     ("decisions: an error page counts as a page", DECISIONS, "lineage.committed(address, isPage = !hasFailed)", "lineage.committed(address)"),
     ("decisions: a view that is over may open a page", DECISIONS, "        lineage.close()\n", ""),
     ("forms: an older try counts", FORMS, "json == SETS_OUT -> held -= document", "json == SETS_OUT -> Unit"),
@@ -501,7 +504,7 @@ BREAKS = [
     ("form answers: a load that is over stays", ANSWERS, "        underWay -= load\n", ""),
     ("tab history: a page in the place of a form's is one with an address", TAB_HISTORY, 'entry.copy(kind = if (isForm) Kind.Form else kindOf(address))', 'entry.copy(kind = if (isForm) Kind.Form else Kind.Page)'),
     ("tab: the list ends with the view", TAB, "return own + history.beyond(forward, limit - own.size)", "return own"),
-    ("tab: a pick of another page", TAB, "else if (history.has(step)) step(step.offset)", "else step(step.offset)"),
+    ("tab: a pick of another page", TAB, "else if (history.has(step)) {", "else {"),
     ("tab: Back goes by the engine", TAB, "canGoBack = state.canGoBack && !isAlone || history.canGoBack", "canGoBack = state.canGoBack && !isAlone"),
     ("tab: a stopped window goes back to its empty page", TAB, "state.canGoBack && !isAlone", "state.canGoBack"),
     ("pool: an expired page is told at every look", POOL, " || place.tab.state.value.isExpired) null", ") null"),
@@ -618,6 +621,8 @@ BREAKS = [
 TAB_PAGES, STATES, VISITS = "TabPages.kt", "TabStates.kt", "Visits.kt"
 # The join: one thing in the middle of another, which the orders of the app tell from each other.
 JOIN = [
+    ("entry: an error page is told after Reload has chosen", POOL, "        page?.settles()\n        val state", "        val state"),
+    ("entry: an error page is told after Back has chosen", POOL, "        settles(tab)\n        page?.tellList()\n", "        page?.tellList()\n"),
     ("slot: a page under a wish is none", SLOT, 'hasPage || tab?.history?.hasPage == true', 'hasPage'),
     ("record: one that goes on is left behind", FILE, 'if (!isByPage || step === onward) onward = null', 'if (!isByPage) onward = null'),
     ("entry: an address is never settled", TAB, 'file.knows(history.comesInto(state.entries, state.current, file.standIn ?: ownEntry))', 'val _ = history.comesInto(state.entries, state.current, file.standIn ?: ownEntry)'),
@@ -667,6 +672,9 @@ APP = [
     ("state: a tab from before is not awaited", TAB_PAGES, "!entry.isPrivate && (!isOfNow || states.has(id))", "!entry.isPrivate && states.has(id)"),
     ("state: a tab that is opened again has no list", TAB_PAGES, "!entry.isPrivate && (!isOfNow || states.has(id))", "!entry.isPrivate && !isOfNow"),
     ("state: a closed tab is not written", TAB_PAGES, "        states.closed(id)\n", ""),
+    ("state: files go though the database did not answer", STATES, "val kept = named()", "val kept = try { named() } catch (_: java.io.IOException) { emptySet() }"),
+    ("state: the files of open tabs go", STATES, "kept + store.tabs.keys", "kept"),
+    ("state: a sweep that failed is the last one", STATES, " { hasSwept = false }", " {}"),
     ("state: a private tab is written", STATES, "        if (tab.isPrivate) return\n", ""),
     ("state: an unread file is written over", STATES, "if (state == null || !kept.tab.file.mayWrite) return", "if (state == null) return"),
     ("state: a file that did not open counts as none", STATES, "if (read == Read.Unreadable) tab.cannotRead()", "if (false) tab.cannotRead()"),
