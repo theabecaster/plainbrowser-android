@@ -28,7 +28,8 @@ on device_config put autofill trigger_fill_request_on_unimportant_view true
 print "Android $(on getprop ro.build.version.release | tr -d '\r'); it asks about unimportant fields: $(on device_config get autofill trigger_fill_request_on_unimportant_view | tr -d '\r'); it asks $(on settings get secure autofill_service | tr -d '\r')"
 output=$(perl $here/lib/limit.pl 1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class com.plainbrowser.app.AutoFillOnAnEmulatorTest $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r')
 on logcat -d -v raw -s PlainAutoFill:I | tr -d '\r' | sed -n 's/^asked: /       asked: /p'
-[[ $output == *"OK (2 tests)"* ]] && { print "passed"; exit 0 }
+# Android counts a test that did not apply to this device as OK, and says why.
+[[ $output == *"OK (2 tests)"* ]] && { print "passed"; print -r -- $output | sed -n 's/^INSTRUMENTATION_STATUS: stack=.*AssumptionViolatedException: /       skipped: /p' | cut -c1-300; exit 0 }
 print "FAILED"
 print -r -- $output | grep -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^Error' | cut -c1-400 | head
 exit 1

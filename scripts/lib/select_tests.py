@@ -239,7 +239,7 @@ def phone_tickets(repo):
     for ticket in tickets:
         for entry in ticket["scripts"]:
             entry["cases"] = sorted(f"{name}/{test}" for name, (_, tests) in repo.app_classes.items() for test in tests if repo.runs_in(entry["script"], name, test, entry["words"]))
-    return {"tickets": tickets}
+    return {"tickets": tickets, "seconds": EMULATOR_LIMIT_S - EMULATOR_START_S}
 
 
 def select(repo, tier, files, want_wide=False, is_head=False):

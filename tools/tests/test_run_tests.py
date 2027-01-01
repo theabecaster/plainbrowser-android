@@ -442,7 +442,7 @@ class PhoneCase(unittest.TestCase):
         runs.counted(entry, emulator, "phone 35", self.out, results)
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
-            end = runs.tally({"tickets": [{"profile": "phone:35", "scripts": [entry]}]}, self.out)
+            end = runs.tally({"seconds": 270, "tickets": [{"profile": "phone:35", "scripts": [entry]}]}, self.out)
         self.assertEqual(bool(end), results.failed)
         return end, said.getvalue().strip()
 
@@ -475,7 +475,7 @@ class PhoneCase(unittest.TestCase):
         for names, end, word in ((["links"], 3, "NOT RUN"), (["links", "pages"], 1, "RED")):
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
-                self.assertEqual(runs.tally({"tickets": [entry(name) for name in names]}, self.out), end)
+                self.assertEqual(runs.tally({"seconds": 270, "tickets": [entry(name) for name in names]}, self.out), end)
             self.assertIn(f"check: {word} on the phones: links phone 37.2: not started: disk", said.getvalue())
 
     def test_a_fold_and_a_phone_of_one_android_do_not_hide_each_other(self):
@@ -492,16 +492,41 @@ class PhoneCase(unittest.TestCase):
                 runs.counted({"script": "scripts/folds-emulator.sh", "words": [], "cases": ["A/a"]}, emulator, label, self.out, runs.Results(label))
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
-                self.assertEqual(runs.tally({"tickets": [{"profile": profile, "scripts": [{"script": "scripts/folds-emulator.sh", "words": []}]} for profile in profiles]}, self.out), 1)
+                self.assertEqual(runs.tally({"seconds": 270, "tickets": [{"profile": profile, "scripts": [{"script": "scripts/folds-emulator.sh", "words": []}]} for profile in profiles]}, self.out), 1)
             self.assertIn(f"folds {red.replace(':', ' ')}: 1 cases, 1 red", said.getvalue())
             self.assertEqual(said.getvalue().count("1 red"), 1)
             for number in (1, 2):
                 shutil.rmtree(self.out / f"ticket-{number}")
 
+    def test_two_rows_of_one_script_do_not_hide_each_other(self):
+        rows = [{"script": "scripts/pages-phone.sh", "words": [word], "cases": ["A/a"]} for word in ("pages", "sheets")]
+        kept, runs.script = runs.script, lambda *_: (0, "")
+        self.addCleanup(setattr, runs, "script", kept)
+        folder = self.out / "ticket-1"
+        folder.mkdir()
+        for row, end in zip(rows, ("failed", "finished")):
+            log = self.log("started: a(x.A)", f"{end}: a(x.A)")
+            runs.counted(row, SimpleNamespace(out=folder, shell=lambda *words, **_: log if words[0] == "logcat" else "1.5\n"), "phone 37.2", self.out, runs.Results("phone 37.2"))
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.assertEqual(runs.tally({"seconds": 270, "tickets": [{"profile": "phone:37.2", "scripts": rows}]}, self.out), 1)
+        self.assertIn("pages pages phone 37.2: 1 cases, 1 red, 0 skipped; pages sheets phone 37.2: 1 cases, 0 red", said.getvalue())
+
+    def test_a_job_that_has_grown_past_its_emulator_is_named(self):
+        rows = [{"script": f"scripts/{name}-phone.sh", "words": []} for name in ("links", "bar")]
+        (self.out / "ticket-1").mkdir()
+        for seconds, is_named in ((70, False), (71, True)):
+            lines = [{"name": f"{name} phone 35", "cases": 1, "red": 0, "skipped": 0, "exit": 0, "took": took} for name, took in (("links", 200), ("bar", seconds))]
+            (self.out / "ticket-1" / "cases.jsonl").write_text("\n".join(map(json.dumps, lines)))
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                self.assertEqual(runs.tally({"seconds": 270, "tickets": [{"profile": "phone:35", "scripts": rows}]}, self.out), 0)
+            self.assertEqual("check: TOO LONG, job 1: links phone 35 200 s, bar phone 35 71 s, and 270 s" in said.getvalue(), is_named)
+
     def test_a_script_that_no_job_told_of_is_red(self):
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
-            end = runs.tally({"tickets": [{"profile": "phone:37.2", "scripts": [{"script": "scripts/links-phone.sh", "words": []}]}]}, self.out)
+            end = runs.tally({"seconds": 270, "tickets": [{"profile": "phone:37.2", "scripts": [{"script": "scripts/links-phone.sh", "words": []}]}]}, self.out)
         self.assertEqual((end, said.getvalue().strip()), (1, "check: RED on the phones: links phone 37.2: did not run"))
 
 

@@ -1,15 +1,17 @@
 # The tests that run inside Plain itself (app/src/androidTest). Their order and processes are a script's, so check.sh runs the scripts (docs/testing.md). A lane runs those that a
 # file it touches selects (features.json, "inside"), and tier 3 runs all. scripts/engine-pages-phone.sh is the engine contract and scripts/engine-profiles-phone.sh the engine's profiles, both without Plain. The seconds are measured on a test Mac: as many as fit share one emulator.
 # script	words	phones	seconds	why not all on both
-scripts/first-window-phone.sh	app	37.2,35	125	-
-scripts/autofill-emulator.sh	-	37.2,35	15	-
-scripts/default-browser-emulator.sh	-	37.2,35	15	-
+scripts/first-window-phone.sh	app	37.2,35	235	-
+scripts/autofill-emulator.sh	-	37.2,35	20	on 35 aSignInAsksForItsServer is skipped and says so: WebView 124 opens no page
+scripts/default-browser-emulator.sh	-	37.2,35	20	-
 scripts/link-router-phone.sh	-	37.2,35	230	-
-scripts/pages-phone.sh	-	37.2	220	phone:35 has WebView 124, and no page opens below 147. aNetworkThatIsClosedToPlain switches Android's firewall: on an emulator alone, never on the Pixel
+scripts/pages-phone.sh	pages	37.2	205	phone:35 has WebView 124, and no page opens below 147. aNetworkThatIsClosedToPlain switches Android's firewall: on an emulator alone, never on the Pixel
+scripts/pages-phone.sh	beside	37.2	130	phone:35 has WebView 124, and no page opens below 147
+scripts/pages-phone.sh	sheets	37.2	100	phone:35 has WebView 124, and no page opens below 147
 scripts/gallery-phone.sh	-	37.2,35	70	-
 scripts/pages-phone.sh	ground	37.2	145	phone:35 has WebView 124, and no page opens below 147
-scripts/haptics-phone.sh	-	37.2,35	30	on 35 noPageMovesThePhone is skipped and says so: WebView 124 opens no page
-scripts/androids-question-phone.sh	-	37.2,35	20	-
+scripts/haptics-phone.sh	-	37.2,35	35	on 35 noPageMovesThePhone is skipped and says so: WebView 124 opens no page
+scripts/androids-question-phone.sh	-	37.2,35	10	-
 scripts/questions-phone.sh	-	37.2	120	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	WebViewContractTests -e private true	37.2	140	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	EngineContractTests,WebViewContractTests -e optional missing	37.2	140	phone:35 has WebView 124, and no page opens below 147

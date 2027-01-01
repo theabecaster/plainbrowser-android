@@ -4,7 +4,7 @@
 #   scripts/check.sh --merge      tier 2, a merge the lead judges risky: every module, the Check plan and the suites on a phone (37.2 and 35),
 #                                 the Check plan on a closed fold, and the Wide tests the change touches on an open one
 #   scripts/check.sh --all        tier 3, once per release: everything, slow and quarantined tests too
-#   scripts/check.sh --phone      behind every batch of merges: the scripts of the tests inside Plain on phone 37.2 and 35, five jobs, each to its end.
+#   scripts/check.sh --phone      behind every batch of merges: the scripts of the tests inside Plain on phone 37.2 and 35, in jobs of about five minutes, each to its end.
 #                                 Red, a skip without a reason and a case that did not run are red. One try, no FLAKY. A job that finds
 #                                 the disk too full is asked again for half an hour; then the end is NOT RUN, exit 3, if nothing is red. --kit <folder>: with these apps
 #   --wide                        tier 1 also runs the Wide tests the change touches

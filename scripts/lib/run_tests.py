@@ -507,15 +507,16 @@ def told(log):
 
 
 def named(entry, label):
-    """A script and its emulator, the form too: a fold and a phone can have the same Android."""
-    return f"{Path(entry['script']).stem.removesuffix('-phone').removesuffix('-emulator')} {label}"
+    """A script with its words and its emulator, the form too: a fold and a phone can have the same Android, and one script several rows."""
+    return " ".join([Path(entry["script"]).stem.removesuffix("-phone").removesuffix("-emulator"), *entry["words"], label])
 
 
 def counted(entry, emulator, label, apks, results):
     """A script of `check.sh --phone`: once, and what it says counts as little as its exit code alone. Every one of its cases has to be among those that the phone ran."""
     name = named(entry, label)
-    since = float(emulator.shell("date", "+%s.%N").strip())
+    since, began = float(emulator.shell("date", "+%s.%N").strip()), time.monotonic()
     code, wrong = script(entry, emulator, label, apks, results, name.replace(" ", "-"))
+    took = round(time.monotonic() - began)
     cases = told(emulator.shell("logcat", "-d", "-b", "main", "-v", "epoch", "-T", f"{since:.3f}", "-s", "TestRunner", limit=120))
     cases |= {test: ("passed", "") for test in ENDS_ITSELF if cases.get(test, ("", ""))[0] == "not ended" and (code == 0 or test.split("/")[1] not in wrong)}
     red = [f"{test} ({state})" for test, (state, _) in cases.items() if state in ("failed", "not ended")]
@@ -530,7 +531,7 @@ def counted(entry, emulator, label, apks, results):
     results.passed |= {f"{name} {test}" for test, (state, _) in cases.items() if state == "passed"}
     results.skipped |= {f"{name} {test}" for test in skipped}
     with open(emulator.out / "cases.jsonl", "a", encoding="utf-8") as file:
-        file.write(json.dumps({"name": name, "cases": len(set(cases) | set(entry["cases"])), "red": len(red), "skipped": len(skipped), "exit": code}) + "\n")
+        file.write(json.dumps({"name": name, "cases": len(set(cases) | set(entry["cases"])), "red": len(red), "skipped": len(skipped), "exit": code, "took": took}) + "\n")
 
 
 def tally(plan, out):
@@ -541,9 +542,11 @@ def tally(plan, out):
         rows |= {row["name"]: row for row in map(json.loads, file.read_text(encoding="utf-8").splitlines())}
     said, bad, refused = [], 0, 0
     for number, ticket in enumerate(plan["tickets"], 1):
+        took = []
         for entry in ticket["scripts"]:
             name = named(entry, ticket["profile"].replace(":", " "))
             row = rows.get(name)
+            took.append((name, row["took"] if row else 0))
             if row is None and (out / f"ticket-{number}" / "no-disk").exists():
                 refused += 1
                 said.append(f"{name}: not started: disk")
@@ -551,6 +554,9 @@ def tally(plan, out):
             is_red = row is None or row["red"] or row["exit"]
             bad += bool(is_red)
             said.append(f"{name}: did not run" if row is None else f"{name}: {row['cases']} cases, {row['red']} red, {row['skipped']} skipped" + (f", exit {row['exit']}" if row["exit"] else ""))
+        # The plan goes by the seconds that somebody wrote down once.
+        if sum(seconds for _, seconds in took) > plan["seconds"]:
+            print(f"check: TOO LONG, job {number}: {', '.join(f'{name} {seconds} s' for name, seconds in took)}, and {plan['seconds']} s is what one emulator has: write these into uitests/plans/app-phone.tsv, and split a script that is longer alone")
     print(f"check: {'RED' if bad else 'NOT RUN' if refused else 'GREEN'} on the phones: " + "; ".join(said))
     return 1 if bad else 3 if refused else 0
 

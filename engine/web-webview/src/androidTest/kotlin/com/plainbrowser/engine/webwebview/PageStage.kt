@@ -156,7 +156,7 @@ internal fun WebViewFactory.testProfile() = "stage".also { val _ = profiles.make
 internal fun WebViewFactory.testGate(folder: File = createTempDirectory("gate").toFile()) = ProfileGate(profiles, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { folder }, isIsolated = true)
 
 internal class Stage(val factory: WebViewFactory, val ground: Ground, val server: FramesServer, scope: CoroutineScope) : CoroutineScope by scope {
-    fun page(told: Told) = factory.view(told, factory.testProfile()).also {
+    fun page(told: EngineViewEvents) = factory.view(told, factory.testProfile()).also {
         it.hostIn(ground)
         ground.add(it, 0, below = false)
     }

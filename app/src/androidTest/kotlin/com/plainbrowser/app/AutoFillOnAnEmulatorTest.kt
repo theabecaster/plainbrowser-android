@@ -51,6 +51,7 @@ class AutoFillOnAnEmulatorTest {
 
     /** The name and the password of a site are asked for that site, and never in a private tab. */
     @Test fun aSignInAsksForItsServer() {
+        assumePagesOpen()
         val before = asked().size
         HapticsOnThePhoneTest.Site("<title>inside</title>", key = "Basic none").use { site ->
             fun signIn(window: BrowserActivity, isPrivate: Boolean, whileItAsks: () -> Unit) {

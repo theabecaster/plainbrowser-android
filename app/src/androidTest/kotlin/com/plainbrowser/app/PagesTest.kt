@@ -82,6 +82,8 @@ abstract class PagesTest(private val hasFieldSheet: Boolean = true) {
 
     protected fun BrowserActivity.tapPage() {
         clearForPage()
+        // A page has its title before it is drawn, and a finger that falls on its cover is lost.
+        eventually("the page is drawn") { true.takeIf { covers(this) == 0 } }
         val at = IntArray(2)
         val web = onMain { web!!.also { it.getLocationOnScreen(at) } }
         val down = SystemClock.uptimeMillis()

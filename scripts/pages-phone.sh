@@ -4,10 +4,10 @@
 # on an emulator also `PrivateCoverOnThePhoneTest` for what Recents shows of a private window (03, 2.7 item 1),
 # and then of a tab that comes from the disk (`PagesAfterTheProcessTest`). `ground` alone runs `PageGroundOnThePhoneTest`, what stands under a page until it draws: its slow pages take minutes of their own.
 #
-#   scripts/pages-phone.sh <folder> [keys | settings | keyboard | signs | failed | ground | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
+#   scripts/pages-phone.sh <folder> [pages | beside | sheets | keys | settings | keyboard | signs | failed | ground | links-and-neighbours | <name of one test of the first>]     ANDROID_SERIAL names the device, which is awake and unlocked
 #
 # The folder holds app.apk (Plain Dev, debug) and app-test.apk. It refuses a device that has one of the two apps: its data is somebody's. It installs them, runs
-# the tests, the last two in a process each, and takes them away. The pages come from the test, one plays silence, and it changes no setting. About three minutes; `keys` alone half a one.
+# the tests, the last two in a process each, and takes them away. `pages`, `beside` and `sheets` are the three parts of the whole, each for an emulator of its own. The pages come from the test, one plays silence, and it changes no setting. About seven minutes; `keys` alone half a one.
 # Exit 1: something is not as it must be. Exit 2: refused.
 set -u
 : ${ANDROID_SERIAL:?} ${ANDROID_HOME:?}
@@ -32,13 +32,14 @@ ours+=($app.test); phone_install $folder/app-test.apk $app.test || { print "FAIL
 
 print "Android $(on getprop ro.build.version.release | tr -d '\r'), $(on dumpsys webviewupdate | tr -d '\r' | sed -n 's/^ *Current WebView package (name, version): /WebView /p')"
 run() { perl $here/lib/limit.pl $1 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $2 $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r' }
-# A round expects of a row what stands outside every word, so what runs without one stands behind `(|)`.
-if [[ ${2:-} == (|) ]]; then tests=com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest,com.plainbrowser.app.KeyboardOnThePhoneTest,com.plainbrowser.app.SignsOnThePhoneTest
+# A round expects of a row what stands outside every word, so each part stands behind its own, and without a word all three run.
+tests=() sheets=
+if [[ ${2:-} == (|pages) ]]; then tests+=(com.plainbrowser.app.PagesOnThePhoneTest,com.plainbrowser.app.KeysOnThePhoneTest,com.plainbrowser.app.PageAreaTest,com.plainbrowser.app.BarOnThePhoneTest,com.plainbrowser.app.FailedLoadsOnThePhoneTest); fi
+# The third looks at the picture of Recents, where a person's own apps stand, the fourth tells Android which app owns a link, and the fifth has the computer for a neighbour: only on an emulator.
+if [[ ${2:-} == (|beside) ]]; then tests+=(com.plainbrowser.app.KeyboardOnThePhoneTest,com.plainbrowser.app.SignsOnThePhoneTest); [[ $ANDROID_SERIAL != emulator-* ]] || tests+=(com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest); fi
 # These have the sheet of More itself and the others a stand-in for it: launch words that one process cannot both have.
-sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest,com.plainbrowser.app.FavoritesInAWindowTest,com.plainbrowser.app.ReadingListInAWindowTest,com.plainbrowser.app.SettingsInAWindowTest,com.plainbrowser.app.PrivacyReportInAWindowTest
-# The first looks at the picture of Recents, where a person's own apps stand, the second tells Android which app owns a link, and the third has the computer for a neighbour: only on an emulator.
-[[ $ANDROID_SERIAL == emulator-* ]] && tests+=,com.plainbrowser.app.PrivateCoverOnThePhoneTest,com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest
-elif [[ ${2:-} == settings ]]; then tests=com.plainbrowser.app.SettingsInAWindowTest sheets=; elif [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest sheets=; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest sheets=; elif [[ ${2:-} == signs ]]; then tests=com.plainbrowser.app.SignsOnThePhoneTest sheets=; elif [[ ${2:-} == failed ]]; then tests=com.plainbrowser.app.FailedLoadsOnThePhoneTest sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest; elif [[ ${2:-} == ground ]]; then tests=com.plainbrowser.app.PageGroundOnThePhoneTest sheets=; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest sheets=; else tests="com.plainbrowser.app.PagesOnThePhoneTest#$2" sheets=; fi
+if [[ ${2:-} == (|sheets) ]]; then sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest,com.plainbrowser.app.HistoryInAWindowTest,com.plainbrowser.app.FavoritesInAWindowTest,com.plainbrowser.app.ReadingListInAWindowTest,com.plainbrowser.app.SettingsInAWindowTest,com.plainbrowser.app.PrivacyReportInAWindowTest; fi
+if [[ ${2:-} == settings ]]; then tests=com.plainbrowser.app.SettingsInAWindowTest; elif [[ ${2:-} == keys ]]; then tests=com.plainbrowser.app.KeysOnThePhoneTest; elif [[ ${2:-} == keyboard ]]; then tests=com.plainbrowser.app.KeyboardOnThePhoneTest; elif [[ ${2:-} == signs ]]; then tests=com.plainbrowser.app.SignsOnThePhoneTest; elif [[ ${2:-} == failed ]]; then tests=com.plainbrowser.app.FailedLoadsOnThePhoneTest sheets=com.plainbrowser.app.StoppedPagesOnThePhoneTest; elif [[ ${2:-} == ground ]]; then tests=com.plainbrowser.app.PageGroundOnThePhoneTest; elif [[ ${2:-} == links-and-neighbours ]]; then tests=com.plainbrowser.app.AppLinksOnThePhoneTest,com.plainbrowser.app.LocalNetworkOnThePhoneTest; elif [[ ${2:-} != (|pages|beside|sheets) ]]; then tests="com.plainbrowser.app.PagesOnThePhoneTest#$2"; fi
 # Another run's crash is none of ours.
 begun=$(on date +%s.000 | tr -d '\r')
 isBad=0
@@ -48,14 +49,14 @@ judge() {
   isBad=1
   print -r -- $output | grep -A6 -E '^INSTRUMENTATION_STATUS: stack=|^Caused by|crashed|^INSTRUMENTATION_FAILED|^INSTRUMENTATION_RESULT' | cut -c1-4000 | head -60
 }
-output=$(run 8 $tests); judge
+(( $#tests )) && { output=$(run 8 ${(j:,:)tests}); judge }
 [[ -n $sheets ]] && { on am force-stop $app; output=$(run 5 $sheets); judge }
-[[ ${2:-} == (|signs) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/signs shots/ >/dev/null }
-[[ ${2:-} == (|failed) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/stopped shots/ >/dev/null }
+[[ ${2:-} == (|beside|signs) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/signs shots/ >/dev/null }
+[[ ${2:-} == (|sheets|failed) ]] && { mkdir -p shots; adb pull /sdcard/Android/data/$app/files/stopped shots/ >/dev/null }
 # The permission cannot be taken back in a running process.
-if [[ $ANDROID_SERIAL == emulator-* && ${2:-} == (|links-and-neighbours) ]]; then on pm revoke $app android.permission.ACCESS_LOCAL_NETWORK; on am force-stop $app; output=$(run 1 com.plainbrowser.app.LocalNetworkBesideSettingsTest); judge; fi
+if [[ $ANDROID_SERIAL == emulator-* && ${2:-} == (|beside|links-and-neighbours) ]]; then on pm revoke $app android.permission.ACCESS_LOCAL_NETWORK; on am force-stop $app; output=$(run 1 com.plainbrowser.app.LocalNetworkBesideSettingsTest); judge; fi
 # Each a process of its own: the second finds on the disk what the first left.
-if [[ ${2:-} == (|) ]]; then for one in oneTabIsLeft itsPageIsOnTheScreenByItself; do on am force-stop $app; output=$(run 1 com.plainbrowser.app.PagesAfterTheProcessTest#$one); judge; done; fi
+if [[ ${2:-} == (|sheets) ]]; then for one in oneTabIsLeft itsPageIsOnTheScreenByItself; do on am force-stop $app; output=$(run 1 com.plainbrowser.app.PagesAfterTheProcessTest#$one); judge; done; fi
 (( isBad )) || exit 0
 adb logcat -d -b crash -T $begun | cut -c1-240 | grep -A18 "$app" | head -40
 print "FAILED"

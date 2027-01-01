@@ -2,15 +2,21 @@ package com.plainbrowser.engine.webwebview
 
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.BlockedLoad
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SiteOverlay
 import com.plainbrowser.engine.contentblocking.BlockingChoices
 import com.plainbrowser.engine.contentblocking.PageBlocker
+import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.PageLook
+import com.plainbrowser.engine.web.PageRules
+import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.scripts.ScriptMessages
 import com.plainbrowser.engine.web.scripts.ShippedScripts
 import com.plainbrowser.engine.web.scripts.TabScripts
 import com.plainbrowser.testing.webcontract.tell
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -52,6 +58,7 @@ class WebViewHidingCosts {
             "/small" -> "<!doctype html><title>small</title>${words(40)}<div class=ad-center>An advert</div>"
             "/before" -> "<!doctype html><title>before</title><p>Words."
             "/early" -> "<!doctype html><meta name=referrer content=no-referrer><script src='/prebid-library.js?early${asked[0]}'></script><title>early</title><p>Words."
+            "/named" -> "<!doctype html><script src='/prebid-library.js?named${asked[0]}'></script><title>named</title><p>Words."
             else -> null
         }
     }
@@ -67,7 +74,7 @@ class WebViewHidingCosts {
         val seconds = InstrumentationRegistry.getArguments().getString("seconds")?.toInt() ?: 70
         val files = ShippedScripts { name -> phone.targetContext.assets.open("page-scripts/$name").use { it.readBytes().decodeToString() } }
         val all = withContext(Dispatchers.IO) { files.of(TabScripts.REGULAR) }
-        val without = all.filter { it.name != "hide.js" }
+        val without = all.filter { it.name != "hide" }
         assertEquals("the script is one of them", all.size - 1, without.size)
         val names = listOf("no script", "no script again", "script")
         site().use { site ->
@@ -111,25 +118,60 @@ class WebViewHidingCosts {
         }
     }
 
-    /** An allowed page that names itself in no request, reached from another site, loads what is listed as its first thing (`PageLineage.sourceOf`). */
-    @Test fun earlyLoads() = onStage(5.minutes, rules = blocker.rules(isPrivate = false)) {
-        prepare()
-        off += "page.localhost"
-        site().use { site ->
-            val told = Told()
-            val page = page(told)
-            suspend fun isAt(address: String) {
-                page.load(address)
-                until(address) { told.now.run { this.address == address && !isLoading && title.isNotEmpty() } }
+    /**
+     * An allowed page, reached from another site, loads what is listed as its first thing (`PageLineage.sourceOf`): one that names itself in no request, and one that does. Each load is told with the
+     * page that it was taken for, and with the time from it to the engine's word on the main thread that the page is there.
+     */
+    @Test fun earlyLoads() {
+        class Early(val at: Long, val source: String?, val isStopped: Boolean)
+        val loads = ConcurrentHashMap<String, Early>()
+        val real = blocker.rules(isPrivate = false)
+        val rules = object : PageRules by real {
+            override fun stopsLoad(address: String, method: String, headers: Map<String, String>, source: PageOrigin?, counts: (BlockedLoad) -> Unit): Boolean {
+                val at = SystemClock.elapsedRealtimeNanos()
+                return real.stopsLoad(address, method, headers, source, counts).also { loads[address.substringAfter('?')] = Early(at, source?.host, it) }
             }
-            val times = 60
-            for (n in 0 until times) {
-                isAt("http://allowed.localhost:${site.port}/before?$n")
-                isAt("http://page.localhost:${site.port}/early?$n")
+        }
+        onStage(5.minutes, rules = rules) {
+            prepare()
+            off += "page.localhost"
+            site().use { site ->
+                val told = Told()
+                // The engine's word, and the first that the page view says once it has taken it: between the two the lineage hears of it.
+                var there = 0L
+                var taken = 0L
+                val page = page(object : EngineViewEvents by told {
+                    override fun pageHasGone(isErrorPage: Boolean) {
+                        there = SystemClock.elapsedRealtimeNanos()
+                        taken = 0
+                        told.pageHasGone(isErrorPage)
+                    }
+
+                    override fun changed(state: PageState) {
+                        if (taken == 0L) taken = SystemClock.elapsedRealtimeNanos()
+                        told.changed(state)
+                    }
+                })
+                suspend fun isAt(address: String) {
+                    page.load(address)
+                    until(address) { told.now.run { this.address == address && !isLoading && title.isNotEmpty() } }
+                }
+                for (kind in listOf("early", "named")) {
+                    val times = 60
+                    val found = List(times) { n ->
+                        isAt("http://allowed.localhost:${site.port}/before?$n")
+                        isAt("http://page.localhost:${site.port}/$kind?$n")
+                        val load = checkNotNull(loads["$kind$n"]) { "no load of round $n" }
+                        assertEquals("what was stopped did not go out, $n", if (load.isStopped) 0 else 1, site.count("/prebid-library.js?$kind$n"))
+                        Triple(load, (there - load.at) / 1e6, (taken - load.at) / 1e6)
+                    }
+                    val (stopped, went) = found.partition { (load) -> load.isStopped }
+                    fun said(of: List<Triple<Early, Double, Double>>) = of.groupBy { (load) -> load.source ?: "nobody" }.mapValues { (_, some) -> some.sortedBy { it.second }.joinToString(" ") { (_, there, taken) -> "${there.short()}/${taken.short()}" } }
+                    phone.tell("$kind load of an allowed page, from another site: blocked in ${stopped.size} of $times; ms until the engine's word and until it was taken, by the page that the load was taken for: blocked ${said(stopped)}")
+                    phone.tell("$kind load: went out ${said(went)}")
+                }
+                end(page)
             }
-            val stayed = (0 until times).count { site.count("/prebid-library.js?early$it") == 0 }
-            phone.tell("an early load of an allowed page, from another site and with no referrer: blocked in $stayed of $times")
-            end(page)
         }
     }
 }

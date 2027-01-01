@@ -178,7 +178,13 @@ internal fun BrowserActivity.leaveField() {
 
 internal fun BrowserActivity.openSheet() {
     onMain { findViewById<View>(Shell.id.browserMore).performClick() }
-    eventually("the sheet is open") { true.takeIf { sheet()?.isOpen == true } }
+    eventually("the sheet is open", ::whatLiesOver) { true.takeIf { sheet()?.isOpen == true } }
+}
+
+/** For a red: More opens nothing under what lies over the bar. Main thread. */
+private fun BrowserActivity.whatLiesOver(): String {
+    val state = windows.store.selectedTabID(id)?.let { (application as PlainApplication).services.browser().pages.tab(it)?.state?.value }
+    return "the field ${findViewById<View>(Shell.id.browserField)?.isShown}, the menu ${menu()?.isOpen}, keys ${hasWindowFocus()}, private $showsPrivate, loading ${state?.isLoading}, ${state?.failure}, says ${findViewById<TextView>(Shell.id.pageStateMessage)?.takeIf(View::isShown)?.text}"
 }
 
 /** This node and all below it. Compose answers no search by text, only node by node. */

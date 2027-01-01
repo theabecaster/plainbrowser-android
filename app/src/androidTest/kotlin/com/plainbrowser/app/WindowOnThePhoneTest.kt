@@ -161,10 +161,11 @@ class WindowOnThePhoneTest {
         }
     }
 
-    /** The person types in a private window without an ordinary tab, and closes its tab. The next private one opens at once or later. */
-    private fun closeTheLastPrivateTab(window: BrowserActivity, isNextAtOnce: Boolean): WeakReference<View> {
+    /** The person types in a private window without an ordinary tab, and closes its tab. The next private one opens at once or later. Over a page the field goes first: under it nobody can press More. */
+    private fun closeTheLastPrivateTab(window: BrowserActivity, isNextAtOnce: Boolean, hasPage: Boolean = false): WeakReference<View> {
         val before = onMain { window.field.apply { setText("bittern") } }
         val screen = onMain { window.screen }
+        if (hasPage) window.leaveField()
         window.openSheet()
         window.typeInSheet("spoonbill")
         onMain {
@@ -206,7 +207,7 @@ class WindowOnThePhoneTest {
     @Test fun theScreenOfAFailedPrivatePageIsCollected() {
         first.goPrivate()
         openAPageThatFails(isPrivate = true)
-        assertTrue("nothing holds the old field", isCollected(closeTheLastPrivateTab(first, isNextAtOnce = false)))
+        assertTrue("nothing holds the old field", isCollected(closeTheLastPrivateTab(first, isNextAtOnce = false, hasPage = true)))
     }
 
     /** Plain's sentence stands in the place of a page and covers what is under it. That cover goes with its screen, here as the window becomes private. */
