@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Breaks the small rules (step C1.6: packages, AutoFill, pop-ups, Listen, short titles, icons, countdown words, the local network) one by one,
+"""Breaks the small rules (step C1.6: packages, AutoFill, pop-ups, Listen, short titles, icons, countdown words, the local network, the default-browser reminder) one by one,
 in a copy, and checks that the tests of :core:browser-core notice each.
 
 scripts/small-rules-mutants.py [part of a name ...]
@@ -18,7 +18,7 @@ SCRIPT, BREAKS_, VOICE, LISTEN = "ListenScript.kt", "SentenceBreaks.kt", "Listen
 FIELD, CLASSIFIER, CARD, ADDRESS = "AutoFillField.kt", "AutoFillClassifier.kt", "PaymentCard.kt", "AutoFillAddress.kt"
 REGIONS, PLAN, RULES, SCAN = "Regions.kt", "AutoFillPlan.kt", "AutoFillRules.kt", "CardScan.kt"
 TITLE, GUARD, TITLES = "TitleShortener.kt", "ShortTitleGuard.kt", "ShortTitles.kt"
-ICONS, IP, COUNTDOWN = "FaviconRules.kt", "IpAddress.kt", "CountdownWording.kt"
+ICONS, IP, COUNTDOWN, ASKS = "FaviconRules.kt", "IpAddress.kt", "CountdownWording.kt", "DefaultBrowserAsks.kt"
 TEXT, NUMBERS = "SwiftText.kt", "WholeNumbers.kt"
 
 # Name, file, the line as it is, the line broken.
@@ -247,6 +247,21 @@ BREAKS = [
     ("countdown: others speak as the person", COUNTDOWN, "read(answerOfAnother(it.answer))", "read(answer(it.answer))"),
     ("countdown: the record holds the late ones", COUNTDOWN, "answers.filter { it.answer == CountdownAnswer.Going }", "answers"),
     ("countdown: a whole name", COUNTDOWN, "name.splitAt { it == \" \" }.firstOrNull().orEmpty()", "name"),
+    # The default-browser reminder
+    ("reminder: it asks on the day Plain was met", ASKS, "now >= day(FixedChoices.defaultBrowserFirstAskDays, metAt, zone) && hasWaited(now)", "hasWaited(now)"),
+    ("reminder: it waits for nothing", ASKS, " && hasWaited(now)", ""),
+    ("reminder: every wait is the long one", ASKS, "if (ended == 1) FixedChoices.defaultBrowserSecondAskDays else", "if (false) FixedChoices.defaultBrowserSecondAskDays else"),
+    ("reminder: every wait is the shorter one", ASKS, "if (ended == 1) FixedChoices.defaultBrowserSecondAskDays else", "if (true) FixedChoices.defaultBrowserSecondAskDays else"),
+    ("reminder: two windows end it twice", ASKS, "        if (!hasWaited(at)) return this\n", ""),
+    ("reminder: each showing is a day", ASKS, " || seenAt != null && isSameDay(seenAt, now, zone)", ""),
+    ("reminder: it is seen before it may show", ASKS, "!mayShow(now, zone) || ", ""),
+    ("reminder: it ends within the last day", ASKS, " && !isSameDay(it, now, zone)", ""),
+    ("reminder: it never ends by itself", ASKS, "held.daysSeen >= FixedChoices.defaultBrowserAskDaysSeen", "false"),
+    ("reminder: the wait begins when it is looked at", ASKS, "return held.end(last, zone)", "return held.end(now, zone)"),
+    ("reminder: a clock set back makes the wait longer", ASKS, "minOf(it, waitFrom(now, zone))", "it"),
+    ("reminder: a clock set back makes the day of meeting later", ASKS, "minOf(metAt, now)", "metAt"),
+    ("reminder: hours, not days of the calendar", ASKS, ".toLocalDate().plusDays(days.toLong()).atStartOfDay(zone)", ".plusDays(days.toLong())"),
+    ("reminder: lost dates ask after the shorter wait", ASKS, "DefaultBrowserAsks(metAt = now, ended = 1)", "DefaultBrowserAsks(metAt = now)"),
 ]
 
 TRACE = "SmallRulesTraceTests"
@@ -258,7 +273,7 @@ TESTS = {
     CODES: PACKAGES, PAGES: PACKAGES, POPUPS: ["PagePopupsTests"], LANGUAGE: LISTENING, SCRIPT: LISTENING, BREAKS_: LISTENING, VOICE: LISTENING, LISTEN: LISTENING,
     FIELD: AUTOFILL, CLASSIFIER: AUTOFILL, CARD: AUTOFILL, ADDRESS: AUTOFILL, REGIONS: AUTOFILL, PLAN: AUTOFILL, RULES: AUTOFILL, SCAN: AUTOFILL,
     TITLE: SHORT, GUARD: SHORT, TITLES: SHORT, ICONS: ["FaviconRulesTests", TRACE], IP: ["FaviconRulesTests", TRACE],
-    TEXT: AUTOFILL + LISTENING, NUMBERS: AUTOFILL, COUNTDOWN: ["CountdownWordingTests"],
+    TEXT: AUTOFILL + LISTENING, NUMBERS: AUTOFILL, COUNTDOWN: ["CountdownWordingTests"], ASKS: ["DefaultBrowserAsksTests"],
 }
 
 if __name__ == "__main__":

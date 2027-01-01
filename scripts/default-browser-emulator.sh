@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Proves Android's own question for the default browser: what a yes, a no and "Don't ask again" do, and that it shows nothing of a private page
+# Proves Android's own question for the default browser: what a yes, a no and "Don't ask again" do, what the reminder's row does with them, and that it shows nothing of a private page
 # (docs/decisions.md, "Plain as the default browser").
 #
 #   scripts/default-browser-emulator.sh <folder>     ANDROID_SERIAL names the emulator
@@ -9,7 +9,7 @@
 set -u
 : ${ANDROID_SERIAL:?} ${ANDROID_HOME:?}
 here=${0:A:h} folder=${1:?the folder with the two APKs}
-app=com.plainbrowser.app.dev role=android.app.role.BROWSER tests=4
+app=com.plainbrowser.app.dev role=android.app.role.BROWSER tests=7
 [[ $ANDROID_SERIAL == emulator-* ]] || { print -u2 "refused: this changes the device's browser, so only on an emulator"; exit 2 }
 for file in app app-test; do [[ -f $folder/$file.apk ]] || { print -u2 "refused: no $folder/$file.apk"; exit 2 }; done
 adb() { $ANDROID_HOME/platform-tools/adb "$@" }

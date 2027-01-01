@@ -15,6 +15,9 @@ fun storeFolder(context: Context): File {
 /** For what the first frame of the next launch shows: addresses and pictures of pages, so never in a backup. */
 fun launchFolder(context: Context): File = phoneFolder(context).resolve("Launch")
 
+/** The dates of the default-browser reminder. Not in [launchFolder], which Clear History and Data empties. */
+fun reminderFile(context: Context): File = phoneFolder(context).resolve("Reminder")
+
 /** The favorites for the widget: the app writes them here and the widget reads them here. */
 fun widgetFavorites(context: Context): SharedFavoritesFile {
     MainThreadGuard.check()

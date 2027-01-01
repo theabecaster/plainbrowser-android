@@ -12,6 +12,8 @@ import android.os.SystemClock
 import android.webkit.MimeTypeMap
 import androidx.activity.result.ActivityResult
 import com.plainbrowser.core.browsercore.BackgroundWork
+import com.plainbrowser.core.browsercore.DefaultBrowserAsks
+import com.plainbrowser.core.browsercore.EarlyResult
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
@@ -45,6 +47,7 @@ import com.plainbrowser.core.storage.SharePlace
 import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
+import com.plainbrowser.core.storage.StoredBrowserAsks
 import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.marks
@@ -82,6 +85,7 @@ import com.plainbrowser.platform.android.openTasks
 import com.plainbrowser.platform.android.phoneNetwork
 import com.plainbrowser.platform.android.phoneNotesFolder
 import com.plainbrowser.platform.android.releaseMemoryWhenAsked
+import com.plainbrowser.platform.android.reminderFile
 import com.plainbrowser.platform.android.storeFolder
 import com.plainbrowser.platform.android.systemAccess
 import com.plainbrowser.platform.android.tabStateFolder
@@ -98,6 +102,7 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.UUID
 import kotlin.coroutines.resume
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
@@ -212,7 +217,19 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     }
 
     internal val launches = LaunchScreens(launch) { intervals, saved, isPrivate ->
-        LaunchScreen(intervals, saved, isPrivate, memory = { LaunchMemory(launchFolder(context)) }, decode = { ImageDecoder.decodeBitmap(ImageDecoder.createSource(it)) })
+        LaunchScreen(
+            intervals, saved, isPrivate, memory = { LaunchMemory(launchFolder(context)) }, decode = { ImageDecoder.decodeBitmap(ImageDecoder.createSource(it)) },
+            besideSearch = if (intervals === launch) readsReminder(defaultBrowser) else ({}),
+        )
+    }
+
+    /** Beside the process's own start alone: every later window finds the dates read. */
+    private fun readsReminder(browser: DefaultBrowser): () -> Unit = {
+        val asks = storedAsks().read()
+        val now = Clock.System.now()
+        // On most days the dates alone say no, and Android is not asked.
+        if (asks?.settled(now)?.mayShow(now) == true) browser.readEarly()
+        earlyAsks.give(asks)
     }
 
     private val recorder = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
@@ -295,6 +312,11 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         override val isDone get() = !lazyVisits.isInitialized() || lazyVisits.value.isAllWritten
     }
 
+    private val owedReminder = object : Owed {
+        override suspend fun write() = !lazyReminder.isInitialized() || browserReminder.write()
+        override val isDone get() = !lazyReminder.isInitialized() || browserReminder.isWritten
+    }
+
     private val owedStates = object : Owed {
         override suspend fun write(): Boolean {
             if (lazyStates.isInitialized()) lazyStates.value.flush()
@@ -317,7 +339,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         override suspend fun write() = browserServices.pool.write()
         override val isDone get() = true
     }
-    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, owedChoices, owedStates, windows.ofTabs, cookies), ::endProcess) }
+    private val quietEnd by lazy(LazyThreadSafetyMode.NONE) { QuietEnd(main, ::mainIsIdle, listOf(nobodyThere, tasks, pickers, sharedPages, workUnseen, owedVisits, owedChoices, owedReminder, owedStates, windows.ofTabs, cookies), ::endProcess) }
 
     /** A window is made in [task]. */
     internal fun windowMade(task: Int) = tasks.isBack(task)
@@ -349,6 +371,23 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal val defaultBrowser by lazy(LazyThreadSafetyMode.NONE) { DefaultBrowser(context) }
     /** Plain can be made the browser, and is not. */
     internal val offersBrowser by lazy(LazyThreadSafetyMode.NONE) { defaultBrowser.role.map { it == BrowserRole.Open }.stateIn(main, SharingStarted.Eagerly, false) }
+
+    private val lazyReminder = lazy(LazyThreadSafetyMode.NONE) {
+        BrowserReminder(
+            main, defaultBrowser.role, Clock.System::now, earlyAsks, { now -> withContext(Dispatchers.IO) { storedAsks().load(now) } },
+            { asks -> withContext(Dispatchers.IO) { storedAsks().save(asks) } },
+        )
+    }
+    internal val browserReminder by lazyReminder
+    private val earlyAsks = EarlyResult<DefaultBrowserAsks>()
+    private fun storedAsks() = StoredBrowserAsks(reminderFile(context))
+
+    private val reminderRows = HashMap<WindowID, ReminderRow>()
+
+    /** The reminder in this window's field, until [endReminder]. */
+    internal fun reminder(window: WindowID) = reminderRows.getOrPut(window) { ReminderRow(browserReminder, main) }
+
+    internal fun endReminder(window: WindowID) { reminderRows.remove(window)?.end() }
 
     private val shell by lazy(LazyThreadSafetyMode.NONE) {
         val links = OpenDoor(BuildConfig.LINK_SCHEME, BuildConfig.DEBUG)
@@ -440,6 +479,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal fun writeOwed() {
         if (lazyVisits.isInitialized()) lazyVisits.value.run { main.launch { flush() } }
         if (lazySiteChoices.isInitialized()) scope.launchBeside { siteChoices.flush() }
+        if (lazyReminder.isInitialized()) main.launch { val _ = browserReminder.write() }
     }
 
     /** One for the process: it knows the number from before any clear, also when the files open later. */

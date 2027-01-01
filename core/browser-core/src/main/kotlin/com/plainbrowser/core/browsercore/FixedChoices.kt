@@ -659,11 +659,6 @@ object FixedChoices {
      */
     const val defaultBrowserQuietAnswers = 3
     /**
-     * Someone who had Plain as the default and picked another browser gets the later asks afresh at most twice, ever. Once can be a
-     * mistake or a trial; after the second they know the way.
-     */
-    const val defaultBrowserSwitchRounds = 2
-    /**
      * The intro's default page asks the system after at most 2 trips to Settings. With the ask after the splash that is three of the
      * year's four answers, so one is left for later. A third trip still opens Settings; its return only offers the way on.
      */
@@ -692,11 +687,6 @@ object FixedChoices {
     const val defaultBrowserSecondAskDays = 14
     /** A reminder: it never stops while Plain is not the default, and once a month in an empty field is easy to pass over. */
     const val defaultBrowserAskEveryDays = 30
-    /**
-     * The second and last waits 14 calendar days after the first ended: Chrome spaces its own at least that far apart (docs/decisions.md,
-     * "Two later asks for the default browser"), and two weeks of browsing is a new reason to say yes.
-     */
-    const val defaultBrowserLastAskDays = 14
     /** An ask nobody answers ends after 3 different days on screen: seen, and passed over. */
     const val defaultBrowserAskDaysSeen = 3
     /** A day counts once the ask has been in sight for a second, so one that flashes by on the way to a page doesn't use up the days. */

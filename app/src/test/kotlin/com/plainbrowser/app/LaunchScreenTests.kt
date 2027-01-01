@@ -10,8 +10,10 @@ import com.plainbrowser.core.storage.LaunchRecord
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -54,8 +56,8 @@ class LaunchScreenTests {
 
     private fun screen(
         window: UUID? = this.window, isPrivate: Boolean = false, away: Duration = 1.minutes, memory: () -> LaunchMemory = { this.memory },
-        decode: (File) -> String? = { it.readText() }, run: (() -> Unit) -> Unit = { failure = runCatching(it).exceptionOrNull() },
-    ) = LaunchScreen(LaunchIntervals().apply { begin() }, window, isPrivate, memory, decode, left + away, run)
+        decode: (File) -> String? = { it.readText() }, besideSearch: () -> Unit = {}, run: (() -> Unit) -> Unit = { act -> runCatching(act).onFailure { failure = it } },
+    ) = LaunchScreen(LaunchIntervals().apply { begin() }, window, isPrivate, memory, decode, left + away, besideSearch, run)
 
     private fun leave(record: LaunchRecord = LaunchRecord.LastTab(hint), picture: String? = "heron's picture") {
         memory.write(window, record)
@@ -151,6 +153,43 @@ class LaunchScreenTests {
         screen.firstFrame()
         screen.keys(true)
         assertEquals(listOf("launch.firstFrame", "launch searchOverLastTab"), ended)
+    }
+
+    /** What the search needs is read where a search opens, and nowhere else. A failure there is the search's alone. */
+    @Test fun whatTheSearchNeedsIsReadForASearch() {
+        fun reads(away: Duration = 1.minutes, isPrivate: Boolean = false): Int {
+            var reads = 0
+            val screen = screen(away = away, isPrivate = isPrivate, besideSearch = { reads++ })
+            if (reads > 0) assertTrue(screen.opensToSearch)
+            return reads
+        }
+        assertEquals("no record", 1, reads())
+        leave()
+        assertEquals("the last tab", 0, reads())
+        assertEquals("over the last tab", 1, reads(FixedChoices.freshSearchAfter))
+        assertEquals(0, reads(isPrivate = true))
+        leave(LaunchRecord.Private)
+        assertEquals(0, reads())
+        leave(LaunchRecord.Search)
+        assertTrue(screen(besideSearch = { error("no dates") }).opensToSearch)
+    }
+
+    /** A start never pays with its picture for what the search reads. */
+    @Test fun thePictureComesWhileTheSearchsReadHangs() {
+        val end = CountDownLatch(1)
+        try { assertEquals("heron's picture", pictureBeside { end.await() }) } finally { end.countDown() }
+    }
+
+    @Test fun thePictureComesWhenTheSearchsReadFails() = assertEquals("heron's picture", pictureBeside { error("no dates") })
+
+    /** In time or late, as a slow machine has it. Null: it never came. */
+    private fun pictureBeside(read: () -> Unit): String? {
+        leave()
+        val there = CompletableFuture<String>()
+        val screen = screen(away = FixedChoices.freshSearchAfter, besideSearch = read, run = { act -> val _ = thread { runCatching(act).onFailure { failure = it } } })
+        assertTrue(screen.opensToSearch)
+        screen.picture { val _ = there.complete(it) }?.let(there::complete)
+        return try { there.get(10, TimeUnit.SECONDS) } catch (_: TimeoutException) { null }
     }
 
     /** A field that gets the keys late makes the one time longer and not the other. */

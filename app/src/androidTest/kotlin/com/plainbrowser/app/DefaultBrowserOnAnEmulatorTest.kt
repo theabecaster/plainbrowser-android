@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
@@ -12,11 +13,14 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.DefaultBrowserAsks
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.androidQuestionShortest
 import com.plainbrowser.platform.android.BrowserRole
 import com.plainbrowser.platform.android.browserRoleQuestion
 import kotlin.math.abs
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -93,10 +97,7 @@ class DefaultBrowserOnAnEmulatorTest {
     @Test fun aYesMakesPlainTheBrowser() {
         ask()
         questionIsThere()
-        val ours = waitFor { nodes(automation.rootInActiveWindow).firstOrNull { it.className == "android.widget.RadioButton" && !it.isChecked } }
-        checkNotNull(generateSequence(ours) { it.parent }.firstOrNull { it.isClickable }) { "Plain is not in the list" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-        press("button1")
-        backInPlain()
+        chooses()
         eventually("Plain is the browser") { true.takeIf { role == BrowserRole.Held } }
         assertEquals(context.packageName, holder())
         val link = Intent(Intent.ACTION_VIEW, "https://example.com/".toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -155,6 +156,86 @@ class DefaultBrowserOnAnEmulatorTest {
         backInPlain()
     }
 
+    private fun chooses() {
+        val ours = waitFor { nodes(automation.rootInActiveWindow).firstOrNull { it.className == "android.widget.RadioButton" && !it.isChecked } }
+        checkNotNull(generateSequence(ours) { it.parent }.firstOrNull { it.isClickable }) { "Plain is not in the list" }.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        press("button1")
+        backInPlain()
+    }
+
+    private fun named(name: String) = nodes(automation.rootInActiveWindow).firstOrNull { it.viewIdResourceName == name }
+    private fun tap(name: String) = assertTrue(name, checkNotNull(waitFor { named(name) }) { "no $name: ${shown()}" }.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    private fun isGone(name: String) = checkNotNull(waitFor { true.takeIf { named(name) == null } }) { "$name is still there" }
+
+    /** The field of an empty tab, for a person who met Plain so many days ago. */
+    private fun openField(days: Int = 3) {
+        val reminder = (context.applicationContext as PlainApplication).services.browserReminder
+        eventually("the dates are read") { true.takeIf { reminder.asks != null } }
+        window.clearForPage()
+        onMain { reminder.asks = DefaultBrowserAsks(metAt = Clock.System.now() - days.days) }
+        val _ = window.field
+        eventually("the field is open") { true.takeIf { window.isInField } }
+    }
+
+    /** The row leads to the question; the field waits for the answer, and a day counts once the row was seen for a second. */
+    @Test fun theRemindersRowSaysTheAnswer() {
+        openField(days = 0)
+        nothingMore()
+        assertEquals("not on the first day", null, named(ROW))
+        openField()
+        checkNotNull(waitFor { named(ROW) }) { shown() }
+        val reminder = (context.applicationContext as PlainApplication).services.browserReminder
+        eventually("today counts") { true.takeIf { reminder.asks?.daysSeen == 1 } }
+        tap(ROW)
+        questionIsThere()
+        press("button2")
+        backInPlain()
+        isGone(ROW)
+        assertEquals(1 to true, onMain { reminder.asks?.ended to window.isInField })
+        openField()
+        tap("$ROW.close")
+        isGone(ROW)
+        assertTrue("the field stays", onMain { window.isInField })
+        openField()
+        tap(ROW)
+        questionIsThere()
+        chooses()
+        checkNotNull(waitFor { named("$ROW.done") }) { shown() }
+        assertEquals(context.packageName, holder())
+        assertEquals(0 to true, onMain { reminder.asks?.ended to window.isInField })
+        openField()
+        nothingMore()
+        assertEquals("Plain is the browser", null, named(ROW) ?: named("$ROW.done"))
+    }
+
+    /** Another Activity takes the window's place while the question stands, as a turn or an unfolding may bring it. */
+    @Test fun theAnswerIsSaidInTheRowOfTheNextActivity() {
+        openField()
+        tap(ROW)
+        questionIsThere()
+        val old = window
+        window = old.madeAnew()
+        checkNotNull(waitFor { button("button2") }) { "the question went with the Activity: ${inFront()}, ${shown()}" }
+        chooses()
+        checkNotNull(waitFor { named("$ROW.done") }) { shown() }
+        assertEquals(context.packageName to true, holder() to onMain { window.isInField })
+    }
+
+    /** The same Activity makes another screen, as for another size of text. */
+    @Test fun theAnswerIsSaidInTheRowOfTheNextScreen() {
+        openField()
+        tap(ROW)
+        questionIsThere()
+        onMain {
+            val screen = window.screen
+            window.onConfigurationChanged(Configuration(window.resources.configuration).apply { fontScale += 0.1f })
+            assertTrue("another screen", screen !== window.screen)
+        }
+        chooses()
+        checkNotNull(waitFor { named("$ROW.done") }) { shown() }
+        assertEquals(context.packageName to true, holder() to onMain { window.isInField })
+    }
+
     private fun showPage(isPrivate: Boolean = true) {
         if (isPrivate) window.goPrivate()
         window.clearForPage()
@@ -173,5 +254,6 @@ class DefaultBrowserOnAnEmulatorTest {
     private companion object {
         /** A dialog darkens what is behind it. */
         const val SHADED = 40
+        const val ROW = "focus.defaultBrowser"
     }
 }

@@ -168,7 +168,7 @@ internal class AddressField(context: Context, private val barHeight: Int, privat
         addView(it, LayoutParams(1, 1))
     }
 
-    private fun say(words: String) {
+    fun say(words: String) {
         voice.contentDescription = words
         voice.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
     }

@@ -42,7 +42,8 @@ internal interface SearchPlaces {
 internal class WindowSearch(
     private val window: WindowID, private val isPrivate: () -> Boolean, private val store: () -> TabStore, private val scope: CoroutineScope,
     read: suspend (ProfileID, String) -> AddressBarCandidates?, private val readAhead: suspend (ProfileID) -> Unit, private val places: SearchPlaces,
-    private val folding: CoroutineDispatcher = Dispatchers.Default, private val answer: (FoundRows) -> Unit,
+    private val folding: CoroutineDispatcher = Dispatchers.Default, private val reminder: ReminderRow? = null,
+    private val answer: (FoundRows) -> Unit,
 ) : SearchSource {
     private val local = LocalPages(scope, read)
     private var tabs: OpenTabRows? = null
@@ -54,15 +55,18 @@ internal class WindowSearch(
     /** Null: the answer for [typed] is on its way. */
     private var pages: List<AddressBarSuggestion>? = null
 
-    override fun opened(): List<SearchRow> {
+    override val untyped get() = listOfNotNull(reminder?.row) + untypedOfBuild()
+
+    override fun opened(comesBack: Boolean) {
+        hasLeft = false
         follow()
+        reminder?.opened(comesBack)
         val profile = store().profileID(window)
         ahead?.cancel()
         ahead = scope.launch {
             // A database that cannot be read has no pages: the search says so.
             try { readAhead(profile) } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { }
         }
-        return untypedOfBuild()
     }
 
     /** The stored tabs were read, and another store has them. */
@@ -83,6 +87,7 @@ internal class WindowSearch(
     }
 
     override fun find(typed: String) {
+        reminder?.over()
         this.typed = typed
         pages = null
         matches = Signposter.interval(Signposts.tabSearchMatch) { tabs?.matches(typed).orEmpty() }
@@ -109,6 +114,20 @@ internal class WindowSearch(
     }
 
     override fun closed() {
+        // The view tells of its field only once the next one may have it.
+        if (!hasLeft) reminder?.fieldClosed()
+        stopAll()
+    }
+
+    private var hasLeft = false
+
+    /** The window's view goes, with its Activity or for another one in it, and its field may come back in another one. */
+    fun end() {
+        hasLeft = true
+        stopAll()
+    }
+
+    private fun stopAll() {
         stop()
         ahead?.cancel()
         ahead = null
@@ -120,6 +139,11 @@ internal class WindowSearch(
 
     override fun pick(row: SearchRow, typed: String?): Boolean {
         when (row) {
+            // The field waits for the way back.
+            is SearchRow.DefaultBrowser -> {
+                reminder?.picked()
+                return false
+            }
             is SearchRow.OpenTab -> return switchTo(row.tab)
             is SearchRow.Suggested -> when (val it = row.suggestion) {
                 // A private tab teaches the field nothing.
@@ -129,6 +153,8 @@ internal class WindowSearch(
         }
         return true
     }
+
+    override fun dismiss(row: SearchRow) { if (row is SearchRow.DefaultBrowser) reminder?.dismissed() }
 
     private enum class Switched { Gone, Here, Window }
 

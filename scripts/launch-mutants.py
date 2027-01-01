@@ -71,7 +71,12 @@ SHOWN = [
     ("the last tab waits for keys", SCREEN, "!opensToSearch || isTyping", "isTyping"),
     ("ready before the first frame", SCREEN, "        if (!isDrawn) return\n", ""),
     ("a late picture never comes", SCREEN, "            late(it)\n", ""),
-    ("a memory that fails ends the app", SCREEN, "catch (_: Exception)", "catch (_: IllegalMonitorStateException)"),
+    ("a memory that fails ends the app", SCREEN, "catch (_: Exception) {\n                // A memory", "catch (_: IllegalMonitorStateException) {\n                // A memory"),
+    ("a start to the last tab reads for the search", SCREEN, "LaunchRules.opening(hint, now) != OpeningScreen.LastTab) run {", "true) run {"),
+    ("the picture waits for what the search reads", SCREEN, "OpeningScreen.LastTab) run {", "OpeningScreen.LastTab) {"),
+    ("the search's read that fails ends the app", SCREEN, "try { besideSearch() } catch (_: Exception) { }", "besideSearch()"),
+    ("a search reads nothing beside it", SCREEN, "try { besideSearch() } catch (_: Exception) { }", ""),
+    ("a private window reads for the search", SCREEN, "said != LaunchRecord.Private && ", ""),
     ("a failure is waited for", SCREEN, "            decoded.give(found)\n        }", "            if (found != null) decoded.give(found)\n        }"),
     ("any tab counts as the picture's", SCREEN, "hint != null && hint.tabID == tab", "hint != null"),
 ]

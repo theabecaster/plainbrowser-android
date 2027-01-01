@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.TextPaint
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +18,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
 import com.plainbrowser.core.browsercore.OpenTabSearch
 import com.plainbrowser.testing.phone.PhoneSettings
+import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.Spacing
+import com.plainbrowser.ui.designsystem.TextStyle
+import com.plainbrowser.ui.designsystem.typeface
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.util.UUID
 import kotlin.math.abs
@@ -34,6 +39,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SearchRowsTest {
     private val picks = ArrayList<SearchRow>()
+    private val closes = ArrayList<SearchRow>()
 
     private fun page(name: String, title: String? = "About $name", isFavorite: Boolean = false, isSaved: Boolean = false) =
         SearchRow.Suggested(AddressBarSuggestion.Page("https://www.$name.com/path", title, isFavorite, isSaved))
@@ -43,16 +49,16 @@ class SearchRowsTest {
         SearchRow.OpenTab(OpenTabSearch.Candidate(tab, "https://www.heron.com/", "Herons", Instant.fromEpochSeconds(0), isElsewhere))
 
     private fun showing(
-        fontScale: Float = 1f, language: String = "en", high: Int = 300, isDark: Boolean = false, isPrivate: Boolean = false, test: (SearchRows) -> Unit,
+        fontScale: Float = 1f, language: String = "en", high: Int = 300, isDark: Boolean = false, isPrivate: Boolean = false, wide: Int = 360, test: (SearchRows) -> Unit,
     ) = inWindow { activity ->
         val rows = onMain {
             val context = activity.looking(isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language)
             val density = context.resources.displayMetrics.density
-            SearchRows(context) { picks += it }.also { list ->
+            SearchRows(context, { closes += it }) { picks += it }.also { list ->
                 val place = FrameLayout(context)
                 // The window turns round for a language only as a whole.
                 place.layoutDirection = context.resources.configuration.layoutDirection
-                place.addView(list, FrameLayout.LayoutParams((360 * density).roundToInt(), (high * density).roundToInt()).apply { topMargin = (100 * density).roundToInt() })
+                place.addView(list, FrameLayout.LayoutParams((wide * density).roundToInt(), (high * density).roundToInt()).apply { topMargin = (100 * density).roundToInt() })
                 activity.setContentView(place)
             }
         }
@@ -147,7 +153,7 @@ class SearchRowsTest {
         try {
             modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_NO)
             val (usual, coal) = onMain {
-                listOf(activity, activity.withPrivateLook(true)).map { SearchRows(it) { row -> picks += row } }.also { lists ->
+                listOf(activity, activity.withPrivateLook(true)).map { SearchRows(it, {}) { row -> picks += row } }.also { lists ->
                     val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
                     for (list in lists) column.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
                     activity.setContentView(column)
@@ -208,6 +214,109 @@ class SearchRowsTest {
         onMain { list.show(listOf(page("egret"))); list.show(listOf(page("heron"))) }
         frames(3)
         assertEquals(1, onMain { list.all.size })
+    }
+
+    private val reminds = SearchRow.DefaultBrowser(isDone = false)
+    private val isDefault = SearchRow.DefaultBrowser(isDone = true)
+    private fun SuggestionRow.close() = (0 until childCount).map(::getChildAt).singleOrNull { it.isShown }
+
+    /** Its words are all there in every language and size, beside its Close, and the answer moves nothing. */
+    @Test
+    fun theReminderShowsAllItsWordsAndIsAsTallWithTheAnswer() {
+        for (language in listOf("en", "es", "ar")) for (scale in listOf(1f, 1.3f, 2f)) showing(scale, language, high = 500) { list ->
+            val at = "$language at $scale"
+            list.put(reminds)
+            val row = onMain { list.row(0) }
+            val asks = row.drawn()
+            val close = checkNotNull(onMain { row.close() }) { at }
+            assertEquals("$at, what the finger has", row.dp(Metrics.tapTarget), close.width.toFloat(), 1f)
+            assertEquals(at, if (language == "ar") 0 else row.width - close.width, close.left)
+            val ink = asks.ink(close.left until close.right)!!
+            assertEquals("$at, the sign of Close", row.dp(13f), ink.width().toFloat(), row.dp(4f))
+            val fromEnd = if (language == "ar") ink.exactCenterX() else row.width - ink.exactCenterX()
+            assertEquals("$at, seen in the middle of 44 that stand 4 from the end", row.dp(4f + 44f / 2), fromEnd, 1f)
+            val words = asks.ink(if (language == "ar") close.right until row.width else 0 until close.left)!!
+            assertTrue("$at, over and under the words: $words in ${row.height}", words.top >= row.dp(4f) && words.bottom <= row.height - row.dp(4f))
+            val free = if (language == "ar") words.left else row.width - words.right
+            assertTrue("$at, the words end 4 before those 44: $free", free >= row.dp(52f) - 1f)
+            val high = row.height
+            if (language == "en" && scale == 1f) assertEquals("$at, a title over two lines that stand 18 apart", row.dp(20f + 2f + 18f + 15f + 2 * 5f), high.toFloat(), row.dp(1f))
+            list.put(isDefault)
+            assertSame("$at, one row", row, onMain { list.row(0) })
+            assertEquals("$at, the answer", high, row.height)
+            assertEquals("$at, no Close", null, onMain { row.close() })
+            assertTrue("$at, other words", !asks.sameAs(row.drawn()))
+            // The view is used again for a page, which has no Close and its usual height.
+            onMain { list.clear() }
+            list.put(page("heron"))
+            assertSame("$at, used again", row, onMain { list.row(0) })
+            assertEquals(at, null, onMain { row.close() })
+            if (scale == 1f) assertEquals(at, row.dp(52f), row.height.toFloat(), 0.6f)
+        }
+    }
+
+    /** The widths are the screens'; the list lies in from both edges. */
+    @Test
+    fun theReminderLeavesNoShortWordAlone() {
+        for ((language, two) in listOf("en" to "blocking on.", "es" to "bloqueo activado.")) for (scale in listOf(1f, 1.3f)) for (wide in listOf(360, 384, 402, 411, 430)) showing(scale, language, high = 500, wide = wide - 2 * Spacing.s.toInt()) { list ->
+            for (shown in listOf(reminds, isDefault)) {
+                list.put(shown)
+                val row = onMain { list.row(0) }
+                val picture = row.drawn()
+                val words = row.dp(46f).toInt() until row.width - row.dp(52f).toInt()
+                val end = picture.ink(words)!!.bottom
+                val last = Bitmap.createBitmap(picture, 0, end - row.dp(8f).toInt(), picture.width, row.dp(8f).toInt()).ink(words)!!
+                val lastTwo = TextPaint().apply { textSize = row.dp(TextStyle.Footnote.sp * scale); typeface = TextStyle.Footnote.typeface }.measureText(two)
+                val at = "$language at $scale, $wide wide: the last line has ${last.width()}, its last two words $lastTwo"
+                assertTrue(at, last.width() > lastTwo - row.dp(3f))
+                // The iPhone's own break: "... in Plain, with / blocking on."
+                if (shown == reminds && language == "en" && scale == 1f && wide == 402) assertEquals(at, lastTwo, last.width().toFloat(), row.dp(3f))
+            }
+        }
+    }
+
+    @Test
+    fun theReminderIsTakenAndClosedEachByItself() = showing { list ->
+        list.put(reminds)
+        val row = onMain { list.row(0) }
+        list.finger(row.height / 2f, row.height / 2f)
+        eventually("taken", listOf<SearchRow>(reminds) to 0) { picks.toList() to closes.size }
+        val close = onMain { row.close()!! }
+        list.finger(row.height / 2f, row.height / 2f, x = close.left + close.width / 2f)
+        eventually("closed", 1 to listOf<SearchRow>(reminds)) { picks.size to closes.toList() }
+        list.put(isDefault)
+        list.finger(row.height / 2f, row.height / 2f)
+        frames(5)
+        assertEquals("the answer leads nowhere", 1 to 1, onMain { picks.size to closes.size })
+    }
+
+    /** Also with the largest text, where the sentence is not drawn. */
+    @Test
+    fun theReminderIsReadWhole() = showing(fontScale = 2f) { list ->
+        list.put(reminds)
+        val asks = onMain { list.row(0).createAccessibilityNodeInfo() }
+        assertEquals("Set as Default Browser, Open links from every app in Plain, with blocking on.", asks.text.toString())
+        assertEquals("focus.defaultBrowser" to true, asks.viewIdResourceName to asks.isClickable)
+        val close = onMain { list.row(0).close()!!.createAccessibilityNodeInfo() }
+        assertEquals("Close" to "focus.defaultBrowser.close", close.contentDescription to close.viewIdResourceName)
+        list.put(isDefault)
+        val done = onMain { list.row(0).createAccessibilityNodeInfo() }
+        assertEquals("Plain is your default, Links from every app open here, with blocking on.", done.text.toString())
+        assertEquals("focus.defaultBrowser.done" to false, done.viewIdResourceName to done.isClickable)
+    }
+
+    /** A day counts only for a row of which more than half is there to be seen. */
+    @Test
+    fun halfOfTheReminderIsInSightOrItIsNot() = showing(high = 100) { list ->
+        list.put(page("heron"))
+        assertEquals(false, onMain { list.showsReminder })
+        list.put(*(listOf(reminds) + many(page("heron"))).take(8).toTypedArray())
+        list.settled(8)
+        val half = onMain { list.row(0).height / 2 }
+        var told = 0
+        onMain { list.moved = { told++ } }
+        for ((y, isSeen) in listOf(half - 2 to true, half + 2 to false, 0 to true)) assertEquals("$y", isSeen, onMain { list.scrollTo(0, y); list.showsReminder })
+        assertEquals("each step is told", 3, told)
     }
 
     /** What stays at its place keeps its row and is never touched. What changes only fades, where it is, and a place never has more or less than one row's worth of ink. */
@@ -306,9 +415,9 @@ class SearchRowsTest {
         }
     }
 
-    private fun SearchRows.finger(from: Float, to: Float, steps: Int = 8) = onMain {
+    private fun SearchRows.finger(from: Float, to: Float, steps: Int = 8, x: Float = width / 2f) = onMain {
         val down = SystemClock.uptimeMillis()
-        fun tell(action: Int, y: Float, at: Long) = MotionEvent.obtain(down, at, action, width / 2f, y, 0).also { dispatchTouchEvent(it); it.recycle() }
+        fun tell(action: Int, y: Float, at: Long) = MotionEvent.obtain(down, at, action, x, y, 0).also { dispatchTouchEvent(it); it.recycle() }
         tell(MotionEvent.ACTION_DOWN, from, down)
         if (to != from) for (step in 1..steps) tell(MotionEvent.ACTION_MOVE, from + (to - from) * step / steps, down + 8L * step)
         tell(MotionEvent.ACTION_UP, to, down + 8L * steps + 8)

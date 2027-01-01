@@ -2405,6 +2405,15 @@ How `HeldPopups` works here:
   shows takes the window's focus, so a no without a loss of focus opens the list (`QuestionWatch`, for all of Android's questions). So does a no within 300 ms (`androidQuestionShortest`): nobody answers so fast, and a silent answer can take the focus for a moment. A phone that cannot ask at all opens it at once. Nothing of it is remembered.
 - **The role is read again whenever a window is used again and after each answer,** off the main thread (`DefaultBrowser`): Android tells nobody that it changed.
 - **Android's list lies in Plain's own task,** so Back leads to Plain.
+- **The reminder is a row in the empty field** (`ReminderRow`): after one day, again 14 days after the first one has ended, then every 30 days, in days of the calendar (`DefaultBrowserAsks`). It stands in an empty regular tab and in the
+  search that a start opens, never in private and never in a field opened from a page. Its dates are the app's, for every window and profile, in a small file that Clear History and Data leaves (`StoredBrowserAsks`). Without that file the days begin; one that
+  cannot be read whole is written anew with the longest wait, so that no ask comes sooner than its dates said. What cannot be written is kept for the next change and for the next window that leaves.
+  The last two words of its sentence are drawn with a no-break space between them, so no short word is left alone on the last line.
+- **The row is decided as the field opens and from then on only taken away,** so that none comes under a finger. A start that opens the search reads the dates, and the role where they allow the reminder, on a thread
+  of its own. Neither the first frame nor the picture in it waits for that: what is read later shows at the next opening.
+- **An ask ends with its Close, with Android's question or list before the person, or after the last day on which it was seen,** and its row leaves every window. A question that reached nobody ends nothing, and neither does the one that Settings asks. A day counts when more than half of the row was in sight for a second
+  without a break: in a window in use, in a search that stands open, with nothing over it. While Plain is the default the asks begin anew.
+- **The answer stands in the same row, which is as tall with it,** until something is typed or the field closes. It belongs to the window and outlives its Activity: a turn, an unfolding or another size of text may come while the question stands. A no takes the row away without a word.
 
 ## 2026-12-31: The clock over a page (SH-163)
 

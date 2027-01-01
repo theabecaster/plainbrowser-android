@@ -1,14 +1,19 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.AddressBarSuggestion
+import com.plainbrowser.core.browsercore.DefaultBrowserAsks
+import com.plainbrowser.core.browsercore.EarlyResult
 import com.plainbrowser.core.browsercore.PageCandidate
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.storage.AddressBarCandidates
+import com.plainbrowser.platform.android.BrowserRole
 import com.plainbrowser.ui.shell.FoundRows
 import com.plainbrowser.ui.shell.SearchRow
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +21,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.coroutines.CoroutineContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,10 +52,23 @@ class WindowSearchTests {
         override fun windowIsGone() { asked += "gone" }
     }
 
+    private val role = MutableStateFlow<BrowserRole?>(BrowserRole.Open)
+    private val reminder = BrowserReminder(CoroutineScope(Dispatchers.Unconfined), role, Clock.System::now, EarlyResult(), { DefaultBrowserAsks(metAt = it - 3.days) }, {}).apply { begin() }
+    private val row = ReminderRow(reminder, CoroutineScope(Dispatchers.Unconfined)) { awaitCancellation() }.apply { attach(object : ReminderPlaces {
+        override val isRegular get() = !isPrivate
+        override val isFreshSearch get() = false
+        override val isEmpty get() = true
+        override val isInSight get() = true
+        override fun changed() { asked += "other rows" }
+        override fun ask() = BrowserQuestion.Way.Question.also { asked += "asks" }
+        override fun openList() = false
+        override fun isDone() = Unit
+    }) }
+
     private val search = WindowSearch(here, { isPrivate }, { store }, CoroutineScope(Dispatchers.Unconfined), { _, typed ->
         try { slow?.await() } catch (stopped: CancellationException) { cut += typed; throw stopped }
         AddressBarCandidates(listOf(PageCandidate("https://$typed.example/", null, 1.0, isFavorite = false)), emptyList(), emptyList())
-    }, { ahead(it) }, places, Dispatchers.Unconfined) { told += it }
+    }, { ahead(it) }, places, Dispatchers.Unconfined, row) { told += it }
 
     private fun tab(name: String, window: WindowID = here, isPrivate: Boolean = false) = store.open(url = "https://$name.example/", title = name, window = window, isPrivate = isPrivate)
     private fun FoundRows.said() = "$typed: ${tabs.map { it.candidate.title }} ${suggestions.map { (it as AddressBarSuggestion.Page).url }}"
@@ -58,7 +78,7 @@ class WindowSearchTests {
     @Test fun aTextIsAnsweredWithTabsAndPages() {
         tab("heron")
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         assertEquals(listOf("her: [heron] [https://her.example/]"), told.map { it.said() })
     }
@@ -67,7 +87,7 @@ class WindowSearchTests {
     @Test fun aTabThatClosesTakesItsRowAway() {
         val heron = tab("heron")
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         slow = CompletableDeferred()
         search.find("her")
         store.close(heron)
@@ -78,11 +98,60 @@ class WindowSearchTests {
         assertEquals(listOf("her: [] [https://her.example/]", "her: [herring] [https://her.example/]"), told.map { it.said() })
     }
 
+    @Test fun theReminderStandsThereUntilSomethingIsTyped() {
+        val reminds = SearchRow.DefaultBrowser(isDone = false)
+        search.opened(comesBack = false)
+        assertEquals(listOf(reminds), search.untyped)
+        search.find("her")
+        search.stop()
+        assertEquals(emptyList<SearchRow>(), search.untyped)
+        search.closed()
+        isPrivate = true
+        search.opened(comesBack = false)
+        assertEquals(emptyList<SearchRow>(), search.untyped)
+    }
+
+    /** Its view goes, and the next one shows the same rows. */
+    @Test fun theReminderOutlivesTheViewOfItsField() {
+        search.opened(comesBack = false)
+        search.end()
+        reminder.end()
+        search.opened(comesBack = true)
+        assertEquals("that ask is over", emptyList<SearchRow>(), search.untyped)
+        search.closed()
+        role.value = BrowserRole.Held
+        role.value = BrowserRole.Open
+        search.opened(comesBack = false)
+        search.end()
+        search.closed()
+        assertEquals("the view that went closes the field of no other", 1, search.untyped.size)
+        search.opened(comesBack = true)
+        search.closed()
+        assertEquals(0, search.untyped.size)
+    }
+
+    @Test fun theRemindersRowKeepsTheField() {
+        val reminds = SearchRow.DefaultBrowser(isDone = false)
+        search.opened(comesBack = false)
+        assertFalse(search.pick(reminds, null))
+        assertEquals(listOf("asks"), asked)
+        search.closed()
+        assertEquals(emptyList<SearchRow>(), search.untyped)
+        search.opened(comesBack = false)
+        assertEquals("nobody knows that the question was seen", listOf(reminds), search.untyped)
+    }
+
+    @Test fun itsCloseTakesTheReminderAway() {
+        search.opened(comesBack = false)
+        search.dismiss(SearchRow.DefaultBrowser(isDone = false))
+        assertEquals(listOf("other rows") to emptyList<SearchRow>(), asked to search.untyped)
+    }
+
     @Test fun theIndexIsReadAheadAsTheFieldOpensAndNobodyWaitsForIt() {
         val read = ArrayList<ProfileID>()
         val ends = CompletableDeferred<Unit>()
         ahead = { read += it; ends.await() }
-        search.opened()
+        search.opened(comesBack = false)
         assertEquals(listOf(store.profileID(here)), read)
         search.find("her")
         assertEquals(1, told.size)
@@ -91,17 +160,17 @@ class WindowSearchTests {
     @Test fun aReadingAheadEndsWithTheFieldAndMayFail() {
         var stopped = 0
         ahead = { try { CompletableDeferred<Unit>().await() } finally { stopped++ } }
-        search.opened()
+        search.opened(comesBack = false)
         search.closed()
         assertEquals(1, stopped)
         ahead = { error("no file") }
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         assertEquals(1, told.size)
     }
 
     @Test fun afterTheFieldHasClosedNothingIsTold() {
-        search.opened()
+        search.opened(comesBack = false)
         slow = CompletableDeferred()
         search.find("her")
         search.closed()
@@ -114,7 +183,7 @@ class WindowSearchTests {
 
     @Test fun thePagesOfTheTextBeforeAreNotToldForTheNext() {
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         search.find("he")
         slow = CompletableDeferred()
         search.find("her")
@@ -126,7 +195,7 @@ class WindowSearchTests {
     }
 
     @Test fun anEmptiedFieldIsToldNothing() {
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         told.clear()
         search.stop()
@@ -142,7 +211,7 @@ class WindowSearchTests {
         val search = WindowSearch(here, { false }, { store }, CoroutineScope(Dispatchers.Unconfined + job), { _, _ -> null }, {}, places, never) { told += it }
         tab("heron")
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         store = TabStore()
         val _ = store.addWindow(here)
         tab("heron")
@@ -155,7 +224,7 @@ class WindowSearchTests {
 
     /** At a launch the field opens before the stored tabs are read. */
     @Test fun theStoredTabsAreOfferedOnceTheyAreRead() {
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         store = TabStore()
         val _ = store.addWindow(here)
@@ -166,7 +235,7 @@ class WindowSearchTests {
     }
 
     @Test fun aPageIsLearnedForWhatWasTyped() {
-        search.opened()
+        search.opened(comesBack = false)
         assertTrue(search.pick(page(), "her"))
         assertTrue(search.pick(page(), null))
         assertTrue(search.pick(SearchRow.Suggested(AddressBarSuggestion.Search("heron nest")), "her"))
@@ -175,7 +244,7 @@ class WindowSearchTests {
 
     @Test fun aPrivateFieldTeachesNothing() {
         isPrivate = true
-        search.opened()
+        search.opened(comesBack = false)
         assertTrue(search.pick(page(), "her"))
         assertEquals(listOf("load https://heron.example/ for null"), asked)
     }
@@ -183,7 +252,7 @@ class WindowSearchTests {
     @Test fun aTabRowShowsItsTabAndAnEmptyOneGoes() {
         val heron = tab("heron")
         val empty = store.open(window = here)
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         assertTrue(search.pick(row(), "her"))
         assertEquals(heron, store.selectedTabID(here))
@@ -199,7 +268,7 @@ class WindowSearchTests {
     @Test fun aTabThatIsGoneBumpsAndTheFieldStays() {
         val heron = tab("heron")
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         val row = row()
         store.close(heron)
@@ -211,7 +280,7 @@ class WindowSearchTests {
     @Test fun aTabThatIsNotOfferedAnyMoreBumpsToo() {
         val heron = tab("heron")
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         val row = row()
         store.select(heron)
@@ -224,7 +293,7 @@ class WindowSearchTests {
         val heron = tab("heron", there)
         tab("front", there)
         tab("front")
-        search.opened()
+        search.opened(comesBack = false)
         search.find("her")
         live += there
         assertTrue(search.pick(row(), "her"))

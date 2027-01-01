@@ -1099,7 +1099,9 @@ class BrowserScreenTest {
         /** Off: the test answers. */
         var answers = true
         fun page(name: String) = AddressBarSuggestion.Page("https://$name.example/", null, isFavorite = false)
-        override fun opened() = emptyList<SearchRow>().also { asked += "opened" }
+        override var untyped = emptyList<SearchRow>()
+        override fun opened(comesBack: Boolean) { asked += "opened" }
+        override fun dismiss(row: SearchRow) { asked += "dismiss ${row.identity}" }
         override fun find(typed: String) {
             asked += "find $typed"
             if (answers) screen.found(FoundRows(typed, emptyList(), listOf(page("heron"), page("egret")) + List(more) { page("bird$it") }))
@@ -1117,6 +1119,75 @@ class BrowserScreenTest {
         screen.awaitSearch()
         eventually("the keys", true) { screen.isFieldFocused }
         test(screen, source)
+    }
+
+    /** The source says when its rows are others, and a typed text keeps its own. */
+    @Test
+    fun otherRowsUnderTheUntouchedFieldComeWhenTheyAreTold() = finding { screen, source ->
+        val reminds = SearchRow.DefaultBrowser(isDone = false)
+        onMain { source.untyped = listOf(reminds); screen.untypedChanged() }
+        eventually("the reminder", listOf<SearchRow>(reminds) to true) { screen.list.shown to screen.showsReminder }
+        typing(screen, "h")
+        onMain { source.untyped = listOf(SearchRow.DefaultBrowser(isDone = true)); screen.untypedChanged() }
+        frames(3)
+        assertEquals(false to false, onMain { screen.list.shown.any { it is SearchRow.DefaultBrowser } to screen.showsReminder })
+    }
+
+    /** Each turn is told once: in a search that stands open and is held by nobody, the row is in sight. */
+    @Test
+    fun theReminderIsInSightInASearchThatStandsOpen() = inScreen { screen, _ ->
+        val told = ArrayList<Boolean>()
+        onMain {
+            screen.source = Source(screen, 0).also { it.untyped = listOf(SearchRow.DefaultBrowser(isDone = false)) }
+            screen.show(ChromeState(hasTab = true), PillPage())
+            screen.reminderSightChanged = { told += screen.showsReminder }
+            screen.focusField()
+            assertFalse("it is still on its way", screen.showsReminder)
+        }
+        eventually("it stands open", listOf(true)) { told.toList() }
+        onMain {
+            screen.backHeld(0.5f)
+            assertEquals("it is held", listOf(true, false), told)
+            screen.backCancelled()
+        }
+        eventually("it is let go", listOf(true, false, true)) { told.toList() }
+        onMain {
+            for (isUnder in listOf(true, false)) screen.isUnderGallery = isUnder
+            assertEquals("the tab gallery lay over it", listOf(true, false, true, false, true), told)
+            repeat(2) { told.removeAt(told.lastIndex) }
+            assertTrue(screen.back())
+            assertEquals("it closes", listOf(true, false, true, false), told)
+        }
+        // Asked for again in the same turn it would not have moved, and stand open at once.
+        frames(3)
+        onMain {
+            screen.focusField()
+            assertEquals("it comes back from halfway", 4, told.size)
+        }
+        eventually("and stands open again", 5 to true) { told.size to told.last() }
+    }
+
+    /** What lies over the field hides the row until it has gone altogether. */
+    @Test
+    fun theReminderIsInSightOnceTheSheetOverItHasGone() {
+        val begins = { values: WindowValues ->
+            values.address = FieldText("", 0, 0)
+            values.sheet = OpenSheet(BrowserScreen.SHEET, "Large")
+        }
+        inScreen(isFirstFrameDrawn = false, begins = begins) { screen, frame ->
+            val told = ArrayList<Boolean>()
+            onMain {
+                screen.source = Source(screen, 0).also { it.untyped = listOf(SearchRow.DefaultBrowser(isDone = false)) }
+                // By the sheet itself: the layout that the soft keyboard brings would tell it too, and beside a keyboard of keys there is none.
+                screen.reminderSightChanged = { told += screen.showsReminder && screen.sheet.visibility == View.GONE && !screen.isInLayout }
+                frame.drawn()
+            }
+            eventually("both are open", true) { screen.isSheetOpen && screen.isFieldShown }
+            frames(30)
+            assertEquals("under the sheet", emptyList<Boolean>(), onMain { told.toList() })
+            assertTrue(onMain { screen.back() })
+            eventually("the sheet has gone", listOf(true)) { told.toList() }
+        }
     }
 
     private fun typing(screen: BrowserScreen, text: String) {
@@ -1720,6 +1791,18 @@ class BrowserScreenTest {
                 assertTrue(values.isFreshSearch)
                 assertNull("the words of before are gone", values.address)
                 assertTrue(screen.back())
+                assertFalse(values.isFreshSearch)
+            }
+        }
+    }
+
+    /** Its view went, and the next one has no field until a person opens it. */
+    @Test fun aFieldOpenedByHandIsNoLaunchsSearch() {
+        lateinit var values: WindowValues
+        inScreen(begins = { values = it; it.isFreshSearch = true }) { screen, _ ->
+            onMain {
+                screen.show(onPage, page)
+                assertTrue(screen.focusField())
                 assertFalse(values.isFreshSearch)
             }
         }

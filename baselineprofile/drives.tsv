@@ -1,9 +1,11 @@
 # What the profile must hold (docs/plan/01, 2.13): one test of Drives.kt for each line whose step is done. The lint compares both with "Steps done" (plan 06).
 # start: it also goes into the startup profile, which decides what stands in the first DEX file. use: into the Baseline Profile alone.
+# reminder: a start whose empty field shows the default-browser row. A new installation has no row on its first day, so the drive has to make its dates older.
 # kind	drive	step
 start	launch	F5.4
 start	link	A1.5
 start	lastTab	P3-14
+start	reminder	P3-34
 use	bar	P3-07
 use	form	7.3
 use	failedPage	7.5

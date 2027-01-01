@@ -432,6 +432,8 @@ The same with the ways in the reverse order (`2c8681a4`, the same day, 30 °C):
 
 The goal is 16 at p95: the first letter meets it in both orders, all letters together do not.
 
+**The start on a day with the default-browser row: an open point, to be settled before the release** (P3-34, 2027-01-01, `314cea1b9` against `a748932ff`, benchmark builds on an emulator of a Mac, so for the comparison alone). To the first frame the start with the row took 89.2, 91.0 and 90.0 ms, and without it 79.6, 76.7 and 85.9: about 9 ms later. Three rounds of 5 starts, so this is not proved; three other runs had starts without the app's trace and do not count. To the first display 16 rounds cannot tell (+0.6 ms, interval -72 to +73). **Suspected, not proved:** the Baseline Profile has nothing of the rows under the field, so the first row is made by code that is not compiled. With rules for these rows written into both builds' profiles, the start with the row was no longer the later one: 82.0, 78.2 and 88.9 ms against 88.6, 88.2 and 94.1, again three rounds and no proof. The release's recording of the profile makes the row (`baselineprofile/drives.tsv`), and the pair is measured again with it. On most days there is no row.
+
 **The script that hides adverts by their names: an open point** (02 7.8 part 4, a trial in the engine's test app, 2026-12-31, the same phone, WebView 159). A frame asks the app for its rules, and then for the names that it has. First paint against the
 same page without the script, median of the pairs of loads:
 

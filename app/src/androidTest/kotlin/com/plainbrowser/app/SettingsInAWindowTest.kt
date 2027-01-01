@@ -78,7 +78,7 @@ class SettingsInAWindowTest : PagesTest(hasFieldSheet = false) {
         Thread.sleep(FixedChoices.androidQuestionShortest.inWholeMilliseconds)
         check(no()!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { "no No" }
         eventually("Plain is back") { true.takeIf { first.hasWindowFocus() && first.screen.isSheetOpen } }
-        assertFalse(onMain { first.browserQuestion.isOpen })
+        assertFalse(onMain { services.reminder(first.id).question.isOpen })
         assertEquals(1, questions() - before)
     }
 

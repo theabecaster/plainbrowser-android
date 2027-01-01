@@ -21,10 +21,16 @@ sealed interface SearchRow {
     data class OpenTab(val tab: OpenTabSearch.Candidate) : SearchRow {
         override val identity = "tab ${tab.id}"
     }
+
+    /** The reminder to make Plain the default browser, and its answer. Both are one row, in one place. */
+    data class DefaultBrowser(val isDone: Boolean) : SearchRow {
+        override val identity get() = "default browser"
+    }
 }
 
 internal val SearchRow.address
     get() = when (this) {
+        is SearchRow.DefaultBrowser -> null
         is SearchRow.OpenTab -> tab.url
         is SearchRow.Suggested -> (suggestion as? AddressBarSuggestion.Page)?.url
     }
@@ -59,8 +65,10 @@ class FoundRows(val typed: String, val tabs: List<OpenTabSearch.Match>, val sugg
 
 /** Where the rows come from, and where they lead. The window does it. */
 interface SearchSource {
-    /** The field opens. @return what stands under it until something is typed */
-    fun opened(): List<SearchRow>
+    /** What stands under the field while nothing is typed. [BrowserScreen.untypedChanged] tells of another. */
+    val untyped: List<SearchRow>
+    /** The field opens, and [untyped] is asked for next. @param comesBack it was open when the view before this one went */
+    fun opened(comesBack: Boolean)
     /** Another text stands in the field. It is answered with [BrowserScreen.found], also again when other tabs match it. */
     fun find(typed: String)
     /** Nothing is typed any more. */
@@ -71,7 +79,9 @@ interface SearchSource {
      * A row was taken, or the completion's page.
      *
      * @param typed what stood in the field; null when that was the page's own address
-     * @return false: it is not there any more, and the field stays
+     * @return false: the field stays, because the row leads out of Plain or to what is not there any more
      */
     fun pick(row: SearchRow, typed: String?): Boolean
+    /** A row's own Close was pressed. The field stays. */
+    fun dismiss(row: SearchRow)
 }

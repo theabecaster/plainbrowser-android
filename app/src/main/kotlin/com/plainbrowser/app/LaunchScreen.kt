@@ -24,11 +24,12 @@ import kotlin.time.Instant
  *
  * @param P a picture that can be drawn at once
  * @param saved what Android kept of the window. Of one that showed private tabs nothing is read, not even whether there is something
- * @param run gives the reading to another thread
+ * @param besideSearch what else a start that opens the search reads, on a thread of its own: neither the picture nor the first frame waits for it
+ * @param run gives each of the two readings to another thread
  */
 internal class LaunchScreen<P : Any>(
     private val intervals: LaunchIntervals, window: WindowID?, private val isPrivate: Boolean, memory: () -> LaunchMemory, decode: (File) -> P?,
-    now: Instant = Clock.System.now(), run: (() -> Unit) -> Unit = { val _ = thread(name = "launch", block = it) },
+    now: Instant = Clock.System.now(), besideSearch: () -> Unit = {}, run: (() -> Unit) -> Unit = { val _ = thread(name = "launch", block = it) },
 ) {
     private val record = EarlyResult<LaunchRecord>()
     private val decoded = EarlyResult<P>()
@@ -50,6 +51,11 @@ internal class LaunchScreen<P : Any>(
                 val kept = memory()
                 val said = kept.read(window)
                 record.give(said)
+                val hint = (said as? LaunchRecord.LastTab)?.hint
+                if (said != LaunchRecord.Private && LaunchRules.opening(hint, now) != OpeningScreen.LastTab) run {
+                    // Without it the search opens all the same.
+                    try { besideSearch() } catch (_: Exception) { }
+                }
                 if (said is LaunchRecord.LastTab) found = kept.picture(said.hint)?.let { file -> Signposter.interval(Signposts.launchPictureDecode) { decode(file) } }
             } catch (_: Exception) {
                 // A memory that cannot be read is none.

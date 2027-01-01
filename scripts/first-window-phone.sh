@@ -42,6 +42,7 @@ runs=(
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenThePrivateWordCountsOverOlderTabs 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWithoutItsTabTheOneSeenLastIsThere 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenWithoutAnyTabItOpensToSearch 1"
+  "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#thenTheReminderIsInTheFieldOnTheFirstFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aPictureOfAnotherPageIsInNoFrame 1"
   "app-test.apk $app.test com.plainbrowser.app.LaunchOnThePhoneTest#aTaskThatNamesAnOpenWindowShowsNothingOfIt 1"
   "app-test.apk $app.test com.plainbrowser.app.DailyUpkeepTest 1"

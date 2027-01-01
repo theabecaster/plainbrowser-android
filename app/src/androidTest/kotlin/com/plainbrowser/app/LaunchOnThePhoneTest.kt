@@ -7,9 +7,11 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.DefaultBrowserAsks
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LaunchHint
 import com.plainbrowser.core.browsercore.TabID
@@ -18,13 +20,16 @@ import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.browsercore.openerOf
 import com.plainbrowser.core.storage.LaunchMemory
 import com.plainbrowser.core.storage.LaunchRecord
+import com.plainbrowser.core.storage.StoredBrowserAsks
 import com.plainbrowser.platform.android.launchFolder
+import com.plainbrowser.platform.android.reminderFile
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.isPrivateLook
 import com.plainbrowser.ui.shell.R as Shell
 import java.io.File
 import java.util.UUID
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -45,7 +50,10 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LaunchOnThePhoneTest {
     /** What the window was as its first frame was drawn, and which threads were there that were not before. */
-    private class Seen(val hasPicture: Boolean, val isPrivate: Boolean, val isInField: Boolean, val isLoaded: Boolean, val site: String, val threads: Set<String>)
+    private class Seen(val hasPicture: Boolean, val isPrivate: Boolean, val isInField: Boolean, val isLoaded: Boolean, val site: String, val threads: Set<String>, val reminder: Reminder?)
+
+    /** The reminder's row: where it stands and how high it is. */
+    private data class Reminder(val top: Int, val height: Int, val name: String)
 
     private var seen: Seen? = null
 
@@ -66,7 +74,7 @@ class LaunchOnThePhoneTest {
                     if (window.area.foreground != null) framesWithAPicture += 1
                     if (seen == null) seen = Seen(
                         window.area.foreground != null, window.area.context.isPrivateLook, window.isInField, windows.isLoaded, "${window.findViewById<View>(Shell.id.browserAddress)?.stateDescription}",
-                        (Thread.getAllStackTraces().keys - before).map { it.name }.toSet(),
+                        (Thread.getAllStackTraces().keys - before).map { it.name }.toSet(), window.reminder(),
                     )
                 })
             }
@@ -80,6 +88,12 @@ class LaunchOnThePhoneTest {
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
         return start("TestEntry", flags = 0, listOf(TestIsolation.TEST_STORE, *arguments))
+    }
+
+    private fun BrowserActivity.reminder(): Reminder? {
+        val list = (findViewById<ViewGroup>(com.plainbrowser.ui.shell.R.id.searchRows) ?: return null).getChildAt(0) as ViewGroup
+        val row = list.getChildAt(0) ?: return null
+        return Reminder(row.top, row.height, "${row.createAccessibilityNodeInfo().viewIdResourceName}")
     }
 
     /** A busy Mac's emulator may read later than Plain waits. Then the frame says nothing, and the script tries again. On a phone it is a fault, and so is a frame that went without though nothing was late. */
@@ -279,6 +293,29 @@ class LaunchOnThePhoneTest {
         assertFalse("the field, before anybody knows", seen.isInField || seen.isLoaded)
         eventually("the search") { true.takeIf { windows.isLoaded && window.isInField } }
         itsRecordIsGone(window)
+        StoredBrowserAsks(reminderFile(instrumentation.targetContext)).save(DefaultBrowserAsks(metAt = Clock.System.now() - 3.days))
+        // As Clear History and Data does: the reminder's dates stay.
+        memory.clear()
+        onMain { window.finishAndRemoveTask() }
+    }
+
+    /** What stands in the field is there as it is first seen, and nothing in it moves afterwards. */
+    @Test fun thenTheReminderIsInTheFieldOnTheFirstFrame() {
+        val reminder = (instrumentation.targetContext.applicationContext as PlainApplication).services.browserReminder
+        val window = begin()
+        val seen = seen!!
+        assertTrue("the field has the keys", seen.isInField)
+        if (seen.reminder == null && PhoneSettings.isEmulator && waitFor { true.takeIf { onMain { reminder.isLate } } } != null) {
+            onMain { window.finishAndRemoveTask() }
+            assumeTrue("read too late for the first frame", false)
+        }
+        val row = checkNotNull(seen.reminder) { "no row on the first frame" }
+        assertEquals("focus.defaultBrowser", row.name)
+        assertTrue("it is laid out: $row", row.height > 0)
+        assertFalse("read stored tabs", seen.isLoaded)
+        eventually("the tabs are read") { true.takeIf { windows.isLoaded } }
+        eventually("it counts as seen") { true.takeIf { reminder.asks?.daysSeen == 1 } }
+        assertEquals(row, onMain { window.reminder() })
         onMain { window.finishAndRemoveTask() }
     }
 

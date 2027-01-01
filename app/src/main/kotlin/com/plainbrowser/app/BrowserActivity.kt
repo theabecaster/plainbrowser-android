@@ -289,6 +289,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** Resumed and with the keys. Android gives an answer before the one, and the other may come before or after it. */
     private fun isInFront(hasFocus: Boolean) {
+        reminder.sightChanged()
         if (!hasFocus || !isUp) return
         services.phoneQuestions.back(id)
         services.pickedFiles.back(id)
@@ -296,6 +297,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onPause() {
         isUp = false
+        reminder.left()
+        reminder.sightChanged()
         services.windowsUp.left(id)
         services.phoneQuestions.left(id)
         services.pickedFiles.left(id)
@@ -306,7 +309,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         privateCover.rule.topmost(isTopResumedActivity)
-        if (!isTopResumedActivity) return windows.unused(id)
+        if (!isTopResumedActivity) {
+            reminder.left()
+            return windows.unused(id)
+        }
         if (windows.lastUsed != id) isWanted = true
         windows.used(id)
         tellWanted()
@@ -433,7 +439,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         privateCover.windowFocus(hasFocus)
         if (!hasFocus) questionWatch?.losesFocus()
         isInFront(hasFocus)
-        if (!hasFocus) browserQuestion.losesFocus()
+        if (!hasFocus) reminder.question.losesFocus()
         tellKeys()
     }
 
@@ -446,6 +452,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.arePlacesReady = arePlacesReady
         screen.coverChanged = { backTurns() }
         screen.fieldFocusChanged = ::tellKeys
+        screen.reminderSightChanged = reminder::sightChanged
         screen.source = search
         screen.isUnderGallery = gallery.isOpen
         showBars()
@@ -500,10 +507,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         awaitsPage = false
         val old = screen
         old.keep()
+        // Its field may come back in the next one, as in another Activity.
+        search.end()
         // Let go before the next screen is made: its tab may be of the other mode, and the watch would go on telling the old screen.
         watched = null
         unwatch()
         show(isPrivate)
+        reminder.sightChanged()
         old.replaced()
     }
 
@@ -715,21 +725,45 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     internal val browserQuestion = BrowserQuestion(TimeSource.Monotonic, ::openDefaultApps)
     private val browserAnswer = registerForActivityResult(StartActivityForResult()) {
-        browserQuestion.answered(isYes = it.resultCode == RESULT_OK)
+        reminder.answered(isYes = it.resultCode == RESULT_OK)
         lookAtBrowserRole()
     }
 
     /** Asks the person, by Android's own question, to make Plain the default browser. Where Android shows none, its list of default apps opens. */
-    internal fun askForBrowserRole() = browserQuestion.ask(hasWindowFocus()) {
+    internal fun askForBrowserRole() = reminder.question.ask(hasWindowFocus()) {
         Signposter.event(Signposts.defaultBrowserPrompt)
         browserAnswer.launch(browserRoleQuestion(this))
     }
 
     private fun openDefaultApps() = try {
         startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-    } catch (_: RuntimeException) { }
+        true
+    } catch (_: RuntimeException) { false }
 
-    private fun lookAtBrowserRole() { lifecycleScope.launch { services.defaultBrowser.refresh() } }
+    private fun lookAtBrowserRole() {
+        services.browserReminder.begin()
+        // One that is read before the person is back is no answer.
+        val isAnswer = reminder.awaitsRole
+        lifecycleScope.launch {
+            val role = services.defaultBrowser.refresh()
+            if (isAnswer) reminder.settle(role)
+        }
+    }
+
+    private val reminderPlaces = object : ReminderPlaces {
+        override val isRegular get() = !isPrivate
+        override val isFreshSearch get() = values.isFreshSearch
+        override val isEmpty get() = arePlacesReady && windows.store.selectedTabID(id)?.let(places::isEmpty) != false
+        override val isInSight get() = isUp && hasWindowFocus() && screen.showsReminder
+        override fun changed() = screen.untypedChanged()
+        override fun ask() = askForBrowserRole()
+        override fun openList() = openDefaultApps()
+        override fun isDone() {
+            Haptics.play(HapticKind.Success)
+            screen.announce(getString(Words.string.s_plain_is_your_default_0edbd3b8))
+        }
+    }
+    private val reminder: ReminderRow by lazy(LazyThreadSafetyMode.NONE) { services.reminder(id).also { it.attach(reminderPlaces) } }
 
     private fun troubleState(trouble: EngineTrouble) = when (trouble) {
         is EngineTrouble.TooOld -> PageStateView.State(
@@ -1160,7 +1194,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private val search by lazy(LazyThreadSafetyMode.NONE) {
         val read: suspend (ProfileID, String) -> AddressBarCandidates? = { profile, typed -> services.core().databases.database(profile)?.addressBarCandidates(typed) }
         val readAhead: suspend (ProfileID) -> Unit = { services.core().databases.database(it)?.readAddressSearchAhead() }
-        WindowSearch(id, { isPrivate }, { windows.store }, lifecycleScope, read, readAhead, places) { screen.found(it) }
+        WindowSearch(id, { isPrivate }, { windows.store }, lifecycleScope, read, readAhead, places, reminder = reminder) { screen.found(it) }
     }
 
     private val places = object : SearchPlaces {
@@ -1220,7 +1254,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             }
             SETTINGS_SHEET -> FeatureSheet(Words.string.s_settings_74a883a0, Signposts.settingsShow) { context, place ->
                 settingsSheet(context, place.name, place.menu, services.settingsModel(), services.privacyReport(profile), aboutPlain(), services.offersBrowser, object : SettingsActions {
-                    override fun askForBrowserRole() = this@BrowserActivity.askForBrowserRole()
+                    override fun askForBrowserRole() { val _ = this@BrowserActivity.askForBrowserRole() }
                     override fun open(url: String) = place.close { val _ = windows.store.open(url = url, window = id, isPrivate = isPrivate) }
                     override fun done() = place.close()
                 })
@@ -1413,7 +1447,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onDestroy() {
         screen.keep()
-        search.closed()
+        search.end()
+        reminder.detach(reminderPlaces)
+        if (isFinishing) services.endReminder(id)
         gallery.end()
         privateCover.end()
         engines?.leave(isForGood = isFinishing)

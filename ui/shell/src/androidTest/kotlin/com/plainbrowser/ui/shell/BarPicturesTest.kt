@@ -86,6 +86,26 @@ class BarPicturesTest {
         screen.found(FoundRows("long", emptyList(), listOf(page) + listOf("longhorn", "longhorn menu", "longchamp", "longchamp bag").map { AddressBarSuggestion.Search(it) }))
     }
     @Test fun fieldPrivate() = screen("field-private", isPrivate = true, typed = "wikipedia.org") {}
+    @Test fun fieldWithTheReminder() = reminding("field-reminder", isDark = false)
+    @Test fun fieldWithTheReminderByNight() = reminding("field-reminder-night", isDark = true)
+    private fun reminding(name: String, isDark: Boolean) = screen(name, isDark = isDark, height = 874, typed = "", then = { screen, window ->
+        for (isDone in listOf(false, true)) {
+            onMain { screen.source = Reminding(isDone); screen.untypedChanged() }
+            frames(60)
+            window.picture().keep("screen-$name-${if (isDone) "done" else "asks"}")
+        }
+    }) {}
+
+    private class Reminding(isDone: Boolean) : SearchSource {
+        override val untyped = listOf<SearchRow>(SearchRow.DefaultBrowser(isDone))
+        override fun opened(comesBack: Boolean) = Unit
+        override fun find(typed: String) = Unit
+        override fun stop() = Unit
+        override fun closed() = Unit
+        override fun pick(row: SearchRow, typed: String?) = false
+        override fun dismiss(row: SearchRow) = Unit
+    }
+
     /** The caret blinks: it is in one of these. */
     private fun caret(name: String): (BrowserScreen, ComponentActivity) -> Unit = { _, window ->
         List(4) { frames(15); window.picture() }.forEachIndexed { at, picture -> picture.keep("screen-$name-caret-$at") }

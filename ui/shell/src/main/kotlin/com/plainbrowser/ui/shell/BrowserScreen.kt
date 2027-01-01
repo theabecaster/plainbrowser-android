@@ -739,8 +739,6 @@ class BrowserScreen(
 
     /** Null: the field finds nothing, and a completion is only an address. */
     var source: SearchSource? = null
-    /** What stands there until something is typed. */
-    private var untyped = emptyList<SearchRow>()
     private var finding = Interval.None
 
     private val intervals = OpenIntervals { delay, act -> postDelayed(act, delay.inWholeMilliseconds) }
@@ -757,7 +755,7 @@ class BrowserScreen(
         if (typed(text) == null) {
             field?.text?.completions?.reset()
             source?.stop()
-            search?.rows?.show(untyped)
+            search?.rows?.show(source?.untyped.orEmpty())
             return
         }
         finding = Signposter.begin(Signposts.suggestionsShown)
@@ -772,6 +770,27 @@ class BrowserScreen(
         finding = Interval.None
     }
 
+    /** [SearchSource.untyped] is another one. It is shown unless something is typed. */
+    fun untypedChanged() {
+        if (isFieldOpen && typed(field?.text?.written.orEmpty()) == null) search?.rows?.show(source?.untyped.orEmpty())
+    }
+
+    /** Whether the reminder's row is before the eyes of whoever uses this window: in a search that is open all the way, with nothing over it. */
+    val showsReminder get() = isSearchWhole && isFieldOpen && !isSheetShown && !isMenuShown && !isUnderGallery && search?.rows?.showsReminder == true
+    /** Runs when [showsReminder] has turned. */
+    var reminderSightChanged: (() -> Unit)? = null
+    private var didShowReminder = false
+
+    private fun lookAtReminder() {
+        val shows = showsReminder
+        if (shows == didShowReminder) return
+        didShowReminder = shows
+        reminderSightChanged?.invoke()
+    }
+
+    /** Read aloud while the field is open. */
+    fun announce(words: String) { if (isFieldOpen) field?.say(words) }
+
     private enum class Finding { Cancelled }
 
     private fun pick(row: SearchRow, typed: String? = field?.text?.written?.let(::typed)) {
@@ -781,6 +800,9 @@ class BrowserScreen(
 
     /** From the tap to the moment it is asked to close: on its way out it is seen, and no longer there. */
     private var isFieldOpen = false
+
+    /** It is open, and neither a finger nor the spring moves it. */
+    private var isSearchWhole = false
 
     /** How far the search is open: 0 the resting pill, 1 the sheet. */
     private val way = SpringDriver(Motion.searchSheet, restDistance = 0.001)
@@ -831,6 +853,7 @@ class BrowserScreen(
 
     private fun arrived(at: Morph) {
         endMorph(at)
+        if (at == Morph.Open) isSearchWhole = true
         if (at == Morph.Close) {
             field?.visibility = GONE
             search?.visibility = GONE
@@ -838,9 +861,9 @@ class BrowserScreen(
             // The view stays for the next time.
             field?.clear()
             search?.rows?.clear()
-            untyped = emptyList()
         }
         apply()
+        lookAtReminder()
         if (at == Morph.Close) nextToast()
     }
 
@@ -864,8 +887,10 @@ class BrowserScreen(
         heldFrom = way.stop()
         field?.rim?.leaves(heldFrom, isHeld = true)
         isHeld = true
+        isSearchWhole = false
         stage.began()
         apply()
+        lookAtReminder()
     }
 
     private fun letGo(how: Drag) {
@@ -936,12 +961,14 @@ class BrowserScreen(
         // What waits to come back is what they had typed: it would come over what they type now.
         val before = values.address
         values.address = null
+        // A launch's search whose view went and never came back is over.
+        if (!isFieldOpen && before == null) values.isFreshSearch = false
         val own = page.query ?: page.address.orEmpty()
-        openField(before ?: FieldText(own, 0, own.length), isHandedOver)
+        openField(before ?: FieldText(own, 0, own.length), isHandedOver, comesBack = before != null)
     }
 
     /** Under an open sheet too: it lies over the field, and has the keys until it goes. */
-    private fun openField(with: FieldText, isHandedOver: Boolean = false, isFresh: Boolean = false) {
+    private fun openField(with: FieldText, isHandedOver: Boolean = false, comesBack: Boolean = false, isFresh: Boolean = false) {
         // What still leaves would lie over the field, and Android gives the keys to no view under it.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         if (!isSheetOpen && !isHandedOver) sheetNow?.end()
@@ -951,7 +978,10 @@ class BrowserScreen(
             field = it
             it.text.setOnFocusChangeListener { _, _ -> fieldFocusChanged?.invoke() }
             // The card is under the bar that rides up on it, and the field over both.
-            search = SearchSheet(context, ::dismiss) { row -> pick(row) }.also { sheet -> addView(sheet, indexOfChild(bar), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
+            search = SearchSheet(context, ::dismiss, { row -> source?.dismiss(row) }) { row -> pick(row) }.also { sheet ->
+                sheet.rows.moved = ::lookAtReminder
+                addView(sheet, indexOfChild(bar), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            }
             addView(it, indexOfChild(bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         val opens = !isFieldOpen
@@ -966,7 +996,7 @@ class BrowserScreen(
             takesTouches = true
             visibility = VISIBLE
         }
-        if (opens) untyped = source?.opened().orEmpty()
+        if (opens) source?.opened(comesBack)
         field.open(with, page.address.takeIf { page.query == null && !isFresh }, bar.pill.takeTouched())
         search?.underRows = underRows
         find(with.text)
@@ -998,6 +1028,7 @@ class BrowserScreen(
         // The keys come here and not to whatever stands first in the window: the page would answer to them.
         if (field.hasFocus()) requestFocus()
         isFieldOpen = false
+        isSearchWhole = false
         field.isLeaving = true
         isChildrenDrawingOrderEnabled = true
         search?.takesTouches = false
@@ -1043,6 +1074,7 @@ class BrowserScreen(
         set(value) {
             if (field == value) return
             field = value
+            lookAtReminder()
             if (!value) return nextToast()
             if (lazyToast.isInitialized()) toast.hide(animated = false)
             hideSuggestion()
@@ -1174,6 +1206,7 @@ class BrowserScreen(
         if (isCovered) hideSuggestion()
         coverChanged?.invoke(isCovered)
         showSigns()
+        lookAtReminder()
     }
 
     // Each opening is another thing to Back, which never closes the next one of its kind.
@@ -1193,7 +1226,7 @@ class BrowserScreen(
         values.address?.let {
             values.address = null
             // A field that is open has newer words.
-            if (!isFieldOpen) openField(it)
+            if (!isFieldOpen) openField(it, comesBack = true)
         }
         // Every sheet: each shows or leads to what the window's profile has, and nobody knows that before.
         if (!arePlacesReady) return
@@ -1466,7 +1499,9 @@ class BrowserScreen(
     override fun replaced() = whenClear.answer()
 
     /** A sheet or a menu has gone. Who waits is answered by the last of them. */
-    private fun gone() { if (!isSheetShown && !isMenuShown) whenClear.answer() }
+    private fun gone() {
+        if (!isSheetShown && !isMenuShown) whenClear.answer()
+    }
 
     // --- Back ---
 

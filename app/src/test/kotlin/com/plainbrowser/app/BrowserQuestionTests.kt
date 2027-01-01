@@ -6,13 +6,15 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BrowserQuestionTests {
     private val clock = TestTimeSource()
     private var lists = 0
     private var launches = 0
-    private val question = BrowserQuestion(clock) { lists++ }
+    private var hasList = true
+    private val question = BrowserQuestion(clock) { lists++; hasList }
 
     private fun asks(hasFocus: Boolean = true) = question.ask(hasFocus) { launches++ }
 
@@ -59,6 +61,24 @@ class BrowserQuestionTests {
         clock += 299.milliseconds
         question.answered(isYes = false)
         assertEquals(1, lists)
+    }
+
+    /** The reminder ends its ask by this. */
+    @Test fun itSaysWhatComesBeforeThePerson() {
+        assertNull(question.answered(isYes = true))
+        assertEquals(BrowserQuestion.Way.Question, question.ask(true) {})
+        assertEquals(BrowserQuestion.Way.Question, question.answered(isYes = true))
+        question.ask(true) {}
+        assertEquals(BrowserQuestion.Way.List, question.answered(isYes = false))
+        assertEquals(BrowserQuestion.Way.List, question.ask(true) { throw ActivityNotFoundException() })
+        hasList = false
+        assertEquals(BrowserQuestion.Way.Nowhere, question.ask(true) { throw ActivityNotFoundException() })
+        question.ask(true) {}
+        assertEquals(BrowserQuestion.Way.Nowhere, question.answered(isYes = false))
+        question.ask(true) {}
+        question.losesFocus()
+        clock += 1.seconds
+        assertEquals("a no that was given", BrowserQuestion.Way.Question, question.answered(isYes = false))
     }
 
     /** However late the phone says so, and whatever had the focus. */

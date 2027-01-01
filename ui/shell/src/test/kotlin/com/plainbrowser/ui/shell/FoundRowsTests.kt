@@ -35,6 +35,7 @@ class FoundRowsTests {
     private fun rows(typed: String, tabs: List<String> = emptyList(), pages: List<String> = emptyList(), isPrivate: Boolean = false) =
         FoundRows(typed, tabs.map(::tab), pages.map(::page) + AddressBarSuggestion.Search("$typed words")).rows(completions, isPrivate).map {
             when (it) {
+                is SearchRow.DefaultBrowser -> "the reminder"
                 is SearchRow.OpenTab -> "tab ${it.tab.url}"
                 is SearchRow.Suggested -> it.address ?: "search"
             }

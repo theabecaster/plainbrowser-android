@@ -21,7 +21,7 @@ import kotlin.math.abs
  * scroll with the keyboard up.
  */
 @SuppressLint("ViewConstructor")
-internal class SearchRows(context: Context, private val picked: (SearchRow) -> Unit) : ScrollView(context) {
+internal class SearchRows(context: Context, private val closed: (SearchRow) -> Unit, private val picked: (SearchRow) -> Unit) : ScrollView(context) {
     private val content = Content(context)
     private val ink = RowInk(context)
     private var look: Look? = null
@@ -34,6 +34,14 @@ internal class SearchRows(context: Context, private val picked: (SearchRow) -> U
 
     val shown: List<SearchRow> get() = current
     val isAtTop get() = scrollY <= 0
+    /** Runs after each step of a scroll and each layout: what is to be seen may be another part. */
+    var moved: (() -> Unit)? = null
+    /** Whether more than half of the reminder's row is to be seen. */
+    val showsReminder: Boolean
+        get() {
+            val row = rows.firstOrNull { it.shown is SearchRow.DefaultBrowser } ?: return false
+            return 2 * (minOf(row.bottom - scrollY, height) - maxOf(row.top - scrollY, 0)) > row.height
+        }
 
     init {
         id = R.id.searchRows
@@ -124,7 +132,7 @@ internal class SearchRows(context: Context, private val picked: (SearchRow) -> U
         spare += row
     }
 
-    private fun makeRow() = SuggestionRow(context, ink).also { row ->
+    private fun makeRow() = SuggestionRow(context, ink) { row -> if (!row.isLeaving) row.shown?.let(closed) }.also { row ->
         look?.let(row::draw)
         row.setOnClickListener { if (!row.isLeaving) row.shown?.let(picked) }
     }
@@ -138,6 +146,16 @@ internal class SearchRows(context: Context, private val picked: (SearchRow) -> U
         smoothScrollBy(0, 0)
         scrollTo(0, y)
         for (row in leaving) row.standsAt += way
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        moved?.invoke()
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        moved?.invoke()
     }
 
     /** A finger marks its row at once, and a drag takes that back. */

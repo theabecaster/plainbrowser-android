@@ -321,6 +321,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Row = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false)
         /** Before a suggestion: it stops growing where its column still holds it, and the words go on. */
         val Suggestion = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false, most = PILL_MOST)
+        /** A row's own Close, at every size of text. */
+        val RowClose = GlyphSize(13f, GlyphScale.Medium, isSemibold = true, growsWithText = false)
         /** A button in the page sheet's address row. */
         val SheetButton = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = false)
         /** Before the title of a card over the page. */

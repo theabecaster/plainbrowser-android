@@ -37,6 +37,9 @@ class DefaultBrowser internal constructor(private val read: () -> BrowserRole, b
     /** Null until the first [refresh]. */
     val role: StateFlow<BrowserRole?> = state.asStateFlow()
 
+    /** For a start, which needs it before its first frame. A newer answer stays. Not on the main thread. */
+    fun readEarly() { if (state.value == null) state.compareAndSet(null, Signposter.interval(Signposts.defaultBrowserCheck) { read() }) }
+
     suspend fun refresh(): BrowserRole = withContext(turn) {
         Signposter.interval(Signposts.defaultBrowserCheck) { read() }.also { state.value = it }
     }
