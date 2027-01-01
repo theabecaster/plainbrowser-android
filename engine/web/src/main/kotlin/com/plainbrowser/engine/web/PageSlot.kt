@@ -90,6 +90,9 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     val hasSight get() = showsPage && !hasFailed
     private var hasFailed = false
 
+    /** `PageFailure.number` */
+    private var brokeOffBy = 0
+
     /**
      * What is in the view was drawn before the eyes, or shown without the engine's word for it, or is on its way over such a page, which stays until the next one is drawn.
      * Else the view shows its own white or black, or the engine's error page. Only [loses] takes it back.
@@ -256,6 +259,11 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         }
         // Also while the next one is on its way already.
         if (state.failure != null) hasFailed = true
+        // The page broke off: nobody is left who could use an answer. Once, for what the next one asks is not its.
+        state.failure?.takeIf { !it.isOverPage && it.number != brokeOffBy }?.let {
+            brokeOffBy = it.number
+            asks.takeBack()
+        }
         isEmpty = state.isEmpty
         if (showsPage && !state.isCovered && state.failure == null) tab.hasShown = true
         tab.follow(state, wasAsked)

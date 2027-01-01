@@ -55,6 +55,14 @@ class IsolatedApp(vararg extra: String, store: String = TestIsolation.IN_MEMORY,
     /** How often the app noted [event] so far (`TestIsolation.note`, debug builds). */
     fun noted(event: String): Int = count(value(MARKER).orEmpty(), event)
 
+    /** The same, as the provider says it. */
+    fun providedNote(event: String): Int = count(providedValue(MARKER).orEmpty(), event)
+
+    /** The node itself says it. Other events may stand beside it: each window notes its look as it starts. */
+    fun nodeNotes(event: String, times: Int) = check(waitFor { nodeValue(MARKER)?.takeIf { it.startsWith("inMemory store:ready ev:") && count(it, event) == times } } != null) {
+        "the node should note \"$event\" $times times and says \"${nodeValue(MARKER)}\"\n${windows(MARKER)}"
+    }
+
     /** Waits until the app has noted [event] more than [after] times: the moment itself, not a screen that should have changed by now. */
     fun waitForNote(event: String, after: Int = 0, timeout: Long = waitMs) =
         check(waitForValue(MARKER, timeout) { count(it, event) > after } != null) { "\"$event\" was not noted: ${value(MARKER)}" }

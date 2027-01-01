@@ -562,6 +562,18 @@
    "reason": "In the place of a page of the local network, with Allow beside it: Android 17 asks for a permission there, and the iPhone asks by itself (docs/plan/02, 2.11)",
    "owner": "yes, 2026-12-31"
   },
+  "access.locationOff": {
+   "en": "Location is off. Turn it on in Settings.",
+   "es": "La ubicación está desactivada. Actívala en Configuración.",
+   "reason": "A page asked for the location while it is off for the whole phone: Plain's own page in the settings could not change it, so there is no button. The iPhone names its switch (docs/plan/03, SH-189)",
+   "owner": "yes, 2026-12-31"
+  },
+  "sitePermission.locationOff": {
+   "en": "Location is off",
+   "es": "La ubicación está desactivada",
+   "reason": "The row of such a site in Site Settings, dimmed: nothing in Plain changes it (docs/plan/03, SH-189)",
+   "owner": "yes, 2026-12-31"
+  },
   "share.addToFavorites": {
    "en": "Add %lld to Favorites",
    "es": "Agregar %lld a Favoritos",

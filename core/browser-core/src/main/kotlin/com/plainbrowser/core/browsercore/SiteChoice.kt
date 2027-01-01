@@ -1,12 +1,18 @@
 package com.plainbrowser.core.browsercore
 
-/** How Site Settings shows a permission that a site asked for. */
-enum class SitePermissionValue(val label: Localized) {
+/**
+ * How Site Settings shows a permission that a site asked for.
+ *
+ * @property isFixed nothing in Plain changes it, nor its page in the phone's settings: the row is dimmed
+ */
+enum class SitePermissionValue(val label: Localized, val isFixed: Boolean = false) {
     ALLOWED(Localized("sitePermission.allowed")),
     NOT_ALLOWED_HERE(Localized("Not Allowed Here")),
     /** No site can use it. */
     OFF_IN_SETTINGS(Localized("Off in Settings")),
-    RESTRICTED(Localized("Restricted")),
+    RESTRICTED(Localized("Restricted"), isFixed = true),
+    /** For the whole phone. */
+    LOCATION_OFF(Localized("sitePermission.locationOff"), isFixed = true),
 }
 
 /** How a site is shown, and whose choice that is. */

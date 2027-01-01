@@ -183,6 +183,7 @@ class SiteSettingsMenuTests {
         assertEquals(listOf("-camera (Not Allowed Here)"), of(SitePermissionValue.NOT_ALLOWED_HERE).said().last())
         assertEquals(listOf("-camera (Off in Settings)"), of(SitePermissionValue.OFF_IN_SETTINGS).said().last())
         assertEquals(listOf("[-camera (Restricted)]"), of(SitePermissionValue.RESTRICTED).said().last())
+        assertEquals(listOf("[-camera (sitePermission.locationOff)]"), of(SitePermissionValue.LOCATION_OFF).said().last())
         assertEquals(listOf(SiteChoice.Permission(SitePermission.Camera, false)), of(SitePermissionValue.ALLOWED).choose("menu.permission.camera"))
         assertEquals(listOf(SiteChoice.Permission(SitePermission.Camera, true)), of(SitePermissionValue.NOT_ALLOWED_HERE).choose("menu.permission.camera"))
         assertEquals(listOf(SiteChoice.PhoneSettings(SitePermission.Camera)), of(SitePermissionValue.OFF_IN_SETTINGS).choose("menu.permission.camera"))

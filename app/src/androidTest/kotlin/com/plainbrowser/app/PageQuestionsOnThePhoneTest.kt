@@ -2,9 +2,11 @@ package com.plainbrowser.app
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Instrumentation.ActivityMonitor
 import android.app.Instrumentation.ActivityResult
 import android.app.LocaleManager
+import android.app.UiAutomation
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
@@ -16,7 +18,6 @@ import android.os.LocaleList
 import android.os.Process
 import android.os.SystemClock
 import android.provider.MediaStore
-import android.provider.Settings
 import android.text.method.PasswordTransformationMethod
 import android.util.Base64
 import android.view.Choreographer
@@ -37,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FileChooser
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.TabID
@@ -49,6 +51,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.UUID
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -123,6 +126,8 @@ class PageQuestionsOnThePhoneTest {
      */
     private fun tapPage() {
         window.clearForPage()
+        // On their way out the menu and the sheet under it still take the finger.
+        eventually("the page is free") { true.takeIf { window.menu()?.isShown != true && window.sheet()?.isShown != true } }
         eventually("the page is drawn") { true.takeIf { covers(window) == 0 } }
         val ofWindow = window.window
         val before = onMain { ofWindow.callback }
@@ -224,6 +229,51 @@ class PageQuestionsOnThePhoneTest {
         tapPageThatComesAgain(tab)
         says(tab, "taken back") { it == "1 no" }
         nobodyAsks()
+        whileThePhoneHasItOff()
+    }
+
+    /** Google's services say that the phone can no longer be found, in a window over Plain, on some phones and only now and then. */
+    private fun closeTheWarning() {
+        fun isThere() = shell("dumpsys window displays").lines().any { "mCurrentFocus" in it && "LocationOffWarning" in it }
+        val end = SystemClock.uptimeMillis() + 3_000
+        soon("the warning, or none") { true.takeIf { isThere() || SystemClock.uptimeMillis() > end } }
+        if (!isThere()) return
+        shell("input keyevent KEYCODE_BACK")
+        soon("the warning goes") { true.takeIf { !isThere() } }
+    }
+
+    /** Plain has the permission by now, and the switch of the whole phone is off. */
+    private fun whileThePhoneHasItOff() {
+        shell("cmd location set-location-enabled false")
+        try {
+            closeTheWarning()
+            for ((language, notice, row) in listOf(
+                Triple("en", "Location is off. Turn it on in Settings.", "Location is off"),
+                Triple("es", "La ubicación está desactivada. Actívala en Configuración.", "La ubicación está desactivada"),
+            )) {
+                speaks(language)
+                port = aFreePort()
+                val tab = open(asksForPlace)
+                tapPage()
+                soon("the notice, in $language") { true.takeIf { texts().any { notice in it } } }
+                val since = SystemClock.uptimeMillis()
+                picture("location-off-$language")
+                says(tab, "a no") { it == "1 no" }
+                nobodyAsks()
+                // Any other notice has gone by then.
+                soon("time goes by") { true.takeIf { SystemClock.uptimeMillis() - since > (FixedChoices.toastDuration + 1.seconds).inWholeMilliseconds } }
+                assertTrue("it stays: ${texts()}", texts().any { notice in it })
+                assertTrue("and has no button: ${texts()}", texts().none { it == window.getString(Words.string.s_settings_74a883a0) })
+                openMenu()
+                val inMenu = node("menu.permission.location")
+                picture("location-off-menu-$language")
+                assertTrue("the row says it: ${texts()}", texts().any { row in it && notice !in it })
+                assertFalse("and is dimmed", inMenu.isEnabled)
+            }
+        } finally {
+            shell("cmd location set-location-enabled true")
+            speaks(null)
+        }
     }
 
     /** Android gives its last no to the next Activity before that has its page, and the person still reads why. */
@@ -256,20 +306,49 @@ class PageQuestionsOnThePhoneTest {
         assertTrue(node("menu.siteSettings").performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 
-    /** A question goes with its tab, and comes again with it. */
-    @Test fun aQuestionIsOfItsTab() {
+    /** It ends with the place of its page, which may ask again. */
+    @Test fun aQuestionIsOfItsPage() {
         val tab = open(asksForPlace)
         tapPage()
         val _ = asked()
         val other = onMain { windows.store.open(window = window.id) }
         eventually("it goes with its page") { true.takeIf { question() == null } }
+        says(tab, "a no for this once") { it == "1 no" }
         onMain { windows.store.select(tab) }
+        nobodyAsks()
+        assertEquals(emptyMap<Any, Any>(), kept())
+        tapPage()
         val _ = asked()
         window = window.madeAnew()
         val _ = asked()
         answer(false)
-        says(tab, "it has its answer") { it == "1 no" }
+        says(tab, "it has its answer") { it == "2 no" }
+        assertEquals(mapOf(SitePermission.Location to SitePermissionValue.NOT_ALLOWED_HERE), kept())
         onMain { windows.store.close(other) }
+    }
+
+    /** The person looks at something else, or holds the phone another way. */
+    @Test fun aQuestionStaysWhileThePersonIsAway() {
+        val tab = open(asksForPlace)
+        tapPage()
+        val _ = asked()
+        shell("input keyevent KEYCODE_HOME")
+        soon("Plain is behind") { true.takeIf { !window.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
+        assertEquals("the page waits", "asks", title(tab))
+        app.getSystemService(ActivityManager::class.java).appTasks.single { it.taskInfo?.taskId == window.taskId }.moveToFront()
+        val _ = asked()
+        try {
+            for (turn in listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_0)) {
+                val isWide = turn == UiAutomation.ROTATION_FREEZE_90
+                assertTrue(automation.setRotation(turn))
+                window = eventually("the phone is turned") { (windows.live(window.id) as BrowserActivity?)?.takeIf { it.resources.configuration.run { screenWidthDp > screenHeightDp } == isWide && it.firstFrame.isDrawn } }
+                val _ = asked()
+                if (isWide) picture("turned")
+            }
+        } finally { automation.setRotation(UiAutomation.ROTATION_UNFREEZE) }
+        assertEquals("the page waits", "asks", title(tab))
+        answer(false)
+        says(tab, "it has its answer") { it == "1 no" }
     }
 
     @Test fun inBothModesAndBothLanguages() {
@@ -391,9 +470,9 @@ class PageQuestionsOnThePhoneTest {
         val _ = window.prompts.says("https://a.com", "Hello") { isAnswered = true }
         assertTrue(isAnswered)
         val said = mutableListOf<String>()
-        val _ = window.prompts.allows("https://a.com", listOf(SitePermission.Camera), { said += "not shown" }) { said += "allows $it" }
+        val _ = window.prompts.allows("https://a.com", listOf(SitePermission.Camera)) { said += "allows $it" }
         val _ = window.prompts.leavesPlain({ said += "not shown" }) { said += "leaves $it" }
-        assertEquals("that is not the person's word", listOf("not shown", "not shown"), said)
+        assertEquals("that is not the person's word", listOf("allows null", "not shown"), said)
         assertEquals(null, question())
     }
 
@@ -602,20 +681,6 @@ class PageQuestionsOnThePhoneTest {
     @Test fun aNameToSaveAsIsSafe() {
         val name = PagePicker.intent(FileChooser.Save("text/plain", "../a\u202Etxt.exe")).getStringExtra(Intent.EXTRA_TITLE)!!
         assertTrue(name, name.isNotEmpty() && '/' !in name && '\u202E' !in name)
-    }
-
-    /** What is off is the phone's own switch, and Plain's page of the settings would not help. `questions-phone.sh` has given Plain the location and turned the phone's off. */
-    @Test fun aSiteWithoutAPlaceLeadsToThePhonesSwitch() {
-        val tab = open(asksForPlace)
-        tapPage()
-        says(tab, "a no") { it == "1 no" }
-        openMenu()
-        val opened = mutableListOf<String?>()
-        answering({ opened += it.action; ActivityResult(Activity.RESULT_CANCELED, null) }) {
-            assertTrue(node("menu.permission.location").performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            soon("the settings") { true.takeIf { opened.isNotEmpty() } }
-        }
-        assertEquals(listOf<String?>(Settings.ACTION_LOCATION_SOURCE_SETTINGS), opened)
     }
 
     private fun texts() = roots().flatMap(::below).mapNotNull { n -> listOfNotNull(n.text, n.contentDescription).joinToString("|").ifEmpty { null } }

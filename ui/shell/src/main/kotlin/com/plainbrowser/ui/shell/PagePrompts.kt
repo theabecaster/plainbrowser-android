@@ -33,11 +33,10 @@ class PagePrompts(private val context: () -> Context, /** The window is not abou
     /**
      * "Allow example.com to use your camera?"
      *
-     * @param nobody the question could not be shown
-     * @param answer gets null when the person said neither
+     * @param answer gets null when the person said neither, and when the question could not be shown
      */
     // The words are no title: Android cuts a long one, and with it the site that asks.
-    fun allows(site: String, permissions: List<SitePermission>, nobody: () -> Unit, answer: (Boolean?) -> Unit) = ask<Boolean?>(null, answer, nobody) { say ->
+    fun allows(site: String, permissions: List<SitePermission>, answer: (Boolean?) -> Unit) = ask<Boolean?>(null, answer) { say ->
         setMessage(context.getString(permissionQuestion(permissions), HostDisplay.address(site)))
         setNegativeButton(string.s_dont_allow_a033f9a3) { _, _ -> say(false) }
         setPositiveButton(string.s_allow_e213c161) { _, _ -> say(true) }

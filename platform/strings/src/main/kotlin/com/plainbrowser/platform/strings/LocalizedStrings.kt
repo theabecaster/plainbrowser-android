@@ -122,8 +122,10 @@ fun Context.localizedString(english: String, arguments: List<Any>): String =
         "Unlock your private tabs." -> getString(R.string.s_unlock_your_private_tabs_8b8e95db)
         "Zoom In" -> getString(R.string.s_zoom_in_5a982cf9)
         "Zoom Out" -> getString(R.string.s_zoom_out_24649ee0)
+        "access.locationOff" -> getString(R.string.s_access_locationoff_cabd0cc1)
         "countdown.answer.theyCant" -> getString(R.string.s_countdown_answer_theycant_c587cf01)
         "sitePermission.allowed" -> getString(R.string.s_sitepermission_allowed_c52e15e8)
+        "sitePermission.locationOff" -> getString(R.string.s_sitepermission_locationoff_c238fa62)
         else -> missing(english)
     } else when (english) {
         "%@ can't" -> getString(R.string.s_cant_04b7282b, arguments[0])

@@ -11,7 +11,7 @@ here=${0:A:h} folder=${1:?the folder with the two APKs} app=com.plainbrowser.app
 adb() { $ANDROID_HOME/platform-tools/adb "$@" }
 on() { adb shell "$@" </dev/null }
 source $here/lib/phone-state.zsh
-tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=18
+tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest wanted=19
 for file in app app-test; do [[ -f $folder/$file.apk ]] || { print -u2 "refused: no $folder/$file.apk"; exit 2 }; done
 phone_is_a_persons && { print -u2 "refused: this is no emulator"; exit 2 }
 # Android itself is always in the list: no answer does not mean "not there".
@@ -30,21 +30,12 @@ for file id in app $app app-test $app.test; do
 done
 # The tools that install the app may grant everything, and each question is asked once in an install.
 for permission in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do on pm revoke $app android.permission.$permission; done
-apart=aSiteWithoutAPlaceLeadsToThePhonesSwitch
 run() {
-  output=$(perl $here/lib/limit.pl 4 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $tests ${apart:+-e notClass com.plainbrowser.app.PageQuestionsOnThePhoneTest#$apart} $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r')
+  output=$(perl $here/lib/limit.pl 4 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $tests $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r')
   print -r -- $output | sed -n 's/^INSTRUMENTATION_STATUS: plainNote=/note: /p'
   [[ $output == *"OK ($wanted test"* ]]
 }
 run; passed=$?
-if (( passed == 0 )); then
-  # Plain may, and the phone's own switch is off.
-  for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do on pm grant $app android.permission.$permission; done
-  place=$(on cmd location is-location-enabled | tr -d '\r'); on cmd location set-location-enabled false
-  tests=com.plainbrowser.app.PageQuestionsOnThePhoneTest#$apart wanted=1 apart=
-  run; passed=$?
-  on cmd location set-location-enabled ${place:-true}
-fi
 [[ -n ${2:-} ]] && adb pull /sdcard/Android/data/$app/files/questions $2 >/dev/null 2>&1
 if (( passed == 0 )); then print "passed: $wanted"; exit 0; fi
 print "FAILED"

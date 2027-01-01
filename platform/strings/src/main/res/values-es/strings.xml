@@ -24,6 +24,7 @@
     <string name="s_accept_96e17506">Aceptar a %1$s</string>
     <string name="s_accept_all_3e86b172">Aceptar todo</string>
     <string name="s_accept_to_send_65090d2d">Acepta para enviar</string>
+    <string name="s_access_locationoff_cabd0cc1">La ubicación está desactivada. Actívala en Configuración.</string>
     <string name="s_account_7e1b0d56">Cuenta</string>
     <string name="s_account_closed_c2801e4a">Cuenta cerrada</string>
     <string name="s_actual_size_ef37f4e0">Tamaño real</string>
@@ -1404,6 +1405,7 @@
     <string name="s_site_settings_11fe1a57">Configuración del sitio</string>
     <string name="s_sitecomments_sheettitle_ae092f79">Comentarios</string>
     <string name="s_sitepermission_allowed_c52e15e8">Permitido</string>
+    <string name="s_sitepermission_locationoff_c238fa62">La ubicación está desactivada</string>
     <plurals name="s_sites_26beed3a">
         <item quantity="one">%1$,d sitio</item>
         <item quantity="many">%1$,d sitios</item>

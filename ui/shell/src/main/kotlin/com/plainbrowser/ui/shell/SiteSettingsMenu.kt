@@ -139,7 +139,7 @@ internal class SiteSettingsMenu(private val words: MenuWords, private val choose
             SitePermission.Motion -> return null
         }
         val choice = if (value == SitePermissionValue.OFF_IN_SETTINGS) SiteChoice.PhoneSettings(permission) else SiteChoice.Permission(permission, isAllowed = value != SitePermissionValue.ALLOWED)
-        return row("menu.permission.${permission.storedText}", name, glyph, choice, words.read(value.label), value == SitePermissionValue.ALLOWED, isEnabled = value != SitePermissionValue.RESTRICTED)
+        return row("menu.permission.${permission.storedText}", name, glyph, choice, words.read(value.label), value == SitePermissionValue.ALLOWED, isEnabled = !value.isFixed)
     }
 
     private companion object {

@@ -51,10 +51,7 @@ sealed class PageQuestion<A>(val word: PageWord, val unasked: A) {
      *
      * @param permissions in the order in which the page named them
      */
-    class Allows(val site: String, val permissions: List<SitePermission>) : PageQuestion<Said?>(PageWord.Allows, null)
-
-    /** [Neither]: the person went back without an answer. The page gets a no for this once, and nothing is remembered. */
-    enum class Said { Yes, No, Neither }
+    class Allows(val site: String, val permissions: List<SitePermission>) : PageQuestion<Boolean?>(PageWord.Allows, null)
 
     /** A file input: the person picks, takes a picture, or names a place to save to. Null: nothing. `FileInputRules.chooser` says what opens. */
     class Files(val ask: FileAsk) : PageQuestion<PickedFiles?>(PageWord.Files, null)

@@ -30,6 +30,7 @@
     <string name="s_accept_96e17506">Accept %1$s</string>
     <string name="s_accept_all_3e86b172">Accept All</string>
     <string name="s_accept_to_send_65090d2d">Accept to send</string>
+    <string name="s_access_locationoff_cabd0cc1">Location is off. Turn it on in Settings.</string>
     <string name="s_account_7e1b0d56">Account</string>
     <string name="s_account_closed_c2801e4a">Account Closed</string>
     <string name="s_actual_size_ef37f4e0">Actual Size</string>
@@ -1375,6 +1376,7 @@
     <string name="s_site_settings_11fe1a57">Site Settings</string>
     <string name="s_sitecomments_sheettitle_ae092f79">Site Comments</string>
     <string name="s_sitepermission_allowed_c52e15e8">Allowed</string>
+    <string name="s_sitepermission_locationoff_c238fa62">Location is off</string>
     <plurals name="s_sites_26beed3a">
         <item quantity="one">%1$,d site</item>
         <item quantity="other">%1$,d sites</item>

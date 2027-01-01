@@ -1,9 +1,9 @@
 package com.plainbrowser.engine.web
 
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermission.*
 import com.plainbrowser.core.browsercore.SitePermissionValue
-import com.plainbrowser.engine.web.PageQuestion.Said
 import com.plainbrowser.platform.android.AccessState
 import com.plainbrowser.platform.android.AccessState.*
 import com.plainbrowser.platform.android.SystemFeature
@@ -42,7 +42,7 @@ class SitePermissionsTests {
     private val got = mutableListOf<Boolean>()
     private fun wants(vararg permissions: SitePermission, site: String = SITE, of: FakePage = page) = of.events.wants(permissions.toList(), site) { got += it }
     private fun heard() = shell.heard()
-    private fun says(isYes: Boolean) = shell.says(if (isYes) Said.Yes else Said.No)
+    private fun says(isYes: Boolean) = shell.says(isYes)
     private fun got() = got.toList().also { got.clear() }
     private fun other() = pool.makeTab().also { it.load("https://b.com/") }
 
@@ -125,7 +125,7 @@ class SitePermissionsTests {
             end()
             assertEquals(listOf(false), got())
             assertTrue(shell.questions.isEmpty())
-            late(Said.Yes)
+            late(true)
             assertEquals(emptyList<Boolean>(), got(), "a late yes is nobody's")
         }
         assertEquals(emptyMap<String, Any>(), shell.answers.kept)
@@ -134,52 +134,89 @@ class SitePermissionsTests {
         assertEquals(listOf(false), got(), "a view that is over")
     }
 
-    /** The window is made anew, or another tab stands in front for a moment. */
-    @Test fun aQuestionWaitsForItsPageToBeSeenAgain() {
+    /** The page broke off: what is in the view is no page to answer. */
+    @Test fun aPageThatFailsEndsItsQuestion() {
+        fun fails(isOverPage: Boolean, number: Int) = page.events.changed(PageState(SITE, failure = PageFailure(SITE, LoadFailure.NotFound, isOverPage, number)))
         wants(Camera)
-        window.show(listOf(null))
-        assertEquals(listOf("asks Allows", "takes Allows away"), heard())
-        assertEquals(emptyList<Boolean>(), got())
-        window.show(listOf(tab))
-        says(true)
-        assertEquals(listOf(true), got())
-        wants(Location)
-        window.show(listOf(null))
-        pool.close(tab)
-        assertEquals(listOf(false), got(), "closed behind it")
-        assertEquals(mapOf(SITE to mapOf(Camera to true)), shell.answers.kept)
+        fails(isOverPage = true, number = 2)
+        assertEquals(1, shell.questions.size, "another load failed, and the page that asked is still there")
+        fails(isOverPage = false, number = 2)
+        assertEquals(listOf(false), got())
+        assertTrue(shell.questions.isEmpty())
+        assertEquals(emptyMap<String, Any>(), shell.answers.kept)
+        wants(Camera)
+        fails(isOverPage = false, number = 2)
+        assertEquals(1, shell.questions.size, "what is asked later is not the failed page's")
     }
 
-    /** The question of a page that left the screen holds up no other, and reads the answer of the other when its page is seen again. */
-    @Test fun aQuestionThatNobodySeesHoldsNobodyBack() {
+    /** Another app, the lock, a split screen: the window leaves sight, and its page keeps its place. */
+    @Test fun aQuestionStaysWhileItsWindowIsOutOfSight() {
+        wants(Camera)
+        window.isSeen = false
+        window.isSeen = true
+        assertEquals(listOf("asks Allows"), heard())
+        says(true)
+        assertEquals(listOf(true), got())
+    }
+
+    @Test fun aQuestionEndsWhenAnotherTabTakesItsPlace() {
+        val other = other()
+        for (leaves in listOf({ window.show(listOf(other)) }, { window.show(listOf(null)) })) {
+            wants(Camera)
+            val late = shell.questions.values.single()
+            leaves()
+            assertEquals(listOf(false), got())
+            assertTrue(shell.questions.isEmpty())
+            late(true)
+            window.show(listOf(tab))
+            assertEquals(emptyList<Boolean>(), got(), "a late yes is nobody's")
+            assertEquals(emptyMap<String, Any>(), shell.answers.kept)
+        }
+        wants(Camera)
+        assertEquals(1, shell.questions.size, "the page may ask again")
+        pool.close(tab)
+        assertEquals(listOf(false), got())
+        assertEquals(emptyMap<String, Any>(), shell.answers.kept)
+    }
+
+    /** What a frame of another site asks for stands in line behind it. */
+    @Test fun noQuestionInLineOpensOverTheNextPage() {
+        val other = other()
+        wants(Camera)
+        wants(Camera, site = "https://c.com")
+        heard()
+        window.show(listOf(other))
+        assertEquals(listOf(false, false), got())
+        assertEquals(List(2) { "takes Allows away" }, heard())
+    }
+
+    /** The page that is in front now asks for itself, and its answer is not that of the one that left. */
+    @Test fun aQuestionThatEndedHoldsNobodyBack() {
         val other = other()
         for (said in listOf(true, false)) {
             wants(Camera)
             window.show(listOf(other))
-            assertTrue(shell.questions.isEmpty())
+            assertEquals(listOf(false), got())
             wants(Camera, of = engine.pages.last())
             says(said)
             assertEquals(listOf(said), got())
             window.show(listOf(tab))
-            assertEquals(listOf(said), got(), "the same answer")
-            assertTrue(shell.questions.isEmpty(), "and no second question")
             shell.answers.kept.clear()
         }
     }
 
-    /** Two pages wait for one question, and the one that asked it leaves. */
-    @Test fun whoSharedAQuestionThatLeftTheScreenAsksForItself() {
+    /** Two pages of a site wait for one question, and the one that asked it leaves. */
+    @Test fun whoSharedAQuestionThatLeftTheScreenHearsNoToo() {
         val other = other()
         window.show(listOf(tab, other))
         wants(Camera)
         wants(Camera, of = engine.pages.last())
         window.show(listOf(null, other))
-        assertEquals(1, shell.questions.size)
+        assertEquals(listOf(false, false), got())
+        assertTrue(shell.questions.isEmpty())
+        wants(Camera, of = engine.pages.last())
         says(true)
         assertEquals(listOf(true), got())
-        window.show(listOf(tab, other))
-        assertEquals(listOf(true), got())
-        assertTrue(shell.questions.isEmpty())
     }
 
     // --- The page leaves the screen while Plain looks something up ---
@@ -310,16 +347,14 @@ class SitePermissionsTests {
         assertEquals(listOf("asks Allows", "phone asks CAMERA"), heard(), "Android too")
     }
 
-    @Test fun whoSharedAQuestionThatWentAwayAsksForItself() {
+    @Test fun whoSharedAQuestionThatWentAwayHearsNoToo() {
         val other = other()
         window.show(listOf(tab, other))
         wants(Camera)
         wants(Camera, of = engine.pages.last())
         page.events.pageHasGone()
-        assertEquals(listOf(false), got())
-        assertEquals(1, shell.questions.size)
-        says(true)
-        assertEquals(listOf(true), got())
+        assertEquals(listOf(false, false), got())
+        assertTrue(shell.questions.isEmpty())
     }
 
     private fun asked() = shell.questions.keys.map { (it as PageQuestion.Allows).permissions }
@@ -369,13 +404,13 @@ class SitePermissionsTests {
         assertTrue(shell.questions.isEmpty())
     }
 
-    @Test fun whoWaitsForAPageThatGoesAsksForItself() {
+    @Test fun whoWaitsForAPageThatGoesHearsNoToo() {
         window.show(listOf(tab, other()))
         wants(Camera)
         wants(Camera, Microphone, of = engine.pages.last())
         page.events.pageHasGone()
-        assertEquals(listOf(false), got())
-        assertEquals(listOf(listOf(Camera, Microphone)), asked())
+        assertEquals(listOf(false, false), got())
+        assertTrue(shell.questions.isEmpty())
     }
 
     @Test fun otherSitesDoNotWait() {
@@ -420,18 +455,18 @@ class SitePermissionsTests {
     // --- Private ---
 
     private val gone = SitePermissions(CoroutineScope(Dispatchers.Unconfined), shell.answers, shell.phone) { _, _ -> true }
-    private val asked = mutableListOf<(Said?) -> Unit>()
-    private fun privately(isPrivate: Boolean = true) = gone.ask(SiteRequest(tab, isPrivate, listOf(Camera), SITE, isShown = { true }, isSeen = { true }, untilShown = {}, isInSight = { true }) { _, answer -> {}.also { asked += answer } }) { got += it }
+    private val asked = mutableListOf<(Boolean?) -> Unit>()
+    private fun privately(isPrivate: Boolean = true) = gone.ask(SiteRequest(tab, isPrivate, listOf(Camera), SITE, isShown = { true }, isSeen = { true }, isInSight = { true }) { _, answer -> { answer(null) }.also { asked += answer } }) { got += it }
 
     @Test fun aPrivateAnswerStaysInItsSession() {
         privately()
-        asked.removeAt(asked.lastIndex)(Said.Yes)
+        asked.removeAt(asked.lastIndex)(true)
         privately()
         assertEquals(listOf(true, true), got())
         assertEquals(emptyMap<String, Any>(), shell.answers.kept, "nothing of it is stored")
         privately(isPrivate = false)
         assertEquals(1, asked.size, "an ordinary tab does not know it")
-        asked.removeAt(asked.lastIndex)(Said.No)
+        asked.removeAt(asked.lastIndex)(false)
         assertEquals(listOf(false), got())
         privately()
         assertEquals(listOf(true), got(), "nor the other way round")
@@ -445,11 +480,27 @@ class SitePermissionsTests {
         gone.privateSessionEnded()
         privately()
         assertEquals(2, asked.size, "not shared")
-        asked.removeAt(0)(Said.Yes)
+        asked.removeAt(0)(true)
         assertEquals(listOf(false), got(), "that session has no page any more")
         asked.removeAt(0)(null)
         privately()
         assertEquals(1, asked.size, "not remembered")
+    }
+
+    @Test fun aQuestionOfTheLastPrivateSessionEndsNothingOfTheNext() {
+        privately()
+        gone.privateSessionEnded()
+        shell.phone.isLooking = CompletableDeferred()
+        privately()
+        asked.removeAt(0)(null)
+        shell.phone.isLooking!!.complete(Unit)
+        assertEquals(listOf(false), got())
+        assertEquals(1, asked.size, "the next one has its question")
+        gone.privateSessionEnded()
+        privately()
+        asked.removeAt(0)(null)
+        asked.removeAt(0)(true)
+        assertEquals(listOf(false, true), got(), "and keeps one that is open")
     }
 
     /** Through the pool: a page says itself that it is private, and the end of the session takes the answers along. */
@@ -480,7 +531,7 @@ class SitePermissionsTests {
             wants(Location, site = "https://b.com")
             assertEquals(List(3) { false }, got())
         }
-        assertEquals(listOf("notice Location is restricted", "notice Location is restricted", "notice null", "notice null"), heard())
+        assertEquals(listOf("notice Location is restricted", "notice Location is restricted", "notice access.locationOff", "notice access.locationOff"), heard())
         assertEquals(emptyMap<String, Any>(), shell.answers.kept)
         looksAgain()
         wants(Location)
@@ -489,7 +540,7 @@ class SitePermissionsTests {
         looksAgain()
         shell.phone.states[LOCATION] = SWITCHED_OFF
         wants(Location)
-        assertEquals(listOf("notice null"), heard())
+        assertEquals(listOf("notice access.locationOff"), heard())
     }
 
     private fun looksAgain() = runBlocking { shell.permissions.lookAgain(tab) }
@@ -501,6 +552,8 @@ class SitePermissionsTests {
         assertEquals(0, shell.phone.looks, "each page is read, and most ask for nothing: the phone is left alone")
         shell.phone.states[LOCATION] = SWITCHED_OFF
         wants(Location)
+        assertEquals(mapOf(Location to SitePermissionValue.LOCATION_OFF), rows())
+        shell.phone.states[LOCATION] = DENIED_FOR_GOOD
         assertEquals(mapOf(Location to SitePermissionValue.OFF_IN_SETTINGS), rows(), "it never had an answer")
         assertEquals(emptyMap<Any, Any>(), rows(pool.makeTab(isPrivate = true)), "a private tab knows nothing of it")
         shell.phone.states[LOCATION] = ALLOWED
@@ -789,14 +842,352 @@ class SitePermissionsTests {
         assertEquals(3, changes.size)
     }
 
-    /** One Back is enough for all that wait for the same answer. */
-    @Test fun backCountsForAllThatWait() {
-        repeat(3) { wants(Camera) }
+    // --- A question that nobody answered ---
+
+    @Test fun aQuestionNobodyAnsweredIsANoForThisOnce() {
+        val private = pool.makeTab(address = SITE, isPrivate = true)
+        for (shown in listOf(tab, private)) {
+            window.show(listOf(shown))
+            val its = if (shown === tab) page else engine.pages.last().also { it.comes() }
+            wants(Camera, Microphone, of = its)
+            shell.says(null)
+            assertEquals(listOf(false), got())
+            assertEquals(emptyMap<SitePermission, Any>(), runBlocking { shell.permissions.values(shown, SITE) })
+            wants(Camera, Microphone, of = its)
+            assertEquals(1, shell.questions.size, "it is asked again")
+            says(true)
+            assertEquals(listOf(true), got())
+            shell.answers.kept.clear()
+            shell.permissions.privateSessionEnded()
+        }
+    }
+
+    /** Or the next question would open at once. */
+    @Test fun aQuestionNobodyAnsweredEndsTheRequestsThatWaited() {
+        wants(Camera)
+        wants(Camera, Microphone)
         wants(Location)
-        shell.says(Said.Neither)
+        heard()
+        shell.says(null)
         assertEquals(List(3) { false }, got())
-        assertEquals(listOf(listOf(Location)), asked(), "the other thing is asked about")
+        assertEquals(emptyList<String>(), heard())
         assertEquals(emptyMap<String, Any>(), shell.answers.kept)
+    }
+
+    /** They still read the stored answers as the question ended. What is allowed already stays allowed. */
+    @Test fun aQuestionNobodyAnsweredEndsTheRequestsThatRead() {
+        shell.answers.kept[SITE] = mapOf(Location to true)
+        wants(Camera)
+        shell.answers.isReading = CompletableDeferred()
+        wants(Microphone)
+        wants(Location)
+        heard()
+        shell.says(null)
+        shell.answers.isReading!!.complete(Unit)
+        assertEquals(mapOf(false to 2, true to 1), got().groupingBy { it }.eachCount())
+        assertEquals(emptyList<String>(), heard().filter { "Allows" in it })
+    }
+
+    @Test fun anotherSiteGoesOn() {
+        wants(Camera)
+        wants(Camera, site = "https://c.com")
+        wants(Location, site = "https://c.com")
+        shell.says(null)
+        assertEquals(listOf(false), got())
+        says(true)
+        assertEquals(listOf(true), got())
+        assertEquals(listOf(listOf(Location)), asked(), "what waited there has its turn")
+    }
+
+    /** One of the two has a question, and the other still looks something up. */
+    @Test fun privatePagesAndTheOthersEndNothingOfEachOther() {
+        for (isPrivate in listOf(true, false)) {
+            privately(isPrivate)
+            shell.phone.isLooking = CompletableDeferred()
+            privately(!isPrivate)
+            asked.removeAt(0)(null)
+            shell.phone.isLooking!!.complete(Unit)
+            assertEquals(1, asked.size, "the other kind has its question")
+            asked.removeAt(0)(false)
+            assertEquals(listOf(false, false), got())
+            gone.privateSessionEnded()
+            shell.answers.kept.clear()
+        }
+    }
+
+    /** The question has moved to the page that is seen, and ends there. */
+    @Test fun aQuestionThatMovedEndsForBothPages() {
+        val beside = sameSiteBeside()
+        wants(Camera)
+        wants(Camera, of = beside)
+        window.isSeen = false
+        assertEquals(listOf("asks Allows", "takes Allows away", "asks Allows"), heard())
+        shell.says(null)
+        assertEquals(listOf(false, false), got())
+        assertTrue(shell.questions.isEmpty())
+    }
+
+    /** It never had a question, so none of it has ended. */
+    @Test fun aPageThatLeftBeforeItsQuestionEndsNothingOfTheOthers() {
+        val beside = sameSiteBeside()
+        shell.answers.isReading = CompletableDeferred()
+        wants(Camera)
+        wants(Camera, of = beside)
+        shell.answers.whenRead = {
+            shell.answers.whenRead = {}
+            window.show(listOf(null))
+        }
+        shell.answers.isReading!!.complete(Unit)
+        assertEquals(listOf(false), got())
+        says(true)
+        assertEquals(listOf(true), got())
+    }
+
+    /** The window goes between the look at the answers and the question. */
+    @Test fun whatWasReadBeforeTheWindowWentIsReadAgain() {
+        val beside = sameSiteBeside()
+        var comes = {}
+        shell.answers.whenRead = {
+            shell.answers.whenRead = {}
+            comes = anew()
+        }
+        wants(Camera, Microphone)
+        wants(Camera, of = beside)
+        says(true)
+        assertEquals(listOf(true), got())
+        comes()
+        assertEquals(listOf(listOf(Microphone)), asked())
+    }
+
+    /** Its page waits for a window while the question ends in another one. */
+    @Test fun anEndCountsForWhoWaitsForAWindow() {
+        val beside = sameSiteBeside()
+        wants(Camera, of = beside)
+        val comes = anew()
+        wants(Location)
+        shell.says(null)
+        assertEquals(listOf(false), got())
+        comes()
+        assertEquals(listOf(false), got())
+        assertTrue(shell.questions.isEmpty())
+    }
+
+    @Test fun anEndInTheNextWindowCountsForAll() {
+        wants(Camera)
+        val comes = anew()
+        wants(Location)
+        comes()
+        shell.says(null)
+        assertEquals(listOf(false, false), got())
+        assertTrue(shell.questions.isEmpty())
+    }
+
+    /** One of the two still reads, and the phone has the other off by the time the question ends. */
+    @Test fun afterAnEndNothingIsToldOrNoted() {
+        shell.phone.states[CAMERA] = DENIED_FOR_GOOD
+        wants(Location)
+        shell.answers.isReading = CompletableDeferred()
+        wants(Camera)
+        shell.phone.states[LOCATION] = SWITCHED_OFF
+        heard()
+        shell.says(null)
+        shell.answers.isReading!!.complete(Unit)
+        assertEquals(listOf(false, false), got())
+        assertEquals(emptyList<String>(), heard())
+        assertEquals(emptyMap<SitePermission, Any>(), rows())
+        wants(Location)
+        assertEquals(listOf("notice access.locationOff"), heard(), "the next time it is told")
+    }
+
+    /** It waits for the window before Android can be asked. */
+    @Test fun afterAnEndAndroidIsNotAsked() {
+        shell.phone.states[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.isAway = CompletableDeferred()
+        wants(Camera)
+        wants(Microphone)
+        heard()
+        shell.says(null)
+        shell.phone.isAway!!.complete(Unit)
+        assertEquals(listOf(false, false), got())
+        assertEquals(emptyList<String>(), heard())
+    }
+
+    /** Android's question is open as the page's ends. */
+    @Test fun afterAnEndAndroidsNoIsNotTold() {
+        shell.phone.states[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.answers[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.isAsking = CompletableDeferred()
+        wants(Camera)
+        wants(Microphone)
+        heard()
+        shell.says(null)
+        shell.phone.isAsking!!.complete(Unit)
+        assertEquals(listOf(false, false), got())
+        assertEquals(emptyList<String>(), heard())
+        assertEquals(emptyMap<SitePermission, Any>(), rows())
+    }
+
+    /** Android's last no has come, and the page waits for its next window to be told. */
+    @Test fun afterAnEndTheNextWindowTellsNothing() {
+        val beside = sameSiteBeside()
+        shell.phone.states[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.answers[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.isAsking = CompletableDeferred()
+        wants(Camera)
+        wants(Microphone, of = beside)
+        val comes = anew()
+        shell.phone.isAsking!!.complete(Unit)
+        heard()
+        shell.says(null)
+        comes()
+        assertEquals(listOf(false, false), got())
+        assertEquals(emptyList<String>(), heard())
+    }
+
+    @Test fun afterAnEndAndroidIsAskedForWhatTheSiteMay() {
+        shell.answers.kept[SITE] = mapOf(Location to true)
+        shell.phone.states[LOCATION] = DENIED_FOR_GOOD
+        wants(Camera)
+        shell.answers.isReading = CompletableDeferred()
+        repeat(2) { wants(Location) }
+        heard()
+        shell.phone.answers[LOCATION] = DENIED_FOR_GOOD
+        shell.says(null)
+        shell.answers.isReading!!.complete(Unit)
+        assertEquals(listOf("phone asks LOCATION", "notice Location is off for Plain", "phone asks LOCATION"), heard())
+        assertEquals(List(3) { false }, got())
+    }
+
+    /** Android is busy with another site meanwhile. */
+    @Test fun whatWasAllowedBeforeAClearIsNotAskedOfAndroidAfterAnEnd() {
+        shell.answers.kept[SITE] = mapOf(Camera to true)
+        shell.answers.kept["https://c.com"] = mapOf(Microphone to true)
+        shell.phone.isAsking = CompletableDeferred()
+        wants(Microphone, site = "https://c.com")
+        wants(Camera)
+        shell.answers.clear()
+        wants(Location)
+        shell.says(null)
+        shell.phone.isAsking!!.complete(Unit)
+        assertEquals(listOf("phone asks MICROPHONE"), heard().filter { "phone" in it })
+        assertEquals(List(3) { false }, got())
+    }
+
+    /** A clear in between begins another count, so the site has two questions. */
+    @Test fun anEndTakesTheSitesOtherQuestionsAlong() {
+        for (ends in 0..1) {
+            wants(Camera)
+            shell.answers.clear()
+            wants(Location)
+            wants(Camera, site = "https://c.com")
+            assertEquals(3, shell.questions.size)
+            heard()
+            shell.questions.remove(shell.questions.keys.elementAt(ends))!!(null)
+            assertEquals(listOf(false, false), got())
+            assertEquals(listOf("takes Allows away"), heard())
+            assertEquals("https://c.com", (shell.questions.keys.single() as PageQuestion.Allows).site)
+            says(true)
+            assertEquals(listOf(true), got())
+            shell.answers.kept.clear()
+        }
+    }
+
+    @Test fun anEndTakesNoAnswerAlong() {
+        wants(Camera)
+        shell.answers.clear()
+        wants(Location)
+        shell.answers.isKeeping = CompletableDeferred()
+        shell.questions.remove(shell.questions.keys.last())!!(true)
+        shell.says(null)
+        wants(Location)
+        assertTrue(shell.questions.isEmpty(), "it has its answer, which is still being written")
+        shell.answers.isKeeping!!.complete(Unit)
+        assertEquals(listOf(false, true, true), got())
+    }
+
+    @Test fun anEndLeavesTheQuestionOfTheOtherKind() {
+        for (isPrivate in listOf(true, false)) {
+            privately(isPrivate)
+            privately(!isPrivate)
+            asked.removeAt(0)(null)
+            asked.removeAt(0)(true)
+            assertEquals(listOf(false, true), got())
+            gone.privateSessionEnded()
+            shell.answers.kept.clear()
+        }
+    }
+
+    // --- An answer that is still being written ---
+
+    /** Its window goes meanwhile. Nobody asks again, and who waits has the answer. */
+    @Test fun aQuestionThatHasItsAnswerIsNotTakenBack() {
+        val beside = sameSiteBeside()
+        for (isLate in listOf(false, true)) {
+            wants(Camera)
+            if (!isLate) wants(Camera, of = beside)
+            shell.answers.isKeeping = CompletableDeferred()
+            says(true)
+            window.isSeen = false
+            if (isLate) wants(Camera, of = beside)
+            shell.answers.isKeeping!!.complete(Unit)
+            assertEquals(listOf(true, true), got(), "asks late: $isLate")
+            assertEquals(1, heard().count { it == "asks Allows" })
+            window.isSeen = true
+            shell.answers.kept.clear()
+        }
+    }
+
+    /** The disk is full: who waits would read nothing, and ask anew. */
+    @Test fun whoWaitsForAnAnswerThatIsBeingWrittenReadsNothing() {
+        val beside = sameSiteBeside()
+        wants(Camera)
+        wants(Camera, of = beside)
+        shell.answers.isKeeping = CompletableDeferred()
+        says(true)
+        shell.answers.whenKept = { error("disk") }
+        shell.answers.isHandingOver = CompletableDeferred()
+        window.isSeen = false
+        shell.answers.isKeeping!!.complete(Unit)
+        shell.answers.isHandingOver!!.complete(Unit)
+        assertEquals(listOf(true, true), got())
+        assertEquals(1, heard().count { it == "asks Allows" })
+    }
+
+    /** What it read is from before the answer, and the question has gone when it arrives. */
+    @Test fun whoReadJustBeforeTheAnswerWasWrittenLooksAgain() {
+        for (isYes in listOf(true, false)) {
+            wants(Camera)
+            shell.answers.isKeeping = CompletableDeferred()
+            says(isYes)
+            shell.answers.isHandingOver = CompletableDeferred()
+            wants(Camera)
+            shell.answers.isKeeping!!.complete(Unit)
+            shell.answers.isHandingOver!!.complete(Unit)
+            assertEquals(listOf(isYes, isYes), got())
+            assertEquals(1, heard().count { it == "asks Allows" }, "the person said $isYes")
+            shell.answers.kept.clear()
+        }
+    }
+
+    /** The disk is full: what was said is all that there is. */
+    @Test fun aYesToMoreThatCouldNotBeKeptIsAYesToLess() {
+        shell.answers.whenKept = { error("disk") }
+        wants(Camera, Microphone)
+        wants(Camera)
+        says(true)
+        assertEquals(listOf(true, true), got())
+        assertTrue(shell.questions.isEmpty())
+    }
+
+    /** Android's question took its time, and the person has refused the site meanwhile. */
+    @Test fun whatWasReadBeforeAndroidAskedIsReadAgain() {
+        shell.phone.states[CAMERA] = DENIED_FOR_GOOD
+        shell.phone.isAsking = CompletableDeferred()
+        wants(Camera)
+        shell.answers.kept[SITE] = mapOf(Camera to false)
+        shell.phone.isAsking!!.complete(Unit)
+        assertEquals(listOf(false), got())
+        assertEquals(listOf("phone asks CAMERA"), heard(), "once, and no question of Plain's")
     }
 
     @Test fun aNoticeWithoutAPlaceDoesNotCount() {
@@ -880,6 +1271,9 @@ internal class FakePhone(private val said: MutableList<String>) : PhoneAccess {
     var isAsking: CompletableDeferred<Unit>? = null
     var looks = 0
 
+    /** Until then a look at it takes its time. */
+    var isLooking: CompletableDeferred<Unit>? = null
+
     /** Until then the window is not in front. */
     var isAway: CompletableDeferred<Unit>? = null
 
@@ -891,6 +1285,7 @@ internal class FakePhone(private val said: MutableList<String>) : PhoneAccess {
 
     override suspend fun state(tab: EngineTab, feature: SystemFeature): AccessState {
         looks++
+        isLooking?.await()
         return states[feature] ?: NEVER_ASKED
     }
 
@@ -912,8 +1307,21 @@ internal class FakeAnswers : SiteAnswers {
         kept.clear()
     }
     override suspend fun clears() = clears
-    override suspend fun of(site: String) = kept[site].orEmpty().also { whenRead() }
+    /** Until then a read takes its time. */
+    var isReading: CompletableDeferred<Unit>? = null
+    override suspend fun of(site: String): Map<SitePermission, Boolean> {
+        isReading?.await()
+        val read = kept[site].orEmpty()
+        whenRead()
+        isHandingOver?.await()
+        return read
+    }
+    /** Until then what was read is on its way. */
+    var isHandingOver: CompletableDeferred<Unit>? = null
+    /** Until then a write takes its time. */
+    var isKeeping: CompletableDeferred<Unit>? = null
     override suspend fun remember(isAllowed: Boolean, permissions: Collection<SitePermission>, site: String, clears: Int) {
+        isKeeping?.await()
         whenKept()
         if (clears == this.clears) kept[site] = kept[site].orEmpty() + permissions.associateWith { isAllowed }
     }

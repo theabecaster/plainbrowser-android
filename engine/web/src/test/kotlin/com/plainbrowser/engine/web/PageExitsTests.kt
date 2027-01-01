@@ -216,6 +216,15 @@ class PageExitsTests {
         assertEquals(listOf("asks AsksForAnotherApp"), shell.heard())
     }
 
+    /** The page may ask again, and not for ever. */
+    @Test fun aQuestionNobodyAnsweredIsNoCancel() {
+        repeat(FixedChoices.externalAppLimit + 2) {
+            link(APP, isTap = false)
+            if (shell.questions.isNotEmpty()) shell.says(null)
+        }
+        assertEquals(List(FixedChoices.externalAppLimit) { "asks AsksForAnotherApp" }, shell.heard())
+    }
+
     @Test fun aTappedLinkOfTheWebIsGoingOn() {
         link(APP, isTap = false)
         shell.answers(false)

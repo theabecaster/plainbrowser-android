@@ -34,10 +34,10 @@ class LaunchArgumentsTests {
         val app = IsolatedApp()
         app.launch()
         app.waitForStoreReady()
-        IsolatedApp.nodeSays(MARKER, "inMemory store:ready ev:")
+        app.nodeNotes("command open", 0)
         openAsALink("https://heron.example/")
         app.waitForNote("command open")
-        IsolatedApp.nodeSays(MARKER, "inMemory store:ready ev:command open=1")
+        app.nodeNotes("command open", 1)
     }
 
     @Test fun aLogChangesUnderASheet() {
@@ -55,7 +55,7 @@ class LaunchArgumentsTests {
         act()
         app.waitForNote(event, after = 1)
         IsolatedApp.note("under $under the node says ${IsolatedApp.nodeValue(MARKER)}\n${IsolatedApp.windows(MARKER)}")
-        assertTrue("${IsolatedApp.providedValue(MARKER)}", IsolatedApp.providedValue(MARKER)!!.endsWith(" ev:$event=2"))
+        assertEquals("${IsolatedApp.providedValue(MARKER)}", 2, app.providedNote(event))
     }
 
     @Test fun argumentsArriveWhole() {
@@ -108,7 +108,7 @@ class LaunchArgumentsTests {
         assertEquals("the start came to a window that is there", 2, TestDoor.windows().made)
         assertEquals(process, IsolatedApp.shell("pidof $ID"))
         assertEquals(told, IsolatedApp.value("plainArguments"))
-        IsolatedApp.nodeSays(MARKER, "inMemory store:ready ev:")
+        IsolatedApp().nodeNotes("command open", 0)
     }
 
     @Test fun anotherAppIsRefusedAtEveryDoorOfTheTests() {

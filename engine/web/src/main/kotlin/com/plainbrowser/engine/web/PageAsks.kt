@@ -100,17 +100,12 @@ internal class PageAsks(private val shell: TabShell, private val isWindowSeen: (
     private fun settled() = unsettled.toList().also { unsettled.clear() }.forEach { it.resume(Unit) }
 
     private suspend fun isSeen(tab: EngineTab): Boolean {
-        while (isHeld) wait(unsettled)
+        while (isHeld) suspendCancellableCoroutine { wait ->
+            unsettled += wait
+            wait.invokeOnCancellation { unsettled -= wait }
+        }
         return shown() === tab
     }
-
-    private suspend fun wait(line: LinkedHashSet<CancellableContinuation<Unit>>) = suspendCancellableCoroutine { wait ->
-        line += wait
-        wait.invokeOnCancellation { line -= wait }
-    }
-
-    /** Wishes that go on when the person sees the page. */
-    private val unseen = LinkedHashSet<CancellableContinuation<Unit>>()
 
     /** What the page wants of the phone, and how each ends with a no. */
     private val wishes = LinkedHashSet<() -> Unit>()
@@ -125,7 +120,7 @@ internal class PageAsks(private val shell: TabShell, private val isWindowSeen: (
         var isOver = false
         var takeBack = {}
         val end = { takeBack() }
-        takeBack = shell.permissions.ask(SiteRequest(tab, tab.isPrivate, permissions, site, isShown = { shown() === tab }, isSeen = { isSeen(tab) }, untilShown = { wait(unseen) }, isInSight = { shown() === tab && isWindowSeen() }) { question, said ->
+        takeBack = shell.permissions.ask(SiteRequest(tab, tab.isPrivate, permissions, site, isShown = { shown() === tab }, isSeen = { isSeen(tab) }, isInSight = { shown() === tab && isWindowSeen() }) { question, said ->
             ask(question, said)
             return@SiteRequest { (open + waiting).filter { it.question === question }.forEach(::withdraw) }
         }) {
@@ -157,7 +152,6 @@ internal class PageAsks(private val shell: TabShell, private val isWindowSeen: (
         held = null
         settled()
         waiting.toList().also { waiting.clear() }.forEach { it.ask(tab) }
-        unseen.toList().also { unseen.clear() }.forEach { it.resume(Unit) }
     }
 
     /** They do not any more. */

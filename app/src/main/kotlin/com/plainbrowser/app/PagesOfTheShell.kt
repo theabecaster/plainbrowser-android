@@ -53,9 +53,7 @@ internal class PagesOfTheShell(
                 answer((if (user != null && password != null) PageQuestion.Credentials(user, password) else null) as A)
             }
             is PageQuestion.LeavesPlain -> prompts.leavesPlain({ answer(question.unasked) }, answer as (Boolean?) -> Unit)
-            is PageQuestion.Allows -> prompts.allows(question.site, question.permissions, { answer(question.unasked) }) {
-                answer(when (it) { true -> PageQuestion.Said.Yes; false -> PageQuestion.Said.No; null -> PageQuestion.Said.Neither } as A)
-            }
+            is PageQuestion.Allows -> prompts.allows(question.site, question.permissions, answer as (Boolean?) -> Unit)
             is PageQuestion.Files -> pick(tab, question, answer as (PageQuestion.PickedFiles?) -> Unit)
         }
     }

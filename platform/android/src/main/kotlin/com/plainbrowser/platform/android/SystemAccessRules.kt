@@ -5,11 +5,12 @@ import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.platform.android.SystemAccessRules.isBlocked
 
 /**
- * The one line that tells why a page got nothing. [message] is null where the owner has not decided the words yet: then the shell shows nothing.
+ * The one line that tells why a page got nothing. [message] is null for features that no page asks for together: then the shell shows nothing.
  *
- * @param opensSettings false where the phone's settings cannot change it
+ * @param opensSettings false where Plain's page in the phone's settings cannot change it
+ * @param isInstruction it says what to do, and stays long enough to be followed
  */
-data class AccessNotice(val message: Localized?, val opensSettings: Boolean)
+data class AccessNotice(val message: Localized?, val opensSettings: Boolean, val isInstruction: Boolean = false)
 
 /** What Plain says when the phone keeps the camera, the microphone or the location from it: the iPhone's `SystemAccessRules` (docs/plan/03, SH-189). */
 object SystemAccessRules {
@@ -23,8 +24,7 @@ object SystemAccessRules {
         // It wins: the settings could not mend the whole.
         val restricted = blocked.filter { state(it) == AccessState.BLOCKED_BY_POLICY }
         if (restricted.isNotEmpty()) return AccessNotice(line(restricted, RESTRICTED), opensSettings = false)
-        // No words for it yet: the iPhone's sentence names a thing that no Android phone has.
-        if (blocked == listOf(SystemFeature.LOCATION) && state(SystemFeature.LOCATION) == AccessState.SWITCHED_OFF) return AccessNotice(null, opensSettings = true)
+        if (blocked == listOf(SystemFeature.LOCATION) && state(SystemFeature.LOCATION) == AccessState.SWITCHED_OFF) return AccessNotice(Localized("access.locationOff"), opensSettings = false, isInstruction = true)
         return AccessNotice(line(blocked, OFF), opensSettings = true)
     }
 
@@ -36,6 +36,7 @@ object SystemAccessRules {
     fun siteValue(remembered: Boolean?, askedWhileOff: Boolean, state: AccessState): SitePermissionValue? = when {
         remembered == null && !(askedWhileOff && state.isBlocked) -> null
         state == AccessState.BLOCKED_BY_POLICY -> SitePermissionValue.RESTRICTED
+        state == AccessState.SWITCHED_OFF -> SitePermissionValue.LOCATION_OFF
         state.isBlocked -> SitePermissionValue.OFF_IN_SETTINGS
         remembered == true -> SitePermissionValue.ALLOWED
         else -> SitePermissionValue.NOT_ALLOWED_HERE

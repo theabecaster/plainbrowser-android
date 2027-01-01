@@ -1,5 +1,6 @@
 package com.plainbrowser.platform.android
 
+import com.plainbrowser.core.browsercore.Localized
 import com.plainbrowser.platform.android.AccessState.*
 import com.plainbrowser.platform.android.SystemFeature.*
 import org.junit.Assert.assertEquals
@@ -41,8 +42,8 @@ class SystemAccessRulesTests {
         assertEquals(false, mixed?.opensSettings)
     }
 
-    /** Until the owner has said yes to "Location is off". */
-    @Test fun aPhoneWithLocationOffHasNoWordsYet() = assertEquals(AccessNotice(null, opensSettings = true), notice(LOCATION to SWITCHED_OFF))
+    /** Plain's own page in the settings could not mend it, and the person has to read where. */
+    @Test fun locationOffForThePhoneIsAnInstructionWithoutAButton() = assertEquals(AccessNotice(Localized("access.locationOff"), opensSettings = false, isInstruction = true), notice(LOCATION to SWITCHED_OFF))
 
     @Test fun oncePerSiteUntilTheStateChanges() {
         val memory = AccessNoticeMemory()
@@ -86,7 +87,7 @@ class SystemAccessRulesTests {
         }
         for (remembered in listOf(true, false, null)) {
             assertEquals("Off in Settings", value(remembered, DENIED_FOR_GOOD, askedWhileOff = true))
-            assertEquals("Off in Settings", value(remembered, SWITCHED_OFF, askedWhileOff = true))
+            assertEquals("sitePermission.locationOff", value(remembered, SWITCHED_OFF, askedWhileOff = true))
             assertEquals("Restricted", value(remembered, BLOCKED_BY_POLICY, askedWhileOff = true))
         }
     }

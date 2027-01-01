@@ -2329,18 +2329,31 @@ How `HeldPopups` works here:
 
 ## 2026-12-31: Pages ask for the camera, the microphone, the location and for files
 
-- **A question belongs to its tab, and one shows at a time.** Another tab hides it and it comes back with its page, also over a new Activity. Back leaves it unanswered: the page gets a no for this once and
-  nothing is remembered.
+- **A question belongs to its page, and one shows at a time.** It stays as long as the page keeps its place in the window: behind another app, under the lock, in a split screen. On Android a turned or
+  unfolded phone may make the window anew, and the question comes back in the next one.
+- **Only what the person says is an answer, and it is kept for the site,** also when the page that asked is gone by then: that page gets a no. A question that ends without one is a no for this once, and
+  nothing is remembered: its page went, broke off or gave its place to another tab, its tab closed, it could not be shown, or the person went Back, which leaves a dialog on Android without a choice.
+- **That no is for all that the site has asked for by then,** in every window, also for a request that still reads the stored answers. Else the next question would open at once. What is allowed already
+  stays allowed, and the site may ask again. Nothing more is asked, told or noted for these requests: no question of Android's and no line that something is off.
+  A yes that was read before the person cleared the answers does not count there.
+- **Where the phone's location is off, an allowed site may miss the line that says so once:** when another question of the site ends without an answer while its request still looks at the phone. The page gets a no either
+  way, and the next request shows the line.
+- **A request that looks only later gets what the site may by then.** Where the person has allowed the site after an end without an answer, a request from before that end is allowed too.
+- **A request of a page that is not there yet counts from the moment when its page is.** An end before that is none for it, and at worst there is one more question.
+- **"Open this link in another app?" that ends without the person is no Cancel,** and the page may ask again. Back is a Cancel there and no answer for a permission: a Cancel only keeps the page quiet until
+  the person goes on, so that it cannot ask again at once, while a "Don't Allow" would be kept for the site.
 - **The site stands in the message, never in the title.** Android cuts a title after a few lines, and a site that is cut can look like another one.
 - **From another app a page gets only addresses that came with a grant to read in that very answer.** An address that Plain can read anyway, such as a file of its own, would hand a page what the person
   never chose.
 - **The whole decision is asked again right before the page gets anything** (`SitePermissions.stillMay`): the site's answer for each thing and Android's. A question may stand open for long, and the person can take something back in another window meanwhile. Then the page gets a no.
-- **A question goes to a page that is seen.** When its window leaves sight, a page of the same site that waits for the same answer, and is seen, asks in its place.
+- **A question goes to a page that is seen.** When its window leaves sight, a page of the same site that waits for the same answer, and is seen, asks in its place. That is no end: the one answer is for
+  both pages, and so is an end without one. An answer that the person has given is never asked for again, also while it is still being written, and a page that read just before that reads again. Only when the answer cannot be written, as on a full disk, may such a page ask once more: nothing knows of the answer then.
+- **One tap answers for both pages of a site,** also for the one whose window is out of sight by then. A page is seen as long as its tab stands in front of its window.
 - **A question that comes before its page waits for the page.** A page that asks as it loads is heard before the engine says that the page is there, and until then no name for the question is certain. It waits for the end of
   that load, not of one that began later, and is asked in the name of the page that stands there then. If that is another site or a page that failed, or the view or its process goes, the page hears no, and nothing is kept as a person's answer.
-  A yes that comes when the page that asked is gone or has failed is a no for the page.
 - **A file input that wants the camera at once asks Android alone.** No site is asked about: the person sees the picture that they take, and hands it over. Without the grant the picker opens.
-- **"Location is off" is not told.** It is about the whole phone, and nothing in Plain says it yet. The page gets its no, and the row in Site Settings opens the phone's own switch.
+- **"Location is off" is about the whole phone.** Plain's own page in the settings cannot change it, so the notice has no button, says where to go, and stays as long as an instruction. In Site Settings
+  the row is dimmed and does nothing.
 - **Android's answer waits for the window.** A window that is made anew under Android's question gets the answer before it has its page. So the page is told once the page is there again; if another tab
   is there instead, it is a no for this once.
 - **A window has one place for what another app answers.** The answer names no request, so a second request meanwhile gets nothing, and the answer to one that was withdrawn is dropped. The place is free

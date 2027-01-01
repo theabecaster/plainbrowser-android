@@ -10,6 +10,7 @@ import com.plainbrowser.uitests.IsolatedApp.Companion.MARKER
 import com.plainbrowser.uitests.IsolatedApp.Companion.device
 import com.plainbrowser.uitests.IsolatedApp.Companion.shell
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,7 +53,7 @@ class PermissionTests {
             app.waitForNote("command open", after = before)
             val _ = LocationQuestion.find(By.pkg(ID).res("android:id/button1"))
         }
-        assertTrue("${IsolatedApp.providedValue(MARKER)}", IsolatedApp.providedValue(MARKER)!!.endsWith(" ev:command open=2"))
+        assertEquals("${IsolatedApp.providedValue(MARKER)}", 2, app.providedNote("command open"))
     }
 }
 
@@ -75,7 +76,7 @@ internal object LocationQuestion {
         Deeds.act("ask") { find(By.pkg(ID).res("android:id/button1")).click() }
     }
 
-    fun find(what: BySelector) = checkNotNull(device.wait(Until.findObject(what), IsolatedApp.waitMs)) { "no $what" }
+    fun find(what: BySelector) = checkNotNull(device.wait(Until.findObject(what), IsolatedApp.waitMs)) { "no $what, but ${device.findObjects(By.pkg(ID)).mapNotNull { it.text ?: it.contentDescription }} and ${IsolatedApp.providedValue(MARKER)}" }
 
     fun allow() {
         val choice = find(allow)

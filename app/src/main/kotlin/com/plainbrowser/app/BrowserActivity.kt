@@ -37,6 +37,7 @@ import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.FirstFrame
+import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.FaviconRules
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
@@ -706,16 +707,6 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
     }
 
-    /** Where the person can change what keeps [permission] from Plain: its own page, or the switch for the whole phone. */
-    private fun openSettings(permission: SitePermission) {
-        if (permission != SitePermission.Location) return openOwnSettings()
-        lifecycleScope.launch {
-            if (services.access.state(SystemFeature.LOCATION, mayExplain = false) != AccessState.SWITCHED_OFF) return@launch openOwnSettings()
-            Signposter.event(Signposts.openSettings)
-            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: ActivityNotFoundException) { openOwnSettings() }
-        }
-    }
-
     internal val browserQuestion = BrowserQuestion(TimeSource.Monotonic, ::openDefaultApps)
     private val browserAnswer = registerForActivityResult(StartActivityForResult()) {
         browserQuestion.answered(isYes = it.resultCode == RESULT_OK)
@@ -832,7 +823,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val words = notice.message?.read(::localizedString)?.takeIf { tab === watched } ?: return false
         Signposter.event(Signposts.systemAccessNotice)
         val settings = Toast.Button(getString(Words.string.s_settings_74a883a0)).takeIf { notice.opensSettings }
-        screen.say(Toast(words, button = settings, action = ::openOwnSettings), isFailure = true)
+        val stay = Toast.Stay.Timed(if (notice.isInstruction) FixedChoices.toastInstructionDuration else FixedChoices.toastDuration)
+        screen.say(Toast(words, button = settings, stay = stay, action = ::openOwnSettings), isFailure = true)
         return true
     }
 
@@ -1032,7 +1024,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun site(choice: SiteChoice, of: PageOrigin): (() -> Unit)? {
             if (choice is SiteChoice.Permission) return choose(choice, of)
             if (choice is SiteChoice.Popups) return null.also { allowPopups(choice.isAllowed, of) }
-            if (choice is SiteChoice.PhoneSettings) return { openSettings(choice.of) }
+            if (choice is SiteChoice.PhoneSettings) return ::openOwnSettings
             if (choice is SiteChoice.PrivacyReport) return {
                 chosenReport = choice.page
                 val _ = screen.present(PRIVACY_REPORT_SHEET)
