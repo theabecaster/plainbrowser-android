@@ -792,6 +792,9 @@ decides the rest.
 - **The empty sheet first, content a frame later, was tried and left out:** it moves after 56 ms and shows its content after 107, so it would come up empty.
 - **The sheet's spring begins a 60th of a second on its way.** From its beginning the first frame would show nothing of it.
 - **Every stop of a sheet is a whole pixel** (`SheetStops.place`). Its top edge comes from dp and may lie between two, and there every line and letter in the sheet was blurred.
+- **The lists in sheets take their tones and their air from the iPhone's pictures** (`SheetRows.kt`, `Palette.inkHalf`, `Palette.textTertiary`). A row's second line, its time and its value are ink at half strength, 3.2:1 on a card by day and 4.6:1 at night;
+  with more contrast they are no darker, as there. A line is as high as in the iPhone's face (1.193), or a row would be a point lower.
+- **A sheet that is only ever whole has no handle** (`PlainSheet`). A search without a hit says so in Apple's words, which stand in `tools/strings/android.json` because the iPhone's catalogue does not hold them.
 - **Proposal for the perf pass (P3-49), not built:** a hidden Compose content made once while Plain is idle, after the first page has loaded. It brought the first opening from 106 to 50 ms compiled and from 110 to 90 uncompiled, and took 25 to 29 ms of the main thread in one piece on that Pixel. What it costs in memory, and on a slow phone, is not known. It must never run before the first page.
 - **The sheet goes no further than the finger, whatever its list asks for** (`FingerTravel`). Under touches without a source Android's `ScrollView` counted the sheet's own way again at each event: 900 pixels of
   a finger became 19,600. The speed at the lift is the sheet's own measure too, from every event, for a list keeps the later ones to itself.

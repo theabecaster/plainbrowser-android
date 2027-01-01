@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,10 +42,10 @@ class SheetPartsOnThePhoneTest {
         val place = Rect().also(node::getBoundsInScreen)
     }
 
-    /** All that has words, in the order of the tree. */
     /** One reader for the whole class: asked for with other flags, Android connects it anew, and it sees no window for a while. */
     private val reader get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
 
+    /** All that has words, in the order of the tree. */
     private fun seen(): List<Seen> {
         val root = reader.rootInActiveWindow ?: return emptyList()
         val all = mutableListOf<Seen>()
@@ -105,6 +106,20 @@ class SheetPartsOnThePhoneTest {
                 assertEquals(listOf(1, 1), onMain { listOf(backs, dones) })
             }
         }
+    }
+
+    /** The list makes room for 44, as on the iPhone; a finger has 48. */
+    @Test fun aQuietButtonReachesOverItsPlace() = shows(content = {
+        BasicText("Over")
+        QuietDestructiveButton("Delete Account") {}
+        BasicText("Under")
+    }) { activity ->
+        val density = activity.resources.displayMetrics.density
+        val target = Rect().also(generateSequence(find("Delete Account").node) { it.parent }.first { it.isClickable }::getBoundsInScreen)
+        // TalkBack's frame of "Over" ends where the button reaches over it, so its height is that of "Under".
+        val under = find("Under").place
+        assertEquals(44f, (under.top - find("Over").place.top - under.height()) / density, 0.5f)
+        assertEquals(48f, target.height() / density, 0.5f)
     }
 
     /** At 200 % a long title gives way and both buttons stay whole. */

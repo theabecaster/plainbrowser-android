@@ -526,6 +526,18 @@
    "reason": "Android's engine keeps every private session of a process in memory, so there is a last one; the iPhone's has no such limit (docs/plan/02, 2.5)",
    "owner": "yes, 2026-12-31"
   },
+  "search.nothing": {
+   "en": "No Results for “%@”",
+   "es": "No hay resultados sobre “%@”",
+   "reason": "A search in a list that found nothing. The iPhone's system says it there, in these words",
+   "owner": "Apple's words on the iPhone"
+  },
+  "search.nothing.advice": {
+   "en": "Check the spelling or try a new search.",
+   "es": "Revisa la ortografía o intenta buscar algo distinto.",
+   "reason": "Under it, in the same way",
+   "owner": "Apple's words on the iPhone"
+  },
   "page.expired": {
    "en": "This page has expired.",
    "es": "Esta página ha caducado.",

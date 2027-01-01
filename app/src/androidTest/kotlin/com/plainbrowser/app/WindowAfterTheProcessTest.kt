@@ -82,6 +82,7 @@ class WindowAfterTheProcessTest {
             app.registerActivityLifecycleCallbacks(brings)
             made.madeAnew().also {
                 app.unregisterActivityLifecycleCallbacks(brings)
+                // Nothing tells of a sheet that stays away.
                 Thread.sleep(1_000)
                 assertFalse("nothing is read yet", onMain { windows.isLoaded })
                 assertFalse("so nothing is shown", onMain { it.screen.isSheetOpen })

@@ -59,10 +59,27 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         assertTrue("$said", said.any { "2025" in it })
     }
 
-    /** 68 on the iPhone, whose lines of text are a point higher together. */
-    @Test fun aRowIsAsHighAsTheIPhones() = inSheet { activity ->
-        val place = Rect().also(row("Example")::getBoundsInScreen)
-        assertEquals(67.5f, place.height() / activity.resources.displayMetrics.density, 1f)
+    /** Points on an iPhone 17: a row 68, the first one 194 under the sheet's edge, 64 from a card to the next one. */
+    @Test fun theListHasTheIPhonesAir() = inSheet { activity ->
+        fun place(node: AccessibilityNodeInfo) = Rect().also(node::getBoundsInScreen)
+        // Each part is a whole number of pixels: over the first card stand eight of them.
+        fun assertDp(what: String, expected: Float, pixels: Int, parts: Int = 2) = assertEquals(what, expected, pixels / activity.resources.displayMetrics.density, parts * 0.5f / activity.resources.displayMetrics.density + 0.3f)
+        val first = place(row("Birds of the coast"))
+        assertDp("a row", 68f, place(row("Example")).height())
+        assertDp("the first card", 194f, first.top - place(byId("history").first()).top, parts = 8)
+        assertDp("the next card", 64f, place(row("example.com/quiet")).top - place(row("A page whose title is far too long for one line of a phone")).bottom)
+    }
+
+    /** The second line and the time in ink at half strength, and no handle on a sheet that is only ever whole. */
+    @Test fun aRowIsQuietAndTheSheetHasNoHandle() = inSheet { activity ->
+        val row = Rect().also(row("Example")::getBoundsInScreen)
+        val (half, second) = pixels(row, 0x848D90, 0x4E5D67)
+        assertTrue("$half of half the ink, $second of the darker one", half > 50 && second < half / 10)
+        val top = Rect().also(byId("history").first()::getBoundsInScreen).top
+        val density = activity.resources.displayMetrics.density
+        val middle = activity.resources.displayMetrics.widthPixels / 2
+        val dark = pixels(Rect(middle - 10, top, middle + 10, top + (11 * density).toInt()), 0x989D9A, 0x999E9B, 0x979C99).sum()
+        assertEquals("a handle", 0, dark)
     }
 
     @Test fun aTapOpensThePageAndDoneCloses() = inSheet { _ ->
@@ -76,7 +93,8 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         hasNot("Birds of the coast")
         has("Example")
         type("dinosaurs")
-        has("No matches")
+        has("No Results for “dinosaurs”")
+        has("Check the spelling or try a new search.")
         press("Clear")
         has("Birds of the coast")
     }
@@ -262,6 +280,29 @@ class HistoryOnThePhoneTest : ScreenOnThePhone("history", rows = "historyRow") {
         assertTrue("${said()}", said().any { it == "Hoy" })
         frames()
         picture(activity, "spanish")
+    }
+    /** The field is no higher than its text, and the highest and the lowest letters still end inside it. */
+    @Test fun theFieldCutsNoLetterAtTheLargestSize() = inSheet(fontScale = 2f) { activity ->
+        type("Ángel, qué gÿpj")
+        frames()
+        val field = Rect().also(byId("history.search").first()::getBoundsInScreen)
+        fun dark(place: Rect) = shot(place).count { it and 0xFF < 0xA0 }
+        assertTrue("letters in $field", dark(field) > 100)
+        assertEquals("cut above", 0, dark(Rect(field.left, field.top, field.right, field.top + 1)))
+        assertEquals("cut below", 0, dark(Rect(field.left, field.bottom - 1, field.right, field.bottom)))
+        picture(activity, "large-field")
+    }
+    @Test fun noHit() = inSheet { activity ->
+        type("dinosaurs")
+        has("No Results for “dinosaurs”")
+        frames()
+        picture(activity, "no-hit")
+    }
+    @Test fun noHitLargeInSpanish() = inSheet(isDark = true, language = "es-MX", fontScale = 2f) { activity ->
+        type("dinosaurios")
+        has("No hay resultados sobre “dinosaurios”")
+        frames()
+        picture(activity, "no-hit-large")
     }
     @Test fun largeText() = inSheet(fontScale = 2f) { picture(it, "large-text") }
     @Test fun largeQuestion() = inSheet(fontScale = 2f) { activity ->

@@ -30,7 +30,7 @@ class PaletteTests {
     @Test fun `every colour is the iPhone's in every look`() {
         val theirs = theirs()
         assertTrue("only ${theirs.size} were read", theirs.size > 80)
-        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "placeholderInk", "destructive"), ours.keys)
+        assertEquals(theirs.keys + setOf("textPrimary", "textSecondary", "textTertiary", "inkHalf", "placeholderInk", "destructive"), ours.keys)
         for ((name, colors) in theirs) assertEquals(name, colors, ours.getValue(name).map(::answers))
     }
 
@@ -56,6 +56,23 @@ class PaletteTests {
         // The private placeholder at night is the coal's ink with the same strength.
         assertEquals("C2F4F4F4", hex(Palette.placeholderInk[Look.Coal]))
         assertEquals("E6F4F4F4", hex(Palette.placeholderInk[Look(isDark = true, isPrivate = true, isHighContrast = true)]))
+    }
+
+    /** On a card, as measured in pictures of an iPhone 17: a row's second line and its chevron. */
+    @Test fun `the quiet tones of a row are the iPhone's`() {
+        fun over(color: Int, ground: Int) = listOf(16, 8, 0).map { at ->
+            val under = ground shr at and 0xFF
+            Math.round(under + ((color shr at and 0xFF) - under) * (color ushr 24) / 255f)
+        }
+        val seen = mapOf(
+            Look(isDark = false) to (listOf(132, 141, 144) to listOf(197, 193, 187)), Look(isDark = true) to (listOf(136, 144, 146) to listOf(82, 99, 116)),
+            Look(isDark = false, isHighContrast = true) to (listOf(132, 144, 153) to listOf(119, 119, 124)),
+            Look(isDark = true, isHighContrast = true) to (listOf(141, 151, 155) to listOf(141, 154, 171)),
+        )
+        for ((look, tones) in seen) for ((color, tone) in listOf(Palette.inkHalf to tones.first, Palette.textTertiary to tones.second)) {
+            val ours = over(color[look], Palette.paperCard[look])
+            assertTrue("$look: $ours, not $tone", ours.zip(tone).all { (a, b) -> Math.abs(a - b) <= 1 })
+        }
     }
 
     /** What the debug screen shows is all there is. */

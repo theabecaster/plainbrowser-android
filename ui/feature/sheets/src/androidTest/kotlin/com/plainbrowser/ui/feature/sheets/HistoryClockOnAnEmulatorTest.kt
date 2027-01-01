@@ -66,6 +66,7 @@ class HistoryClockOnAnEmulatorTest : ScreenOnThePhone("history", rows = "history
         until("it has stopped") { onMain { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
         val reads = store.reads
         set("Asia/Tokyo")
+        // Nothing tells of a read that does not come.
         Thread.sleep(1_500)
         assertEquals("nothing is read", reads, store.reads)
         activity.getSystemService(ActivityManager::class.java).appTasks.first { it.taskInfo?.taskId == activity.taskId }.moveToFront()
@@ -79,6 +80,7 @@ class HistoryClockOnAnEmulatorTest : ScreenOnThePhone("history", rows = "history
         val end = System.nanoTime() + 75.seconds.inWholeNanoseconds
         while (words("Yesterday").isEmpty()) {
             check(System.nanoTime() < end) { "still ${said()}" }
+            // Another process is asked, and it tells nobody when it has changed.
             Thread.sleep(500)
         }
     }

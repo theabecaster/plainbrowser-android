@@ -1255,6 +1255,8 @@
     <string name="s_search_in_applicationname_dc4272f3">Search in %1$s</string>
     <string name="s_search_in_plain_d1129270">Search in Plain</string>
     <string name="s_search_instead_104aaa75">Search Instead</string>
+    <string name="s_search_nothing_ade25c50">No Results for “%1$s”</string>
+    <string name="s_search_nothing_advice_9b7cd01e">Check the spelling or try a new search.</string>
     <string name="s_search_or_enter_address_2384f43d">Search or enter address</string>
     <string name="s_search_or_enter_an_address_long_press_fo_5809805d">Search or enter an address. Long press for page actions.</string>
     <string name="s_search_packages_644973f0">Search Packages</string>

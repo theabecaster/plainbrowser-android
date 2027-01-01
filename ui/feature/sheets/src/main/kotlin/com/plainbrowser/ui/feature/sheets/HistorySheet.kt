@@ -57,6 +57,7 @@ import com.plainbrowser.ui.designsystem.compose.CardTitle
 import com.plainbrowser.ui.designsystem.compose.ComposeSheetContent
 import com.plainbrowser.ui.designsystem.compose.LocalListWidth
 import com.plainbrowser.ui.designsystem.compose.LocalPlainMenu
+import com.plainbrowser.ui.designsystem.compose.NothingFound
 import com.plainbrowser.ui.designsystem.compose.PaperEmptyState
 import com.plainbrowser.ui.designsystem.compose.Question
 import com.plainbrowser.ui.designsystem.compose.ReadFailed
@@ -122,7 +123,7 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
                 state.hasFailed -> ReadFailed(stringResource(Words.string.s_plain_couldnt_load_your_history_75bd107d), Glyph.Waiting, stringResource(Words.string.s_try_again_df0fe9e0), middle, model::load)
                 !state.isLoaded || state.days.isNotEmpty() -> Unit
                 !state.hasHistory || typed.text.isBlank() -> PaperEmptyState(stringResource(Words.string.s_pages_you_visit_show_up_here_0fb0d3e5), Glyph.Waiting, middle)
-                else -> PaperEmptyState(stringResource(Words.string.s_no_matches_2df01a03), Glyph.Search, middle)
+                else -> NoHit(typed.text.toString(), middle)
             }
         }
     }
@@ -130,6 +131,10 @@ fun historySheet(context: Context, name: String, menu: PlainMenu, model: History
     asked?.let { AskQuestion(clearQuestion(it, model::clear)) { asked = null } }
     if (state.couldNotChange) AskQuestion(failure(model::told)) { }
 }
+
+/** In place of a list's rows, as soon as nothing in it holds what was [typed]. */
+@Composable internal fun NoHit(typed: String, modifier: Modifier) =
+    NothingFound(stringResource(Words.string.s_search_nothing_ade25c50, typed), stringResource(Words.string.s_search_nothing_advice_9b7cd01e), modifier)
 
 /** While the window can be seen: every minute, as soon as the clock or its zone is set, and as it comes back. */
 @Composable private fun FollowsClock(moved: () -> Unit) {

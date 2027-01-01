@@ -85,7 +85,9 @@ internal const val HEADER_CAP = 28f / 17f
             val name = titles.first()
             val place = HeaderPlace.of(name.maxIntrinsicWidth(Constraints.Infinity), width, first.width, last.width, gap)
             val drawn = name.measure(Constraints(maxWidth = place.room))
-            val height = maxOf(Metrics.controlSize.dp.roundToPx(), first.height, last.height, drawn.height)
+            // The iPhone's height: a button's target is larger, and reaches into the air over and under the words.
+            val over = (Metrics.tapTarget - Metrics.controlSize).dp.roundToPx()
+            val height = maxOf(Metrics.controlSize.dp.roundToPx(), first.height - over, last.height - over, drawn.height)
             layout(width, height) {
                 // TalkBack reads them in this order: the way out, the name, what the sheet does.
                 first.placeRelative(0, (height - first.height) / 2)

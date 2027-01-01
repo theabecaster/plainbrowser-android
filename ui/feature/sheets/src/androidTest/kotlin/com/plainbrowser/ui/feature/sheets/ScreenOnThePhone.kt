@@ -190,7 +190,20 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
         }
     }
 
+    /** Time for a motion, whose end nothing tells to a test outside of it. */
     protected fun frames() = repeat(40) { val _ = onMain { }; Thread.sleep(16) }
+
+    /** The pixels of [place] on the screen. */
+    protected fun shot(place: Rect): IntArray {
+        val all = instrumentation.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        return IntArray(place.width() * place.height()).also { all.getPixels(it, 0, place.width(), place.left, place.top, place.width(), place.height()) }
+    }
+
+    /** How many pixels of [place] are within one step of each of [colors], given as 0xRRGGBB. */
+    protected fun pixels(place: Rect, vararg colors: Int): List<Int> {
+        val all = shot(place)
+        return colors.map { color -> all.count { pixel -> listOf(16, 8, 0).all { at -> Math.abs((pixel shr at and 0xFF) - (color shr at and 0xFF)) <= 1 } } }
+    }
 
     /** Of the whole screen: a question stands in a window of its own. */
     protected fun picture(activity: ComponentActivity, name: String) {

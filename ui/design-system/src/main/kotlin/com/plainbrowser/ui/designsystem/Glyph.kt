@@ -299,6 +299,12 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Status = GlyphSize(TextStyle.Footnote.sp, GlyphScale.Small, isSemibold = false)
         /** A row's disclosure chevron. */
         val Disclosure = GlyphSize(TextStyle.Footnote.sp, GlyphScale.Medium, isSemibold = true)
+        /** The mark before the words of a list's search field. */
+        val FieldMark = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false)
+        /** The cross that empties such a field: a filled disc looks larger in our drawing. */
+        val FieldCross = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false)
+        /** Over the words of a search that found nothing. */
+        val NothingFound = GlyphSize(48f, GlyphScale.Medium, isSemibold = false)
         /** An empty screen's symbol over its sentence. */
         val Empty = GlyphSize(TextStyle.Title1.sp, GlyphScale.Medium, isSemibold = false)
 

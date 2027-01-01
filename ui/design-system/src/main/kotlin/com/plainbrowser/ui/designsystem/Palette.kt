@@ -173,6 +173,8 @@ object Palette {
     val textSecondary = each {
         if (it.isDark) rgb(0xEBEBF5, if (it.isHighContrast) 0.698 else 0.6) else rgb(0x3C3C43, if (it.isHighContrast) 0.8 else 0.6)
     }
+    /** A chevron, a handle, a field's hint: the iPhone's `tertiaryLabel`. */
+    val textTertiary = each { rgb(if (it.isDark) 0xEBEBF5 else 0x3C3C43, if (!it.isHighContrast) 0.3 else if (it.isDark) 0.55 else 0.698) }
     /** What deletes or ends something for good, and the badge that counts what is unread: the iPhone's `systemRed`. */
     val destructive = each {
         rgb(if (it.isHighContrast) (if (it.isDark) 0xFF6165 else 0xE9152D) else if (it.isDark) 0xFF4245 else 0xFF383C)
@@ -188,6 +190,8 @@ object Palette {
     val inkDisabled = thinInk(regular = 0.3 to 0.32, high = 0.5 to 0.5)
     /** Supporting text on paper, 4.5:1 on the ground and the cards. */
     val inkSecondary = thinInk(regular = 0.72 to 0.76, high = 0.88 to 0.9)
+    /** A row's second line, its time and its value: the iPhone's `secondary` beside [ink], with more contrast too. */
+    val inkHalf = thinInk(regular = 0.5 to 0.5, high = 0.5 to 0.5)
     /** A card of rows on the paper ground: flat and opaque, a hair lighter by day, a hair lifted by night. */
     val paperCard = each {
         val high = it.isHighContrast

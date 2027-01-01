@@ -78,6 +78,8 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
     private var places: SheetStops? = null
     private var part: SheetRoom? = null
     private val isCard get() = part?.isCard == true
+    /** A sheet that is only ever whole shows no handle, as on the iPhone; a finger pulls it down all the same. */
+    private val hasGrabber = stops != listOf(SheetStop.Large)
     private var isOpening = false
     private val popover = Popover()
     /** Where it rests, or is on its way to. */
@@ -824,7 +826,7 @@ class PlainSheet(context: Context, private val content: SheetContent, private va
         override fun onDrawForeground(canvas: Canvas) {
             super.onDrawForeground(canvas)
             if (popover.isIt) canvas.drawPath(outline, edge)
-            if (isCard) return
+            if (isCard || !hasGrabber) return
             val half = GRABBER_WIDTH * density / 2
             val high = GRABBER_HEIGHT * density
             shape.set(width / 2f - half, GRABBER_TOP * density, width / 2f + half, GRABBER_TOP * density + high)

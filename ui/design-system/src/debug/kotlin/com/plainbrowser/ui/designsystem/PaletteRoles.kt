@@ -89,6 +89,8 @@ object PaletteRoles {
             Role("ink", Palette.ink),
             Role("inkDisabled", Palette.inkDisabled),
             Role("inkSecondary", Palette.inkSecondary),
+            Role("inkHalf", Palette.inkHalf),
+            Role("textTertiary", Palette.textTertiary),
             Role("paperCard", Palette.paperCard),
             Role("paperHairline", Palette.paperHairline),
             Role("sheetTint", Palette.sheetTint),

@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,6 +36,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -47,10 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.plainbrowser.ui.designsystem.BorderedButton
 import com.plainbrowser.ui.designsystem.Glyph
@@ -87,6 +92,8 @@ object SheetList {
     const val corner = 26f
     /** What the words of a row have over and under them. */
     const val upright = 15f
+    /** What a card's name has over and under it. */
+    const val title = 10f
     /** The lowest row: one line of words. */
     const val lowest = 52f
 }
@@ -102,6 +109,9 @@ enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean
 
 @Composable internal fun style(style: TextStyle, color: PlainColor) = ComposeTextStyle(color = color.color, fontSize = style.sp.sp, fontWeight = FontWeight(style.weight))
 
+/** A line as high as the iPhone's, whose face stands in a higher one: a row's words make the row's height. */
+internal fun ComposeTextStyle.asHigh() = copy(lineHeight = 1.193.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
+
 internal fun cardShape(place: CardPlace): RoundedCornerShape {
     val top = if (place.isFirst) SheetList.corner.dp else 0.dp
     val bottom = if (place.isLast) SheetList.corner.dp else 0.dp
@@ -110,7 +120,8 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
 
 /** A card's name, over it. */
 @Composable fun CardTitle(name: String, modifier: Modifier = Modifier) = Text(
-    name, modifier.fillMaxWidth().padding(start = SheetList.inset.dp, end = SheetList.inset.dp, bottom = 10.dp).semantics { heading() }, style = style(TextStyle.Headline, Palette.ink),
+    name, modifier.fillMaxWidth().padding(start = SheetList.inset.dp, end = SheetList.inset.dp).padding(vertical = SheetList.title.dp).semantics { heading() },
+    style = style(TextStyle.Headline, Palette.ink).asHigh(),
 )
 
 /**
@@ -157,9 +168,9 @@ internal fun cardShape(place: CardPlace): RoundedCornerShape {
 /** A history or bookmark row's words: title, address and when (`TimedRowLabel`). */
 @Composable fun TimedRowLabel(title: String, detail: String, time: String) {
     val shape = TimedRowShape.of(LocalListWidth.current, isLargestText(LocalResources.current))
-    val quiet = style(TextStyle.Footnote, Palette.inkSecondary)
+    val quiet = style(TextStyle.Footnote, Palette.inkHalf).asHigh()
     val figures = quiet.copy(fontFeatureSettings = "tnum")
-    val name = @Composable { Text(title, style = style(TextStyle.Body, Palette.ink), maxLines = if (shape == TimedRowShape.Stacked) 2 else 1, overflow = TextOverflow.Ellipsis) }
+    val name = @Composable { Text(title, style = style(TextStyle.Body, Palette.ink).asHigh(), maxLines = if (shape == TimedRowShape.Stacked) 2 else 1, overflow = TextOverflow.Ellipsis) }
     val address = @Composable { modifier: Modifier -> Text(detail, modifier, style = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     // One thing for TalkBack: a row is a title, its address and its time.
     Box(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
@@ -222,7 +233,7 @@ private const val COLUMN = 28f
                 val mayBreak = isLargestText(LocalResources.current) && Hyphenation.mayBreak(it)
                 Text(
                     it, if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier,
-                    style = style(TextStyle.Body, Palette.inkSecondary).copy(fontFeatureSettings = "tnum", hyphens = if (mayBreak) Hyphens.Auto else Hyphens.None),
+                    style = style(TextStyle.Body, Palette.inkHalf).copy(fontFeatureSettings = "tnum", hyphens = if (mayBreak) Hyphens.Auto else Hyphens.None),
                 )
             }
         })
@@ -262,21 +273,21 @@ private const val COLUMN = 28f
  */
 @Composable fun SheetSearchRow(state: TextFieldState, prompt: String, clear: String, modifier: Modifier = Modifier, id: String? = null) {
     val ink = Palette.ink.color
-    // The field is 36 high, as on the iPhone, and takes a finger on 48.
-    Box(modifier.fillMaxWidth().heightIn(min = Metrics.tapTarget.dp), Alignment.Center) {
+    // As on the iPhone the field is 36 high, or as its text, in a row of 52 that takes the finger.
+    Box(modifier.fillMaxWidth().heightIn(min = SheetList.lowest.dp).padding(vertical = 6.dp), Alignment.Center) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.07f)).heightIn(min = 36.dp).padding(start = 10.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
             val isPrivate = isPrivateHere
-            PlainGlyph(if (isPrivate) Glyph.PrivateMark else Glyph.Search, GlyphSize.inline(TextStyle.Body), null, color = (if (isPrivate) Palette.privateAccent else Palette.inkSecondary).color)
+            FieldGlyph(if (isPrivate) Glyph.PrivateMark else Glyph.Search, GlyphSize.FieldMark, if (isPrivate) Palette.privateAccent else Palette.inkSecondary)
             BasicTextField(
                 state, Modifier.weight(1f).then(if (id != null) Modifier.testTag(id) else Modifier),
                 textStyle = style(TextStyle.Body, Palette.ink), cursorBrush = SolidColor(Palette.accentOnPaper.color), lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 decorator = { field ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) Text(prompt, style = style(TextStyle.Body, Palette.placeholderInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (state.text.isEmpty()) Text(prompt, style = style(TextStyle.Body, Palette.textTertiary), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         field()
                     }
                 },
@@ -284,13 +295,17 @@ private const val COLUMN = 28f
             if (state.text.isNotEmpty()) {
                 val touches = remember { MutableInteractionSource() }
                 Box(
-                    Modifier.clickable(touches, null, role = Role.Button) { state.clearText() }.semantics { contentDescription = clear }.sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = 36.dp).dims(touches),
-                    Alignment.Center,
-                ) { PlainGlyph(Glyph.Dismiss, GlyphSize.inline(TextStyle.Body), null, color = Palette.inkSecondary.color) }
+                    Modifier.clickable(touches, null, role = Role.Button) { state.clearText() }.semantics { contentDescription = clear }.sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = 36.dp).padding(end = 10.dp).dims(touches),
+                    Alignment.CenterEnd,
+                ) { FieldGlyph(Glyph.Dismiss, GlyphSize.FieldCross, Palette.inkSecondary) }
             } else Box(Modifier.width(10.dp))
         }
     }
 }
+
+/** A sign in a search field. It takes the room of the iPhone's, 1.2 of the text; our drawings have more air around them, which must not make the field higher. */
+@Composable private fun FieldGlyph(glyph: Glyph, size: GlyphSize, color: PlainColor) =
+    Box(Modifier.size(with(LocalDensity.current) { TextStyle.Body.sp.sp.toDp() } * 1.2f), Alignment.Center) { PlainGlyph(glyph, size, null, Modifier.wrapContentSize(unbounded = true), color.color) }
 
 /** An empty list: its symbol and one sentence, and at most one main button under them. */
 @Composable fun PaperEmptyState(message: String, glyph: Glyph, modifier: Modifier = Modifier, footer: String? = null, action: (@Composable () -> Unit)? = null) =
@@ -303,6 +318,14 @@ private const val COLUMN = 28f
         action?.invoke()
     }
 
+/** A search that found nothing: [words] repeat what was typed, [advice] stands under them. */
+@Composable fun NothingFound(words: String, advice: String, modifier: Modifier = Modifier) =
+    Column(modifier.fillMaxWidth().padding(horizontal = Spacing.xl.dp).semantics(mergeDescendants = true) {}.testTag("nothingFound"), Arrangement.spacedBy(Spacing.s.dp), Alignment.CenterHorizontally) {
+        PlainGlyph(Glyph.Search, GlyphSize.NothingFound, null, Modifier.padding(bottom = Spacing.s.dp), Palette.inkSecondary.color)
+        Text(words, style = style(TextStyle.Title2, Palette.ink).copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        Text(advice, style = style(TextStyle.Subheadline, Palette.inkSecondary), textAlign = TextAlign.Center)
+    }
+
 /** A list that could not be read: one sentence and [again], never the empty state. */
 @Composable fun ReadFailed(message: String, glyph: Glyph, again: String, modifier: Modifier = Modifier, retry: () -> Unit) = PaperEmptyState(message, glyph, modifier) {
     WordButton(again, style(TextStyle.Body, Palette.accentOnPaper), id = "sheetTryAgain", onClick = retry)
@@ -312,10 +335,17 @@ private const val COLUMN = 28f
 @Composable fun QuietDestructiveButton(words: String, modifier: Modifier = Modifier, isEnabled: Boolean = true, id: String? = null, onClick: () -> Unit) =
     WordButton(words, style(TextStyle.Body, BorderedButton.destructive), modifier, isEnabled, id, onClick)
 
+/** A target as high as Android asks for in the place of the iPhone's: it reaches a little over and under it, where nothing else takes a finger. */
+private fun Modifier.reachesOver() = layout { target, room ->
+    val whole = target.measure(room)
+    val over = (Metrics.tapTarget - Metrics.controlSize).dp.roundToPx()
+    layout(whole.width, whole.height - over) { whole.place(0, -over / 2) }
+}
+
 @Composable private fun WordButton(words: String, style: ComposeTextStyle, modifier: Modifier = Modifier, isEnabled: Boolean = true, id: String? = null, onClick: () -> Unit) {
     val touches = remember { MutableInteractionSource() }
     Box(
-        modifier.then(if (id != null) Modifier.testTag(id) else Modifier).clickable(touches, null, isEnabled, role = Role.Button, onClick = onClick)
+        modifier.reachesOver().then(if (id != null) Modifier.testTag(id) else Modifier).clickable(touches, null, isEnabled, role = Role.Button, onClick = onClick)
             .sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = Metrics.tapTarget.dp).padding(horizontal = Spacing.l.dp).dims(touches, rest = if (isEnabled) 1f else 0.45f),
         Alignment.Center,
     ) { Text(words, style = style, textAlign = TextAlign.Center) }

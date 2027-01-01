@@ -47,6 +47,7 @@ class HistoryOfProfileTests {
             var last = -1
             while (last != reads.get()) {
                 last = reads.get()
+                // Nothing tells of a read that does not come.
                 delay(300)
             }
             return last
