@@ -147,7 +147,7 @@ class EveryWordTests {
     private val deaths = List(3) { AtomicInteger() }
 
     /** [at]: before the act as a whole, or at that step of it. [after]: the how manieth step after the word is the one of the [fault]. */
-    private inner class Case(val act: Act, val word: Word, val at: Int, val fault: Fault, val after: Int, val origin: LifePhone, val ann: Person, val ben: Person, val first: ByteArray) {
+    private inner class Case(val act: Act, val word: Word, val at: Int, val fault: Fault, val after: Int, val origin: LifePhone, val ann: Person, val ben: Person, val first: ByteArray, val isScanLate: Boolean = false) {
         override fun toString() = "$act, $word at $at, $fault after $after"
         val phone = origin.copy(temporary.resolve("case-${count.incrementAndGet()}")).also { phones[it.root.name] = this }
         val server = WordServer().also { it.sessions[Base64URL.encode(first)] = WordServer.Session(ann, ResetProofs.tokenID(first)!!) }
@@ -302,7 +302,12 @@ class EveryWordTests {
             Act.SCANS -> tried {
                 val lease = (plain.life.who() as? Who.Here)?.lease ?: throw IOException("nobody is here")
                 plain.folder.checkpoint(ann.key)
-                plain.custody.storeJoined(ann.id, ann.key, lease)
+                if (isScanLate) { say(); until("the session goes on after $word") { runCatching { lease.check() }.isFailure } }
+                try { plain.custody.storeJoined(ann.id, ann.key, lease) } catch (over: StoreRetired) {
+                    isScanRefused = true
+                    if (word !in ENDS) throw over
+                    throw IOException(over)
+                }
             }
         }
 
@@ -348,6 +353,8 @@ class EveryWordTests {
         }
 
         private var isLate = false
+        var isScanRefused = false
+            private set
         @Volatile private var isStopHeard = false
 
         /** The tokens that never came to the disk nobody can end any more, and they end by themselves. */
@@ -532,16 +539,32 @@ class EveryWordTests {
         return phone to bytes
     }
 
+    private fun watch() = watchDisk { step, file ->
+        if (step in STEPS || step == "SyncFolder" && file.name == "Messages") phones[file.toPath().let { path -> temporary.toPath().relativize(path).first().toString() }]?.let {
+            if (it.run(step, file) && step == "Write") throw IOException("the disk")
+        }
+    }
+
+    /** The word comes once the scan has written its checkpoint, and all of it is done before the scan stores the key. */
+    @Test fun aScanWhoseSessionEndsInItsMiddleStoresNothing() = runBlocking {
+        val ann = Person("Ann", 1)
+        val ben = Person("Ben", 2)
+        val (origin, first) = origin(ann)
+        watch()
+        for (word in ENDS) {
+            val case = Case(Act.SCANS, word, FAR, Fault.NONE, 0, origin, ann, ben, first, isScanLate = true)
+            val _ = withTimeout(30.seconds) { case.play() }
+            assertEquals(emptyList<String>(), case.problems, "$word")
+            assertTrue(case.isScanRefused, "$word")
+        }
+    }
+
     @Timeout(600)
     @Test fun everyWordAtEveryStep() = runBlocking {
         val ann = Person("Ann", 1)
         val ben = Person("Ben", 2)
         val (origin, first) = origin(ann)
-        watchDisk { step, file ->
-            if (step in STEPS || step == "SyncFolder" && file.name == "Messages") phones[file.toPath().let { path -> temporary.toPath().relativize(path).first().toString() }]?.let {
-                if (it.run(step, file) && step == "Write") throw IOException("the disk")
-            }
-        }
+        watch()
         val told = ConcurrentHashMap<String, MutableList<String>>()
         val done = AtomicInteger()
         suspend fun play(act: Act, word: Word, at: Int, fault: Fault, after: Int): Int {
@@ -582,6 +605,8 @@ class EveryWordTests {
 
     private companion object {
         val STEPS = setOf("Write", "Move", "Delete")
+        /** The session is over with them, and not only its key. */
+        val ENDS = setOf(Word.DELETED, Word.DELETED_THEN_REMOVED, Word.REMOVED_THEN_DELETED, Word.SIGNS_OUT, Word.DELETES)
         /** The word comes when all is over. */
         const val FAR = 1_000_000
         const val NEAR = 6
