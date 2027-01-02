@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.InputType
 import android.text.Layout
@@ -66,22 +65,13 @@ internal class AddressText(context: Context, announce: (String) -> Unit) : EditT
     private val markSide = GlyphSize.inline(TextStyle.Body).pixels(context)
     val markTrim = if (mark == null) 0 else (markSide * 0.1f).roundToInt()
 
-    private val caret = GradientDrawable().apply {
-        val wide = (Caret.WIDTH * resources.displayMetrics.density).roundToInt()
-        setSize(wide, 0)
-        cornerRadius = wide / 2f
-    }
-
     init {
         background = null
         mark?.setBounds(0, 0, markSide, markSide)
         setCompoundDrawablesRelative(mark, null, null, null)
         compoundDrawablePadding = (Spacing.m * resources.displayMetrics.density).roundToInt() - markTrim
         setTextStyle(TextStyle.Body)
-        // Android draws it from the line's top to its bottom, and beyond both by its padding.
-        val beyond = maxOf(0, (Caret.HEIGHT * textSize).roundToInt() - paint.fontMetricsInt.run { descent - ascent })
-        caret.setPadding(0, beyond / 2, 0, beyond - beyond / 2)
-        textCursorDrawable = caret
+        val caret = Caret.of(this)
         // One line that scrolls. It must come before the listeners: it sets the text again.
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         imeOptions = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_FULLSCREEN or (if (context.isPrivateLook) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)

@@ -7,7 +7,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
+import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -26,8 +28,11 @@ import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.testing.phone.PhoneShell
 import com.plainbrowser.ui.designsystem.CardDialog
 import com.plainbrowser.ui.designsystem.CardDialog.Asks
+import com.plainbrowser.ui.designsystem.CardField
 import com.plainbrowser.ui.designsystem.GlassForTests
+import com.plainbrowser.ui.designsystem.Look
 import com.plainbrowser.ui.designsystem.MotionPolicy
+import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.withPrivateLook
 import java.io.File
 import org.junit.After
@@ -102,6 +107,36 @@ class CardDialogOnThePhoneTest {
             val bars = stage.activity.window.decorView.rootWindowInsets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val middle = (bars.top + stage.activity.window.decorView.height - bars.bottom) / 2f
             assertEquals("in the middle of what the bars leave", middle, (title.top - 22.7f * dp + yes.bottom + 16 * dp) / 2, dp)
+        }
+    }
+
+    /** As the iPhone's Rename Favorite: 20 from the title to the field and from the field to the answers. */
+    @Test fun aSheetsQuestionHasItsTitleInTheMiddleAndItsTintForTheAnswers() {
+        for (isPrivate in listOf(false, true)) asking(isPrivate = isPrivate, make = {
+            Asks("Rename Favorite", null, "Rename", "Cancel", isYesMain = false, isOfASheet = true, fields = listOf(CardField(this, InputType.TYPE_CLASS_TEXT, "Name").apply { setText("Birds") })) {}
+        }) { stage ->
+            stage.stands()
+            onMain {
+                val title = stage.part(android.R.id.message) as TextView
+                val words = title.layout.run { title.place().left + title.totalPaddingLeft + (getLineLeft(0) + getLineRight(0)) / 2 }
+                assertEquals("private $isPrivate", (stage.no.place().left + stage.yes.place().right) / 2, words, stage.density)
+                assertEquals("in the letters of the text", 400, title.typeface.weight)
+                val tint = Palette.accentOnPaper[Look.of(stage.yes.context)]
+                assertEquals(listOf(tint, tint), listOf(stage.no, stage.yes).map { it.currentTextColor })
+                val dp = stage.density
+                assertEquals("under the field", 20.4f, (stage.yes.place().top - stage.field.place().bottom) / dp, 1f)
+                assertEquals("both rows", 116.3f, (stage.yes.place().bottom - stage.field.place().top) / dp, 1f)
+            }
+        }
+    }
+
+    @Test fun aTitleOfTwoLinesBeginsAtTheSide() = asking(make = { Asks("Plain couldn\u2019t change your favorites. Try again.", null, "OK", isOfASheet = true) {} }) { stage ->
+        stage.stands()
+        onMain {
+            val title = stage.part(android.R.id.message) as TextView
+            assertEquals(2, title.layout.lineCount)
+            assertEquals(listOf(0f, 0f), List(2, title.layout::getLineLeft))
+            assertEquals("down to the answer", 20.3f, (stage.yes.place().top - title.place().bottom) / stage.density, 1f)
         }
     }
 
@@ -594,6 +629,33 @@ class CardDialogOnThePhoneTest {
         }
     }
 
+    @Test fun withKeysItBeginsAtTheMainAnswer() {
+        try {
+            instrumentation.setInTouchMode(false)
+            asking(make = { says(it) }) { stage ->
+                eventually("the answer has the focus", true) { stage.stands && stage.yes.isFocused }
+                onMain { assertFalse("the words are not marked", stage.roll.defaultFocusHighlightEnabled) }
+            }
+            asking(make = { CardDialog.Asks("Delete it?", null, yes = "Delete", no = "Cancel", isYesMain = false, isDestructive = true) {} }) { stage ->
+                eventually("nothing is deleted by Enter alone", true) { stage.stands && stage.no.isFocused }
+                onMain { assertTrue("red", stage.yes.currentTextColor != stage.no.currentTextColor) }
+            }
+        } finally { instrumentation.setInTouchMode(true) }
+    }
+
+    /** As the iPhone's Rename Favorite in its larger sizes: wider, and the main answer over the other, though both are short. */
+    @Test fun atTheLargestTextTheAnswersStandUnderEachOther() {
+        for ((scale, isLargest) in listOf(1.3f to false, 2f to true)) asking(fontScale = scale, make = { says(it, no = "No") }) { stage ->
+            stage.stands()
+            onMain {
+                val (no, yes) = stage.no.place() to stage.yes.place()
+                assertEquals("under each other at $scale", isLargest, no.top >= yes.bottom)
+                val room = stage.activity.window.decorView.width / stage.density - 32
+                assertEquals("the card at $scale", minOf(if (isLargest) 366f else 320f, room), (maxOf(no.right, yes.right) - minOf(no.left, yes.left)) / stage.density + 32, 1f)
+            }
+        }
+    }
+
     /** Answers that are too long for half of the card stand under each other, the main one first. */
     @Test fun longAnswersStandUnderEachOther() = asking(make = { Asks("localhost", null, "Permitir en este sitio", "No permitir en este sitio") {} }) { stage ->
         stage.stands()
@@ -621,6 +683,16 @@ class CardDialogOnThePhoneTest {
             val decor = stage.dialog.window!!.decorView
             val keyboard = decor.height - decor.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
             assertTrue("${stage.yes.place()} over $keyboard", stage.yes.place().bottom + 16 * stage.density <= keyboard + 1)
+        }
+    }
+
+    @Test fun itsFieldsHaveTheCaretOfEveryField() {
+        for (isPrivate in listOf(false, true)) asking(isPrivate = isPrivate, make = { signsIn() }) { stage ->
+            stage.stands()
+            onMain {
+                val accent = Palette.accent[Look.of(stage.field.context)]
+                assertEquals("private $isPrivate", listOf(accent, accent), stage.fields.map { (it.textCursorDrawable as? GradientDrawable)?.color?.defaultColor })
+            }
         }
     }
 

@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.text.Editable
+import android.text.Layout
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.KeyEvent
@@ -53,11 +54,13 @@ class CardDialog(context: Context, private val behind: View, asks: Asks) : Dialo
      * @property isTitleAnAddress it reads from the left in every language
      * @property no null: there is nothing to decline
      * @property isYesMain it has the accent's colour
+     * @property isDestructive the main answer deletes something: it is red, and with keys the card begins at the other one
+     * @property isOfASheet both answers have the sheet's tint for their words
      * @property isOneWhole its words are a warning: where they have no room, they scroll with the title and the fields, never in a part of their own
      */
     class Asks(
         val title: CharSequence?, val message: CharSequence?, val yes: CharSequence, val no: CharSequence? = null, val isTitleAnAddress: Boolean = false,
-        val isYesMain: Boolean = no != null, val isOneWhole: Boolean = false, val fields: List<EditText> = emptyList(), val onNo: () -> Unit = {}, val onYes: () -> Unit,
+        val isYesMain: Boolean = no != null, val isOneWhole: Boolean = false, val isOfASheet: Boolean = false, val isDestructive: Boolean = false, val fields: List<EditText> = emptyList(), val onNo: () -> Unit = {}, val onYes: () -> Unit,
     )
 
     private val card = DialogCard(getContext(), behind, asks, { answers(asks.onYes) }, { answers(asks.onNo) })
@@ -137,6 +140,8 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
             paper.alpha = value
             invalidate()
         }
+    /** The card is wider then, and its answers stand under each other, as on the iPhone. */
+    private val isLargest = isLargestText(resources)
     private val paper = Paper(context)
     private val parts = Parts(context)
     private val answers = Answers(context)
@@ -181,7 +186,9 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
         followPhonesLook { dim = Palette.sheetDim[it]; color() }
         followLook { color() }
         shown = 0f
-        this.yes.requestFocus()
+        // With keys the window gives its focus once it is laid out, and would else begin with the words.
+        if (fields == null) (this.no?.takeIf { asks.isDestructive } ?: this.yes).isFocusedByDefault = true
+        for (scrolls in listOfNotNull(roll, foot, titleRoll, messageRoll)) scrolls.defaultFocusHighlightEnabled = false
         for (field in asks.fields) {
             field.addTextChangedListener(roll)
             field.setOnClickListener { roll.showField() }
@@ -225,8 +232,9 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
         title?.setTextColor(MenuInk.words[look])
         message?.setTextColor(MenuInk.quiet[look])
         fields?.color(look)
-        no?.color(MenuInk.words[look], MenuInk.answer[look], MenuInk.answerPressed[look])
-        if (asks.isYesMain) Palette.accent[look].let { yes.color(Palette.onAccent[look], it, it and 0xFFFFFF or PRESSED) } else yes.color(MenuInk.words[look], MenuInk.answer[look], MenuInk.answerPressed[look])
+        val words = (if (asks.isOfASheet) Palette.accentOnPaper else MenuInk.words)[look]
+        no?.color(words, MenuInk.answer[look], MenuInk.answerPressed[look])
+        if (asks.isYesMain) Palette.accent[look].let { yes.color(Palette.onAccent[look], it, it and 0xFFFFFF or PRESSED) } else yes.color(if (asks.isDestructive) MenuInk.answerDestructive[look] else words, MenuInk.answer[look], MenuInk.answerPressed[look])
         changedBehind()
         invalidate()
     }
@@ -378,7 +386,7 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
                 maxOf(system?.left ?: 0, clear?.left ?: 0), maxOf(system?.top ?: 0, clear?.top ?: 0),
                 minOf(wide - (system?.right ?: 0), clear?.right ?: wide), minOf(high - (system?.bottom ?: 0), clear?.bottom ?: high),
             )
-            val card = minOf(px(WIDE), free.width() - 2 * px(Spacing.l)).coerceAtLeast(0)
+            val card = minOf(px(if (isLargest) WIDE_LARGEST else WIDE), free.width() - 2 * px(Spacing.l)).coerceAtLeast(0)
             fun fit(around: Int) {
                 // Else Android answers from what it remembers of these measures, and [Parts.isWhole] is of the other ones.
                 this@DialogCard.card.forceLayout()
@@ -511,11 +519,13 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
                 // It is asked with the same measures as before, and Android would take its last answer.
                 roll.forceLayout()
             }
-        /** On a phone's side the iPhone's field stands closer under the words. */
+        /** On a phone's side the iPhone's field stands closer under the words, and short answers stay beside each other: else a keyboard leaves no room for both. */
         var isLow = false
             set(value) {
                 if (field == value) return
                 field = value
+                answers.forceLayout()
+                foot.forceLayout()
                 forceLayout()
                 roll.forceLayout()
             }
@@ -533,6 +543,8 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
             fields?.fit(card - 2 * px(AROUND_FIELDS))
             val rest = around() + (fields?.measuredHeight ?: 0)
             val room = most - rest
+            // Alone it stands in the middle while it is one line.
+            if (message == null) title!!.textAlignment = if (Layout.getDesiredWidth(title.text, title.paint) <= card - 2 * px(SIDE)) TEXT_ALIGNMENT_CENTER else TEXT_ALIGNMENT_VIEW_START
             for (roll in listOfNotNull(titleRoll, messageRoll)) roll.fit(card - 2 * px(SIDE))
             val (named, said) = (titleRoll?.measuredHeight ?: 0) to (messageRoll?.measuredHeight ?: 0)
             isWhole = named + said <= room
@@ -555,7 +567,7 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
         }
     }
 
-    /** One answer, or two beside each other, or under each other where half of the card is too narrow for one. */
+    /** One answer, or two beside each other, or under each other where half of the card is too narrow for one, and at the largest text. */
     private inner class Answers(context: Context) : ViewGroup(context) {
         private var areStacked = false
 
@@ -563,7 +575,7 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
             val card = MeasureSpec.getSize(widthMeasureSpec)
             val across = card - 2 * px(MARGIN)
             val half = (across - px(Spacing.s)) / 2
-            areStacked = no != null && listOf(no, yes).any { it.paint.measureText("${it.text}") > half - 2 * px(Spacing.m) }
+            areStacked = no != null && (isLargest && !parts.isLow || listOf(no, yes).any { it.paint.measureText("${it.text}") > half - 2 * px(Spacing.m) })
             // TalkBack goes from the top down.
             if (no != null) (if (areStacked) yes.id else NO_ID).let { if (no.accessibilityTraversalAfter != it) no.accessibilityTraversalAfter = it }
             for (answer in listOfNotNull(no, yes)) {
@@ -596,6 +608,7 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
     private class Fields(context: Context, private val all: List<EditText>) : LinearLayout(context) {
         private val density = resources.displayMetrics.density
         private val line = Paint()
+        private val carets: List<GradientDrawable>
 
         init {
             orientation = VERTICAL
@@ -612,9 +625,11 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
                 field.minHeight = field.minimumHeight
                 addView(field, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
+            carets = all.map(Caret::of)
         }
 
         fun color(look: Look) {
+            carets.forEach { it.setColor(Palette.accent[look]) }
             background = GradientDrawable().apply { setColor(MenuInk.answer[look]); cornerRadius = ANSWER / 2 * density }
             line.color = MenuInk.answerPressed[look]
             for (field in all) {
@@ -631,6 +646,7 @@ private class DialogCard(context: Context, private val behind: View, val asks: C
     private companion object {
         /** In dp, from the iPhone's pictures: the card, around its answers, beside the words and over them, and between the parts. */
         const val WIDE = 320f
+        const val WIDE_LARGEST = 366f
         const val MARGIN = 16f
         const val AROUND_FIELDS = 15f
         const val SIDE = 30f

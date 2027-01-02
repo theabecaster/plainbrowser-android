@@ -49,7 +49,7 @@ class FavoritesInAWindowTest : PagesTest(hasFieldSheet = false) {
         typesEgret()
         val _ = first.madeAnew()
         says("Egret")
-        pressInSheet("favorites.rename")
+        pressInSheet("android:id/button1")
         eventually("saved") { true.takeIf { runBlocking { services.core().main.favorites().map { it.title } } == listOf("Egret") } }
     }
 
@@ -89,7 +89,7 @@ class FavoritesInAWindowTest : PagesTest(hasFieldSheet = false) {
 
     private fun field() = checkNotNull(waitFor {
         automation.clearCache()
-        automation.rootInActiveWindow?.all()?.firstOrNull { it.viewIdResourceName == "question.field" }
+        automation.rootInActiveWindow?.all()?.firstOrNull { it.viewIdResourceName == "android:id/edit" }
     }) { "no question" }
     private fun says(text: String) { val _ = checkNotNull(waitFor { true.takeIf { "${field().text}" == text } }) { "the question says ${field().text}" } }
 

@@ -129,7 +129,7 @@ private const val SIGN = "\u0001"
     val name = stringResource(Words.string.s_name_dcd1d522)
     val yes = stringResource(Words.string.s_rename_3064d79a)
     val cancel = stringResource(Words.string.s_cancel_19766ed6)
-    return remember(draft) { Question(title, null, listOf(Question.Answer(yes, id = "favorites.rename") { rename("${draft.text.text}") }), cancel, Question.Field(name, draft.text)) }
+    return remember(draft) { Question(title, null, listOf(Question.Answer(yes) { rename(draft.text.words) }), cancel, Question.Field(name, draft.text)) }
 }
 
 /**
@@ -183,7 +183,7 @@ private data class Moving(val id: Long, val after: List<Long>, val over: List<Fa
         CustomAccessibilityAction(down) { model.move(row, index + 1); true }.takeIf { index < count - 1 },
     )
     SwipeRow(
-        row.id, swiped, place, modifier.anchors(anchor), next, start = SwipeAction(renames, Palette.accentOnPaper, Glyph.Edit, rename), end = SwipeAction(delete, Palette.destructive) { model.delete(row) }, isSwiped = !isEditing,
+        row.id, swiped, place, modifier.anchors(anchor), next, start = SwipeAction(renames, Palette.accentOnPaper, Glyph.Edit, asks = true, rename), end = SwipeAction(delete, Palette.destructive) { model.delete(row) }, isSwiped = !isEditing,
     ) {
         CardRow(place, Modifier.semantics { if (moves.isNotEmpty()) customActions = moves }, lineFrom = SheetList.inset + if (isEditing) minusWidth() + BESIDE else 0f, id = "favoriteRow", onClick = { if (isEditing) rename() else actions.open(row.url) }, onLongPress = {
             swiped.close()

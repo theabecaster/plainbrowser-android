@@ -1,21 +1,16 @@
 package com.plainbrowser.ui.shell
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.InputType
-import android.text.method.PasswordTransformationMethod
-import android.view.KeyEvent
 import android.view.View
-import android.view.ViewStructure
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HostDisplay
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.platform.strings.R.string
 import com.plainbrowser.ui.designsystem.CardDialog
 import com.plainbrowser.ui.designsystem.CardDialog.Asks
-import com.plainbrowser.ui.designsystem.isPrivateLook
+import com.plainbrowser.ui.designsystem.CardField
+import com.plainbrowser.ui.designsystem.comesWith
 import kotlin.reflect.KMutableProperty0
 
 /**
@@ -47,7 +42,7 @@ class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not
 
     /** `prompt()`. @param answer gets null for Cancel */
     fun wantsText(site: String?, text: String, given: String, typed: Typed, answer: (String?) -> Unit) = ask<String?>(null, answer, typed = typed) { say ->
-        val field = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val field = CardField(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         field.setText(given)
         field.setSelection(field.length())
         Asks(site?.let(::whole), text, getText(string.s_ok_565339bc), getText(string.s_cancel_19766ed6), isTitleAnAddress = true, isYesMain = false, fields = listOf(field)) { say(field.text.toString()) }
@@ -63,8 +58,8 @@ class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not
         ask<Pair<String, String>?>(null, { answer(it?.first, it?.second) }, typed = typed) { say ->
             val asks = getString(if (isInClear) string.s_asks_you_to_sign_in_and_your_password_wo_98359495 else string.s_asks_you_to_sign_in_5668622e, host)
             val site = (if (isInClear) "http://" else "https://") + host
-            val user = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, string.s_user_name_a969d04e, View.AUTOFILL_HINT_USERNAME, site)
-            val password = Field(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, string.s_password_e7cf3ef4, View.AUTOFILL_HINT_PASSWORD, site)
+            val user = CardField(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, getText(string.s_user_name_a969d04e), View.AUTOFILL_HINT_USERNAME, site)
+            val password = CardField(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, getText(string.s_password_e7cf3ef4), View.AUTOFILL_HINT_PASSWORD, site)
             Asks(
                 getText(string.s_sign_in_bcc0bcc9), if (hasFailed) getString(string.s_that_user_name_or_password_didnt_work_45e25d4c) + "\n" + asks else asks,
                 getText(string.s_sign_in_bcc0bcc9), getText(string.s_cancel_19766ed6), isOneWhole = true, fields = listOf(user, password),
@@ -119,51 +114,16 @@ class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not
             tell()
             over()
         }
-        if (context.isPrivateLook) dialog.window?.decorView?.importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
         typed?.texts?.takeIf { it.size == fields.size }?.forEachIndexed { at, text -> fields[at].run { setText(text); setSelection(length()) } }
-        fields.forEachIndexed { at, field -> field.imeOptions = field.imeOptions or if (at == fields.lastIndex) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT }
         screen.isAsked()
-        if (!dialog.comes()) {
+        if (!dialog.comesWith(fields)) {
             letsGo()
             typed?.texts = null
             return@turn goesOn()
         }
-        fields.firstOrNull()?.requestFocus()
-        fields.lastOrNull()?.setOnEditorActionListener { _, _, event ->
-            // A key of a keyboard comes twice, down and up.
-            if (event == null || event.action == KeyEvent.ACTION_DOWN) dialog.answerYes()
-            true
-        }
         return@turn {
             if (dialog.isShowing && !isAnswered) typed?.texts = fields.map { "${it.text}" }
             dialog.dismiss()
-        }
-    }
-
-    /**
-     * @param fills what AutoFill may put in, for the server of [site]. Null: nothing
-     * @param site AutoFill would else take the password for one of Plain's own
-     */
-    @SuppressLint("ViewConstructor", "AppCompatCustomView")
-    private class Field(context: Context, type: Int, words: Int? = null, fills: String? = null, private val site: String? = null) : EditText(context) {
-        private val filled = fills?.takeUnless { context.isPrivateLook }
-
-        init {
-            inputType = type
-            isSingleLine = true
-            // `isSingleLine` shows what was typed.
-            if (type and InputType.TYPE_MASK_VARIATION == InputType.TYPE_TEXT_VARIATION_PASSWORD) transformationMethod = PasswordTransformationMethod.getInstance()
-            if (context.isPrivateLook) imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-            if (words != null) setHint(words)
-            if (filled != null) setAutofillHints(filled) else importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
-        }
-
-        // Android asks about a field that is only marked as not important.
-        override fun getAutofillType() = if (filled != null) super.getAutofillType() else AUTOFILL_TYPE_NONE
-
-        override fun onProvideAutofillStructure(structure: ViewStructure, flags: Int) {
-            super.onProvideAutofillStructure(structure, flags)
-            if (filled != null) site?.let(structure::setWebDomain)
         }
     }
 }

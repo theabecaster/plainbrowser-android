@@ -43,7 +43,7 @@ internal object DialogRoom {
      * @param spare the part of the space under them that a low window does without
      * @param least what stays for the words in any case
      */
-    fun answers(most: Int, words: Int, answers: Int, spare: Int, least: Int = most - most / 2) = minOf(answers, maxOf(minOf(answers - spare, most - least), most - words))
+    fun answers(most: Int, words: Int, answers: Int, spare: Int, least: Int = most - most / 2) = minOf(answers, maxOf(minOf(answers - spare, maxOf(most - least, most / 2)), most - words))
 
     /** Where the part over the answers begins: at the top if all of it is seen, else at the warning, as far as it rolls. */
     fun start(warning: Int, all: Int, room: Int) = minOf(warning, maxOf(0, all - room))

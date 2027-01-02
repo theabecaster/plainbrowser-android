@@ -1,5 +1,8 @@
 package com.plainbrowser.ui.designsystem.compose
 
+import android.text.InputType
+import android.view.ViewTreeObserver
+import android.widget.EditText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -12,11 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -28,44 +30,41 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.plainbrowser.ui.designsystem.BorderedButton
+import com.plainbrowser.ui.designsystem.CardDialog
+import com.plainbrowser.ui.designsystem.CardField
 import com.plainbrowser.ui.designsystem.MenuPresence
-import com.plainbrowser.ui.designsystem.Metrics
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.PlainMenu
 import com.plainbrowser.ui.designsystem.Spacing
 import com.plainbrowser.ui.designsystem.TextStyle
+import com.plainbrowser.ui.designsystem.comesWith
 import kotlinx.coroutines.awaitCancellation
 
 /**
  * A question with its answers, in the order they stand (FeatureUI/Passport/AccessibleQuestion.swift). [cancel] stands last, and is the answer of whoever
  * pulls the sheet down or goes back.
  *
- * @property field a line of text that the first answer takes, with its name: the keyboard's Done gives that answer
+ * @property field a line of text that the first answer takes, with its name: the keyboard's Done gives that answer. Only in the middle of the window
  */
 class Question(val title: String, val message: String?, val answers: List<Answer>, val cancel: String, val field: Field? = null, val cancelled: () -> Unit = {}) {
-    class Field(val name: String, val text: TextFieldState)
+    class Field(val name: String, val text: TypedText)
 
     class Answer(val title: String, val isDestructive: Boolean = false, val id: String? = null, val action: () -> Unit)
 
@@ -77,15 +76,38 @@ class Question(val title: String, val message: String?, val answers: List<Answer
     }
 }
 
+/** What stands in a question's line of text, with the caret: the line's own while it is on the screen, for a window that goes keeps it before its line is taken down. */
+class TypedText(words: String, start: Int = words.length, end: Int = words.length) {
+    private var line: EditText? = null
+    private var kept = Triple(words, start, end)
+    internal val now get() = line?.run { Triple("$text", selectionStart, selectionEnd) } ?: kept
+    val words get() = now.first
+
+    internal fun goesInto(line: EditText) {
+        val (words, start, end) = now
+        // Android cuts what is in one line to 5,000 characters, and the answer would take the rest away.
+        line.filters = emptyArray()
+        line.setText(words)
+        line.setSelection(start.coerceIn(0, line.length()), end.coerceIn(0, line.length()))
+        this.line = line
+    }
+
+    internal fun leaves(line: EditText) {
+        if (this.line !== line) return
+        kept = now
+        this.line = null
+    }
+}
+
 /** What is being typed in a question about the row [id] of a list. */
-class RowDraft private constructor(val id: Long, val text: TextFieldState) {
-    constructor(id: Long, text: String) : this(id, TextFieldState(text))
+class RowDraft private constructor(val id: Long, val text: TypedText) {
+    constructor(id: Long, text: String) : this(id, TypedText(text))
 
     internal companion object {
         /** The row with its text: one without the other could put the words of one row into the question about the next. */
         val saver = Saver<RowDraft?, Any>(
-            save = { draft -> draft?.run { arrayListOf<Any>(id, "${text.text}", text.selection.start, text.selection.end) } },
-            restore = { kept -> (kept as? List<*>)?.let { (id, text, start, end) -> RowDraft(id as Long, TextFieldState(text as String, TextRange(start as Int, end as Int))) } },
+            save = { draft -> draft?.run { text.now.let { (words, start, end) -> arrayListOf<Any>(id, words, start, end) } } },
+            restore = { kept -> (kept as? List<*>)?.let { (id, text, start, end) -> RowDraft(id as Long, TypedText(text as String, start as Int, end as Int)) } },
         )
     }
 }
@@ -97,12 +119,13 @@ class RowDraft private constructor(val id: Long, val text: TextFieldState) {
 class QuestionTurns(private val question: Question, private val leave: () -> Unit) {
     private var answer: (() -> Unit)? = null
     private var isOver = false
+    internal val isSettled get() = answer != null || isOver
 
     fun choose(answer: Question.Answer) = settle(answer.action)
     fun cancel() = settle(question.cancelled)
 
     private fun settle(with: () -> Unit) {
-        if (answer != null || isOver) return
+        if (isSettled) return
         answer = with
         leave()
     }
@@ -130,7 +153,6 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
             ) {
                 Text(question.title, Modifier.semantics { heading() }, style = style(TextStyle.Title2, Palette.ink).copy(fontWeight = FontWeight.Bold))
                 question.message?.let { Text(it, style = style(TextStyle.Body, Palette.inkSecondary)) }
-                question.field?.let { QuestionField(it) { question.answers.firstOrNull()?.let(turns::choose) } }
             }
         },
         {
@@ -155,39 +177,59 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
     }
 }
 
-/**
- * [question] over the sheet that asks it, in a window of its own, which scrolls at the largest text.
- *
- * @param gone takes it off the screen; the answer runs after that
- */
-@Composable fun AskQuestion(question: Question, gone: () -> Unit) {
-    val turns = remember(question) {
-        lateinit var turns: QuestionTurns
-        turns = QuestionTurns(question) {
-            gone()
-            turns.gone()
-        }
-        turns
-    }
+/** [question] in Plain's own sheet, in a window of its own, which scrolls at the largest text. */
+@Composable private fun AskInSheet(question: Question, gone: () -> Unit) {
+    val turns = remember(question) { question.turns(gone) }
     PlainDialog(turns::cancel) {
         QuestionContent(question, turns, Modifier.semantics { testTagsAsResourceId = true }.widthIn(max = 360.dp).clip(RoundedCornerShape(SheetList.corner.dp)).background(Palette.paperCard.color))
     }
 }
 
-@Composable private fun QuestionField(field: Question.Field, done: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { val _ = focus.requestFocus() }
-    Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Palette.ink.color.copy(alpha = 0.07f)).heightIn(min = Metrics.tapTarget.dp).padding(horizontal = Spacing.l.dp),
-        Alignment.CenterStart,
-    ) {
-        PlainTextField(
-            field.text, style(TextStyle.Body, Palette.ink),
-            Modifier.fillMaxWidth().padding(vertical = Spacing.s.dp).focusRequester(focus).semantics { contentDescription = field.name }.testTag("question.field"),
-            KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), onKeyboardAction = { done() },
-        ) { words ->
-            if (field.text.text.isEmpty()) Text(field.name, style = style(TextStyle.Body, Palette.placeholderInk), maxLines = 1)
-            words()
+/** [gone] takes the question off the screen; the answer runs right after that. */
+private fun Question.turns(gone: () -> Unit): QuestionTurns {
+    lateinit var turns: QuestionTurns
+    turns = QuestionTurns(this) {
+        gone()
+        turns.gone()
+    }
+    return turns
+}
+
+/**
+ * [question] in the middle of the window, as the iPhone's `alert`: its first answer, and beside it the way out, which Back is too. A window made anew shows it
+ * again, with what was typed.
+ *
+ * @param gone the question is over; the answer runs right after that, while the card still goes
+ */
+@Composable fun AskQuestion(question: Question, gone: () -> Unit) {
+    val isGone by rememberUpdatedState(gone)
+    val view = LocalView.current
+    val context = LocalContext.current
+    val menu = LocalPlainMenu.current
+    DisposableEffect(question) {
+        val window = view.rootView
+        val turns = question.turns { isGone() }
+        val line = question.field?.let { field -> CardField(context, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, field.name).also { it.id = android.R.id.edit; field.text.goesInto(it) } }
+        val answer = question.answers.firstOrNull()
+        val dialog = CardDialog(
+            context, window,
+            CardDialog.Asks(
+                question.title, question.message, yes = answer?.title ?: question.cancel, no = if (answer == null) null else question.cancel, isYesMain = false, isOfASheet = true, isDestructive = answer?.isDestructive == true,
+                fields = listOfNotNull(line),
+            ) { answer?.let(turns::choose) },
+        )
+        // It is heard after an answer too, and then nothing is left to cancel.
+        dialog.answered = turns::cancel
+        val follows = ViewTreeObserver.OnGlobalLayoutListener { dialog.clearPart = menu?.clearPart }
+        follows.onGlobalLayout()
+        window.viewTreeObserver.addOnGlobalLayoutListener(follows)
+        // Where Android has taken the window, nobody has answered: the next one asks again.
+        val _ = dialog.comesWith(listOfNotNull(line))
+        onDispose {
+            window.viewTreeObserver.removeOnGlobalLayoutListener(follows)
+            line?.let { question.field?.text?.leaves(it) }
+            // One that has its answer goes by itself, with its motion.
+            if (!turns.isSettled) dialog.dismiss()
         }
     }
 }
@@ -204,8 +246,9 @@ class QuestionTurns(private val question: Question, private val leave: () -> Uni
  */
 @Composable fun AskQuestion(question: Question, at: MenuAnchor, changesForm: Boolean = false, gone: () -> Unit) {
     val fontScale = LocalDensity.current.fontScale
-    val points = remember(question, at) { at.canAsk && !(changesForm && Question.isSheet(fontScale)) }
-    if (!points) return AskQuestion(question, gone)
+    val isSheet = remember(question, at) { changesForm && Question.isSheet(fontScale) }
+    if (isSheet) return AskInSheet(question, gone)
+    if (!at.canAsk) return AskQuestion(question, gone)
     val isGone by rememberUpdatedState(gone)
     val view = LocalView.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle

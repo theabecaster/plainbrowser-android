@@ -1,5 +1,7 @@
 package com.plainbrowser.ui.feature.sheets
 
+import android.accessibilityservice.AccessibilityService
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
@@ -10,8 +12,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.storage.Favorite
-import com.plainbrowser.ui.designsystem.Look
-import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Serif
 import com.plainbrowser.ui.designsystem.compose.ReorderRules
 import java.io.IOException
@@ -64,14 +64,7 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         val x = place.right - 32 * instrumentation.targetContext.resources.displayMetrics.density
         goes(x, place.exactCenterY(), x, place.exactCenterY() + by, ends, second, holds = holds)
     }
-    private fun field() = waitFor("the field") { byId("question.field").firstOrNull() }
-    /** Returns as the caret stands behind the words: a picture in the half second from then on has it. */
-    private fun caret() {
-        val place = field().place()
-        val accent = Palette.accentOnPaper[Look.of(instrumentation.targetContext)] and 0xFFFFFF
-        until("no caret") { pixels(place, accent).single() == 0 }
-        until("the caret") { pixels(place, accent).single() > 20 }
-    }
+    private fun field() = waitFor("the field") { byId("android:id/edit").firstOrNull() }
     private fun type(text: String) = check(field().performAction(
         AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) },
     ))
@@ -95,7 +88,7 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
             assertTrue(row("Birds").performAction(AccessibilityNodeInfo.ACTION_CLICK))
             has("Rename Favorite")
             type("Coast")
-            caret()
+            frames()
             picture(activity, "rename")
             press("Rename")
             val _ = row("Coast")
@@ -118,12 +111,20 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         }
     }
 
-    @Test fun aRenameThatIsCancelledChangesNothing() = inSheet { _ ->
-        acts("Birds", "Rename")
-        type("Coast")
-        press("Cancel")
-        hasNot("Rename Favorite")
-        val _ = row("Birds")
+    @Test fun aRenameThatIsCancelledChangesNothing() {
+        for (isBack in listOf(false, true)) inSheet { _ ->
+            acts("Birds", "Rename")
+            type("Coast")
+            if (!isBack) press("Cancel")
+            // The first Back may be the keyboard's.
+            else until("Back is Cancel") {
+                if (words("Rename Favorite").isNotEmpty()) assertTrue(instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+                frames()
+                words("Rename Favorite").isEmpty()
+            }
+            hasNot("Rename Favorite")
+            val _ = row("Birds")
+        }
     }
 
     @Test fun aFingerMovesARowByItsHandle() {
@@ -246,6 +247,10 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         assertTrue("its name", pixels(Rect(place.left, place.top + (46 * density).toInt(), place.left + blue.last, place.bottom), 0x2366F0).single() == 0)
         drags(row("Heron"), 0.75f)
         has("Rename Favorite")
+        frames()
+        val field = Rect().also(field()::getBoundsInScreen)
+        val glass = shot(Rect(field.right - field.height(), field.centerY(), field.right - field.height() + 1, field.centerY() + 1)).single()
+        assertTrue("the button's blue stays in the question: ${Integer.toHexString(glass)}", Color.blue(glass) <= Color.red(glass))
     }
 
     /** [what] at 200 percent, as often as wide as at 100: its words, and not the rule that they go by. */
@@ -338,10 +343,12 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
 
     @Test fun aChangeThatFailsSaysSoAndTheRowIsBack() {
         val store = Store()
-        inSheet(store) { _ ->
+        inSheet(store) { activity ->
             store.fails = true
             acts("Heron", "Delete")
             has("Plain couldn't change your favorites. Try again.")
+            frames()
+            picture(activity, "could-not")
             store.fails = false
             press("OK")
             hasNot("Plain couldn't change your favorites. Try again.")
@@ -367,6 +374,16 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         picture(activity, "night-editing")
     }
     @Test fun coal() = inSheet(isPrivate = true) { picture(it, "private") }
+    @Test fun nightRename() = inSheet(isDark = true) { activity -> asksForAName(activity, "night-rename") }
+    @Test fun coalRename() = inSheet(isPrivate = true) { activity -> asksForAName(activity, "private-rename") }
+    @Test fun spanishRename() = inSheet(language = "es-ES") { activity -> asksForAName(activity, "spanish-rename", "Renombrar", "Renombrar favorito") }
+    private fun asksForAName(activity: ComponentActivity, picture: String, rename: String = "Rename", title: String = "Rename Favorite") {
+        acts("Birds", rename)
+        has(title)
+        val _ = field()
+        frames()
+        picture(activity, picture)
+    }
     @Test fun largeRename() = inSheet(fontScale = 2f) { activity ->
         drags(row("Birds"), 0.75f)
         has("Rename Favorite")

@@ -140,9 +140,21 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
     protected fun has(text: String) = until(text) { words(text).isNotEmpty() }
     protected fun hasNot(text: String) = until("$text gone") { words(text).isEmpty() }
 
+    /** Where the row lies once it lies still: one that was marked goes to another part of its list. */
+    private fun rests(title: String): Rect {
+        var last = Rect()
+        var same = 0
+        return waitFor("$title at rest") {
+            val now = Rect().also(row(title)::getBoundsInScreen)
+            same = if (now == last) same + 1 else 0
+            last = now
+            now.takeIf { same > 12 }
+        }
+    }
+
     /** Holds the row: its menu says [items] from above down, and stands beside the row, which stays to be seen. */
     protected fun holds(title: String, vararg items: String) {
-        val held = Rect().also(row(title)::getBoundsInScreen)
+        val held = rests(title)
         assertTrue(row(title).performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
         for (item in items) has(item)
         frames()
@@ -286,10 +298,14 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
         throw AssertionError("the screen does not come to rest")
     }
 
-    /** Of the whole screen: a question stands in a window of its own. */
-    protected fun picture(activity: ComponentActivity, name: String) {
+    /**
+     * Of the whole screen: a question stands in a window of its own.
+     *
+     * @param turns something on it never rests, as a sign that turns
+     */
+    protected fun picture(activity: ComponentActivity, name: String, turns: Boolean = false) {
         assertFalse(activity.isFinishing)
         val pictures = File(instrumentation.targetContext.getExternalFilesDir(null), folder).apply { mkdirs() }
-        File(pictures, "$name.png").outputStream().use { atRest().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(pictures, "$name.png").outputStream().use { (if (turns) instrumentation.uiAutomation.takeScreenshot() else atRest()).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

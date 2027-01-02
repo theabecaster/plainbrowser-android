@@ -81,6 +81,7 @@ class DialogRulesTests {
         fun answers(most: Int, answers: Int) = DialogRoom.answers(most, words = 690, answers, spare = 12, least = 48)
         assertEquals("more than half", 124, answers(most = 200, answers = 136))
         assertEquals("the line stays", 112, answers(most = 160, answers = 136))
+        assertEquals("with less than a line both have half", 20, answers(most = 40, answers = 136))
     }
 
     @Test fun aCardThatIsTooLowBeginsAtItsWarning() {

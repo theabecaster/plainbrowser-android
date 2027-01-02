@@ -183,6 +183,8 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         has("Plain couldn't save that change. Try again.")
         press("OK")
         hasNot("Plain couldn't save that change. Try again.")
+        // Between the two windows there is none to look at.
+        isThere("settings.engine.google")
         assertFalse(byId("settings.engine.bing").first().isChecked)
         assertTrue(byId("settings.engine.google").first().isChecked)
     }
@@ -417,7 +419,7 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         pressId("settings.clearNow")
         until("it runs") { onMain { clears } == 1 }
         frames()
-        picture(activity, "$name-runs")
+        picture(activity, "$name-runs", turns = true)
     }
 
     @Test fun day() = inSheet { picture(it, "day") }

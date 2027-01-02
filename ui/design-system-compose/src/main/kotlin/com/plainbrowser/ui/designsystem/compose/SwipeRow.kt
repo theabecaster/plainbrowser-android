@@ -78,8 +78,9 @@ import kotlinx.coroutines.launch
  * What a row does when it is swiped, or when its button is tapped. TalkBack has it among the row's actions.
  *
  * @property glyph stands on the button, and the name under it
+ * @property asks it brings a question. The row goes back first: the question's glass keeps what lay behind it as it came
  */
-class SwipeAction(val name: String, val ground: PlainColor, val glyph: Glyph? = null, val action: () -> Unit)
+class SwipeAction(val name: String, val ground: PlainColor, val glyph: Glyph? = null, val asks: Boolean = false, val action: () -> Unit)
 
 /** What a [CardRow] is told by the [SwipeRow] it lies in, which has the card's corners: they stay where they are while the row moves. */
 internal enum class SwipedPart {
@@ -160,7 +161,7 @@ class SwipedRows {
         moves.launch {
             // Whatever ends the motion, a scroll or the end of the row: the action was asked for.
             try {
-                val _ = at.animateTo(width * at.value.sign, settleSpec)
+                val _ = at.animateTo(if (action.asks) 0f else width * at.value.sign, settleSpec)
             } finally {
                 taken.run()
                 // A row that stays goes back to its place.
