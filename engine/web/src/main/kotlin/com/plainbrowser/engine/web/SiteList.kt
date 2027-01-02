@@ -16,4 +16,7 @@ class SiteLists(private val stored: SiteList) {
 
     fun of(isPrivate: Boolean): SiteList = if (isPrivate) private else stored
     fun privateSessionEnded() = chosen.clear()
+
+    /** Clear History and Data, for a private session that goes on. */
+    fun forgetPrivate() = chosen.clear()
 }

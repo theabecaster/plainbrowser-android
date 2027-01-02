@@ -634,6 +634,30 @@ class PageQuestionsOnThePhoneTest {
         eventually("the question has gone") { true.takeIf { question() == null } }
     }
 
+    /** The engine keeps a right answer for as long as the profile lives. */
+    @Test fun afterAClearAServerAsksAgain() {
+        server?.close()
+        val server = HapticsOnThePhoneTest.Site("<title>inside</title>", port, key = "Basic " + Base64.encodeToString("heron:secret".toByteArray(), Base64.NO_WRAP))
+        this.server = server
+        val asks = server.asked
+        val tab = onMain { windows.store.open(url = "$site/", window = window.id) }
+        val _ = asked()
+        val (name, secret) = fields()
+        onMain {
+            name.setText("heron")
+            secret.setText("secret")
+        }
+        answer(true)
+        says(tab, "it lets them in") { it == "inside" }
+        eventually("the question has gone") { true.takeIf { question() == null } }
+        val before = asks.get()
+        onMain { services.browser().pages.tab(tab)!!.reload() }
+        eventually("it lets them in without a word") { true.takeIf { asks.get() > before } }
+        onMain { services.clearing.start(this) }
+        val _ = asked()
+        answer(false)
+    }
+
     /** A phone on its side has little room over its keyboard: who asks is seen, and both answers are whole. */
     @Test fun aServerWantsAPasswordWithThePhoneOnItsSide() {
         server?.close()

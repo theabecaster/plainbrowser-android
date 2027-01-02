@@ -17,6 +17,7 @@ LINKS, ADDRESSES, FILE = "LinkNames.kt", "FileAddresses.kt", "EngineView.kt"
 
 BREAKS = [
     ("named: it waits for its name", LIST, "        val run = Running(wish", "        if (wish.linkName?.isCompleted == false) { val _ = scope.launch { val _ = wish.linkName.await(); start(wish, tab, isPrivate) }; return }\n        val run = Running(wish"),
+    ("list: it is read before an owed clear has ended", LIST, "            untilItMayRead()\n", ""),
     ("named: its row is seen before", LIST, "        if (wish.linkName != null) { val _ = unnamed.add(id) }\n", ""),
     ("named: its row is never seen", LIST, "        if (!unnamed.remove(id)) return\n", "        if (id !in unnamed) return\n"),
     ("named: the saved file has another", LIST, "head?.name(run.wish.linkName?.await())", "head?.name(null)"),

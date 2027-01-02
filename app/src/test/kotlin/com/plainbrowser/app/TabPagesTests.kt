@@ -890,6 +890,18 @@ class TabPagesTests : TabPagesCase() {
         assertEquals(setOf("https://a.example/", "https://b.example/"), databases.main().recentVisits(9).mapTo(HashSet()) { it.url })
     }
 
+    @Test fun whatCannotBeWrittenDoesNotComeAfterAClear() = runBlocking {
+        var isBroken = true
+        val visits = Visits(writing) { if (isBroken) throw IOException("no") else databases.main().history }
+        visits.visited(TabEntry(createdAt = began), "https://a.example/", "A", VisitKind.Link)
+        visits.forgetWaiting()
+        assertTrue(visits.isAllWritten)
+        isBroken = false
+        visits.visited(TabEntry(createdAt = began), "https://b.example/", "B", VisitKind.Link)
+        assertTrue(visits.writeAll())
+        assertEquals(listOf("https://b.example/"), databases.main().recentVisits(9).map { it.url })
+    }
+
     /** One whose database cannot be written holds up no other. */
     @Test fun whatIsToldOfOneProfileSettlesAlone() = runBlocking {
         val (here, other) = TabEntry(createdAt = began) to TabEntry(createdAt = began, profileID = UUID.randomUUID())

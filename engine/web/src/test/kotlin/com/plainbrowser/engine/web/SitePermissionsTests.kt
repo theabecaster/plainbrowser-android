@@ -477,6 +477,19 @@ class SitePermissionsTests {
         assertEquals(1, asked.size)
     }
 
+    @Test fun aClearMakesAnOpenPrivateSessionAskAnew() {
+        privately()
+        asked.removeAt(0)(true)
+        gone.forgetPrivateAnswers()
+        privately()
+        assertEquals(1, asked.size)
+        gone.forgetPrivateAnswers()
+        asked.removeAt(0)(true)
+        assertEquals(listOf(true, true), got(), "the page is still there, and has its answer")
+        privately()
+        assertEquals(1, asked.size, "which is not kept past the clear")
+    }
+
     @Test fun aQuestionOfTheLastPrivateSessionAnswersNoLaterOne() {
         privately()
         gone.privateSessionEnded()

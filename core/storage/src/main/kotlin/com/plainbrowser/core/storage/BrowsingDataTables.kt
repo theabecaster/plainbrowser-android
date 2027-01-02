@@ -1,7 +1,11 @@
 package com.plainbrowser.core.storage
 
+import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.sqlite.Database
+import com.plainbrowser.core.sqlite.DatabaseType
 import com.plainbrowser.core.sqlite.arguments
+import com.plainbrowser.core.sqlite.decode
 import kotlin.time.Instant
 
 /** On which side of Clear History and Data each table stands (docs/plan/04, D15). A test reads the schema and fails when one is missing here. */
@@ -37,6 +41,9 @@ internal suspend fun AppDatabase.clearBrowsingData(end: Instant?) = history.clea
     clearSitePermissions(db)
     for (key in SettingKey.entries) if (key.isCleared) key.delete(db)
 }
+
+/** Every profile but Personal, as the main database names them. */
+suspend fun AppDatabase.otherProfiles(): List<ProfileID> = writer.read { db -> db.fetchAll("SELECT id FROM profile") { it.decode(DatabaseType.uuid, 0) } } - Profile.defaultID
 
 /**
  * For a table that is cleared by the date in [column]. With [end] only what is surely later stays: a date that is not written as Plain writes them says

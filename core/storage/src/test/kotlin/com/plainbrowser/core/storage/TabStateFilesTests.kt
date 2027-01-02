@@ -238,6 +238,16 @@ class TabStateFilesTests {
         assertEquals(Read.Found(state("one", siteData = false)), phone.process().files.read(tab))
     }
 
+    /** The file of a tab that was closed since says nothing else, and nobody would write it again. */
+    @Test fun whatCameAfterTheClearStaysInItsFile() = withPhone { phone ->
+        val process = phone.process()
+        process.save(tab, state("one"))
+        process.generation.raise()
+        process.save(other, state("two"))
+        process.files.clearSiteData()
+        assertEquals(listOf(Read.Found(state("one", false)), Read.Found(state("two"))), listOf(process.files.read(tab), process.files.read(other)))
+    }
+
     /** One file cannot be read now: the others are done, and the part is still owed. */
     @Test fun aClearThatCannotReadAFileSaysSo() = withPhone { phone ->
         phone.process().save(tab, state("one"))
@@ -490,6 +500,7 @@ class TabStateFilesTests {
                 writeBytes(bytes)
             }
             assertEquals(Read.Unreadable, process.files.read(gone))
+            process.generation.raise()
             phone.beforeDisk = { if (!phone.file(gone).exists() && Throwable().stackTrace.any { it.methodName == "write" }) throw IOException("no room") }
             ends += runCatching { process.files.clearSiteData() }.toString()
             phone.beforeDisk = {}

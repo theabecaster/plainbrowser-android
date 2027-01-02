@@ -135,6 +135,19 @@ class Visits(scope: CoroutineScope, private val now: () -> Instant = Clock.Syste
         return done.await() && isAllWritten
     }
 
+    /** Before a clear, which takes what has reached a recorder. What cannot reach one would come after it, so it goes here. */
+    suspend fun forgetWaiting() {
+        val done = CompletableDeferred<Unit>()
+        val _ = told.trySend {
+            try { deliver() } finally {
+                val _ = onItsWay.addAndGet(-waiting.size)
+                waiting.clear()
+                done.complete(Unit)
+            }
+        }
+        done.await()
+    }
+
     /** False: something that was told of [profile] is not in its database. Another one that cannot be written does not count. */
     suspend fun settle(profile: ProfileID): Boolean {
         if (isAllWritten) return true

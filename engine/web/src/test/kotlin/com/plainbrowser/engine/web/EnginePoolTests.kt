@@ -4,10 +4,11 @@ import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
-import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.PageOrigin
+import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.PageTrackers
 import com.plainbrowser.core.browsercore.Profile
+import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.ScrollPlace
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.engineStartLimit
@@ -21,6 +22,7 @@ import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -29,7 +31,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -39,7 +44,6 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertDoesNotThrow
 
 class EnginePoolTests {
@@ -4113,6 +4117,259 @@ class EnginePoolTests {
         show(b)
         assertFalse(b.hasDied.value)
         assertEquals("https://b.example/", engine.pages.last().address)
+    }
+
+    // --- Clear History and Data ---
+
+    private val me = setOf(Profile.defaultID)
+    private fun clears(end: Instant? = null) = runBlocking { pool.clearWebsites(me, end) }
+    private val regulars get() = profiles.known.filter { it.startsWith("regular.") }
+
+    @Test fun aClearBringsThePagesBackInANewProfile() {
+        privately()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("c"))
+        page(0).events.placed(PagePlace(ScrollPlace(0.0, 700.0, 3000.0), """[["k","v"]]"""), "https://c.example", isAsked = true)
+        show(b)
+        page(1).comes()
+        val hidden = privateTab("p")
+        show(hidden)
+        page(2).comes()
+        val old = engine.profiles[0]
+        var areGone = false
+        profiles.whenWiped = { if (it == old) areGone = page(0).isClosed && page(1).isClosed }
+        engine.heard()
+        assertEquals(emptySet<ProfileID>(), clears())
+        assertTrue(areGone, "no view writes into it after the wipe")
+        assertEquals(listOf(old, old), engine.profiles.take(2))
+        val new = engine.profiles[3]
+        assertTrue(new != old && new in regulars)
+        assertEquals(listOf("loads ${address("b")}"), engine.heard().filter { "loads" in it }.map { it.substringAfter("page 3 ") }, "the one on the screen alone")
+        assertFalse(page(2).isClosed, "private tabs stay")
+        show(a)
+        assertEquals("c back=true forward=false", a.reach)
+        assertEquals(true to address("c"), page(4).wasReturn to page(4).address)
+        val kept = a.keptFor(address("c"))!!
+        assertEquals(700.0 to null, kept.scroll?.y to kept.storage)
+        a.goBack()
+        assertEquals(address("a"), page(4).address)
+    }
+
+    /** Never sent again, and not left in the old profile either. */
+    @Test fun aFormsPageHasExpiredAfterAClear() {
+        privately()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        page(0).goesTo(address("f"), isForm = true)
+        show(b)
+        page(1).comes()
+        page(1).goesTo(address("g"), isForm = true)
+        engine.heard()
+        clears()
+        assertTrue(b.state.value.isExpired)
+        show(a)
+        assertTrue(a.state.value.isExpired)
+        assertTrue(engine.heard().none { "loads" in it })
+        a.goBack()
+        assertEquals(listOf("loads ${address("a")}"), engine.heard().filter { "loads" in it }.map { it.substringAfter("page 2 ") })
+    }
+
+    @Test fun withoutANewProfileNoPageIsTouched() {
+        privately()
+        show(tab("a"))
+        page(0).comes()
+        engine.heard()
+        profiles.wipesWork = false
+        assertEquals(me, clears())
+        assertEquals(emptyList<String>() to 1, engine.heard() to engine.pages.size)
+    }
+
+    /** What was not emptied is emptied later, and the sign-ins since then stay. */
+    @Test fun aFailedWipeIsFinishedWithoutAnotherTurn() {
+        privately()
+        show(tab("a"))
+        page(0).comes()
+        val old = engine.profiles[0]
+        profiles.whenWiped = { profiles.wipesWork = it != old }
+        assertEquals(me, clears())
+        val new = engine.profiles[1]
+        profiles.whenWiped = {}
+        profiles.wipesWork = true
+        profiles.wiped.clear()
+        engine.heard()
+        assertEquals(emptySet<ProfileID>(), clears(end = Instant.fromEpochMilliseconds(0)))
+        assertEquals(listOf(old) to emptyList<String>(), profiles.wiped to engine.heard())
+        assertEquals(emptySet<ProfileID>(), clears(end = Clock.System.now() + 1.days))
+        assertTrue(new in profiles.wiped, "it is from before that clear")
+    }
+
+    @Test fun whatWasAskedForComesInTheNewProfile() {
+        privately()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        a.load(address("z"))
+        var readersGone = 0
+        pool.auxiliaryView(AuxiliarySlot(), ScriptView.READER) { readersGone++ }
+        clears()
+        assertEquals(address("z") to true, page(1).address to page(0).isClosed)
+        assertEquals(1 to 0, readersGone to pool.auxiliaryCount)
+    }
+
+    /** A tab may lose its view after the number of the clear was raised and before the turn. */
+    @Test fun aTabWithoutAViewForgetsItsStorageToo() {
+        privately()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        page(0).events.placed(PagePlace(ScrollPlace(0.0, 700.0, 3000.0), """[["k","v"]]"""), "https://a.example", isAsked = true)
+        show(b)
+        page(1).comes()
+        pool.giveBackMemory()
+        assertTrue(page(0).isClosed && a.restoration()?.storage != null)
+        clears()
+        assertEquals(700.0 to null, a.restoration()?.run { scroll?.y to storage })
+        assertNull(a.keptFor(address("a"))?.storage)
+    }
+
+    /** It was there before the clear, so it is no visit now. */
+    @Test fun aPageIsNoVisitAgainAfterAnotherThatNeverCame() {
+        privately()
+        val a = pool.makeTab(address = address("a"), isNew = true)
+        show(a)
+        page(0).comes()
+        page(0).events.visited(address("a"), "A")
+        a.load(address("b"))
+        a.stop()
+        clears()
+        assertEquals(address("a") to true, page(1).run { address to wasReturn })
+    }
+
+    private fun tells(page: Int, value: String) = page(page).events.placed(PagePlace(ScrollPlace(0.0, 700.0, 3000.0), """[["k","$value"]]"""), "https://a.example", isAsked = true)
+
+    /** With a new profile in the note a later finish would not raise it either, and what the old page has stored would count on. */
+    @Test fun aNumberThatCannotBeRaisedIsAFailure() {
+        privately()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        val before = regulars
+        assertEquals(me, runBlocking { pool.clearWebsites(me) { false } })
+        assertEquals(before to false, regulars to page(0).isClosed)
+        assertThrows(IllegalStateException::class.java) { val _ = runBlocking { pool.clearWebsites(me) { error("broken") } } }
+        tells(0, "v")
+        assertNotNull(a.restoration()?.storage, "the page goes on as before")
+        assertEquals(emptySet<ProfileID>(), clears())
+        assertTrue(page(0).isClosed)
+    }
+
+    /** It would be stored with the number of after the clear. */
+    @Test fun whatAPageTellsAfterTheNumberWasRaisedIsNotKept() {
+        privately()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        var kept: PageStorage? = PageStorage("", "")
+        val _ = runBlocking {
+            pool.clearWebsites(me) {
+                tells(0, "v")
+                kept = a.restoration()?.storage
+                true
+            }
+        }
+        assertNull(kept)
+    }
+
+    @Test fun theViewMadeAheadLeavesTheOldProfileToo() {
+        privately()
+        show(tab("a"))
+        page(0).comes()
+        pool.warmUp()
+        clears()
+        assertTrue(page(1).isClosed)
+        assertEquals(listOf(address("a")), engine.pages.filter { !it.isClosed }.map { it.address })
+    }
+
+    @Test fun nothingIsEmptiedInTheTurnInWhichTheLastViewGoes() = runBlocking {
+        privately()
+        show(tab("a"))
+        page(0).comes()
+        val old = engine.profiles[0]
+        profiles.wiped.clear()
+        val clear = async(start = CoroutineStart.UNDISPATCHED) { pool.clearWebsites(me) }
+        assertEquals(true to false, page(0).isClosed to (old in profiles.wiped))
+        assertEquals(emptySet<ProfileID>(), clear.await())
+        assertTrue(old in profiles.wiped)
+    }
+
+    /** The pane lets one fade out, and until then it writes into its profile. */
+    @Test fun aClearWaitsForAViewThatFadesOut() = runBlocking {
+        privately()
+        show(tab("a"))
+        page(0).comes()
+        val old = engine.profiles[0]
+        val slot = AuxiliarySlot()
+        val _ = pool.auxiliaryView(slot, ScriptView.READER)
+        val view = engine.auxiliaries.single().also { it.isOnScreen = true }
+        pool.release(slot)
+        profiles.wiped.clear()
+        val clear = async(start = CoroutineStart.UNDISPATCHED) { pool.clearWebsites(me) }
+        repeat(20) { yield() }
+        assertFalse(old in profiles.wiped || clear.isCompleted)
+        view.goes()
+        assertEquals(emptySet<ProfileID>(), clear.await())
+        assertTrue(old in profiles.wiped)
+    }
+
+    /** On the screen it stands there as an error page, and would be loaded again. */
+    @Test fun whatFailedBehindAnotherTabIsNotAskedForByAClear() {
+        privately()
+        val (a, b) = tabs("a", "b")
+        show(a)
+        page(0).comes()
+        a.load(address("x"))
+        page(0).fails(failure("x"))
+        show(b)
+        page(1).comes()
+        val count = engine.pages.size
+        clears()
+        assertEquals(listOf(address("b")), engine.pages.drop(count).mapNotNull { it.address })
+    }
+
+    /** What is finished before the first page may take long too, and the words go once it is done. */
+    @Test fun whoeverWaitsForAClearAtTheStartIsToldOnceTheLimitIsOver() {
+        show(tab("a"))
+        var goes = {}
+        pool.prepare(beforePages = { goes = it })
+        engine.isThere()
+        time.pass(FixedChoices.engineStartLimit)
+        assertEquals(EngineTrouble.DoesNotStart to 0, pool.trouble.value to engine.pages.size)
+        goes()
+        assertEquals(null to 1, pool.trouble.value to engine.pages.size)
+    }
+
+    /** After an end of the process in the middle of a clear. */
+    @Test fun noPageLoadsBeforeAClearIsFinished() {
+        pool.end()
+        pool = EnginePool(engine, time, FakeShell(), profiles.gate)
+        var goes: (() -> Unit)? = null
+        pool.prepare(beforePages = { goes = it })
+        show(tab("a"))
+        engine.isThere()
+        assertEquals(0, engine.pages.size)
+        assertEquals(emptySet<ProfileID>(), clears())
+        assertEquals(0, engine.pages.size)
+        goes!!()
+        assertEquals(regulars.maxBy { it.substringAfterLast('.').toInt() }, engine.profiles.single())
+    }
+
+    @Test fun anEngineThatDoesNotStartClearsNothing() {
+        pool.prepare()
+        engine.isThere(EngineTrouble.DoesNotStart)
+        assertEquals(me, clears())
     }
 
     // --- Pages that are no tab's ---

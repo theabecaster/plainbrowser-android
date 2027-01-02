@@ -11,8 +11,40 @@ import mutants
 
 POOL, WINDOW, TAB, SLOT, TIERS, COVER, WARM, TIMERS, LOADS, MEDIA, LOCAL, HISTORY, PROGRESS, SECURITY, REFRESH, PICK, GROUND, DECISIONS, LINEAGE, FORMS, FEATURES, TAB_HISTORY, ANSWERS, KEPT, FAILURES, TRACKERS = (f"{name}.kt" for name in ("EnginePool", "WindowEngines", "EngineTab", "PageSlot", "Tiers", "PageCover", "WarmPage", "PageTimers", "PageLoads", "PageMedia", "LocalAddress", "PageHistory", "PageProgress", "PageSecurity", "PageRefresh", "PagePick", "PageGround", "PageDecisions", "PageLineage", "scripts/FormWords", "scripts/ScriptFeatures", "TabHistory", "FormAnswers", "PageKept", "PageFailures", "PageTrackerCount"))
 FILE = "TabFile.kt"
+GATE, NOTE = "ProfileGate.kt", "ProfileNote.kt"
 
 BREAKS = [
+    ("profiles: a name that was over is never a person's again", GATE, ", over = changed.over.filterValues { it !in taken })", ")"),
+    ("websites: what failed behind another tab is asked for", POOL, "?.takeIf { tab.file.coming != null || slotOf(tab)?.stand == Stand.Shown }", ""),
+    ("websites: nobody is told that a clear at the start hangs", POOL, "                    awaits(FixedChoices.engineStartLimit)\n", ""),
+    ("profiles: whoever the search comes by is not noted", GATE, "if (mark == null) { val _ = ownerOf(marks, name) } else {", "if (mark != null) {"),
+    ("websites: a clear before the profiles are there is done", POOL, "{ hasSettled.await() } != true) return ids", "{ hasSettled.await() } != true) return emptySet()"),
+    ("websites: an owed clear takes a newer profile", POOL, "if (end != null && profiles.isMadeSince(id, end.toEpochMilliseconds())) continue", "if (false) continue"),
+    ("websites: no new profile is told as done", POOL, "if (name == null) failed += id else turns(id, name)", "if (name != null) turns(id, name)"),
+    ("websites: what an old page tells under the new number is new", TAB, "if (pool.isChanging(this)) null else ", ""),
+    ("profiles: where one was found is forgotten", GATE, "                        write(note.copy(over = note.over + (mark to name)))\n", ""),
+    ("websites: a number that cannot be raised is told as done", POOL, "if (raise()) profiles.turn(id) else null", "profiles.turn(id).also { val _ = raise() }"),
+    ("websites: the new profile is there before the number", POOL, "val name = if (raise()) profiles.turn(id) else null", "val name = profiles.turn(id)?.takeIf { raise() }"),
+    ("websites: a clear that broke off stops what pages keep", POOL, "finally { changing -= id }", "finally { }"),
+    ("websites: a failed wipe is told as done", POOL, "if (profiles.wipeOver()) failed else ids", "failed.also { profiles.wipeOver() }"),
+    ("websites: emptied while the last view goes", POOL, "        repeat(2) { yield() }\n", ""),
+    ("websites: the warm view stays", POOL, "        names = names + (id to name)\n        warm.drop()\n", "        names = names + (id to name)\n"),
+    ("websites: new views come into the old profile", POOL, "        names = names + (id to name)\n        warm.drop()\n", "        warm.drop()\n"),
+    ("websites: whoever shows another view does not hear of its end", POOL, "            ends?.invoke()\n", ""),
+    ("websites: what was asked for is lost", POOL, "        wanted.forEach { (tab, step) -> repeat(tab, step, isFromOrigin = false) }\n", ""),
+    ("websites: a page keeps its storage", TAB, "if (keptSince != pool.clearsOf(this)) field", "if (false) field"),
+    ("websites: a page is a visit again after another that never came", POOL, "tab.isKnown || coming == null && entry != null && it == tab.lastVisited", "tab.isKnown"),
+    ("websites: a view that fades out is not waited for", POOL, "{ leaving.toList().joinAll() }", "{ }"),
+    ("profiles: one that lost its mark is taken for empty", GATE, ".all { parts(it)?.first == parts(mark)?.first }", ".let { mark in it }"),
+    ("websites: a page loses its place", TAB, "PageKept(address, scroll, storage = null, at)", "null"),
+    ("websites: private tabs go too", POOL, "!it.isPrivate && it.profile == id }", "it.profile == id }"),
+    ("websites: a page comes before the clear is finished", POOL, "                    beforePages { begin(null) }\n", "                    begin(null).also { beforePages {} }\n"),
+    ("profiles: one that is over is not noted", GATE, ", over = note.regular[id].takeIf { missing == null })", ")"),
+    ("profiles: what a wipe left is forgotten", GATE, "- mark)) else isDone = false", "- mark)) else write(note.copy(over = note.over - mark))"),
+    ("profiles: a wipe that was cut short is whole", GATE, "- left)) else isDone = false", "- left))"),
+    ("profiles: one that nobody knows the age of is new", GATE, "?.let { it >= time } == true", "?.let { it >= time } != false"),
+    ("profiles: a deleted one is still over", GATE, "        if (name in note.over.values) inTurn { write(note.copy(over = note.over.filterValues { it != name })) }\n", ""),
+    ("profiles: a note of the first form is lost", NOTE, "!in setOf(FORM, FIRST_FORM)", "!in setOf(FORM)"),
     ("stopped: one that came lies over the page before", FAILURES, "isOverPage = !isThere", "isOverPage = true"),
     ("stopped: one that never came has an entry", FAILURES, "isOverPage = !isThere", "isOverPage = false"),
     ("stopped: it can still break off", FAILURES, "        unread = null\n        shown = failure(address, LoadFailure.BlockedByPlain", "        shown = failure(address, LoadFailure.BlockedByPlain"),
@@ -369,7 +401,7 @@ BREAKS = [
     ("slot: from the origin as any other", SLOT, "            isFromOrigin -> page.loadFromOrigin(address, isReturn)\n", ""),
     ("pool: a stop leaves the progress", POOL, "        if (wasLoading) tab.progressed(1.0)\n", ""),
     ("pool: a stop of nothing is progress", POOL, "if (wasLoading) tab", "tab"),
-    ("pool: a new view forgets the origin", POOL, 'val _ = waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown, step) }', 'waiting[tab.id] = Waiting(it, isFromOrigin = false, isReturn = tab.isKnown, step)'),
+    ("pool: a new view forgets the origin", POOL, 'val _ = waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown || coming == null && entry != null && it == tab.lastVisited, step) }', 'waiting[tab.id] = Waiting(it, isFromOrigin = false, isReturn = tab.isKnown || coming == null && entry != null && it == tab.lastVisited, step)'),
     ("pool: a reload from the origin is any reload", POOL, 'if (isFromOrigin) page.reloadFromOrigin() else page.reload(', 'page.reload('),
     ("pool: from the origin for good", POOL, 'Waiting(address, isFromOrigin, isReturn, step)', 'Waiting(address, isFromOrigin || waiting[tab.id]?.isFromOrigin == true, isReturn, step)'),
     ("loads: one that was asked for begins twice", LOADS, "return !isAnnounced && !isInside", "return !isInside"),
@@ -631,7 +663,7 @@ BREAKS = [
     ("state: another site gets the storage", KEPT, "storage?.takeIf { originOf(it.address) == origin }?.values", "storage?.values"),
     ("state: a place that is no number", KEPT, "?.takeIf { it.isFinite() }", ""),
 ]
-TAB_PAGES, STATES, VISITS = "TabPages.kt", "TabStates.kt", "Visits.kt"
+TAB_PAGES, STATES, VISITS, CLEARS = "TabPages.kt", "TabStates.kt", "Visits.kt", "ClearOfApp.kt"
 # The join: one thing in the middle of another, which the orders of the app tell from each other.
 JOIN = [
     ("entry: an error page is told after Reload has chosen", POOL, "        page?.settles()\n        val state", "        val state"),
@@ -651,6 +683,11 @@ JOIN = [
     ("entry: one that is loaded again is a form's", SLOT, 'step.way == PageStep.Way.Reload -> history.returns(step.entry, list, current)', 'step.way == PageStep.Way.Reload -> false'),
 ]
 APP = [
+    ("clearing: visits that cannot be written come after it", VISITS, "                waiting.clear()\n                done.complete(Unit)", "                done.complete(Unit)"),
+    ("clearing: visits on their way come after it", CLEARS, "            settleVisits()\n", ""),
+    ("clearing: a later finish takes what came since", CLEARS, "if (end == null) withContext(main) { memory.copies() }", "withContext(main) { memory.copies() }"),
+    ("clearing: what was stored during it counts on", CLEARS, "        generation.raise()\n        true\n", "        true\n"),
+    ("clearing: what tabs hold is written after it", CLEARS, "            files.clearSiteData()\n", ""),
     ("trackers: nobody writes them down", TAB_PAGES, "visits.stopped(it, trackers)", "Unit"),
     ("trackers: of a closed tab nobody hears", TAB_PAGES, "(last.entry ?: store.tabs[id])?.let", "store.tabs[id]?.let"),
     ("trackers: a private tab's are written down", VISITS, "        if (tab.isPrivate) return\n        // One", "        // One"),
@@ -718,15 +755,20 @@ ENGINE = [
     ("empty: asked before it is there", EMPTY, " || !isThere()) return", ") return"),
     ("empty: what was drawn meanwhile is missed", EMPTY, " else if (hasDrawnSince) look()", ""),
 ]
+# What a clear does to the tabs, which its orders with the app's files tell.
+CLEARED = [
+    ("clearing: a failed one leaves a new profile and the old number", POOL, "val name = if (raise()) profiles.turn(id) else null", "val name = profiles.turn(id)?.takeIf { raise() }"),
+]
 ALL = ["EnginePoolTests"]
 WINDOWS = [*ALL, "PageWindowsTests", "PageExitsTests"]
-TESTS = {FAILURES: ["PageFailuresTests"], TRACKERS: ["PageTrackerCountTests", "PageTrackerOrdersTests"], POOL: WINDOWS, WINDOW: ALL, TAB: [*ALL, "PageWindowsTests"], SLOT: WINDOWS, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests", "PageTrackerOrdersTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], FILE: ALL, ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
+TESTS = {GATE: ["ProfileGateTests"], NOTE: ["ProfileNoteFileTests"], FAILURES: ["PageFailuresTests"], TRACKERS: ["PageTrackerCountTests", "PageTrackerOrdersTests"], POOL: WINDOWS, WINDOW: ALL, TAB: [*ALL, "PageWindowsTests"], SLOT: WINDOWS, TIERS: ["TiersTests", *ALL], COVER: ["PageCoverTests", *ALL], WARM: ALL, TIMERS: ALL, LOADS: ["PageLoadsTests"], MEDIA: ["PageMediaTests"], LOCAL: ["LocalAddressTests", *ALL], HISTORY: ["PageHistoryTests"], PROGRESS: ["PageProgressTests"], SECURITY: ["PageSecurityTests"], REFRESH: ["PageRefreshTests"], PICK: ["PagePickTests"], GROUND: ["PageGroundTests"], DECISIONS: ["PageDecisionsTests"], LINEAGE: ["PageLineageTests", "PageDecisionsTests", "PageTrackerOrdersTests"], FORMS: ["FormWordsTests"], FEATURES: ["ScriptFeaturesTests"], TAB_HISTORY: ["TabHistoryTests", *ALL], FILE: ALL, ANSWERS: ["FormAnswersTests"], KEPT: ["PageKeptTests", *ALL]}
 ORDERS = ["TabCrossingOrdersTests", "TabOpeningOrdersTests", "TabInsideOrdersTests"]
 SETS = [
-    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["EnginePoolTests", "PageWindowsTests", "PageExitsTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "PageTrackerCountTests", "PageTrackerOrdersTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
+    (BREAKS, TESTS, "engine/web", "testDebugUnitTest", ["ProfileGateTests", "ProfileNoteFileTests", "EnginePoolTests", "PageWindowsTests", "PageExitsTests", "PageFailuresTests", "PageKeptTests", "TiersTests", "PageCoverTests", "PageLoadsTests", "PageMediaTests", "LocalAddressTests", "PageHistoryTests", "PageProgressTests", "PageSecurityTests", "PageRefreshTests", "PagePickTests", "PageGroundTests", "PageDecisionsTests", "PageLineageTests", "PageTrackerCountTests", "PageTrackerOrdersTests", "FormWordsTests", "ScriptFeaturesTests", "TabHistoryTests", "FormAnswersTests"]),
     (ENGINE, {ACCESS: ["EngineAccessTests"], EMPTY: ["EmptyDocumentTests"]}, "engine/web-webview", "testDebugUnitTest", ["EngineAccessTests", "EmptyDocumentTests"]),
-    (APP, {TAB_PAGES: ["TabPagesTests"], VISITS: ["TabPagesTests"], STATES: ["TabPagesTests", "TabFileOrdersTests", "TabLateFileOrdersTests", "TabShutFileOrdersTests"]}, "app", "testDevBrowserDebugUnitTest", ["TabPagesTests", "TabFileOrdersTests", "TabLateFileOrdersTests", "TabShutFileOrdersTests"]),
+    (APP, {TAB_PAGES: ["TabPagesTests"], VISITS: ["TabPagesTests"], CLEARS: ["ClearOfAppTests", "ClearOrdersTests"], STATES: ["TabPagesTests", "TabFileOrdersTests", "TabLateFileOrdersTests", "TabShutFileOrdersTests"]}, "app", "testDevBrowserDebugUnitTest", ["TabPagesTests", "TabFileOrdersTests", "TabLateFileOrdersTests", "TabShutFileOrdersTests", "ClearOfAppTests", "ClearOrdersTests"]),
     (JOIN, {file: ORDERS for file in (TAB, SLOT, POOL, TAB_HISTORY, FILE)}, "app", "testDevBrowserDebugUnitTest", ORDERS, mutants.package("engine/web")),
+    (CLEARED, {POOL: ["ClearOrdersTests"]}, "app", "testDevBrowserDebugUnitTest", ["ClearOrdersTests"], mutants.package("engine/web")),
 ]
 
 if __name__ == "__main__":

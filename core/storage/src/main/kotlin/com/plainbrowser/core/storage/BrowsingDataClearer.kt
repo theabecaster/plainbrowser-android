@@ -37,10 +37,10 @@ class ClearedElsewhere(
     /** What each window showed when it was left, with its picture: an address for the first frame of the next start. Behind the writes that are under way. */
     val clearLaunchRecords: suspend () -> Unit,
     /** What is kept in memory of the rows that are gone: the list of downloads without the running ones, short titles, a friend's link. */
-    val forgetCopies: suspend () -> Unit,
-    /** Everything the engine keeps for the websites of these profiles, Personal's among them. Returns those it could not clear. */
-    val clearWebsiteData: suspend (Set<ProfileID>) -> Set<ProfileID>,
-    /** Writes the file of every regular tab anew, without `sessionStorage`, form text and engine bytes: open, archived and recently closed ones. */
+    val forgetCopies: suspend (end: Instant?) -> Unit,
+    /** Everything the engine keeps for the websites of these profiles, Personal's among them. With an end: unless it began later. Returns those it could not clear. */
+    val clearWebsiteData: suspend (Set<ProfileID>, end: Instant?) -> Set<ProfileID>,
+    /** After the websites: a page that was open until then may have handed in more. Writes the file of every regular tab anew, without `sessionStorage`, form text and engine bytes: open, archived and recently closed ones. */
     val rewriteTabFiles: suspend () -> Unit,
     /** The hearts that this phone filled in Site Comments. */
     val eraseHearts: suspend () -> Unit,
@@ -210,8 +210,11 @@ class BrowsingDataClearer(
         tried { settle(mark.parts) }
         for (kind in Kind.entries) {
             val parts = mark.parts.filter { it.kind == kind }
-            if (kind == Kind.WebsiteData) leaves(clearWebsiteData(parts)) else for (part in parts) {
-                if (tried { clear(part, end) } && (iconsStopped || !kind.isDatabase)) leaves(setOf(part))
+            if (kind == Kind.WebsiteData) leaves(clearWebsiteData(parts, end)) else for (part in parts) {
+                val isDone = tried { clear(part, end) }
+                // A page that could not leave the old profile saves what that one holds once more.
+                val isForGood = if (kind.isDatabase) iconsStopped else kind != Kind.TabFiles || left.none { it.kind == Kind.WebsiteData }
+                if (isDone && isForGood) leaves(setOf(part))
             }
         }
         tried { elsewhere.fetchIconsAgain() }
@@ -239,7 +242,7 @@ class BrowsingDataClearer(
             val main = databases.main()
             main.clearBrowsingData(end)
             // Behind what they still had to write, so that no choice outlives its row. Then the disk: a loss of power must not bring back what no mark names.
-            eachInTurn(listOf(siteChoices::clear, elsewhere.forgetCopies, main::makeDurable))
+            eachInTurn(listOf(siteChoices::clear, { elsewhere.forgetCopies(end) }, main::makeDurable))
         }
         Kind.ProfileDatabase -> clearProfile(part.profile!!, end)
         Kind.WebsiteData -> error("all profiles at once")
@@ -262,10 +265,10 @@ class BrowsingDataClearer(
     }
 
     /** Returns the parts that are done. */
-    private suspend fun clearWebsiteData(parts: List<ClearPart>): Set<ClearPart> {
+    private suspend fun clearWebsiteData(parts: List<ClearPart>, end: Instant?): Set<ClearPart> {
         if (parts.isEmpty()) return emptySet()
         var failed = parts.mapNotNull { it.profile }.toSet()
-        val _ = tried { failed = elsewhere.clearWebsiteData(failed) }
+        val _ = tried { failed = elsewhere.clearWebsiteData(failed, end) }
         return parts.filterTo(HashSet()) { it.profile !in failed }
     }
 

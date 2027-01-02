@@ -168,8 +168,8 @@ class TabStateFiles(private val sealed: SealedFiles, private val generation: Cle
     }
 
     /**
-     * Clear History and Data, the part of the open, archived and recently closed tabs: every file is written anew without what websites kept in it. The
-     * generation was raised before, so nothing older comes after. Throws when one could not be: then this runs again.
+     * Clear History and Data, the part of the open, archived and recently closed tabs: every file is written anew without what websites kept in it before
+     * the number was raised. What is of the present number came after the clear and stays. Throws when one could not be: then this runs again.
      */
     suspend fun clearSiteData() = scope.async {
         inTurn {
@@ -179,11 +179,13 @@ class TabStateFiles(private val sealed: SealedFiles, private val generation: Cle
             synchronized(lock) { shut.clear() }
             val names = sealed.names().filter { uuidOrNull(it) != null }
             val answers = sealed.rewrite(names, ::decode) { _, save ->
-                if (save.state.holdsSiteData) encode(Save(save.state.withoutSiteData(), save.capturedAt)) else null
+                if (save.state.holdsSiteData && !isOfNow(save.capturedAt)) encode(Save(save.state.withoutSiteData(), save.capturedAt)) else null
             }
             if (answers.any { it == Answer.NotNow || it == Answer.Refused }) throw SealedFiles.UnreadException()
         }
     }.await()
+
+    private fun isOfNow(at: Long?) = generation.current.let { it != null && it == (at ?: generation.first) }
 
     /** Deletes the files of tabs that are gone. [kept]: every tab the database names, and the open ones. Only once the session is read. */
     suspend fun removeOrphans(kept: Set<TabID>) = scope.async {

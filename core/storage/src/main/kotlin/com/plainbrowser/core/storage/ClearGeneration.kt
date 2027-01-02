@@ -37,7 +37,7 @@ class ClearGeneration(private val clock: () -> Instant = Clock.System::now, priv
     suspend fun load(): Long? = inTurn { read().also(::finds).also(::take) }
 
     /** On the disk when it returns. One that cannot be read becomes the present time, which is above any count. */
-    internal suspend fun raise() = inTurn {
+    suspend fun raise() = inTurn {
         val next = maxOf(highest + 1, read().also(::finds)?.plus(1) ?: clock().toEpochMilliseconds())
         folder().resolve(FILE).replaceText("$next")
         take(next)

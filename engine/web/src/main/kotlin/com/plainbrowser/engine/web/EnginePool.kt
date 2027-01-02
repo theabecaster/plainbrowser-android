@@ -15,21 +15,27 @@ import com.plainbrowser.core.browsercore.privateTidyLimit
 import com.plainbrowser.core.browsercore.privateTidyTurn
 import com.plainbrowser.core.browsercore.profileTidyDelay
 import com.plainbrowser.core.browsercore.profileTidyRest
+import com.plainbrowser.core.browsercore.profileWaitLimit
 import com.plainbrowser.core.browsercore.rewarmRetry
+import com.plainbrowser.core.http.ClientGroup
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.engine.web.scripts.ScriptView
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
-import com.plainbrowser.core.http.ClientGroup
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 
 /**
  * Owns every page view of the process: the twin of the iPhone's `WebViewPool`, which there is one for each window. The shell says which tabs each window shows
@@ -95,8 +101,15 @@ class EnginePool(
     private var isAsked = false
     private val whenReady = mutableListOf<() -> Unit>()
 
-    /** After the first frame, and once: whoever asks again waits for the same answer. What was asked for before happens once the engine is there, and [then] after it, if the engine is usable. */
-    fun prepare(then: () -> Unit = {}) {
+    /** Done once the regular profiles are in their places, or with false once they cannot be. */
+    private val hasSettled = CompletableDeferred<Boolean>()
+
+    /**
+     * After the first frame, and once: whoever asks again waits for the same answer. What was asked for before happens once the engine is there, and [then] after it, if the engine is usable.
+     *
+     * @param beforePages the profiles are there, and no page loads until it calls what it is given. Of the first call alone
+     */
+    fun prepare(beforePages: (() -> Unit) -> Unit = { it() }, then: () -> Unit = {}) {
         if (isReady) return then()
         whenReady += then
         if (isAsked) return
@@ -105,11 +118,14 @@ class EnginePool(
         profiles.open {
             factory.prepare { trouble ->
                 silence?.cancel()
-                if (trouble != null) begin(trouble)
+                if (trouble != null) begin(trouble).also { val _ = hasSettled.complete(false) }
                 else profiles.settle(listOf(Profile.defaultID)) { settled ->
                     names = settled.orEmpty()
                     // A page in a profile that is not known to be the person's could show somebody else's sign-ins, or lose theirs.
-                    begin(if (settled == null) EngineTrouble.DoesNotStart else null)
+                    val _ = hasSettled.complete(settled != null)
+                    if (settled == null) return@settle begin(EngineTrouble.DoesNotStart)
+                    awaits(FixedChoices.engineStartLimit)
+                    beforePages { begin(null) }
                 }
             }
         }
@@ -129,6 +145,7 @@ class EnginePool(
     }
 
     private fun begin(trouble: EngineTrouble?) {
+        silence?.cancel()
         found.value = trouble
         isReady = trouble == null
         settle()
@@ -216,6 +233,58 @@ class EnginePool(
     fun makeTab(id: TabID = UUID.randomUUID(), address: String? = null, title: String = "", isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, isListed: Boolean = true, isNew: Boolean = false, isAwaited: Boolean = false): EngineTab {
         require(profile == Profile.defaultID) { "other profiles come with their own step" }
         return EngineTab(id, this, address, title, isListed, isKnown = !isNew, isAwaited, profile, isPrivate)
+    }
+
+    /**
+     * Clear History and Data, for all that websites keep in the profiles [ids]. Returns those that are not clear: then say so, and ask again.
+     *
+     * A view cannot leave its profile, and one that runs writes on. So each profile makes way for a new one, and only then, with no view in it any more, it is emptied. The pages on the screen load again at
+     * once and the others when they are shown, each by its address: one that answered a form has expired. Private tabs stay as they are. If there is no new profile, no page is touched.
+     *
+     * @param end a clear that began then has failed, and is finished now: a profile that was made since stays
+     * @param raise makes old what pages have kept until now. What a page tells from then on, until its view has gone, is not kept. False: it could not, and no page is touched
+     */
+    suspend fun clearWebsites(ids: Set<ProfileID>, end: Instant? = null, raise: suspend () -> Boolean = { true }): Set<ProfileID> {
+        if (withTimeoutOrNull(FixedChoices.profileWaitLimit) { hasSettled.await() } != true) return ids
+        // Of any other the engine has nothing.
+        val its = ids.filterTo(LinkedHashSet()) { it in names }
+        val failed = HashSet<ProfileID>()
+        for (id in its) {
+            if (end != null && profiles.isMadeSince(id, end.toEpochMilliseconds())) continue
+            changing += id
+            try {
+                // First: once the note has a new profile, a later finish leaves that one and the number alone.
+                val name = if (raise()) profiles.turn(id) else null
+                if (name == null) failed += id else turns(id, name)
+            } finally { changing -= id }
+        }
+        // What a view writes after the wipe would stay.
+        withTimeoutOrNull(FixedChoices.profileWaitLimit) { leaving.toList().joinAll() } ?: return its
+        // The wipe is never in the turn in which the last view went.
+        repeat(2) { yield() }
+        return if (profiles.wipeOver()) failed else ids
+    }
+
+    /** In one turn of the main thread: whoever looks sees one profile or the other. */
+    private fun turns(id: ProfileID, name: String) {
+        clears[id] = (clears[id] ?: 0) + 1
+        names = names + (id to name)
+        warm.drop()
+        auxiliary.keys.filter { it !in ofPrivate }.forEach { slot ->
+            val ends = ends.remove(slot)
+            release(slot)
+            ends?.invoke()
+        }
+        val tabs = slots.values.mapNotNull { slot -> slot.tab?.takeIf { !it.isPrivate && it.profile == id } }
+        // What Plain has asked for, and not got yet, it asks for anew. What has failed only where somebody sees it.
+        val wanted = tabs.mapNotNull { tab -> tab.file.wanted?.takeIf { tab.file.coming != null || slotOf(tab)?.stand == Stand.Shown }?.let { tab to it } }
+        for (tab in tabs) {
+            tellList(tab)
+            slotOf(tab)?.let(::remove)
+            tab.changes?.invoke()
+        }
+        wanted.forEach { (tab, step) -> repeat(tab, step, isFromOrigin = false) }
+        settle()
     }
 
     /** The app has no private tab any more. Whatever the session left goes, and nobody waits for it. */
@@ -337,6 +406,20 @@ class EnginePool(
     private val auxiliary = HashMap<AuxiliarySlot, AuxiliaryView>()
     internal val auxiliaryCount get() = auxiliary.size
 
+    /** How often the websites of each profile were cleared. */
+    private val clears = HashMap<ProfileID, Int>()
+
+    /** Their number is raised, and their views have not gone yet. */
+    private val changing = HashSet<ProfileID>()
+    internal fun isChanging(tab: EngineTab) = !tab.isPrivate && tab.profile in changing
+    internal fun clearsOf(tab: EngineTab) = if (tab.isPrivate) 0 else clears[tab.profile] ?: 0
+
+    /** The regular views that no tab has, and that the engine still holds: one may fade out. */
+    private val leaving = HashSet<Job>()
+
+    /** Who hears that the view of a regular page has gone. */
+    private val ends = HashMap<AuxiliarySlot, () -> Unit>()
+
     /** Those that show a page of the private session. */
     private val ofPrivate = HashSet<AuxiliarySlot>()
 
@@ -346,7 +429,7 @@ class EnginePool(
     /**
      * A new view in [slot]; the one that the slot held is released. Null while the engine is not there. They do not count among the pages: the reader stands over its tab.
      *
-     * @param died its process is gone, and the slot is empty
+     * @param died its process is gone, or its profile, and the slot is empty
      */
     fun auxiliaryView(slot: AuxiliarySlot, kind: ScriptView, isPrivate: Boolean = false, profile: ProfileID = Profile.defaultID, died: () -> Unit = {}): AuxiliaryView? {
         require(profile == Profile.defaultID) { "other profiles come with their own step" }
@@ -362,19 +445,20 @@ class EnginePool(
             }
         }
         auxiliary[slot] = view
-        if (isPrivate) ofPrivate += slot
+        if (isPrivate) ofPrivate += slot else ends[slot] = died
         return view
     }
 
     /** Taking it off the screen is the pane's. Nothing when the slot is empty. */
     fun release(slot: AuxiliarySlot) {
         val isPrivate = ofPrivate.remove(slot)
+        ends -= slot
         val view = auxiliary.remove(slot) ?: return
-        if (!isPrivate) return view.close()
         val end = Job()
-        fading += end
+        val going = if (isPrivate) fading else leaving
+        going += end
         view.close {
-            fading -= end
+            going -= end
             end.complete()
         }
     }
@@ -717,7 +801,7 @@ class EnginePool(
         slots[tab.id] = slot
         // A tab from before, or one that had given its view back. A load that waits has already put its address there.
         val step = coming ?: if (entry == null) tab.file.standing else (tab.history.step(0) as? TabHistory.Step.Load)?.let { PageStep(PageStep.Way.Load, entry = tab.history.mark(0), address = it.address) }
-        step?.address?.takeUnless(LocalAddress::isNoPage)?.let { val _ = waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown, step) } }
+        step?.address?.takeUnless(LocalAddress::isNoPage)?.let { val _ = waiting.getOrPut(tab.id) { Waiting(it, isFromOrigin = false, isReturn = tab.isKnown || coming == null && entry != null && it == tab.lastVisited, step) } }
         return slot
     }
 

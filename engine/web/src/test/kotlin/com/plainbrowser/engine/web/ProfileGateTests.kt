@@ -63,6 +63,9 @@ class ProfileGateTests {
     private var written: (ProfileNote) -> Unit = {}
     private var disk: CoroutineDispatcher = Dispatchers.Unconfined
     private var wipesWork = true
+
+    /** One that fails has taken the mark all the same. */
+    private var failedWipeTakesMark = false
     private var answers = true
     private val wiped = mutableListOf<Int>()
 
@@ -135,7 +138,7 @@ class ProfileGateTests {
                     step()
                     slowClock += perWipe
                     if (!answers) awaitCancellation()
-                    if (!wipesWork) return false
+                    if (!wipesWork) return false.also { if (failedWipeTakesMark) folder(name).mark = null }
                     return wipeInPasses(50.milliseconds, hasCookies = { hasCookies() }) {
                         if (silentPasses-- > 0) {
                             late += ::empty
@@ -403,6 +406,155 @@ class ProfileGateTests {
     }
 
     /** With nothing listed, and the note there or damaged. Cut off after each step, by a kill or because the note cannot be written, and the names of the search are listed. The next start finds the person's profile. */
+    // --- What a turn left behind ---
+
+    private val over get() = (note as NoteRead.Found).note.over
+
+    @Test fun theOneBeforeIsEmptiedAfterATurn() {
+        val before = start()!!.getValue(me)
+        signIn(before, "mine")
+        val next = runBlocking { gate.turn(me) }!!
+        assertEquals("mine", engine.folder(before).login, "a page may be in it still")
+        assertEquals(mapOf(before to before), over)
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertNull(engine.folder(before).login)
+        assertEquals(emptyMap<String, String>(), over)
+        assertEquals(next, engine.folder(next).mark)
+        wiped.clear()
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals(emptyList<Int>(), wiped, "nothing is over")
+    }
+
+    /** The process ends after the turn. With the engine's list or without it, the next start knows what is over, and a wipe that fails is none. */
+    @Test fun whatIsOverIsEmptiedByTheNextStart() {
+        for (isListLost in listOf(false, true)) {
+            folders.clear()
+            loseList()
+            note = NoteRead.Missing
+            val before = start(me, other)!!
+            signIn(before.getValue(me), "mine")
+            signIn(before.getValue(other), "theirs")
+            engine.writesList()
+            val _ = runBlocking { gate.turn(me) }
+            if (isListLost) loseList() else engine.writesList()
+            val names = start(me, other)
+            assertEquals(listOf(null, "theirs"), listOf(me, other).map { loginOf(it, names) })
+            wipesWork = false
+            assertFalse(runBlocking { gate.wipeOver() })
+            assertEquals(1, over.size, "it is named still")
+            wipesWork = true
+            assertTrue(runBlocking { gate.wipeOver() }, "list lost $isListLost")
+            assertEquals(listOf("theirs"), folders.values.mapNotNull { it.login })
+            assertEquals(emptyMap<String, String>(), over)
+        }
+    }
+
+    /** A wipe may have taken the mark and not the rest. A name that another's mark stands under by now says nothing: that one stays. */
+    @Test fun whatIsOverIsEmptiedWithoutItsMark() {
+        val before = start()!!.getValue(me)
+        signIn(before, "mine")
+        val _ = runBlocking { gate.turn(me) }
+        engine.folder(before).mark = null
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertNull(engine.folder(before).login)
+        val next = runBlocking { gate.turn(me) }!!
+        val named = over.values.single()
+        engine.folder(named).run { mark = "regular.${other.iosText}.9"; login = "theirs" }
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals("theirs" to true, engine.folder(named).login to (engine.folder(next).mark == next))
+    }
+
+    /** The search for one that is over comes by another person's, whom no note names. */
+    @Test fun whoeverTheSearchForWhatIsOverComesByStays() {
+        val before = start(me, other)!!
+        signIn(before.getValue(me), "mine")
+        signIn(before.getValue(other), "theirs")
+        val new = runBlocking { gate.turn(me) }!!
+        engine.writesList()
+        list = list.filterKeys { it == new }
+        counter = 0
+        note = NoteRead.Found((note as NoteRead.Found).note.run { copy(regular = regular - other) })
+        start()
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals(listOf("theirs"), folders.values.mapNotNull { it.login })
+        engine.writesList()
+        start()
+        while (gate.deleteNext()) { /* one for each idle turn */ }
+        engine.writesList()
+        assertEquals("theirs", loginOf(other, start(me, other)))
+    }
+
+    /** The engine has lost its name, and the wipe that fails takes its mark: only the name of the search leads to it. */
+    @Test fun whatWasFoundAndNotEmptiedIsKnownByItsNewName() {
+        signIn(start()!!.getValue(me), "mine")
+        val _ = runBlocking { gate.turn(me) }
+        loseList()
+        start()
+        wipesWork = false
+        failedWipeTakesMark = true
+        assertFalse(runBlocking { gate.wipeOver() })
+        wipesWork = true
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals(emptyList<String>(), folders.values.mapNotNull { it.login })
+    }
+
+    @Test fun aSearchForWhatIsOverThatItsLimitStopsIsNotDone() {
+        isOnSlowClock = true
+        // Past what the start makes on its way, and within the next search.
+        signedInAt(FixedChoices.profileSearchMost * 2 - 20)
+        val _ = runBlocking { gate.turn(me) }
+        loseList()
+        start()
+        perMark = 110.milliseconds
+        assertFalse(runBlocking { gate.wipeOver() })
+        assertEquals(1, over.size, "it is named still")
+        perMark = Duration.ZERO
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals(emptyList<String>(), folders.values.mapNotNull { it.login })
+    }
+
+    /** From a note without times: a clear that is finished later takes it. */
+    @Test fun aProfileWithoutAnAgeIsNotNew() {
+        start()
+        engine.writesList()
+        assertTrue(gate.isMadeSince(me, 0))
+        note = NoteRead.Found((note as NoteRead.Found).note.run { copy(regular = regular.mapValues { (_, one) -> ProfileNote.Entry(one.mark, one.name, one.count) }) })
+        start()
+        assertFalse(gate.isMadeSince(me, 0))
+    }
+
+    @Test fun whatIsOverAndDeletedIsNamedNoMore() {
+        signIn(start()!!.getValue(me), "mine")
+        val _ = runBlocking { gate.turn(me) }
+        engine.writesList()
+        start()
+        while (gate.deleteNext()) { /* one for each idle turn */ }
+        assertEquals(emptyMap<String, String>(), over)
+        assertEquals(emptyList<String>(), folders.values.mapNotNull { it.login })
+    }
+
+    /** Past the bound of every search nobody comes by it, and the note does not name it for ever. */
+    @Test fun whatIsOverAndOutOfReachIsNamedNoMore() {
+        signedInAt(FixedChoices.profileSearchMost + 5)
+        val _ = runBlocking { gate.turn(me) }
+        loseList()
+        start()
+        assertTrue(runBlocking { gate.wipeOver() })
+        assertEquals(emptyMap<String, String>(), over)
+    }
+
+    @Test fun aTurnThatFailsLeavesNothingOver() {
+        val before = start()!!
+        for (fails in listOf({ isDiskFull = true }, { isDiskFull = false; wipesWork = false })) {
+            fails()
+            assertNull(runBlocking { gate.turn(me) })
+            assertEquals(emptyMap<String, String>(), over)
+        }
+        wipesWork = true
+        engine.writesList()
+        assertEquals(before, start())
+    }
+
     @Test fun aSearchThatIsCutOffLosesNobody() {
         var ends = 0
         for (lost in listOf(null, NoteRead.Unreadable)) for (isKilled in listOf(true, false)) for (steps in 0..(if (isKilled) 30 else 3)) {

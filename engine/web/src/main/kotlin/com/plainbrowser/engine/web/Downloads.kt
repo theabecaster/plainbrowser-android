@@ -159,6 +159,9 @@ class Downloads(
     private var loading: Job? = null
     private val _isRead = MutableStateFlow(false)
 
+    /** A clear that an earlier process owes takes the rows of then, so nobody reads them before it has ended. */
+    var untilItMayRead: suspend () -> Unit = {}
+
     /** False: nobody knows yet whether there is more than [list]. */
     val isRead: StateFlow<Boolean> = _isRead.asStateFlow()
     private var privateSession = 0
@@ -171,6 +174,7 @@ class Downloads(
         if (isRead.value) return
         (loading ?: scope.launch {
             withContext(Dispatchers.IO) { empty() }
+            untilItMayRead()
             // The one that goes again by itself may have come first.
             if (isRead.value) return@launch
             val hasWorked = read.run {

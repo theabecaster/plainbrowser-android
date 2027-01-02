@@ -73,6 +73,7 @@ class BrowsingDataClearerTests {
 
         /** The ends that the copied picture was asked with. */
         val copiedUpTo = ArrayList<Instant?>()
+        val websitesUpTo = ArrayList<Instant?>()
 
         /** Called before each step outside, in its middle and after it. */
         var at: (String) -> Unit = {}
@@ -88,13 +89,15 @@ class BrowsingDataClearerTests {
         }
 
         private val elsewhere = ClearedElsewhere(
-            otherProfiles = { databases.main().writer.read { db -> db.texts("SELECT id FROM profile") }.map(UUID::fromString) - Profile.defaultID },
+            otherProfiles = { databases.main().otherProfiles() },
             stopIconFetches = { step("stop icons") },
             clearLaunchRecords = { step("launch", "launch") },
             forgetCopies = { step("copies") },
-            clearWebsiteData = { profiles ->
+            clearWebsiteData = { profiles, end ->
                 steps += "websites"
-                profiles.filterTo(HashSet()) { profile -> runCatching { step("website $profile", "website-$profile") }.isFailure }
+                websitesUpTo += end
+                // As the engine's: what a page kept in the old profile is old from then on.
+                profiles.filterTo(HashSet()) { profile -> runCatching { step("website $profile", "website-$profile") }.isFailure }.also { if (end != null && it.isEmpty()) generation.raise() }
             },
             rewriteTabFiles = { step("tabs", "tab-1", "tab-2"); tabStates.clearSiteData() },
             eraseHearts = { step("hearts", "hearts") },
@@ -227,6 +230,7 @@ class BrowsingDataClearerTests {
             listOf("stop icons", "launch", "copies", "websites", "website ${Profile.defaultID}", "website $other", "tabs", "hearts", "mentions", "appeals", "clip", "icons again"),
             phone.steps,
         )
+        assertEquals(listOf<Instant?>(null), phone.websitesUpTo, "all of it, whenever it began")
         for (database in phone.all()) {
             database.maintenance.idle()
             assertNull(database.writer.read(SettingKey.CompactionDue::read))
@@ -298,19 +302,23 @@ class BrowsingDataClearerTests {
                 phone.failing += part
                 assertFalse(phone.clearer.clear(), part)
                 assertEquals(rest, phone.left(), part)
-                assertEquals(1, phone.owed().parts.size, part)
+                // The files of the tabs once more: a page that is still in the old profile may save what that one holds.
+                val count = if (part.startsWith("website")) 2 else 1
+                assertEquals(count, phone.owed().parts.size, part)
                 // It fails again.
                 assertFalse(phone.clearer.finishAtStart(), part)
-                assertEquals(1, phone.owed().parts.size, part)
+                assertEquals(count, phone.owed().parts.size, part)
+                if (count == 2) phone.tabFiles().run { save(openTab, isPrivate = false, openPage, phone.generation.current); flush() }
             }
             phone(place, now = t0 + 60.seconds) { phone ->
                 phone.databases.main().apply(change("https://later.example/", at = 30))
                 assertTrue(phone.clearer.finishAtStart(), part)
                 assertEquals(emptySet<String>(), phone.left(), part)
                 assertEquals(1, phone.databases.main().places().size, part)
-                // It was raised as the clear began. What a tab has held since then counts on.
-                assertEquals(1L, phone.generation.load(), part)
+                // It was raised as the clear began. What a tab has held since then counts on, unless its page was in the old profile.
+                assertEquals(if (part.startsWith("website")) 2L else 1L, phone.generation.load(), part)
                 if (part == "clip") assertEquals(listOf<Instant?>(t0), phone.copiedUpTo)
+                if (part.startsWith("website")) assertEquals(listOf<Instant?>(t0), phone.websitesUpTo)
                 assertFalse(phone.mark.exists() || phone.failed.exists(), part)
             }
         }
@@ -511,6 +519,7 @@ class BrowsingDataClearerTests {
             phone.mark.writeText(text)
             assertTrue(phone.clearer.finishAtStart(), text)
             assertEquals(emptySet<String>(), phone.left(), text)
+            assertEquals(listOf<Instant?>(null), phone.websitesUpTo, text)
         }
     }
 

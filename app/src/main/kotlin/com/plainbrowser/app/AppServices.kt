@@ -49,6 +49,7 @@ import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
 import com.plainbrowser.core.storage.StoredBrowserAsks
+import com.plainbrowser.core.storage.SuggestionNotes
 import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.marks
@@ -102,6 +103,7 @@ import com.plainbrowser.platform.android.tabStateFolder
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Haptics
+import com.plainbrowser.ui.feature.sheets.ClearModel
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
 import com.plainbrowser.ui.feature.sheets.HistoryFailure
 import com.plainbrowser.ui.feature.sheets.HistoryModel
@@ -420,7 +422,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             return (window(tab) as? BrowserActivity)?.takeIf { isInFront(tab) && !it.isFinishing }?.answerOf(intent)
         }
         val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { isInFront(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
-        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, blocker.choices::forgetPrivate, ::searchEngine) { downloadsIfAny }
+        PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, ::forgetPrivateChoices, ::searchEngine) { downloadsIfAny }
     }
 
     /** What the person chose for single sites. Made with the shell and read with the engine: a start without a window has none. */
@@ -431,6 +433,10 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val blocker by lazy(LazyThreadSafetyMode.NONE) {
         PageBlocker(context.assets, siteChoices.run { BlockingChoices(blockingOff.asOverlay(), cookieBannersOff.asOverlay(), openedPages.asOverlay()) })
     }
+
+    private val suggestionNotes by lazy(LazyThreadSafetyMode.NONE) { SuggestionNotes({ core().main }, scope) }
+
+    private fun forgetPrivateChoices() = blocker.choices.forgetPrivate()
 
     /** What the person chose for the content blocker on single sites. */
     internal val blocking get() = blocker.choices
@@ -491,9 +497,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal fun readingList(profile: ProfileID?) = ReadingListModel(ReadingListOfProfile { store(profile) }, main)
 
     /** For one opening of the History screen. A delete goes on when the window has gone. */
-    // Nothing suggests a page appearance yet, so no site is kept. Whoever makes the app's SuggestionNotes passes BrowsingDataClearer.forgetSuggestion here.
     internal fun history(profile: ProfileID?) = HistoryModel(
-        HistoryOfProfile(visits::flush, forgetSuggestion = { true }) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure),
+        HistoryOfProfile(visits::flush, forgetSuggestion = clear::forgetSuggestion) { store(profile) }, main, failure = historyFailures.getOrPut(profile, ::HistoryFailure),
     ) { Haptics.play(HapticKind.Success) }
     private val historyFailures = HashMap<ProfileID?, HistoryFailure>()
 
@@ -514,6 +519,25 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val tabFiles by lazy {
         TabStateFiles(SealedFiles("tab-state", KeystoreKeys(context), KeyLosses { phoneNotesFolder(context) }, keyNames, FixedChoices.tabStateFileLimit) { tabStateFolder(context) }, generation)
     }
+
+    private val clear by lazy(LazyThreadSafetyMode.NONE) {
+        val memory = object : ClearedInMemory {
+            override suspend fun launchRecords() = launchRecords.clear()
+            override suspend fun copies() {
+                // Of a private session. Whoever keeps another choice for a private page in memory adds it to these.
+                forgetPrivateChoices()
+                permissions.forgetPrivateAnswers()
+                popupSites.forgetPrivate()
+                windows.allLive.forEach { (it as? BrowserActivity)?.readSite(isAnew = true) }
+                browserServices.downloads.forget()
+            }
+            override suspend fun websites(profiles: Set<ProfileID>, end: Instant?, raise: suspend () -> Boolean) = browserServices.pool.clearWebsites(profiles, end, raise)
+        }
+        ClearOfApp(databases, siteChoices, suggestionNotes, generation, tabFiles, memory, visits::forgetWaiting, { Pictures(context).clearCopied(it) }, workUnseen) { phoneNotesFolder(context) }
+    }
+
+    /** One for the app: it goes on when its window has gone. */
+    internal val clearing by lazy(LazyThreadSafetyMode.NONE) { ClearModel(main, clear::clear) { Haptics.play(HapticKind.Success) } }
 
     private val lazyStates = lazy(LazyThreadSafetyMode.NONE) { TabStates(main, generation, tabFiles) }
 
@@ -574,7 +598,11 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         }
         val jobs = downloads.jobs(context).also { downloadJobsIfAny = it }
         main.launch { downloads.tellPhone(context, jobs) }
-        pool.prepare {
+        // A clear that the end of the process cut short is finished before a page comes.
+        val clear = clear
+        val isFinished = scope.async { clear.finishAtStart() }
+        downloads.untilItMayRead = { isFinished.join() }
+        pool.prepare(beforePages = { goes -> main.launch { isFinished.join(); goes() } }) {
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }
         }

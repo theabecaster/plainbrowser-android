@@ -27,6 +27,31 @@ class ProfileNoteFileTests {
         assertEquals(listOf("engine-profiles"), folder.list()!!.toList(), "nothing is left of the writing")
     }
 
+    /** As the first testers have it. */
+    @Test fun aNoteWithoutTimesIsRead() {
+        val id = Profile.defaultID.iosText
+        val lines = listOf("1", "3", "$id 2 regular.$id.2 regular-search.3.7", "private-00000000000000aa-1").joinToString("\n")
+        val sum = java.security.MessageDigest.getInstance("SHA-256").digest(lines.toByteArray()).joinToString("") { "%02x".format(it) }
+        check(folder.mkdirs())
+        file.writeText("$lines\n$sum")
+        val read = ProfileNote(3, mapOf(Profile.defaultID to ProfileNote.Entry("regular.$id.2", "regular-search.3.7", 2)), setOf("private-00000000000000aa-1"))
+        assertEquals(NoteRead.Found(read), notes.read())
+        notes.write(read)
+        assertEquals(NoteRead.Found(read), notes.read(), "nobody knows when it was made, and that stays so")
+    }
+
+    @Test fun whatIsOverIsInUseNowhere() {
+        val (mark, entry) = note.regular.getValue(Profile.defaultID).run { mark to this }
+        val old = "regular.${Profile.defaultID.iosText}.1"
+        val whole = note.copy(regular = mapOf(Profile.defaultID to entry.copy(made = 1_790_000_000_000)), over = mapOf(old to "regular-search.1.4"))
+        notes.write(whole)
+        assertEquals(NoteRead.Found(whole), notes.read())
+        for (over in listOf(mapOf(mark to old), mapOf(old to mark), mapOf("private-00000000000000aa-1" to old))) {
+            notes.write(whole.copy(over = over))
+            assertEquals(NoteRead.Unreadable, notes.read(), "$over")
+        }
+    }
+
     @Test fun whatIsThereAndSaysNothingIsNotMissing() {
         notes.write(note)
         val whole = file.readBytes()

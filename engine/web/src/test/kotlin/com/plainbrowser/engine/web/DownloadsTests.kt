@@ -332,6 +332,17 @@ class DownloadsTests {
         assertEquals(1, store.rows.size)
     }
 
+    @Test fun nobodyReadsTheRowsBeforeAnOwedClearHasTakenThem() = run { downloads ->
+        val _ = entry(file(1).number)
+        var later: UUID? = null
+        downloads.untilItMayRead = {
+            store.rows.clear()
+            later = entry(file(2).number).id
+        }
+        downloads.load()
+        assertEquals(listOf(later), downloads.list.value.map { it.id })
+    }
+
     @Test fun aReadThatFailedGoesAgain() = run { downloads ->
         val kept = entry(file(1).number)
         store.failingReads = 1

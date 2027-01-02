@@ -185,6 +185,7 @@ abstract class TabPagesCase {
     }
 
     internal object Profiles : EngineProfiles {
+        var wipesWork = true
         val wiped = mutableListOf<String>()
         override fun names() = emptySet<String>()
         override fun make(name: String) = object : EngineProfile {
@@ -192,7 +193,7 @@ abstract class TabPagesCase {
             override suspend fun markSince(mark: String) = emptyList<Long>()
             override suspend fun putMark(mark: String) = true
             override suspend fun write() = Unit
-            override suspend fun wipe() = true.also { wiped += name }
+            override suspend fun wipe() = wipesWork.also { if (it) wiped += name }
         }
         override fun delete(name: String) = false
         override suspend fun forgetSites(listed: Set<String>?) = Unit

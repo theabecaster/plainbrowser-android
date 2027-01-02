@@ -124,12 +124,59 @@ class ProfileGate internal constructor(
         ids.associateWith { note.regular.getValue(it).name }
     }
 
-    /** [id] turns to a new profile, whose name in the engine this is. The one before is nobody's then: whoever clears wipes it, and the next start deletes it. Null: it stays as it was. */
+    /** [id] turns to a new profile, whose name in the engine this is. The note says in the same write that the one before is over: [wipeOver] empties it, and the next start deletes it. Null: it stays as it was. */
     suspend fun turn(id: ProfileID): String? = orNull {
         if (!isSettled) throw Unusable()
         begin(id)
         note.regular.getValue(id).name
     }
+
+    /** False too when nobody knows. */
+    internal fun isMadeSince(id: ProfileID, time: Long) = note.regular[id]?.made?.let { it >= time } == true
+
+    /**
+     * Empties every profile that [turn] left behind, in this run or an earlier one. No view may be in one of them any more. False: something is left, and the note names it still.
+     *
+     * One that the engine's list has lost is looked for by its mark. One that no search reaches is named no more: a page loads only in a profile that was wiped first.
+     */
+    suspend fun wipeOver(): Boolean = orNull {
+        if (!isSettled) throw Unusable()
+        var isDone = true
+        suspend fun wipe(mark: String, name: String) {
+            if (inTime { engine.make(name).wipe() }) write(note.copy(over = note.over - mark)) else isDone = false
+            end = clock.markNow() + limit
+        }
+        val listed = engine.names()
+        // What took its mark may have left the rest: one without any is wiped too, and so is one with a later mark of the same person's. Under another's the name says nothing.
+        val (there, away) = note.over.toList().partition { (mark, name) -> name in listed && inTime { engine.make(name).marks() }.all { parts(it)?.first == parts(mark)?.first } }
+        for ((mark, name) in there) wipe(mark, name)
+        if (away.isNotEmpty()) {
+            val left = away.mapTo(HashSet()) { it.first }
+            suspend fun look(names: List<String>) {
+                for ((name, marks) in marks(names)) {
+                    val mark = marks.firstOrNull { it in left }
+                    // Whoever is loaded on the way is its person's, and the note has to say so: the next start deletes those that it does not name.
+                    if (mark == null) { val _ = ownerOf(marks, name) } else {
+                        left -= mark
+                        // A wipe that fails may take the mark along, and then only the name leads to it.
+                        write(note.copy(over = note.over + (mark to name)))
+                        wipe(mark, name)
+                    }
+                }
+            }
+            // The search of this start may have come by it, and then it has a name of that one.
+            val used = note.regular.values.mapTo(HashSet()) { it.name }
+            val (privates, others) = ours().filter { it !in used && !it.startsWith(PRIVATE + launch) }.partition { it.startsWith(PRIVATE) }
+            suspend fun lookAt(names: List<String>) { for (some in names.chunked(FixedChoices.profileSearchAtOnce)) if (left.isNotEmpty()) look(some) }
+            lookAt(others)
+            if (left.isNotEmpty()) write(note.copy(asked = note.asked + 1))
+            val isWhole = search(note.asked, { left.isEmpty() }, ::look)
+            // What is loaded cannot be deleted in this run, so these come last.
+            lookAt(privates)
+            if (left.isNotEmpty()) if (isWhole) write(note.copy(over = note.over - left)) else isDone = false
+        }
+        isDone
+    } ?: false
 
     /** One after the other. Null when a disk that is full or an engine that does not answer ended it. */
     private suspend fun <T : Any> orNull(act: suspend () -> T): T? = turns.withLock {
@@ -294,7 +341,9 @@ class ProfileGate internal constructor(
         }
         if (!isSettled) return false
         val alive = note.regular.values.mapTo(HashSet()) { it.name }
-        return ours().any { !it.startsWith(PRIVATE) && it !in alive && it !in kept && (deletes(it) || !kept.add(it)) }
+        val name = ours().firstOrNull { !it.startsWith(PRIVATE) && it !in alive && it !in kept && (deletes(it) || !kept.add(it)) } ?: return false
+        if (name in note.over.values) inTurn { write(note.copy(over = note.over.filterValues { it != name })) }
+        return true
     }
 
     private fun deletes(name: String) = engine.delete(name).also { if (it) deleted++ }
@@ -305,8 +354,9 @@ class ProfileGate internal constructor(
 
     /** The file and what is known here change together, whoever waits for it. */
     private suspend fun write(changed: ProfileNote) = withContext(NonCancellable) {
-        // A private name whose profile has a regular one's mark is that person's now.
-        val next = changed.copy(thrown = changed.thrown - changed.regular.values.mapTo(HashSet()) { it.name })
+        // A private name, or that of one that was over, whose profile has a regular one's mark is that person's now.
+        val taken = changed.regular.values.mapTo(HashSet()) { it.name }
+        val next = changed.copy(thrown = changed.thrown - taken, over = changed.over.filterValues { it !in taken })
         // The next start would take it for a damaged one.
         if (ProfileNote.of(next.text) == null) throw Unusable()
         withContext(disk) { notes.write(next) }
@@ -315,7 +365,8 @@ class ProfileGate internal constructor(
 
     private fun ours() = engine.names().filter { it.startsWith(REGULAR) || it.startsWith(SEARCH) || it.startsWith(PRIVATE) }
 
-    private suspend fun put(id: ProfileID, entry: ProfileNote.Entry) = write(note.copy(regular = note.regular + (id to entry)))
+    private suspend fun put(id: ProfileID, entry: ProfileNote.Entry, over: ProfileNote.Entry? = null) =
+        write(note.copy(regular = note.regular + (id to entry), over = note.over + listOfNotNull(over).associate { it.mark to it.name }))
 
     /** The profile with this name, made if it is unknown, and whose it is by its mark. For an owner the note then has this name, and nothing was wiped. */
     private suspend fun make(name: String): Pair<EngineProfile, ProfileID?> {
@@ -334,13 +385,16 @@ class ProfileGate internal constructor(
         write(note.copy(thrown = strangers))
     }
 
-    /** Shows [look] what is behind names that nobody has, up to the bound. */
-    private suspend fun search(count: Int, isOver: () -> Boolean = { false }, look: suspend (List<String>) -> Unit) {
+    /** Shows [look] what is behind names that nobody has, up to the bound. False: the time ended it before that. */
+    @IgnorableReturnValue
+    private suspend fun search(count: Int, isOver: () -> Boolean = { false }, look: suspend (List<String>) -> Unit): Boolean {
         val since = clock.markNow()
         for (numbers in (1..FixedChoices.profileSearchMost).chunked(FixedChoices.profileSearchAtOnce)) {
-            if (isOver() || since.elapsedNow() > FixedChoices.profileSearchLimit) break
+            if (isOver()) break
+            if (since.elapsedNow() > FixedChoices.profileSearchLimit) return false
             look(numbers.map { "$SEARCH$count.$it" })
         }
+        return true
     }
 
     /** The last name that a search with this count could make. */
@@ -406,7 +460,7 @@ class ProfileGate internal constructor(
             write(note.copy(asked = count))
             val (profile, owner) = make(name)
             when {
-                owner == null -> if (inTime { profile.wipe() && profile.putMark(name) }) return put(id, ProfileNote.Entry(name, name, count))
+                owner == null -> if (inTime { profile.wipe() && profile.putMark(name) }) return put(id, ProfileNote.Entry(name, name, count, date()), over = note.regular[id].takeIf { missing == null })
                 missing != null -> {
                     missing -= owner
                     if (owner == id) return

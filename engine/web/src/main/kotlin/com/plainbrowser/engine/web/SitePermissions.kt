@@ -173,6 +173,12 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         private.askedWhileOff.clear()
     }
 
+    /**
+     * Clear History and Data, for a private session that is open: it asks anew. What was told to the person stays told, and a question that is open gets its answer for this once.
+     * The stored answers go with their table.
+     */
+    fun forgetPrivateAnswers() = private.answers.clear()
+
     /** What [site] asked for, for its rows in Site Settings. */
     suspend fun values(tab: EngineTab, site: String): Map<SitePermission, SitePermissionValue> {
         val kept = kept(tab.isPrivate)

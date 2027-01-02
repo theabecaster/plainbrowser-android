@@ -81,7 +81,16 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     /** What its page told of itself, for the next view. */
     internal var kept: PageKept? = null
-        private set
+        // A tab without a view hears of no clear.
+        get() {
+            if (keptSince != pool.clearsOf(this)) field = field?.run { PageKept(address, scroll, storage = null, at) }
+            return field
+        }
+        private set(value) {
+            field = value
+            keptSince = pool.clearsOf(this)
+        }
+    private var keptSince = 0
 
     /** Hears that [restoration] may have another answer now. Often: whoever writes waits for a rest. */
     var changes: (() -> Unit)? = null
@@ -101,7 +110,8 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         if (PageKept.originOf(address) != origin) return
         // Without a word of it, it is as it was. The same values are as old as they were: a clear in between counts for them.
         val before = kept?.takeIf { it.storage?.address == origin && (place.storage == null || place.storage == it.storage.values) }
-        val storage = if (before != null) before.storage else place.storage?.let { values -> PageStorage(origin, values).takeIf { values != NOTHING } }
+        // Of the old profile, and the number that goes with it is the new one already.
+        val storage = if (pool.isChanging(this)) null else if (before != null) before.storage else place.storage?.let { values -> PageStorage(origin, values).takeIf { values != NOTHING } }
         kept = PageKept(address, place.scroll, storage, if (before != null) before.at else clears())
         if (!isAsked) changes?.invoke()
     }
@@ -297,8 +307,13 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** History has the page of its address, or need not have it: when the page is loaded anew for this tab, it is no visit. */
     internal var isKnown = isKnown
 
+    /** The page that history has, also while another one was asked for that never came. */
+    internal var lastVisited = address?.takeIf { isKnown }
+        private set
+
     internal fun visited(address: String, title: String) {
         isKnown = true
+        lastVisited = address
         if (isListed) visits?.visited(address, title) else unlisted = address to title
     }
 

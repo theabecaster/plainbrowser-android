@@ -1379,7 +1379,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
                     override fun askForBrowserRole() { val _ = this@BrowserActivity.askForBrowserRole() }
                     override fun open(url: String) = place.close { val _ = windows.store.open(url = url, window = id, isPrivate = isPrivate) }
                     override fun done() = place.close()
-                })
+                }, services.clearing)
             }
             DOWNLOADS_SHEET -> FeatureSheet(Words.string.s_downloads_d5fdc1af, Signposts.downloadsShow) { context, place ->
                 val downloads = services.browser().downloads

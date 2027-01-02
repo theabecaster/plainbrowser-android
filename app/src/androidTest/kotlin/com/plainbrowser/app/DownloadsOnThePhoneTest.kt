@@ -6,8 +6,10 @@ import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.engine.web.Download
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -72,6 +74,47 @@ class DownloadsOnThePhoneTest : PagesTest() {
         onMain {
             assertNotNull(of(other))
             assertNull(pictures.cached(id))
+        }
+    }
+
+    /** The one that runs at Clear History and Data goes on without its page's view, and keeps its row. */
+    @Test fun aClearLeavesTheOneThatRuns() {
+        val goesOn = CountDownLatch(1)
+        ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { server ->
+            thread(isDaemon = true) {
+                while (!server.isClosed) runCatching {
+                    val client = server.accept()
+                    thread(isDaemon = true) {
+                        runCatching {
+                            client.use {
+                                val lines = it.getInputStream().bufferedReader()
+                                val isFile = lines.readLine().orEmpty().startsWith("GET /file")
+                                while (!lines.readLine().isNullOrEmpty()) Unit
+                                val out = it.getOutputStream()
+                                fun head(kind: String, length: Int) = "HTTP/1.1 200 OK\r\nContent-Type: $kind\r\nContent-Length: $length\r\nConnection: close\r\n\r\n"
+                                if (!isFile) return@use out.write((head("text/html", PAGE.length) + PAGE).toByteArray())
+                                out.write((head("application/zip\r\nContent-Disposition: attachment; filename=\"a b.zip\"", BYTES.length) + BYTES.take(5)).toByteArray())
+                                out.flush()
+                                goesOn.await()
+                                out.write(BYTES.drop(5).toByteArray())
+                            }
+                        }
+                    }
+                }
+            }
+            val site = "http://127.0.0.1:${server.localPort}"
+            val id = onMain { windows.store.open(url = "$site/", window = first.id) }
+            eventually("the page is there") { true.takeIf { tab(id).state.value.run { title == "two" && !isLoading } } }
+            onMain { tab(id).load("$site/file") }
+            val _ = eventually("it runs") { of(id)?.takeIf { it.state == Download.State.Running } }
+            val before = services.clearing.state.value.count
+            onMain { services.clearing.start(this) }
+            eventually("the clear is done") { true.takeIf { services.clearing.state.value.run { count == before + 1 && !isClearing } } }
+            assertFalse("it failed", services.clearing.state.value.hasFailed)
+            assertEquals(Download.State.Running, onMain { of(id)?.state })
+            goesOn.countDown()
+            val saved = eventually("its file", { "${downloads.list.value}" }) { of(id)?.takeIf { it.state == Download.State.Finished } }
+            assertEquals(BYTES, TestIsolation.folder("Downloads")!!.resolve("${saved.file!!.number}").listFiles()!!.single().readText())
         }
     }
 

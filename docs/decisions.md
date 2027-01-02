@@ -2104,6 +2104,12 @@ A WebView without a page shows a surface of its own, black at night and white by
 ## 2026-12-30: Every regular profile has a name of its own (7.6)
 
 - **Personal does not use the engine's default profile.** Clear History and Data must leave nothing that names a site. So a clear turns to a new profile; the old one is wiped at once and deleted at the next start. The default profile cannot be deleted.
+- **A clear makes the new profile while the old pages stand, and then moves every regular page in one turn of the main thread.** A view cannot leave its profile. The pages on the screen load again at once, the
+  others when they are shown next, each by its address, at the same place of its scroll, and Back and Forward stay. A page that answered a form says that it has expired: a clear sends nothing again. Without a new profile no page is touched, and
+  the clear has failed. Private tabs keep their pages and data; what was chosen or answered in them is asked anew.
+- **The note of the profiles names the new one and the one that is over in the same write.** So an old one is never taken in again, and one that could not be emptied is tried again, at the next clear or the next start.
+- **The number of a clear is raised at its beginning and again right before the new profile is made.** What the pages kept until then is old, in memory and in the file of a tab that was closed meanwhile, and what they tell from then on is not kept. If the number cannot be raised, no profile is made: a later finish leaves a new one alone, and the number with it. What has the present number came after the clear, and stays.
+- **After an end in the middle the first page waits** until the clear is finished or has failed again (`EnginePool.prepare`). A profile that was made after that clear began stays as it is.
 - **Each profile has a name of its own, and no name is used twice.** `WebViewWipeTests` reads each store of a profile before and after the wipe.
 - **The engine's own list of answers about the location stays empty.** The engine writes there only what an app tells it to keep (`retain`), and Plain keeps its answers itself, for each site. The lint refuses the list in the app's code.
 - **The price is about 9 ms at the first page of a cold start** (`docs/perf-log.md`), and nothing at Plain's own first picture.
