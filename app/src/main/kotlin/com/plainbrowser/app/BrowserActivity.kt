@@ -81,6 +81,7 @@ import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.core.storage.AddressBarCandidates
 import com.plainbrowser.core.storage.addressBarCandidates
 import com.plainbrowser.core.storage.readAddressSearchAhead
+import com.plainbrowser.engine.web.Download
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.Found
@@ -110,6 +111,7 @@ import com.plainbrowser.ui.designsystem.withPrivateLook
 import com.plainbrowser.ui.feature.sheets.PageListActions
 import com.plainbrowser.ui.feature.sheets.PageTrackersReport
 import com.plainbrowser.ui.feature.sheets.SettingsActions
+import com.plainbrowser.ui.feature.sheets.downloadsSheet
 import com.plainbrowser.ui.feature.sheets.favoritesSheet
 import com.plainbrowser.ui.feature.sheets.historySheet
 import com.plainbrowser.ui.feature.sheets.privacyReportSheet
@@ -117,6 +119,7 @@ import com.plainbrowser.ui.feature.sheets.readingListSheet
 import com.plainbrowser.ui.feature.sheets.settingsSheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
+import com.plainbrowser.ui.shell.DOWNLOADS_SHEET
 import com.plainbrowser.ui.shell.DidYouMeanView
 import com.plainbrowser.ui.shell.FAVORITES_SHEET
 import com.plainbrowser.ui.shell.FeatureSheet
@@ -283,8 +286,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onPostResume() {
         super.onPostResume()
         isUp = true
-        services.windowsUp.came(id)
+        // First, for it frees the place of a question that is lost.
         isInFront(hasWindowFocus())
+        services.windowsUp.came(id)
+        services.downloadJobsIfAny?.windowCame()
     }
 
     private var isUp = false
@@ -496,9 +501,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         window.insetsController?.setSystemBarsAppearance(status or navigation, APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS)
     }
 
+    /** In the list of downloads. */
+    private var showsPrivateFile = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!isDestroyed) hideFromOthers()
+        }
+
     /** Neither Recents nor another window sees a private tab, be it the page or a card. */
     private fun hideFromOthers() {
-        val hides = isPrivate || gallery.showsPrivateTabs
+        val hides = isPrivate || gallery.showsPrivateTabs || showsPrivateFile
         picture.shows(hides)
         privateCover.follow(hides)
     }
@@ -613,6 +626,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** The page that was tried again by itself since Plain may use it. */
     private var allowedTry: Pair<TabID, String>? = null
     private val localNetworkQuestion = registerForActivityResult(RequestPermission()) { _ -> lookAtLocalNetwork { access, mayExplain -> access.answered(SystemFeature.LOCAL_NETWORK, mayExplain) } }
+
+    private val mayExplainNotices get() = SystemFeature.NOTIFICATIONS.permissions.any(::shouldShowRequestPermissionRationale)
+
+    /** Null: a test run asks nobody. */
+    internal suspend fun noticesState(access: SystemAccess) = if (TestIsolation.isActive) null else access.state(SystemFeature.NOTIFICATIONS, mayExplainNotices)
+
+    /** Files come without it too, so whatever is answered is only written down. */
+    internal suspend fun askForNotices(access: SystemAccess) {
+        val how = askAndroid(SystemFeature.NOTIFICATIONS.permissions)
+        if (how != Asked.Nobody) { val _ = access.answered(SystemFeature.NOTIFICATIONS, mayExplainNotices, wasShown = how == Asked.Shown) }
+    }
 
     private fun localNetworkState(failure: PageFailure): PageStateView.State {
         if (localNetwork == null) lookAtLocalNetwork(::localNetworkNow)
@@ -965,6 +989,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         watch = emptyList()
     }
     private var state = ChromeState()
+    private var hasDownloads = false
+    private var runningDownloads = 0
     /** The page that the bar speaks of until the stored tabs are read. */
     private var stored: LaunchHint? = null
     private var isLaunchSettled = false
@@ -980,6 +1006,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
         val stored = stored.takeIf { shown == null && !isPrivate }
         stored?.let { state = it.chromeState }
+        state = state.copy(hasDownloads = hasDownloads)
+        screen.runningDownloads = runningDownloads
         ahead?.loads(state.condition == PageCondition.Loading)
         val notSecure = page?.security == PageSecurity.NotSecure || stored?.notSecure == true
         readSite()
@@ -1287,8 +1315,31 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
                     override fun done() = place.close()
                 })
             }
+            DOWNLOADS_SHEET -> FeatureSheet(Words.string.s_downloads_d5fdc1af, Signposts.downloadsShow) { context, place ->
+                val downloads = services.browser().downloads
+                downloadsSheet(context, place.name, place.menu, ListOfDownloads(downloads) { showsPrivateFile = it }, FilesOfDownloads(this, downloads, { place.close() }, privateCover.rule::ourSheetOpens))
+            }
             else -> null
         }
+    }
+
+    /** Whose toast goes with its row. */
+    private val saidOf = HashSet<UUID>()
+
+    /** A download that this window began has ended. */
+    internal fun says(download: Download) {
+        val words = when (download.state) {
+            Download.State.Finished -> Words.string.s_downloaded_a60b0371
+            Download.State.Failed, Download.State.OnlyInPage -> Words.string.s_didnt_download_b9bfc1b1
+            Download.State.Running, Download.State.Cancelled -> return
+        }
+        val isFailure = download.state != Download.State.Finished
+        val toast = Toast(
+            getString(words, download.name), name = download.name, button = Toast.Button(getString(Words.string.s_show_0df6f1ca)), haptic = if (isFailure) HapticKind.Failed else HapticKind.Success, id = "${download.id}",
+        ) { val _ = screen.present(DOWNLOADS_SHEET) }
+        saidOf += download.id
+        // Show leads to its row. A private file is named on a private screen alone, and neither after its session nor while its tabs are locked.
+        screen.say(toast, isFailure) { services.browser().downloads.list.value.mayName(download, isPrivate) }
     }
 
     /** From its row, only while its sheet is made: nothing else keeps what a page had stopped. */
@@ -1407,6 +1458,20 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             services.browser().pool.hasNoPrivateProfile.collect {
                 if (hasNoPrivate == it) return@collect
                 hasNoPrivate = it
+                showBars()
+            }
+        }
+        lifecycleScope.launch {
+            services.browser().downloads.list.collect { list ->
+                if (saidOf.isNotEmpty()) {
+                    val gone = saidOf - list.mapTo(HashSet()) { it.id }
+                    saidOf -= gone
+                    for (id in gone) screen.unsay("$id")
+                }
+                runningDownloads = list.count { it.state == Download.State.Running }
+                screen.runningDownloads = runningDownloads
+                if (hasDownloads == list.isNotEmpty()) return@collect
+                hasDownloads = list.isNotEmpty()
                 showBars()
             }
         }

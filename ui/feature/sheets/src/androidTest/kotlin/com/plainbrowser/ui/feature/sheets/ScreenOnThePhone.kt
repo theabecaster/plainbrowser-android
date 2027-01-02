@@ -274,10 +274,22 @@ abstract class ScreenOnThePhone(private val folder: String, private val rows: St
         return colors.map { color -> all.count { pixel -> listOf(16, 8, 0).all { at -> Math.abs((pixel shr at and 0xFF) - (color shr at and 0xFF)) <= 1 } } }
     }
 
+    /** The screen once two pictures in a row are the same: nothing on it moves or fades any more. */
+    private fun atRest(): Bitmap {
+        var last = instrumentation.uiAutomation.takeScreenshot()
+        repeat(10) {
+            frames()
+            val next = instrumentation.uiAutomation.takeScreenshot()
+            if (next.sameAs(last)) return next
+            last = next
+        }
+        throw AssertionError("the screen does not come to rest")
+    }
+
     /** Of the whole screen: a question stands in a window of its own. */
     protected fun picture(activity: ComponentActivity, name: String) {
         assertFalse(activity.isFinishing)
         val pictures = File(instrumentation.targetContext.getExternalFilesDir(null), folder).apply { mkdirs() }
-        File(pictures, "$name.png").outputStream().use { instrumentation.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(pictures, "$name.png").outputStream().use { atRest().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What Plain needs from the phone and somebody can switch off (docs/plan/01, DA-052). */
-enum class SystemFeature { CAMERA, MICROPHONE, LOCATION, SAVING_PICTURES, NETWORK, LOCAL_NETWORK, DICTATION }
+enum class SystemFeature { CAMERA, MICROPHONE, LOCATION, SAVING_PICTURES, NETWORK, LOCAL_NETWORK, DICTATION, NOTIFICATIONS }
 
 /** What Android lets Plain do with a feature right now. The words and what Plain offers are the shell's. */
 enum class AccessState {
@@ -86,7 +86,7 @@ class SystemAccess internal constructor(
 
     private fun read(feature: SystemFeature, mayExplain: Boolean, learned: List<(SystemFeature) -> String> = emptyList()): AccessState = when (feature) {
         SystemFeature.CAMERA -> if (phone.isCameraOffByPolicy) BLOCKED_BY_POLICY else permission(feature, mayExplain, learned)
-        SystemFeature.MICROPHONE, SystemFeature.LOCAL_NETWORK -> permission(feature, mayExplain, learned)
+        SystemFeature.MICROPHONE, SystemFeature.LOCAL_NETWORK, SystemFeature.NOTIFICATIONS -> permission(feature, mayExplain, learned)
         SystemFeature.LOCATION -> permission(feature, mayExplain, learned).let { if (it == ALLOWED && !phone.isLocationOn) SWITCHED_OFF else it }
         // Adding a picture of our own to the gallery needs no permission. Only a write that fails brings a notice.
         SystemFeature.SAVING_PICTURES -> ALLOWED

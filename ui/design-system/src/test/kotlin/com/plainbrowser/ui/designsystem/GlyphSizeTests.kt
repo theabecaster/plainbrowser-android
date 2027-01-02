@@ -29,6 +29,7 @@ class GlyphSizeTests {
         assertEquals("Back follows the header's words both ways, and ends where they do", listOf(14f, 17f, 27f, 28f), listOf(14.45f, 17f, 26.8f, 29f).map(GlyphSize.SheetBack::held))
         assertEquals("Page Appearance is a little smaller than Reload", listOf(15f, 17f, 21f), listOf(12.8f, 16.5f, 29f).map(GlyphSize.PillPage::held))
         assertEquals("the page sheet's, and its glasses and Translate, which are wider than their box", listOf(38, 29, 33, 42), listOf(GlyphSize.Tile, GlyphSize.SheetButton, GlyphSize.SheetButtonWide, GlyphSize.TileWide).map { it.box(it.textSize) })
+        assertEquals("a file's is not the page sheet's large one, and grows", 31 to true, GlyphSize.File.box(GlyphSize.File.textSize) to GlyphSize.File.growsWithText)
         assertTrue("it leaves the disc room", GlyphSize.Bar.box(17f) * ToggleCircle.bubbles(17f) < Metrics.controlSize * 0.65f)
     }
 

@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -198,11 +199,13 @@ private const val DIMMED = 0.35f
 /** A tap, the look of a press, and what TalkBack and the large label ask of [cell]. */
 @Composable private fun Modifier.cell(cell: PageSheetCell, taps: Taps, says: String = stringResource(face(cell.item, cell.isOn).name)): Modifier {
     DisposableEffect(cell.item) { onDispose { taps.left(cell.item) } }
+    val running = if (cell.running > 0) stringResource(Words.string.s_in_progress_64fa50e8, cell.running) else null
     return onGloballyPositioned { taps.stands(cell, it.boundsInRoot()) }.testTag(cell.item.id)
         .press(cell.isEnabled) { taps.press(cell) }
         // After the press, or this would take the press away too. With a child that says something, Compose would give the name to a node of its own.
         .clearAndSetSemantics {
             contentDescription = says
+            if (running != null) stateDescription = running
             if (cell.isOn) selected = true
         }
 }
@@ -352,7 +355,10 @@ internal fun wordScale(own: Int, room: Int): Float = if (own <= room) 1f else (r
         Arrangement.spacedBy(Spacing.m.dp), Alignment.CenterVertically,
     ) {
         PlainGlyph(face.glyph, face.cellSize, null, Modifier.signRoom(CHIP_SIGN), color = cell.ink(off = Palette.ink.color))
-        Words(stringResource(face.name), TextStyle.Body, cell.ink(on = Palette.ink.color, off = Palette.ink.color), Modifier.weight(1f), lines = Int.MAX_VALUE, align = TextAlign.Start)
+        Column(Modifier.weight(1f)) {
+            Words(stringResource(face.name), TextStyle.Body, cell.ink(on = Palette.ink.color, off = Palette.ink.color), lines = Int.MAX_VALUE, align = TextAlign.Start)
+            if (cell.running > 0) Words(stringResource(Words.string.s_in_progress_64fa50e8, cell.running), TextStyle.Footnote, Palette.inkSecondary.color, lines = Int.MAX_VALUE, align = TextAlign.Start)
+        }
         if (cell.item.opensMenu) PlainGlyph(Glyph.Disclosure, GlyphSize.Disclosure, null, color = Palette.inkSecondary.color)
     }
 }

@@ -225,6 +225,21 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     /** Words that another app shares, beside [CopyLink] for a link. */
     SharedText("text.quote", R.drawable.glyph_shared_text),
 
+    // --- The Downloads list: what a file is, and how its download ended ---
+
+    /** A file whose kind has no drawing of its own. */
+    File("doc", R.drawable.glyph_file),
+    PdfFile("doc.richtext", R.drawable.glyph_pdf_file),
+    FilmFile("film", R.drawable.glyph_film_file),
+    AudioFile("music.note", R.drawable.glyph_audio_file),
+    ArchiveFile("doc.zipper", R.drawable.glyph_archive_file),
+    /** A download that failed. */
+    DidNotCome("exclamationmark.circle", R.drawable.glyph_did_not_come),
+    /** A download that the person ended. */
+    Cancelled("xmark.circle", R.drawable.glyph_cancelled),
+    /** The button at the end of a download's row, the twin of [Dismiss] there. */
+    RetryDownload("arrow.clockwise.circle.fill", R.drawable.glyph_retry_download),
+
     // --- The tab gallery ---
 
     ReopenTab("arrow.uturn.backward", R.drawable.glyph_reopen_tab),
@@ -342,6 +357,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Tile = GlyphSize(TextStyle.Title2.sp, GlyphScale.Button, isSemibold = false)
         /** The same for a sign that is wider than its box on the iPhone: in ours it ends at the box. */
         val TileWide = GlyphSize(TextStyle.Title2.sp * 1.1f, GlyphScale.Button, isSemibold = false)
+        /** A file's symbol in Downloads and the round button at the end of its row: both are one size. */
+        val File = GlyphSize(TextStyle.Title2.sp, GlyphScale.Medium, isSemibold = false)
         /** A row's status mark: muted, waiting, not sent. */
         val Status = GlyphSize(TextStyle.Footnote.sp, GlyphScale.Small, isSemibold = false)
         /** A row's disclosure chevron. */

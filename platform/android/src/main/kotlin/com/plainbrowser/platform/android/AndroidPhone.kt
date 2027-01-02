@@ -27,6 +27,7 @@ val SystemFeature.permissions: List<String>
         SystemFeature.MICROPHONE, SystemFeature.DICTATION -> listOf(Manifest.permission.RECORD_AUDIO)
         SystemFeature.LOCATION -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         SystemFeature.LOCAL_NETWORK -> if (Build.VERSION.SDK_INT >= 37) listOf(Manifest.permission.ACCESS_LOCAL_NETWORK) else emptyList()
+        SystemFeature.NOTIFICATIONS -> listOf(Manifest.permission.POST_NOTIFICATIONS)
         SystemFeature.SAVING_PICTURES, SystemFeature.NETWORK -> emptyList()
     }
 

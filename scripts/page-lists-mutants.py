@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Breaks rules of the screens that list pages one by one and checks that the tests of :ui:feature:sheets notice each (docs/testing.md).
 
-    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "later", "settings", "clear", "report", "words"
+    scripts/page-lists-mutants.py [<words of a break's name> ...]    a build job; "history", "file", "size", "later", "settings", "clear", "report", "words"
 """
 import pathlib
 import sys
@@ -10,6 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
 HISTORY, LATER, TRIED, SETTINGS, CLEAR, REPORT, PAGE = "HistoryModel.kt", "ReadingListModel.kt", "Tried.kt", "SettingsModel.kt", "ClearModel.kt", "PrivacyReportModel.kt", "PageSheet.kt"
+FILES, SIZE = "DownloadsSheet.kt", "FileSize.kt"
 
 BREAKS = [
     ("history: today is 24 hours", HISTORY, "Today -> LocalDate.ofInstant(now.toJavaInstant(), zone).atStartOfDay(zone).toInstant().toKotlinInstant()", "Today -> now - 24.hours"),
@@ -47,6 +48,19 @@ BREAKS = [
     ("history: the day does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.zone != zone"),
     ("history: the zone does not turn", HISTORY, "state.zone != zone || state.today != today(zone)", "state.today != today(zone)"),
     ("history: every minute reads", HISTORY, "state.isLoaded && (state.zone != zone || state.today != today(zone))", "state.isLoaded"),
+    ("file: an archive is a file like others", FILES, "ending in ARCHIVES -> Glyph.ArchiveFile", "ending.isEmpty() -> Glyph.File"),
+    ("file: a large letter is another ending", FILES, "substringAfterLast('.', \"\").lowercase()", "substringAfterLast('.', \"\")"),
+    ("file: one without an ending is its name", FILES, "substringAfterLast('.', \"\")", "substringAfterLast('.')"),
+    ("file: one that failed shows its kind", FILES, "DownloadLine.State.Failed, DownloadLine.State.OnlyInPage -> Glyph.DidNotCome", "DownloadLine.State.Failed -> Glyph.PdfFile\n        DownloadLine.State.OnlyInPage -> Glyph.DidNotCome"),
+    ("file: the bar goes past its end", FILES, ".coerceIn(0.0, 1.0)", ""),
+    ("file: no size is a whole", FILES, "?: 0f", "?: 1f"),
+    ("file: its name is in a log", FILES, '"DownloadLine($state)"', '"DownloadLine($name)"'),
+    ("size: one thousand is still of the smaller", SIZE, "value < THOUSAND", "value <= THOUSAND"),
+    ("size: a thousand bytes are bytes", SIZE, "bytes < 1000", "bytes <= 1000"),
+    ("size: a half goes down", SIZE, "HALF_UP", "HALF_EVEN"),
+    ("size: each has the same places", SIZE, "minOf(at, 2)", "2"),
+    ("size: the largest has places without end", SIZE, "minOf(at, 2)", "at"),
+    ("size: a point in every language", SIZE, "NumberFormat.getNumberInstance(locale)", "NumberFormat.getNumberInstance(Locale.US)"),
     ("later: a page is read again each time", LATER, "!FixedChoices.readingListMarksReadOnOpen || row.isRead", "!FixedChoices.readingListMarksReadOnOpen"),
     ("later: an opened page stays unread", LATER, "if (!FixedChoices.readingListMarksReadOnOpen || row.isRead) return", "if (FixedChoices.readingListMarksReadOnOpen) return"),
     ("later: a second window's date counts", LATER, "store.opened(row.url, date)", "store.setRead(row.id, date)"),
@@ -112,4 +126,4 @@ BREAKS = [
 ]
 
 if __name__ == "__main__":
-    sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"], PAGE: ["WordScaleTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))
+    sys.exit(mutants.main("page-lists-mutants", BREAKS, {HISTORY: ["HistoryModelTests"], TRIED: ["HistoryModelTests"], LATER: ["ReadingListModelTests"], SETTINGS: ["SettingsModelTests"], CLEAR: ["ClearModelTests"], REPORT: ["PrivacyReportModelTests"], PAGE: ["WordScaleTests"], FILES: ["DownloadLookTests"], SIZE: ["FileSizeTests"]}, "ui/feature/sheets", "testDebugUnitTest", "ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/"))

@@ -380,6 +380,8 @@ decides the rest.
 - **Marks, `HardwareProbe` and `WriteFailures` stay in a release build,** as on iOS. The guards, `CheckedSink` and `IdleProbe` are in the
   `debug` source set, so a release has no code of theirs.
 - **StrictMode ends the app after the looper message that did the work,** not at the call. A failed check of ours throws at the call.
+- **Starting an app with the address of a saved file may read the disk on the main thread, and only that call may.** Within it Android asks the file's owner for the right, who reads a
+  database in a process of its own; StrictMode counts that as the caller's.
 - **An app that was not guarded still dies of network work on the main thread,** in every build: Android's own rule.
 - **`plain.releaseTests` exists because a debug build says nothing about cost:** there a mark costs five to eight times as much.
   Measured on test Mac 2's arm64 emulator, API 37.2 and 35, 2026-12-27, release build, the median of 9 rounds:
@@ -2361,6 +2363,23 @@ How `HeldPopups` works here:
 - **A file that was cancelled too late and cannot be taken back keeps its row,** or nobody could delete it.
 - **A private download is in no database.** Its row goes with the private session, the file stays where the person has put it.
 - **A tab that comes back saves nothing,** also when its address answers with a file by now: the person has opened Plain, and not a file.
+- **Files come also when Plain is left:** one user-initiated job for all that run (`DownloadJobs`), with the notification that Android asks of such a job. The job does no work itself, so a phone that refuses it
+  loses nothing while the process lives, and the job is asked for again when a window comes to the front. The notification comes after a second (`downloadNoticeDelay`).
+- **Job, notification and Cancel belong to one batch of files with a number** (`DownloadBatches`): the last file takes the job with it in whatever state Android has it, and a button cancels the files that it was
+  shown for, none that began later and none that the list hides by now. Android chooses the order of these, so a test tries every one. Who ends Plain in
+  the phone's own list of what is at work ends the files, and no job comes again for them.
+- **A notification names a file only if it is the one that runs. Of a private one it has neither name nor numbers,** and none at all as soon as one is among them, for they could be had from the sum.
+- **Private files are in the list of every window while the private tabs are open, and in none while they are locked** (`Downloads.privateTabsAreLocked`). Clear List, the row in More, toasts and notifications go by the
+  same list. A window whose list has shown one is kept out of Recents like a private one until the list closes, and a toast names one on a private screen alone. What runs goes on behind the lock, under a notification that says "Downloads" and has no button.
+- **Whether notifications may show is asked once in the whole app** (`NoticesQuestion`), at the first file that takes longer than a moment (`downloadQuestionDelay`), in its window and once that is in front. That it
+  was asked is kept (`SystemAccess`). Files come without it too.
+- **The end of a file is told in the window that began it,** with the way to the list. A private one is not named after its session: the toast asks as it is shown, and goes with its row.
+- **More has a Downloads row while the list has one.** In the list a tap opens the file in another app, which gets this one file to read and nothing else. Delete File asks first, on the row it is about.
+- **A file is looked up right before it is opened, shared or deleted:** number, name, size, owner, folder, and whole. Another file under that number goes to nobody and is not deleted, and the row goes. Android compares and
+  deletes in one step. When the phone does not answer, the tap shows the folder.
+- **Plain installs no apps and asks for no right to.** A tap on one shows the folder, where the phone's own file manager can: asked by Plain to open one,
+  Android 17 shows no window at all. A certificate goes to Android, which asks by itself.
+- **Before the kept list is read the screen says nothing,** for nobody knows then that it is empty. Who asks for the list while it is being read waits for that one read.
 
 ## 2026-12-31: The pictures of tabs (WE-064, WE-029)
 

@@ -407,6 +407,8 @@
     <string name="s_downloaded_a60b0371">%1$s se descargó</string>
     <string name="s_downloaded_f0b0738f">Descargada</string>
     <string name="s_downloads_d5fdc1af">Descargas</string>
+    <string name="s_downloads_noapp_99fb9c5f">Ninguna app puede abrir este archivo.</string>
+    <string name="s_downloads_onlyinpage_d60dd113">Vuelve a descargarlo desde su página.</string>
     <string name="s_draft_ebf12ef4">Borrador</string>
     <string name="s_drop_a_tab_on_another_497e7730">Suelta una pestaña sobre otra</string>
     <string name="s_during_a_wait_d3324117">Durante una espera</string>
@@ -1257,7 +1259,7 @@
     <string name="s_save_package_1f75891d">Guardar paquete…</string>
     <string name="s_save_package_9a31487d">Guardar paquete, %1$s</string>
     <string name="s_save_package_a3854281">Guardar paquete</string>
-    <string name="s_save_pdf_to_files_25e1c186">Guardar PDF en Archivos</string>
+    <string name="s_save_pdf_to_files_25e1c186">Guardar PDF en Descargas</string>
     <string name="s_save_this_address_521f531a">¿Guardar esta dirección?</string>
     <string name="s_saved_357a1e81">Guardado, %1$s</string>
     <string name="s_saved_824798f0">Guardado el %1$s</string>

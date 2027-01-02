@@ -98,6 +98,8 @@ class SwipedRows {
         open = null
         shown = null
     }
+    /** One that has left the list is not open when it comes back. */
+    fun keep(keys: Collection<Any>) { if (open?.let { it !in keys } == true) close() }
     /** Opens a row to the button behind its end, without a finger on it. */
     fun show(key: Any) {
         open = key

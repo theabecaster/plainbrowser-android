@@ -1,5 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- Another app that takes a file: FilesForOtherAppsTest. -->
+        <activity android:name="com.plainbrowser.app.FileTaker" android:exported="true" android:label="Taker">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/epub+zip" />
+            </intent-filter>
+        </activity>
         <!-- The app of the phone that owns a link: AppLinksOnThePhoneTest. A bare window of Android's own, since nothing of Plain or Kotlin runs in this process. -->
         <activity android:name="android.app.Activity" android:exported="true" android:label="Song" tools:ignore="MissingClass">
             <intent-filter>

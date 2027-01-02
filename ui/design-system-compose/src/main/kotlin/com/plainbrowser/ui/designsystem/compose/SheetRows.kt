@@ -116,7 +116,7 @@ enum class CardPlace(internal val isFirst: Boolean, internal val isLast: Boolean
 @Composable internal fun style(style: TextStyle, color: PlainColor) = ComposeTextStyle(color = color.color, fontSize = style.sp.sp, fontWeight = FontWeight(style.weight))
 
 /** A line as high as the iPhone's, whose face stands in a higher one: a row's words make the row's height. */
-internal fun ComposeTextStyle.asHigh() = copy(lineHeight = 1.193.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
+fun ComposeTextStyle.asHigh() = copy(lineHeight = 1.193.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
 
 internal fun cardShape(place: CardPlace): RoundedCornerShape {
     val top = if (place.isFirst) SheetList.corner.dp else 0.dp

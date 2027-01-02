@@ -147,14 +147,20 @@ class PageSheetModelTests {
         val sheet = today(article.copy(isForeignLanguage = true, hasDownloads = true, canGoForward = true))
         assertEquals(listOf("Back", "Forward", "CopyLink", "Reload"), sheet.head())
         assertEquals("Find Share", sheet.tiles())
-        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())
+        assertEquals(listOf("Favorite ReadLater", "SiteSettings", "Downloads", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(false, sheet.isEmpty)
     }
 
     @Test fun todayANewTabHasTheTabsAndThePlaces() {
         for (state in listOf(start, start.copy(isPrivate = true))) assertEquals(listOf("NewTab AllTabs", "History ReadingList Favorites Settings"), today(state).said())
         assertEquals(listOf("NewTab History ReadingList Favorites Settings"), today(ChromeState()).said(), "no tab, no card")
+        assertEquals(listOf("Downloads", "NewTab AllTabs", "History ReadingList Favorites Settings"), today(start.copy(hasDownloads = true)).said())
         assertEquals(true, PageSheetModel.of(ControlRules(start), PageSheetFacts(), { false }).isEmpty)
+    }
+
+    @Test fun downloadsSaysHowManyRun() {
+        fun row(running: Int) = PageSheetModel.of(ControlRules(start.copy(hasDownloads = true)), PageSheetFacts(runningDownloads = running)).rows.filterIsInstance<PageSheetRow.One>().map { it.cell }.single { it.item == PageSheetItem.Downloads }
+        assertEquals(listOf(0, 2), listOf(0, 2).map { row(it).running })
     }
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {

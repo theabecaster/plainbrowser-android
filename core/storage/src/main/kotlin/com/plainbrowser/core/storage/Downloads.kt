@@ -66,11 +66,14 @@ interface DownloadPlace {
     @Throws(IOException::class)
     fun find(numbers: Collection<Long>): Map<Long, DownloadEntry.SystemFile>
 
+    /** What the phone takes a file of this name for. */
+    fun type(name: String): String
+
     /** Takes away what the end of the process left half copied. */
     fun clearLeft()
 
-    /** @return the file is gone */
-    fun delete(number: Long): Boolean
+    /** Deletes [file] and no other that has its number by now. @return it is not there any more */
+    fun delete(file: DownloadEntry.SystemFile): Boolean
 }
 
 internal object DownloadRecords : Records<DownloadEntry>(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/gen_glyphs.py. Plain's own drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+<group android:pivotX="480" android:pivotY="480" android:scaleX="0.8484" android:scaleY="0.8484">
+    <group>
+        <clip-path android:pathData="M0,0H960V960H0ZM664,505A29,29 0 0 0 606,505A126,126 0 1 1 480,379V321A184,184 0 1 0 664,505Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM480,321A29,29 0 0 0 480,379L555,379A29,29 0 0 0 555,321Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM497.5,251.5A29,29 0 0 0 456.5,292.5L534.5,370.5A29,29 0 0 0 575.5,329.5Z" />
+        <clip-path android:pathData="M0,0H960V960H0ZM456.5,407.5A29,29 0 0 0 497.5,448.5L575.5,370.5A29,29 0 0 0 534.5,329.5Z" />
+        <path android:fillColor="#FF000000" android:pathData="M480,80A400,400 0 1 1 480,880A400,400 0 1 1 480,80Z" />
+    </group>
+</group>
+</vector>

@@ -27,7 +27,7 @@ class SavedDownloadsTests {
     private val made = mutableListOf<Long>()
 
     @After fun empty() {
-        for (number in made) { val _ = downloads.delete(number) }
+        for (number in made) try { val _ = resolver.delete(downloads.address(number), null, null) } catch (_: SecurityException) { }
         val _ = staged.delete()
     }
 
@@ -59,9 +59,39 @@ class SavedDownloadsTests {
 
     @Test fun aFileThatIsDeletedIsGone() {
         val file = keep("plain test.zip")
-        assertTrue(downloads.delete(file.number))
+        assertTrue(downloads.delete(file))
         assertEquals(emptyMap<Long, SystemFile>(), downloads.find(listOf(file.number)))
-        assertTrue("already", downloads.delete(file.number))
+        assertTrue("already", downloads.delete(file))
+    }
+
+    private fun isThere(number: Long) = resolver.query(downloads.address(number), arrayOf(MediaStore.Downloads._ID), null, null, null)!!.use { it.count == 1 }
+    private fun changes(number: Long, what: ContentValues.() -> Unit) = assertEquals(1, resolver.update(downloads.address(number), ContentValues().apply(what), null, null))
+
+    /** Under its number there is another file by now, or the same one elsewhere: that is somebody's. */
+    @Test fun onlyTheFileThatIsMeantIsDeleted() {
+        val file = keep("plain test.zip")
+        for (other in listOf(file.copy(name = "another.zip"), file.copy(bytes = file.bytes + 1), file.copy(owner = "somebody"))) {
+            assertTrue("it is not there", downloads.delete(other))
+            assertTrue("and what is there stays", isThere(file.number))
+        }
+        changes(file.number) { put(MediaStore.Downloads.DISPLAY_NAME, "plain renamed.zip") }
+        assertTrue(downloads.delete(file) && isThere(file.number))
+        changes(file.number) { put(MediaStore.Downloads.DISPLAY_NAME, file.name); put(MediaStore.Downloads.RELATIVE_PATH, "Download/Other") }
+        assertTrue(downloads.delete(file) && isThere(file.number))
+        changes(file.number) { put(MediaStore.Downloads.RELATIVE_PATH, "Download/Plain"); put(MediaStore.Downloads.IS_PENDING, 1) }
+        assertEquals("one that is not whole is no file", emptyMap<Long, SystemFile>(), downloads.find(listOf(file.number)))
+        assertTrue(downloads.delete(file) && isThere(file.number))
+        changes(file.number) { put(MediaStore.Downloads.IS_PENDING, 0) }
+        assertTrue(downloads.delete(file))
+        assertFalse(isThere(file.number))
+    }
+
+    @Test fun anEmptyFileIsDeletedToo() {
+        staged.writeBytes(ByteArray(0))
+        val file = keep("plain empty.zip")
+        assertEquals(0L, file.bytes)
+        assertTrue(downloads.delete(file))
+        assertFalse(isThere(file.number))
     }
 
     /** The person has put it elsewhere: it is theirs. */
@@ -109,7 +139,8 @@ class SavedDownloadsTests {
             val second = place.keep(staged, "a.zip", null) { true }
             assertEquals(listOf(1L to "a.zip", 2L to "a.zip"), listOf(first, second).map { it.number to it.name })
             assertEquals(mapOf(2L to second), place.find(listOf(2, 3)))
-            assertTrue(place.delete(1))
+            assertTrue(place.delete(second.copy(name = "b.zip")) && folder.resolve("2").exists())
+            assertTrue(place.delete(first))
             assertFalse(folder.resolve("1").exists())
         } finally { val _ = folder.deleteRecursively() }
     }

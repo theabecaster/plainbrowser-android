@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Pages of a router or a printer (docs/plan/02, 2.11). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Files that a person waits for come also when Plain is left, and the phone says how far they are. Asked at the first file. -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A phone or a tablet without one is welcome. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -80,6 +83,9 @@
 
         <!-- A picture that the camera takes for a page, and one that somebody copied. -->
         <provider android:name="com.plainbrowser.platform.android.HandedFiles" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
+
+        <!-- Android starts it while files come, and nobody else can. -->
+        <service android:name="com.plainbrowser.platform.android.DownloadJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Each library's own start would run at every launch. The one that stays tells whether Plain is on the screen.
              OkHttp's class comes with the libraries that run, not with those our code is compiled with, so lint misses it. -->

@@ -14,6 +14,7 @@ import mutants  # noqa: E402
 
 SOURCES, RECORDS = "SourceRules.kt", "Owed.kt"
 MANIFEST, ACCESS, HOLD, START, OWED, DELIVERY = "ManifestRules.kt", "SystemAccess.kt", "HoldProcess.kt", "SharedStart.kt", "OwedWork.kt", "OwedDelivery.kt"
+NOTICES = "NoticesQuestion.kt"
 
 LINT = [
     ("an entry before its step passes", MANIFEST, "row.step !in done ->", "false ->"),
@@ -52,6 +53,13 @@ PHONE = [
     ("the receiver waits for code that does not listen", HOLD, "if (!isExpired) withTimeoutOrNull(rest) { working.join() }", "working.join()"),
 ]
 APP = [
+    ("notices: each window asks", NOTICES, "            if (asking != null) return@launch\n", ""),
+    ("notices: a window that is away is asked", NOTICES, "                up.until(window)\n", "                if (!up.isUp(window)) { ask(window); return@launch }\n"),
+    ("notices: a window that has gone asks", NOTICES, "while (!up.isUp(window))", "while (false)"),
+    ("notices: a file that is there still asks", NOTICES, "{ if (asking != window) waits.remove(window)?.cancel() }", "{ }"),
+    ("notices: an answer is lost with its file", NOTICES, "if (asking != window) waits", "waits"),
+    ("notices: one window ends the wait of all", NOTICES, "waits.remove(window)?.cancel()", "waits.values.forEach { it.cancel() }"),
+    ("notices: a no is asked again", NOTICES, "state(window) != AccessState.NEVER_ASKED", "state(window) == AccessState.ALLOWED"),
     ("a failed look at what is owed ends the process", START, "try { work() } catch (error: CancellationException) { throw error } catch (_: Exception) { }", "work()"),
     ("a start that nobody waits for is tried once", START, "launchBeside { start.get() }", ""),
     ("a start that nobody waits for ends the process", START, "launchBeside { start.get() }", "start.get()"),
@@ -177,7 +185,7 @@ MESSAGES = [
 SETS = [
     (LINT, {MANIFEST: ["ManifestRulesTest"], SOURCES: ["DependencyRulesTest"]}, "build-logic", "test", "build-logic/src/main/kotlin/"),
     (PHONE, {ACCESS: ["SystemAccessTests"], HOLD: ["HoldProcessTests"]}, "platform/android", "testDebugUnitTest", None),
-    (APP, {START: ["SharedStartTests"]}, "app", "testDevFullDebugUnitTest", None),
+    (APP, {START: ["SharedStartTests"], NOTICES: ["NoticesQuestionTests"]}, "app", "testDevFullDebugUnitTest", None),
     (MESSAGES, {OWED: ["OwedWorkTests", "KillPointTests", "OwedDeliveryTests"], DELIVERY: ["OwedDeliveryTests", "KillPointTests"], RECORDS: ["OwedWorkTests"]}, "engine/messages", "test", None),
 ]
 if __name__ == "__main__":

@@ -37,6 +37,7 @@
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageTrackerCountTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/WebDownloadsTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/CardKeyOnTheEmulatorTests.kt
+2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/DownloadJobsOnThePhoneTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/KeystoreOnALockedPhoneTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/SecretsAcrossARestartTests.kt
 1 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/SystemAccessOnThePhoneTests.kt

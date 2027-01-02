@@ -52,6 +52,10 @@ data class Download(
     val file: DownloadEntry.SystemFile? = null,
     /** False when nobody could say which file it is: then only its row can go. */
     val canDeleteFile: Boolean = false,
+    /** What the phone takes a finished file for. */
+    val type: String? = null,
+    /** Its tab is open still, and its address can be asked again. */
+    val canRetry: Boolean = false,
 ) {
     enum class State {
         Running, Finished, Failed, Cancelled,
@@ -101,12 +105,35 @@ class Downloads(
     /** Those of earlier launches first. The bytes of one that runs are told twice a second at most. */
     val list: StateFlow<List<Download>> = _list.asStateFlow()
 
+    private val _running = MutableStateFlow<RunningDownloads?>(null)
+
+    /** What runs, as the phone's notification may say it. */
+    val runs: StateFlow<RunningDownloads?> = _running.asStateFlow()
+
+    /** While they are, [list] has no private file. What runs goes on, and nothing is forgotten. */
+    var privateTabsAreLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            tell()
+        }
+
     /** [list] and, each in its place, those that it does not show yet. */
     private var rows = emptyList<Download>()
         set(value) {
             field = value
-            _list.value = if (unnamed.isEmpty()) value else value.filter { it.id !in unnamed }
+            tell()
         }
+
+    private fun isHidden(row: Download) = row.isPrivate && privateTabsAreLocked
+
+    private fun tell() {
+        val named = if (unnamed.isEmpty()) rows else rows.filter { it.id !in unnamed }
+        val seen = if (named.any(::isHidden)) named.filterNot(::isHidden) else named
+        _list.value = seen
+        // Also of one that has no name yet: the person may leave Plain before it has, and Android begins no job after that.
+        _running.value = RunningDownloads.of(seen, hasHidden = rows.any { it.state == Download.State.Running && (isHidden(it) || it.id in unnamed) })
+    }
 
     /** Their page is being asked for the name of its link. They come already, and nobody sees a row whose name then changes. */
     private val unnamed = HashSet<UUID>()
@@ -129,15 +156,29 @@ class Downloads(
 
     /** Goes up with each clear: what a read brings that began before is gone. */
     private var clears = 0
-    private var clearsAtRead: Int? = null
+    private var loading: Job? = null
+    private val _isRead = MutableStateFlow(false)
+
+    /** False: nobody knows yet whether there is more than [list]. */
+    val isRead: StateFlow<Boolean> = _isRead.asStateFlow()
     private var privateSession = 0
 
-    /** Reads the kept list, and takes away what an earlier launch left in the staging folder. A read that fails goes again, and the list stays unread until then. */
+    /**
+     * Reads the kept list, and takes away what an earlier launch left in the staging folder. Once: whoever asks again waits for the first. A read that failed goes again by itself, and at once for whoever
+     * asks; the list stays unread until one has worked.
+     */
     suspend fun load() {
-        if (clearsAtRead != null) return
-        val known = clears.also { clearsAtRead = it }
-        withContext(Dispatchers.IO) { empty() }
-        read.run { readList(known) }
+        if (isRead.value) return
+        (loading ?: scope.launch {
+            withContext(Dispatchers.IO) { empty() }
+            // The one that goes again by itself may have come first.
+            if (isRead.value) return@launch
+            val hasWorked = read.run {
+                readList()
+                _isRead.value = true
+            }
+            if (!hasWorked) loading = null
+        }.also { if (!it.isCompleted) loading = it }).join()
     }
 
     /** Each name is in use before its file is there. */
@@ -146,17 +187,19 @@ class Downloads(
         for (file in staging().listFiles().orEmpty()) if (file.name !in staged) { val _ = file.delete() }
     }
 
-    private suspend fun readList(known: Int) {
-        if (clears != known) return
+    private suspend fun readList() {
+        // All that is kept is of before this clear, also when it could not be written.
+        if (clears != 0) return
         val entries = writes.withLock { store.entries() }
         val there = find(entries.mapNotNull { it.fileNumber })
-        if (clears != known) return
+        val types = withContext(Dispatchers.IO) { entries.associate { it.id to place.type(it.fileName) } }
+        if (clears != 0) return
         val (kept, gone) = entries.partition { isThere(it, there) }
         remove(gone.map { it.id })
         val ids = rows.mapTo(HashSet()) { it.id }
         rows = kept.filter { it.id !in ids }.map { entry ->
             val file = entry.fileNumber?.let { DownloadEntry.SystemFile(it, place.owner, entry.fileName, entry.bytes) }
-            Download(entry.id, entry.fileName, null, isPrivate = false, Download.State.Finished, entry.bytes, entry.bytes, file, canDeleteFile = file != null)
+            Download(entry.id, entry.fileName, null, isPrivate = false, Download.State.Finished, entry.bytes, entry.bytes, file, canDeleteFile = file != null, types[entry.id])
         } + rows
     }
 
@@ -216,6 +259,7 @@ class Downloads(
     private suspend fun bring(id: UUID, run: Running) {
         // Set where it is saved: what a cancelled wait would have returned is lost.
         var saved: DownloadEntry.SystemFile? = null
+        var type: String? = null
         var head: DownloadHead? = null
         try {
             coroutineScope {
@@ -226,7 +270,7 @@ class Downloads(
                         val file = staging().apply { mkdirs() }.resolve(id.toString())
                         try {
                             run.bringing.bring(file, begun = { head = it; scope.launch { begun(id, run.wish, it) } }, moved = { run.bytes = it })
-                            saved = place.keep(file, head?.name(run.wish.linkName?.await()) ?: "download", head?.type) { run.isWanted }
+                            saved = place.keep(file, head?.name(run.wish.linkName?.await()) ?: "download", head?.type) { run.isWanted }.also { type = place.type(it.name) }
                         } finally { val _ = file.delete() }
                     }
                 }
@@ -243,10 +287,10 @@ class Downloads(
             run.bringing.close()
             val _ = staged.remove(id.toString())
             // One that cannot be taken back is there, and has its row: else nobody could delete it.
-            val file = saved?.takeUnless { !run.isWanted && withContext(Dispatchers.IO) { place.delete(it.number) } }
+            val file = saved?.takeUnless { !run.isWanted && withContext(Dispatchers.IO) { place.delete(it) } }
             show(id, run.wish)
             if (file == null) head?.let { begun(id, run.wish, it) }
-            ended(id, run, if (file != null) Download.State.Finished else if (!run.isWanted) Download.State.Cancelled else Download.State.Failed, file)
+            ended(id, run, if (file != null) Download.State.Finished else if (!run.isWanted) Download.State.Cancelled else Download.State.Failed, file, type)
         }
     }
 
@@ -257,7 +301,10 @@ class Downloads(
     fun isReadFrom(tab: TabID): Boolean = running.values.any { it.tab == tab && it.wish.inPage != null }
 
     /** What can be tried again may be a whole file, written into its address, and goes with its tab. */
-    fun tabHasClosed(tab: TabID) { for (row in rows) if (row.tab == tab) { val _ = wishes.remove(row.id) } }
+    fun tabHasClosed(tab: TabID) {
+        for (row in rows) if (row.tab == tab) { val _ = wishes.remove(row.id) }
+        if (rows.any { it.tab == tab && it.canRetry }) rows = rows.map { if (it.tab == tab && it.canRetry) it.copy(canRetry = false) else it }
+    }
 
     private suspend fun begun(id: UUID, wish: DownloadWish, head: DownloadHead) {
         show(id, wish)
@@ -265,13 +312,14 @@ class Downloads(
         change(id) { if (it.state == Download.State.Running) it.copy(name = name, size = head.size) else it }
     }
 
-    private fun ended(id: UUID, run: Running, state: Download.State, file: DownloadEntry.SystemFile?) {
+    private fun ended(id: UUID, run: Running, state: Download.State, file: DownloadEntry.SystemFile?, type: String?) {
         val _ = running.remove(id)
-        change(id) {
-            if (state == Download.State.Finished && file != null) it.copy(name = file.name, state = state, bytes = file.bytes, size = file.bytes, file = file, canDeleteFile = true)
-            else it.copy(state = state, bytes = run.bytes)
+        val row = rows.find { it.id == id }?.let {
+            if (state == Download.State.Finished && file != null) it.copy(name = file.name, state = state, bytes = file.bytes, size = file.bytes, file = file, canDeleteFile = true, type = type)
+            else it.copy(state = state, bytes = run.bytes).let { end -> end.copy(canRetry = canRetry(end)) }
         }
-        val row = rows.find { it.id == id }
+        // The private session that it began in is over: it is in no list any more.
+        if (row?.isPrivate == true && run.session != privateSession) drop { it.id == id } else change(id) { row ?: it }
         if (row != null && state == Download.State.Finished && file != null) {
             val _ = wishes.remove(id)
             DownloadEntry.of(id, file.name, run.wish.address.takeUnless { it.startsWith("data:", ignoreCase = true) }, file.bytes, clock(), file.number, row.isPrivate, isHandedOff = false)?.let { entry ->
@@ -280,10 +328,10 @@ class Downloads(
         }
         Signposter.event(Signposts.download, state)
         if (row != null) events.ended(row)
-        // The private session that it began in is over.
-        if (row?.isPrivate == true && run.session != privateSession) drop { it.id == id }
         work.ends(id)
     }
+
+    fun cancelAll(): Unit = running.keys.toList().forEach(::cancel)
 
     /** One that is being put into the phone's Downloads is taken away again. */
     fun cancel(id: UUID) {
@@ -298,30 +346,40 @@ class Downloads(
 
     /** Asks again, and a new row takes the place of this one. */
     fun retry(id: UUID) {
-        val row = rows.find { it.id == id }?.takeIf(::canRetry) ?: return
+        val row = list.value.find { it.id == id }?.takeIf(::canRetry) ?: return
         val wish = wishes.getValue(id)
         Signposter.event(Signposts.downloadRetry)
         drop { it.id == id }
         start(wish, row.tab, row.isPrivate)
     }
 
+    /**
+     * The row with its file, as the phone has it now: another app gets only such a one. Null when the file is gone or is another one, and then its row goes too.
+     *
+     * @throws IOException the phone does not say
+     */
+    suspend fun withFile(id: UUID): Download? {
+        val file = list.value.find { it.id == id }?.file ?: return null
+        val there = find(listOf(file.number)) ?: throw IOException("no answer")
+        if (there[file.number] != file) take(listOf(id))
+        return list.value.find { it.id == id && it.file == file }
+    }
+
     /** The file goes, if it is the one that this row saved, and then the row. One that could not be deleted keeps its row. */
     fun deleteFile(id: UUID) {
-        val row = rows.find { it.id == id }?.takeIf { it.state == Download.State.Finished } ?: return
+        val row = list.value.find { it.id == id }?.takeIf { it.state == Download.State.Finished } ?: return
         Signposter.event(Signposts.downloadDelete)
         val _ = scope.launch {
             val file = row.file
-            val isGone = file == null || withContext(Dispatchers.IO) {
-                try { place.find(listOf(file.number))[file.number] != file || place.delete(file.number) } catch (_: IOException) { false }
-            }
+            val isGone = file == null || withContext(Dispatchers.IO) { place.delete(file) }
             if (isGone) take(listOf(id))
         }
     }
 
-    /** Clear List: every row that ended goes, the files stay, and what runs goes on. */
+    /** Clear List: every row that ended and is seen goes, the files stay, and what runs goes on. */
     fun clear() {
         Signposter.event(Signposts.downloadsClear)
-        dropEnded()
+        dropEnded(::isHidden)
         write(WriteSites.downloadClear) { store.clear() }
     }
 
@@ -335,9 +393,9 @@ class Downloads(
         writes.withLock { store.clear() }
     }
 
-    private fun dropEnded() {
+    private fun dropEnded(stays: (Download) -> Boolean = { false }) {
         clears++
-        drop { it.state != Download.State.Running }
+        drop { it.state != Download.State.Running && !stays(it) }
     }
 
     /** The last private tab is closed. The files stay where the person has put them; one that still runs goes on, and its row goes when it ends. */
@@ -371,7 +429,7 @@ class Downloads(
     private suspend fun tick() {
         while (running.isNotEmpty()) {
             delay(FixedChoices.downloadProgressPause)
-            rows = rows.map { row -> running[row.id]?.let { row.copy(bytes = it.bytes) } ?: row }
+            rows = rows.map { row -> running[row.id]?.takeIf { it.bytes != row.bytes }?.let { row.copy(bytes = it.bytes) } ?: row }
         }
         ticker = null
     }

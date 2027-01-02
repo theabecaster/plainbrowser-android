@@ -487,6 +487,16 @@
    "es": "Guardado",
    "reason": "Android has no app called Photos that everybody has: the picture goes to the shared media folders (plan 05, D1)",
    "owner": "yes, 2026-12-28"
+  },
+  "Save PDF to Files": {
+   "ios": {
+    "en": "Save PDF to Files",
+    "es": "Guardar PDF en Archivos"
+   },
+   "en": "Save PDF to Downloads",
+   "es": "Guardar PDF en Descargas",
+   "reason": "The file goes to the phone's Downloads, and Files is the name of an app that not every phone has",
+   "owner": "yes, 2026-12-31"
   }
  },
  "own": {
@@ -578,6 +588,18 @@
    "en": "Add %lld to Favorites",
    "es": "Agregar %lld a Favoritos",
    "reason": "The button for a list of addresses that another app shares: how many there are. An iPhone's share brings no list (docs/plan/04, D10)",
+   "owner": "yes, 2026-12-31"
+  },
+  "downloads.noApp": {
+   "en": "No app can open this file.",
+   "es": "Ninguna app puede abrir este archivo.",
+   "reason": "Android hands a file to another app, and the phone may have none for its type",
+   "owner": "yes, 2026-12-31"
+  },
+  "downloads.onlyInPage": {
+   "en": "Download this again from its page.",
+   "es": "Vuelve a descargarlo desde su página.",
+   "reason": "A form may have brought the file, and Plain cannot send the form a second time (docs/decisions.md, \"Files of forms\")",
    "owner": "yes, 2026-12-31"
   }
  },

@@ -72,7 +72,7 @@ class PageSheetOnThePhoneTest {
     )
     private val facts = PageSheetFacts(
         "developer.example.com", isNotSecure = true, profile = "Work", marks = PageMarks(isFavorite = false, isSaved = false), packageFace = PagePackageFace.Unsaved, canSend = true,
-        commentsHost = "example.com", mayHideControls = true, hasOtherWindows = true,
+        commentsHost = "example.com", mayHideControls = true, hasOtherWindows = true, runningDownloads = 2,
     )
     private fun all(state: ChromeState = article, facts: PageSheetFacts = this.facts) = PageSheetModel.of(ControlRules(state), facts, { true }, { true })
     private fun today(state: ChromeState = article, facts: PageSheetFacts = PageSheetFacts("example.com")) = PageSheetModel.of(ControlRules(state), facts)
@@ -176,6 +176,7 @@ class PageSheetOnThePhoneTest {
         val kept = facts.copy(marks = PageMarks(isFavorite = true, isSaved = false), listen = ListenFace.Paused)
         // What Compose calls selected is checked to Android, for all but tabs.
         inSheet(all(facts = kept)) { _, _ ->
+            assertEquals("2 in progress", "${node("menu.downloads").stateDescription}")
             assertEquals("Remove from Favorites" to true, node("menu.favorite").run { "$contentDescription" to isChecked })
             assertEquals("Read Later" to false, node("menu.readLater").run { "$contentDescription" to isChecked })
         }

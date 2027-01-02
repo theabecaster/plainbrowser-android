@@ -150,6 +150,8 @@
   "downloadNameLetters": "As downloadNameWait: the name and the address go through the app.",
   "downloadAddressLetters": "As downloadWaysKept: the file is matched by its address, which may be long.",
   "downloadIdle": "WebKit's own 60 s. Here Plain loads the file itself.",
+  "downloadNoticeDelay": "Android keeps a download alive with a notification. One that is there sooner would only flash.",
+  "downloadQuestionDelay": "Android asks whether an app may show notices. It is asked at the first download that still runs after this.",
   "downloadsAtOnce": "Here Plain loads files itself, so it also decides how many come at a time.",
   "downloadPieceBytes": "A file that a page made comes through a script, in pieces.",
   "downloadProgressPause": "Here Plain counts the bytes itself, and tells of them in steps.",

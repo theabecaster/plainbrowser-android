@@ -25,12 +25,12 @@ class GlyphTests {
 
     @Test fun `the glyphs are the table's, which is the iPhone's set`() {
         assertEquals(rows.map { it.name.replaceFirstChar(Char::uppercase) to it.symbol }, Glyph.entries.map { it.name to it.symbol })
-        assertEquals(123, rows.size)
+        assertEquals(131, rows.size)
     }
 
     @Test fun `each symbol and each drawing has one meaning`() {
         assertEquals(Glyph.entries.size, Glyph.entries.map { it.symbol }.toSet().size)
-        val drawings = rows.groupBy { file(it.name).readText().substringAfter("<path") }.values.filter { it.size > 1 }
+        val drawings = rows.groupBy { file(it.name).readText().run { substring(indexOfAny(listOf("<clip-path", "<path"))) } }.values.filter { it.size > 1 }
         assertEquals("the same drawing twice", emptyList<Any>(), drawings.map { same -> same.map { it.name } })
     }
 

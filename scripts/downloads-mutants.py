@@ -11,6 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants
 
 LIST, FORMS, NAMES, SOURCE, SLOT, ASKED, WAY, POOL, SESSION, PRIVATE, RULES = "Downloads.kt", "FormRecord.kt", "DownloadNames.kt", "DownloadSource.kt", "PageSlot.kt", "PageRequests.kt", "LoadWay.kt", "EnginePool.kt", "SessionCookies.kt", "PrivateSession.kt", "CookieRules.kt"
+TOLD = "RunningDownloads.kt"
 
 LINKS, ADDRESSES, FILE = "LinkNames.kt", "FileAddresses.kt", "EngineView.kt"
 
@@ -81,9 +82,11 @@ BREAKS = [
     ("list: a form's file is asked for", LIST, "        if (!mayAsk) {\n", "        if (!mayAsk && isPrivate) {\n"),
     ("list: a private one is kept", LIST, "file.number, row.isPrivate, isHandedOff = false", "file.number, false, isHandedOff = false"),
     ("list: a private one stays after its session", LIST, "drop { it.isPrivate && it.state != Download.State.Running }", "drop { it.isPrivate && it.state == Download.State.Failed }"),
-    ("list: one that ends after its session stays", LIST, "        if (row?.isPrivate == true && run.session != privateSession) drop { it.id == id }\n", ""),
-    ("list: a cancelled one keeps its file", LIST, "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it.number) }", "!run.isWanted"),
-    ("list: one that cannot be taken back has no row", LIST, "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it.number) }", "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it.number); true }"),
+    ("list: one that ends after its session stays", LIST, "row?.isPrivate == true && run.session != privateSession", "false"),
+    ("list: a hidden file is deleted", LIST, "fun deleteFile(id: UUID) {\n        val row = list.value.find", "fun deleteFile(id: UUID) {\n        val row = rows.find"),
+    ("list: all but the hidden ones are cancelled", LIST, "fun cancelAll(): Unit = running.keys.toList()", "fun cancelAll(): Unit = running.keys.filter { id -> list.value.any { it.id == id } }"),
+    ("list: a cancelled one keeps its file", LIST, "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it) }", "!run.isWanted"),
+    ("list: one that cannot be taken back has no row", LIST, "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it) }", "!run.isWanted && withContext(Dispatchers.IO) { place.delete(it); true }"),
     ("list: the copy does not ask", LIST, "head?.type) { run.isWanted }", "head?.type) { true }"),
     ("list: all at once", LIST, "Semaphore(FixedChoices.downloadsAtOnce)", "Semaphore(1000)"),
     ("list: one that waits holds nothing", LIST, "launch(start = CoroutineStart.UNDISPATCHED) { if (page.open() == null) throw IOException(\"the page is gone\") }", "Unit"),
@@ -94,10 +97,22 @@ BREAKS = [
     ("list: any tab has one on its way", LIST, "running.values.any { it.tab == tab }", "running.isNotEmpty()"),
     ("list: a cancel does not reach the copy", LIST, "        run.isWanted = false\n        run.job.cancel()\n", "        run.job.cancel()\n"),
     ("list: the staged one stays", LIST, "} finally { val _ = file.delete() }", "} finally { }"),
-    ("list: a file that is another one is deleted", LIST, "place.find(listOf(file.number))[file.number] != file || place.delete", "place.delete"),
+    ("list: another file is handed on", LIST, "        if (there[file.number] != file) take(listOf(id))\n", ""),
+    ("list: nobody's word is a file that is gone", LIST, '?: throw IOException("no answer")\n        if (there', "?: emptyMap()\n        if (there"),
+    ("list: a retry outlives its tab", LIST, "        if (rows.any { it.tab == tab && it.canRetry }) rows = rows.map { if (it.tab == tab && it.canRetry) it.copy(canRetry = false) else it }\n", ""),
+    ("list: a retry goes with any tab", LIST, "if (it.tab == tab && it.canRetry) it.copy(canRetry = false)", "if (it.canRetry) it.copy(canRetry = false)"),
+    ("list: each row is new with each byte", LIST, "running[row.id]?.takeIf { it.bytes != row.bytes }?.let { row.copy(bytes = it.bytes) } ?: row", "row.copy(bytes = running[row.id]?.bytes ?: row.bytes)"),
+    ("lock: it hides nothing", LIST, "row.isPrivate && privateTabsAreLocked", "false"),
+    ("lock: it hides all", LIST, "row.isPrivate && privateTabsAreLocked", "privateTabsAreLocked"),
+    ("lock: clear takes what it hides", LIST, "dropEnded(::isHidden)", "dropEnded()"),
+    ("list: a read that failed counts", LIST, "            val hasWorked = read.run {\n                readList()\n                _isRead.value = true\n            }\n", "            val hasWorked = read.run { readList() }\n            _isRead.value = true\n"),
+    ("list: who asks after a failure waits", LIST, "            if (!hasWorked) loading = null\n", ""),
+    ("list: one without a name does not run", LIST, "(isHidden(it) || it.id in unnamed)", "isHidden(it)"),
+    ("lock: what it hides does not run", LIST, "(isHidden(it) || it.id in unnamed)", "it.id in unnamed"),
+    ("lock: what it hides always runs", LIST, "it.state == Download.State.Running && (isHidden(it)", "(isHidden(it)"),
     ("list: its row goes though the file stays", LIST, "            if (isGone) take(listOf(id))\n", "            take(listOf(id))\n"),
-    ("list: clear takes what runs", LIST, "        clears++\n        drop { it.state != Download.State.Running }\n", "        clears++\n        drop { true }\n"),
-    ("list: a read brings back what was cleared", LIST, "        if (clears != known) return\n        val (kept, gone)", "        val (kept, gone)"),
+    ("list: clear takes what runs", LIST, "        drop { it.state != Download.State.Running && !stays(it) }\n", "        drop { !stays(it) }\n"),
+    ("list: a read brings back what was cleared", LIST, "        if (clears != 0) return\n        val (kept, gone)", "        val (kept, gone)"),
     ("list: no answer takes the rows", LIST, "there == null || entry.fileNumber", "there != null && entry.fileNumber"),
     ("list: a row without a file stays", LIST, "it == null || entry.isFile(there[it], place.owner)", "it == null || it in there || entry.isFile(null, place.owner)"),
     ("list: retry without its tab", LIST, "download.tab?.let(isOpen) == true &&", "true &&"),
@@ -275,11 +290,25 @@ BREAKS = [
     ("cookie: its value speaks for it", RULES, "split(';').drop(1).any", "split(';').any"),
     ("cookie: a frame sets all", RULES, "if (asker == Asker.AnotherSitesFrame) sent(lines, asker) else lines", "lines"),
     ("cookie: a page that was led to sets no strict one", RULES, "if (asker == Asker.AnotherSitesFrame) sent(lines, asker) else lines", "sent(lines, asker)"),
+    ("screen: who asks again does not wait", LIST, "(loading ?: scope.launch {", "(loading?.let { Job().apply { complete() } } ?: scope.launch {"),
+    ("screen: each who asks reads", LIST, ".also { if (!it.isCompleted) loading = it }).join()", ").join()"),
+    ("screen: the type of a file is asked for on the main thread", LIST, "val types = withContext(Dispatchers.IO) { entries", "val types = run { entries"),
+    ("screen: a file that has come has no type", LIST, "canDeleteFile = true, type = type)", "canDeleteFile = true)"),
+    ("screen: a kept file has no type", LIST, "canDeleteFile = file != null, types[entry.id])", "canDeleteFile = file != null)"),
+    ("told: what has ended too", TOLD, "list.filter { it.state == Download.State.Running }", "list"),
+    ("told: a private one with its numbers", TOLD, "running.isEmpty() || running.any { it.isPrivate }", "running.isEmpty()"),
+    ("told: private ones are told once all are", TOLD, "running.any { it.isPrivate }", "running.all { it.isPrivate }"),
+    ("told: a hidden one does not run", TOLD, "running.isEmpty() && !hasHidden", "running.isEmpty()"),
+    ("told: several by the first's name", TOLD, "running.singleOrNull()", "running.firstOrNull()"),
+    ("told: an unknown size is nothing", TOLD, "if (null in sizes) null else sizes.sumOf { it!! }", "sizes.sumOf { it ?: 0 }"),
+    ("told: more than the whole", TOLD, "bytes.coerceIn(0, it)", "bytes"),
+    ("told: a share of nothing", TOLD, "takeIf { it > 0 }", "takeIf { it >= 0 }"),
     ("form: a window waits for its opener's", FORMS, "open.filter { form -> form.navigation == null }", "open"),
 ]
 LISTS, FORMS_CASES, NAMES_CASES, SOURCES, WINDOWS, REQUESTS = {"DownloadsTests"}, {"FormRecordTests"}, {"DownloadNamesTests"}, {"WebDownloadsTests"}, {"PageWindowsTests", "EnginePoolTests"}, {"PageRequestsTests"}
 WAYS, COOKIES = {"LoadWayTests"}, {"SessionCookiesTests", "CookieRulesTests", "EnginePoolTests"}
-TESTS = {LINKS: {"LinkNamesTests"}, ADDRESSES: {"FileAddressesTests", "LoadWayTests"}, LIST: LISTS, FORMS: FORMS_CASES, NAMES: NAMES_CASES, SOURCE: SOURCES, SLOT: WINDOWS, FILE: WINDOWS, POOL: WINDOWS, ASKED: REQUESTS, WAY: WAYS, SESSION: COOKIES, PRIVATE: COOKIES, RULES: COOKIES}
+TOLDS = {"RunningDownloadsTests"}
+TESTS = {LINKS: {"LinkNamesTests"}, ADDRESSES: {"FileAddressesTests", "LoadWayTests"}, LIST: LISTS, FORMS: FORMS_CASES, NAMES: NAMES_CASES, SOURCE: SOURCES, SLOT: WINDOWS, FILE: WINDOWS, POOL: WINDOWS, ASKED: REQUESTS, WAY: WAYS, SESSION: COOKIES, PRIVATE: COOKIES, RULES: COOKIES, TOLD: TOLDS}
 
 if __name__ == "__main__":
-    sys.exit(mutants.main("downloads-mutants", BREAKS, TESTS, module="engine/web", task="testDebugUnitTest", only=sorted(LISTS | FORMS_CASES | NAMES_CASES | SOURCES | WINDOWS | REQUESTS | WAYS | COOKIES | {"LinkNamesTests", "FileAddressesTests"})))
+    sys.exit(mutants.main("downloads-mutants", BREAKS, TESTS, module="engine/web", task="testDebugUnitTest", only=sorted(LISTS | FORMS_CASES | NAMES_CASES | SOURCES | WINDOWS | REQUESTS | WAYS | COOKIES | TOLDS | {"LinkNamesTests", "FileAddressesTests"})))

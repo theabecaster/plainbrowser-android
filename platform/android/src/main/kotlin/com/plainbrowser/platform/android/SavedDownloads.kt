@@ -6,6 +6,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import com.plainbrowser.core.browsercore.TestIsolation
@@ -30,12 +31,16 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
     /** For the app that shows a file, or gets it. */
     fun address(number: Long): Uri = ContentUris.withAppendedId(FOLDER, number)
 
+    /** The folder itself, for the phone's file manager. */
+    val folder: Uri get() = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:$PLACE")
+
     override fun keep(staged: File, name: String, type: String?, isWanted: () -> Boolean): SystemFile {
         MainThreadGuard.check()
         isolated()?.let { return keepIn(it, staged, name) }
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.MIME_TYPE, typeFor(name))
+            // The system adds an ending where name and type do not agree. The person gets the name that they were shown.
+            put(MediaStore.Downloads.MIME_TYPE, type(name))
             put(MediaStore.Downloads.RELATIVE_PATH, PLACE)
             // Nobody sees half a file.
             put(MediaStore.Downloads.IS_PENDING, 1)
@@ -49,7 +54,7 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
             // The name may be another one: one that was taken gets a number.
             return find(listOf(number))[number] ?: throw IOException("the file is not there")
         } catch (error: Throwable) {
-            val _ = delete(number)
+            val _ = discard(number)
             throw error
         } finally { synchronized(open) { open -= number } }
     }
@@ -60,19 +65,26 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
         isolated()?.let { return numbers.mapNotNull { number -> fileIn(it, number) }.associateBy { it.number } }
         val found = HashMap<Long, SystemFile>()
         for (some in numbers.chunked(MOST)) {
-            val rows = asked { resolver.query(FOLDER, COLUMNS, "${MediaStore.Downloads.RELATIVE_PATH} = ? AND ${MediaStore.Downloads._ID} IN (${some.joinToString(",")})", arrayOf("$PLACE/"), null) } ?: throw IOException("no answer")
+            val rows = asked { resolver.query(FOLDER, COLUMNS, "$OURS AND ${MediaStore.Downloads._ID} IN (${some.joinToString(",")})", arrayOf("$PLACE/"), null) } ?: throw IOException("no answer")
             rows.use { while (it.moveToNext()) found[it.getLong(0)] = SystemFile(it.getLong(0), it.getString(1), it.getString(2).orEmpty(), it.getLong(3)) }
         }
         return found
     }
 
-    override fun delete(number: Long): Boolean {
+    /** The phone compares and deletes in one step: what takes the number or the name meanwhile stays. */
+    override fun delete(file: SystemFile): Boolean {
         MainThreadGuard.check()
-        isolated()?.let { return it.resolve("$number").deleteRecursively() }
+        isolated()?.let { return fileIn(it, file.number) != file || it.resolve("${file.number}").deleteRecursively() }
+        val size = if (file.bytes == 0L) "(${MediaStore.Downloads.SIZE} = 0 OR ${MediaStore.Downloads.SIZE} IS NULL)" else "${MediaStore.Downloads.SIZE} = ${file.bytes}"
+        val which = "$OURS AND ${MediaStore.Downloads._ID} = ${file.number} AND $size AND ${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.OWNER_PACKAGE_NAME} = ?"
         return try {
-            asked { resolver.delete(address(number), null, null) } > 0 || number !in find(listOf(number))
+            asked { resolver.delete(FOLDER, which, arrayOf("$PLACE/", file.name, file.owner.orEmpty())) } > 0 || find(listOf(file.number))[file.number] != file
         } catch (_: IOException) { false }
     }
+
+    /** An entry that never became a file. */
+    /** Only in our folder: it may be whole already, and somebody has put it elsewhere. */
+    private fun discard(number: Long) = try { asked { resolver.delete(address(number), "${MediaStore.Downloads.RELATIVE_PATH} = ?", arrayOf("$PLACE/")) } } catch (_: IOException) { 0 }
 
     override fun clearLeft() {
         MainThreadGuard.check()
@@ -85,16 +97,18 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
                     putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(owner, "$PLACE/"))
                 }
                 val left = asked { resolver.query(FOLDER, arrayOf(MediaStore.Downloads._ID), which, null) }?.use { rows -> buildList { while (rows.moveToNext()) add(rows.getLong(0)) } }.orEmpty()
-                for (number in left) if (number !in open) { val _ = delete(number) }
+                for (number in left) if (number !in open) { val _ = discard(number) }
             }
         } catch (_: IOException) {
             // The system takes them itself after some days.
         }
     }
 
-    /** The system adds an ending where name and type do not agree. The person gets the name that they were shown. */
-    private fun typeFor(name: String) =
-        MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+    /** Android reads its list of types from the disk when it is first asked. */
+    override fun type(name: String): String {
+        MainThreadGuard.check()
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+    }
 
     private fun copy(from: File, into: OutputStream, isWanted: () -> Boolean) = from.inputStream().use { file ->
         val part = ByteArray(PART)
@@ -120,6 +134,8 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
     private companion object {
         val FOLDER: Uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI
         const val PLACE = "Download/Plain"
+        /** In our folder, whole, and not thrown away. */
+        const val OURS = "${MediaStore.Downloads.RELATIVE_PATH} = ? AND ${MediaStore.Downloads.IS_PENDING} = 0 AND ${MediaStore.Downloads.IS_TRASHED} = 0"
         const val PART = 1 shl 16
         /** In one question: SQLite takes no endless ones. */
         const val MOST = 500

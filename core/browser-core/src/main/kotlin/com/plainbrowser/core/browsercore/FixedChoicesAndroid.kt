@@ -513,6 +513,10 @@ val FixedChoices.downloadsAtOnce get() = 3
 val FixedChoices.downloadPieceBytes get() = 256 shl 10
 /** The list tells how far a download is once in this time: more often nobody reads a number, and each time the row is drawn. */
 val FixedChoices.downloadProgressPause get() = 500.milliseconds
+/** The notification of files that run comes after this long: one that is there sooner would only flash. Android wants it within ten seconds. */
+val FixedChoices.downloadNoticeDelay get() = 1.seconds
+/** Whether Android may show notices is asked at the first download that still runs after this. One that is done sooner needs no notice, and the question would lie over the word that it has come. */
+val FixedChoices.downloadQuestionDelay get() = hapticDownloadStartDelay
 
 /** Plain is AGPL-3.0, so its source is always one tap away: this app's own. */
 val FixedChoices.sourceURL get() = "https://github.com/theabecaster/plainbrowser-android"

@@ -407,6 +407,8 @@
     <string name="s_downloaded_a60b0371">%1$s downloaded</string>
     <string name="s_downloaded_f0b0738f">Downloaded</string>
     <string name="s_downloads_d5fdc1af">Downloads</string>
+    <string name="s_downloads_noapp_99fb9c5f">No app can open this file.</string>
+    <string name="s_downloads_onlyinpage_d60dd113">Download this again from its page.</string>
     <string name="s_draft_ebf12ef4">Draft</string>
     <string name="s_drop_a_tab_on_another_497e7730">Drop a Tab on Another</string>
     <string name="s_during_a_wait_d3324117">During a Wait</string>
@@ -1228,7 +1230,7 @@
     <string name="s_save_package_1f75891d">Save Package…</string>
     <string name="s_save_package_9a31487d">Save package, %1$s</string>
     <string name="s_save_package_a3854281">Save Package</string>
-    <string name="s_save_pdf_to_files_25e1c186">Save PDF to Files</string>
+    <string name="s_save_pdf_to_files_25e1c186">Save PDF to Downloads</string>
     <string name="s_save_this_address_521f531a">Save this address?</string>
     <string name="s_saved_357a1e81">Saved, %1$s</string>
     <string name="s_saved_824798f0">Saved %1$s</string>

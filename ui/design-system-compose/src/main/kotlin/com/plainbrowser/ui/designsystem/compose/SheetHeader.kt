@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -150,13 +151,16 @@ private const val LEAST = 0.8f
 /** Android's semibold is 8 % stronger than the iPhone's. At this weight the two have the same strokes, at 17 and at 28. */
 private const val MAIN_WEIGHT = 525
 
-/** Done, and any other word in the header. [isMain]: the one that ends the sheet. */
-@Composable fun SheetHeaderButton(words: String, isMain: Boolean = false, isEnabled: Boolean = true, id: String? = null, look: SheetHeaderLook = SheetHeaderLook.Paper, action: () -> Unit) {
-    HeaderTarget(null, isEnabled, id, if (isMain) Alignment.CenterEnd else Alignment.CenterStart, action) {
+/** Done, and any other word in the header. [isMain]: the one that ends the sheet. [spoken]: what TalkBack says, where that is not [words]. */
+@Composable fun SheetHeaderButton(words: String, isMain: Boolean = false, isEnabled: Boolean = true, id: String? = null, spoken: String? = null, look: SheetHeaderLook = SheetHeaderLook.Paper, hint: String? = null, action: () -> Unit) {
+    HeaderTarget(spoken, isEnabled, id, if (isMain) Alignment.CenterEnd else Alignment.CenterStart, action, hint) {
         val style = if (isMain) TextStyle.Headline else TextStyle.Body
         Text(words, color = headerInk(isEnabled, look), fontSize = style.sp.sp, fontWeight = FontWeight(if (isMain) MAIN_WEIGHT else style.weight), softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** What a button leads to, for TalkBack alone: it says [hint] after the name. */
+fun Modifier.hinted(hint: String?) = if (hint == null) this else semantics { stateDescription = hint }
 
 /** Back on a pushed screen. [name] is what TalkBack says. */
 @Composable fun SheetBack(name: String, action: () -> Unit) = HeaderTarget(name, isEnabled = true, id = "BackButton", Alignment.CenterStart, action) {
@@ -165,12 +169,13 @@ private const val MAIN_WEIGHT = 525
 
 @Composable private fun headerInk(isEnabled: Boolean, look: SheetHeaderLook) = (if (isEnabled) look.action else Palette.inkSecondary).color
 
-@Composable private fun HeaderTarget(name: String?, isEnabled: Boolean, id: String?, alignment: Alignment, action: () -> Unit, content: @Composable () -> Unit) {
+@Composable private fun HeaderTarget(name: String?, isEnabled: Boolean, id: String?, alignment: Alignment, action: () -> Unit, hint: String? = null, content: @Composable () -> Unit) {
     val touches = remember { MutableInteractionSource() }
     Box(
         Modifier.then(if (id != null) Modifier.testTag(id) else Modifier)
             .clickable(touches, indication = null, enabled = isEnabled, onClickLabel = null, role = Role.Button, onClick = action)
             .then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier)
+            .hinted(hint)
             .sizeIn(minWidth = Metrics.tapTarget.dp, minHeight = Metrics.tapTarget.dp)
             .dims(touches),
         alignment,

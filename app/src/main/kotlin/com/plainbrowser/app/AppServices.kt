@@ -82,6 +82,7 @@ import com.plainbrowser.platform.android.DefaultBrowser
 import com.plainbrowser.platform.android.KeystoreKeys
 import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
+import com.plainbrowser.platform.android.DownloadJobs
 import com.plainbrowser.platform.android.SavedDownloads
 import com.plainbrowser.platform.android.engineNoteFolder
 import com.plainbrowser.platform.android.importFolder
@@ -528,6 +529,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** The pool asks for it, and is made before it. */
     private var downloadsIfAny: Downloads? = null
+    internal var downloadJobsIfAny: DownloadJobs? = null
+        private set
 
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
         // Beside the engine's start, so that the first page waits for as little as can be: the rules, and what the person chose for them. The other choices come after these.
@@ -548,7 +551,10 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             web.close(it)
             downloadsIfAny?.endPrivateSession()
         }
-        val downloads = downloads(SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs }, pool).also { downloadsIfAny = it }
+        val downloads = downloads(
+            SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs },
+            DownloadNews(pool, main, { windows.store.windowID(it) }, windowsUp, { access }) { windows.live(it) as? BrowserActivity },
+        ).also { downloadsIfAny = it }
         pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
         val began = Clock.System.now()
         scope.launchBeside { removeLeftPictures(pictures, began) }
@@ -559,6 +565,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             delay(FixedChoices.systemSyncLaunchDelay)
             downloads.load()
         }
+        val jobs = downloads.jobs(context).also { downloadJobsIfAny = it }
+        main.launch { downloads.tellPhone(context, jobs) }
         pool.prepare {
             // Nobody waits for the view of the next new tab.
             Looper.myQueue().addIdleHandler { false.also { pool.warmUp() } }

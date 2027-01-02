@@ -102,7 +102,7 @@ closePane	xmark.rectangle.portrait	own(shut)	-	-	712	53	46
 otherPane	rectangle.split.2x1	own(halves)	-	yes	784	54	47
 sidePane	sidebar.trailing	own(side)	-	yes	784	53	47
 otherWindows	macwindow.on.rectangle	own(windows)	-	-	826	54	47
-downloads	arrow.down.circle	arrow_circle_down	-	-	678	56	50
+downloads	arrow.down.circle	own(came)	-	-	678	56	50
 newTab	plus	add	yes	-	549/562	59/87	50
 allTabs	square.grid.2x2	grid_view	-	-	612	47	42
 previousTab	chevron.backward.square	own(tab_back)	-	yes	612	54	-
@@ -113,7 +113,7 @@ zoomOut	minus.magnifyingglass	zoom_out	-	-	654	57	-
 textSize	textformat.size	own(letters)	-	-	758	55	-
 zoomIn	plus.magnifyingglass	zoom_in	-	-	654	57	-
 hideItems	eye.slash	visibility_off	-	-	908	55	-
-showItems	eye	visibility	-	-	908	58	-
+showItems	eye	own(eye)	-	-	908	58	-
 desktopSite	desktopcomputer	own(desktop)	-	-	792	-	-
 privacyReport	checkmark.shield	own(shield)	-	-	672	53	-
 cookieBanners	bubble.left.and.exclamationmark.bubble.right	own(warning)	-	-	955	54	-
@@ -127,6 +127,15 @@ pageAppearance	circle.lefthalf.filled	half(circle)	-	-	678	55	-
 openTab	square.on.square	own(squares)	-	-	702	54	-
 # The share sheet's (PlainShare/ShareViews.swift).
 sharedText	text.quote	own(quote)	-	-	668	54	-
+# The Downloads list (FeatureUI/Downloads.swift); a picture there is photo.
+file	doc	own(sheet)	-	-	712	53	-
+pdfFile	doc.richtext	own(report)	-	-	712	53	-
+filmFile	film	own(film)	-	-	783	54	-
+audioFile	music.note	own(music)	-	-	667	-	-
+archiveFile	doc.zipper	own(zipped)	-	-	762	53	-
+didNotCome	exclamationmark.circle	own(came_not)	-	-	678	56	-
+cancelled	xmark.circle	own(crossed)	-	-	678	56	-
+retryDownload	arrow.clockwise.circle.fill	own(reload_disc)	-	-	678	-	-
 # The tab gallery's (GalleryChrome.swift, SiteIconView.swift, TabGalleryViewController.swift).
 reopenTab	arrow.uturn.backward	undo	-	yes	632	59	-
 closeOtherTabs	xmark.rectangle	own(shut_wide)	-	-	784	54	-

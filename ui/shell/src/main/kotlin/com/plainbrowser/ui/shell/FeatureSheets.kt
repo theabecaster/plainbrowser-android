@@ -16,6 +16,7 @@ fun interface FeatureSheets {
 
 /** What the page sheet opens by its row. */
 const val HISTORY_SHEET = "history"
+const val DOWNLOADS_SHEET = "downloads"
 const val FAVORITES_SHEET = "favorites"
 const val READING_LIST_SHEET = "readingList"
 const val SETTINGS_SHEET = "settings"

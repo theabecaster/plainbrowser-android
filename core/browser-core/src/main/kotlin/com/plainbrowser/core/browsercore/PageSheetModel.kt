@@ -42,7 +42,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     OtherWindows("menu.otherWindows", "03 P3-29"),
 
     LeavePrivate("more.leavePrivate", "03 P3-17"),
-    Downloads("menu.downloads", "02 7.19"),
+    Downloads("menu.downloads"),
     NewTab("more.newTab"),
     AllTabs("more.allTabs"),
     History("menu.history"),
@@ -93,12 +93,13 @@ data class HeldPage(val address: String, val title: String?, val profile: Profil
  * @property marks null: not read, and neither chip shows
  * @property commentsHost the key of the page's thread
  * @property listen what Listen does with this page, not with another one
+ * @property runningDownloads so many are in progress as the sheet opens
  * @property arePlacesReady false while the database opens: the places are there and dimmed
  */
 data class PageSheetFacts(
     val host: String = "", val isNotSecure: Boolean = false, val profile: String? = null, val marks: PageMarks? = null, val packageFace: PagePackageFace = PagePackageFace.Hidden,
     val canSend: Boolean = false, val commentsHost: String? = null, val listen: ListenFace = ListenFace.Off, val mayHideControls: Boolean = false, val hasOtherWindows: Boolean = false,
-    val arePlacesReady: Boolean = true, val site: SiteFacts = SiteFacts(),
+    val arePlacesReady: Boolean = true, val site: SiteFacts = SiteFacts(), val runningDownloads: Int = 0,
 ) {
     /** Without the site and the profile. */
     override fun toString() = "PageSheetFacts"
@@ -116,8 +117,8 @@ data class SiteFacts(
     val appearance: SiteAppearance = SiteAppearance(), val popups: Boolean? = null, val permissions: Map<SitePermission, SitePermissionValue> = emptyMap(),
 )
 
-/** @property isOn it holds: a favorite, the reader that is open. It shows in the accent, and a tap takes it back */
-data class PageSheetCell(val item: PageSheetItem, val isOn: Boolean = false, val isEnabled: Boolean = true)
+/** @property isOn it holds: a favorite, the reader that is open. It shows in the accent, and a tap takes it back @property running so many are in progress. 0 says nothing */
+data class PageSheetCell(val item: PageSheetItem, val isOn: Boolean = false, val isEnabled: Boolean = true, val running: Int = 0)
 
 sealed interface PageSheetRow {
     /** One action, or one menu, over the whole width. */
@@ -209,7 +210,7 @@ data class PageSheetModel(
             return listOfNotNull(
                 row(window),
                 plain(PageSheetItem.LeavePrivate, !rules.moreNewTabOpensPrivate)?.let(PageSheetRow::One),
-                plain(PageSheetItem.Downloads, rules.downloads)?.let(PageSheetRow::One),
+                plain(PageSheetItem.Downloads, rules.downloads)?.copy(running = facts.runningDownloads)?.let(PageSheetRow::One),
             ) + if (isApart) listOfNotNull(row(tabs), row(places)) else listOfNotNull(row(tabs + places))
         }
 

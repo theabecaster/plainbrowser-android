@@ -405,7 +405,9 @@ engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabHistory.kt	Load	the na
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/PageRequests.kt	Accept	the name of a header
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	Referer	the name of a header
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	Downloads	a folder of an isolated run
-platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	 = ? AND  IN ()	part of a query
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	 AND  IN ()	part of a query
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	 AND  =  AND  AND  = ? AND  = ?	part of a query
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	 = ? AND  = 0 AND  = 0	part of a query
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	 = ? AND  = ?	part of a query
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	Capture	the name of a type in a log, never shown
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	a private picture is never a file	what an error of the program says, for a log

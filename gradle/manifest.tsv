@@ -64,7 +64,9 @@ feature	android.hardware.location	every	-	7.18	not required
 provider	com.plainbrowser.platform.android.HandedFiles	every	closed	7.18	the camera's picture for a page, and a picture on the clipboard
 permission	android.permission.FOREGROUND_SERVICE	every	-	7.15	page media
 permission	android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK	every	-	7.15	
-permission	android.permission.RUN_USER_INITIATED_JOBS	every	-	7.19	downloads
+permission	android.permission.RUN_USER_INITIATED_JOBS	every	-	7.19a	downloads
+permission	android.permission.POST_NOTIFICATIONS	every	-	7.19a	the notification while a file comes
+service	com.plainbrowser.platform.android.DownloadJob	every	android.permission.BIND_JOB_SERVICE	7.19a	
 query	android.intent.action.VIEW	every	-	7.3	market: is there a store with an update of WebView, asked only when it is too old
 query	android.intent.action.TTS_SERVICE	every	-	7.17	Listen
 permission	android.permission.DETECT_SCREEN_RECORDING	every	-	P3-42	

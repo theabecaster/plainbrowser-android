@@ -609,6 +609,55 @@ def note(line):
     return [("M520,190H290A150,150 0 0 0 140,340V700A150,150 0 0 0 290,850H650A150,150 0 0 0 800,700V470", line, None)] + pencil(line, 0.78, 240, 20)
 
 
+def sheet():
+    """A page with a folded corner."""
+    return [(page(185, 90, 775, 870, 250) + folded(775, 90, 250), LINE, None)]
+
+
+def report():
+    """A page with a letter, lines beside it and a picture under them."""
+    hills = "M300,745V575A45,45 0 0 1 345,530H615A45,45 0 0 1 660,575V745L570,655L485,735L400,665Z"
+    return [(box(185, 90, 775, 870, 105), LINE, None), ("M310,400L380,230L450,400M335,345H425M545,275H650M545,385H650", 46, None),
+            (hills, None, outside(circle(400, 600, 34, turn=0)))]
+
+
+def zipped():
+    """A page that a zip runs down: its pull over the upper edge, and teeth on both sides."""
+    teeth = "".join(f"M480,{y}H{x}" for y, x in ((430, 565), (490, 395), (550, 565), (610, 395), (670, 565)))
+    return [(box(185, 130, 775, 870, 105), LINE, None), ("M480,110V270", 110, outside(circle(480, 265, 26, turn=0))), (teeth, 42, None)]
+
+
+def film():
+    """A strip of film: two pictures, and holes along both edges."""
+    frame = box(95, 165, 865, 795, 75)
+    return [(frame + "M275,165V795M685,165V795M275,480H685", LINE, None), ("".join(f"M95,{y}H275M685,{y}H865" for y in (291, 417, 543, 669)), 46, None)]
+
+
+def music():
+    """One note with a broad flag."""
+    return [("M530,715V225L735,180V330L530,375", LINE, None), ("M530,225L735,180V330L530,375Z", None, None),
+            ("M323,715A117,100 0 1 1 557,715A117,100 0 1 1 323,715Z", None, None)]
+
+
+def stop(sign):
+    return [(DISC, LINE, None), (sign, LINE, None)]
+
+
+def eye():
+    """Two lids that meet in a round corner at each side, and a full iris with a small hole."""
+    return [("M90,480C210,320 340,235 480,235C620,235 750,320 870,480C750,640 620,725 480,725C340,725 210,640 90,480Z", LINE, None),
+            (circle(480, 480, 175) + circle(480, 480, 60, turn=0), None, None)]
+
+
+def reload_disc():
+    """The arrow of Reload, smaller and cut out of a disc, one part after the other."""
+    x, y, r, half, tip, arm = 480, 505, 155, 29, 75, 78
+    out, inner, top = r + half, r - half, y - r
+    way = f"M{x + out},{y}A{half},{half} 0 0 0 {x + inner},{y}A{inner},{inner} 0 1 1 {x},{y - inner}V{y - out}A{out},{out} 0 1 0 {x + out},{y}Z"
+    straight = (bar(x, top, x + tip, top, half), bar(x + tip - arm, top - arm, x + tip, top, half), bar(x + tip - arm, top + arm, x + tip, top, half))
+    return [(DISC, None, tuple(outside(one) for one in (way, *straight)))]
+
+
 # Each takes the width of its weight's line; those that have one weight leave it.
 SIGNS = {
     "link": lambda _: link(), "share": lambda _: share(), "save": lambda _: save(), "corners": lambda _: corners(), "star": lambda _: favorite(False), "star_full": lambda _: favorite(True), "favorites": lambda _: favorites(), "warning": lambda _: warning(), "letters": lambda _: letters(),
@@ -624,6 +673,9 @@ SIGNS = {
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
     "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),
     "phones_disc": lambda _: phones_disc(), "up_down": lambda _: up_down(), "palette": lambda _: palette(), "pencil": pencil, "note": note,
+    "sheet": lambda _: sheet(), "report": lambda _: report(), "zipped": lambda _: zipped(), "film": lambda _: film(), "music": lambda _: music(),
+    "came": lambda _: stop("M480,307V653M346,519L480,653L614,519"),
+    "came_not": lambda _: stop("M480,275V505M480,655V660"), "crossed": lambda _: stop("M345,345L615,615M615,345L345,615"), "reload_disc": lambda _: reload_disc(), "eye": lambda _: eye(),
 }
 
 

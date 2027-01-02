@@ -10,11 +10,11 @@ app	\bClipboardManager\b|\bCLIPBOARD_SERVICE\b|\bLocalClipboard(Manager)?\b	plat
 app	\bMediaStore\b(?!\s*\.\s*(?:ACTION_\w+|EXTRA_\w+|getPickImagesMaxLimit)\b)(?!(?<=\bimport android\.provider\.MediaStore)(?!\s*(?:\.|as\b)))|\bDownloadManager\b	platform/android/src/main/kotlin/com/plainbrowser/platform/android/Pictures.kt,platform/android/src/main/kotlin/com/plainbrowser/platform/android/SavedDownloads.kt	photos and downloads
 app	\bShortcutManager(Compat)?\b	-	the launcher's shortcuts
 app	\b(Glance)?AppWidgetManager\b|\bupdateAll\s*\(	-	the widgets
-app	\bNotificationManager(Compat)?\b	-	notifications
+app	\bNotificationManager(Compat)?\b	platform/android/src/main/kotlin/com/plainbrowser/platform/android/DownloadJobs.kt	notifications
 app	\bAndroidKeyStore\b|\bKeyStore\b	platform/android/src/main/kotlin/com/plainbrowser/platform/android/KeystoreKeys.kt	the Keystore
 app	\bBlockstore\w*|\bCredentialManager\b|\bBackupManager\b	google/credentials/src/main/kotlin/com/plainbrowser/google/credentials/BlockStoreBackup.kt	what comes back on another phone
 app	\bsetComponentEnabledSettings?\b	-	the icon
-app	\bWorkManager\b|\bJobScheduler\b|\bAlarmManager\b	engine/messages-android/src/main/kotlin/com/plainbrowser/engine/messagesandroid/OwedWorker.kt	work that runs without the app
+app	\bWorkManager\b|\bJobScheduler\b|\bAlarmManager\b	engine/messages-android/src/main/kotlin/com/plainbrowser/engine/messagesandroid/OwedWorker.kt,platform/android/src/main/kotlin/com/plainbrowser/platform/android/DownloadJobs.kt	work that runs without the app
 app	\bFirebaseMessaging\b	-	the push address
 tests	\bstartActivity\w*|\bstartApp\b|\bstartIntent\w*|\bam start\b|\bmonkey\b|\bActivityScenario\w*	baselineprofile/src/main/kotlin/com/plainbrowser/baselineprofile/Drives.kt,benchmark/src/main/kotlin/com/plainbrowser/benchmark/MeasuredApp.kt,uitests/src/main/kotlin/com/plainbrowser/uitests/IsolatedApp.kt,uitests/src/main/kotlin/com/plainbrowser/uitests/LaunchArgumentsTests.kt,uitests/src/main/kotlin/com/plainbrowser/uitests/ColdLinkTests.kt	a start of Plain past IsolatedApp and MeasuredApp. Drives runs on an emulator alone, ColdLinkTests only where scripts/link-router-phone.sh installed the app
 tests	\bpm (clear|uninstall)\b(?!-)|\bclearAppData\b	-	the person's own store

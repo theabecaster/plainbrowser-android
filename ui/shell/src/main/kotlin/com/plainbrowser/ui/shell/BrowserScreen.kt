@@ -1144,7 +1144,7 @@ class BrowserScreen(
      *
      * @param isStill asked as it is shown: whether it still speaks of what is on the screen
      */
-    fun say(toast: Toast, isFailure: Boolean = false, isStill: () -> Boolean = { true }) = toasts.show(isToastCovered, toast.id, isFailure) { if (isStill()) this.toast.show(toast) }
+    fun say(toast: Toast, isFailure: Boolean = false, isStill: () -> Boolean = { true }) = toasts.show(isToastCovered, toast.id, isFailure) { if (isStill()) this.toast.show(toast) else { val _ = post(::nextToast) } }
 
     /** What [id] tells is over, shown or waiting. */
     fun unsay(id: String) { if (lazyToast.isInitialized()) toasts.remove(id) }
@@ -1455,9 +1455,12 @@ class BrowserScreen(
             if (value && mayReopen) post(::reopen)
         }
 
+    /** Its row in the sheet says so as the sheet opens. */
+    var runningDownloads = 0
+
     /** Without all of its facts yet: profiles and the site's choices come with their steps. */
     private fun facts(marks: PageMarks?) =
-        page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, marks = marks, site = site, arePlacesReady = arePlacesReady) } ?: PageSheetFacts(arePlacesReady = arePlacesReady)
+        page.address?.let { PageSheetFacts(HostDisplay.host(it)?.removePrefix("www.") ?: it, page.notSecure, marks = marks, site = site) }.let { it ?: PageSheetFacts() }.copy(arePlacesReady = arePlacesReady, runningDownloads = runningDownloads)
     private fun sheetModel(marks: PageMarks? = null) = sheetModel(rules, facts(marks))
     private fun sheetModel(rules: ControlRules, facts: PageSheetFacts) = PageSheetModel.of(rules, facts, isBuiltForSite = more::has)
 
@@ -1480,6 +1483,7 @@ class BrowserScreen(
                 PageSheetItem.Favorite -> shown?.run { if (page != null && marks != null) close(actions.setFavorite(page, isOne = !marks.isFavorite)) }
                 PageSheetItem.ReadLater -> shown?.run { if (page != null && marks != null) close(actions.setSaved(page, isOne = !marks.isSaved)) }
                 PageSheetItem.History -> close { val _ = present(HISTORY_SHEET) }
+                PageSheetItem.Downloads -> close { val _ = present(DOWNLOADS_SHEET) }
                 PageSheetItem.ReadingList -> close { val _ = present(READING_LIST_SHEET) }
                 PageSheetItem.Favorites -> close { val _ = present(FAVORITES_SHEET) }
                 PageSheetItem.Settings -> close { val _ = present(SETTINGS_SHEET) }
