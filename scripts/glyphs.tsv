@@ -117,7 +117,8 @@ showItems	eye	own(eye)	-	-	908	58	-
 desktopSite	desktopcomputer	own(desktop)	-	-	792	-	-
 privacyReport	checkmark.shield	own(shield)	-	-	672	53	-
 cookieBanners	bubble.left.and.exclamationmark.bubble.right	own(warning)	-	-	955	54	-
-microphone	mic	mic	-	-	711	50	-
+microphone	mic	own(mic)	-	-	711	50	-
+dictating	mic.fill	own(mic_full)	-	-	711	50	-
 location	location	near_me	-	-	629	53	-
 darkPage	moon.fill	dark_mode+	-	-	672	-	-
 lightPage	sun.max.fill	light_mode+	-	-	719	-	-

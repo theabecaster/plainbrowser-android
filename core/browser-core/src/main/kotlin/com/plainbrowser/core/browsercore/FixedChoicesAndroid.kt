@@ -479,6 +479,11 @@ val FixedChoices.launchWindows get() = 25
 /** An answer of Android's that comes sooner is its own: no person reads and taps so fast. On emulators a silent one was over in 17 to 73 ms. */
 val FixedChoices.androidQuestionShortest get() = 300.milliseconds
 
+/** The phone's recogniser says what languages it has, or nothing at all. After this long the microphone goes by what is known: a tap on it finds out. */
+val FixedChoices.dictationAnswerWait get() = 2.seconds
+/** A download of a language that says nothing for so long may have died unheard: a tap may ask for it again. One that still runs is not loaded twice, for Android then knows of it. */
+val FixedChoices.dictationDownloadWait get() = 2.minutes
+
 // A file that a form may have brought is not asked for again, because Plain could only ask by GET.
 
 /** So long a form of the page itself keeps files back when nothing tells of its answer. A server that needs longer for a page is rare. */

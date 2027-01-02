@@ -40,7 +40,6 @@ PHONE = [
     ("a policy is their refusal", ACCESS, "if (phone.isRevokedByPolicy(feature)) return BLOCKED_BY_POLICY", ""),
     ("the camera's policy is not asked", ACCESS, "if (phone.isCameraOffByPolicy) BLOCKED_BY_POLICY else permission", "permission"),
     ("the phone's location switch is not asked", ACCESS, "it == ALLOWED && !phone.isLocationOn", "false"),
-    ("a recognizer out of reach is there", ACCESS, "!phone.seesRecognizer -> CANNOT_RUN_NOW", "false -> CANNOT_RUN_NOW"),
     ("a script does not win", ACCESS, "AccessState = scripted[feature] ?: withContext(turn) { read(feature, mayExplain) }", "AccessState = withContext(turn) { read(feature, mayExplain) }"),
     ("a commit that came after all is a failure", HOLD, "if (!isExpired) withTimeoutOrNull(rest) { working.join() }", ""),
     ("a commit whose end is unknown is called a failure", HOLD, "if (isExpired || hasEnded) {", "if (true) {"),

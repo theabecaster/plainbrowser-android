@@ -207,6 +207,8 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     PrivacyReport("checkmark.shield", R.drawable.glyph_privacy_report),
     CookieBanners("bubble.left.and.exclamationmark.bubble.right", R.drawable.glyph_cookie_banners),
     Microphone("mic", R.drawable.glyph_microphone),
+    /** The search field's microphone while it listens. */
+    Dictating("mic.fill", R.drawable.glyph_dictating),
     Location("location", R.drawable.glyph_location),
     /** The three page appearances, the same in the pill and in the menus. */
     DarkPage("moon.fill", R.drawable.glyph_dark_page),

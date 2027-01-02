@@ -49,6 +49,8 @@ class AddressFieldTest {
         override fun completed(completion: InlineCompletion) { asked += "go ${completion.url}" }
         override fun copied(address: String) { asked += "copy $address" }
         override fun closed() { asked += "close" }
+        override fun dictate() = Unit
+        override fun changedByHand() = Unit
     }
 
     private class Shown(val field: AddressField, val keys: InputConnection, val info: EditorInfo, val picture: () -> Bitmap) {

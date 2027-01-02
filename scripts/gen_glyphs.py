@@ -565,6 +565,12 @@ def ring(isFilled):
     return ([(dome, None, None)] if isFilled else []) + [(dome, LINE, None), (clapper, None if isFilled else LINE, None), ("M435,135A45,45 0 0 1 525,135", LINE, None)]
 
 
+def mic(isFilled):
+    """A microphone on its foot: a capsule in a cradle with straight ends, the stem and the foot's line."""
+    capsule = box(380, 150, 580, 570, 100)
+    return ([(capsule, None, None)] if isFilled else []) + [(capsule, LINE, None), ("M270,410V460A210,210 0 0 0 690,460V410M480,670V810M340,810H620", LINE, None)]
+
+
 def phones():
     """A band over the head that runs down around the pads, a full one at each end, leaning inwards."""
     return [("M215,755C95,520 110,130 480,130C850,130 865,520 745,755", LINE, None),
@@ -671,7 +677,7 @@ SIGNS = {
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(), "letter_i": lambda _: letter_i(),
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),
-    "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "phones": lambda _: phones(),
+    "bell": lambda _: ring(False), "bell_off": lambda _: slashed(ring(False)), "bell_off_full": lambda _: slashed(ring(True)), "mic": lambda _: mic(False), "mic_full": lambda _: mic(True), "phones": lambda _: phones(),
     "phones_disc": lambda _: phones_disc(), "up_down": lambda _: up_down(), "palette": lambda _: palette(), "pencil": pencil, "note": note,
     "sheet": lambda _: sheet(), "report": lambda _: report(), "zipped": lambda _: zipped(), "film": lambda _: film(), "music": lambda _: music(),
     "came": lambda _: stop("M480,307V653M346,519L480,653L614,519"),

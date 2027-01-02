@@ -258,6 +258,7 @@ app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Progress	the 
 app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	On and off, and waiting	the token screen of Plain Dev's debug build, in no build that a person gets
 app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensActivity.kt	Glass over cards, and over a page	the token screen of Plain Dev's debug build, in no build that a person gets
 app/src/devFullDebug/kotlin/com/plainbrowser/app/TokensViews.kt	 glyphs	the token screen of Plain Dev's debug build, in no build that a person gets
+platform/android/src/main/kotlin/com/plainbrowser/platform/android/OnPhoneSpeech.kt	Hant	the name of a script in a language tag
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Serif.kt	'wght' , 'opsz' 	the axes of a font file
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Curve.kt	Curve(, , , )	its numbers for a failed test
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/Motion.kt	Fade(, )	its numbers for a failed test

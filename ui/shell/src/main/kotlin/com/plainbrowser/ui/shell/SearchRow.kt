@@ -93,6 +93,8 @@ interface SearchSource {
     fun find(typed: String)
     /** Nothing is typed any more. */
     fun stop()
+    /** The field listens. What [untyped] has for somebody with nothing to do goes. */
+    fun listens() = Unit
     /** The field closed. */
     fun closed()
     /**

@@ -31,6 +31,9 @@ Lifecycle	LifecycleTests/forcedPeriodicWorkInAKilledProcess	M7.2	waits
 Lifecycle	LifecycleTests/oneRunUnderTheMemoryLimiter	F5.5	waits
 API 35	AndroidsQuestionOnThePhoneTest/aNoAndThenAYesForTheCamera	P3-15	on
 API 35	AndroidsQuestionOnThePhoneTest/whatTheSettingsTookAwayNeedsTheSettings	P3-15	on
+API 35	AndroidsQuestionOnThePhoneTest/theFieldsMicrophoneAsksAndListensAtOnce	P3-08	on
+API 35	AndroidsQuestionOnThePhoneTest/aLanguageThatIsMissingComesFirst	P3-08	on
+API 35	AndroidsQuestionOnThePhoneTest/aWindowMadeAnewKnowsItsMicrophone	P3-08	on
 API 35	Api35Tests/predictiveBack	A1.3	on
 API 35	Api35Tests/haptics	P3-07	on
 API 35	Api35Tests/passkeys	O1.1	waits

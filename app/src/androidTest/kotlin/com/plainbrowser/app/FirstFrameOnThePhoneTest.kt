@@ -18,17 +18,18 @@ class FirstFrameOnThePhoneTest {
 
     @After fun end() = onMain {
         app.services.browserAsked = null
+        app.services.speechAsked = null
         for (window in windows.store.windows) (windows.live(window.id) as BrowserActivity?)?.finishAndRemoveTask()
     }
 
     /**
      * The engine loads a library, and Android's linker lets nobody else in meanwhile: a main thread that starts a thread of its own in its first frame, as every
-     * window does, then waited 9 ms for it on a Pixel.
+     * window does, then waited 9 ms for it on a Pixel. The recogniser is another process.
      */
-    @Test fun nobodyAsksForTheEngineBeforeTheFirstFrame() {
+    @Test fun nobodyAsksForTheEngineOrTheRecogniserBeforeTheFirstFrame() {
         var isDrawn = false
         val early = mutableListOf<String>()
-        var asked = 0
+        val asked = mutableSetOf<String>()
         val watch = object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
                 // Told before the first view draws: the frame is over when the next one begins, and this runs ahead of the window's own.
@@ -41,14 +42,16 @@ class FirstFrameOnThePhoneTest {
             override fun onActivityDestroyed(activity: Activity) = Unit
         }
         onMain {
-            app.services.browserAsked = {
-                asked++
-                if (!isDrawn) early += Throwable().stackTrace.drop(2).take(4).joinToString(" < ") { "${it.fileName}:${it.lineNumber}" }
+            fun asks(what: String) {
+                asked += what
+                if (!isDrawn) early += what + Throwable().stackTrace.drop(3).take(4).joinToString(" < ") { " ${it.fileName}:${it.lineNumber}" }
             }
+            app.services.browserAsked = { asks("engine") }
+            app.services.speechAsked = { asks("recogniser") }
         }
         app.registerActivityLifecycleCallbacks(watch)
         try { launch() } finally { app.unregisterActivityLifecycleCallbacks(watch) }
-        eventually("the engine is asked for after it") { true.takeIf { asked > 0 } }
+        eventually("both are asked for after it") { true.takeIf { asked.size == 2 } }
         onMain {
             assertTrue("a frame was drawn", isDrawn)
             assertEquals("asked before the first frame", emptyList<String>(), early.toList())

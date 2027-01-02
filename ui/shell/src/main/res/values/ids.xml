@@ -26,6 +26,7 @@
     <item name="findNext" type="id" />
     <item name="findPrevious" type="id" />
     <item name="fieldCopy" type="id" />
+    <item name="fieldMic" type="id" />
     <item name="pageAppearanceSuggestion" type="id" />
     <item name="pageAppearanceNoThanks" type="id" />
     <item name="pageAppearanceTurnOn" type="id" />

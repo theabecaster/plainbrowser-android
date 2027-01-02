@@ -95,6 +95,7 @@ import com.plainbrowser.platform.android.phoneNotesFolder
 import com.plainbrowser.platform.android.releaseMemoryWhenAsked
 import com.plainbrowser.platform.android.reminderFile
 import com.plainbrowser.platform.android.storeFolder
+import com.plainbrowser.platform.android.AndroidSpeech
 import com.plainbrowser.platform.android.systemAccess
 import com.plainbrowser.platform.android.tabPictureFolder
 import com.plainbrowser.platform.android.tabStateFolder
@@ -377,6 +378,12 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     /** Made for the first page that asks: it listens to the network from then on. */
     internal val access by lazy(LazyThreadSafetyMode.NONE) { systemAccess(context, accessOfBuild(main)) }
 
+    /** One for all windows: one of them listens at a time. */
+    internal val speech by lazy(LazyThreadSafetyMode.NONE) {
+        speechAsked?.invoke()
+        speechOfBuild { AndroidSpeech(context, main) }
+    }
+
     /** Each window reads it again when it is used. */
     internal val defaultBrowser by lazy(LazyThreadSafetyMode.NONE) { DefaultBrowser(context) }
     /** Plain can be made the browser, and is not. */
@@ -592,6 +599,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** A test's ear: who asks for the engine, and when. */
     internal var browserAsked: (() -> Unit)? = null
+    /** And for the recogniser, the first time. */
+    internal var speechAsked: (() -> Unit)? = null
 
     /** For a window alone, on the main thread after its first frame. A push, a worker or a widget never asks. */
     fun browser(): BrowserServices {

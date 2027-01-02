@@ -119,6 +119,16 @@ class WindowSearchTests {
         assertEquals(emptyList<SearchRow>(), search.untyped)
     }
 
+    @Test fun theReminderGoesAsTheFieldListens() {
+        search.opened(comesBack = false)
+        asked.clear()
+        search.listens()
+        assertEquals(emptyList<SearchRow>(), search.untyped)
+        assertEquals("the field is told, once", listOf("other rows"), asked.toList())
+        search.listens()
+        assertEquals(1, asked.size)
+    }
+
     /** Its view goes, and the next one shows the same rows. */
     @Test fun theReminderOutlivesTheViewOfItsField() {
         search.opened(comesBack = false)

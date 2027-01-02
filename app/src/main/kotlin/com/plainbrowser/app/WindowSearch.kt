@@ -213,6 +213,12 @@ internal class WindowSearch(
 
     private fun tell() { answer(FoundRows(typed ?: return, matches, pages ?: return)) }
 
+    override fun listens() {
+        if (reminder?.row == null) return
+        reminder.over()
+        places.untypedChanged()
+    }
+
     override fun stop() {
         val wasTyped = typed != null
         forget()

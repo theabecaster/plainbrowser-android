@@ -94,18 +94,6 @@ class SystemAccessOnThePhoneTests {
         }
     }
 
-    /** Fails without the `<queries>` entry of this module's manifest. */
-    @Test fun theRecognizerIsSeen() {
-        val phone = AndroidPhone(context)
-        assumeTrue("the phone has a recognizer of its own", phone.hasOnDeviceRecognizer)
-        assertTrue(phone.seesRecognizer)
-    }
-
-    @Test fun aPhoneWithoutARecognizerSaysSo() {
-        assumeTrue(!AndroidPhone(context).hasOnDeviceRecognizer)
-        assertEquals(NO_RECOGNIZER, state(DICTATION))
-    }
-
     /** Android has this permission since 17. Before there is nothing to ask. */
     @Test fun theLocalNetworkIsOpenBeforeAndroid17() = assertEquals(if (Build.VERSION.SDK_INT >= 37) NEVER_ASKED else ALLOWED, state(LOCAL_NETWORK))
 

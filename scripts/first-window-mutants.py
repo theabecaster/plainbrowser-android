@@ -47,6 +47,8 @@ CORE = [
     ("core: cover: a sheet of ours covers", COVER, "isPaused && !isUnderOurSheet", "isPaused"),
     ("core: cover: a pause does not cover", COVER, "|| isPaused && !isUnderOurSheet", ""),
     ("core: cover: the app chosen in a sheet of ours shows the page", COVER, "|| isStopped ||", "||"),
+    ("core: cover: a sheet that was never seen counts for the next", COVER, "if (!isPaused) isUnderOurSheet = false", "Unit"),
+    ("core: cover: the answer covers before the way back", COVER, "if (!isPaused) isUnderOurSheet = false", "isUnderOurSheet = false; update()"),
     ("core: cover: a sheet of ours counts for ever", COVER, "        isUnderOurSheet = false\n", ""),
     ("core: cover: the way back over a sheet leaves it", COVER, "        become(Word.None)\n    }\n\n    private fun become", "        update()\n    }\n\n    private fun become"),
     ("core: a private window saves its field", MEMORY, "if (isPrivate != false) return SavedWindow(id, isPrivate = true)", ""),

@@ -67,6 +67,9 @@ class RecentsCover(private val after: (Duration, () -> Unit) -> Unit, private va
     /** Plain opens a sheet of the system's over its own window: Share, the question for a PIN. The page behind it stays, as on the iPhone, until the next [resumed]. */
     fun ourSheetOpens() { isUnderOurSheet = true }
 
+    /** Its answer came. Android may give one without showing anything, and then no [resumed] follows. */
+    fun ourSheetIsOver() { if (!isPaused) isUnderOurSheet = false }
+
     fun paused() {
         isPaused = true
         update()

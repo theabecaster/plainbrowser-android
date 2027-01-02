@@ -2,18 +2,16 @@ package com.plainbrowser.platform.android
 
 import com.plainbrowser.platform.android.AccessState.ALLOWED
 import com.plainbrowser.platform.android.AccessState.BLOCKED_BY_POLICY
-import com.plainbrowser.platform.android.AccessState.CANNOT_RUN_NOW
 import com.plainbrowser.platform.android.AccessState.DENIED
 import com.plainbrowser.platform.android.AccessState.DENIED_FOR_GOOD
 import com.plainbrowser.platform.android.AccessState.NEVER_ASKED
-import com.plainbrowser.platform.android.AccessState.NO_RECOGNIZER
 import com.plainbrowser.platform.android.AccessState.SWITCHED_OFF
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What Plain needs from the phone and somebody can switch off (docs/plan/01, DA-052). */
-enum class SystemFeature { CAMERA, MICROPHONE, LOCATION, SAVING_PICTURES, NETWORK, LOCAL_NETWORK, DICTATION, NOTIFICATIONS }
+enum class SystemFeature { CAMERA, MICROPHONE, LOCATION, SAVING_PICTURES, NETWORK, LOCAL_NETWORK, NOTIFICATIONS }
 
 /** What Android lets Plain do with a feature right now. The words and what Plain offers are the shell's. */
 enum class AccessState {
@@ -27,10 +25,6 @@ enum class AccessState {
     BLOCKED_BY_POLICY,
     /** Location is off for the whole phone. */
     SWITCHED_OFF,
-    /** The phone has no recognizer that keeps speech on it. */
-    NO_RECOGNIZER,
-    /** It has one, and Plain cannot reach it now. */
-    CANNOT_RUN_NOW,
 }
 
 /** The phone, as [SystemAccess] asks it. [AndroidPhone] is the real one. */
@@ -42,8 +36,6 @@ internal interface AccessPhone {
     val isLocationOn: Boolean
     /** Android keeps the network from Plain, not: there is none. */
     val isNetworkClosed: Boolean
-    val hasOnDeviceRecognizer: Boolean
-    val seesRecognizer: Boolean
 }
 
 /**
@@ -91,11 +83,6 @@ class SystemAccess internal constructor(
         // Adding a picture of our own to the gallery needs no permission. Only a write that fails brings a notice.
         SystemFeature.SAVING_PICTURES -> ALLOWED
         SystemFeature.NETWORK -> if (phone.isNetworkClosed) DENIED else ALLOWED
-        SystemFeature.DICTATION -> when {
-            !phone.hasOnDeviceRecognizer -> NO_RECOGNIZER
-            !phone.seesRecognizer -> CANNOT_RUN_NOW
-            else -> permission(SystemFeature.MICROPHONE, mayExplain, learned)
-        }
     }
 
     private fun permission(feature: SystemFeature, mayExplain: Boolean, learned: List<(SystemFeature) -> String>): AccessState {

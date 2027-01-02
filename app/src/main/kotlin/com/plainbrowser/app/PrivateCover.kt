@@ -23,13 +23,14 @@ import com.plainbrowser.ui.designsystem.withPrivateLook
  * The cover over a private window while Recents shows it. [rule] says when; here it is put over the whole window, and the keyboard and the window's own
  * dialogs go with it, for each of them is a window of its own that Recents shows too.
  */
-internal class PrivateCover(private val activity: BrowserActivity) {
+internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] has turned. */ private val turned: () -> Unit) {
     private val decor get() = activity.window.decorView as ViewGroup
     val rule = RecentsCover({ time, act -> decor.postDelayed(act, time.inWholeMilliseconds) }) { turn() }
 
     private var isPrivate = false
     private var view: PrivateCoverView? = null
-    private var isUp = false
+    var isUp = false
+        private set
 
     private val word = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -75,6 +76,7 @@ internal class PrivateCover(private val activity: BrowserActivity) {
         val now = rule.isUp && isPrivate
         if (now == isUp) return
         isUp = now
+        turned()
         // The picture of a crossfade may be a private page's, and lies over everything.
         MotionPolicy.holdCrossfades(Motion.privateShieldLeaving)
         if (now) {

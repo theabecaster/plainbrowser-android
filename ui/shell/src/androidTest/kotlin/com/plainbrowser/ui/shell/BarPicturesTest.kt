@@ -32,7 +32,10 @@ import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.SiteSettingsItem
 import com.plainbrowser.core.browsercore.WindowMemory
+import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.PlainMenu
+import com.plainbrowser.ui.designsystem.Toast
+import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
 import org.junit.Assert.assertTrue
@@ -95,6 +98,38 @@ class BarPicturesTest {
             window.picture().keep("screen-$name-${if (isDone) "done" else "asks"}")
         }
     }) {}
+
+    // The microphone at rest, as it listens, and with the words it has heard.
+    @Test fun microphone() = dictating("mic")
+    @Test fun microphoneByNight() = dictating("mic-night", isDark = true)
+    @Test fun microphonePrivate() = dictating("mic-private", isDark = true, isPrivate = true)
+    @Test fun microphoneLargeText() = dictating("mic-large-text", fontScale = 2f)
+    @Test fun microphoneMirrored() = dictating("mic-arabic", language = "ar")
+    @Test fun microphoneInHigherContrast() = inHigherContrast { dictating("mic-contrast") }
+    /** What a tap says while the language is on its way, over the field. */
+    @Test fun microphoneWhoseLanguageComes() {
+        for ((name, language, size) in listOf(Triple("mic-comes", "en", 1f), Triple("mic-comes-spanish", "es", 1f), Triple("mic-comes-spanish-large-text", "es", 2f))) screen(name, fontScale = size, language = language, typed = "") { screen ->
+            val own = Locale.forLanguageTag(language)
+            screen.say(Toast(screen.context.getString(Words.string.s_dictation_languagecomes_d9228032, own.getDisplayLanguage(own)), stay = Toast.Stay.UntilTouched), isFailure = true)
+        }
+    }
+    private fun dictating(name: String, isDark: Boolean = false, isPrivate: Boolean = false, fontScale: Float = 1f, language: String = "en") {
+        val ear = Ear()
+        screen(name, isDark = isDark, isPrivate = isPrivate, fontScale = fontScale, language = language, typed = "", then = { screen, window ->
+            val steps = listOf<Pair<String, () -> Unit>>(
+                "listens" to { val _ = screen.findViewById<View>(R.id.fieldMic).performClick() }, "heard" to { ear.to!!.heard("plain browser", endsUtterance = false) },
+                "stopped" to { val _ = screen.findViewById<View>(R.id.fieldMic).performClick() },
+            )
+            for ((step, act) in steps) {
+                onMain(act)
+                frames(60)
+                window.picture().keep("screen-$name-$step")
+            }
+        }) { screen ->
+            screen.hears(ear)
+            screen.dictation?.look()
+        }
+    }
 
     // Beside the iPhone's focus-1-start-focus.png: its favorites and its recent pages.
     @Test fun fieldUntyped() = untyped("field-untyped")

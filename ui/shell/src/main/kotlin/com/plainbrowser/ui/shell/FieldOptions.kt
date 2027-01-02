@@ -20,11 +20,13 @@ import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.SearchGround
+import com.plainbrowser.ui.designsystem.ToggleCircleButton
 import com.plainbrowser.ui.designsystem.ViewStage
 import com.plainbrowser.ui.designsystem.crossfade
 import com.plainbrowser.ui.designsystem.followLook
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 /**
  * The search field's trailing end (`FieldOptions.swift`): each option is always the same button in the same place, so a change is only one of what shows
@@ -38,7 +40,7 @@ internal class FieldOptions(context: Context, private val fieldHeight: Double, p
     private val motion = FieldOptionsMotion()
     private val driver = CurveDriver()
     private val stage = ViewStage(this)
-    private val buttons = mutableMapOf<FieldOption, FieldOptionButton>()
+    private val buttons = mutableMapOf<FieldOption, View>()
 
     /** What shows once all is at rest, from the trailing end inward. */
     val shown get() = motion.shown
@@ -48,36 +50,75 @@ internal class FieldOptions(context: Context, private val fieldHeight: Double, p
 
     init { clipChildren = false }
 
+    private val copy by lazy(LazyThreadSafetyMode.NONE) { FieldOptionButton(context, Glyph.CopyLink, isAccent = true, fieldHeight) }
+    private val mic by lazy(LazyThreadSafetyMode.NONE) {
+        val side = FieldOptionsMotion.side(resources.configuration.fontScale.toDouble(), fieldHeight)
+        ToggleCircleButton(context, Glyph.Microphone, Glyph.Dictating, GlyphSize.inDisc(FieldOptionsMotion.glyph(side).toFloat()), side.toFloat()).apply { offColor = SearchGround.sign }
+    }
+
     private fun button(option: FieldOption) = buttons.getOrPut(option) {
-        val (glyph, name) = when (option) {
-            FieldOption.Copy -> Glyph.CopyLink to Words.string.s_copy_link_724e78a3
-            FieldOption.Clear -> Glyph.Dismiss to Words.string.s_clear_text_b0470df9
-            FieldOption.Mic -> error("it comes with dictation")
+        val (button, id, name) = when (option) {
+            FieldOption.Copy -> Triple(copy, R.id.fieldCopy, Words.string.s_copy_link_724e78a3)
+            FieldOption.Clear -> Triple(FieldOptionButton(context, Glyph.Dismiss, isAccent = false, fieldHeight), R.id.fieldClear, Words.string.s_clear_text_b0470df9)
+            FieldOption.Mic -> Triple(mic, R.id.fieldMic, Words.string.s_dictate_0b7004c8)
         }
-        FieldOptionButton(context, glyph, option == FieldOption.Copy, fieldHeight).also {
-            it.id = when (option) {
-                FieldOption.Copy -> R.id.fieldCopy
-                FieldOption.Clear -> R.id.fieldClear
-                FieldOption.Mic -> NO_ID
-            }
+        button.also {
+            it.id = id
             it.contentDescription = context.getString(name)
-            it.setOnClickListener { pressed(option) }
+            if (option == FieldOption.Mic) nameMicrophone()
+            it.setOnClickListener { if (option in motion.shown) pressed(option) }
             addView(it)
         }
     }
 
-    /** @param animates while the field is seen; else it is simply so */
-    fun show(next: List<FieldOption>, animates: Boolean) {
+    private var listens = false
+    private var comes = false
+
+    /** Its name says what a tap does, so "selected" would say it twice. */
+    private fun nameMicrophone() {
+        mic.isSelected = false
+        mic.contentDescription = context.getString(if (listens) Words.string.s_stop_dictation_bf399ffa else Words.string.s_dictate_0b7004c8)
+        mic.stateDescription = if (comes) context.getString(Words.string.s_dictation_downloading_fc23b332) else null
+    }
+
+    /**
+     * The microphone as it is now. Each letter that is typed asks: one that is as before costs nothing, and one that nobody has seen yet is not made.
+     *
+     * @param comes its language is on its way to the phone
+     * @return how long whatever takes its place waits, so that it is seen to turn off first
+     */
+    fun showMicrophone(listens: Boolean, comes: Boolean, animates: Boolean): Double {
+        if (listens == this.listens && comes == this.comes) return 0.0
+        this.listens = listens
+        this.comes = comes
+        if (!listens && FieldOption.Mic !in buttons) return 0.0
+        val moves = animates && isShown && FieldOption.Mic in motion.shown
+        val _ = button(FieldOption.Mic)
+        val wasOn = mic.isOn
+        mic.setOn(listens, moves)
+        nameMicrophone()
+        return if (wasOn && !listens && moves) (if (MotionPolicy.reduces) Motion.crossfadeDuration else Motion.optionTurn.duration - Motion.stepFadeOut).toDouble(DurationUnit.SECONDS) else 0.0
+    }
+
+    fun nudgeMicrophone() { if (FieldOption.Mic in motion.shown && mic.isOn) mic.nudge() }
+
+    /**
+     * @param animates while the field is seen; else it is simply so
+     * @param after what leaves waits for so many seconds
+     */
+    fun show(next: List<FieldOption>, animates: Boolean, after: Double = 0.0) {
         if (next == motion.shown) return
         for (option in next) button(option)
+        // One on its way out is still seen, and takes no finger from the one that comes.
+        for ((option, button) in buttons) button.isClickable = option in next
         if (!animates || !isShown) {
             driver.stop()
             motion.show(next)
             place()
-        } else if (MotionPolicy.reduces && next.any { it in motion.shown }) {
+        } else if (MotionPolicy.reduces && after == 0.0 && next.any { it in motion.shown }) {
             crossfade { show(next, animates = false) }
         } else {
-            val whole = motion.change(next)
+            val whole = motion.change(next, after)
             driver.run(whole.seconds, Curve.Linear, stage) {
                 motion.at(it * whole)
                 place()
@@ -87,7 +128,7 @@ internal class FieldOptions(context: Context, private val fieldHeight: Double, p
     }
 
     fun showCopied(isCopied: Boolean, animates: Boolean) {
-        val copy = button(FieldOption.Copy)
+        val _ = button(FieldOption.Copy)
         copy.contentDescription = context.getString(if (isCopied) Words.string.s_copied_8d525e5f else Words.string.s_copy_link_724e78a3)
         val glyph = if (isCopied) Glyph.Copied else Glyph.CopyLink
         if (copy.glyph == glyph) return

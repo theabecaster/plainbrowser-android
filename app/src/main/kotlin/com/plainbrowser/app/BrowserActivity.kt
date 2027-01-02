@@ -69,6 +69,7 @@ import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.browsercore.TabWindow
 import com.plainbrowser.core.browsercore.WindowID
 import com.plainbrowser.core.browsercore.WindowValues
+import com.plainbrowser.core.browsercore.appLanguage
 import com.plainbrowser.core.browsercore.canReopen
 import com.plainbrowser.core.browsercore.chromeState
 import com.plainbrowser.core.browsercore.openerOf
@@ -120,10 +121,12 @@ import com.plainbrowser.ui.feature.sheets.settingsSheet
 import com.plainbrowser.ui.shell.BrowserActions
 import com.plainbrowser.ui.shell.BrowserScreen
 import com.plainbrowser.ui.shell.DOWNLOADS_SHEET
+import com.plainbrowser.ui.shell.DictationNotice
 import com.plainbrowser.ui.shell.DidYouMeanView
 import com.plainbrowser.ui.shell.FAVORITES_SHEET
 import com.plainbrowser.ui.shell.FeatureSheet
 import com.plainbrowser.ui.shell.FeatureSheets
+import com.plainbrowser.ui.shell.FieldDictation
 import com.plainbrowser.ui.shell.HISTORY_SHEET
 import com.plainbrowser.ui.shell.PRIVACY_REPORT_SHEET
 import com.plainbrowser.ui.shell.PageArea
@@ -136,6 +139,7 @@ import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
 import com.plainbrowser.ui.shell.TabCloses
 import com.plainbrowser.ui.shell.WindowReader
+import java.util.Locale
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.time.Clock
@@ -170,7 +174,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val decor = window.decorView
         decor.viewTreeObserver.registerFrameCommitCallback { decor.post(act) }
     }
-    private val privateCover = PrivateCover(this)
+    private val privateCover = PrivateCover(this) { tellCover() }
     private var kept: PersistableBundle? = null
     private var isEndedByApp = false
     private var isPrivate = false
@@ -267,6 +271,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         services.prepareStates()
         engines?.isSeen = true
         tellSeen()
+        firstFrame.after { screen.dictation?.look() }
         // Somebody may have been in the settings.
         localNetwork = null
         localNetworkMayHaveChanged()
@@ -318,6 +323,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         privateCover.rule.topmost(isTopResumedActivity)
+        isTopmost = isTopResumedActivity
+        if (::screen.isInitialized) screen.dictation?.inUse(isTopmost)
         if (!isTopResumedActivity) {
             reminder.left()
             return windows.unused(id)
@@ -333,6 +340,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     }
 
     override fun onStop() {
+        // Plain may play sound unseen, and must not listen there.
+        screen.dictation?.stop()
         privateCover.rule.stopped()
         windows.left()
         windows.store.launchRecord(id, windows.isLoaded, isPrivate, state, watched?.state?.value?.security == PageSecurity.NotSecure, Clock.System.now())?.let { services.launchRecords.left(id, it) }
@@ -458,6 +467,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     // --- What it shows ---
 
     private fun show(isPrivate: Boolean) {
+        if (::screen.isInitialized) screen.dictation?.close()
         this.isPrivate = isPrivate
         values = windows.memory.values(id, isPrivate)
         screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet), features)
@@ -466,6 +476,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.fieldFocusChanged = ::tellKeys
         screen.reminderSightChanged = reminder::sightChanged
         screen.source = search
+        val shown = screen
+        // It asks services of Android's. A window made anew knows at once what the phone can do.
+        firstFrame.after {
+            if (shown !== screen || isDestroyed) return@after
+            val dictation = dictation(shown)
+            // First: an answer may come at once, to a field that is open.
+            shown.dictation = dictation
+            dictation.inUse(isTopmost)
+            dictation.look()
+        }
+        tellCover()
         screen.isUnderGallery = gallery.isOpen
         showBars()
         if (isPrivate) PageArea.showsPrivate(window)
@@ -879,18 +900,27 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** Android's own question. Returns when it is over. Unseen: Android answered by itself. */
     internal suspend fun askAndroid(permissions: List<String>): Asked {
         val watch = QuestionWatch(TimeSource.Monotonic, hasWindowFocus())
-        questionWatch = watch
-        val answer = services.phoneQuestions.answer(id) {
+        val answer = services.phoneQuestions.underSheet {
             phoneQuestion(it).launch(permissions.toTypedArray())
-            privateCover.rule.ourSheetOpens()
+            questionWatch = watch
         }
+        if (questionWatch === watch) questionWatch = null
         return if ((answer as? Awaited.Answer.Came)?.it != true) Asked.Nobody else if (watch.wasShown()) Asked.Shown else Asked.Unseen
     }
 
     /** What another app answers to [intent]. */
-    internal suspend fun answerOf(intent: Intent): Awaited.Answer<ActivityResult> = services.pickedFiles.answer(id) {
-        otherApp(it).launch(intent)
-        privateCover.rule.ourSheetOpens()
+    internal suspend fun answerOf(intent: Intent): Awaited.Answer<ActivityResult> = services.pickedFiles.underSheet { otherApp(it).launch(intent) }
+
+    /** What [launch] opens lies over the page until its answer, or until nobody waits for one: then the page is rather covered than seen. A second one while the place is taken opens nothing. */
+    private suspend fun <A : Any> Awaited<A>.underSheet(launch: (String) -> Unit): Awaited.Answer<A> {
+        var isOpen = false
+        return try {
+            answer(id) {
+                launch(it)
+                isOpen = true
+                privateCover.rule.ourSheetOpens()
+            }
+        } finally { if (isOpen) privateCover.rule.ourSheetIsOver() }
     }
 
     /** Why a page got nothing. False: it has no words, or its page is not on the screen. */
@@ -1236,6 +1266,42 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         else browser.corrections.typed(TypedLoad(tab, typed, address, there.isPrivate, there.state))
     }
 
+    // --- Dictation ---
+
+    private var isTopmost = false
+
+    private fun tellCover() { if (::screen.isInitialized) screen.veil(BrowserScreen.Veil.PrivateCover, privateCover.isUp) }
+
+    private fun dictation(of: BrowserScreen) = FieldDictation(
+        services.speech,
+        DictationAsk(
+            lifecycleScope, { services.access.state(SystemFeature.MICROPHONE, mayExplainMicrophone) }, { askAndroid(SystemFeature.MICROPHONE.permissions) },
+            { services.access.answered(SystemFeature.MICROPHONE, mayExplainMicrophone, wasShown = it) },
+        ),
+        of.dictationWindow(::tellDictation), { resources.configuration.locales[0] },
+    ) { wait, act ->
+        val item = Runnable(act)
+        of.postDelayed(item, wait.inWholeMilliseconds);
+        { of.removeCallbacks(item) }
+    }
+
+    private val mayExplainMicrophone get() = SystemFeature.MICROPHONE.permissions.any(::shouldShowRequestPermissionRationale)
+
+    private fun tellDictation(notice: DictationNotice) {
+        Signposter.event(Signposts.systemAccessNotice)
+        val words = when (notice) {
+            DictationNotice.Off -> getString(Words.string.s_microphone_is_off_for_plain_2613baba)
+            DictationNotice.Restricted -> getString(Words.string.s_microphone_is_restricted_63854409)
+            DictationNotice.Unavailable -> getString(Words.string.s_dictation_isnt_available_right_now_6afad296)
+            DictationNotice.LanguageComes -> getString(Words.string.s_dictation_languagecomes_d9228032, resources.configuration.locales[0].getDisplayLanguage(Locale.forLanguageTag(FixedChoices.appLanguage)))
+        }
+        val isOff = notice == DictationNotice.Off
+        val settings = Toast.Button(getString(Words.string.s_settings_74a883a0)).takeIf { isOff }
+        // A download is under way: the tap did something.
+        val haptic = if (notice == DictationNotice.LanguageComes) HapticKind.Tap else HapticKind.NothingThere
+        screen.say(Toast(words, button = settings, haptic = haptic, action = if (isOff) ::openOwnSettings else null), isFailure = true)
+    }
+
     // --- What the field finds ---
 
     private val search by lazy(LazyThreadSafetyMode.NONE) {
@@ -1548,6 +1614,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         engines?.leave(isForGood = isFinishing)
         window.decorView.viewTreeObserver.removeOnDrawListener(frames)
         windows.destroyed(this, id, isFinishing, isEndedByApp, isChangingConfigurations)
+        screen.dictation?.close()
         // Who still waits for a sheet to go would hold this window.
         screen.replaced()
         if (isFinishing) {

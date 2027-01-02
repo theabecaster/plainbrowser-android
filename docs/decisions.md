@@ -2534,3 +2534,22 @@ How `HeldPopups` works here:
 - **Two service accounts,** because Google Play's permission for a production draft is also the one to roll it out.
 - **The number comes before the build and is asked from no store:** the job that builds has no way to Google. Time and the tags make it rise, and the highest number of all tracks at Google Play is compared right before the upload. A build there without its tag stops every other one: the tags are all we know of what people have.
 - **The lint of the workflow is the sum of the file,** not a reader of YAML or a list of lines: each of those could be led around. A change has to be read again, and that is all a lint here can ask for.
+
+## 2027-01-01: Dictation in the search field (SH-016)
+
+- **Speech stays on the phone.** Plain uses `createOnDeviceSpeechRecognizer` alone. The other creator with `EXTRA_PREFER_OFFLINE` only wishes for that. A phone without a recogniser of its own, or whose recogniser
+  does not know Plain's language, has no microphone in the field. The call is marked as deprecated for an Android after 17; once a target needs another one, it must give the same promise.
+- **The recogniser says what it can do, and nothing else does.** It is made and asked after the window's first frame, as the field opens and closes and as Plain comes back, until the language is there. A recogniser that does not
+  answer within 2 s (`dictationAnswerWait`) counts as one that may work: the tap shows it.
+- **A language that is missing is downloaded with the first tap,** and no question comes with it: Android's question for the microphone comes with the first tap that can listen. A download may end without a word, so the
+  microphone never waits for its end: each look asks the phone again. One download of a language runs for all windows, and one that says nothing for 2 min (`dictationDownloadWait`) is given up.
+- **No open microphone without a stop button in sight:** a search that is pulled down, a sheet, a menu, a page's question and the private cover end it. Nor does one stay open while the person uses another window, though Plain is still seen. The shade
+  ends nothing. Android's question comes before anything listens, and an Allow listens once the window is back from it.
+- **An installed language of another region is taken before a download of the exact one.**
+- **Plain's clock ends it, not the recogniser's.** A recogniser ends after a pause and another one goes on, with the words kept (`DictationTranscript`). Two in a row that last no time end it.
+- **Each start has a recogniser of its own.** Android gives a late call of the session before to whatever listener the recogniser has by then, so the same one started again could hear old words as new.
+- **What a recogniser marks as over stays.** Android gives no times with its words, and a segment that begins with the words of the one before may be new speech: a word shown twice can be deleted.
+- **A call ends it.** Android gives an app silence while a call has the microphone, and no error; Plain sees the call by the audio mode. Another app that takes the microphone is not seen, and ends in the 8 s and the 30 s.
+- **Other sound goes low while Plain listens,** and not for a tap during a call. That it is taken from Plain ends nothing: the recogniser may ask for it itself.
+- **Leaving Plain ends it,** since Plain may play sound unseen. Android's question does not: an Allow listens at once, in the field that opens again if it closed.
+- **A question belongs to the tap that asked.** Once that tap is over, its question does not come and its answer opens nothing. What is typed after an Allow stays: from the window's return on, it ends the tap.

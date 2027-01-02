@@ -512,6 +512,18 @@
    "reason": "The word that goes into sentences such as \"Written on this %@\", where iOS puts iPhone or iPad (OQ-54)",
    "owner": "yes, 2026-12-28"
   },
+  "dictation.languageComes": {
+   "en": "Dictation works once %@ has downloaded",
+   "es": "El dictado funcionará cuando se descargue el %@",
+   "reason": "The phone's recogniser brings a language when it is asked to; iOS brings it by itself. The gap is the language's name in Plain's own language (plan 03, SH-016)",
+   "owner": "yes, 2026-12-31"
+  },
+  "dictation.downloading": {
+   "en": "Downloading",
+   "es": "Descargando",
+   "reason": "What TalkBack says of the microphone while its language comes (plan 03, SH-016)",
+   "owner": "yes, 2026-12-31"
+  },
   "engine.tooOld": {
    "en": "Plain needs a newer Android System WebView",
    "es": "Plain necesita una versión más nueva de Android System WebView",

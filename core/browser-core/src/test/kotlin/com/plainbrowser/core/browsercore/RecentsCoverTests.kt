@@ -210,6 +210,28 @@ class RecentsCoverTests {
         expect(cover.isUp, "the next one is not ours")
     }
 
+    /** Android may answer without showing anything, and then pauses nothing. */
+    @Test fun aSheetOfOursThatWasNeverSeen() {
+        cover.ourSheetOpens()
+        cover.ourSheetIsOver()
+        cover.topmost(false)
+        cover.paused()
+        expect(cover.isUp, "what comes next is not ours")
+    }
+
+    /** The answer comes before the way back, and the page stays in sight until then. */
+    @Test fun theAnswerOfASheetOfOursCoversNothing() {
+        cover.ourSheetOpens()
+        cover.topmost(false)
+        cover.paused()
+        cover.ourSheetIsOver()
+        pass(300)
+        cover.topmost(false)
+        expect(told.isEmpty(), "$told")
+        cover.resumed()
+        expect(told.isEmpty(), "$told")
+    }
+
     @Test fun recentsOverASheetOfOurs() {
         cover.ourSheetOpens()
         cover.topmost(false)

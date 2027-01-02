@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.privateProfilesPerProcess
 import com.plainbrowser.engine.web.EngineFactory
 import com.plainbrowser.platform.android.AccessState
+import com.plainbrowser.platform.android.OnPhoneSpeech
 import com.plainbrowser.platform.android.PhoneNetwork
 import com.plainbrowser.platform.android.SystemFeature
 import com.plainbrowser.ui.shell.MoreSheet
@@ -27,6 +28,8 @@ internal fun lookupOfBuild(real: (String) -> Boolean): (String) -> Boolean = rea
 /** And what the phone allows. */
 @Suppress("UNUSED_PARAMETER")
 internal fun accessOfBuild(scope: CoroutineScope): Map<SystemFeature, AccessState> = emptyMap()
+
+internal fun speechOfBuild(real: () -> OnPhoneSpeech): OnPhoneSpeech = real()
 
 /** And that More has a field behind it. */
 internal fun moreOfBuild(real: MoreSheet): MoreSheet = real

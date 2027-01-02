@@ -133,7 +133,7 @@ One Gradle module for each target of the iOS package. A JVM module has no Androi
   holds what a window shows and no store holds. `WindowState` alone writes what Android keeps of it: of a private window the id and the word "private".
 - **Tabs reach a screen as flows from `TabFlows`,** the one adapter over `TabStore`. A View follows one with `whileStarted`. A model of a screen, which names nothing of Android, follows its store itself from `load()` to `close()`.
 - **Compose stands in `PlainComposeHost`,** after the window's first frame, and its dialogs and popups in `PlainDialog` and `PlainPopup`. `sourceRules` checks this and the two rules above it.
-- **`SystemAccess` answers whether Plain may use the camera, the microphone, location, the network and dictation;** `-PlainSystemAccess` scripts it in a debug build.
+- **`SystemAccess` answers whether Plain may use the camera, the microphone, location and the network;** `-PlainSystemAccess` scripts it in a debug build.
 
 ## Where to read more
 

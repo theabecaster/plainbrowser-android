@@ -67,7 +67,7 @@
   },
   "what a page asks for": {
    "about": "The camera, the microphone, the location and files: Plain's question, Android's own, and the rows in Site Settings.",
-   "paths": ["app/src/main/**/PagePicker.kt", "app/src/main/**/Awaited.kt", "platform/android/src/main/**/CameraFiles.kt", "app/src/main/**/PagesOfTheShell.kt", "ui/shell/src/main/**/PagePrompts.kt", "ui/shell/src/main/**/PromptLine.kt",
+   "paths": ["app/src/main/**/PagePicker.kt", "app/src/main/**/Awaited.kt", "platform/android/src/main/**/CameraFiles.kt", "app/src/main/**/PagesOfTheShell.kt", "ui/shell/src/main/**/PagePrompts.kt", "ui/shell/src/main/**/PromptLine.kt", "app/src/main/**/DictationAsk.kt", "ui/shell/src/main/**/FieldDictation.kt",
     "engine/web/src/main/**/SitePermissions.kt", "engine/web/src/main/**/PageAsks.kt", "platform/android/src/main/**/SystemAccess*.kt"],
    "classes": ["PermissionTests"],
    "inside": ["scripts/androids-question-phone.sh", "scripts/questions-phone.sh"]

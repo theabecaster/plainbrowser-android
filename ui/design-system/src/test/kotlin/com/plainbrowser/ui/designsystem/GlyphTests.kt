@@ -25,7 +25,7 @@ class GlyphTests {
 
     @Test fun `the glyphs are the table's, which is the iPhone's set`() {
         assertEquals(rows.map { it.name.replaceFirstChar(Char::uppercase) to it.symbol }, Glyph.entries.map { it.name to it.symbol })
-        assertEquals(131, rows.size)
+        assertEquals(132, rows.size)
     }
 
     @Test fun `each symbol and each drawing has one meaning`() {
@@ -42,7 +42,7 @@ class GlyphTests {
     }
 
     @Test fun `a state is filled and its action is not`() {
-        for ((action, state) in listOf(Glyph.Mute to Glyph.Muted, Glyph.Pin to Glyph.Pinned, Glyph.PrivateBrowsing to Glyph.PrivateMark)) {
+        for ((action, state) in listOf(Glyph.Mute to Glyph.Muted, Glyph.Microphone to Glyph.Dictating, Glyph.Pin to Glyph.Pinned, Glyph.PrivateBrowsing to Glyph.PrivateMark)) {
             assertFalse(action.symbol.endsWith(".fill"))
             assertTrue(state.symbol.endsWith(".fill"))
             assertNotEquals(action.drawable(GlyphSize.Row), state.drawable(GlyphSize.Row))

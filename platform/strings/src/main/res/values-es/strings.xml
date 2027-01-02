@@ -390,7 +390,9 @@
     <string name="s_device_phone_0ab12e86">teléfono</string>
     <string name="s_device_tablet_0a81e53c">tableta</string>
     <string name="s_dictate_0b7004c8">Dictar</string>
+    <string name="s_dictation_downloading_fc23b332">Descargando</string>
     <string name="s_dictation_isnt_available_right_now_6afad296">El dictado no está disponible en este momento</string>
+    <string name="s_dictation_languagecomes_d9228032">El dictado funcionará cuando se descargue el %1$s</string>
     <string name="s_dictation_stopped_271fedb2">Dictado detenido</string>
     <string name="s_did_you_mean_485e81c7">¿Quisiste decir **%1$s**?</string>
     <string name="s_did_you_mean_68fe7217">Quizás quisiste decir</string>

@@ -3,12 +3,9 @@ package com.plainbrowser.platform.android
 import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.speech.RecognitionService
 import android.os.Build
-import android.speech.SpeechRecognizer
 import java.io.File
 import java.io.IOException
 
@@ -24,7 +21,7 @@ fun systemAccess(context: Context, scripted: Map<SystemFeature, AccessState> = e
 val SystemFeature.permissions: List<String>
     get() = when (this) {
         SystemFeature.CAMERA -> listOf(Manifest.permission.CAMERA)
-        SystemFeature.MICROPHONE, SystemFeature.DICTATION -> listOf(Manifest.permission.RECORD_AUDIO)
+        SystemFeature.MICROPHONE -> listOf(Manifest.permission.RECORD_AUDIO)
         SystemFeature.LOCATION -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         SystemFeature.LOCAL_NETWORK -> if (Build.VERSION.SDK_INT >= 37) listOf(Manifest.permission.ACCESS_LOCAL_NETWORK) else emptyList()
         SystemFeature.NOTIFICATIONS -> listOf(Manifest.permission.POST_NOTIFICATIONS)
@@ -46,12 +43,6 @@ internal class AndroidPhone(private val context: Context) : AccessPhone {
     override val isCameraOffByPolicy get() = context.getSystemService(DevicePolicyManager::class.java).getCameraDisabled(null)
 
     override val isLocationOn get() = context.getSystemService(LocationManager::class.java).isLocationEnabled
-
-    /** Deprecated for a later Android and right at target 37: the hint that replaces it is only a wish, and speech could leave the phone. */
-    @Suppress("DEPRECATION")
-    override val hasOnDeviceRecognizer get() = SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
-
-    override val seesRecognizer get() = context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0).isNotEmpty()
 }
 
 /** A line for each fact. One that cannot be read is empty: then Plain asks once more than it had to. */

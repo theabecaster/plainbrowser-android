@@ -32,6 +32,7 @@ import com.plainbrowser.core.browsercore.DuoLayout
 import com.plainbrowser.core.browsercore.FieldText
 import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryMenus
 import com.plainbrowser.core.browsercore.HistoryReach
@@ -96,6 +97,7 @@ import com.plainbrowser.ui.designsystem.isPrivateLook
 import com.plainbrowser.ui.designsystem.moveOrCrossfade
 import com.plainbrowser.ui.designsystem.opensMenusIn
 import com.plainbrowser.ui.designsystem.setTextStyle
+import java.util.EnumSet
 import java.util.UUID
 import kotlin.math.ceil
 import kotlin.math.hypot
@@ -759,12 +761,83 @@ class BrowserScreen(
     private inner class FieldActions : AddressFieldActions {
         override fun typed(text: String) = find(text)
         override fun entered(text: String) {
+            dictation?.stop()
             if (actions.goTo(text)) closeField()
         }
 
         override fun completed(completion: InlineCompletion) = pick(SearchRow.Suggested(AddressBarSuggestion.Page(completion.url, null, isFavorite = false)), completion.typed)
         override fun copied(address: String) = actions.copy(address)
         override fun closed() = dismiss(SearchSheet.Dismissal.Escape)
+        override fun dictate() {
+            val dictation = dictation ?: return
+            val listened = dictation.isListening
+            Signposter.event(Signposts.fieldOption, if (listened) Option.MicStop else Option.Mic)
+            dictation.tap()
+            if (listened) sayDictationStopped()
+        }
+        override fun changedByHand() { dictation?.stop() }
+    }
+
+    // --- Dictation ---
+
+    private enum class Option { Mic, MicStop, MicNudge, MicEnd }
+
+    /** Null: this window has none. It is made with [dictationWindow]. */
+    var dictation: FieldDictation? = null
+
+    /** @param tells says why a tap brings no listening, in words */
+    fun dictationWindow(tells: (DictationNotice) -> Unit) = object : DictationWindow {
+        override fun changed() {
+            if (dictation?.isListening == true) source?.listens()
+            followDictation()
+        }
+        override val showsStop get() = isFieldOpen && !isSheetOpen && !isMenuOpen && !isUnderGallery && veils.isEmpty() && field?.showsStop == true
+        override fun heard(text: String) { if (isFieldOpen) field?.heard(text) }
+        override fun tell(notice: DictationNotice) { if (isFieldOpen) tells(notice) }
+        override fun nudge() {
+            Signposter.event(Signposts.fieldOption, Option.MicNudge)
+            field?.options?.nudgeMicrophone()
+            Haptics.play(HapticKind.Tap)
+        }
+        override fun endedByItself() {
+            Signposter.event(Signposts.fieldOption, Option.MicEnd)
+            Haptics.play(HapticKind.Close)
+            sayDictationStopped()
+        }
+        override fun allowed() {
+            // As the tap found it: without the page's address.
+            if (!isFieldOpen && waiting == null && !isSheetOpen) {
+                values.address = null
+                openField(FieldText("", 0, 0))
+            }
+            if (!isFieldOpen) return dictation?.stop() ?: Unit
+            changed()
+            field?.run {
+                val _ = text.requestFocus()
+                windowInsetsController?.show(WindowInsets.Type.ime())
+            }
+        }
+    }
+
+    /** What lies over all of this screen, and is none of its own views. */
+    enum class Veil { PrivateCover, Question }
+
+    private val veils = EnumSet.noneOf(Veil::class.java)
+
+    fun veil(by: Veil, isUp: Boolean) {
+        val _ = if (isUp) veils.add(by) else veils.remove(by)
+        dictation?.lookAtStop()
+    }
+
+    /** The microphone that TalkBack stood on may be gone. */
+    private fun sayDictationStopped() = announce(context.getString(Words.string.s_dictation_stopped_271fedb2))
+
+    /** One that only comes waits until the field is at rest: nothing new moves in a field that moves. */
+    private fun followDictation() {
+        val field = field?.takeIf { isFieldOpen } ?: return
+        val next = dictation?.sign ?: Microphone.None
+        if (next == Microphone.Resting && field.microphone == Microphone.None && !isSearchWhole) return
+        field.show(next, dictation?.isLanguageComing == true)
     }
 
     // --- The rows under it ---
@@ -846,6 +919,7 @@ class BrowserScreen(
     }
 
     private fun pick(row: SearchRow, typed: String? = field?.text?.written?.let(::typed)) {
+        dictation?.stop()
         val source = source
         if (isFieldOpen && if (source == null) row.address?.let(actions::goTo) == true else source.pick(row, typed)) closeField()
     }
@@ -907,6 +981,7 @@ class BrowserScreen(
         endMorph(at)
         if (at == Morph.Open) {
             isSearchWhole = true
+            followDictation()
             untypedChanged()
         }
         if (at == Morph.Close) {
@@ -957,6 +1032,8 @@ class BrowserScreen(
     }
 
     private fun move(to: Double) {
+        // The stop button begins to go.
+        if (SearchSheetGeometry.fieldAlpha(to) < 1) dictation?.stop()
         way.jump(to)
         show(to)
     }
@@ -1052,7 +1129,12 @@ class BrowserScreen(
             takesTouches = true
             visibility = VISIBLE
         }
-        if (opens) source?.opened(comesBack)
+        if (opens) {
+            source?.opened(comesBack)
+            // What is known by now is there from the first frame on.
+            field.show(dictation?.sign ?: Microphone.None, dictation?.isLanguageComing == true, animates = false)
+            dictation?.look()
+        }
         field.open(with, page.address.takeIf { page.query == null && !isFresh }, bar.pill.takeTouched())
         search?.underRows = underRows
         find(with.text)
@@ -1077,6 +1159,8 @@ class BrowserScreen(
     private fun closeField(animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
         values.isFreshSearch = false
         val field = field?.takeIf { isFieldOpen } ?: return
+        // While the field is there to show it.
+        dictation?.closes()
         // A finger that has not moved yet has nothing any more either.
         pull.drop()
         letGo(Drag.Closed)
@@ -1091,6 +1175,7 @@ class BrowserScreen(
         Signposter.end(Signposts.suggestionsShown, finding, Finding.Cancelled)
         finding = Interval.None
         source?.closed()
+        dictation?.look()
         val _ = fieldCover?.lift()
         fieldCover = null
         // Nor what was kept of it when the window was left with it open.
@@ -1131,6 +1216,7 @@ class BrowserScreen(
             if (field == value) return
             field = value
             lookAtReminder()
+            dictation?.lookAtStop()
             if (!value) return nextToast()
             find.finish()
             if (lazyToast.isInitialized()) toast.hide(animated = false)
@@ -1283,6 +1369,7 @@ class BrowserScreen(
     private val hasCover get() = isSheetOpen || isFieldOpen || isMenuOpen
     private val isCovered get() = hasCover || isLabelShown
     private fun coversChanged() {
+        dictation?.lookAtStop()
         if (isLabelShown && (isMenuOpen || isFieldOpen && !isLabelOfSheet || isSheetOpen != isLabelOfSheet)) return dropLabel()
         if (isCovered) hideSuggestion()
         coverChanged?.invoke(isCovered)
@@ -1369,6 +1456,7 @@ class BrowserScreen(
 
     /** The one way in for every sheet. */
     private fun rise(sheet: PlainSheet) {
+        dictation?.stop()
         // Else it would lie over the sheet.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         dropLabel()

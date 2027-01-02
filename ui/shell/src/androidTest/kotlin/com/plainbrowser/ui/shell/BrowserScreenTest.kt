@@ -64,6 +64,7 @@ import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.Found
 import com.plainbrowser.engine.web.PageFinds
 import com.plainbrowser.engine.web.PageSearch
+import com.plainbrowser.platform.android.SpeechAnswer
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.GlassView
@@ -1166,6 +1167,165 @@ class BrowserScreenTest {
         onMain { source.untyped = listOf(SearchRow.DefaultBrowser(isDone = true)); screen.untypedChanged() }
         frames(3)
         assertEquals(false to false, onMain { screen.list.shown.any { it is SearchRow.DefaultBrowser } to screen.showsReminder })
+    }
+
+    // --- Dictation ---
+
+    private val BrowserScreen.mic get() = findViewById<View>(R.id.fieldMic)?.takeIf { it.visibility == View.VISIBLE }?.contentDescription
+
+    private fun dictating(test: (BrowserScreen, Ear) -> Unit) = finding { screen, _ ->
+        val ear = Ear()
+        onMain { screen.hears(ear) { asked += "told $it" }; screen.dictation?.look(); screen.field.setText("") }
+        eventually("the microphone", "Dictate") { screen.mic }
+        screen.press(R.id.fieldMic)
+        eventually("it listens", true to "Stop Dictation") { (ear.to != null) to screen.mic }
+        onMain { asked.clear() }
+        test(screen, ear)
+    }
+
+    @Test
+    fun whatIsHeardIsSearchedAsItComesAndStaysWhenATapEndsIt() = dictating { screen, ear ->
+        onMain { ear.to?.heard("heron", endsUtterance = false) }
+        eventually("its rows", listOf("find heron") to true) { asked.toList() to screen.list.shown.isNotEmpty() }
+        screen.press(R.id.fieldMic)
+        eventually("the microphone has gone", null) { screen.mic }
+        onMain {
+            assertNull("nothing listens", ear.to)
+            assertEquals("heron", "${screen.field.text}")
+            assertTrue("the keys", screen.isFieldFocused)
+        }
+    }
+
+    /** Whatever the person does instead. */
+    @Test
+    fun aLetterARowAndAClosedSearchEndIt() {
+        for ((name, act) in listOf<Pair<String, (BrowserScreen) -> Unit>>(
+            "a letter" to { instrumentation.sendStringSync("s") },
+            "Return" to { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER) },
+            "a row" to { screen -> onMain { screen.list.let { (it.getChildAt(0) as ViewGroup).getChildAt(1) }.performClick() } },
+            "Cancel" to { screen -> screen.press(R.id.searchClose) },
+        )) dictating { screen, ear ->
+            onMain { ear.to?.heard("her", endsUtterance = false) }
+            eventually("its rows", true) { screen.list.shown.isNotEmpty() }
+            act(screen)
+            eventually("$name ends it", null) { ear.to }
+            assertEquals("$name: nobody is told", emptyList<String>(), onMain { asked.filter { it.startsWith("told") } })
+        }
+    }
+
+    /** The question closed the field, and the page has an address: that one would bring Copy, and no stop button. */
+    @Test
+    fun anAllowListensInTheEmptyFieldThatAskedForIt() = inScreen { screen, _ ->
+        val ear = Ear()
+        lateinit var allow: () -> Unit
+        onMain {
+            screen.source = Source(screen)
+            screen.show(ChromeState(hasTab = true), page)
+            screen.hears(ear, { question, answer ->
+                check(question.mayCome())
+                allow = {
+                    question.isOver()
+                    answer(DictationDoor.Verdict.Allowed)
+                }
+            }) { asked += "told $it" }
+            screen.dictation?.look()
+            val _ = screen.focusField()
+            screen.field.setText("")
+        }
+        eventually("the microphone", "Dictate") { screen.mic }
+        screen.press(R.id.fieldMic)
+        onMain { val _ = screen.back() }
+        eventually("closed", false) { screen.isFieldShown }
+        onMain {
+            assertNull(ear.to)
+            allow()
+            assertEquals("", "${screen.field.text}")
+            assertEquals("its stop button, from the first frame on", "Stop Dictation", screen.mic)
+            assertNotNull("it listens", ear.to)
+        }
+    }
+
+    /** Nobody could end it there. */
+    @Test
+    fun whatLiesOverTheStopButtonEndsIt() {
+        var goes = {}
+        for ((name, comes) in listOf<Pair<String, (BrowserScreen) -> Unit>>(
+            "the private cover" to { screen -> screen.veil(BrowserScreen.Veil.PrivateCover, isUp = true); goes = { screen.veil(BrowserScreen.Veil.PrivateCover, isUp = false) } },
+            "a page's question" to { screen -> goes = PagePrompts({ screen }) { true }.says(null, "Hello") {} },
+            "the gallery" to { screen -> screen.isUnderGallery = true; goes = { screen.isUnderGallery = false } },
+            "another window" to { screen -> screen.dictation?.inUse(false); goes = { screen.dictation?.inUse(true) } },
+        )) dictating { screen, ear ->
+            onMain {
+                ear.to?.heard("heron", endsUtterance = false)
+                comes(screen)
+                assertNull(name, ear.to)
+                assertEquals(name, "heron", "${screen.field.text}")
+                goes()
+            }
+            // A dialog tells of its end a little later.
+            eventually("$name has gone, and a tap listens again", true) {
+                if (ear.to == null) screen.dictation?.tap()
+                ear.to != null
+            }
+        }
+    }
+
+    /** The stop button goes with the field. A finger that hardly moves it ends nothing. */
+    @Test
+    fun aSearchThatIsPulledDownEndsItInTheHand() = dictating { screen, ear ->
+        onMain {
+            val down = SystemClock.uptimeMillis()
+            fun tell(action: Int, share: Float, at: Long) = MotionEvent.obtain(down, down + at, action, screen.width / 2f, screen.height * (0.45f + share), 0)
+                .apply { setSource(InputDevice.SOURCE_TOUCHSCREEN) }.also { screen.dispatchTouchEvent(it); it.recycle() }
+            tell(MotionEvent.ACTION_DOWN, 0f, 0)
+            for (step in 1..6) tell(MotionEvent.ACTION_MOVE, step / 100f, 16L * step)
+            assertNotNull("a small way", ear.to)
+            for (step in 7..45) tell(MotionEvent.ACTION_MOVE, step / 100f, 16L * step)
+            assertNull("in the hand", ear.to)
+            assertTrue(screen.isFieldShown)
+            tell(MotionEvent.ACTION_CANCEL, 0.45f, 16L * 46)
+        }
+        eventually("it is back, and rests", "Dictate") { screen.mic }
+        assertNull(onMain { ear.to })
+    }
+
+    /** One on its way out is still seen where the next one comes. */
+    @Test
+    fun aMicrophoneOnItsWayOutTakesNoTap() = dictating { screen, ear ->
+        onMain {
+            ear.to?.heard("heron", endsUtterance = false)
+            val mic = screen.findViewById<View>(R.id.fieldMic)
+            screen.dictation?.stop()
+            assertEquals("it is still seen", View.VISIBLE, mic.visibility)
+            assertFalse(mic.isClickable)
+            val _ = mic.performClick()
+            assertNull("nothing listens", ear.to)
+            assertEquals("heron", "${screen.field.text}")
+        }
+    }
+
+    /** Nothing new moves in a field that moves. */
+    @Test
+    fun aMicrophoneThatIsKnownLateWaitsForTheFieldToRest() = inScreen { screen, _ ->
+        val ear = Ear()
+        var answer: ((SpeechAnswer) -> Unit)? = null
+        ear.answers = { answer = it }
+        onMain {
+            screen.source = Source(screen)
+            screen.show(ChromeState(hasTab = true), PillPage())
+            screen.hears(ear) { asked += "told $it" }
+            val _ = screen.focusField()
+            answer?.invoke(SpeechAnswer.Languages(listOf("en-US"), emptyList(), emptyList()))
+            assertNull("it is on its way", screen.mic)
+        }
+        eventually("at rest", "Dictate") { screen.mic }
+        // The next one has it from its first frame on.
+        onMain { val _ = screen.back() }
+        eventually("closed", false) { screen.isFieldShown }
+        onMain {
+            val _ = screen.focusField()
+            assertEquals("Dictate", screen.mic)
+        }
     }
 
     /** Read late, they do not come into the motion. */

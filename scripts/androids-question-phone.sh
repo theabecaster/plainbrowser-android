@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Android's own question for the camera, in Plain's own windows, and what is left when its settings took the permission away.
+# Android's own question for the camera and for the field's microphone, in Plain's own windows, and what is left when its settings took the permission away.
 #
 #   scripts/androids-question-phone.sh <folder>     ANDROID_SERIAL names an emulator, which is awake and unlocked
 #
@@ -28,7 +28,7 @@ for file id in app $app app-test $app.test; do
   ours+=($id)
 done
 # The tools that install the app may grant everything, and the question is asked once in an install.
-on pm revoke $app android.permission.CAMERA
+on pm revoke $app android.permission.CAMERA; on pm revoke $app android.permission.RECORD_AUDIO
 run() {
   output=$(perl $here/lib/limit.pl 4 $ANDROID_HOME/platform-tools/adb shell am instrument -r -w -e class $tests $app.test/com.plainbrowser.app.JoiningRunner </dev/null 2>&1 | tr -d '\r')
   print -r -- $output | sed -n 's/^INSTRUMENTATION_STATUS: plainNote=/note: /p'
@@ -41,7 +41,19 @@ if (( passed == 0 )); then
   tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#whatTheSettingsTookAwayNeedsTheSettings
   run; passed=$?
 fi
-if (( passed == 0 )); then print "passed: 2"; exit 0; fi
+if (( passed == 0 )); then
+  tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#theFieldsMicrophoneAsksAndListensAtOnce
+  run; passed=$?
+fi
+if (( passed == 0 )); then
+  tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#aLanguageThatIsMissingComesFirst
+  run; passed=$?
+fi
+if (( passed == 0 )); then
+  tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#aWindowMadeAnewKnowsItsMicrophone
+  run; passed=$?
+fi
+if (( passed == 0 )); then print "passed: 5"; exit 0; fi
 print "FAILED"
 print -r -- $output | grep -E '^INSTRUMENTATION_STATUS: (stack|test)=|^Caused by|^\s+at com\.plainbrowser|crashed|^INSTRUMENTATION_FAILED|^Tests run' | cut -c1-600 | uniq
 exit 1

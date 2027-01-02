@@ -109,7 +109,11 @@ class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not
         dialog.clearPart = screen.clearPart
         val follows = { dialog.clearPart = screen.clearPart }
         screen.clearPartChanged = follows
-        fun letsGo() { if (screen.clearPartChanged === follows) screen.clearPartChanged = null }
+        screen.veil(BrowserScreen.Veil.Question, isUp = true)
+        fun letsGo() {
+            if (screen.clearPartChanged === follows) screen.clearPartChanged = null
+            screen.veil(BrowserScreen.Veil.Question, isUp = false)
+        }
         dialog.setOnDismissListener {
             letsGo()
             tell()

@@ -13,7 +13,7 @@ import org.junit.Test
 class SystemAccessTests {
     private class Phone(
         val granted: MutableSet<SystemFeature> = mutableSetOf(), val revoked: MutableSet<SystemFeature> = mutableSetOf(), override var isCameraOffByPolicy: Boolean = false,
-        override var isLocationOn: Boolean = true, override var isNetworkClosed: Boolean = false, override var hasOnDeviceRecognizer: Boolean = true, override var seesRecognizer: Boolean = true,
+        override var isLocationOn: Boolean = true, override var isNetworkClosed: Boolean = false,
     ) : AccessPhone {
         override fun isGranted(feature: SystemFeature) = feature in granted
         override fun isRevokedByPolicy(feature: SystemFeature) = feature in revoked
@@ -83,7 +83,6 @@ class SystemAccessTests {
         assertEquals("a policy closes a camera that was allowed", BLOCKED_BY_POLICY, state(CAMERA))
         phone.revoked += MICROPHONE
         assertEquals(BLOCKED_BY_POLICY, state(MICROPHONE))
-        assertEquals(BLOCKED_BY_POLICY, state(DICTATION))
         assertEquals(NEVER_ASKED, state(LOCATION))
     }
 
@@ -92,21 +91,6 @@ class SystemAccessTests {
         assertEquals(NEVER_ASKED, state(LOCATION))
         phone.granted += LOCATION
         assertEquals(SWITCHED_OFF, state(LOCATION))
-    }
-
-    @Test fun dictateNeedsARecognizerFirst() {
-        assertEquals(NEVER_ASKED, state(DICTATION))
-        assertEquals("closed without an answer", DENIED, answered(DICTATION))
-        answered(DICTATION, mayExplain = true)
-        assertEquals("one permission, two features", DENIED_FOR_GOOD, state(MICROPHONE))
-        phone.granted += MICROPHONE
-        assertEquals(ALLOWED, state(DICTATION))
-        phone.isNetworkClosed = true
-        assertEquals("speech stays on the phone", ALLOWED, state(DICTATION))
-        phone.seesRecognizer = false
-        assertEquals(CANNOT_RUN_NOW, state(DICTATION))
-        phone.hasOnDeviceRecognizer = false
-        assertEquals(NO_RECOGNIZER, state(DICTATION))
     }
 
     @Test fun theNetworkAndPictures() {

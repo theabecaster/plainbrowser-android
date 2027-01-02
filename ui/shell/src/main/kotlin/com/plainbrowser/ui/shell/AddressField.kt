@@ -36,7 +36,14 @@ internal interface AddressFieldActions {
     fun completed(completion: InlineCompletion)
     fun copied(address: String)
     fun closed()
+    /** The microphone was tapped. */
+    fun dictate()
+    /** The person did something to the text, and no voice did. */
+    fun changedByHand()
 }
+
+/** The field's microphone. [None] also while it waits for the field to come to rest. */
+internal enum class Microphone { None, Resting, Listening }
 
 /** The open address field (`AddressPill.swift` while it is edited): the text, its options at the trailing end, and the border. It floats over the search's card, and the pill grows into it ([morph]). */
 @SuppressLint("ViewConstructor")
@@ -56,6 +63,7 @@ internal class AddressField(context: Context, private val barHeight: Int, privat
 
     /** Plain puts the text in, as the field opens and closes. */
     private var isPlains = false
+    private var isHeard = false
 
     private fun put(with: FieldText) {
         isPlains = true
@@ -80,7 +88,9 @@ internal class AddressField(context: Context, private val barHeight: Int, privat
             openedAddress?.let { opened -> intent = intent?.after(start, end, length, result, opened) }
         }
         text.changed = {
-            follow()
+            if (!isPlains && !isHeard) actions.changedByHand()
+            // A field that opens has its option from the first frame on.
+            follow(animates = !isPlains)
             if (!isPlains) actions.typed("${text.text}")
         }
         // Android asks for a Return key as it goes down, as it repeats and again as it comes up: one press opens once.
@@ -115,19 +125,46 @@ internal class AddressField(context: Context, private val barHeight: Int, privat
         follow(animates = false)
     }
 
+    /** What the voice has said so far, in place of what it said before. */
+    fun heard(words: String) {
+        isHeard = true
+        text.fill(words)
+        isHeard = false
+    }
+
     private fun enter() = text.completions.returnTarget?.let(actions::completed) ?: actions.entered("${text.text}")
 
     // --- The options ---
 
-    private fun follow() = follow(animates = true)
+    var microphone = Microphone.None
+        private set
+    private var isLanguageComing = false
+
+    val showsStop get() = microphone == Microphone.Listening && FieldOption.Mic in options.shown
+
+    fun show(microphone: Microphone, isLanguageComing: Boolean, animates: Boolean = true) {
+        if (microphone == this.microphone && isLanguageComing == this.isLanguageComing) return
+        this.microphone = microphone
+        this.isLanguageComing = isLanguageComing
+        follow(animates)
+    }
 
     private fun follow(animates: Boolean) {
         val isUntouched = intent == AddressFieldIntent.PageAddress && text.length() > 0
         text.typingHint = if (isUntouched) context.getString(Words.string.s_type_to_search_or_go_to_another_address_dc897c1a) else null
-        val next = if (isUntouched) listOf(FieldOption.Copy) else if (text.length() > 0) listOf(FieldOption.Clear) else emptyList()
+        val listens = microphone == Microphone.Listening
+        val turns = options.showMicrophone(listens, isLanguageComing, animates)
+        val next = listOfNotNull(when {
+            // It keeps its place whatever stands in the field: an open microphone always has its stop button.
+            listens -> FieldOption.Mic
+            isUntouched -> FieldOption.Copy
+            text.length() > 0 -> FieldOption.Clear
+            microphone == Microphone.Resting -> FieldOption.Mic
+            else -> null
+        })
         if (next == options.shown) return
         if (isUntouched) options.showCopied(false, animates = false)
-        options.show(next, animates)
+        options.show(next, animates, turns)
         giveRoom()
     }
 
@@ -156,7 +193,7 @@ internal class AddressField(context: Context, private val barHeight: Int, privat
                 if (intent != null) intent = AddressFieldIntent.NewQuery
                 text.fill("")
             }
-            FieldOption.Mic -> Unit
+            FieldOption.Mic -> actions.dictate()
         }
     }
 
