@@ -21,8 +21,8 @@ import kotlin.time.TimeSource
  * @param N a navigation of the engine
  */
 class LoadWay<N : Any>(private val clock: TimeSource.WithComparableMarks) {
-    /** @property isApps the person or Plain began it, and no page. @property page the one that began it, where it is known */
-    class Way internal constructor(val isApps: Boolean, val page: String?, val isForeign: Boolean)
+    /** @property isApps the person or Plain began it, and no page. @property page the one that began it, where it is known. @property agent with which it was asked for. Null: its start was not told */
+    class Way internal constructor(val isApps: Boolean, val page: String?, val isForeign: Boolean, val agent: String?)
 
     /**
      * @property written [address] as the engine may write it. @property isPages what the engine says of it, also where a script of the app in the page began it. @property isTold somebody has told
@@ -36,6 +36,7 @@ class LoadWay<N : Any>(private val clock: TimeSource.WithComparableMarks) {
         /** The page has said where it goes. It says so once for each load, so the next word is another one's. */
         var isLed = false
         var navigation: N? = null
+        var agent: String? = null
 
         var hasFile = false
         var hasEnded = false
@@ -170,7 +171,7 @@ class LoadWay<N : Any>(private val clock: TimeSource.WithComparableMarks) {
     }
 
     /** @param isPages the engine says that a page began it, or it is a move in the list */
-    @Synchronized fun started(navigation: N, address: String, isPages: Boolean) {
+    @Synchronized fun started(navigation: N, address: String, isPages: Boolean, agent: String? = null) {
         val plain = FileAddresses.key(address)
         val waiting = loads.filter { it.navigation == null && it.isPages == isPages }
         val own = waiting.filter { it.isAt(plain) }
@@ -190,7 +191,9 @@ class LoadWay<N : Any>(private val clock: TimeSource.WithComparableMarks) {
             }
         }
         // Where one that waits may be meant, the page's word for another says nothing of it.
-        (load ?: unknown(plain, navigation, isPages).also { if (waiting.isNotEmpty()) it.isFurther = true }).goesTo(plain)
+        val known = load ?: unknown(plain, navigation, isPages).also { if (waiting.isNotEmpty()) it.isFurther = true }
+        known.agent = agent
+        known.goesTo(plain)
         crosses()
     }
 
@@ -221,7 +224,7 @@ class LoadWay<N : Any>(private val clock: TimeSource.WithComparableMarks) {
         val there = loads.filter { !it.hasFile && it.isAt(plain) }
         val first = there.firstOrNull() ?: return null.also { doubt() }
         val isSure = first.isCertain && loads.none { it !== first && (!it.hasFile || it.mayBringAnother) && (it.isAt(plain) || it.mayBeAnywhere(plain)) }
-        val way = Way(isSure && first.isApps, there.firstOrNull { !it.isApps }?.page, !isSure || first.isForeign)
+        val way = Way(isSure && first.isApps, there.firstOrNull { !it.isApps }?.page, !isSure || first.isForeign, first.agent)
         if (!isSure) for (load in there) load.isSure = false
         // Which of several had it is not known. The start of one alone may come only now, and is no other load's.
         if (there.size == 1) first.hasFile = true

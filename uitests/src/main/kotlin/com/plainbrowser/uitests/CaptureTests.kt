@@ -16,6 +16,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import com.plainbrowser.core.browsercore.PageSheetItem
+import com.plainbrowser.core.browsercore.SiteSettingsItem
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.testing.support.TestServer
 import com.plainbrowser.uitests.IsolatedApp.Companion.ID
@@ -159,6 +160,11 @@ class CaptureTests {
             device.setCompressedLayoutHierarchy(true)
             check(device.wait(Until.gone(By.res(ID, "browserMore")), IsolatedApp.waitMs)) { "the sheet did not open" }
             picture("more")
+            checkNotNull(device.findObject(By.res(PageSheetItem.SiteSettings.id))) { "no Site Settings in the sheet" }.click()
+            check(device.wait(Until.hasObject(By.res(SiteSettingsItem.DesktopSite.id)), IsolatedApp.waitMs)) { "Site Settings did not open" }
+            picture("site-settings")
+            device.pressBack()
+            check(device.wait(Until.gone(By.res(SiteSettingsItem.DesktopSite.id)), IsolatedApp.waitMs)) { "Site Settings did not close" }
             checkNotNull(device.findObject(By.res(PageSheetItem.Find.id))) { "no Find on Page in the sheet" }.click()
             val field = checkNotNull(device.wait(Until.findObject(By.res(ID, "findField")), IsolatedApp.waitMs)) { "Find on Page did not open" }
             checkNotNull(IsolatedApp.waitFor { true.takeIf { isKeyboardUp() } }) { "the keyboard did not come with Find on Page" }

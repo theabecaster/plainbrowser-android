@@ -3,6 +3,7 @@ package com.plainbrowser.engine.web
 import com.plainbrowser.engine.web.PageLineage.Arrival
 import java.util.concurrent.CompletableFuture
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
@@ -56,6 +57,94 @@ class PageLineageTests {
         assertEquals("", source("Referer" to "https://b.example/"), "and this one is not")
         pages.began("about:blank")
         assertEquals("", source("Origin" to "null"))
+    }
+
+    /** The engine's thread asks for a page that the person has stopped: nobody tells of the end of that one. */
+    @Test fun aRequestThatComesAfterTheStopTakesNothingFromThePage() {
+        commit(a)
+        pages.began(b)
+        pages.ended()
+        assertNull(pages.requested(b))
+        assertEquals("https://a.example/", source("Referer" to "https://a.example/"))
+        assertEquals("https://a.example/", source(), "nothing is on its way")
+        assertNotNull(pages.requested(b), "the next one is another navigation")
+        assertEquals("", source())
+    }
+
+    @Test fun itTakesNothingFromTheLoadInItsPlaceEither() {
+        commit(a)
+        pages.began(b)
+        pages.began("https://c.example/")
+        assertNull(pages.requested(b))
+        assertEquals("https://c.example/", pages.coming?.origin?.address)
+        assertNull(pages.requested("https://c.example/"))
+    }
+
+    /** What nobody tells of begins with its request, also right after a stop: a form, what has had its request, and where a redirect led. */
+    @Test fun onlyAMissingRequestIsLate() {
+        commit(a)
+        pages.began(b)
+        pages.ended()
+        assertNotNull(pages.requested(b, isForm = true))
+        pages.ended()
+        commit(a)
+        pages.began(b)
+        assertNull(pages.requested(b))
+        pages.ended()
+        assertNotNull(pages.requested(b))
+        pages.ended()
+        commit(a)
+        pages.began("https://c.example/")
+        assertNull(pages.requested("https://c.example/"))
+        pages.hop(b)
+        pages.ended()
+        assertNotNull(pages.requested(b))
+    }
+
+    /** Only the request tells of a step in the list, a reload, or a page that loads itself. */
+    @Test fun whereTheListGoesNothingIsLate() {
+        commit(a)
+        pages.began(b)
+        pages.ended()
+        pages.moves(b)
+        assertNotNull(pages.requested(b))
+        pages.ended()
+        commit(a)
+        pages.began(b)
+        pages.ended()
+        pages.began(b)
+        assertNull(pages.requested(b))
+        pages.ended()
+        assertNotNull(pages.requested(b), "begun once more, it had its request")
+    }
+
+    /** The one before was called off, and its request came all the same. */
+    @Test fun aReloadIsAskedAboutAnew() {
+        commit(a)
+        assertNotNull(pages.requested(a))
+        assertNull(pages.requested(a))
+        pages.moves(a)
+        assertNotNull(pages.requested(a))
+    }
+
+    /** Only its request told of it, so none of it is still to come. */
+    @Test fun whatHadItsRequestIsNotLate() {
+        commit(a)
+        assertNotNull(pages.requested(a))
+        pages.ended()
+        assertNotNull(pages.requested(a))
+    }
+
+    @Test fun nothingIsLateForever() {
+        val pages = PageLineage(limit = ZERO)
+        pages.began(b)
+        pages.ended()
+        assertNotNull(pages.requested(b))
+        val others = PageLineage(limit = 10.seconds)
+        others.began(b)
+        others.ended()
+        val _ = others.committed(a)
+        assertNotNull(others.requested(b), "another page has come since")
     }
 
     /** What is chosen for the page holds for all that is in it. */
@@ -296,7 +385,7 @@ class PageLineageTests {
         pages.hop(a)
         assertEquals(3 to second, told.size to told.last(), "a redirect too")
         pages.ended()
-        pages.requested(b)
+        pages.requested(b, isForm = true)
         assertEquals(5, told.size)
         pages.requested(b)
         assertEquals(5, told.size, "the request of one that is known")

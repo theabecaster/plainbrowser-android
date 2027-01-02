@@ -26,8 +26,8 @@ import java.security.SecureRandom
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 
-/** Plain's own four texts and the handlers of each world, read once from the app's files for all web views. */
-class BridgeTexts(val isolated: String, val page: String, val fields: String, val kept: String, val handlers: Map<ScriptWorld, Map<String, Boolean>>)
+/** Plain's own five texts and the handlers of each world, read once from the app's files for all web views. */
+class BridgeTexts(val isolated: String, val page: String, val fields: String, val kept: String, val wide: String, val handlers: Map<ScriptWorld, Map<String, Boolean>>)
 
 /**
  * Plain's scripts in one `WebView` (docs/plan/02, 2.3). Made before its first load: a script reaches only documents that begin later. The
@@ -128,6 +128,9 @@ class WebViewScriptHost(
         val origin = kept.origin ?: return null
         return WebViewCompat.addJavaScriptOnEvent(webView, texts.kept.fill("kept" to kept.script()), WebViewCompat.INJECTION_EVENT_DOCUMENT_START, setOf(origin), worldOf(view.anchor!!))
     }
+
+    /** Runs before the scripts of each page that begins from now on, until its handler takes it away. */
+    fun widen(): ScriptHandler = WebViewCompat.addJavaScriptOnEvent(webView, texts.wide, WebViewCompat.INJECTION_EVENT_DOCUMENT_START, EVERYWHERE, worldOf(view.anchor!!))
 
     /** Runs in the pages of these origins from their start, and in none of their frames, until its handler takes it away. */
     fun startWith(script: String, origins: Set<String>): ScriptHandler =

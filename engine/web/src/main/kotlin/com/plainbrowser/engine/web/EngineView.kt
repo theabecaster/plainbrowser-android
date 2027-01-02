@@ -352,6 +352,8 @@ data class PageState(
     val isEmpty: Boolean = false,
     /** The page is there, and lies under a cover of its own view until Plain's rules let it be seen. */
     val isCovered: Boolean = false,
+    /** [address] came as the desktop page of its site, or was asked for as one. */
+    val isDesktop: Boolean = false,
     /** Of the page that is there. */
     val shade: PageShade = PageShade(),
 )

@@ -594,6 +594,13 @@ class EnginePool(
         if (to != null) goTo(tab, to, isFromOrigin, step.isPersons) else load(tab, address, isFromOrigin, isReturn = tab.isKnown && !step.isPersons, step.isPersons, step.entry)
     }
 
+    /** What is on its way, from its beginning. */
+    internal fun loadComingAgain(tab: EngineTab) {
+        val step = tab.file.coming
+        if (step != null) return repeat(tab, step, isFromOrigin = true)
+        tab.state.value.address?.let { load(tab, it, isFromOrigin = true, isPersons = true) }
+    }
+
     /** As [EngineView.settles], over a page. */
     internal fun settles(tab: EngineTab) { slotOf(tab)?.takeIf { it.isOnPage }?.page?.settles() }
 

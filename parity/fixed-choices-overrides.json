@@ -117,6 +117,8 @@
   "hideNameLength": "WebKit hides by the lists itself. Here each name is sent to the app.",
   "hideSheetReturns": "WebKit's sheet is out of a page's reach. Here it stands in a list that the page may set anew.",
   "pageStorageLimit": "WebKit's own state of a tab holds the sessionStorage. Here a script reads it, and what it reads goes through the app and into a file.",
+  "desktopScaleWait": "WebKit fits a desktop page to the screen by itself. Here a script does, and must leave a person's own zoom alone.",
+  "desktopPageWidth": "WebKit widens a desktop page by itself. Here a script does, and it needs the number.",
   "keptPlaceWait": "WebKit puts the scroll place back by itself. Here a script does, and a page that grows late must not jump for ever.",
   "tabStateSaveDelay": "Half of the second on iOS, where the number is in WebViewPool: Android ends an app without a word more often, and the file is what brings a tab back.",
   "tabStateFileLimit": "iOS has the file's memory from the system, page by page. Here the whole file is one array in the app's own memory.",

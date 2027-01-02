@@ -143,6 +143,12 @@ class PageLoads<N : Any, P : Any> {
         passed.clear()
     }
 
+    /** The engine ends all of it, and what the page that is there has by now is all it gets. */
+    fun pageStops() {
+        engineStops()
+        page?.let(::read)
+    }
+
     fun stopped() {
         isOpening = false
         wanted = null

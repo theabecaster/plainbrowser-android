@@ -15,6 +15,12 @@ class PageAgentTests {
         assertEquals(chrome, PageAgent.of(chrome), "its own text is the same again")
     }
 
+    @Test fun aDesktopPageIsAskedForWithChromesOwnTextForThat() {
+        val desktop = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36"
+        assertEquals(desktop, PageAgent.of(chrome, isDesktop = true))
+        assertEquals(chrome, PageAgent.of(desktop), "and back")
+    }
+
     @Test fun withoutAVersionNothingIsMadeUp() = assertNull(PageAgent.of("Mozilla/5.0 (Linux; wv) Version/4.0 HeadlessChrome/12"))
 
     @Test fun theAppsBrandGoesAndTheOthersKeepTheirOrder() =

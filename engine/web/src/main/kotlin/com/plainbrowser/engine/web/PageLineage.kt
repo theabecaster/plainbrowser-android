@@ -22,6 +22,12 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
     private var isTold = true
     private val asked = HashSet<String>()
 
+    /** What the one on its way was told to begin with, until its first request. */
+    private var awaited: String? = null
+
+    /** Called off before their first request, which may come all the same: the engine's threads are on their way. Until when it is still theirs. */
+    private val late = HashMap<String, Long>()
+
     /** Counts navigations, for the word of the engine's thread about one that is over by then. */
     private var number = 0
 
@@ -46,8 +52,16 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
 
     private fun begin(address: String, isAsked: Boolean = true) {
         end()
+        late -= address
         isTold = true
         leads(address, isAsked)
+        awaited = address.takeIf { isAsked }
+    }
+
+    /** The list or a reload goes to [address], of which only its request tells: that is no late one, and none that a late one has asked for already. */
+    @Synchronized fun moves(address: String) {
+        late -= address
+        asked -= address
     }
 
     /** A redirect goes to [address]. */
@@ -78,10 +92,14 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
     }
 
     /** The request for a page goes out. A number: nobody told of it, as of a posted form, so this navigation begins here and [address] is to be asked now. */
-    fun requested(address: String): Int? {
+    fun requested(address: String, isForm: Boolean = false): Int? {
         val navigation = synchronized(this) {
+            if (address == awaited) awaited = null
             if (address in asked) return null
+            // Of a form nobody tells, so it is never that one.
+            if (!isForm && late.remove(address)?.let { it > System.nanoTime() } == true) return null
             begin(address)
+            awaited = null
             isTold = false
             number
         }
@@ -96,6 +114,9 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
         return true
     }
 
+    /** The navigation on its way was refused [address]: another request of it gets the same answer. */
+    @Synchronized fun isRefused(address: String) = refused == address
+
     /** [New]: no callback showed this address, so it is to be asked now. */
     enum class Arrival { Known, New, Refused }
 
@@ -108,6 +129,7 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
         }
         broughtBy = end.takeIf { isPage && arrival != Arrival.Refused }
         end()
+        late.clear()
         onScreen = PageOrigin.of(address)
         arrival
     }.also { moved() }
@@ -128,6 +150,8 @@ class PageLineage(private val limit: Duration = FixedChoices.earlyLoadWait) {
     }
 
     private fun end() {
+        awaited?.let { late[it] = System.nanoTime() + limit.inWholeNanoseconds }
+        awaited = null
         number++
         end.countDown()
         end = CountDownLatch(1)

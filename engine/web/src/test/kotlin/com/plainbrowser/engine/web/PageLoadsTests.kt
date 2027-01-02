@@ -33,6 +33,19 @@ class PageLoadsTests {
         assertEquals("https://b/home" to false, loads.address to loads.isLoading)
     }
 
+    /** The way to a file took it away from a page that was still reading. */
+    @Test fun aPageThatIsStoppedOnTheWayToNothingLoadsNoMore() {
+        loads.asked("https://a/")
+        loads.started("one")
+        loads.committed("one", "https://a/", "page a")
+        assertTrue(loads.isLoading)
+        loads.pageStops()
+        loads.started("two", isByApp = false)
+        assertTrue(loads.isLoading)
+        loads.ended("two")
+        assertEquals("https://a/" to false, loads.address to loads.isLoading)
+    }
+
     /** A server that asks for a password asks for this page or for the next one, and an address that Plain only shows is neither. */
     @Test fun thePageThatIsThereKeepsItsAddress() {
         loads.asked("http://a/")

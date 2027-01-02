@@ -1880,6 +1880,23 @@ class EnginePoolTests {
         assertEquals(1, reloads(), "a page that was on its way before the choice came without it")
     }
 
+    /** The choice is for the page that is to come, and not for the one that is still there. */
+    @Test fun anOwedReloadIsOfThePageOnItsWay() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        val there = "https://b.example/"
+        for (isLink in listOf(false, true)) {
+            if (isLink) page(0).events.changed(PageState(there, isLoading = true, isOnItsWay = true, arrival = 1)) else a.load(there)
+            engine.heard()
+            a.owesReload(PageOrigin.of(there))
+            a.reloadOwed()
+            val heard = engine.heard()
+            assertTrue(heard.any { there in it } && heard.none { it == "page 0 reloads" }, "link $isLink: $heard")
+        }
+    }
+
     /** Nothing is asked of a private page's site behind the lock. The window that shows the page after that asks again. */
     @Test fun anOwedReloadWaitsForTheLock() {
         privately()

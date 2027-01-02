@@ -432,6 +432,8 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         val now = state.value
         if (PageOrigin.of(now.address.orEmpty()).address != owed.site.address) return run { this.owed = null }
         owed.isOnItsWay = true
+        // The page that is there would take the place of the one on its way.
+        if (now.isOnItsWay) return pool.loadComingAgain(this)
         // One that was stopped before its page was there is repeated as what it was. Neither way the person goes on to another page.
         now.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain && file.failed == null }?.let { pool.load(this, it.address) } ?: reload(isPersons = false)
     }

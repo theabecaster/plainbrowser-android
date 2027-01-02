@@ -71,10 +71,16 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
         }
     }
 
+    /** A [load] that still waits for its answer is off, for something else has begun. */
+    fun takesBack() { command++ }
+
     private fun begin(address: String, go: () -> Unit) {
         lineage.began(address)
         go()
     }
+
+    /** As [PageLineage.moves]. */
+    fun moves(address: String) = lineage.moves(address)
 
     /** A link or a redirect. True: it does not go there. */
     fun link(address: String, isRedirect: Boolean): Boolean {
@@ -88,8 +94,8 @@ class PageDecisions(private val rules: PageRules, private val later: Later, priv
     }
 
     /** The first request for a page, on a thread of the engine. True: it gets an empty answer. */
-    fun request(address: String): Boolean {
-        val navigation = lineage.requested(address) ?: return false
+    fun request(address: String, isForm: Boolean = false): Boolean {
+        val navigation = lineage.requested(address, isForm) ?: return lineage.isRefused(address)
         if (!rules.hasAny || asks(address) != true) return false
         if (lineage.refused(address, navigation)) main { page.sendsNothing() }
         return true

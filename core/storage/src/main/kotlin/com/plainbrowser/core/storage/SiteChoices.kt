@@ -59,9 +59,9 @@ class SiteChoices internal constructor(database: suspend () -> AppDatabase, scop
     /** Actual size forgets the site. */
     fun setPageZoom(site: String, zoom: Double) = pageZooms.set(site, zoom.takeIf { it != PageZoom.ACTUAL_SIZE })
 
-    private val ofFirstPage = listOf(blockingOff, cookieBannersOff, openedPages, popups, pageAppearances)
+    private val ofFirstPage = listOf(contentModes, blockingOff, cookieBannersOff, openedPages, popups, pageAppearances)
 
-    /** Those that say what the first page may load and open, and how it looks. Returns when each was read, or failed and goes again by itself. True when they are there. */
+    /** Those that say how the first page is asked for, what it may load and open, and how it looks. Returns when each was read, or failed and goes again by itself. True when they are there. */
     @IgnorableReturnValue
     suspend fun loadFirst(): Boolean = load(ofFirstPage)
 

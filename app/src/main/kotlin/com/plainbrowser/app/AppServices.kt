@@ -25,6 +25,7 @@ import com.plainbrowser.core.browsercore.PrivateLock
 import com.plainbrowser.core.browsercore.PrivateLockRules
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SharedPage
+import com.plainbrowser.core.browsercore.SiteModes
 import com.plainbrowser.core.browsercore.SiteOverlay
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
@@ -485,6 +486,9 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         PageBlocker(context.assets, siteChoices.run { BlockingChoices(blockingOff.asOverlay(), cookieBannersOff.asOverlay(), openedPages.asOverlay()) })
     }
 
+    /** Which sites come as their desktop page. */
+    internal val siteModes by lazy(LazyThreadSafetyMode.NONE) { siteChoices.contentModes.run { SiteModes({ choices.value }, ::set) } }
+
     /** What the person chose for the content blocker on single sites. */
     internal val blocking get() = blocker.choices
 
@@ -498,6 +502,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     private fun forgetPrivateChoices() {
         blocker.choices.forgetPrivate()
+        siteModes.forgetPrivate()
         looks.forgetPrivate()
     }
 
@@ -647,6 +652,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
         // Beside the engine's start, so that the first page waits for as little as can be: the rules, and what the person chose for them. The other choices come after these.
         val blocker = blocker
+        val modes = siteModes
         val choices = scope.async {
             // The look of all sites is a setting. Its read began with the core.
             launch { settingsOfApp.load() }
@@ -658,7 +664,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             siteChoices.loadOthers()
             suggestionNotes.load()
         }
-        val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) }, appearances = looks::choices)
+        val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) }, wantsDesktop = modes::wantsDesktop, appearances = looks::choices)
         val web = WebDownloads { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
         val later = MainLater()
         lateinit var pages: TabPages

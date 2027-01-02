@@ -21,7 +21,7 @@ internal class WorldChannel(private val proxy: JavaScriptReplyProxy) {
 }
 
 /** The address takes the place of a page without a world of ours: the engine's own error page, or the empty one of a new window. */
-internal fun replaceEmptyPage(web: WebView, address: String) = web.evaluateJavascript("location.replace(${JSONObject.quote(address)})") {}
+internal fun replaceEmptyPage(web: WebView, address: String, ran: () -> Unit = {}) = web.evaluateJavascript("location.replace(${JSONObject.quote(address)})") { ran() }
 
 /** What `EmptyDocument` wants to know of the document that a new window begins with: no world of ours is in it. */
 internal fun askEmptyDocument(web: WebView, script: String, answer: (String?) -> Unit) = web.evaluateJavascript(script, answer)

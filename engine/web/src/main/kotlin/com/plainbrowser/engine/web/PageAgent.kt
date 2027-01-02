@@ -12,11 +12,13 @@ object PageAgent {
     /**
      * Chrome's own text on every phone: it names no system and no model.
      *
-     * @param engine the agent that WebView has by itself
+     * @param engine the agent that WebView has by itself, or one from here
+     * @param isDesktop the text with which Chrome asks for desktop pages, on Android too
      * @return null when that names no version: it stays as it is then
      */
-    fun of(engine: String): String? = version.find(engine)?.let {
-        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${it.groupValues[1]}.0.0.0 Mobile Safari/537.36"
+    fun of(engine: String, isDesktop: Boolean = false): String? = version.find(engine)?.let {
+        if (isDesktop) "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${it.groupValues[1]}.0.0.0 Safari/537.36"
+        else "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${it.groupValues[1]}.0.0.0 Mobile Safari/537.36"
     }
 
     /** The engine's own `Accept-Language`, which it tells nobody. @param tags the person's languages, the first one first */

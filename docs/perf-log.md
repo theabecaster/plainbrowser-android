@@ -434,7 +434,7 @@ The goal is 16 at p95: the first letter meets it in both orders, all letters tog
 
 **The start on a day with the default-browser row: an open point, to be settled before the release** (P3-34, 2027-01-01, `314cea1b9` against `a748932ff`, benchmark builds on an emulator of a Mac, so for the comparison alone). To the first frame the start with the row took 89.2, 91.0 and 90.0 ms, and without it 79.6, 76.7 and 85.9: about 9 ms later. Three rounds of 5 starts, so this is not proved; three other runs had starts without the app's trace and do not count. To the first display 16 rounds cannot tell (+0.6 ms, interval -72 to +73). **Suspected, not proved:** the Baseline Profile has nothing of the rows under the field, so the first row is made by code that is not compiled. With rules for these rows written into both builds' profiles, the start with the row was no longer the later one: 82.0, 78.2 and 88.9 ms against 88.6, 88.2 and 94.1, again three rounds and no proof. The release's recording of the profile makes the row (`baselineprofile/drives.tsv`), and the pair is measured again with it. On most days there is no row.
 
-**The script that hides adverts by their names: an open point** (02 7.8 part 4, a trial in the engine's test app, 2026-12-31, the same phone, WebView 159). A frame asks the app for its rules, and then for the names that it has. First paint against the
+**The script that hides adverts by their names** (02 7.8 part 4, a trial in the engine's test app, 2026-12-31, the same phone, WebView 159). A frame asks the app for its rules, and then for the names that it has. First paint against the
 same page without the script, median of the pairs of loads:
 
 | Page | First paint | Later by | p95 later by | Load later by |
@@ -444,7 +444,22 @@ same page without the script, median of the pairs of loads:
 | Ten frames, 43 pairs | 160 ms | 32 ms | 32 ms | 37.8 ms |
 | The same page again, no script | 136 ms | 4 ms | 0 ms | 5.7 ms |
 
-In that trial all ten frames ask. On a real page many of them are adverts that the blocker stops, and a stopped frame need not ask. **Open:** the same on this phone with the script as it is built, on a page whose ten frames are partly stopped.
+In that trial all ten frames ask. A frame that the blocker stops asks nothing.
+
+The script as it is built (2027-01-02, `178c083cc`, the same phone, WebView 159.0.8154.107), against the same page without it. Medians of the pairs of loads in ms, with the middle half of the pairs; a minus is earlier.
+
+| Page | Pairs | First paint | Later by | p95 later by | Load | Later by | p95 later by |
+|---|---|---|---|---|---|---|---|
+| One frame | 22 | 84.0 | -4.0 (-16.0 to 8.0) | 4.0 | 78.2 | -3.8 (-7.8 to 5.2) | -2.1 |
+| The same again, no script | 22 | 88.0 | -4.0 (-16.0 to 4.0) | -4.0 | 78.1 | -5.8 (-16.4 to 3.5) | -7.5 |
+| Ten frames | 19 | 160.0 | 0.0 (-28.0 to 28.0) | 20.0 | 199.5 | 18.6 (-3.4 to 31.4) | 31.7 |
+| The same again, no script | 19 | 148.0 | -16.0 (-36.0 to 36.0) | -8.0 | 193.7 | 2.0 (-34.2 to 13.6) | -7.2 |
+| Ten frames, 5 stopped | 18 | 172.0 | -20.0 (-36.0 to 40.0) | -16.0 | 217.2 | 5.3 (-5.3 to 12.0) | -9.8 |
+| The same again, no script | 18 | 192.0 | 8.0 (-16.0 to 36.0) | 64.0 | 215.0 | -1.1 (-14.9 to 11.5) | 61.1 |
+| Ten frames, 8 stopped | 18 | 212.0 | -8.0 (-20.0 to 16.0) | -12.0 | 246.3 | 1.7 (-3.0 to 8.7) | 0.1 |
+| The same again, no script | 18 | 204.0 | -4.0 (-24.0 to 16.0) | -16.0 | 243.3 | -4.3 (-9.8 to 10.8) | 4.0 |
+
+First loads of a page whose site is allowed, reached from another site, in the same visit: blocked in 0 of 60 that name no page and in 0 of 60 that name theirs.
 
 | Date | SHA | Target | Launch ms | Field ms | Hitch ms/s | Gallery ms | Swipe ms | Last tab ms | Focus ms | Suggest ms | Link paint ms | Gallery tab ms | Close ms | Card close ms | New tab ms | Memory MB | Heavy hitch ms/s | Sheet drag hitch ms/s | Collapse hitch ms/s | Chat hitch ms/s | Close hitch ms/s | Card close hitch ms/s | Launch display ms | Warm display ms | OS | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -42,6 +42,8 @@ class WebViewFactory(
     private val isConnected: () -> Boolean = { true },
     /** The person has let Plain into the network that the phone is in. */
     private val mayUseLocalNetwork: () -> Boolean = { true },
+    /** As in `PageModes`. */
+    private val wantsDesktop: (address: String, isPrivate: Boolean) -> Boolean? = { _, _ -> null },
     /** What the person chose for the look of sites. Of memory: it is asked for with every view. */
     private val appearances: (isPrivate: Boolean) -> PageAppearanceChoices = { PageAppearanceChoices() },
 ) : EngineFactory {
@@ -91,7 +93,7 @@ class WebViewFactory(
     private fun read(): Texts {
         val files = ShippedScripts { name -> app.assets.open("page-scripts/$name").use { it.readBytes().decodeToString() } }
         // Until Google has approved Plain for passkeys the engine offers a page none.
-        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.forTabs(TabScripts.REGULAR), files.forTabs(TabScripts.PRIVATE), files.own("blob.js"), AppearanceScript(files.text(APPEARANCE)))
+        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.own("wide.js"), files.handlers), files.forTabs(TabScripts.REGULAR), files.forTabs(TabScripts.PRIVATE), files.own("blob.js"), AppearanceScript(files.text(APPEARANCE)))
     }
 
     /** Each view adds the one for page appearance itself: it has the person's choices in it, and most pages do without it. */
@@ -114,7 +116,7 @@ class WebViewFactory(
     /** @param own other scripts than those of a regular tab */
     internal fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
         val texts = checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }
-        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, { appearance(isPrivate) }, keepsPages, isPrivate, isDebug, texts.blobReader, tellsOfCookies = access.supports(WebViewFeature.GET_COOKIE_INFO), closed = {
+        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, { wantsDesktop(it, isPrivate) }, isConnected, mayUseLocalNetwork, { appearance(isPrivate) }, keepsPages, isPrivate, isDebug, texts.blobReader, tellsOfCookies = access.supports(WebViewFeature.GET_COOKIE_INFO), closed = {
             pages -= it
             // The sites of a private session go with its last page.
             if (isPrivate && ofPrivate.remove(it) && ofPrivate.isEmpty()) chosen -= true

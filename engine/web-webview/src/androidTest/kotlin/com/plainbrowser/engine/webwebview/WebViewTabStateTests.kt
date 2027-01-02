@@ -531,10 +531,9 @@ class WebViewTabStateTests {
                 tab.does("document.forms[0].submit()")
                 tab.isAt(site.at("posted"))
                 tab.page.reloadFromOrigin()
-                still()
-                assertEquals("declined", WebSettings.LOAD_DEFAULT, mode())
-                assertEquals("the form is not sent again", 1, site.count("/posted"))
-                isBack("declined")
+                until("the form went out again") { site.count("/posted") == 2 }
+                isBack("sent again")
+                assertEquals("it went out once more", 2, site.count("/posted"))
 
                 tab.load(site.at("down"))
                 isDown = true

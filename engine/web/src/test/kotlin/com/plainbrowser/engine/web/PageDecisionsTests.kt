@@ -59,6 +59,26 @@ class PageDecisionsTests {
         assertEquals(0, asked.size + besides.size + time.waits)
     }
 
+    /** A late request of the one before, and then its own. */
+    @Test fun whatWasRefusedIsRefusedAgain() {
+        decisions.moves(listed)
+        assertTrue(decisions.request(listed))
+        assertTrue(decisions.request(listed))
+        assertEquals(listOf(listed), asked)
+        load(a)
+        answer()
+        assertFalse(decisions.request(a))
+    }
+
+    @Test fun aLoadThatIsTakenBackDoesNotGo() {
+        load(a)
+        assertFalse(decisions.link(b, isRedirect = false))
+        decisions.takesBack()
+        answer()
+        assertEquals(emptyList<String>(), log)
+        assertEquals("https://b.example/", decisions.lineage.coming?.origin?.address)
+    }
+
     /** A load that waits on the engine's thread is for a page that truly came (`PageLineage.stops`). */
     @Test fun anErrorPageLetsNoLoadGo() {
         for (hasFailed in listOf(true, false)) {

@@ -270,6 +270,40 @@ class PrivateLockOnThePhoneTest {
         val _ = rests(4)
     }
 
+    /** The other version of a site comes at the unlock and not before, and so does the page after the end of its process. */
+    @Test fun theOtherVersionOfASiteWaitsForTheUnlock(): Unit = HapticsOnThePhoneTest.Site("<!doctype html><title>-</title><script>document.title = navigator.userAgent.includes('X11') ? 'desktop' : 'phone'</script>").use { site ->
+        assumePagesOpen()
+        val address = "http://127.0.0.1:${site.port}/"
+        val id = onMain { windows.store.open(window = window.id, url = address, isPrivate = true) }
+        fun page() = services.browser().pages.tab(id)!!
+        fun comes(title: String, times: Int) = eventually("the $title page, asked for $times times", { "${site.asked.get()} ${page().state.value}" }) {
+            true.takeIf { site.asked.get() == times && page().state.value.run { !isLoading && this.title == title } }
+        }
+        fun staysAt(times: Int, what: String) = assertNull("$what: its site was asked", waitFor { true.takeIf { site.asked.get() != times } })
+        val _ = comes("phone", 1)
+        window.clearForPage()
+        goHome()
+        assertTrue(onMain { isLocked })
+        // The sheet with the switch was still on its way out.
+        onMain {
+            services.siteModes.choose(isDesktop = true, "127.0.0.1", isPrivate = true)
+            page().owesReload(PageOrigin.of(address))
+            page().reloadOwed()
+        }
+        comeToFront(window)
+        eventually("locked") { true.takeIf { isLocked } }
+        staysAt(1, "the switch")
+        unlock()
+        val _ = comes("desktop", 2)
+        val process = onMain { pages(window).filterIsInstance<WebView>().single { it.isShown }.webViewRenderProcess!! }
+        locked()
+        assertTrue(onMain { process.terminate() })
+        eventually("its process has ended") { true.takeIf { page().tier.value == Tier.Discarded } }
+        staysAt(2, "the end of its process")
+        unlock()
+        val _ = comes("desktop", 3)
+    }
+
     /** Android may end the page's process while the tabs are locked. */
     @Test fun aPageThatEndsUnderTheLockWaitsForTheUnlock(): Unit = HapticsOnThePhoneTest.Site("<!doctype html><title>bittern</title><p>bittern</p>").use { site ->
         assumePagesOpen()

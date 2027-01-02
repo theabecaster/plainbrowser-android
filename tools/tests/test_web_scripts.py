@@ -127,7 +127,7 @@ class TheCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             own = Path(folder, "tools")
             shutil.copytree(tool.HERE, own)
-            for name in ("bridge.js", "page.js", "fields.js", "blob.js", "ground.js", "kept.js"):
+            for name in ("bridge.js", "page.js", "fields.js", "blob.js", "ground.js", "kept.js", "wide.js"):
                 path = own / name
                 before = path.read_text()
                 path.write_text(before + "\n(")
@@ -188,7 +188,7 @@ class TheOutput(unittest.TestCase):
         self.assertIn(["ground", "PlainEngine", "document start", "main", "plainGround"], [line.split("\t")[:5] for line in self.read("index.tsv").splitlines()])
 
     def test_no_slot_is_left(self):
-        self.assertNotIn("{{", self.read("fields.js") + self.read("scripts/ground.js") + self.read("scripts/hide.js") + self.read("scripts/place.js"))
+        self.assertNotIn("{{", self.read("fields.js") + self.read("wide.js") + self.read("scripts/ground.js") + self.read("scripts/hide.js") + self.read("scripts/place.js"))
         self.assertEqual(re.findall(r"\{\{\w+\}\}", self.read("kept.js")), ["{{kept}}"])
         left = set(re.findall(r"\{\{\w+\}\}", self.read("bridge.js") + self.read("page.js")))
         self.assertEqual(left, {"{{object}}", "{{asks}}", "{{offers}}", "{{handlers}}", "{{scripts}}", "{{token_asks}}", "{{token_offers}}", "{{others}}", "{{wake}}"})
@@ -197,6 +197,59 @@ class TheOutput(unittest.TestCase):
         skipped = json.loads(re.search(r"const kinds = (\[.*?\])", self.read("fields.js"))[1])
         self.assertIn("password", skipped)
         self.assertEqual(len(skipped), 17)
+
+    def test_a_desktop_page_is_made_whole_again_until_somebody_touches_it(self):
+        path = Path(self.folder.name, "wide-case.js")
+        path.write_text(f"const SCRIPT = {json.dumps(self.read('wide.js'))};\n" + r"""
+        const page = (screen, width, hasTag = true) => {
+          const heard = {}, waits = [], sets = [];
+          const hears = { addEventListener: (type, act) => { (heard[type] ??= new Set()).add(act); }, removeEventListener: (type, act) => { heard[type]?.delete(act); } };
+          const window = {}, view = { scale: screen / width, width, ...hears };
+          let says = '', mutates;
+          const meta = { localName: 'meta', getAttribute: (name) => name === 'name' ? 'viewport' : says, setAttribute: (name, text) => { if (name === 'content') sets.push(text); }, remove: () => { sets.push('gone'); } };
+          const world = {
+            window, top: window, innerWidth: width, visualViewport: view, ...hears, setTimeout: (act, ms) => { waits.push([act, ms]); },
+            document: { querySelectorAll: () => hasTag ? [meta] : [], createElement: () => meta, head: { append: () => { sets.push('there'); } } }, MutationObserver: class { constructor(act) { mutates = act; } observe() {} },
+          };
+          globalThis.outerWidth = screen;
+          new Function(...Object.keys(world), SCRIPT)(...Object.values(world));
+          const fire = (type) => { for (const act of [...heard[type] ?? []]) act({}); };
+          const at = (scale) => { sets.length = 0; view.scale = scale; view.width = screen / scale; globalThis.outerWidth = screen; fire('resize'); return sets.join('; '); };
+          const isNow = (width) => { sets.length = 0; globalThis.outerWidth = width; fire('resize'); return sets.join('; '); };
+          const says_ = (text) => { sets.length = 0; says = text; mutates([{ type: 'attributes', target: meta, addedNodes: [] }]); return sets.join('; '); };
+          return { at, fire, waits, isNow, says: says_ };
+        };
+        const again = 'width=980, initial-scale=1; width=980', wrong = [];
+        const check = (what, is, right) => { if (is !== right) wrong.push(`${what}: ${is}`); };
+        const phone = page(412, 980);
+        check('whole', phone.at(412 / 980), '');
+        check('not whole', phone.at(1), again);
+        check('and once more', phone.at(1), again);
+        check('zoomed otherwise', phone.at(1.5), '');
+        for (const hand of ['pointerdown', 'wheel', 'keydown']) { const it = page(412, 980); it.fire(hand); check(hand, it.at(1), ''); }
+        check('without a tag', page(412, 980, false).at(1), `there; ${again}; gone`);
+        check('a window of that width', page(980, 980).at(1), '');
+        check('a wider one', page(1280, 1280).at(1), '');
+        const other = page(412, 980);
+        check('unfolded', other.isNow(1200), 'width=1200, initial-scale=1; width=1200');
+        check('as wide as before', other.isNow(1200), '');
+        check('not on the screen', other.isNow(0), '');
+        check('shut', other.isNow(412), again);
+        check('a page sets its own', other.says('width=device-width'), again);
+        check('and hears of ours', other.says('width=980'), '');
+        for (let i = 0; i < 9; i++) other.says('width=device-width');
+        check('it insists', other.says('width=device-width'), '');
+        other.waits[0][0]();
+        check('later it is another word', other.says('width=device-width'), again);
+        phone.fire('load');
+        check('just loaded', phone.at(1), again);
+        check('the moment', phone.waits.map(([, ms]) => ms).join(), '3000');
+        phone.waits[0][0]();
+        check('later', phone.at(1), '');
+        (globalThis.print || console.log)(JSON.stringify(wrong));
+        """)
+        done = subprocess.run([*tool.javascript(), str(path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
 
     # The bridge of the engine's world, in a page with a clock of its own. What it says goes into `said`, without the token.
     BRIDGE = r"""
@@ -313,6 +366,73 @@ class TheOutput(unittest.TestCase):
         click(long, 'x'.repeat(5000) + '.txt');
         check('another long one', name(long.slice(0, -1) + 'c'), false);
         check('a long name keeps its ending', name(long), 'x'.repeat(2048) + 'x'.repeat(2044) + '.txt');
+        """)
+
+    def test_the_page_goes_once_more_as_it_set_out(self):
+        self.bridge("""
+        const went = [];
+        world.globalThis.location = { assign: (url) => went.push('assign ' + url), replace: (url) => went.push('replace ' + url) };
+        globalThis.location = world.globalThis.location;
+        globalThis.Element = class { getAttribute(name) { return this.says[name] ?? null; } };
+        document.createElement = (name) => ({ click() { went.push(`${this.target} ${this.referrerPolicy} ${this.href}`); }, remove() { went.push('no ' + name); } });
+        document.head = { append: ({ name, content }) => went.push(`${name} ${content}`) };
+        const by = (says, more = {}) => Object.assign(new Element(), { says, localName: 'a', ...more });
+        const goes = (sourceElement, more = {}) => {
+          went.length = 0;
+          fire('navigate', { destination: { url: 'http://a.com/' }, navigationType: 'push', sourceElement, ...more });
+          world.globalThis.__plain.goes('https://a.com/', 'http://a.com/', now, Infinity);
+          return went;
+        };
+        check('a script', goes(null), 'assign https://a.com/');
+        check('in the place of its page', goes(null, { navigationType: 'replace' }), 'replace https://a.com/');
+        check('there as its page says', goes(by({ referrerpolicy: 'origin' }), { navigationType: 'replace' }), 'replace https://a.com/');
+        check('there as its link says', goes(by({ rel: 'noreferrer' }), { navigationType: 'replace' }), 'referrer no-referrer,replace https://a.com/,no meta');
+        check('a link', goes(by({ rel: 'noopener' })), 'assign https://a.com/');
+        check('that names nobody', goes(by({ rel: 'NoOpener noReferrer', referrerpolicy: 'origin' })), '_self no-referrer https://a.com/');
+        const policies = ['no-referrer', 'same-origin', 'strict-origin', 'origin', 'Unsafe-URL ', 'no-referrer-when-downgrade', 'nonsense'];
+        check('by its policy', policies.map((referrerpolicy) => goes(by({ referrerpolicy }))[0].split(' ').slice(0, -1).join(' ')),
+          '_self no-referrer,_self same-origin,_self strict-origin,_self strict-origin,_self strict-origin-when-cross-origin,_self strict-origin-when-cross-origin,assign');
+        check('a form, by its button', goes(by({}, { localName: 'button', form: by({ rel: 'noreferrer' }, { localName: 'form', getAttribute: 'a field' }) })), '_self no-referrer https://a.com/');
+        went.length = 0;
+        world.globalThis.__plain.goes('https://b.com/', 'http://b.com/', now, Infinity);
+        check('one that nobody saw', went, '_self no-referrer https://b.com/');
+        check('too late', world.globalThis.__plain.goes('https://a.com/', 'http://a.com/', now, now), false);
+        goes(null);
+        fire('navigate', { destination: { url: 'https://a.com/' }, sourceElement: null });
+        went.length = 0;
+        world.globalThis.__plain.goes('http://a.com/', 'http://a.com/', now, Infinity);
+        check('and back from there', went, 'assign http://a.com/');
+        const again = () => { went.length = 0; return [world.globalThis.__plain.goes('https://a.com/', 'http://a.com/', now, Infinity), ...went]; };
+        const sets = (url, more = {}) => fire('navigate', { destination: { url }, sourceElement: null, ...more });
+        sets('http://a.com/#here', { destination: { url: 'http://a.com/#here', sameDocument: true } });
+        sets('http://a.com/file', { downloadRequest: 'a.bin' });
+        sets('mailto:a@a.com');
+        sets('http://c.com/', { defaultPrevented: true });
+        check('what leaves it as it is', again(), 'true,assign https://a.com/');
+        sets('http://c.com/');
+        check('it has set out for elsewhere', again(), '0');
+        pass(30000);
+        sets('http://a.com/');
+        sets('http://a.com/', { navigationType: 'reload' });
+        check('it loads itself anew', again(), '0');
+        pass(30000);
+        sets('http://a.com/');
+        sets('http://a.com/', { formData: {} });
+        check('it sends a form there', again(), '0');
+        pass(30000);
+        sets('http://a.com/');
+        const { assign } = location;
+        location.assign = (url) => { assign(url); sets(url, { defaultPrevented: true }); };
+        check('it refuses the second time', again(), '0,assign https://a.com/');
+        location.assign = assign;
+        const before = now;
+        fire('pagehide', { persisted: true });
+        fire('pageshow', { persisted: true });
+        check('told before it went to sleep', world.globalThis.__plain.goes('https://a.com/', 'http://a.com/', before, Infinity), false);
+        pass(1);
+        check('and after', again(), 'true,assign https://a.com/');
+        pass(30000);
+        check('long ago', again(), 'true,_self no-referrer https://a.com/');
         """)
 
     MADE = """

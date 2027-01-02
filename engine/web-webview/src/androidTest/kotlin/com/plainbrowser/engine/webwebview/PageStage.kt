@@ -77,7 +77,9 @@ internal class Told : EngineViewEvents {
     var pagesGone = 0
     /** After how many states the engine's error page took the place of one. */
     val errorPages = mutableListOf<Int>()
+    var atPage: () -> Unit = {}
     override fun pageHasGone(isErrorPage: Boolean) {
+        atPage()
         pagesGone++
         if (isErrorPage) errorPages += states.size
     }
@@ -209,12 +211,12 @@ internal class Stage(val factory: WebViewFactory, val ground: Ground, val server
     }
 }
 
-internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.None, secure: (String) -> String? = { null }, mayUseLocalNetwork: () -> Boolean = { true }, appearances: (Boolean) -> PageAppearanceChoices = { PageAppearanceChoices() }, act: suspend Stage.() -> Unit) = InstrumentationRegistry.getInstrumentation().inWindow { activity ->
+internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.None, secure: (String) -> String? = { null }, mayUseLocalNetwork: () -> Boolean = { true }, wantsDesktop: (String) -> Boolean? = { null }, appearances: (Boolean) -> PageAppearanceChoices = { PageAppearanceChoices() }, act: suspend Stage.() -> Unit) = InstrumentationRegistry.getInstrumentation().inWindow { activity ->
     FramesServer { WebViewContractTests.asset("frames/$it") }.use { server ->
         runBlocking {
             withContext(Dispatchers.Main) {
                 withTimeout(limit) {
-                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rules }, secure, mayUseLocalNetwork = mayUseLocalNetwork, appearances = appearances)
+                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rules }, secure, mayUseLocalNetwork = mayUseLocalNetwork, wantsDesktop = { address, _ -> wantsDesktop(address) }, appearances = appearances)
                     assertNull("this WebView has all that Plain needs", suspendCancellableCoroutine { on -> factory.prepare { on.resume(it) } })
                     Stage(factory, Ground(activity), server, this).act()
                 }

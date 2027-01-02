@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.crashReloadLimit
 import com.plainbrowser.core.browsercore.crashWindow
@@ -69,6 +70,25 @@ class PageCrashTests {
         a.reload()
         assertEquals("https://a.example/" to false, world.pageOf(a)?.address to a.hasDied.value)
         // The person's Reload begins no new count.
+        world.ends(a)
+        assertTrue(a.hasDied.value)
+    }
+
+    /** Only what follows an end is counted, and not what a choice for the site loads in between. */
+    @Test fun aChoiceForTheSiteIsNotCounted() {
+        val a = world.tab("a")
+        window.show(listOf(a))
+        world.pageOf(a)!!.comes()
+        repeat(FixedChoices.crashReloadLimit) {
+            world.ends(a)
+            world.pageOf(a)!!.comes()
+            world.engine.heard()
+            a.owesReload(PageOrigin.of("https://a.example/"))
+            a.reloadOwed()
+            assertEquals(1, world.engine.heard().count { it.endsWith(" reloads") }, "end $it")
+            world.pageOf(a)!!.comes()
+            assertEquals(false, a.hasDied.value, "end $it")
+        }
         world.ends(a)
         assertTrue(a.hasDied.value)
     }

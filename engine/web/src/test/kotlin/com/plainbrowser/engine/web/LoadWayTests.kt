@@ -11,6 +11,7 @@ import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -54,6 +55,20 @@ class LoadWayTests {
     }
 
     /** It writes the host in small letters, and no port that goes without saying. */
+    /** A file may come after its load has ended, and then another one is on its way. */
+    @Test fun aFileIsOfTheAgentItWasAskedForWith() {
+        way.asked("https://a.example/one", isApps = true)
+        way.started("one", "https://a.example/one", isPages = false, agent = "desktop")
+        way.sentOn("https://a.example/file")
+        way.sentOn("one", "https://a.example/file")
+        way.ended("one", hasCome = false)
+        way.asked("https://b.example/", isApps = true)
+        way.started("two", "https://b.example/", isPages = false, agent = "phone")
+        assertEquals("desktop", way.came("https://a.example/file")?.agent)
+        way.asked("https://c.example/file", isApps = true)
+        assertNull(way.came("https://c.example/file")?.agent, "its start was not told")
+    }
+
     @Test fun theEngineWritesAnAddressInItsOwnWay() {
         way.asked("HTTPS://A.com:443", isApps = true)
         way.requested("https://a.com/", isForm = false)

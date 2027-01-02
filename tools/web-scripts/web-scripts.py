@@ -343,7 +343,7 @@ for (const [name, text] of Object.entries(texts)) try {{ new Body(text); }} catc
 def own_files(root):
     """What we wrote ourselves, filled: the bridges, the look for a field, what a page gets back, and the reader of a page's own files."""
     values = numbers(root)
-    return {name: fill((HERE / name).read_text(), values) for name in ("bridge.js", "page.js", "fields.js", "kept.js", "blob.js")}
+    return {name: fill((HERE / name).read_text(), values) for name in ("bridge.js", "page.js", "fields.js", "kept.js", "blob.js", "wide.js")}
 
 
 def numbers(root):
@@ -357,19 +357,21 @@ def numbers(root):
     features = re.search(r"FEATURES_READ_LIMIT = ([\d_]+)", popup)
     place = re.search(r"FixedChoices\.pageStorageLimit get\(\) = ([\d_]+)", choices)
     kept = re.search(r"FixedChoices\.keptPlaceWait get\(\) = (\d+)\.seconds", choices)
+    desktop = re.search(r"FixedChoices\.desktopPageWidth get\(\) = (\d+)", choices)
+    scale = re.search(r"FixedChoices\.desktopScaleWait get\(\) = (\d+)\.seconds", choices)
     named, links, letters = (re.search(rf"FixedChoices\.{name} get\(\) = ([\d_]+)", choices) for name in ("downloadNameWait", "downloadNamesKept", "downloadNameLetters"))
     made = re.search(r"FixedChoices\.downloadMadeBytes get\(\) = (\d+)L shl 20", choices)
     names = re.search(r"FixedChoices\.hideNamesPerQuestion get\(\) = (\d+)", choices)
     most = re.search(r"FixedChoices\.hideNamesPerPage get\(\) = ([\d_]+)", choices)
     longest = re.search(r"FixedChoices\.hideNameLength get\(\) = (\d+)", choices)
     returns = re.search(r"FixedChoices\.hideSheetReturns get\(\) = (\d+)", choices)
-    if not (seconds and ground and blur and features and place and kept and named and links and letters and made and names and most and longest and returns):
-        raise Fault("downloadNameWait, downloadNamesKept, downloadNameLetters, downloadMadeBytes, bridgeReplyTimeout, pageGroundWait, pageBlurWait, pageStorageLimit, keptPlaceWait, hideNamesPerQuestion, hideNamesPerPage, hideNameLength, hideSheetReturns or FEATURES_READ_LIMIT is not where the script tool reads it")
+    if not (seconds and ground and blur and features and place and kept and desktop and scale and named and links and letters and made and names and most and longest and returns):
+        raise Fault("downloadNameWait, downloadNamesKept, downloadNameLetters, downloadMadeBytes, bridgeReplyTimeout, pageGroundWait, pageBlurWait, pageStorageLimit, keptPlaceWait, desktopPageWidth, desktopScaleWait, hideNamesPerQuestion, hideNamesPerPage, hideNameLength, hideSheetReturns or FEATURES_READ_LIMIT is not where the script tool reads it")
     fill = (root / "contract/web-scripts/autofill.js").read_text()
     skipped = re.search(r"const SKIP = new Set\(\[([^\]]*)\]\);", fill)
     if not skipped:
         raise Fault("autofill.js: the kinds of field it leaves out are not where fields.js reads them")
-    return {"skipped": re.findall(r"'([\w-]+)'", skipped[1]), "wait": int(seconds[1]) * 1000, "ground_wait": int(ground[1]), "blur_wait": int(blur[1]), "place_limit": int(place[1].replace("_", "")), "kept_wait": int(kept[1]) * 1000,
+    return {"skipped": re.findall(r"'([\w-]+)'", skipped[1]), "wait": int(seconds[1]) * 1000, "ground_wait": int(ground[1]), "blur_wait": int(blur[1]), "place_limit": int(place[1].replace("_", "")), "kept_wait": int(kept[1]) * 1000, "desktop_width": int(desktop[1]), "scale_wait": int(scale[1]) * 1000,
             "name_wait": int(named[1]) * 1000, "names_kept": int(links[1]), "made_bytes": int(made[1]) << 20, "name_limit": int(letters[1].replace("_", "")), "url_limit": fixed["popupMaxURLLength"]["value"],
             "hide_names": int(names[1]), "hide_most": int(most[1].replace("_", "")), "hide_longest": int(longest[1]), "hide_returns": int(returns[1]), "features_limit": int(features[1].replace("_", "")),
             "windows": fixed["popupsCountedPerPage"]["value"], "notice_limit": 6 * (fixed["popupMaxURLLength"]["value"] + int(features[1].replace("_", ""))) + 6}

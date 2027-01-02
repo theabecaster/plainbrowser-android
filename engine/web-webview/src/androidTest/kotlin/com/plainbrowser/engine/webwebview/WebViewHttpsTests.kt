@@ -98,6 +98,23 @@ class WebViewHttpsTests {
         assertEquals("nothing went out in the clear", 0, servers.plain.count("/good"))
     }
 
+    /** Nor the one that is asked in the clear after the try. */
+    @Test fun aLinkThatNamesNobodyDoesNotOverHttpsEither() = run { servers ->
+        val named = "http://127.0.0.1:${servers.plain.port}/"
+        // After the browser's own error page nobody knows any more who led there.
+        for ((to, rel, referrer) in listOf(Triple("good", "noreferrer", ""), Triple("good", "", named), Triple("silent", "noreferrer", ""), Triple("silent", "", named), Triple("refused", "noreferrer", ""), Triple("refused", "", ""))) {
+            val told = Told()
+            val page = page(told)
+            (page.view as WebView).clearCache(true)
+            page.load(servers.before(to))
+            until("the page before") { told.now.run { title == "before" && !isLoading } }
+            (page.view as WebView).evaluateJavascript("document.links[0].rel = '$rel'; document.links[0].click()", null)
+            until("$to is there, and not ${told.now}") { told.now.run { title.startsWith(to) && !isLoading } }
+            assertEquals("$to, rel '$rel'", referrer, (if (to == "good") servers.secure else servers.plain).header("/$to", "Referer"))
+            end(page)
+        }
+    }
+
     /** The server answers at once by sending on, and the page behind that takes longer than the try may. */
     @Test fun aSlowPageBehindARedirectStillComesOverIt() = run { servers ->
         for (from in From.entries) goes("moved", from, servers, "late, secure")

@@ -366,7 +366,7 @@ engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/CountdownLines.
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/RowLedger.kt	tag, wanted_seq, wanted_stage, shown_seq, shown_stage, alerted, read, swiped, source	the columns of a query
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/StoreLedger.kt	m.id, m.seq, m.sent_at, m.kind, m.state, m.edit_count, m.last_effect_seq, m.snapshot_seq	the columns of a query
 engine/messages/src/main/kotlin/com/plainbrowser/engine/messages/SessionSecrets.kt	Here	what toString says instead of the content
-engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	Date.now() <  && (location.assign(), true)	a script that only the page reads
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	__plain.goes(, , , )	a script that only the page reads
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Messages	a folder name on disk, never shown
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Keys	a folder
 core/messages-core/src/main/kotlin/com/plainbrowser/core/messagescore/AccountLifecycle.kt	Session	what toString says instead of the content
@@ -422,3 +422,4 @@ ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	default browser	
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/MenuBehind.kt	menu glass	the name of a thread
 ui/feature/sheets/src/main/kotlin/com/plainbrowser/ui/feature/sheets/PrivacyReportModel.kt	Row	the name of a type in a log, never shown
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	Closed	toString, for a log: no title of a page in it
+engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewMode.kt	Linux	the system that a desktop agent names, which only sites read

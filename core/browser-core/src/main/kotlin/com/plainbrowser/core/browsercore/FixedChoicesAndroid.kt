@@ -234,6 +234,12 @@ val FixedChoices.pageStorageLimit get() = 1_000_000
 /** So long after its load a page that is still too short may grow, and is scrolled to where it was (`kept.js`). A finger ends it at once. */
 val FixedChoices.keptPlaceWait get() = 10.seconds
 
+/** How wide a desktop page is laid out, in CSS pixels, on a screen that is not wider itself (`wide.js`): what the engine gives a page that says nothing of its width. */
+val FixedChoices.desktopPageWidth get() = 980
+
+/** So long after its load a desktop page is made whole again if it is not (`wide.js`). Its first frames are over long before, and a person has hardly begun with Find. */
+val FixedChoices.desktopScaleWait get() = 3.seconds
+
 /** A tab's file is written this long after its last change, like its row ([FixedChoices.tabSaveDelay]): so much is lost at a hard end. At once when Plain leaves the screen, and for a form's page. */
 val FixedChoices.tabStateSaveDelay get() = 500.milliseconds
 

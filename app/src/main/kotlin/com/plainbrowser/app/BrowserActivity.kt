@@ -1401,6 +1401,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             }
             val sites = services.blocking
             when (choice) {
+                is SiteChoice.Desktop -> {
+                    Signposter.event(Signposts.desktopSite)
+                    services.siteModes.choose(choice.isOn, of.host, isPrivate)
+                }
                 is SiteChoice.Blocking -> Signposter.interval(Signposts.contentBlockingSiteToggle) { sites.blockingOff.set(of.host, isIn = !choice.isOn, isPrivate) }
                 SiteChoice.ForgetOpenedPages -> Signposter.interval(Signposts.openPageAnyway) { sites.openedPages.set(of.host, isIn = false, isPrivate) }
                 else -> error("Site Settings has no such row yet")
@@ -1429,7 +1433,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (engines == null || address == null) return SiteFacts()
         val on = services.blocking.on(PageOrigin.of(address), isPrivate)
         val tab = watched?.takeIf { it.id == windows.store.selectedTabID(id) }
-        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, report = tab?.let(::reportOf), appearance = services.looks.of(PageOrigin.of(address).host, isPrivate), permissions = sitePermissions, popups = popups(tab))
+        return SiteFacts(isDesktop = tab?.state?.value?.isDesktop == true, isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, report = tab?.let(::reportOf), appearance = services.looks.of(PageOrigin.of(address).host, isPrivate), permissions = sitePermissions, popups = popups(tab))
     }
 
     /** Null: the page on screen is another one, still loads, or failed. */

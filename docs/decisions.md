@@ -866,7 +866,7 @@ decides the rest.
 - **Taking a site out of a list takes out every entry that covers it** (`SiteOverlay`), or the switch would do nothing on a subdomain. A private session sees the stored lists, also when
   they change later; its own choices go over them and are never written.
 - **The first page of a launch waits for the rules and for the choices, and for nothing else of the blocker** (`PageBlocker`). Both are read beside the engine's start, and
-  of the choices only the four that say what a page may load and open (`SiteChoices.loadFirst`). The question itself waits, away from the main thread, so a page, a worker and a preview cannot go past it. The main thread hears
+  of the choices only those that say how a page is asked for, what it may load and open, and how it looks (`SiteChoices.loadFirst`). The question itself waits, away from the main thread, so a page, a worker and a preview cannot go past it. The main thread hears
   "not known yet", which counts as no answer: the request that follows asks again.
 - **A service worker has the blocker from the moment Plain takes its profile** (`WebViewProfiles`), in every launch,
   since an earlier one may have left it. It has the regular tabs' rules until a private view gets the profile. Its loads say themselves where it is. One that does not say has no
@@ -2081,8 +2081,18 @@ A WebView without a page shows a surface of its own, black at night and white by
 
 - **Chrome's own text on a phone, with the version of the WebView** (`PageAgent`). It names no system and no model, like Chrome's. WebView's own text says that an app shows the page (`; wv`, `Version/4.0`), and sign-ins such as Google's refuse that. The iPhone does the same with Safari's. No sign-in was tried yet: that is for a person.
 - **The brands beside it say "Chromium" and no longer "Android WebView".** "Google Chrome" would not be true.
-- **Set once, before the first load,** in every view of ours. A change later throws away the pages kept for Back.
+- **Set before the first load** in every view of ours, and changed only for a site whose desktop page somebody chose: a change throws away the pages kept for Back.
 - **Known gap: a service worker still says `; wv`.** Its script and what it asks for go out with WebView's own text; AndroidX has no setting for it, on its main branch neither. A site that compares the two can see that the page and its worker differ, and one that refuses embedded pages can refuse what the worker asks for. `X-Requested-With` names Plain in any case.
+
+## Desktop Site (WE-048)
+
+- **The mode belongs to a load, the engine's agent to a view** (`PageModes`, `WebViewMode`). So the view turns right before a load goes out, and back to that of the page there once nothing is on its way. A change in the middle of a load would bring the page before in its place.
+- **The agent alone widens no page:** `wide.js` gives it the width of a desktop page (`FixedChoices.desktopPageWidth`).
+- **A link to a site of the other mode** is refused and gone to once more by the page itself (`goes` in `bridge.js`), in the place of its page where it wanted that. What asks nobody, as a redirect, is loaded again when it is there, each host once on one way. A form's page never.
+- **The second request tells no more of who leads there than the link allows:** `rel=noreferrer` and `referrerpolicy` are read as the page sets out, and count at most as the browser's own default (only the origin for another site). Without a word of the link the page's policy counts. Of a way that no script of ours saw begin, nobody is named. The same holds for a link that goes over https first.
+- **A desktop page that `m.` sends on to `www.` stays one.** A phone's agent would be sent back.
+- **Each site's choice is kept under its host without `www.`** (`SiteModes`); the phone's page is what comes by itself, so choosing it forgets the site. A private choice ends with its session.
+- **The row says how the page there came,** not what is chosen: another window may have chosen since.
 
 ## 2026-12-30: A profile of the engine that nobody knows (probe 7)
 
