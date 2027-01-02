@@ -149,6 +149,29 @@ class PrivateLockTests {
         assertEquals(Outcome.Unlocked, lock.unlock())
     }
 
+    /** A tap that stood in line before the check that the last window left. Its own question is not lost to that check. */
+    @Test fun whoComesBackBeforeTheTurnIsOverIsAskedToo() = test {
+        lock.window(a, true)
+        lock.window(a, false)
+        assertTrue(lock.isLockedOnEntering())
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        val outcome = lock.unlock { endTurn(); true }
+        assertEquals(PrivateLock.Outcome.Unlocked, outcome)
+        assertFalse(lock.isLocked)
+    }
+
+    /** One private tab closed and the next shown, and a wish in the same turn. A real leaving after that still counts. */
+    @Test fun whoOnlyWentToTheNextTabIsNotAsked() = test {
+        lock.window(a, true)
+        lock.window(a, false)
+        lock.window(a, true)
+        assertFalse(lock.isLockedOnEntering())
+        lock.window(a, false)
+        endTurn()
+        assertTrue(lock.isLocked)
+        assertEquals(0, asked)
+    }
+
     /** Another window's button waits for the question. */
     @Test fun aQuestionThatEndsWithoutAYesIsTold() = test {
         lock.appLeft()

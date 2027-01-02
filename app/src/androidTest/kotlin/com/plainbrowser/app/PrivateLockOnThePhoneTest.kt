@@ -474,6 +474,57 @@ class PrivateLockOnThePhoneTest {
         onMain { assertFalse(services.privateLock.isLocked) }
     }
 
+    /** Out of private by one button and back by the other, before the main thread has looked whether the last window left. */
+    @Test fun whoLeavesPrivateAndComesBackAtOnceIsAsked() {
+        startPageWhileLocked()
+        onMain { TestOwner.answer = { Answer.Confirmed } }
+        tap(Shell.id.startPrivateTab)
+        eventually("the new private tab's search") { true.takeIf { window.showsPrivate && window.isInField && isOpen } }
+        window.leaveField()
+        val asked = asked()
+        onMain {
+            TestOwner.answer = { Answer.Cancelled }
+            check(window.findViewById<View>(Shell.id.startRegularTab).run { isShown && performClick() })
+            check(!window.showsPrivate && !services.privateLock.isLocked) { "the lock has closed already" }
+            check(window.findViewById<View>(Shell.id.startPrivateTab).performClick())
+        }
+        eventually("it asks") { true.takeIf { TestOwner.asked == asked + 1 && !services.privateLock.isUnlocking } }
+        instrumentation.waitForIdleSync()
+        onMain { assertTrue("a no changes nothing", services.privateLock.isLocked && !window.showsPrivate) }
+    }
+
+    /** The front tab closes and the next private one shows: nobody has left. */
+    @Test fun theNextPrivateTabIsNoLeaving() {
+        browsePrivately()
+        val front = tab("heron")
+        window.clearForPage()
+        onMain {
+            windows.store.close(front)
+            check(window.findViewById<View>(Shell.id.browserAddress).performAccessibilityAction(Shell.id.pillNewTab, null))
+            assertFalse(services.privateLock.isLocked)
+        }
+        eventually("the new private tab's search") { true.takeIf { window.showsPrivate && window.isInField } }
+        assertEquals("nobody is asked", 0, asked())
+        assertEquals("the one behind it, and the new one", 2, privateTabs().size)
+        assertTrue(onMain { isOpen && !services.privateLock.isLocked })
+    }
+
+    /** Its words or sizes change as the gallery with the private cards fades out, over a tab that is an ordinary one by now. */
+    @Test fun aGalleryThatIsMadeAnewOnItsWayOutIsGone() {
+        val plover = tab("plover", isPrivate = false)
+        browsePrivately()
+        onMain { window.gallery.open() }
+        eventually("its cards") { true.takeIf { window.gallery.showsPrivateTabs } }
+        onMain {
+            window.gallery.leave()
+            windows.store.select(plover)
+            check(!window.showsPrivate && window.gallery.showsPrivateTabs && !services.privateLock.isLocked) { "no private cards over an ordinary tab" }
+            window.gallery.remake()
+            assertFalse(window.gallery.isThere)
+        }
+        eventually("who leaves private closes the lock") { true.takeIf { services.privateLock.isLocked } }
+    }
+
     /** Whoever chose another tab meanwhile, or left Plain, does not find a private one in its place, and nothing is unlocked. */
     @Test fun aWishForPrivateIsForgottenElsewhere() {
         startPageWhileLocked()

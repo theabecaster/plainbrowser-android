@@ -82,15 +82,22 @@ class PrivateLock(
             if (showing.add(window) && !isLeaveCheckDue) retry()
         } else if (showing.remove(window) && showing.isEmpty() && !isLeaveCheckDue) {
             isLeaveCheckDue = true
-            afterThisTurn {
-                isLeaveCheckDue = false
-                if (showing.isEmpty()) lock("left private")
-            }
+            afterThisTurn(::checkLeaving)
         }
     }
 
-    /** Asked before anything private shows: a lock that sound held off closes now, if nothing plays any more. */
+    private fun checkLeaving() {
+        if (!isLeaveCheckDue) return
+        isLeaveCheckDue = false
+        if (showing.isEmpty()) lock("left private")
+    }
+
+    /**
+     * Asked before anything private shows: a leaving that is not looked at yet counts now, and a lock that sound held off closes, if nothing plays any more.
+     * Only for a person's wish, which is a turn of its own: between two tabs of one change it would take the moment with none for a leaving.
+     */
     fun isLockedOnEntering(): Boolean {
+        checkLeaving()
         if (showing.isEmpty()) retry()
         return isLocked
     }

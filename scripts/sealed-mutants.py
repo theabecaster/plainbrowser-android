@@ -162,6 +162,8 @@ LOCK = [
     ("lock: left while it is asked whether it is wanted", "PrivateLock.kt", "if (!isWanted() || asked != number || !locked)", "if (!isWanted() || !locked)"),
     ("lock: a no is not told", "PrivateLock.kt", "            if (locked) onChange()\n", ""),
     ("lock: entering does not try again", "PrivateLock.kt", "        if (showing.isEmpty()) retry()\n        return isLocked", "        return isLocked"),
+    ("lock: who is quick is not asked", "PrivateLock.kt", "        checkLeaving()\n        if (showing", "        if (showing"),
+    ("lock: a check that was made is made again", "PrivateLock.kt", "        if (!isLeaveCheckDue) return\n", ""),
     ("lock: a window that leaves counts as one that stays", "PrivateLock.kt", "(showing - setOfNotNull(leaving)).isEmpty()", "showing.isEmpty()"),
     ("lock: between two tabs", "PrivateLock.kt", 'if (showing.isEmpty()) lock("left private")', 'lock("left private")'),
     ("lock: late tabs come at any time", "PrivateLock.kt", "isLocked || !hasPages() || !owner.canAsk", "true"),

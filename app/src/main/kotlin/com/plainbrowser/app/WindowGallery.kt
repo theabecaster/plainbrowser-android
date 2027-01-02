@@ -143,9 +143,10 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
 
     /** Its words or sizes of text are others: it is made anew where it stands, with what it still offers. */
     fun remake() {
-        val old = view
-        if (!isOpen || old == null) return remove()
+        val old = view ?: return
         fade.stop()
+        // On its way out: the window hears that its cards are gone, for the lock and for Recents.
+        if (!isOpen) return gone()
         shown()
         val ends = old.offerEnds
         val gallery = put(tabs!!.isPrivate, tabs!!.closed.takeIf { ends != null }, old.middle)
