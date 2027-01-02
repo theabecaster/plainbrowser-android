@@ -219,7 +219,8 @@ class CardDialogOnThePhoneTest {
     /** One picture for an opening, and one for a change of the phone's look, which changes the card's and its dimming at once. */
     @Test fun itsGlassAsksForOnePicture() {
         copies.hold()
-        asking(make = { says(it) }) { stage ->
+        // In the phone's own text size: the context of another one hears nothing of the night.
+        asking(fontScale = instrumentation.targetContext.resources.configuration.fontScale, make = { says(it) }) { stage ->
             stage.stands()
             frames(10)
             assertEquals(1, copies.count)
