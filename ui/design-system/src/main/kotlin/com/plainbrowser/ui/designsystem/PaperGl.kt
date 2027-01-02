@@ -11,17 +11,23 @@ import android.opengl.GLES30.*
 import android.opengl.GLUtils
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The phone cannot draw it, or not any more, or nobody wants it. Whoever shows the paper plays its fallback. */
 internal class PaperError(step: String, code: Int) : Exception("$step 0x${code.toString(16)}")
 
-/** For tests: fails on purpose at a step from its first time on, `swap`, or from a later one, `swap@40`. */
-internal class PaperFaults(fault: String? = null) {
+/** For tests: fails on purpose at a step from its first time on, `swap`, or from a later one, `swap@40`. With [held] it stands still there until that opens. */
+internal class PaperFaults(fault: String? = null, private val held: CountDownLatch? = null) {
+    /** Contexts that have not been let go. */
+    val open = AtomicInteger()
     private val step = fault?.substringBefore('@')
     private var left = fault?.substringAfter('@', "1")?.toInt() ?: 0
 
     fun check(step: String, isGood: Boolean, code: () -> Int = EGL14::eglGetError) {
-        if (!isGood || step == this.step && --left <= 0) throw PaperError(step, code())
+        val isHit = step == this.step && --left <= 0
+        if (isHit && held != null) held.await()
+        if (!isGood || isHit && held == null) throw PaperError(step, code())
     }
 }
 
@@ -51,6 +57,7 @@ internal class PaperEgl(window: Any?, private val faults: PaperFaults, samples: 
                 context = EGL14.eglCreateContext(display, it, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
                 context != EGL14.EGL_NO_CONTEXT
             }
+            if (context != EGL14.EGL_NO_CONTEXT) faults.open.incrementAndGet()
             faults.check("context", context != EGL14.EGL_NO_CONTEXT)
             surface = if (window == null) {
                 EGL14.eglCreatePbufferSurface(display, config, intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
@@ -72,7 +79,7 @@ internal class PaperEgl(window: Any?, private val faults: PaperFaults, samples: 
         if (display == EGL14.EGL_NO_DISPLAY) return
         EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
         if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)
-        if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context)
+        if (context != EGL14.EGL_NO_CONTEXT && EGL14.eglDestroyContext(display, context)) faults.open.decrementAndGet()
         EGL14.eglReleaseThread()
         EGL14.eglTerminate(display)     // counted by Android: the window's own renderer keeps its display
         display = EGL14.EGL_NO_DISPLAY
@@ -190,6 +197,9 @@ internal class PaperGl(window: Any?, val width: Int, val height: Int, private va
                 glUniform1i(places.getValue(picture.first), unit)
             }
         }
+
+        /** Of the program in use: an array of fours. */
+        fun set(name: String, rows: FloatArray) = glUniform4fv(places.getValue(name), rows.size / 4, rows, 0)
     }
 
     fun program(vertex: String, fragment: String, names: List<String>): Program {

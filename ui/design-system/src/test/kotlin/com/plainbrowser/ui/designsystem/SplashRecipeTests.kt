@@ -11,7 +11,7 @@ class SplashRecipeTests {
      * pixel of every icon: a change of the light, the paper, a colour or a shape needs the next one in `SplashCache.Kind`.
      */
     @Test fun `a picture that comes out otherwise has another recipe`() {
-        val sets = SplashPicturesFile(File("../../parity/held/vectors/browser/splash-pictures.json").readText()).sets
+        val sets = SplashPicturesFile(File("../../contract/vectors/browser/splash-pictures.json").readText()).sets
         val tiles = PaperTexture.Sheet.entries.associateWith { PaperTexture.pixels(it) }
         val drawn = sets.map { set ->
             val sheet = SplashImprint.sheet(set.theme)
@@ -20,7 +20,7 @@ class SplashRecipeTests {
                 (listOf(SplashGrain.tile(sheet, tiles.getValue(sheet), SplashField(set.theme).under(set.layout.center, set.layout))) to listOf(imprint.shade, imprint.sheen))
         }
         assertEquals(
-            listOf("Art 1: 473d84196f5cbf09", "Grain 1: 72d8df73a3172ecf", "Imprint 1: 152be7e0043392a0"),
+            listOf("Art 2: 473d84196f5cbf09", "Grain 1: 72d8df73a3172ecf", "Imprint 1: 152be7e0043392a0"),
             listOf(
                 "Art ${SplashCache.Kind.Art.recipe}: ${hash(drawn.flatMap { it.first })}",
                 "Grain ${SplashCache.Kind.Grain.recipe}: ${hash(drawn.flatMap { it.second.first })}",

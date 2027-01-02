@@ -13,10 +13,12 @@ class SplashWorkTests {
     private val disk = mutableSetOf<String>()
     private val threads = mutableListOf<Pair<Boolean, () -> Unit>>()
     private var fails: Kind? = null
+    private var unwanted: Kind? = null
     private var keepFails: Kind? = null
     private var failure: () -> Throwable = { IllegalStateException() }
 
     private inner class Painter(private val icon: String) : SplashPainter<String> {
+        override fun wants(kind: Kind) = kind != unwanted
         override fun read(kind: Kind) = isKept(kind).also { log += "read $kind" }.let { if (it) listOf("kept $icon $kind") else null }
         override fun isKept(kind: Kind) = "$icon $kind" in disk
         override fun draw(kind: Kind): List<String> {
@@ -36,27 +38,37 @@ class SplashWorkTests {
 
     private fun runNext() = threads.removeAt(0).second()
     private fun said() = log.toList().also { log.clear() }
-    private fun begin(maySplash: Boolean = true, reads: Boolean = true) = work.begin("dawn", Kind.entries, maySplash, reads)
+    private fun begin(reads: Boolean = false) = work.begin("dawn", Kind.entries, reads)
 
-    /** The first frame comes first: until the launch is idle there is no thread at all. */
-    @Test fun `a launch without a splash draws nothing before it is idle`() {
-        begin(maySplash = false)
-        assertEquals(0, threads.size)
-        assertEquals(Pictures.Missing, work.state)
+    @Test fun `what is prepared is drawn by one thread, and only what is missing`() {
         disk += "dawn Fold"
-        work.atIdle()
+        work.prepare("dawn", Kind.entries)
         assertEquals(listOf(false), threads.map { it.first })
+        assertEquals(Pictures.Missing, work.state)
         runNext()
         assertEquals(listOf(Kind.Art, Kind.Grain, Kind.Imprint).flatMap { listOf("draw dawn $it", "keep dawn $it", "free dawn $it") }, said())
         work.atIdle()
         assertEquals(0, threads.size)
     }
 
+    /** The window went before its first frame: nobody took them. */
+    @Test fun `a set that nobody took is kept and freed`() {
+        begin()
+        work.atIdle()
+        work.atIdle()
+        runNext()
+        runNext()
+        said()
+        assertEquals(1, threads.size)
+        runNext()
+        assertEquals(Kind.entries.map { "keep dawn $it" } + Kind.entries.map { "free dawn $it" }, said())
+    }
+
     @Test fun `a splash waits for two threads that share what is dear`() {
         begin()
         assertEquals(listOf(true, true), threads.map { it.first })
         runNext()
-        assertEquals(listOf("read Art", "draw dawn Art", "read Fold", "draw dawn Fold"), said())
+        assertEquals(listOf("draw dawn Art", "draw dawn Fold"), said())
         assertEquals(Pictures.Missing, work.state)
         assertNull(work.take())
         runNext()
@@ -65,25 +77,52 @@ class SplashWorkTests {
     }
 
     @Test fun `a first run reads nothing`() {
-        begin(reads = false)
+        begin()
         runNext()
         runNext()
         assertEquals(Kind.entries.map { "draw dawn $it" }, said())
     }
 
     @Test fun `what is on the disk is neither drawn nor written again`() {
-        disk += listOf("dawn Art", "dawn Fold", "dawn Imprint")
-        begin()
+        disk += Kind.entries.map { "dawn $it" }
+        begin(reads = true)
         runNext()
         runNext()
-        assertEquals(listOf("read Art", "read Fold", "read Grain", "draw dawn Grain", "read Imprint"), said())
+        assertEquals(listOf("read Art", "read Fold", "read Grain", "read Imprint"), said())
+        assertEquals(Pictures.Ready, work.state)
         work.atIdle()
         assertEquals("nothing is written or freed on the main thread", emptyList<String>(), said())
         runNext()
-        assertEquals(listOf("keep dawn Grain", "free kept dawn Art", "free kept dawn Fold", "free dawn Grain", "free kept dawn Imprint"), said())
+        assertEquals(Kind.entries.map { "free kept dawn $it" }, said())
         assertNull("they are gone", work.take())
         work.atIdle()
         assertEquals(0, threads.size)
+    }
+
+    /** The first page has the processor to itself: what is missing is drawn when nobody waits. */
+    @Test fun `one that is not on the disk is too late, and nothing is drawn for this launch`() {
+        disk += listOf("dawn Art", "dawn Grain", "dawn Imprint")
+        begin(reads = true)
+        runNext()
+        assertEquals(Pictures.TooLate, work.state)
+        runNext()
+        assertEquals("the other thread stops too", listOf("read Art", "read Fold"), said())
+        assertNull(work.take())
+        work.atIdle()
+        work.prepare("dawn", Kind.entries)
+        runNext()
+        runNext()
+        assertEquals(listOf("free kept dawn Art", "draw dawn Fold", "keep dawn Fold", "free dawn Fold"), said())
+    }
+
+    /** Battery Saver: the splash opens with the mark. */
+    @Test fun `a picture that this launch does not want is not missed`() {
+        unwanted = Kind.Imprint
+        disk += listOf("dawn Art", "dawn Fold", "dawn Grain")
+        begin(reads = true)
+        runNext()
+        runNext()
+        assertEquals(setOf(Kind.Art, Kind.Fold, Kind.Grain), work.take()?.keys)
     }
 
     /** They play no part in this launch any more, and the next one has them. */
@@ -115,7 +154,7 @@ class SplashWorkTests {
     @Test fun `a picture that cannot be drawn is not waited for any longer`() {
         failure = { OutOfMemoryError() }
         fails = Kind.Imprint
-        begin(reads = false)
+        begin()
         runNext()
         runNext()
         assertEquals(Pictures.TooLate, work.state)
@@ -132,7 +171,7 @@ class SplashWorkTests {
             failure = { error }
             keepFails = Kind.Fold
             val work = SplashWork<String, String>(::Painter) { isWaitedFor, body -> threads += isWaitedFor to body }
-            work.begin("dawn", Kind.entries, maySplash = true, reads = false)
+            work.begin("dawn", Kind.entries, reads = false)
             runNext()
             runNext()
             said()
@@ -152,8 +191,9 @@ class SplashWorkTests {
         runNext()
         assertEquals(Kind.entries.size, work.take()!!.size)
         work.atIdle()
-        assertEquals("the thread has not run", 1, threads.size)
         assertNull(work.take())
+        work.atIdle()
+        assertEquals("one thread frees them, once", 1, threads.size)
     }
 
     @Test fun `nothing holds a set that has been freed`() {

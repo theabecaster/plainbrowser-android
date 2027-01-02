@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SplashArtTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val sets = SplashPicturesFile(instrumentation.context.assets.open("vectors/browser/splash-pictures.json").use { it.readBytes().decodeToString() }).sets
+    private val sets = SplashPicturesFile(instrumentation.context.assets.open("splash-pictures.json").use { it.readBytes().decodeToString() }).sets
     private val folder = File(instrumentation.targetContext.cacheDir, "splash-test")
 
     @After fun clear() { folder.deleteRecursively() }
@@ -38,29 +38,29 @@ class SplashArtTest {
 
     private fun painted(set: SplashPicturesFile.Set): Map<String, SplashPixels> {
         val scale = set.layout.scale
-        val sheet = SplashArt.sheet(set.theme, scale)
+        val shadow = SplashArt.shadow(set.theme, scale)
         return mapOf(
-            "base" to sheet.base, "shadow" to sheet.shadow, "mark" to SplashArt.mark(set.theme, scale, sheet), "front" to SplashArt.front(set.theme, scale),
-            "back" to SplashArt.back(set.theme, scale), "view" to SplashArt.view(set.theme, scale),
+            "base" to SplashArt.base(set.theme, scale), "shadow" to shadow, "mark" to SplashArt.mark(set.theme, scale, shadow),
+            "front" to SplashArt.front(set.theme, scale), "view" to SplashArt.view(set.theme, scale),
         ).mapValues { pixels(it.value) }
     }
 
-    /** Core Graphics cuts the dawn once for each of its layers, so its edge, which lies under the ring, differs more. */
+    /** Core Graphics cuts the dawn once for each of its layers, so its edge, which lies under the ring, differs more. The corner's free edge lies a twelfth of a pixel off at most. */
     @Test fun thePicturesAreTheIPhones() {
         val faults = sets.flatMap { set ->
-            painted(set).flatMap { (name, picture) -> set.faults(name, picture, most = 3, mean = 0.2, edges = 24, edgeMost = if (name == "view") 40 else 16) }
+            painted(set).flatMap { (name, picture) -> set.faults(name, picture, most = 3, mean = 0.2, edges = 24, edgeMost = when (name) { "view" -> 40; "front" -> 24; else -> 16 }) }
         }
         assertEquals("", faults.joinToString("\n"))
     }
 
-    /** As `SplashRecipeTests` on the JVM, for what the canvas paints. Another version of Android may round otherwise, so it is asked on one. */
+    /** As `SplashRecipeTests` on the JVM, for what the canvas paints. Another Android or another processor may round otherwise, so it is asked on one of each. */
     @Test fun aPictureThatComesOutOtherwiseHasAnotherRecipe() {
-        assumeTrue(Build.VERSION.SDK_INT == 37)
+        assumeTrue(Build.VERSION.SDK_INT == 37 && Build.SUPPORTED_ABIS[0] == "arm64-v8a")
         val drawn = sets.map(::painted)
         fun hash(vararg names: String) = hash(drawn.flatMap { set -> names.map(set::getValue) })
         assertEquals(
-            listOf("Art 1: 1011a05058ddded9", "Fold 1: 42484a58d39fb5e7"),
-            listOf("Art ${SplashCache.Kind.Art.recipe}: ${hash("mark", "view")}", "Fold ${SplashCache.Kind.Fold.recipe}: ${hash("base", "shadow", "front", "back")}")
+            listOf("Art 2: 2701c8a16e08d63d", "Fold 2: cfedf564e4655dd5"),
+            listOf("Art ${SplashCache.Kind.Art.recipe}: ${hash("mark", "view")}", "Fold ${SplashCache.Kind.Fold.recipe}: ${hash("base", "shadow", "front")}")
         )
     }
 
@@ -91,22 +91,22 @@ class SplashArtTest {
         val first = all(made.second)
         made.first.atIdle()
         until("they are kept") { folder.list().orEmpty().count { !it.endsWith(".new") } == 4 }
-        until("all ten are let go") { made.second.bytes == 0 }
+        until("all nine are let go") { made.second.bytes == 0 }
         assertNull(made.first.take())
         val read = started(request, isFirstRun = false)
         assertEquals(first, all(read.second))
         assertEquals(LayoutSize(read.second.mark.width / scale, read.second.mark.height / scale), layout.tileRect.let { LayoutSize(it.width, it.height) })
         note("a set at density $scale: ${read.second.bytes} bytes in memory, ${folder.listFiles().orEmpty().sumOf { it.length() }} on the disk")
         read.first.atIdle()
-        until("all ten are let go") { read.second.bytes == 0 }
+        until("all nine are let go") { read.second.bytes == 0 }
     }
 
     /** `LaunchDecisionTests` has what the person sees instead: the intro with the mark at rest, or the last tab, and no wait. */
     @Test fun aPhoneThatIsTooSlowHasThemAtTheNextStart() {
         val scale = 3.0
         val request = SplashPictures.Request(AppIconChoice.Night, SplashLayout(LayoutSize(411.0, 914.0), scale), isStill = false)
-        val slow = SplashPictures(folder)
-        slow.begin(request, maySplash = true, isFirstRun = true)
+        val slow = SplashPictures({ folder })
+        slow.begin(request, isFirstRun = true)
         assertEquals(Pictures.TooLate, slow.giveUp())
         slow.atIdle()
         until("they are finished and kept") { folder.list().orEmpty().count { !it.endsWith(".new") } == 4 }
@@ -115,20 +115,20 @@ class SplashArtTest {
         val next = started(request, isFirstRun = false)
         note("a set at density $scale: ${next.second.bytes} bytes")
         next.first.atIdle()
-        until("all ten are let go") { next.second.bytes == 0 }
+        until("all nine are let go") { next.second.bytes == 0 }
     }
 
     private fun started(request: SplashPictures.Request, isFirstRun: Boolean): Pair<SplashPictures, SplashSet> {
-        val pictures = SplashPictures(folder)
+        val pictures = SplashPictures({ folder })
         val began = SystemClock.elapsedRealtimeNanos()
-        pictures.begin(request, maySplash = true, isFirstRun)
+        pictures.begin(request, isFirstRun)
         until("they are ready") { pictures.state == Pictures.Ready }
         note("first run $isFirstRun: ready after ${(SystemClock.elapsedRealtimeNanos() - began) / 1_000_000} ms")
         return pictures to pictures.take()!!
     }
 
     private fun all(set: SplashSet) = with(set) {
-        hash(listOf(field, mark, view, grain, fold!!.base, fold.shadow, fold.front, fold.back, imprint!!.shade, imprint.sheen).map(::pixels))
+        hash(listOf(field, mark, view, grain, fold!!.base, fold.shadow, fold.front, imprint!!.shade, imprint.sheen).map(::pixels))
     }
 
     private fun until(what: String, happened: () -> Boolean) {

@@ -2208,6 +2208,7 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 - **What a canvas paints differs from Core Graphics on outlines only.** Inside at most 3 steps; of an outline's pixels the two cover shares that differ by up to 16 steps, and by 40 at the dawn's edge, which lies under the ring. The planet is drawn as points, because Android's own circle of that size sits beside the horizon.
 - **The number of a recipe is held by the pixels.** `SplashRecipeTests` (JVM) and `SplashArtTest` (Android 17, for the canvas) keep the hash of every picture beside the number of its kind. The app's version is not in the name: most updates change no picture, and each would cost every phone a start without its splash.
 - **One set of bitmaps.** A view draws the same bitmap that is uploaded as a texture, and `atIdle` frees them all. Nothing is written while the splash plays.
+- **The first frame is drawn without the app under the splash.** Nobody sees the app there, and drawn with it a start was 13 ms later than without a splash (40 starts each, in turns, a release-like build on the emulator); now it is not later. The next frame has the app again, before anything moves.
 - **A launch without a splash makes nothing before its first frame.** What the next start lacks is drawn at idle by one thread of low priority.
 
 ## 2026-12-31: The search's drawings are made ahead (P3-09)
@@ -2311,12 +2312,26 @@ Source: `spikes/google`, on emulators with API 35 and 37.2, without a Google acc
 ## 2026-12-31: The paper layer (P3-55)
 
 - **`PaperLayer` plays one figure once.** What it draws is a `PaperFigure`; the splash's fold and dive are the first, the frame and the sticker follow with their steps. Each owns no surface, thread or clock.
-- **The surface's end frees everything.** A caller takes the view out and has nothing else to remember, and it hears one answer: played, or play without me. A test plays twenty in a row and measures what stays.
+- **The main thread never waits for the paper thread.** The layer has a `SurfaceControl` of its own under the window's, not a `SurfaceView`, whose `surfaceDestroyed` has to wait until nobody draws any more. Its end takes the surface off the screen at once; the paper thread lets go of its own things when it comes back, and whoever lets go last frees what both use. A driver that hangs costs its thread and nothing else. Tests hold that thread still while it gets ready and midway.
+- **What comes and goes changes in one frame:** the layer is shown, hidden and faded by a transaction that goes along with the next drawing of the views under it. Another size of the window ends it.
+- **A caller takes the view out and has nothing else to remember,** and it hears one answer: played, or play without me. Tests play twenty in a row and count what stays.
 - **Not ready is no end.** `play()` says no, the views play alone, and the layer is there for the next touch.
-- **The comparison with the iPhone goes through our own buffer,** which every driver has and a test can read. Four pixels lie more than 1 dp from the iPhone's edges, tips of slivers where paper vanishes behind paper; `PaperPosesTest` names them by pose, and any other one is red. The window's own samples draw the same, read from the window on the Pixel: only the pixel of f07 is left there.
-- **Who leaves while it gets ready waits for one step.** `surfaceDestroyed` has to wait for the paper thread, which asks before each program, each texture and the first picture whether it was stopped. On the Pixel with cold programs that is 22.5 ms at the longest of 20.
-- **The folded corner gets no advantage in depth.** On a software renderer dashes show along the fold in f01 to f05: an advantage of 4 units helps little, and 400 clears f01 to f03 but takes away the shadow in the crease of f05 and dark dots on the edge of f07 that the iPhone draws too.
-- **The iPhone's frames are kept as two pictures of 440 kB in all,** in `contract-android/paper/`: the edges in full size as four flat colours, the looks at a sixth. The frames were drawn by the pinned iPhone's own shaders; `tools/parity/paper-poses.py` packs them.
+- **The comparison with the iPhone goes through our own buffer,** which every driver has and a test can read. No pixel lies more than 1 dp from the iPhone's edges; `PaperPosesTest` is red at the first.
+- **Who leaves while it gets ready does not pay for all of it:** the paper thread asks before each program, each texture and the first picture whether it was stopped.
+- **The iPhone's frames are kept as two pictures,** in `contract-android/paper/`: the edges of fold and dive in full size as four flat colours, the looks of all poses at a sixth. iOS's own drawing code made them; `tools/parity/paper-poses.py` names its commit and packs them.
+- **The corner needs no depth buffer.** Its strip is drawn in two parts, first the rows that face the viewer and then those that are turned over, each from the ring outward, so the later one always lies on top.
+
+## The launch animation (P3-33)
+
+- **Press, burst, fold and dive are one figure in one layer.** On the iPhone the press and the burst are Core Animation's. Here the first view of the engine holds the main thread soon after the first frame, and views would stand still for it; the paper thread does not.
+- **The layer is not waited for.** The first frame is the same picture as a view (`SplashPicture`). Right before the first movement the layer is asked once whether it is ready, and only then it is shown; if it is not ready, the views play all of it, plainer: the corner fades into its fold, and the opening has no depth. No layer joins later. One that is lost while it plays ends the animation.
+- **The shadow of the mark while it is up is a closed form,** not a blurred picture: the ring's and the stem's own blurs, added. In the corner between the two it is up to 12 of 255 too light, for a tenth of a second; a true blur costs a pass over the window for each frame.
+- **The app lies under it, whole, from the first frame.** The first touch, key or Back ends the animation and does nothing else, as on the iPhone; from then on the app gets everything. Only a letter for the field that has the focus is also written.
+- **It has one end, and that end is final** (`SplashRun`): timers, haptics, the app's size, the layer and the pictures go together, once. A link, Back or a window that goes ends it also before the first frame, and then it never shows. If whoever plays never reports back, it goes half a second after its time. `SplashWalkTests` walks through the orders in which all of this can come.
+- **With TalkBack there is none:** what it reads lies under the picture.
+- **Only the launcher's start of a new process has it.** A link, a share, a shortcut and a second window show their page at once, and so does a start whose pictures are not in the cache: nobody waits for an animation, and they are drawn for the next start when nobody waits.
+- **The keyboard comes once, 0.45 s into the dive,** and the signs of the status bar turn with it. The field has the focus from the first frame, so what is typed arrives. Android brings the keyboard by itself to a window whose field has the focus, so the window asks it to stay hidden until then. It stays owed while the window does not have the focus.
+- **Animations removed:** the folded mark stands still and fades in 0.2 s. Battery Saver and a hot phone leave out the press.
 
 ## 2026-12-31: Pop-ups that were held back (7.21; WE-104)
 
@@ -2513,7 +2528,7 @@ How `HeldPopups` works here:
 ## 2027-01-01: The picture of the start
 
 - **Android's own picture of the start is bare paper,** by day or at night as chosen in Plain's Appearance, which Android keeps. The iPhone's launch screen has the mark pressed into it. Android cuts a picture there to the icon's shape inside 192 dp, and in a circle the stem's foot is outside: also faded out before that edge, the mark looked cut off.
-- **Plain fades it off in 0.15 s** (`fadeStartPicture`). Android hands it over after the window's first frame, and touches go through it to the window. With animations off it is gone at once. A start by a link looks the same.
+- **Plain fades it off in 0.15 s** (`fadeStartPicture`). Android hands it over after the window's first frame, and touches go through it to the window. Under the launch animation it is off before the paper layer comes, which lies over the whole window: handed over late, it fades in the time that is left. With animations off it is gone at once. A start by a link looks the same.
 
 ## 2027-01-01: Settings (P3-40)
 

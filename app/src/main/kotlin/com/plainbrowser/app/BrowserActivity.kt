@@ -12,7 +12,9 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.provider.Settings
 import android.view.Choreographer
+import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
@@ -45,6 +47,7 @@ import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.LaunchHint
+import com.plainbrowser.core.browsercore.LaunchKeyboardHolds
 import com.plainbrowser.core.browsercore.LinkTracking
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCondition
@@ -63,6 +66,7 @@ import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.SiteFacts
+import com.plainbrowser.core.browsercore.SplashKey
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
@@ -185,6 +189,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     /** Null: it is over, or the window came with a command. */
     internal var launch: LaunchScreen<Bitmap>? = null
         private set
+    /** Null: this window has none, or it is gone. */
+    internal var splash: LaunchSplash? = null
+        private set
+    /** What keeps a launch's keyboard down. */
+    internal val keyboardHolds = LaunchKeyboardHolds()
+    /** What the splash makes a little larger as it opens. */
+    internal val shownScreen: View get() = screen
+
     /** It was made for a command, so the field stays closed. */
     private var comesWithCommand = false
     /** The last tab's picture may still be shown. */
@@ -205,13 +217,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private val back = object : OnBackPressedCallback(enabled = false) {
 
         override fun handleOnBackStarted(backEvent: BackEventCompat) = hold.begin(backState)
-        override fun handleOnBackProgressed(backEvent: BackEventCompat) = if (hold.isOn) screen.backHeld(backEvent.progress) else Unit
+        override fun handleOnBackProgressed(backEvent: BackEventCompat) = if (hold.isOn && splash?.isOn != true) screen.backHeld(backEvent.progress) else Unit
         override fun handleOnBackCancelled() {
             if (hold.cancel()) screen.backCancelled()
         }
 
         override fun handleOnBackPressed() {
             if (hold.release(backState) == null) return
+            if (splash?.end() == true) return
             if (gallery.isOpen) gallery.back() else if (!screen.back()) this@BrowserActivity.goBack()
         }
     }
@@ -228,7 +241,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         TestLaunch.begin(this, restored = savedInstanceState != null)
         super.onCreate(savedInstanceState)
         bars.fit()
-        fadeStartPicture()
+        fadeStartPicture { splash?.bareBy }
         noteLook()
         val claimed = windows.created(this, saved)
         services.windowMade(taskId)
@@ -244,6 +257,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (isCoal) windows.beganCoal(id)
         stored = launch?.hint
         show(isPrivate = claimed.isPrivate || isCoal)
+        // Over the window's content, and before the search of this launch asks for the keyboard.
+        splash = services.splashes.of(this, launch)
+        splash?.let(::begin)
         launch?.let(::begin)
         // From the first frame on beside the fold. A phone without a hinge does not pay for the library before that frame: [begun] asks then.
         if (packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)) followFolds()
@@ -344,6 +360,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Plain may play sound unseen, and must not listen there.
         screen.dictation?.stop()
         privateCover.rule.stopped()
+        splash?.leave()
+        services.splashes.left(this)
         windows.left()
         windows.store.launchRecord(id, windows.isLoaded, isPrivate, state, watched?.state?.value?.security == PageSecurity.NotSecure, Clock.System.now())?.let { services.launchRecords.left(id, it) }
         services.writeOwed()
@@ -360,7 +378,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         super.onNewIntent(intent)
         setIntent(intent)
         TestLaunch.begin(this, restored = false)
-        windows.arrived(this, id, CommandCopy.read(intent, isRestored = false))
+        val command = CommandCopy.read(intent, isRestored = false)
+        // It closes the search in a moment: no keyboard for that long.
+        if (command != null) screen.keepsKeyboardDown()
+        val _ = splash?.end()
+        windows.arrived(this, id, command)
     }
 
     // --- Commands from outside ---
@@ -387,6 +409,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     override suspend fun clearScreen() {
         gallery.leave()
         clearOf { screen }
+        // Not every command comes as an intent of this window.
+        val _ = splash?.end()
     }
 
     /** 03 P3-16 puts the others on the screen. */
@@ -394,19 +418,49 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     // --- Its launch ---
 
-    private fun begin(launch: LaunchScreen<Bitmap>) {
-        if (launch.opensToSearch && !launch.hasOpenedSearch) openSearch(launch)
-        if (launch.hint == null) return
-        awaitsPage = true
-        // The last moment before the frame: the picture had all the time until here.
+    private fun begin(splash: LaunchSplash) {
+        splashTurns()
+        beforeFirstFrame { val _ = splash.decide() }
+    }
+
+    /** It is there from now on, or not: whose signs the status bar has, and what Back does. */
+    internal fun splashTurns() {
+        showSystemBars()
+        backTurns()
+    }
+
+    /** The app is seen: what the splash held back comes. */
+    internal fun splashOpens() {
+        splashTurns()
+        screen.release(LaunchKeyboardHolds.Hold.Splash)
+    }
+
+    internal fun splashGone() {
+        splash = null
+        backTurns()
+    }
+
+    /** The last moment before the frame. In the order of the calls. */
+    private fun beforeFirstFrame(act: () -> Unit) {
         val decor = window.decorView
         decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 decor.viewTreeObserver.removeOnPreDrawListener(this)
-                launch.picture(late = { picture -> runOnUiThread { showPicture(picture, fades = true) } })?.let { showPicture(it, fades = false) }
+                act()
                 return true
             }
         })
+    }
+
+    private fun begin(launch: LaunchScreen<Bitmap>) {
+        if (launch.opensToSearch && !launch.hasOpenedSearch) openSearch(launch)
+        if (launch.hint == null) return
+        awaitsPage = true
+        // The picture had all the time until here. Under a splash nobody waits for it.
+        beforeFirstFrame {
+            val wait = splash?.decide()?.pictureWait ?: FixedChoices.launchPictureWait
+            launch.picture(wait) { picture -> runOnUiThread { showPicture(picture, fades = true) } }?.let { showPicture(it, fades = false) }
+        }
         screen.pages.uncovered = ::dropPicture
     }
 
@@ -446,6 +500,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         launch.settled()
     }
 
+    private val firstKey = SplashKey()
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Below 0 is an accent that waits for its letter; Return and Tab are below a space.
+        val isText = (event.unicodeChar < 0 || event.unicodeChar >= ' '.code) && screen.isFieldFocused
+        val isOurs = !event.isSystem && firstKey.takes(event.keyCode, event.action == KeyEvent.ACTION_DOWN, isText) { splash?.takeIf { it.isOn }?.end() == true }
+        return isOurs || super.dispatchKeyEvent(event)
+    }
+
     private fun tellKeys() { launch?.keys(hasWindowFocus() && screen.isFieldFocused) }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -458,12 +521,16 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) onceFocused?.also { onceFocused = null }?.invoke()
         privateCover.windowFocus(hasFocus)
         if (!hasFocus) questionWatch?.losesFocus()
         isInFront(hasFocus)
-        if (!hasFocus) reminder.question.losesFocus()
+        if (!hasFocus) reminder.question.losesFocus() else screen.windowFocused()
         tellKeys()
     }
+
+    /** Of the splash. Not a listener at the window's root, which Android can keep after the window has ended. */
+    internal var onceFocused: (() -> Unit)? = null
 
     // --- What it shows ---
 
@@ -475,6 +542,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         screen.arePlacesReady = arePlacesReady
         screen.coverChanged = { backTurns() }
         screen.fieldFocusChanged = ::tellKeys
+        screen.keyboardHolds = keyboardHolds
         screen.reminderSightChanged = reminder::sightChanged
         screen.source = search
         val shown = screen
@@ -516,12 +584,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         root.addView(screen, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    /** The page's ground lies under both bars. The gallery is dark under both. */
+    /** The page's ground lies under both bars. The gallery is dark under both, and a splash has its own. */
     private var isFootDark = false
     private var isStatusDark = false
     private fun showSystemBars() {
-        val status = if (isStatusDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_STATUS_BARS
-        val navigation = if (isFootDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
+        val splash = splash?.signsAreLight
+        val status = if (splash ?: (isStatusDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_STATUS_BARS
+        val navigation = if (splash ?: (isFootDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
         window.insetsController?.setSystemBarsAppearance(status or navigation, APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS)
     }
 
@@ -1075,7 +1144,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private var layout = 0L
 
     private fun backTurns() {
-        backState = screen.backState(page).copy(gallery = gallery.opening)
+        backState = screen.backState(page).copy(gallery = gallery.opening, splash = splash?.takeIf { it.isOn }?.id)
         if (hold.ends(backState)) screen.backCancelled()
         back.isEnabled = BackRules.next(backState) != null
     }
@@ -1497,6 +1566,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
                 // The turn that shows the window is over when the next frame begins. What waits for the first frame comes after it, so nothing of that is in it.
                 Choreographer.getInstance().postFrameCallback {
                     launch?.firstFrame()
+                    splash?.play(it)
                     decor.post {
                         decor.viewTreeObserver.removeOnDrawListener(this)
                         if (!isDestroyed) begun()
@@ -1611,6 +1681,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     }
 
     override fun onDestroy() {
+        splash?.leave()
         screen.keep()
         search.end()
         reminder.detach(reminderPlaces)

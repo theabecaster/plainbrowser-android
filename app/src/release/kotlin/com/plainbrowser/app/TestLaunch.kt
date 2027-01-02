@@ -12,4 +12,6 @@ object TestLaunch {
     fun whenStoreIsReady(scope: CoroutineScope, store: suspend () -> Unit) = Unit
 
     fun drewAhead() = Unit
+
+    val showsSplash get() = false
 }

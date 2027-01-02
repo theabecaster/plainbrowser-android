@@ -5,7 +5,7 @@ notice each. What a canvas paints is not here: its tests need a phone.
 scripts/splash-mutants.py [part of a name ...]
 
 Runs in the job queue. Exit 1: a broken rule that no test noticed, or a rule whose line is gone.
-The names begin with the part they belong to (stem, opening, place, theme, sun; light, look, grain, cache, work), to run one alone.
+The names begin with the part they belong to (stem, opening, place, fold, rise, start, felt, theme, sun; light, look, grain, cache, work), to run one alone.
 """
 import pathlib
 import sys
@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
-STEM, SPLASH, THEME, SUN = "StemGeometry.kt", "SplashGeometry.kt", "SplashTheme.kt", "SunArt.kt"
+STEM, SPLASH, THEME, SUN, FOLD, RISE = "StemGeometry.kt", "SplashGeometry.kt", "SplashTheme.kt", "SunArt.kt", "SplashFold.kt", "SplashRise.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -31,7 +31,6 @@ BREAKS = [
     ("opening: the fold covers past the crease", SPLASH, "along <= StemGeometry.creaseDistance && ", ""),
     ("opening: the fold is not in the way", SPLASH, " && !flapContains(q)", ""),
     ("opening: the pivot is the ring's centre", SPLASH, "center.x + normal.x * (flapReach - StemGeometry.inner) / 2", "center.x"),
-    ("opening: the edge rolls whole beside the fold", SPLASH, "((b - sqrt(disc) - StemGeometry.inner) / max(reach, 1e-3)).coerceIn(0.0, 1.0)", "1.0"),
     ("opening: it reaches through the fold", SPLASH, "min(window, crossing(mirrored, StemGeometry.outer, cos(angle), sin(angle), far = false) ?: Double.POSITIVE_INFINITY)", "window"),
     ("opening: the edge's shadow stays in sight", SPLASH, "most * 1.08", "most"),
     ("opening: the longer way to the edge", SPLASH, "max(min(x, y), 0.0)", "max(max(x, y), 0.0)"),
@@ -41,6 +40,23 @@ BREAKS = [
     ("place: less dawn under the ring", SPLASH, "viewOverscan = 60.0", "viewOverscan = 50.0"),
     ("place: a picture ends within a pixel", SPLASH, "ceil(right * scale) / scale - x", "right - x"),
     ("place: a picture begins within a pixel", SPLASH, "val y = floor(top * scale) / scale", "val y = top"),
+    ("place: the paper bends into the window", SPLASH, "StemGeometry.inner + 2.5", "StemGeometry.inner + 1.5"),
+    ("fold: the bend does not travel", FOLD, "(1 - eased(p / 0.5))", "1"),
+    ("fold: the first of the lift is not shortened", FOLD, ".pow(0.8)", ""),
+    ("fold: it stays a wide bend", FOLD, " * (1 - smooth((p - 0.45) / 0.55))", ""),
+    ("fold: straight paper keeps bending", FOLD, "val past = max(paper - start - length, 0.0)", "val past = 0.0"),
+    ("fold: it begins a hair lifted", FOLD, "        if (x == 0.0) return 0.0\n", ""),
+    ("fold: it lands at the very end", FOLD, "progress(it) < 0.99", "progress(it) < 0.999"),
+    ("rise: the paper does not slip back", RISE, "level -= 0.35 * step", "level -= 0.0 * step"),
+    ("rise: a grain in one frame is as strong as the last", RISE, "grain.strength / STRONGEST * min", "min"),
+    ("rise: no silence before the burst", RISE, "grains.last().time + 0.05", "grains.last().time"),
+    ("rise: the dawn shines through the ring", RISE, "ramp(t, burst + 0.04, burst + 0.08)", "ramp(t, burst, burst + 0.05)"),
+    ("rise: the light stays on the mark", RISE, " * (1 - ramp(t, burst + 0.02, burst + 0.2))", ""),
+    ("rise: the shadow stands still", RISE, "Shadow(4 * height, 11 * height,", "Shadow(4.0, 11.0,"),
+    ("start: a fold does not count the start's age", RISE, "max(least - SplashFold.added, FixedChoices.splashFoldHandoff.inSeconds)", "max(least, FixedChoices.splashFoldHandoff.inSeconds)"),
+    ("start: a dive waits for nothing", RISE, "max(least, FixedChoices.splashHandoff.inSeconds)", "max(least, 0.0)"),
+    ("felt: the dive's taps come evenly", RISE, "u.pow(FixedChoices.splashDiveHapticSpacing)", "u"),
+    ("felt: a grain's own strength", RISE, "{ it.from + (it.to - it.from) * (strength - 0.15) / (STRONGEST - 0.15) }", "{ strength }"),
     ("theme: luminance without the curve", THEME, "((c + 0.055) / 1.055).pow(2.4)", "c"),
     ("theme: every ring is ink", THEME, "paper[1].luminance < 0.2", "paper[1].luminance < 2"),
     ("theme: Coral's status bar is light", THEME, "this.field[0].luminance < 0.35", "this.field[0].luminance < 0.6"),
@@ -54,7 +70,7 @@ BREAKS = [
     ("sun: a round haze", SUN, "3.45 * 1.7", "3.45"),
 ]
 
-TESTS = {STEM: ["StemGeometryTests"], SPLASH: ["StemGeometryTests"], THEME: ["SplashThemeTests"], SUN: ["SplashThemeTests"]}
+TESTS = {STEM: ["StemGeometryTests"], SPLASH: ["StemGeometryTests"], THEME: ["SplashThemeTests"], SUN: ["SplashThemeTests"], FOLD: ["SplashMotionTests"], RISE: ["SplashMotionTests"]}
 
 RELIEF, IMPRINT, GRAIN, CACHE, WORK = "ReliefArt.kt", "SplashImprint.kt", "SplashGrain.kt", "SplashCache.kt", "SplashWork.kt"
 
@@ -92,9 +108,12 @@ PICTURES = [
     ("cache: every window has one name", CACHE, "if (kind == Kind.Grain || kind == Kind.Imprint) listOf", "if (false) listOf"),
     ("cache: a colour's opacity is not in the name", CACHE, "listOf(color.r, color.g, color.b, color.a)", "listOf(color.r, color.g, color.b)"),
     ("cache: the oldest stay", CACHE, "sortedByDescending", "sortedBy"),
-    ("work: a launch without a splash draws at once", WORK, "if (!maySplash) {", "if (false) {"),
-    ("work: a first run looks on the disk", WORK, "if (reads) job.painter.read(kind) else null", "job.painter.read(kind)"),
-    ("work: what was read is written again", WORK, "if (kept == null) job.fresh += kind", "job.fresh += kind"),
+    ("work: a set that nobody took is cleared twice", WORK, "job?.takeIf { !it.isOver }?.also { it.isOver = true }", "job?.also { it.isOver = true }"),
+    ("work: a first run looks on the disk", WORK, "if (reads) job.painter.read(kind) else job.painter.draw(kind)", "job.painter.read(kind) ?: job.painter.draw(kind)"),
+    ("work: one that is missing is drawn while the page comes", WORK, "if (reads) job.painter.read(kind) else job.painter.draw(kind)", "(if (reads) job.painter.read(kind) else null) ?: job.painter.draw(kind)"),
+    ("work: the other thread reads on for nothing", WORK, "                if (reads && state == Pictures.TooLate) break\n", ""),
+    ("work: what this launch does not show is missed", WORK, "                if (!job.painter.wants(kind)) continue\n", ""),
+    ("work: what was read is written again", WORK, "if (!reads) job.fresh += kind", "job.fresh += kind"),
     ("work: ready with half of them", WORK, "if (job.left == 0 && state == Pictures.Missing)", "if (state == Pictures.Missing)"),
     ("work: too late is forgotten", WORK, "job.left == 0 && state == Pictures.Missing", "job.left == 0"),
     ("work: a deadline loses ready pictures", WORK, "if (state == Pictures.Missing) state = Pictures.TooLate", "state = Pictures.TooLate"),
@@ -105,8 +124,8 @@ PICTURES = [
     ("work: a prepared set is not freed", WORK, "for (picture in pictures) painter.free(picture)", ""),
     ("work: a set on its way out is given", WORK, "?.takeIf { !it.isOver }?.made", "?.made"),
     ("work: no memory to keep it ends the app", WORK, "        } catch (_: OutOfMemoryError) {\n        } finally {\n", "        } finally {\n"),
-    ("work: a prepared set that is not kept is not freed", WORK, "                    } finally {\n                        for (picture in pictures) painter.free(picture)\n                    }", "                    } finally {}\n                    for (picture in pictures) painter.free(picture)"),
-    ("work: every order is drawn", WORK, "if (synchronized(this) { order != orders }) return@run", ""),
+    ("work: a prepared set that is not kept is not freed", WORK, "                } finally {\n                    for (picture in pictures) painter.free(picture)\n                }", "                } finally {}\n                for (picture in pictures) painter.free(picture)"),
+    ("work: every order is drawn", WORK, "if (synchronized(this) { order != orders }) return", ""),
 ]
 
 LIGHT = ["SplashImprintTests"]

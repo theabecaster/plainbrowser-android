@@ -44,6 +44,16 @@ class PaperTurnTests {
         assertEquals(listOf("draw 0.0", "show", "draw 0.008", "show"), heard())
     }
 
+    @Test fun `with a time to begin it rests until then`() {
+        val turn = ready().apply { startsAt = ms(100) }
+        for (at in listOf(0, 50, 99)) assertTrue(turn.frame(ms(at)))
+        assertEquals("the resting picture once", listOf("draw 0.0", "show"), heard())
+        // It is where the clock is, however late the frame.
+        for (at in listOf(108, 300)) turn.frame(ms(at))
+        assertEquals(listOf("draw 0.008", "show", "draw 0.2", "show"), heard())
+        assertFalse(turn.frame(ms(600)))
+    }
+
     @Test fun `it ends without another picture`() {
         val turn = ready()
         for (at in listOf(0, 8, 508 - 1)) assertTrue(turn.frame(ms(at)))
@@ -109,16 +119,18 @@ class PaperTurnTests {
     }
 
     private val ends = mutableListOf<Boolean>()
-    private val stage = PaperStage { ends += it }
+    private var readies = 0
+    private val stage = PaperStage({ readies++ }) { ends += it }
 
     @Test fun `a touch before it is ready plays without it, and the next one with it`() {
-        assertFalse(stage.play())
+        assertEquals(PaperAnswer.Late, stage.play())
         stage.ready()
+        assertEquals(1, readies)
         assertEquals(emptyList<Boolean>(), ends)
         assertTrue(stage.isReady)
-        assertTrue(stage.play())
+        assertEquals(PaperAnswer.Plays, stage.play())
         assertFalse(stage.isReady)
-        assertFalse("twice", stage.play())
+        assertEquals("twice", PaperAnswer.Failed, stage.play())
         stage.end(true)
         stage.end(false)
         assertEquals(listOf(true), ends)
@@ -128,8 +140,18 @@ class PaperTurnTests {
         stage.end(false)
         stage.ready()
         assertFalse(stage.isReady)
-        assertFalse(stage.play())
+        assertEquals(0, readies)
+        assertEquals(PaperAnswer.Failed, stage.play())
         assertTrue(stage.isOver)
         assertEquals(listOf(false), ends)
+    }
+
+    @Test fun `what two have is freed once, with the last`() {
+        var freed = 0
+        val shared = SharedByTwo { freed++ }
+        shared.letGo()
+        assertEquals(0, freed)
+        shared.letGo()
+        assertEquals(1, freed)
     }
 }

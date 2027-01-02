@@ -5,6 +5,8 @@ import com.plainbrowser.ui.designsystem.SplashCache.Kind
 
 /** Makes, reads and keeps the pictures of one icon in one window. [B] is a bitmap; the tests have none. */
 internal interface SplashPainter<B> {
+    /** Whether this launch shows it. Asked off the main thread. */
+    fun wants(kind: Kind) = true
     /** From the disk, null if it is not there. */
     fun read(kind: Kind): List<B>?
     fun isKept(kind: Kind): Boolean
@@ -15,8 +17,8 @@ internal interface SplashPainter<B> {
 }
 
 /**
- * When the splash's pictures are made, and by whom (docs/plan/03, 2.9.5). A launch that may show a splash has them made at once by two threads. For any
- * other launch, and for the next one, everything waits until [atIdle] and is done by one thread. The main thread never waits here.
+ * When the splash's pictures are made, and by whom (docs/plan/03, 2.9.5). A launch that may show a splash has them read at once by two threads ([begin]), and a
+ * first run, which waits for them, has them drawn. What is missing is drawn for the next launch when nobody waits ([prepare]). The main thread never waits here.
  *
  * [run] starts a thread; the first value says whether somebody waits for it.
  */
@@ -28,21 +30,18 @@ internal class SplashWork<R, B>(private val painter: (R) -> SplashPainter<B>, pr
     }
 
     private var job: Job<B>? = null
-    private var next: Pair<R, List<Kind>>? = null
     private var orders = 0
+    /** One thread at a time writes to the disk. */
+    private val writing = Any()
 
     /** Whether the launch has its pictures. One that cannot be drawn is too late at once. What comes later is for the next start. */
     var state = Pictures.Missing
         private set
         @Synchronized get
 
-    /** [reads]: false on a first run, where nothing is on the disk. */
-    @Synchronized fun begin(request: R, kinds: List<Kind>, maySplash: Boolean, reads: Boolean) {
-        check(job == null && next == null) { "a launch begins once" }
-        if (!maySplash) {
-            next = request to kinds
-            return
-        }
+    /** [reads]: false on a first run, where nothing is on the disk. Else one that is missing there is too late at once. */
+    @Synchronized fun begin(request: R, kinds: List<Kind>, reads: Boolean) {
+        check(job == null) { "a launch begins once" }
         // The light on the paper needs its fibres, the fold needs the mark: each pair shares what is dear.
         val pairs = kinds.groupBy { it == Kind.Grain || it == Kind.Imprint }.values
         val begun = Job(painter(request), pairs.size).also { job = it }
@@ -52,11 +51,16 @@ internal class SplashWork<R, B>(private val painter: (R) -> SplashPainter<B>, pr
     private fun make(job: Job<B>, kinds: List<Kind>, reads: Boolean) {
         try {
             for (kind in kinds) {
-                val kept = if (reads) job.painter.read(kind) else null
-                val pictures = kept ?: job.painter.draw(kind)
+                if (!job.painter.wants(kind)) continue
+                if (reads && state == Pictures.TooLate) break
+                val pictures = if (reads) job.painter.read(kind) else job.painter.draw(kind)
+                if (pictures == null) {
+                    giveUp()
+                    break
+                }
                 synchronized(this) {
                     job.made[kind] = pictures
-                    if (kept == null) job.fresh += kind
+                    if (!reads) job.fresh += kind
                 }
             }
         } catch (_: Exception) {
@@ -83,15 +87,11 @@ internal class SplashWork<R, B>(private val painter: (R) -> SplashPainter<B>, pr
 
     /** The first frame and the engine's start are through, and a splash that played is gone from the screen, with everything that showed its pictures. */
     fun atIdle() {
-        val (over, asked) = synchronized(this) {
-            val over = job?.takeIf { !it.isOver }?.also { it.isOver = true }?.takeIf { it.left == 0 }
-            over to next.also { next = null }
-        }
-        if (over != null) run(false) { clear(over) }
-        if (asked != null) prepare(asked.first, asked.second)
+        val over = synchronized(this) { job?.takeIf { !it.isOver }?.also { it.isOver = true }?.takeIf { it.left == 0 } } ?: return
+        run(false) { clear(over) }
     }
 
-    private fun clear(job: Job<B>) {
+    private fun clear(job: Job<B>) = synchronized(writing) {
         try {
             for (kind in job.fresh) job.painter.keep(kind, job.made.getValue(kind))
         } catch (_: Exception) {
@@ -106,23 +106,25 @@ internal class SplashWork<R, B>(private val painter: (R) -> SplashPainter<B>, pr
     /** What the next start will want, after another icon was picked or the window got another size. Only the last order counts. */
     fun prepare(request: R, kinds: List<Kind>) {
         val order = synchronized(this) { ++orders }
-        run(false) {
-            val painter = painter(request)
-            for (kind in kinds) {
-                if (synchronized(this) { order != orders }) return@run
-                if (painter.isKept(kind)) continue
+        run(false) { synchronized(writing) { draw(request, kinds, order) } }
+    }
+
+    private fun draw(request: R, kinds: List<Kind>, order: Int) {
+        val painter = painter(request)
+        for (kind in kinds) {
+            if (synchronized(this) { order != orders }) return
+            if (painter.isKept(kind)) continue
+            try {
+                val pictures = painter.draw(kind)
                 try {
-                    val pictures = painter.draw(kind)
-                    try {
-                        painter.keep(kind, pictures)
-                    } finally {
-                        for (picture in pictures) painter.free(picture)
-                    }
-                } catch (_: Exception) {
-                    return@run
-                } catch (_: OutOfMemoryError) {
-                    return@run
+                    painter.keep(kind, pictures)
+                } finally {
+                    for (picture in pictures) painter.free(picture)
                 }
+            } catch (_: Exception) {
+                return
+            } catch (_: OutOfMemoryError) {
+                return
             }
         }
     }

@@ -171,6 +171,7 @@
   "searchAheadPause": "Between two pieces of that drawing.",
   "searchAheadNote": "From that drawing to the note that it was made.",
   "popupsLeadAnywhere": "It rests on what one engine does with a page opened from an empty one, and is false where a new WebView no longer does it.",
+  "splashPatience": "iOS has the same half second, written into its splash and under no name.",
   "androidQuestionShortest": "iOS asks each question of its own once and tells its answer; Android may answer no and show nothing.",
   "dictationAnswerWait": "iOS answers at once whether a language is recognised on the phone; Android asks another app, which may never answer.",
   "dictationDownloadWait": "iOS brings its languages itself; on Android the first tap asks another app for one, which may never say how that ended."

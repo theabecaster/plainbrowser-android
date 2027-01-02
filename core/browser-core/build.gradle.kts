@@ -7,7 +7,6 @@ tasks.test {
     for (part in listOf("vectors/browser", "vectors/storage", "public-suffix")) {
         inputs.files(fileTree(rootDir.resolve("contract/$part"))).withPathSensitivity(PathSensitivity.RELATIVE)
     }
-    inputs.file(rootDir.resolve("parity/held/vectors/browser/splash.json")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(rootDir.resolve("contract/vectors/messages/share-input.json")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

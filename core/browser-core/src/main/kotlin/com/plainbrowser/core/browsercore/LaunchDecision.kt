@@ -171,3 +171,32 @@ class LaunchKeyboardHolds {
     /** True: ask for the keyboard now. Releasing one that is not held does nothing. */
     fun release(hold: Hold, fieldHasFocus: Boolean): Boolean = held.remove(hold) && held.isEmpty() && fieldHasFocus
 }
+
+/** A keyboard that a field asked for. Android gives none to a window without the focus, so the wish stays until it can be granted, and is granted once. */
+class OwedKeyboard {
+    private var isOwed = false
+
+    fun ask() { isOwed = true }
+    fun drop() { isOwed = false }
+
+    /** True: show it now. [isWanted]: the field is still open, and nothing lies over it. */
+    fun give(isWanted: Boolean, isHeld: Boolean, hasWindowFocus: Boolean): Boolean {
+        if (!isWanted) isOwed = false
+        if (!isOwed || isHeld || !hasWindowFocus) return false
+        isOwed = false
+        return true
+    }
+}
+
+/** The first key ends the splash. A letter for the field that waits under it is written all the same; any other key does nothing else, up to its release. */
+class SplashKey {
+    private var held: Int? = null
+
+    /** True: nobody else gets it. [ends]: ends the splash, and says whether there was one. */
+    fun takes(code: Int, isDown: Boolean, isText: Boolean, ends: () -> Boolean): Boolean {
+        if (code == held) return true.also { if (!isDown) held = null }
+        if (!isDown || !ends() || isText) return false
+        held = code
+        return true
+    }
+}

@@ -178,6 +178,10 @@ BREAKS = [
     ("launch: the keyboard over the update intro", LAUNCH, "if (launch.updateIntroMayShow) add(LaunchKeyboardHolds.Hold.UpdateIntro)", ""),
     ("launch: it waits for a picture that is not there", LAUNCH, "if (firstFrame == FirstFrame.LastTabPicture) pictureWait else Duration.ZERO", "pictureWait"),
     ("launch: the keyboard with the first hold", LAUNCH, "held.remove(hold) && held.isEmpty() && fieldHasFocus", "held.remove(hold) && fieldHasFocus"),
+    ("launch: the keyboard is asked of a window behind", LAUNCH, " || !hasWindowFocus) return false", ") return false"),
+    ("launch: a wish behind another window is spent", LAUNCH, "        if (!isOwed || isHeld || !hasWindowFocus) return false\n        isOwed = false", "        if (!isOwed || isHeld) return false\n        isOwed = false\n        if (!hasWindowFocus) return false"),
+    ("launch: a wish outlives its field", LAUNCH, "if (!isWanted) isOwed = false", "if (!isWanted) return false"),
+    ("launch: one wish, many keyboards", LAUNCH, "        isOwed = false\n        return true", "        return true"),
     ("launch: the keyboard without a field", LAUNCH, "held.isEmpty() && fieldHasFocus", "held.isEmpty()"),
     ("launch: motion where none is wanted", LAUNCH, "if (launch.removesAnimations) Splash.Still else Splash.Dive", "Splash.Dive"),
 

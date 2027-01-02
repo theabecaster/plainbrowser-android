@@ -77,8 +77,15 @@ class PaperLayerTest {
 
     private fun noThread() = await("end of the thread") { Thread.getAllStackTraces().keys.none { it.name == "paper" } }
 
-    private fun layer(fault: String? = null, make: (PaperGl) -> PaperFigure = { PaperSplash(it, set, folds = true) }) = main {
-        PaperLayer(window, PaperSplash.length(folds = true), PaperFaults(fault), { ends += it }, make).also(window.root::addView)
+    private fun layer(fault: String? = null, make: (PaperGl) -> PaperFigure = { PaperSplash(it, set, rises = true, folds = true) }) = main {
+        PaperLayer(window, PaperPieces(rises = true, folds = true).length, PaperFaults(fault), onEnd = { ends += it }, make = make).also(window.root::addView)
+    }
+
+    /** What it shows comes with a frame of the window. */
+    private fun plays(layer: PaperLayer) = main {
+        layer.show()
+        window.root.invalidate()
+        layer.play() == PaperAnswer.Plays
     }
 
     private fun ready(fault: String? = null) = layer(fault).also { layer -> await("layer that is ready") { main { layer.isReady } } }
@@ -94,9 +101,9 @@ class PaperLayerTest {
 
     @Test fun itPlaysToItsEnd() {
         val layer = ready()
-        assertTrue(main { layer.play() })
+        assertTrue(plays(layer))
         endsOnce(played = true)
-        assertFalse(main { layer.play() })
+        assertEquals(PaperAnswer.Failed, main { layer.play() })
         remove(layer)
         assertEquals(emptyList<Boolean>(), ends)
     }
@@ -104,18 +111,18 @@ class PaperLayerTest {
     /** Without the window's own samples our own buffer has them. */
     @Test fun aWindowWithoutSamplesPlaysToo() {
         var isDirect = true
-        val layer = layer("samples") { isDirect = it.isDirect; PaperSplash(it, set, folds = false) }
+        val layer = layer("samples") { isDirect = it.isDirect; PaperSplash(it, set, rises = false, folds = false) }
         await("layer that is ready") { main { layer.isReady } }
         assertFalse(isDirect)
-        assertTrue(main { layer.play() })
+        assertTrue(plays(layer))
         endsOnce(played = true)
     }
 
     @Test fun everyStepThatIsRefusedEndsInOneAnswer() {
-        for (step in listOf("display", "context", "surface", "current", "shader", "program", "program@4", "upload", "swap")) {
+        for (step in listOf("place", "display", "context", "surface", "current", "shader", "program", "program@4", "upload", "swap")) {
             val layer = layer(step)
             endsOnce(played = false)
-            assertFalse(step, main { layer.play() })
+            assertEquals(step, PaperAnswer.Failed, main { layer.play() })
             remove(layer)
         }
         for (step in listOf("config", "memory")) {
@@ -130,17 +137,17 @@ class PaperLayerTest {
 
     @Test fun aLossMidwayEndsIt() {
         val layer = ready("swap@8")
-        assertTrue(main { layer.play() })
+        assertTrue(plays(layer))
         endsOnce(played = false)
         remove(layer)
     }
 
     @Test fun aLateLayerNeverJoins() {
         val layer = layer()
-        assertFalse(main { layer.play() })
+        assertEquals(PaperAnswer.Late, main { layer.play() })
         await("layer that is ready") { main { layer.isReady } }
         assertEquals("it was not told that it is over", emptyList<Boolean>(), ends)
-        assertTrue(main { layer.play() })
+        assertTrue(plays(layer))
         endsOnce(played = true)
     }
 
@@ -154,24 +161,24 @@ class PaperLayerTest {
         }
         for (after in listOf(0L, 100, 500)) {
             val layer = ready()
-            main { layer.play() }
+            assertTrue(plays(layer))
             SystemClock.sleep(after)
             remove(layer)
             endsOnce(played = false)
         }
     }
 
-    /** Before each of its five programs and eight textures. */
+    /** Before each of its nine programs and nine textures. */
     @Test fun leftWhileItGetsReadyItAsksBeforeEachStep() {
         assumeFalse("it ends the process of the x86_64 emulator, and every case after it is lost", Build.SUPPORTED_ABIS[0] == "x86_64")
-        for (step in 1..14) {
+        for (step in 1..19) {
             var asked = 0
             val said = mutableListOf<PaperTurn.Said>()
             lateinit var turn: PaperTurn<PaperGl>
-            turn = PaperTurn(1.0, { goOn -> PaperGl(null, 64, 64, PaperFaults()) { if (++asked == step) turn.halt(); goOn() } }, { PaperSplash(it, set, folds = true) }) { said += it }
+            turn = PaperTurn(1.0, { goOn -> PaperGl(null, 64, 64, PaperFaults()) { if (++asked == step) turn.halt(); goOn() } }, { PaperSplash(it, set, rises = true, folds = true) }) { said += it }
             turn.prepare()
-            assertEquals(minOf(step, 13), asked)
-            assertEquals(listOf(if (step <= 13) PaperTurn.Said.Lost else PaperTurn.Said.Ready), said)
+            assertEquals(minOf(step, 18), asked)
+            assertEquals(listOf(if (step <= 18) PaperTurn.Said.Lost else PaperTurn.Said.Ready), said)
             turn.stop()
         }
     }
@@ -204,7 +211,7 @@ class PaperLayerTest {
 
     @Test fun aTouchGoesToTheViewsBelow() {
         val layer = ready()
-        main { layer.play() }
+        assertTrue(plays(layer))
         val place = IntArray(2)
         main { window.root.getLocationOnScreen(place) }
         val now = SystemClock.uptimeMillis()
@@ -227,7 +234,7 @@ class PaperLayerTest {
         var early = 0
         for (run in 1..20) {
             val layer = ready()
-            main { layer.play() }
+            assertTrue(plays(layer))
             SystemClock.sleep(60)
             remove(layer)
             endsOnce(played = false)

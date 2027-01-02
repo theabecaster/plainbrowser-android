@@ -20,9 +20,9 @@ internal class SplashCache(private val folder: File) {
     /** [recipe]: raised whenever a picture of the kind comes out otherwise, so that nobody sees the old one after an update. */
     enum class Kind(val recipe: Int, private val most: Int) {
         /** Field, mark and view. */
-        Art(1, 8),
-        /** The mark without its fold, the fold's shadow, the corner's two sides. */
-        Fold(1, 8),
+        Art(2, 8),
+        /** The mark without its fold, the fold's shadow, the corner lying flat. */
+        Fold(2, 8),
         Grain(1, 4),
         /** Shade and sheen. */
         Imprint(1, 4);

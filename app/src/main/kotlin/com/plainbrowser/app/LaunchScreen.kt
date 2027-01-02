@@ -16,6 +16,7 @@ import com.plainbrowser.core.storage.LaunchRecord
 import java.io.File
 import kotlin.concurrent.thread
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -88,8 +89,8 @@ internal class LaunchScreen<P : Any>(
     val keepsWords get() = said == LaunchRecord.Search
 
     /** Right before the first frame: the picture, if it is there or comes in time. A later one goes to [late], on the thread that decoded it. */
-    fun picture(late: (P) -> Unit): P? {
-        val shown = decoded.take(FixedChoices.launchPictureWait)
+    fun picture(wait: Duration = FixedChoices.launchPictureWait, late: (P) -> Unit): P? {
+        val shown = decoded.take(wait)
         if (shown == null) decoded.whenThere {
             if (it == null) return@whenThere
             isLate = true

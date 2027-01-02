@@ -43,8 +43,10 @@ import com.plainbrowser.core.browsercore.HistoryRow
 import com.plainbrowser.core.browsercore.HostDisplay
 import com.plainbrowser.core.browsercore.InlineCompletion
 import com.plainbrowser.core.browsercore.KeyHandOff
+import com.plainbrowser.core.browsercore.LaunchKeyboardHolds
 import com.plainbrowser.core.browsercore.LayoutFold
 import com.plainbrowser.core.browsercore.OpenSheet
+import com.plainbrowser.core.browsercore.OwedKeyboard
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PageGround
@@ -1287,7 +1289,25 @@ class BrowserScreen(
         if (opens) go(Morph.Open, animates = !isSheetOpen && !isFresh)
         if (isSheetOpen) return
         field.text.requestFocus()
-        field.text.post { if (isFieldOpen && !isSheetOpen) field.windowInsetsController?.show(WindowInsets.Type.ime()) }
+        owed.ask()
+        field.text.post(::giveKeyboard)
+    }
+
+    /** What keeps the keyboard of a launch down; the field has the focus meanwhile. */
+    var keyboardHolds = LaunchKeyboardHolds()
+    private val owed = OwedKeyboard()
+
+    /** The keyboard comes now if it was asked for meanwhile and nothing else holds it. */
+    fun release(hold: LaunchKeyboardHolds.Hold) { if (keyboardHolds.release(hold, isFieldFocused)) giveKeyboard() }
+
+    /** What is about to close the field needs no keyboard. */
+    fun keepsKeyboardDown() = owed.drop()
+
+    /** The window has the keys again. Android first tells the field, in this same turn. */
+    fun windowFocused() { field?.text?.post(::giveKeyboard) }
+
+    private fun giveKeyboard() {
+        if (owed.give(isFieldOpen && !isSheetOpen, keyboardHolds.isHeld, hasWindowFocus())) field?.windowInsetsController?.show(WindowInsets.Type.ime())
     }
 
     /** What the search lies over, though one sees it: a finger there only closes the search, so neither TalkBack nor the Tab key comes to the page. */

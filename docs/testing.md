@@ -104,7 +104,6 @@ A PC with x86_64 processors beside the test Macs, for JVM tests, mutants and tic
   - the tests in `scripts/linux/mac-only.txt`; every emulator job names them at its end. A test is there only for a cause that was seen;
   - release, preview and benchmark builds, and so the smoke run and what R8 or arm64 code does;
   - every number of speed, cost or frames, and pictures compared by the pixel with a Mac's;
-  - the paper layer's 16 poses beside the iPhone's (`PaperPosesTest`): they count on a Mac and on the Pixel only;
   - `check.sh --lint`, which was not tried. `BlockerNativeTests` run there with files that were built there, and are skipped with a Mac's.
 - **Set-up:** `ssh <box> bash -s < scripts/linux/setup.sh`. All of it lies in `~/plain-android` there; `ssh <box> 'chmod -R u+w ~/plain-android; rm -rf ~/plain-android'` removes everything, when no job runs.
 

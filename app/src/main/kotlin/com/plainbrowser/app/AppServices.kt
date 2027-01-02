@@ -245,6 +245,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         earlyAsks.give(asks)
     }
 
+    internal val splashes by lazy(LazyThreadSafetyMode.NONE) { Splashes(context) }
+
     private val recorder = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
     internal val launchRecords by lazy(LazyThreadSafetyMode.NONE) { LaunchRecords({ LaunchMemory(launchFolder(context)) }) { work -> recorder.launch { work() } } }
 

@@ -60,6 +60,7 @@
 4 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperLayerTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/PaperPosesTest.kt
 1 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/SplashArtTest.kt
+2 ui/design-system/src/androidTest/kotlin/com/plainbrowser/ui/designsystem/SplashCoverTest.kt
 2 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryClockOnAnEmulatorTest.kt
 1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/HistoryOnThePhoneTest.kt
 1 ui/feature/sheets/src/androidTest/kotlin/com/plainbrowser/ui/feature/sheets/PageSheetOnThePhoneTest.kt

@@ -73,6 +73,9 @@ object TestLaunch {
         }
     }
 
+    /** A test has no splash unless it asks for one: it would have to wait for its end. */
+    val showsSplash get() = options.has("-PlainSplash")
+
     /** The search's drawings are made ([SearchAhead]): a first opening is measured after them. */
     fun drewAhead() { if (TestIsolation.isActive) Probes.set("searchDrawings", "made") }
 }

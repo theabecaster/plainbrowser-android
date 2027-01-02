@@ -3,10 +3,9 @@ package com.plainbrowser.ui.designsystem
 import com.plainbrowser.core.browsercore.HapticCue
 import com.plainbrowser.core.browsercore.HapticFigure
 import com.plainbrowser.core.browsercore.HapticKind
-import java.io.File
+import com.plainbrowser.core.browsercore.SplashCues
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -16,18 +15,8 @@ internal val PIXEL = MotorTraits(mapOf(Primitive.Tick to 5.milliseconds, Primiti
 internal val PLAIN = MotorTraits(null, hasOwnEffects = true)
 internal val BARE = MotorTraits(null, hasOwnEffects = false)
 
-/** The cues that the pinned iPhone wrote down (`parity/held/vectors/browser/splash.json`), at the splash's own pace. */
-internal fun iPhoneCue(name: HapticCue.Name): HapticCue {
-    val all = Regex("""\{"name": "(\w+)", "slow": "1.0", "whole": (\w+), "taps": \[(.*?)]]}""")
-    val json = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "parity/held/vectors/browser/splash.json") }.first { it.exists() }
-        .readText().replace(Regex("\\s+"), " ").replace("[ ", "[").replace(" ]", "]").replace("{ ", "{").replace(" }", "}")
-    val found = all.findAll(json).first { it.groupValues[1] == name.name.replaceFirstChar(Char::lowercase) }
-    val taps = Regex("""\["([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"""").findAll(found.groupValues[3]).map { tap ->
-        val (time, strength, sharpness, body) = tap.destructured
-        HapticCue.Tap(time.toDouble().seconds, strength.toDouble(), sharpness.toDouble(), body.toDouble().seconds)
-    }.toList()
-    return HapticCue(name, taps, found.groupValues[2] == "true")
-}
+/** The splash's cues, which `SplashMotionTests` holds against the iPhone's. */
+internal fun splashCue(name: HapticCue.Name): HapticCue = listOf(SplashCues.press, SplashCues.burst, SplashCues.fold, SplashCues.dive).first { it.name == name }
 
 /** What each class of motor plays (docs/plan/03, 2.9.15). */
 class MotorPlayTests {
@@ -77,7 +66,7 @@ class MotorPlayTests {
     }
 
     @Test fun theCracklesGrainsFitTheMotor() {
-        val press = iPhoneCue(HapticCue.Name.SplashPress)
+        val press = splashCue(HapticCue.Name.SplashPress)
         assertEquals(List(13) { Primitive.Tick }, taps(PIXEL.play(press)))
         fun of(tick: Int) = MotorTraits(PIXEL.lengths!! + (Primitive.Tick to tick.milliseconds), true).play(press) as MotorPlay.Taps?
         assertEquals("exactly as long as the smallest gap", 13, of(12)!!.taps.size)
@@ -92,14 +81,14 @@ class MotorPlayTests {
         val failed = PIXEL.play(HapticKind.Failed) as MotorPlay.Taps
         assertEquals(listOf(0, 110).map { it.milliseconds }, failed.steps)
         assertEquals("less the 29 ms of the click", listOf(0, 81).map { it.milliseconds }, failed.pauses(PIXEL.lengths!!))
-        val press = PIXEL.play(iPhoneCue(HapticCue.Name.SplashPress)) as MotorPlay.Taps
+        val press = PIXEL.play(splashCue(HapticCue.Name.SplashPress)) as MotorPlay.Taps
         val starts = press.pauses(PIXEL.lengths!!).runningReduce { at, pause -> at + 5.milliseconds + pause }
         assertEquals(press.taps.map { it.at }, starts)
     }
 
     @Test fun theBlowsOfTheSplash() {
-        val burst = iPhoneCue(HapticCue.Name.SplashBurst)
-        val fold = iPhoneCue(HapticCue.Name.SplashFold)
+        val burst = splashCue(HapticCue.Name.SplashBurst)
+        val fold = splashCue(HapticCue.Name.SplashFold)
         assertEquals(listOf(Primitive.Click, Primitive.LowTick), taps(PIXEL.play(burst)))
         assertEquals(listOf(Primitive.Click), taps(PIXEL.play(fold)))
         fun blow(preset: Preset, cue: HapticCue) = MotorPlay.Ready(preset, cue.taps.first().time)
@@ -108,7 +97,7 @@ class MotorPlayTests {
     }
 
     @Test fun theDiveGrowsOnOneAndTheSamePrimitive() {
-        val dive = iPhoneCue(HapticCue.Name.SplashDive)
+        val dive = splashCue(HapticCue.Name.SplashDive)
         val play = PIXEL.play(dive) as MotorPlay.Taps
         assertEquals(List(7) { Primitive.Click }, taps(play))
         assertEquals(play.taps.map { it.strength }.sorted(), play.taps.map { it.strength })
@@ -120,14 +109,14 @@ class MotorPlayTests {
     /** A primitive that is longer than the way to the next tap swallows it, or moves it on Android 15. */
     @Test fun noTapIsLongerThanTheWayToTheNext() {
         fun slow(click: Int, tick: Int = 5) = MotorTraits(PIXEL.lengths!! + mapOf(Primitive.Click to click.milliseconds, Primitive.Tick to tick.milliseconds), true)
-        val cues = HapticCue.Name.entries.filter { it != HapticCue.Name.IntroSheet }.map(::iPhoneCue)
+        val cues = HapticCue.Name.entries.filter { it != HapticCue.Name.IntroSheet }.map(::splashCue)
         for (traits in listOf(PIXEL, slow(80), slow(95), slow(120, 50), slow(120, 100))) {
             val plays = cues.map { traits.play(it) } + HapticKind.entries.map { traits.play(it) }
             for (play in plays.filterIsInstance<MotorPlay.Taps>()) for ((one, next) in play.taps.zipWithNext()) {
                 assertTrue("$traits: $play", traits.lengths!!.getValue(one.primitive) <= next.at - one.at)
             }
         }
-        val dive = iPhoneCue(HapticCue.Name.SplashDive)
+        val dive = splashCue(HapticCue.Name.SplashDive)
         assertEquals("all of the dive, on the shorter one", List(7) { Primitive.Tick }, taps(slow(80).play(dive)))
         assertEquals(listOf(Primitive.Click), taps(slow(120, 100).play(HapticKind.Success)))
     }

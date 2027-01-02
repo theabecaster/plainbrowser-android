@@ -1,5 +1,7 @@
 package com.plainbrowser.ui.designsystem
 
+import java.util.concurrent.atomic.AtomicInteger
+
 /** What a paper figure is drawn into. [release] lets go of everything that was made with it. */
 internal interface PaperScreen {
     fun show()
@@ -13,7 +15,7 @@ internal fun interface PaperFigure { fun draw(t: Double) }
 
 /**
  * A figure from its making to its end, on the layer's thread alone. However it ends, the screen is let go, once, and [says] tells it, once: after
- * [Said.Ready] or instead of it (docs/plan/03, 2.9.5). While it gets ready somebody may wait for its end, so [open] gets a question to ask before each long
+ * [Said.Ready] or instead of it (docs/plan/03, 2.9.5). Getting ready is long and nobody may want it any more, so [open] gets a question to ask before each long
  * step: it throws once [halt] was called.
  */
 internal class PaperTurn<S : PaperScreen>(private val length: Double, private val open: (goOn: () -> Unit) -> S, private val make: (S) -> PaperFigure, private val says: (Said) -> Unit) {
@@ -23,6 +25,8 @@ internal class PaperTurn<S : PaperScreen>(private val length: Double, private va
     private var figure: PaperFigure? = null
     private var isAwake = false
     private var began: Long? = null
+    /** The time, on the frames' own clock, at which the motion begins. Without one it begins with its first frame. */
+    var startsAt: Long? = null
     private var isOver = false
     @Volatile private var isHalted = false
 
@@ -53,7 +57,9 @@ internal class PaperTurn<S : PaperScreen>(private val length: Double, private va
                 isAwake = true
                 return@guarded draw(0.0)
             }
-            val t = (due - (began ?: due.also { began = it })) / 1e9
+            val t = (due - (began ?: (startsAt ?: due).also { began = it })) / 1e9
+            // Until then the resting picture stays.
+            if (t < 0) return@guarded
             // The last picture stays: an empty one of its own costs a frame that nobody sees.
             if (t < length) draw(t) else end(Said.Played)
         }
@@ -86,16 +92,34 @@ internal class PaperTurn<S : PaperScreen>(private val length: Double, private va
     }
 }
 
+/** What a layer says when it is asked to play. [None]: nobody asked it, or there is none. */
+enum class PaperAnswer { Plays, Late, Failed, None }
+
+/** What belongs to two threads, or to the screen and a thread: whoever lets go last frees it. */
+internal class SharedByTwo(private val free: () -> Unit) {
+    private val left = AtomicInteger(2)
+    fun letGo() { if (left.decrementAndGet() == 0) free() }
+}
+
 /** What the caller of a layer may do and hears, on the main thread alone. */
-internal class PaperStage(private val onEnd: (Boolean) -> Unit) {
+internal class PaperStage(private val onReady: () -> Unit = {}, private val onEnd: (Boolean) -> Unit) {
     private enum class State { GettingReady, Ready, Playing, Over }
     private var state = State.GettingReady
 
     val isReady get() = state == State.Ready
     val isOver get() = state == State.Over
 
-    fun ready() { if (state == State.GettingReady) state = State.Ready }
-    fun play(): Boolean = isReady.also { if (it) state = State.Playing }
+    fun ready() {
+        if (state != State.GettingReady) return
+        state = State.Ready
+        onReady()
+    }
+
+    fun play(): PaperAnswer = when (state) {
+        State.GettingReady -> PaperAnswer.Late
+        State.Ready -> PaperAnswer.Plays.also { state = State.Playing }
+        State.Playing, State.Over -> PaperAnswer.Failed
+    }
 
     fun end(played: Boolean) {
         if (isOver) return

@@ -184,12 +184,12 @@ class HapticsTests {
 
     // --- Cues ---
 
-    private val press = iPhoneCue(HapticCue.Name.SplashPress)
-    private val burst = iPhoneCue(HapticCue.Name.SplashBurst)
+    private val press = splashCue(HapticCue.Name.SplashPress)
+    private val burst = splashCue(HapticCue.Name.SplashBurst)
     private val opening = HapticCue(HapticCue.Name.IntroSheet, List(6) { HapticCue.Tap((it * 100).milliseconds, 0.45 + 0.11 * it, 0.3 + 0.1 * it) })
 
     @Test fun aCueIsOneCall() {
-        for ((cue, count) in listOf(press to 13, iPhoneCue(HapticCue.Name.SplashDive) to 7, opening to 6)) {
+        for ((cue, count) in listOf(press to 13, splashCue(HapticCue.Name.SplashDive) to 7, opening to 6)) {
             motor.given.clear()
             player.play(cue, now + 100.milliseconds)
             pass(1500)

@@ -31,6 +31,11 @@ object SplashGeometry {
     /** The fold's nearest point to the ring's centre, along the normal. */
     const val flapReach = 2 * StemGeometry.creaseDistance - StemGeometry.outer
 
+    /** What the plain views cut out of the field as it opens: a circle in the middle of the ring's band, cut straight under the fold (iOS `SplashIrisArt`). */
+    val fieldHole = StemGeometry.cut(
+        StemGeometry.circle(StemGeometry.center, (StemGeometry.inner + StemGeometry.outer) / 2), keepsOutside = false, (flapReach + StemGeometry.creaseDistance) / 2 + 7,
+    )
+
     /**
      * The largest circle in the opening: it touches the window's far side and the fold's edge. The hole grows around its centre, so the fold leaves
      * the screen as surely as the ring does.
@@ -40,17 +45,8 @@ object SplashGeometry {
         center.x + normal.x * (flapReach - StemGeometry.inner) / 2, center.y + normal.y * (flapReach - StemGeometry.inner) / 2
     )
 
-    /**
-     * How much of the dive's full roll the window's edge takes at [angle] (radians, from x toward y) when the fold line goes [reach] canvas units out
-     * at most: all of it, less beside the fold, none where the fold lies over the edge. So the opening keeps its shape as its edge turns back.
-     */
-    fun rollShare(angle: Double, reach: Double): Double {
-        val d = StemGeometry.creaseDistance
-        val b = 2 * d * (cos(angle) * normal.x + sin(angle) * normal.y)
-        val disc = b * b - (4 * d * d - StemGeometry.outer * StemGeometry.outer)
-        if (b <= 0 || disc < 0) return 1.0
-        return ((b - sqrt(disc) - StemGeometry.inner) / max(reach, 1e-3)).coerceIn(0.0, 1.0)
-    }
+    /** Where the corner's paper may bend, along the normal: just outside the window's edge, so the window stays a circle that nothing moves. */
+    const val bendsFrom = StemGeometry.inner + 2.5
 
     /** From the pivot to the opening's edge, in evenly spaced directions from x toward y. */
     val extent = DoubleArray(180) { i ->
@@ -92,7 +88,7 @@ object SplashGeometry {
  * Where the splash's pieces are in a window of [size], in dp (iOS `SplashLayout`). The mark is centred on whole pixels and its pictures are placed
  * from its corner in whole pixels. So the pictures depend only on the density and are drawn before the window has a size.
  */
-class SplashLayout(val size: LayoutSize, val scale: Double) {
+data class SplashLayout(val size: LayoutSize, val scale: Double) {
     private val origin = LayoutPoint(
         rounded((size.width - StemGeometry.box.width * unit) / 2 * scale) / scale, rounded((size.height - StemGeometry.box.height * unit) / 2 * scale) / scale
     )
@@ -111,10 +107,13 @@ class SplashLayout(val size: LayoutSize, val scale: Double) {
     companion object {
         /** Space around the mark in its picture, for its shadow on the field. */
         private const val tileMargin = 32.0
-        /** The dawn goes this far under the ring, in units of the canvas: the edge that rolls back uncovers a little of it. */
+        /** The dawn goes this far under the ring, in units of the canvas, so that no edge of it shows while it comes nearer. */
         private const val viewOverscan = 60.0
-        /** What the dawn is drawn in, in the canvas: cut at the crease, past which the ring's paper is folded away and the field shows. */
-        val viewOutline = StemGeometry.cut(StemGeometry.circle(StemGeometry.center, StemGeometry.inner + viewOverscan), keepsOutside = false)
+        /** What the dawn is drawn in, in the canvas: cut where the ring's paper can bend, for past the crease it is folded away and the field shows. */
+        val viewOutline =
+            StemGeometry.cut(StemGeometry.circle(StemGeometry.center, StemGeometry.inner + viewOverscan), keepsOutside = false, SplashGeometry.bendsFrom)
+        /** The ring's paper from there on, as it lies flat. */
+        val corner = StemGeometry.cut(StemGeometry.circle(StemGeometry.center, StemGeometry.outer), keepsOutside = true, SplashGeometry.bendsFrom)
 
         /** dp for one unit of the canvas. */
         val unit = FixedChoices.splashMarkWidth / StemGeometry.box.width
@@ -135,11 +134,11 @@ class SplashLayout(val size: LayoutSize, val scale: Double) {
             return whole(c.x - r, c.y - r, c.x + r, c.y + r, scale)
         }
 
-        /** The corner's picture as it lies flat, from the mark's corner: the cap and a dp around it. */
+        /** The corner's picture as it lies flat, from the mark's corner: [corner] and two dp around it. */
         fun capFrame(scale: Double): LayoutRect {
-            val from = point(LayoutPoint(StemGeometry.cap.minOf { it.x }, StemGeometry.cap.minOf { it.y }))
-            val to = point(LayoutPoint(StemGeometry.cap.maxOf { it.x }, StemGeometry.cap.maxOf { it.y }))
-            return whole(from.x - 1, from.y - 1, to.x + 1, to.y + 1, scale)
+            val from = point(LayoutPoint(corner.minOf { it.x }, corner.minOf { it.y }))
+            val to = point(LayoutPoint(corner.maxOf { it.x }, corner.maxOf { it.y }))
+            return whole(from.x - 2, from.y - 2, to.x + 2, to.y + 2, scale)
         }
 
         /** Grown to whole pixels. */

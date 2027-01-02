@@ -129,4 +129,33 @@ class LaunchDecisionTests {
         expect(!holds.release(Hold.Splash, fieldHasFocus = true))
         expect(holds.release(Hold.UpdateIntro, fieldHasFocus = true))
     }
+
+    /** Android grants none to a window that is not in front: the wish waits for the window, not the other way round. */
+    @Test fun aKeyboardIsOwedUntilTheWindowHasTheFocus() {
+        val owed = OwedKeyboard()
+        expect(!owed.give(isWanted = true, isHeld = false, hasWindowFocus = true), "nobody asked")
+        owed.ask()
+        expect(!owed.give(isWanted = true, isHeld = true, hasWindowFocus = true), "held")
+        expect(!owed.give(isWanted = true, isHeld = false, hasWindowFocus = false), "behind another window")
+        expect(owed.give(isWanted = true, isHeld = false, hasWindowFocus = true))
+        expect(!owed.give(isWanted = true, isHeld = false, hasWindowFocus = true), "once")
+        owed.ask()
+        expect(!owed.give(isWanted = false, isHeld = true, hasWindowFocus = false), "the field was closed meanwhile")
+        expect(!owed.give(isWanted = true, isHeld = false, hasWindowFocus = true), "an old wish")
+    }
+
+    @Test fun theFirstKeyEndsTheSplashAndOnlyALetterGoesOn() {
+        var isOn = true
+        val key = SplashKey()
+        fun takes(code: Int, isDown: Boolean, isText: Boolean = false) = key.takes(code, isDown, isText) { isOn.also { isOn = false } }
+        expect(!takes(1, isDown = false) && isOn, "a release from before")
+        expect(!takes(1, isDown = true, isText = true) && !isOn, "a letter")
+        expect(!takes(1, isDown = false, isText = true))
+        isOn = true
+        expect(takes(2, isDown = true) && !isOn, "Escape")
+        expect(takes(2, isDown = true), "held down")
+        expect(!takes(1, isDown = true, isText = true), "another key meanwhile")
+        expect(takes(2, isDown = false), "its release")
+        expect(!takes(2, isDown = true) && !takes(2, isDown = false), "the next one is the app's")
+    }
 }

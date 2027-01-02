@@ -8,11 +8,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 /** A file that is not there fails: a rule that nobody compares is not known to be the iPhone's. */
 fun contractFile(name: String): Map<String, Any?> = contractFile("browser", name)
 
-/** A file of an earlier pin (`parity/held/held.tsv`): our code follows the newer one in a step of its own. */
-fun heldContractFile(name: String): Map<String, Any?> = contractFile("browser", name, "../../parity/held/vectors")
-
-fun contractFile(part: String, name: String, folder: String = System.getenv("CONTRACT_VECTORS") ?: "../../contract/vectors"): Map<String, Any?> {
-    val file = File(folder, "$part/$name")
+fun contractFile(part: String, name: String): Map<String, Any?> {
+    val file = File(System.getenv("CONTRACT_VECTORS") ?: "../../contract/vectors", "$part/$name")
     check(file.exists()) { "${file.absolutePath} is not there" }
     return fields(JsonText(file.readText()).read())
 }

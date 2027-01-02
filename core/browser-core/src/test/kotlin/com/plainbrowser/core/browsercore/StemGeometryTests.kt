@@ -2,13 +2,15 @@ package com.plainbrowser.core.browsercore
 
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 
 /** The mark's outlines, the opening the dive goes through and their places on a screen, held against the pinned iPhone's numbers. */
 class StemGeometryTests {
-    private val file = heldContractFile("splash.json")
+    private val file = contractFile("splash.json")
     private val mark = fields(file["mark"])
 
     private fun same(theirs: Any?, ours: Double, what: String) = assertEquals(theirs.toString().toDouble(), ours, 1e-9, what)
@@ -76,9 +78,11 @@ class StemGeometryTests {
         assertEquals(SplashGeometry.pivotRadius, SplashGeometry.extent.min(), 1.5)
     }
 
-    @Test fun theEdgeRollsLessBesideTheFold() {
-        val shares = List(72) { SplashGeometry.rollShare(angle = it * 2 * Math.PI / 72, reach = mark.number("roll_share_reach")!!.toDouble()) }
-        same(mark["roll_share"], shares, "roll_share")
+    /** From the mark's corner, for the density of the contract's first screen. */
+    @Test fun theCornersPictureHasTheIPhonesPlace() {
+        val fold = fields(file["fold"])
+        same(fold["bends_from"], SplashGeometry.bendsFrom, "bends_from")
+        same(fold["cap"], SplashLayout.capFrame(places.first().second.scale).list(), "cap")
     }
 
     private val places = file.list("places").map { place ->
@@ -127,5 +131,18 @@ class StemGeometryTests {
                 }
             }
         }
+    }
+
+    /** Past the crease the ring's paper is folded away, so a hole there would show the app beside the mark. */
+    @Test fun theFieldOpensOnlyUnderTheMark() {
+        fun along(q: LayoutPoint) = (q.x - StemGeometry.center.x) * StemGeometry.normal.x + (q.y - StemGeometry.center.y) * StemGeometry.normal.y
+        val hole = SplashGeometry.fieldHole
+        assertEquals((SplashGeometry.flapReach + StemGeometry.creaseDistance) / 2 + 7, hole.maxOf(::along), 1e-9)
+        assertEquals((StemGeometry.inner + StemGeometry.outer) / 2, hole.maxOf { hypot(it.x - StemGeometry.center.x, it.y - StemGeometry.center.y) }, 1e-9)
+    }
+
+    @Test fun aLayoutIsItsSizeAndDensity() {
+        assertEquals(SplashLayout(LayoutSize(400.0, 800.0), 2.0), SplashLayout(LayoutSize(400.0, 800.0), 2.0))
+        assertNotEquals(SplashLayout(LayoutSize(400.0, 800.0), 2.0), SplashLayout(LayoutSize(400.0, 801.0), 2.0))
     }
 }

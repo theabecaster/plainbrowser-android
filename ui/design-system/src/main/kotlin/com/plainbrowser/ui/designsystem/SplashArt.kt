@@ -14,62 +14,61 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import com.plainbrowser.core.browsercore.LayoutPoint
 import com.plainbrowser.core.browsercore.LayoutRect
+import com.plainbrowser.core.browsercore.SplashGeometry
 import com.plainbrowser.core.browsercore.SplashLayout
 import com.plainbrowser.core.browsercore.SplashTheme
 import com.plainbrowser.core.browsercore.SrgbColor
 import com.plainbrowser.core.browsercore.StemGeometry
 import com.plainbrowser.core.browsercore.SunArt
+import kotlin.math.max
 
 /**
  * The launch splash's pictures of the chosen icon's world, from the icon's own shapes and colours (iOS `SplashArt`, `SplashFoldArt`). They depend only
  * on the theme and the density. Drawn on a canvas in memory, never on the main thread.
  */
 internal object SplashArt {
-    /** The mark without its fold, and what the fold throws on its paper: alone, as it comes in while the paper lands. */
-    class Sheet(val base: Bitmap, val shadow: Bitmap)
-
-    fun sheet(theme: SplashTheme, scale: Double): Sheet {
-        val frame = SplashLayout.tileFrame(scale)
-        val paper = path(StemGeometry.paper)
+    /** What the fold throws on the ring's paper: alone, as it comes in while the corner lands. */
+    fun shadow(theme: SplashTheme, scale: Double): Bitmap {
         val flap = path(listOf(StemGeometry.flap))
-        val base = picture(frame, scale) { canvas, k ->
-            // Soft and low, so the paper sits on the field as it does in the icon.
-            val cast = Path(paper).apply { addPath(flap) }
-            canvas.drawPath(cast, shadow(SrgbColor(0x000000, 0.24), deviation = 16.0, k), down = 10f)
-            canvas.drawPath(cast, Paint(Paint.ANTI_ALIAS_FLAG).apply { setColor(theme.paper[1].packed()) })
-            // None in the window: the dawn is far behind the ring.
-            canvas.drawPath(path(listOf(StemGeometry.circle(StemGeometry.center, StemGeometry.inner))), mode(PorterDuff.Mode.DST_OUT))
-            paper(theme).forEach { canvas.drawPath(paper, it) }
-        }
-        val shadow = picture(frame, scale) { canvas, k ->
+        return picture(SplashLayout.tileFrame(scale), scale) { canvas, k ->
             // Tight at the hinge, softer under the lift.
             canvas.drawPath(flap, shadow(theme.flapShade.copy(a = 0.28), deviation = 12.0, k), across = 3f, down = 10f)
             canvas.drawPath(flap, shadow(theme.flapShade.copy(a = 0.36), deviation = 2.5, k), across = 1f, down = 3f)
-            canvas.keep(paper)
+            canvas.keep(path(StemGeometry.paper))
         }
-        return Sheet(base, shadow)
     }
 
-    /** The ring, the stem and the fold, with their shadow on the field. The window is a real hole. */
-    fun mark(theme: SplashTheme, scale: Double, sheet: Sheet): Bitmap {
-        val mark = sheet.base.copy(Bitmap.Config.ARGB_8888, true)
+    /** The mark without its fold, up to where its paper can bend: the rest is [front]. */
+    fun base(theme: SplashTheme, scale: Double): Bitmap =
+        ring(theme, scale, StemGeometry.paper.map { StemGeometry.cut(it, keepsOutside = false, SplashGeometry.bendsFrom) })
+
+    /** The ring, the stem and the fold, with their shadow on the field. The window is a real hole. [shadow]: the fold's. */
+    fun mark(theme: SplashTheme, scale: Double, shadow: Bitmap): Bitmap {
+        val mark = ring(theme, scale, StemGeometry.paper)
         val canvas = Canvas(mark)
-        canvas.drawBitmap(sheet.shadow, 0f, 0f, null)
+        canvas.drawBitmap(shadow, 0f, 0f, null)
         canvas.toUnits(SplashLayout.tileFrame(scale), scale)
-        canvas.drawPath(path(listOf(StemGeometry.flap)), curl(theme, inward = true))
+        canvas.drawPath(path(listOf(StemGeometry.flap)), curl(theme))
         return mark
     }
 
-    /** The corner lying flat where the crease cuts it, its paper side up. */
-    fun front(theme: SplashTheme, scale: Double): Bitmap = picture(SplashLayout.capFrame(scale), scale) { canvas, k ->
-        // A pixel past the crease, under the ring's own edge there: two edges that each cover a part of a pixel would leave a faint seam.
-        val corner = StemGeometry.cut(StemGeometry.circle(StemGeometry.center, StemGeometry.outer), keepsOutside = true, StemGeometry.creaseDistance - 1 / k)
-        paper(theme).forEach { canvas.drawPath(path(listOf(corner)), it) }
+    /** [lit]: the outlines whose paper is drawn, on the whole mark's shadow. */
+    private fun ring(theme: SplashTheme, scale: Double, lit: List<List<LayoutPoint>>) = picture(SplashLayout.tileFrame(scale), scale) { canvas, k ->
+        // Soft and low, so the paper sits on the field as it does in the icon.
+        val cast = path(StemGeometry.paper).apply { addPath(path(listOf(StemGeometry.flap))) }
+        canvas.drawPath(cast, shadow(SrgbColor(0x000000, 0.24), deviation = 16.0, k), down = 10f)
+        canvas.drawPath(cast, Paint(Paint.ANTI_ALIAS_FLAG).apply { setColor(theme.paper[1].packed()) })
+        // None in the window: the dawn is far behind the ring.
+        canvas.drawPath(path(listOf(StemGeometry.circle(StemGeometry.center, StemGeometry.inner))), mode(PorterDuff.Mode.DST_OUT))
+        paper(theme).forEach { canvas.drawPath(path(lit), it) }
     }
 
-    /** The same corner's coloured underside. After its half turn it is the fold the icon shows. */
-    fun back(theme: SplashTheme, scale: Double): Bitmap = picture(SplashLayout.capFrame(scale), scale) { canvas, _ ->
-        canvas.drawPath(path(listOf(StemGeometry.cap)), curl(theme, inward = false))
+    /** The rest of the ring's paper, from where it can bend, lying flat. */
+    fun front(theme: SplashTheme, scale: Double): Bitmap = picture(SplashLayout.capFrame(scale), scale) { canvas, k ->
+        // A pixel into the ring, which never lifts: two edges that each cover a part of a pixel would leave a faint seam.
+        val from = max(SplashGeometry.bendsFrom - 1 / k, StemGeometry.inner)
+        val corner = StemGeometry.cut(StemGeometry.circle(StemGeometry.center, StemGeometry.outer), keepsOutside = true, from)
+        paper(theme).forEach { canvas.drawPath(path(listOf(corner)), it) }
     }
 
     /** The dawn in the window, a little past its edge, so that it lies under the ring. */
@@ -114,9 +113,9 @@ internal object SplashArt {
         )
     }
 
-    /** From the crease to the free edge: over the ring once folded, away from it while flat. */
-    private fun curl(theme: SplashTheme, inward: Boolean): Paint {
-        val reach = (StemGeometry.outer - StemGeometry.creaseDistance) * if (inward) -1 else 1
+    /** From the crease to the free edge, which lies over the ring. */
+    private fun curl(theme: SplashTheme): Paint {
+        val reach = StemGeometry.creaseDistance - StemGeometry.outer
         val from = StemGeometry.creasePoint
         return linear(theme.curl, SplashTheme.curlStops, from, LayoutPoint(from.x + StemGeometry.normal.x * reach, from.y + StemGeometry.normal.y * reach))
     }
