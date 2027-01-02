@@ -35,6 +35,8 @@ internal object Frost {
     /** Over a ground that is dark and blurred: the iPhone's shows some of it. */
     val onPaper = PlainColor.of(light = Palette.glassTintOnPaper, dark = PlainColor.of(0x223D52, 0.97))
     val privateOnPaper = PlainColor.of(0x242424, 0.97)
+    /** A card of sentences: by day it asks over a dark page, and by night over a light one. */
+    val card = PlainColor.of(light = PlainColor.of(0xF7D788, 0.98), dark = PlainColor.of(0x213C50, 0.97))
 }
 
 /** The search over a page: opaque, as the iPhone's look in a picture (docs/decisions.md, "The address field"). [Palette] has the tints that go into those. */
@@ -62,7 +64,7 @@ enum class GlassTint(
     /** Glass over the paper itself, where the full tint doubles the paper and reads as gold. The paper is plain, so it needs no firmer one. */
     OnPaper(Palette.glassTintOnPaper, Frost.onPaper, Palette.privateGlassTintOnPaper, Frost.privateOnPaper),
     /** A card of sentences. */
-    Card(Palette.cardGlassTint, Palette.cardGlassTint, Palette.privateGlassTint),
+    Card(Palette.cardGlassTint, Frost.card, Palette.privateGlassTint, Frost.privateTint),
     /** The band across the top of a wide screen. */
     Band(Palette.bandGlassTint, Palette.cardGlassTint, Palette.privateBandGlassTint);
 

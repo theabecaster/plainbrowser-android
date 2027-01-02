@@ -28,16 +28,25 @@ class SitePageAppearances(
 
     @Volatile private var made: Made? = null
 
+    private class MadePrivately(val of: PageAppearanceChoices, val own: Map<String, PageAppearance?>, val choices: PageAppearanceChoices)
+
+    private var madePrivately: MadePrivately? = null
+
     /** Asked for each state of a page: the many sites are copied once for each change. */
     fun choices(isPrivate: Boolean): PageAppearanceChoices {
         val stored = stored()
         val default = default()
         val regular = made?.takeIf { it.stored === stored && it.default == default }?.choices ?: PageAppearanceChoices(default, stored).also { made = Made(stored, default, it) }
-        val own = if (isPrivate) privately.value else emptyMap()
+        return if (isPrivate) privately(regular) else regular
+    }
+
+    private fun privately(regular: PageAppearanceChoices): PageAppearanceChoices = synchronized(this) {
+        val own = privately.value
         if (own.isEmpty()) return regular
-        val sites = HashMap(stored)
+        madePrivately?.let { if (it.of === regular && it.own === own) return it.choices }
+        val sites = HashMap(regular.sites)
         for ((site, pick) in own) if (pick == null) sites.remove(site) else sites[site] = pick
-        return PageAppearanceChoices(default, sites)
+        PageAppearanceChoices(regular.defaultAppearance, sites).also { madePrivately = MadePrivately(regular, own, it) }
     }
 
     /** A pick on a page of [host], for its site alone. Nothing for a page without a host. */
@@ -63,7 +72,10 @@ class SitePageAppearances(
     }
 
     /** At the end of the private session, and with Clear History and Data. */
-    fun forgetPrivate() = synchronized(this) { privately.value = emptyMap() }
+    fun forgetPrivate() = synchronized(this) {
+        privately.value = emptyMap()
+        madePrivately = null
+    }
 
     fun of(host: String?, isPrivate: Boolean): SiteAppearance {
         val site = SiteKey.site(host) ?: return SiteAppearance()

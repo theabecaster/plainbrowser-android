@@ -1196,7 +1196,7 @@ third party's script, the last words of a page that goes away, and private tabs 
 
 ## 2026-12-29: The phone's bar (P3-07)
 
-- **The iPhone's glass was measured in pictures, not guessed from its tokens.** iOS draws its glass itself, and what comes out is not the tint that goes in. Over a white page its middle is `#FFF6E6` by day, `#0D2437` by night and `#212121` in private, and over the dark start screen it is two steps darker: nearly nothing shows through. So glass over a page has colours of its own (`Frost`), and the tokens of `Palette` stay the iPhone's.
+- **The iPhone's glass was measured in pictures, not guessed from its tokens.** iOS draws its glass itself, and what comes out is not the tint that goes in. Over a white page its middle is `#FFF6E6` by day, `#0D2437` by night and `#212121` in private, and over the dark start screen it is two steps darker: nearly nothing shows through. So glass over a page has colours of its own (`Frost`), and the tokens of `Palette` stay the iPhone's. The card that offers a page appearance has its own pair (`Frost.card`): gold over a dark page, blue over a light one.
 - **The light at the edge is the same all round the top and the bottom**, not a line from the top left. By night 40 % white at the very edge, a fifth after 1 dp, nothing after 6; by day 90 %, seen as a pale glow inside a fine warm line. At the ends of a capsule there is little of it. Below lies a shadow of 3 in 255, gone after 9 dp.
 - **Over dark ground the night's edge is a fine blue line,** gone after 2 dp. The iPhone's takes its colour from what lies behind it: blue over Plain's night paper (2.16:1), nearly white over a dark web page (2.35:1). Ours has one colour, between the two.
 - **It is drawn once and stretched** (`GlassSkin`): the ends stand as they are and one column between them is drawn as wide as needed. Pieces that meet have one outline and a plain fill.
@@ -2545,6 +2545,14 @@ How `HeldPopups` works here:
 - **A part that is not built has no row.**
 - **One Clear History and Data for the whole app:** it goes on without its sheet and its window, and the Settings of every window shows that it runs. It clears what all windows share, so none of them can start
   a second one meanwhile. That something is left is said once and in one window: the one that started it, or the next Settings if that one has gone (`ClearModel`). With one window it is as on the iPhone.
+
+## 2027-01-01: Page appearance (7.14)
+
+- **The script is the iPhone's, and most pages never start with it.** WebView runs a start script in every page that an address rule names. So the rules name the sites that were chosen, and a default for all sites names every page. A page without a choice gets the script once, after its load and while nobody touches it, only to say whether it could be converted. Rules hold for the page itself: a frame gets the script from its page, when it is of the same origin and asks.
+- **A rule names a host without a port.** A chosen site on another port, or whose name no rule can take, gets the script as its page begins.
+- **A choice that changes rebuilds nothing.** The colours that a page is asked for follow the view's context, which is changed in place, so forms, films and the place on the page stay. A page that is kept for Back hears the newest choice when it returns.
+- **The page changes at the tap, while the menu is still leaving,** as on the iPhone, under a picture of itself that then fades. The page is drawn for it once more by a renderer of its own, without what lies over it: a copy of the window would have the menu in it. If no picture comes in time, or the page moved meanwhile, it changes without a fade.
+- **The choices are read before the first page**, beside the content blocker's. The suggestion is offered only once the settings and its own notes are read.
 
 ## 2027-01-01: Uploads to Google Play come from GitHub
 

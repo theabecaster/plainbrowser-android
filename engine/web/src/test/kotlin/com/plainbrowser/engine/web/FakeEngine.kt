@@ -176,6 +176,13 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     var isQuick = false
     override fun whenDrawn(then: () -> Unit) { if (isQuick) then() else words += Word(documents, then) }
     override fun drawAgain() = say("draws again")
+
+    /** Who waits for the choices of page appearance to be drawn, and whether it was told of them by someone who does not. */
+    var shows: ((Boolean) -> Unit)? = null
+    override fun appearancesChanged(drawn: ((Boolean) -> Unit)?) {
+        say(if (drawn == null) "has other choices, unseen" else "has other choices")
+        shows = drawn
+    }
     /** Whether its last load brought back what its tab had. */
     var wasReturn = false
 

@@ -50,6 +50,7 @@ import com.plainbrowser.core.browsercore.LaunchHint
 import com.plainbrowser.core.browsercore.LaunchKeyboardHolds
 import com.plainbrowser.core.browsercore.LinkTracking
 import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageCondition
 import com.plainbrowser.core.browsercore.PageFacts
 import com.plainbrowser.core.browsercore.PageMarks
@@ -283,6 +284,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onStart() {
         super.onStart()
+        services.windowStarted()
         services.freshStartIfAny?.cameBack()
         firstFrame.after(windows::cameToFront)
         services.prepareStates()
@@ -360,6 +362,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Plain may play sound unseen, and must not listen there.
         screen.dictation?.stop()
         privateCover.rule.stopped()
+        look?.close()
+        services.windowStopped(isReplaced = isChangingConfigurations)
         splash?.leave()
         services.splashes.left(this)
         windows.left()
@@ -523,6 +527,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) onceFocused?.also { onceFocused = null }?.invoke()
         privateCover.windowFocus(hasFocus)
+        // Beside another window it goes on.
+        if (!hasFocus && !isInMultiWindowMode) look?.gone()
         if (!hasFocus) questionWatch?.losesFocus()
         isInFront(hasFocus)
         if (!hasFocus) reminder.question.losesFocus() else screen.windowFocused()
@@ -540,7 +546,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         values = windows.memory.values(id, isPrivate)
         screen = BrowserScreen(withPrivateLook(isPrivate), values, firstFrame, keys, asked, windows.memory.folds(id), moreOfBuild(PageSheet), features)
         screen.arePlacesReady = arePlacesReady
-        screen.coverChanged = { backTurns() }
+        screen.coverChanged = {
+            backTurns()
+            look?.coversChanged()
+        }
         screen.fieldFocusChanged = ::tellKeys
         screen.keyboardHolds = keyboardHolds
         screen.reminderSightChanged = reminder::sightChanged
@@ -642,9 +651,17 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             screen.pages.keyComes = it::releaseKeyHolders
             it.isSeen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         }
+        look?.close()
+        look = PageLookOfWindow(services.looks, screen, { services.browser().pages.shownIn(windows.store.window(id)) }) {
+            gallery.isOpen || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || !hasWindowFocus() && !isInMultiWindowMode
+        }
         said = null
         showPages()
     }
+
+    /** From the engine's start on. */
+    internal var look: PageLookOfWindow? = null
+        private set
 
     /** Null, as nearly always: the engine works, or nobody knows yet. */
     private var trouble: EngineTrouble? = null
@@ -927,7 +944,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun showPages() {
         if (engines != null && !followsChoices) {
             followsChoices = true
-            whileStarted(services.blockingChanges) { if (siteFacts(factsOf) != facts) showBars() }
+            whileStarted(services.siteChanges) { if (siteFacts(factsOf) != facts) showBars() }
         }
         // Before the first frame there is no engine, and nobody may ask for one: the bar shows what the store knows. Nor does a page of the other mode come into this screen.
         val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
@@ -1116,11 +1133,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         readSite()
         factsOf = page?.address ?: shown?.url
         facts = siteFacts(factsOf)
+        look?.run { state = state.withLook(page, factsOf) }
         screen.show(
             state, PillPage.of(page?.address ?: shown?.url ?: stored?.url, services.searchEngine, notSecure),
             HistoryReach(back = page?.canGoBack == true, forward = page?.canGoForward == true), facts,
         )
         showState(watched?.takeIf { it.id == shown?.id })
+        look?.changed(watched?.takeIf { it.id == shown?.id }, profile)
         // Where Plain says something in the page's place, its own ground is there.
         screen.ground(page?.ground?.takeIf { said == null }, isOfPageBefore = page?.address != null && shown?.id == arrival?.tab && said == null)
         val now = Arrival(shown?.id, page?.arrival)
@@ -1255,6 +1274,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             if (choice is SiteChoice.Permission) return choose(choice, of)
             if (choice is SiteChoice.Popups) return null.also { allowPopups(choice.isAllowed, of) }
             if (choice is SiteChoice.PhoneSettings) return ::openOwnSettings
+            if (choice is SiteChoice.Appearance) return null.also { look?.choose(choice.pick, of.host, isPrivate) }
+            if (choice is SiteChoice.AppearanceForAllSites) return null.also { useForAllSites(of) }
             if (choice is SiteChoice.PrivacyReport) return {
                 chosenReport = choice.page
                 val _ = screen.present(PRIVACY_REPORT_SHEET)
@@ -1273,6 +1294,15 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         }
     }
 
+    private fun useForAllSites(of: PageOrigin) {
+        val name = when (look?.useForAllSites(of.host) ?: return) {
+            PageAppearance.Dark -> Words.string.s_dark_60acc53f
+            PageAppearance.Light -> Words.string.s_light_dbcd5e7b
+            PageAppearance.Off -> Words.string.s_off_ca7981b4
+        }
+        screen.say(Toast(getString(Words.string.s_is_now_the_default_for_websites_007a4813, getString(name))))
+    }
+
     /** A copy goes to other people. */
     private fun copyLink(address: String, isPrivate: Boolean) = clips.copyAddress(LinkTracking.cleaned(address, LinkTracking.Use.Sharing), isPrivate)
 
@@ -1281,7 +1311,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (engines == null || address == null) return SiteFacts()
         val on = services.blocking.on(PageOrigin.of(address), isPrivate)
         val tab = watched?.takeIf { it.id == windows.store.selectedTabID(id) }
-        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, report = tab?.let(::reportOf), permissions = sitePermissions, popups = popups(tab))
+        return SiteFacts(isBlocking = on.blocksContent, wasOpenedAnyway = on.opensAnyway, report = tab?.let(::reportOf), appearance = services.looks.of(PageOrigin.of(address).host, isPrivate), permissions = sitePermissions, popups = popups(tab))
     }
 
     /** Null: the page on screen is another one, still loads, or failed. */
@@ -1693,6 +1723,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (isFinishing) services.endReminder(id)
         gallery.end()
         privateCover.end()
+        look?.close()
         engines?.leave(isForGood = isFinishing)
         window.decorView.viewTreeObserver.removeOnDrawListener(frames)
         windows.destroyed(this, id, isFinishing, isEndedByApp, isChangingConfigurations)

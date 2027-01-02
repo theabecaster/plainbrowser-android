@@ -120,6 +120,7 @@ class PageAppearanceCard(context: Context) : FrameLayout(context) {
     fun say(theme: PageAppearance) {
         check(!isShowing)
         val isLight = theme == PageAppearance.Light
+        glass.isOverDark = isLight
         question.setText(if (isLight) string.s_show_every_website_light_even_ones_made_5ae689a3 else string.s_show_every_website_dark_even_ones_made_o_835f9813)
         turnOn.setText(if (isLight) string.s_use_light_a4132788 else string.s_use_dark_6756ec8b)
         words.contentDescription = context.getString(string.s_page_appearance_6e99325c, question.text)

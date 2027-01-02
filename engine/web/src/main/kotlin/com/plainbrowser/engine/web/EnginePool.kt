@@ -471,6 +471,24 @@ class EnginePool(
         settle()
     }
 
+    /**
+     * The choices of page appearance are others now.
+     *
+     * @param then once every page that is seen shows them. False: one of them cannot tell
+     */
+    fun appearancesChanged(then: (Boolean) -> Unit = {}) {
+        warm.page?.appearancesChanged(null)
+        val (seen, others) = slots.values.toList().partition { it.stand == Stand.Shown && it.window?.isSeen == true }
+        others.forEach { it.page.appearancesChanged(null) }
+        var open = seen.size
+        var isSure = true
+        if (open == 0) return then(true)
+        for (slot in seen) slot.page.appearancesChanged { isDrawn ->
+            isSure = isSure && isDrawn
+            if (--open == 0) then(isSure)
+        }
+    }
+
     // --- From the tab ---
 
     /** For what is asked beside the engine: with the tabs of the same cookies, and with no others. */

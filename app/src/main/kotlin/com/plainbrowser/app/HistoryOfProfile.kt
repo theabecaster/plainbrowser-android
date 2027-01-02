@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flow
  * One profile's history for its screen (`ShellHistoryStore` in ShellUI/FeatureSheets.swift). What the pages told is written first: else a page of a moment ago would be
  * missing, and one still on its way could land after a delete and come back.
  *
- * @param forgetSuggestion `BrowsingDataClearer.forgetSuggestion`: false when it is left
+ * @param forgetSuggestion the site that the suggestion of a page appearance keeps goes: false when it is left
  * @param database null: the profile was deleted, and has no history
  */
 internal class HistoryOfProfile(private val settle: suspend () -> Unit, private val forgetSuggestion: suspend () -> Boolean, private val database: suspend () -> AppDatabase?) : HistoryStore {

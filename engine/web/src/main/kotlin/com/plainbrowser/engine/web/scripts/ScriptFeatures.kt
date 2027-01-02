@@ -35,7 +35,6 @@ class ScriptFeatures(private val features: List<ScriptFeature>, shipped: Set<Str
         val AWAITED = setOf(
             "plainPress", // 7.13: what lies under a long press the engine tells itself
             "plainPasskey", // with the approval for passkeys (WE-027): until then the engine offers a page none, and its script is in no tab
-            "plainDarkPages", // 7.14
             "plainTranslate", // 7.22
             "plainReaderAvailability", // 7.11
             "plainCookieBanners", // 7.12

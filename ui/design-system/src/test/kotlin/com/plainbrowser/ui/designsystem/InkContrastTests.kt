@@ -65,8 +65,8 @@ class InkContrastTests {
     }
 
     @Test fun `the words of a glass card over any page`() {
-        for (look in listOf(Look.Day, Look.Night)) for (page in pages) {
-            val glass = Palette.cardGlassTint.over(page, look)
+        for (look in listOf(Look.Day, Look.Night)) for (page in pages) for (tint in listOf(Palette.cardGlassTint, Frost.card)) {
+            val glass = tint.over(page, look)
             atLeast(4.5, Palette.textPrimary.on(glass, look), "text, dark ${look.isDark}, $page")
             atLeast(4.5, Palette.accentTextOnGlass.on(glass, look), "accent, dark ${look.isDark}, $page")
         }

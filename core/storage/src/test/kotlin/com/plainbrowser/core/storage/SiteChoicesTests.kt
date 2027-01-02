@@ -62,7 +62,7 @@ class SiteChoicesTests {
         first.flush()
         val next = launch(database).choices
         assertTrue(next.loadFirst())
-        assertEquals(listOf(null, null, null, null) + all(first, A).drop(4), all(next, A))
+        assertEquals(listOf(null, null, PageAppearance.Off, null) + all(first, A).drop(4), all(next, A))
         next.load()
         assertEquals(all(first, A), all(next, A))
     }

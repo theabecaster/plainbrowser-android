@@ -371,6 +371,15 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         view.requestLayout()
     }
 
+    /** The page that is seen in [pane]; null while something else stands there. Another tab's may lie over it, out of sight. */
+    internal fun page(pane: Int): View? {
+        if (countOfState > 0 || covers.values.any { (it.layoutParams as InPane).pane == pane }) return null
+        return (childCount - 1 downTo 0).map(::getChildAt).firstOrNull { (it.layoutParams as InPane).pane == pane && it.visibility == VISIBLE && it.alpha > 0 }
+    }
+
+    /** Where the page of [pane] stands. */
+    internal fun place(pane: Int) = Rect(place(pane, width, height))
+
     private fun place(pane: Int, width: Int, height: Int) = panes.getOrNull(pane) ?: Rect(0, 0, width, height)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

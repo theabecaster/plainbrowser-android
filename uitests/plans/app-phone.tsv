@@ -9,6 +9,7 @@ scripts/pages-phone.sh	pages	37.2	205	phone:35 has WebView 124, and no page open
 scripts/pages-phone.sh	pictures	37.2	62	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	beside	37.2	130	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	sheets	37.2	100	phone:35 has WebView 124, and no page opens below 147
+scripts/pages-phone.sh	looks	37.2	75	phone:35 has WebView 124, and no page opens below 147
 scripts/gallery-phone.sh	-	37.2,35	70	-
 scripts/pages-phone.sh	bar	37.2	150	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	ground	37.2	145	phone:35 has WebView 124, and no page opens below 147
@@ -17,6 +18,7 @@ scripts/androids-question-phone.sh	-	37.2,35	10	-
 scripts/questions-phone.sh	-	37.2	120	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	WebViewContractTests -e private true	37.2	140	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-pages-phone.sh	EngineContractTests,WebViewContractTests -e optional missing	37.2	140	phone:35 has WebView 124, and no page opens below 147
+scripts/engine-pages-phone.sh	WebViewShadesTests	37.2	60	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	gate abcde	37.2	85	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	wipe	37.2	35	phone:35 has WebView 124, and no page opens below 147
 scripts/engine-profiles-phone.sh	private ab	37.2	145	phone:35 has WebView 124, and no page opens below 147

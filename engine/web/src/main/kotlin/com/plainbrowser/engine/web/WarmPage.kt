@@ -13,6 +13,7 @@ internal class WarmPage(private val later: Later, private val isFront: () -> Boo
     private var wait: Later.Cancel? = null
 
     val isThere get() = slot != null
+    val page get() = slot?.page
 
     /** Not while another app is in front. */
     fun warmUp() {

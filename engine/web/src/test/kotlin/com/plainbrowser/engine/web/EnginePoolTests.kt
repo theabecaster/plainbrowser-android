@@ -4485,4 +4485,46 @@ class EnginePoolTests {
         new.died()
         assertEquals(Triple(1, 0, true), Triple(deaths, pool.auxiliaryCount, new.isClosed))
     }
+
+    // --- The choices of page appearance ---
+
+    @Test fun everyPageHearsOfAnotherChoiceAndTheSeenOnesSayWhenTheyShowIt() {
+        start()
+        pool.warmUp()
+        val (a, b, c) = tabs("a", "b", "c")
+        for (tab in listOf(a, b, c)) show(tab)
+        show(b, c)
+        engine.said.clear()
+        val told = mutableListOf<Boolean>()
+        pool.appearancesChanged { told += it }
+        assertEquals(2, engine.said.count { it.endsWith("has other choices") }, "${engine.said}")
+        assertEquals(engine.pages.size - 2, engine.said.count { it.endsWith("has other choices, unseen") }, "${engine.said}")
+        val seen = engine.pages.mapNotNull { it.shows }
+        seen[0](true)
+        assertEquals(emptyList<Boolean>(), told)
+        seen[1](false)
+        assertEquals(listOf(false), told, "one of them cannot tell")
+        pool.appearancesChanged { told += it }
+        engine.pages.mapNotNull { it.shows }.forEach { it(true) }
+        assertEquals(listOf(false, true), told)
+    }
+
+    @Test fun theOneMadeAheadHearsOfAnotherChoice() {
+        start()
+        window
+        pool.warmUp()
+        assertEquals(1, engine.pages.size)
+        engine.said.clear()
+        pool.appearancesChanged()
+        assertEquals(1, engine.said.count { it.endsWith("has other choices, unseen") }, "${engine.said}")
+    }
+
+    @Test fun nobodyWaitsForAWindowThatIsNotSeen() {
+        start()
+        show(tab("a"))
+        window.isSeen = false
+        var told = 0
+        pool.appearancesChanged { told++ }
+        assertEquals(1 to true, told to (engine.pages[0].shows == null))
+    }
 }

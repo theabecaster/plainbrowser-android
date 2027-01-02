@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.Appearance
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.BrowserSettings
 import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.PrivacyReportSummary
@@ -162,6 +163,17 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         picture(activity, "appearance")
         press("Dark")
         until("chosen") { stored().appearance == Appearance.Dark }
+    }
+
+    @Test fun theLookOfPagesIsPickedFromAMenu() = inSheet { activity ->
+        assertEquals("nobody chose yet", listOf("Page Appearance", "Original"), words("settings.pageAppearance"))
+        pressId("settings.pageAppearance")
+        has("Dark")
+        frames()
+        picture(activity, "page-appearance")
+        press("Dark")
+        until("chosen") { stored().pageAppearance == PageAppearance.Dark }
+        assertEquals("Plain's own stays", Appearance.System, stored().appearance)
     }
 
     @Test fun aChoiceThatFailsSaysSo() = inSheet { _ ->

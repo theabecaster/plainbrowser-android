@@ -16,6 +16,7 @@ import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
+import com.plainbrowser.core.browsercore.SiteSettingsItem
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import kotlinx.coroutines.flow.StateFlow
@@ -46,15 +47,12 @@ class SiteSettingsMenuTests {
 
     private val appearance = "appearance[[-dark (light_sites_turn_dark), -light (dark_sites_turn_light), +off (as_the_site_made_it)]]"
 
-    /** Nothing applies a choice yet: neither the row nor the pill's glyph, which has the same ones, is in a normal build. */
-    @Test fun aNormalBuildHasNoPageAppearance() {
+    @Test fun aNormalBuildHasPageAppearance() {
         val rules = ControlRules(page.copy(pageAppearance = PageAppearance.Dark, pageAppearanceIsOwn = true))
-        assertEquals(PageAppearanceIndicator.Dark, rules.pageAppearanceIndicator)
-        assertEquals(PageAppearanceIndicator.Hidden, Normal.pageAppearance(rules))
+        assertTrue(Normal.has(SiteSettingsItem.Appearance))
         val site = SiteFacts(appearance = SiteAppearance(PageAppearance.Dark, isOwn = true))
-        val rows = SiteSettingsMenu(Names) {}.of(PageSheetModel.of(rules, PageSheetFacts(site = site)).siteSettings, rules, site).sections.all()
-        assertTrue("the others are there", rows.isNotEmpty())
-        assertEquals(emptyList<String>(), rows.mapNotNull { it.id }.filter { "ageAppearance" in it })
+        val rows = SiteSettingsMenu(Names) {}.of(PageSheetModel.of(rules, PageSheetFacts(site = site)).siteSettings, rules, site).sections.flatMap { it.items }
+        assertEquals(listOf("menu.pageAppearance"), rows.mapNotNull { it.id }.filter { "ageAppearance" in it })
     }
 
     private object Normal : MoreSheet {

@@ -1,5 +1,6 @@
 package com.plainbrowser.core.browsercore
 
+import java.lang.ref.WeakReference
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
@@ -37,8 +38,17 @@ class SitePageAppearancesTests {
         assertEquals(SiteAppearance(PageAppearance.Dark, isOwn = true), shows("example.com", isPrivate = true))
         assertEquals(SiteAppearance(), shows("example.com"), "not in other tabs")
         assertEquals(PageAppearance.Light, shows("other.example", isPrivate = true).current, "the stored ones hold there too")
+        assertSame(sites.choices(isPrivate = true), sites.choices(isPrivate = true), "the many sites are copied once")
         sites.forgetPrivate()
         assertEquals(SiteAppearance(), shows("example.com", isPrivate = true))
+    }
+
+    @Test fun nothingHoldsThePrivatePicksAfterTheirSession() {
+        sites.choose(PageAppearance.Dark, "example.com", isPrivate = true)
+        val copy = WeakReference(sites.choices(isPrivate = true))
+        sites.forgetPrivate()
+        for (i in 1..50) if (copy.get() != null) System.gc()
+        assertNull(copy.get())
     }
 
     @Test fun aPrivateTabSeesALaterChoiceOfTheOthers() {

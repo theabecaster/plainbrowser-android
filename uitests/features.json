@@ -85,6 +85,13 @@
    "classes": [],
    "inside": ["scripts/pages-phone.sh"]
   },
+  "how a site looks": {
+   "about": "A site's own look in the page, the card that offers it, the fade into it, and what private tabs keep of it.",
+   "paths": ["app/src/main/**/PageLook*.kt", "core/storage/src/main/**/SiteChoices.kt", "engine/web/src/main/**/PageShades.kt", "engine/web/src/main/**/scripts/AppearanceScript.kt", "ui/shell/src/main/**/PageAppearanceCard.kt",
+    "ui/shell/src/main/**/PageFade.kt"],
+   "classes": [],
+   "inside": ["scripts/pages-phone.sh", "scripts/engine-pages-phone.sh"]
+  },
   "a network that is closed to Plain": {
    "about": "What a page that failed says, and what Android tells of the network.",
    "paths": ["app/src/*/**/NetworkOfBuild.kt", "app/src/main/**/BrowserActivity.kt", "app/src/main/**/FailureWords.kt", "platform/android/src/main/**/PhoneNetwork.kt", "platform/android/src/debug/**/ScriptedAccess.kt",

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.plainbrowser.core.browsercore.Appearance
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.Glyph
@@ -152,6 +153,7 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
     }
     val clearRow = rememberMenuAnchor()
     val titles = Appearance.entries.associateWith { it.title() }
+    val pages = PAGE_LOOKS.associateWith { it.title() }
     Cards("settings", stringResource(Words.string.s_settings_74a883a0), foot, trailing = { SheetHeaderButton(stringResource(Words.string.s_done_11a6767d), isMain = true, id = "sheetDone", action = done) }) {
         if (offers) item("browser") {
             AskingRow(
@@ -168,8 +170,14 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
         gap()
         item("look") {
             ChoiceRow(
-                CardPlace.Only, stringResource(Words.string.s_appearance_3907fa7f), Glyph.Appearance, Appearance.entries, titles::getValue, state.settings.appearance.takeIf { state.isLoaded },
+                CardPlace.First, stringResource(Words.string.s_appearance_3907fa7f), Glyph.Appearance, Appearance.entries, titles::getValue, state.settings.appearance.takeIf { state.isLoaded },
                 id = "settings.appearance", isEnabled = state.isLoaded, choose = model::choose,
+            )
+        }
+        item("pages") {
+            ChoiceRow(
+                CardPlace.Last, stringResource(Words.string.s_page_appearance_950e8f6a), Glyph.PageAppearance, PAGE_LOOKS, pages::getValue,
+                (state.settings.pageAppearance ?: PageAppearance.Off).takeIf { state.isLoaded }, id = "settings.pageAppearance", isEnabled = state.isLoaded, choose = model::choose,
             )
         }
         gap()
@@ -193,6 +201,17 @@ private fun LazyListScope.gap() = item { Spacer(Modifier.height(SheetList.gap.dp
         AskQuestion(remember(failure) { Question(words, null, emptyList(), ok, cancelled = model::told) }) { }
     }
 }
+
+/** As the sites made them first. */
+private val PAGE_LOOKS = listOf(PageAppearance.Off, PageAppearance.Dark, PageAppearance.Light)
+
+@Composable private fun PageAppearance.title() = stringResource(
+    when (this) {
+        PageAppearance.Off -> Words.string.s_original_88d759ea
+        PageAppearance.Dark -> Words.string.s_dark_60acc53f
+        PageAppearance.Light -> Words.string.s_light_dbcd5e7b
+    },
+)
 
 /** The question before Clear History and Data, and what is said when something is left. Not in the row: that one leaves the screen as the list is scrolled. */
 @Composable private fun ClearQuestions(model: ClearModel, teller: Any, saysItFailed: Boolean, asks: Boolean, row: MenuAnchor, asked: () -> Unit) {

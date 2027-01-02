@@ -7,6 +7,7 @@ import androidx.webkit.WebViewFeature
 import com.plainbrowser.engine.web.AuxiliaryView
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HttpsFirst
+import com.plainbrowser.core.browsercore.PageAppearanceChoices
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.privateProfilesPerProcess
 import com.plainbrowser.engine.web.EngineFactory
@@ -14,6 +15,7 @@ import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.ProfileGate
+import com.plainbrowser.engine.web.scripts.AppearanceScript
 import com.plainbrowser.engine.web.scripts.PageScript
 import com.plainbrowser.engine.web.scripts.ScriptMessages
 import com.plainbrowser.engine.web.scripts.ScriptView
@@ -40,8 +42,10 @@ class WebViewFactory(
     private val isConnected: () -> Boolean = { true },
     /** The person has let Plain into the network that the phone is in. */
     private val mayUseLocalNetwork: () -> Boolean = { true },
+    /** What the person chose for the look of sites. Of memory: it is asked for with every view. */
+    private val appearances: (isPrivate: Boolean) -> PageAppearanceChoices = { PageAppearanceChoices() },
 ) : EngineFactory {
-    private class Texts(val bridge: BridgeTexts, val scripts: List<PageScript>, val ofPrivate: List<PageScript>, val blobReader: String)
+    private class Texts(val bridge: BridgeTexts, val scripts: List<PageScript>, val ofPrivate: List<PageScript>, val blobReader: String, val appearance: AppearanceScript)
 
     private val isDebug = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     private val access = EngineAccess(isDebug)
@@ -54,6 +58,7 @@ class WebViewFactory(
     private var keepsPages = false
     private val waiting = mutableListOf<(EngineTrouble?) -> Unit>()
     private val pages = mutableSetOf<WebViewPage>()
+    private val ofPrivate = mutableSetOf<WebViewPage>()
     private var shouldPause = false
     private var isPaused = false
 
@@ -86,7 +91,21 @@ class WebViewFactory(
     private fun read(): Texts {
         val files = ShippedScripts { name -> app.assets.open("page-scripts/$name").use { it.readBytes().decodeToString() } }
         // Until Google has approved Plain for passkeys the engine offers a page none.
-        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.of(TabScripts.REGULAR), files.of(TabScripts.PRIVATE), files.own("blob.js"))
+        return Texts(BridgeTexts(files.own("bridge.js"), files.own("page.js"), files.own("fields.js"), files.own("kept.js"), files.handlers), files.forTabs(TabScripts.REGULAR), files.forTabs(TabScripts.PRIVATE), files.own("blob.js"), AppearanceScript(files.text(APPEARANCE)))
+    }
+
+    /** Each view adds the one for page appearance itself: it has the person's choices in it, and most pages do without it. */
+    private fun ShippedScripts.forTabs(kind: TabScripts) = of(kind).filter { it.name != APPEARANCE }
+
+    private val chosen = HashMap<Boolean, AppearanceScript.Chosen>()
+
+    internal val hasPrivateChoices get() = true in chosen
+
+    /** The same one for all views, as long as the choices are the same. */
+    private fun appearance(isPrivate: Boolean): AppearanceScript.Chosen {
+        val choices = appearances(isPrivate)
+        chosen[isPrivate]?.let { if (it.choices == choices) return it }
+        return checkNotNull(texts).appearance.Chosen(choices).also { chosen[isPrivate] = it }
     }
 
     override fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean): WebViewPage =
@@ -95,7 +114,12 @@ class WebViewFactory(
     /** @param own other scripts than those of a regular tab */
     internal fun view(events: EngineViewEvents, profile: String, isPrivate: Boolean, own: List<PageScript>?, others: ScriptMessages): WebViewPage {
         val texts = checkNotNull(texts?.takeIf { trouble == null }) { "a page view before the engine was prepared" }
-        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, keepsPages, isPrivate, isDebug, texts.blobReader, tellsOfCookies = access.supports(WebViewFeature.GET_COOKIE_INFO), closed = { pages -= it }).also {
+        return WebViewPage(app, { profiles.give(it, profile, isPrivate) }, texts.bridge, own ?: texts.scripts, events, others, rules(isPrivate), secure, isConnected, mayUseLocalNetwork, { appearance(isPrivate) }, keepsPages, isPrivate, isDebug, texts.blobReader, tellsOfCookies = access.supports(WebViewFeature.GET_COOKIE_INFO), closed = {
+            pages -= it
+            // The sites of a private session go with its last page.
+            if (isPrivate && ofPrivate.remove(it) && ofPrivate.isEmpty()) chosen -= true
+        }).also {
+            if (isPrivate) ofPrivate += it
             pages += it
             settleTimers()
         }
@@ -125,6 +149,8 @@ class WebViewFactory(
     }
 
     private companion object {
+        const val APPEARANCE = "dark-pages"
+
         /** docs/plan/02, 2.2. Without one of them Plain asks for a newer WebView. */
         @SuppressLint("RequiresFeature")
         val FLOOR = listOf(

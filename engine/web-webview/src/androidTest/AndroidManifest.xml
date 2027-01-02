@@ -10,5 +10,5 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- The secure pages of the tests come from this process too. This test app alone trusts their certificate, which the build makes anew (PageTestCertificate.kt). -->
-    <application android:networkSecurityConfig="@xml/page_tests" />
+    <application android:networkSecurityConfig="@xml/page_tests" android:theme="@android:style/Theme.DeviceDefault.DayNight" />
 </manifest>

@@ -11,6 +11,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.LocaleList
 import android.os.Message
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -45,6 +46,7 @@ import androidx.webkit.WebViewCompat
 import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OutsideLinks
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PageOrigin
@@ -94,11 +96,14 @@ import com.plainbrowser.engine.web.PageRefresh
 import com.plainbrowser.engine.web.PageRequests
 import com.plainbrowser.engine.web.PageRules
 import com.plainbrowser.engine.web.PageSecurity
+import com.plainbrowser.engine.web.PageShade
+import com.plainbrowser.engine.web.PageShades
 import com.plainbrowser.engine.web.PageSource
 import com.plainbrowser.engine.web.PageState
 import com.plainbrowser.engine.web.PageTitle
 import com.plainbrowser.engine.web.PageTrackerCount
 import com.plainbrowser.engine.web.PageVisits
+import com.plainbrowser.engine.web.scripts.AppearanceScript
 import com.plainbrowser.engine.web.scripts.FormWords
 import com.plainbrowser.engine.web.scripts.FrameDocument
 import com.plainbrowser.engine.web.scripts.HeldPopup
@@ -144,7 +149,7 @@ import org.json.JSONTokener
 class WebViewPage internal constructor(
     private val app: Context, give: (WebView) -> Unit, texts: BridgeTexts, own: List<PageScript>, private val events: EngineViewEvents,
     /** Hears all that the page's scripts say, after this view. The features that answer them come with their steps. */
-    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, keepsPages: Boolean, isPrivate: Boolean, isDebug: Boolean, private val blobReader: String, private val tellsOfCookies: Boolean, private val closed: (WebViewPage) -> Unit,
+    private val others: ScriptMessages, private val rules: PageRules, secure: (String) -> String?, private val isConnected: () -> Boolean, private val mayUseLocalNetwork: () -> Boolean, private val appearance: () -> AppearanceScript.Chosen, keepsPages: Boolean, isPrivate: Boolean, isDebug: Boolean, private val blobReader: String, private val tellsOfCookies: Boolean, private val closed: (WebViewPage) -> Unit,
 ) : EngineView {
     /** What the view takes for its window: one of its own, so that it can go to another and hold on to none. */
     private val context = MutableContextWrapper(app)
@@ -157,13 +162,22 @@ class WebViewPage internal constructor(
     private val taps = PageTaps(ViewConfiguration.get(context).scaledTouchSlop)
     /** The finger went down on the page's own cover, or was down as that came: the page gets nothing of it, to its end. */
     private var isOnCover = false
+    private var hasFinger = false
+    private var movedAt = 0L
     private val web: WebView = object : ScrollingWebView(context, events, { edge.pulled() }) {
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             emptyDocument?.look()
         }
 
+        override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
+            super.onScrollChanged(left, top, oldLeft, oldTop)
+            movedAt = SystemClock.uptimeMillis()
+        }
+
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            // One that is passed on is never heard of again.
+            hasFinger = look != PageLook.Clear && event.actionMasked != MotionEvent.ACTION_UP && event.actionMasked != MotionEvent.ACTION_CANCEL
             if (look == PageLook.Clear) return false
             if (event.actionMasked == MotionEvent.ACTION_DOWN) isOnCover = false
             if (isCovered && !isOnCover) {
@@ -191,9 +205,33 @@ class WebViewPage internal constructor(
     private val search = WebViewSearch(web)
     private val presses = PagePresses(web) { if (!isOver) events.pressed(it) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** That of the window, or of the last one. */
+    private var windowContext: Context = app
+    private var asksFor = PageAppearance.Off
     private val loads = PageLoads<Navigation, Page>()
     private val media = PageMedia<FrameDocument>()
     private val ground = PageGround<FrameDocument>()
+    private val shades = PageShades(MainLater(), object : PageShades.Page {
+        override val script get() = appearance()
+        override val main get() = scripts.mainFrame
+        override val documents get() = scripts.documents
+        override val isMoving get() = hasFinger || SystemClock.uptimeMillis() - movedAt < FixedChoices.darkPagesCheckDelay.inWholeMilliseconds
+        override fun colours(pick: PageAppearance) {
+            asksFor = pick
+            // The engine reads the theme when it hears of a configuration, and tells the page at once.
+            web.dispatchConfigurationChanged(wearsLook().resources.configuration)
+        }
+        override fun run(script: String, on: FrameDocument) {
+            val _ = scope.launch { val _ = scripts.evaluate(on, ScriptWorld.ENGINE, script, FixedChoices.bridgeReplyTimeout) }
+        }
+        override fun ask(script: String, of: FrameDocument, then: (Boolean) -> Unit) {
+            val _ = scope.launch { then(scripts.evaluate(of, ScriptWorld.ENGINE, script, FixedChoices.bridgeReplyTimeout).isTrue) }
+        }
+        override fun call(body: String, on: FrameDocument, then: (Boolean) -> Unit) {
+            val _ = scope.launch { then((scripts.callAsync(on, ScriptWorld.ENGINE, body, emptyMap(), FixedChoices.bridgeReplyTimeout) as? ScriptAnswer.Value)?.json.let { it != null && it != "null" }) }
+        }
+    })
     private val history = PageHistory()
     private val failures = PageFailures<Navigation>()
     private val visits = PageVisits(events::visited, events::named)
@@ -201,6 +239,9 @@ class WebViewPage internal constructor(
 
     /** The view of a window that a page opened, until its first page is there. Its empty page has no script of ours. */
     private var isEmptyWindow = false
+
+    /** No document was ever here, and no page opened this window: nobody hears a change of the colours. */
+    private var isFresh = true
 
     /** In a window that a page opened, until another document is there. */
     private var emptyDocument: EmptyDocument? = null
@@ -364,7 +405,7 @@ class WebViewPage internal constructor(
     }
 
     /** The window's own colour: light by day, dark by night. */
-    private fun behindPages() = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground)).run { getColor(0, Color.BLACK).also { recycle() } }
+    private fun behindPages() = windowContext.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground)).run { getColor(0, Color.BLACK).also { recycle() } }
 
     // What the page's own world says comes by another way: a held pop-up, and nothing else (`heldBack`).
     internal val scripts = WebViewScriptHost(web, ScriptView.TAB, texts, own, Messages((texts.handlers - ScriptWorld.PAGE).values.flatMapTo(HashSet()) { it.keys }, isDebug), scope)
@@ -431,6 +472,7 @@ class WebViewPage internal constructor(
                 val child = events.opensWindow() as WebViewPage? ?: return false
                 child.loads.opens()
                 child.isEmptyWindow = true
+                child.isFresh = false
                 child.sent = sent.copy()
                 child.openedBy = loads.addressOfPage ?: openedBy
                 child.emptyDocument = EmptyDocument({ child.web.url != null }, { script, answer -> askEmptyDocument(child.web, script, answer) }) { child.tell() }
@@ -454,6 +496,7 @@ class WebViewPage internal constructor(
         }
         web.setDownloadListener { address, _, disposition, type, _ -> if (!isOver) brings(address, disposition, type?.ifEmpty { null }) }
         waive(true)
+        startsWithChoices()
         WebViewCompat.addNavigationListener(web, navigations)
     }
 
@@ -572,7 +615,20 @@ class WebViewPage internal constructor(
     override fun hostIn(parent: PageParent?) {
         if (parent == null) closePickers(web, context)
         // Out of a window it keeps the look of the last one, so that a page does not change its colours behind the person's back.
-        context.baseContext = parent?.windowContext ?: ContextThemeWrapper(app.createConfigurationContext(Configuration(context.resources.configuration)), app.applicationInfo.theme)
+        windowContext = parent?.windowContext ?: ContextThemeWrapper(app.createConfigurationContext(Configuration(windowContext.resources.configuration)), app.applicationInfo.theme)
+        val _ = wearsLook()
+    }
+
+    /** A site that somebody chose Dark or Light for is asked for that design of its own, whatever Plain's colours are. */
+    private fun wearsLook(): Context {
+        val night = when (asksFor) {
+            PageAppearance.Off -> null
+            PageAppearance.Dark -> Configuration.UI_MODE_NIGHT_YES
+            PageAppearance.Light -> Configuration.UI_MODE_NIGHT_NO
+        }
+        val look = if (night == null) windowContext else ContextThemeWrapper(windowContext, app.applicationInfo.theme).apply { applyOverrideConfiguration(Configuration().apply { uiMode = night }) }
+        context.baseContext = look
+        return look
     }
 
     private val isCovered get() = web.foreground != null
@@ -598,6 +654,21 @@ class WebViewPage internal constructor(
     override fun takeKeys() { web.requestFocus() }
     override fun whenDrawn(then: () -> Unit) = WebViewCompat.postVisualStateCallback(web, 0) { if (!isOver) then() }
     override fun drawAgain() = web.invalidate()
+
+    /** The script for the pages that have it from their start, and with which choices. Without one there is nothing to take away: that would cost the pages kept for Back. */
+    private var start: Pair<AppearanceScript.Chosen, ScriptHandler>? = null
+
+    private fun startsWithChoices() {
+        val now = appearance()
+        if (now === start?.first) return
+        start?.second?.remove()
+        start = if (now.origins.isEmpty()) null else now to scripts.startWith(now.source, now.origins)
+    }
+
+    override fun appearancesChanged(drawn: ((Boolean) -> Unit)?) {
+        startsWithChoices()
+        shades.chosen(drawn)
+    }
 
     internal fun pauseAllTimers(isPaused: Boolean) = if (isPaused) web.pauseTimers() else web.resumeTimers()
 
@@ -716,6 +787,8 @@ class WebViewPage internal constructor(
         way.asked(address, isApps = true)
         onTheirWay.began(address)
         askedAhead = askFrames()
+        // Else at the commit: a page that is there would hear what was chosen for the next site.
+        if (isFresh) shades.isFor(PageOrigin.of(address).host)
         web.loadUrl(address)
     }
 
@@ -923,6 +996,7 @@ class WebViewPage internal constructor(
         isOver = true
         search.finds.pageHasGone()
         wishes.over()
+        shades.close()
         decisions.close()
         trackers.close()
         tries.over()
@@ -935,6 +1009,7 @@ class WebViewPage internal constructor(
         // Before the end of the view: the timers of the others may need another one to speak for them.
         closed(this)
         web.destroy()
+        windowContext = app
         context.baseContext = app
     }
 
@@ -967,9 +1042,10 @@ class WebViewPage internal constructor(
         events.changed(PageState(
             ahead ?: failure?.address ?: loads.address, if (isThere) title else "", isLoading, isOnItsWay = ahead != null,
             canGoBack = web.canGoBack() || failure?.isOverPage == true && loads.address != null, web.canGoForward(), media.use,
-            if (isThere) PageSecurity.of(loads.address, hasCertificate) else PageSecurity.None, if (isThere) ground.of(scripts.mainFrame) else null, arrival, failure,
-            isEmpty = emptyDocument?.isEmpty == true, isCovered = isCovered,
+            if (isThere) PageSecurity.of(loads.address, hasCertificate) else PageSecurity.None, if (isThere) shades.ground ?: ground.of(scripts.mainFrame) else null, arrival, failure,
+            isEmpty = emptyDocument?.isEmpty == true, isCovered = isCovered, shade = if (isThere) shades.now else PageShade(),
         ))
+        shades.loads(isLoading || !isThere)
         if (isLoading) return
         failures.read()
         progress.ended()
@@ -1023,6 +1099,7 @@ class WebViewPage internal constructor(
 
         /** Comes right after `shouldOverrideUrlLoading`, which alone has the method. */
         override fun onNavigationRedirected(navigation: Navigation) {
+            if (isFresh) shades.isFor(PageOrigin.of(navigation.url).host)
             answers.sentOn(navigation, navigation.url)
             way.sentOn(navigation, navigation.url)
         }
@@ -1042,6 +1119,7 @@ class WebViewPage internal constructor(
             if (navigation.didCommit() && !navigation.isSameDocument) {
                 edge.pageLeaves()
                 isEmptyWindow = false
+                isFresh = false
                 // The engine may bring the empty document once more, as a page of that name.
                 if (navigation.url != "about:blank") emptyDocument = null else emptyDocument?.isAnother()
                 leadsTo = null
@@ -1092,10 +1170,13 @@ class WebViewPage internal constructor(
                 }
                 navigation.isSameDocument -> {
                     loads.moved(navigation, navigation.url)
+                    shades.moved()
                     decisions.ended()
                 }
                 else -> {
                     loads.committed(navigation, navigation.url, navigation.page)
+                    // The engine's error page is no page of that site.
+                    shades.isFor(if (navigation.didCommitErrorPage()) null else PageOrigin.of(navigation.url).host)
                     isOnErrorPage = navigation.didCommitErrorPage()
                     isErrorUntold = false
                     replacing = null
@@ -1264,7 +1345,7 @@ class WebViewPage internal constructor(
 
     /** The features, and behind them what only the tests hear. */
     private inner class Messages(shipped: Set<String>, isDebug: Boolean) : ScriptMessages {
-        private val features = ScriptFeatures(listOf(Media(), Under(), Places(), forms, hides), shipped, isDebug)
+        private val features = ScriptFeatures(listOf(Media(), Under(), Places(), Shades(), forms, hides), shipped, isDebug)
 
         override fun received(document: FrameDocument, handler: String, json: String) {
             features.received(document, handler, json)
@@ -1288,12 +1369,14 @@ class WebViewPage internal constructor(
                 }
             }
             keptHasRun()
+            shades.began(document)
             events.began(document)
             others.began(document)
         }
 
         override fun ended(document: FrameDocument) {
             features.ended(document)
+            shades.ended(document)
             events.ended(document)
             tell()
             others.ended(document)
@@ -1315,6 +1398,19 @@ class WebViewPage internal constructor(
     private inner class Places : ScriptFeature {
         override val handlers = setOf("plainPlace")
         override fun received(document: FrameDocument, handler: String, json: String) = placed(document, json, isAsked = false)
+    }
+
+    private inner class Shades : ScriptFeature {
+        override val handlers = setOf("plainDarkPages")
+        override fun received(document: FrameDocument, handler: String, json: String) {
+            if (document !in scripts.documents) return
+            val said = try { JSONObject(json) } catch (_: JSONException) { return }
+            if (!document.isMainFrame) return if (said.optBoolean("frame")) shades.frameAsks(document) else Unit
+            val state = PageShades.State.of(said.optString("state")) ?: return
+            val ground = said.optJSONArray("ground")?.takeIf { it.length() == 3 }?.run { Color.rgb(optInt(0), optInt(1), optInt(2)) }
+            val toward = if (said.optString("to") == "light") PageAppearance.Light else PageAppearance.Dark
+            if (shades.told(document, PageShades.Word(state, said.optString("mode"), said.optBoolean("own"), toward, said.optString("doc").ifEmpty { null }, ground))) tell()
+        }
     }
 
     private inner class Under : ScriptFeature {

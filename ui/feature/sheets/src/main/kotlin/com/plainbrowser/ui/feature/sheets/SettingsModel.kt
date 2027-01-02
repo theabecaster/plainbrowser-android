@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.feature.sheets
 
 import com.plainbrowser.core.browsercore.Appearance
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.BrowserSettings
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.signposts.Signposter
@@ -80,6 +81,12 @@ class SettingsModel(private val source: SettingsSource, private val scope: Corou
         if (appearance == (chosen ?: return).appearance) return
         change { it.copy(appearance = appearance) }
         Signposter.event(Signposts.appearanceChange)
+    }
+
+    /** For every site that has no choice of its own. Also where nobody chose one yet: then it is an answer. */
+    fun choose(pages: PageAppearance) {
+        if (pages == (chosen ?: return).pageAppearance) return
+        change { it.copy(pageAppearance = pages) }
     }
 
     /** @return the address as it was taken; null: it is none, and [SettingsState.typedProblem] says why */

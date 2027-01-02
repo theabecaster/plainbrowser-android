@@ -45,6 +45,14 @@ class GlassTests {
         }
     }
 
+    /** As [frostOverAWhitePageLooksAsTheIPhonesGlass], from the iPhone's card over its two sample pages. */
+    @Test fun aCardOverAPageLooksAsTheIPhones() {
+        for ((look, page, seen) in listOf(Triple(Look.Day, 0x0D1117, 0xF2D185), Triple(Look.Night, 0xFFFFFF, 0x284255))) {
+            val ours = over(GlassTint.Card.color(GlassTier.Frost, look), page)
+            for (shift in listOf(16, 8, 0)) assertEquals("$look ${ours.toString(16)}", (seen shr shift and 255).toFloat(), (ours shr shift and 255).toFloat(), 2f)
+        }
+    }
+
     @Test fun privateHasItsOwn() {
         assertEquals(Palette.privateGlassTint[Look.Coal], GlassTint.Control.color(GlassTier.Blur, Look.Coal))
         assertEquals(Frost.privateTint[Look.Coal], GlassTint.Control.color(GlassTier.Frost, Look.Coal))

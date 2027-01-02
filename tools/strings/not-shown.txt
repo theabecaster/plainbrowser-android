@@ -416,6 +416,7 @@ engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	Capture	th
 engine/web/src/main/kotlin/com/plainbrowser/engine/web/TabPictures.kt	a private picture is never a file	what an error of the program says, for a log
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	__plain.linkName(, , )	a script that only the page reads
 engine/web-webview/src/main/kotlin/com/plainbrowser/engine/webwebview/WebViewPage.kt	return __plainPlace()	a script that only the page reads
+engine/web/src/main/kotlin/com/plainbrowser/engine/web/scripts/AppearanceScript.kt	*	JavaScript for the page
 platform/android/src/main/kotlin/com/plainbrowser/platform/android/StoreFolder.kt	Reminder	a file
 ui/shell/src/main/kotlin/com/plainbrowser/ui/shell/SearchRow.kt	default browser	the identity of a row, compared and never shown
 ui/design-system/src/main/kotlin/com/plainbrowser/ui/designsystem/MenuBehind.kt	menu glass	the name of a thread

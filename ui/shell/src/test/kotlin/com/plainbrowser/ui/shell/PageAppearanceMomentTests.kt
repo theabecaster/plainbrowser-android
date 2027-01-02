@@ -108,6 +108,25 @@ class PageAppearanceMomentTests {
         assertEquals(PageAppearance.Dark, phone.shown)
     }
 
+    /** Its moment was on its way while the history went, and with it the notes: only a page that is open then is noted. */
+    @Test fun aPageThatHasClosedNotesNothing() {
+        for (after in listOf(null, other.copy(state = DarkPagesPage.None))) {
+            phone.record = DarkPagesSuggestionRecord(session = 1)
+            moment.changed(page)
+            val late = phone.waiting!!
+            phone.record = phone.record.withoutSite()
+            moment.changed(after)
+            phone.wait()
+            late()
+            assertNull(phone.shown)
+            assertEquals(DarkPagesSuggestion.NeverAsked, phone.record.state)
+        }
+        moment.changed(page)
+        phone.record = phone.record.withoutSite()
+        phone.wait()
+        assertEquals("the page that is open", DarkPagesSuggestion.Ignored("a.example", 1), phone.record.state)
+    }
+
     @Test fun aReloadIsAnotherPageFromItsStart() {
         moment.changed(page)
         phone.wait()

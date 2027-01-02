@@ -10,6 +10,7 @@ import androidx.webkit.Navigation
 import androidx.webkit.NavigationListener
 import androidx.webkit.Page
 import androidx.webkit.WebViewCompat
+import com.plainbrowser.core.browsercore.PageAppearanceChoices
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.engine.web.EngineView
@@ -208,12 +209,12 @@ internal class Stage(val factory: WebViewFactory, val ground: Ground, val server
     }
 }
 
-internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.None, secure: (String) -> String? = { null }, mayUseLocalNetwork: () -> Boolean = { true }, act: suspend Stage.() -> Unit) = InstrumentationRegistry.getInstrumentation().inWindow { activity ->
+internal fun onStage(limit: Duration = 60.seconds, rules: PageRules = PageRules.None, secure: (String) -> String? = { null }, mayUseLocalNetwork: () -> Boolean = { true }, appearances: (Boolean) -> PageAppearanceChoices = { PageAppearanceChoices() }, act: suspend Stage.() -> Unit) = InstrumentationRegistry.getInstrumentation().inWindow { activity ->
     FramesServer { WebViewContractTests.asset("frames/$it") }.use { server ->
         runBlocking {
             withContext(Dispatchers.Main) {
                 withTimeout(limit) {
-                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rules }, secure, mayUseLocalNetwork = mayUseLocalNetwork)
+                    val factory = WebViewFactory(activity.applicationContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { rules }, secure, mayUseLocalNetwork = mayUseLocalNetwork, appearances = appearances)
                     assertNull("this WebView has all that Plain needs", suspendCancellableCoroutine { on -> factory.prepare { on.resume(it) } })
                     Stage(factory, Ground(activity), server, this).act()
                 }

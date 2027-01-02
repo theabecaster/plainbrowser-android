@@ -129,6 +129,10 @@ class WebViewScriptHost(
         return WebViewCompat.addJavaScriptOnEvent(webView, texts.kept.fill("kept" to kept.script()), WebViewCompat.INJECTION_EVENT_DOCUMENT_START, setOf(origin), worldOf(view.anchor!!))
     }
 
+    /** Runs in the pages of these origins from their start, and in none of their frames, until its handler takes it away. */
+    fun startWith(script: String, origins: Set<String>): ScriptHandler =
+        WebViewCompat.addJavaScriptOnEvent(webView, "if (window.top === window) {\n$script\n}", WebViewCompat.INJECTION_EVENT_DOCUMENT_START, origins, worldOf(view.anchor!!))
+
     private fun run(script: String, world: ScriptWorld, atEnd: Boolean = false) {
         val event = if (atEnd) WebViewCompat.INJECTION_EVENT_DOCUMENT_END else WebViewCompat.INJECTION_EVENT_DOCUMENT_START
         WebViewCompat.addJavaScriptOnEvent(webView, script, event, EVERYWHERE, worldOf(world))

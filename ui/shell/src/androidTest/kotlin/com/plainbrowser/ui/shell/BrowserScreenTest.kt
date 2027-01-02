@@ -270,6 +270,31 @@ class BrowserScreenTest {
         onMain { assertTrue("room again", screen.suggest(offer())) }
     }
 
+    /** It stands over the whole bar alone: a bar that goes with the page's scroll takes it along, and brings none back. */
+    @Test
+    fun aSmallBarHasNoSuggestion() = inScreen { screen, _ ->
+        val told = mutableListOf<PageAppearanceCard.Outcome>()
+        fun offer() = PageAppearanceOffer(PageAppearance.Dark) { told += it }
+        val density = onMain { screen.resources.displayMetrics.density }
+        val down = SystemClock.uptimeMillis()
+        fun tell(action: Int, y: Float) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 200f, y * density, 0).let { screen.barTravel.finger(it); it.recycle() }
+        onMain {
+            screen.show(onPage, page)
+            assertTrue("there is room", screen.suggest(offer()))
+            tell(MotionEvent.ACTION_DOWN, 400f)
+            tell(MotionEvent.ACTION_MOVE, 360f)
+            screen.barTravel.scrolled(0, (200 * density).toInt(), (8000 * density).toInt(), screen.width)
+            tell(MotionEvent.ACTION_UP, 360f)
+        }
+        eventually("it leaves", listOf(PageAppearanceCard.Outcome.Hidden)) { told.toList() }
+        onMain {
+            assertFalse("no room", screen.hasRoomForSuggestion)
+            assertFalse("none shows", screen.suggest(offer()))
+        }
+        onMain { screen.barTravel.stand() }
+        eventually("room again with the whole bar", true) { screen.hasRoomForSuggestion }
+    }
+
     @Test
     fun theKeyboardTakesTheSuggestionAway() {
         val edge = Edge(32, 0, 24, 30)

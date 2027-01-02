@@ -164,10 +164,10 @@ class PageSheetModelTests {
     }
 
     @Test fun siteSettingsIsThereWithTheFirstOfItsRows() {
-        assertEquals(listOf(listOf(SiteSettingsItem.Blocking)), today(page).siteSettings)
+        assertEquals(listOf(listOf(SiteSettingsItem.Blocking, SiteSettingsItem.Appearance)), today(page).siteSettings)
         fun rows(site: SiteFacts) = PageSheetModel.of(ControlRules(page), PageSheetFacts(site = site)).siteSettings.flatten()
-        assertEquals(listOf(SiteSettingsItem.Blocking, SiteSettingsItem.PrivacyReport), rows(SiteFacts(report = report)))
-        assertEquals(listOf(SiteSettingsItem.Blocking), rows(SiteFacts(isBlocking = false, report = report)))
+        assertEquals(listOf(SiteSettingsItem.Blocking, SiteSettingsItem.PrivacyReport, SiteSettingsItem.Appearance), rows(SiteFacts(report = report)))
+        assertEquals(listOf(SiteSettingsItem.Blocking, SiteSettingsItem.Appearance), rows(SiteFacts(isBlocking = false, report = report)))
         assertEquals(listOf("NewTab AllTabs", "History ReadingList Favorites Settings"), PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { false }).said())
         val sheet = PageSheetModel.of(ControlRules(page), PageSheetFacts(), isBuiltForSite = { it == SiteSettingsItem.DesktopSite })
         assertEquals(listOf("SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())

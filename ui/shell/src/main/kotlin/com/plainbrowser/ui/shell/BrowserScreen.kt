@@ -542,7 +542,7 @@ class BrowserScreen(
                     hasGrabber = false,
                     isLoading = now.condition == PageCondition.Loading,
                     tabs = if (tabs == 0) null else resources.getQuantityString(Words.plurals.s_tabs_806d939b, tabs, tabs),
-                    appearance = more.pageAppearance(rules), isAppearanceOwn = now.pageAppearanceIsOwn,
+                    appearance = rules.pageAppearanceIndicator, isAppearanceOwn = now.pageAppearanceIsOwn,
                 ),
                 history = HistoryMenus.of(reach, rules),
                 moreHoldsTabs = rules.tabsSlotIsGrabber,
@@ -1436,8 +1436,15 @@ class BrowserScreen(
     }
     private val suggestion by lazySuggestion
 
+    /** The look of the pages changes under it. */
+    val pageFade: PageFade<*> = PageFade(PicturesOfPages(pages)).also { fade ->
+        pages.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) fade.drop()
+        }
+    }
+
     /** Nothing of Plain's stands where the suggestion would, and its page is there to be seen. */
-    val hasRoomForSuggestion get() = isPageBare && !isUnderGallery && bar.visibility == VISIBLE && keyboard == 0 && !(lazyToast.isInitialized() && toast.isOnScreen)
+    val hasRoomForSuggestion get() = isPageBare && !isUnderGallery && bar.visibility == VISIBLE && travel.isWhole && keyboard == 0 && !(lazyToast.isInitialized() && toast.isOnScreen)
 
     /** @return false: one is up already, or all of it has no room above the pill. Then nothing was seen. */
     fun suggest(offer: PageAppearanceOffer): Boolean {
@@ -1520,7 +1527,7 @@ class BrowserScreen(
     /** Also on its way out. */
     private val isSheetShown get() = sheetNow?.visibility == VISIBLE
     private val isMenuShown get() = lazyMenu.isInitialized() && lazyMenu.value.visibility == VISIBLE
-    private val isMenuOpen get() = lazyMenu.isInitialized() && lazyMenu.value.isOpen
+    val isMenuOpen get() = lazyMenu.isInitialized() && lazyMenu.value.isOpen
     private val isLabelShown get() = lazyLabel.isInitialized() && largeLabel.isShowing
     /** What lies over the bar. */
     private val hasCover: Boolean get() = isSheetOpen || isFieldOpen || isMenuOpen

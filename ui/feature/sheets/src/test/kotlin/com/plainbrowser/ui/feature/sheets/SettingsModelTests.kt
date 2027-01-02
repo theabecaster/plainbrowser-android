@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.feature.sheets
 
 import com.plainbrowser.core.browsercore.Appearance
+import com.plainbrowser.core.browsercore.PageAppearance
 import com.plainbrowser.core.browsercore.BrowserSettings
 import com.plainbrowser.core.browsercore.SearchEngine
 import com.plainbrowser.core.browsercore.SearchEngine.TemplateProblem
@@ -95,6 +96,17 @@ class SettingsModelTests {
         assertEquals("the same one again is none", 1, picks)
         model.choose(Appearance.Dark)
         assertEquals(Appearance.Dark, source.kept.settings.appearance)
+    }
+
+    /** Nobody has chosen one until the first pick, and the pick of what shows already is one: it answers the suggestion. */
+    @Test fun theLookOfPagesIsAChoiceOnlyOncePicked() {
+        val source = Source()
+        val model = loaded(source)
+        assertEquals(null, model.now.settings.pageAppearance)
+        model.choose(PageAppearance.Off)
+        assertEquals(PageAppearance.Off, source.kept.settings.pageAppearance)
+        model.choose(PageAppearance.Dark)
+        assertEquals(BrowserSettings(pageAppearance = PageAppearance.Dark), source.kept.settings)
     }
 
     @Test fun ofTwoQuickChoicesTheLastOneStays() {

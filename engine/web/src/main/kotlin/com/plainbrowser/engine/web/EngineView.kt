@@ -47,6 +47,13 @@ interface EngineView {
 
     fun drawAgain()
 
+    /**
+     * The choices of page appearance are others now: the page that is there takes its own at once, without a reload, and each that comes begins with them.
+     *
+     * @param drawn once the page shows it, for one that is seen. False: it cannot tell, or did not in time. Null: nobody sees it
+     */
+    fun appearancesChanged(drawn: ((Boolean) -> Unit)?) { drawn?.invoke(true) }
+
     /** @param isReturn the page of a tab that had it before: no new visit */
     fun load(address: String, isReturn: Boolean = false)
 
@@ -345,6 +352,8 @@ data class PageState(
     val isEmpty: Boolean = false,
     /** The page is there, and lies under a cover of its own view until Plain's rules let it be seen. */
     val isCovered: Boolean = false,
+    /** Of the page that is there. */
+    val shade: PageShade = PageShade(),
 )
 
 /** What a page does that a person would miss. */

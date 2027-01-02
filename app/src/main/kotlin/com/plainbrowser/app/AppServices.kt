@@ -42,6 +42,7 @@ import com.plainbrowser.core.storage.RestoreGate
 import com.plainbrowser.core.storage.SavedPage
 import com.plainbrowser.core.storage.SealedFiles
 import com.plainbrowser.core.storage.SettingsStore
+import com.plainbrowser.core.storage.SuggestionNotes
 import com.plainbrowser.core.storage.ShareAnswer
 import com.plainbrowser.core.storage.ShareListAnswer
 import com.plainbrowser.core.storage.SharePlace
@@ -49,7 +50,6 @@ import com.plainbrowser.core.storage.ShareSaves
 import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
 import com.plainbrowser.core.storage.StoredBrowserAsks
-import com.plainbrowser.core.storage.SuggestionNotes
 import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.marks
@@ -436,15 +436,42 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         PageBlocker(context.assets, siteChoices.run { BlockingChoices(blockingOff.asOverlay(), cookieBannersOff.asOverlay(), openedPages.asOverlay()) })
     }
 
-    private val suggestionNotes by lazy(LazyThreadSafetyMode.NONE) { SuggestionNotes({ core().main }, scope) }
-
-    private fun forgetPrivateChoices() = blocker.choices.forgetPrivate()
-
     /** What the person chose for the content blocker on single sites. */
     internal val blocking get() = blocker.choices
 
-    /** Says that one of them may have changed: in another window, in a page's own screen, or by a read that came late. */
-    internal val blockingChanges: Flow<Any> get() = siteChoices.run { merge(blockingOff.choices, openedPages.choices, blocking.blockingOff.private, blocking.openedPages.private) }
+    private val suggestionNotes by lazy(LazyThreadSafetyMode.NONE) { SuggestionNotes({ core().main }, scope) }
+
+    /** How the person wants sites to look. It reads nothing by being made. */
+    private val lazyLooks = lazy(LazyThreadSafetyMode.NONE) {
+        PageLooks(siteChoices.pageAppearances.choices, siteChoices.pageAppearances::set, settingsOfApp, suggestionNotes, main) { Haptics.play(HapticKind.NothingThere) }
+    }
+    internal val looks by lazyLooks
+
+    private fun forgetPrivateChoices() {
+        blocker.choices.forgetPrivate()
+        looks.forgetPrivate()
+    }
+
+    /** Says that a choice for a site may have changed: in another window, in a page's own screen, or by a read that came late. */
+    internal val siteChanges: Flow<Any> get() =
+        siteChoices.run { merge(blockingOff.choices, openedPages.choices, blocking.blockingOff.private, blocking.openedPages.private, looks.changes) }
+
+    /** The windows that are started, and whether there was a time without one since the last. */
+    private var startedWindows = 0
+    private var wasAway = false
+
+    internal fun windowStarted() {
+        startedWindows += 1
+        if (!wasAway) return
+        wasAway = false
+        if (lazyLooks.isInitialized()) looks.beginSession()
+    }
+
+    /** @param isReplaced the same window comes again at once, with another size or look */
+    internal fun windowStopped(isReplaced: Boolean) {
+        startedWindows -= 1
+        if (startedWindows == 0 && !isReplaced) wasAway = true
+    }
 
     private val lazyVisits = lazy(LazyThreadSafetyMode.NONE) { Visits(scope) { core().databases.database(it)?.history } }
 
@@ -511,6 +538,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal fun writeOwed() {
         if (lazyVisits.isInitialized()) lazyVisits.value.run { main.launch { flush() } }
         if (lazySiteChoices.isInitialized()) scope.launchBeside { siteChoices.flush() }
+        if (lazyLooks.isInitialized()) scope.launchBeside { suggestionNotes.flush() }
         if (lazyReminder.isInitialized()) main.launch { val _ = browserReminder.write() }
     }
 
@@ -568,13 +596,18 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     private val lazyBrowser: Lazy<BrowserServices> = lazy(LazyThreadSafetyMode.NONE) {
         // Beside the engine's start, so that the first page waits for as little as can be: the rules, and what the person chose for them. The other choices come after these.
         val blocker = blocker
-        val choices = scope.async { siteChoices.loadFirst() }
+        val choices = scope.async {
+            // The look of all sites is a setting. Its read began with the core.
+            launch { settingsOfApp.load() }
+            siteChoices.loadFirst()
+        }
         scope.launchBeside { withContext(Dispatchers.IO) { blocker.prepare { runBlocking { val _ = choices.await() } } } }
         scope.launchBeside {
             choices.join()
             siteChoices.loadOthers()
+            suggestionNotes.load()
         }
-        val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) })
+        val engine = WebViewFactory(context, main, blocker::rules, isConnected = { network.isConnected }, mayUseLocalNetwork = { mayUseLocalNetwork(context) }, appearances = looks::choices)
         val web = WebDownloads { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
         val later = MainLater()
         lateinit var pages: TabPages
@@ -584,6 +617,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             web.close(it)
             downloadsIfAny?.endPrivateSession()
         }
+        looks.follow(pool::appearancesChanged)
         val downloads = downloads(
             SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs },
             DownloadNews(pool, main, { windows.store.windowID(it) }, windowsUp, { access }) { windows.live(it) as? BrowserActivity },

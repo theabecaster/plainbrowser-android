@@ -2,7 +2,6 @@ package com.plainbrowser.ui.shell
 
 import android.content.Context
 import com.plainbrowser.core.browsercore.ControlRules
-import com.plainbrowser.core.browsercore.PageAppearanceIndicator
 import com.plainbrowser.core.browsercore.PageSheetActions
 import com.plainbrowser.core.browsercore.PageSheetModel
 import com.plainbrowser.core.browsercore.SiteSettingsItem
@@ -17,9 +16,6 @@ interface MoreSheet {
 
     /** Whether this build can do [item]: Site Settings is there with the first one. */
     fun has(item: SiteSettingsItem) = item.waitsFor == null
-
-    /** The pill's glyph has the same choices, and comes with their row. */
-    fun pageAppearance(rules: ControlRules) = if (has(SiteSettingsItem.Appearance)) rules.pageAppearanceIndicator else PageAppearanceIndicator.Hidden
 
     val stops get() = listOf(SheetStop.Fitted)
 
