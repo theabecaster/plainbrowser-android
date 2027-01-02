@@ -31,7 +31,12 @@ Part = namedtuple("Part", "name row client builds state step")
 # private: the part plays a private tab, and its client asks for nobody else. never: beginnings of paths of Plain's server that this part may not call.
 # A name that the phone's DNS is asked for reaches no server of the session. Its line of the log is its witness: ("lookup", "dns", "ASK", name).
 # needs: (client, listener, method, path) of each request that must have arrived, however often; "*" in a path stands for anything.
-Piece = namedtuple("Piece", "asks hosts private never needs", defaults=((), (), False, (), ()))
+# exact: (the path of the page that this part's client asks for, the names of its cookies, how often that client is led where it may not go, the paths that the engine was
+# led to before it handed them on: of those nobody saw what the page lets them know, so they hear its site alone, PageFile.wish). Then [needs] has all
+# that it may ask, each once, every request of it names that page, carries those cookies and no other, and has the page's own user agent, and whatever reaches
+# the sites without an engine's words is its. None: that is not looked at.
+Exact = namedtuple("Exact", "page cookies refused led", defaults=((),))
+Piece = namedtuple("Piece", "asks hosts private never needs exact", defaults=((), (), False, (), (), None))
 
 
 def read_table(text):
@@ -71,6 +76,31 @@ def recorded(lines, run, app):
     return None
 
 
+def strayed(piece, own, lines, came, agents):
+    """What [own] asked beside its piece, or not as the page's engine would have. [lines]: what the app's log has of it. [agents]: of the engine, for the same files."""
+    faults, left, exact = [], [need[1:] for need in piece.needs if need[0] == own], piece.exact
+    for seen in came:
+        if seen[:3] in left:
+            left.remove(seen[:3])
+        else:
+            faults.append(f"{own} asked for {seen.method} {seen.path} at the {seen.listener}, which the page did not, or once more")
+        if seen.cookies != tuple(sorted(exact.cookies)):
+            faults.append(f"{seen.method} {seen.path} of {own} carried the cookies {', '.join(seen.cookies) or 'none'}, and its page has {', '.join(exact.cookies) or 'none'}")
+        names = "/" if seen.path in exact.led else exact.page
+        if seen.referrer != names:
+            faults.append(f"{seen.method} {seen.path} of {own} named the page {seen.referrer}, where it names {names}")
+        if {seen.agent} != agents:
+            faults.append(f"{seen.method} {seen.path} of {own} named another user agent than its page")
+    asked, refused = ([line for line in lines if line["end"] == end] for end in ("asked", "refused"))
+    if came and len(asked) != len(came):
+        faults.append(f"the app's log has {len(asked)} requests of {own}, and {len(came)} came")
+    if came and len(refused) != exact.refused:
+        faults.append(f"{own} was kept from {len(refused)} addresses, and the page leads to {exact.refused} where it may not go")
+    if any((line["cookie"] == "yes") != bool(exact.cookies) for line in asked):
+        faults.append(f"the app's log is wrong about the cookies of {own}")
+    return faults
+
+
 def judge(name, parts, build, piece, run, lines, connections, requests, hosts, app=None):
     """
     ([PASS, FAIL or NOT_PROVED], [why]). [name]: the part, or None for a start of the app that plays none. [run]: what `-PlainNetLog` was given.
@@ -79,11 +109,11 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
     broken = recorded(lines, run, app or build)
     if broken:
         return FAIL, [broken]
-    faults, own, asked, names = [], parts[name].client if name else None, set(), []
+    faults, own, asked, names, logged = [], parts[name].client if name else None, set(), [], []
     offered = {(listener, path): client for client, listener, path in piece.asks}
 
     def whose(seen):
-        return client_of(seen) or offered.get((seen.listener, seen.path))
+        return client_of(seen) or ("engine" if seen.engine else offered.get((seen.listener, seen.path), own if piece.exact and seen.listener == "sites" else None))
 
     def carried(client, who, has):
         for what, may in MAY.items():
@@ -107,6 +137,8 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
             faults.append(f"{client} was seen while its part waits for step {', '.join(sorted({part.step for part in declared}))}: turn the part on in gradle/native-traffic.tsv and write its piece, "
                           "or find out who called it")
         carried(client, f"the log's line of {client}", lambda what: found[what.replace("-", "_")] == "yes")
+        if client == own:
+            logged.append(found)
         if found["end"] == "refused":
             continue                        # nothing was connected
         asked.add(client)
@@ -136,6 +168,9 @@ def judge(name, parts, build, piece, run, lines, connections, requests, hosts, a
             faults.append(f"this part may not call {seen.path}")
     for client in sorted(reached - asked - {own, "engine"}):
         faults.append(f"a request of {client} reached the server, and the app's log has no line of it")
+    if piece.exact is not None:
+        files = {(listener, path) for client, listener, _, path in piece.needs if client == "engine"}
+        faults += strayed(piece, own, logged, [seen for seen in requests if whose(seen) == own], {seen.agent for seen in requests if seen.engine and (seen.listener, seen.path) in files})
     if faults:
         return FAIL, list(dict.fromkeys(faults))
     if name and own != "engine" and own not in asked:

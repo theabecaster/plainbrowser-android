@@ -110,7 +110,29 @@ SESSION_BREAKS = [
     ("any name may be looked up", JUDGE, "set(piece.hosts) if client == \"lookup\" else ", "{host} if client == \"lookup\" else "),
     ("a site's host may be looked up", JUDGE, "set(piece.hosts) if client == \"lookup\" else ", ""),
     ("a start opens a page by itself", JUDGE, "        if not name and client == \"engine\":", "        if False:"),
-    ("a path belongs to the part that is played", JUDGE, "offered.get((seen.listener, seen.path))", "(own if (seen.listener, seen.path) in offered else None)"),
+    ("a page's file is asked for twice", JUDGE, "            left.remove(seen[:3])", "            pass"),
+    ("a file that no page named", JUDGE, "            faults.append(f\"{own} asked for {seen.method}", "            str(f\"{own} asked for {seen.method}"),
+    ("another tab's cookies", JUDGE, "        if seen.cookies != tuple(sorted(exact.cookies)):", "        if False:"),
+    ("no cookies", JUDGE, "        if seen.cookies != tuple(sorted(exact.cookies)):", "        if set(seen.cookies) - set(exact.cookies):"),
+    ("another user agent", JUDGE, "        if {seen.agent} != agents:", "        if False:"),
+    ("an agent of the tab beside it", JUDGE, "if seen.engine and (seen.listener, seen.path) in files}", "if seen.engine}"),
+    ("another page is named", JUDGE, "        if seen.referrer != names:", "        if False:"),
+    ("no page is named", JUDGE, "        if seen.referrer != names:", "        if seen.referrer and seen.referrer != names:"),
+    ("a file that the engine was led to", JUDGE, "        names = \"/\" if seen.path in exact.led else exact.page", "        names = exact.page"),
+    ("the site alone is enough", JUDGE, "        if seen.referrer != names:", "        if seen.referrer not in (names, \"/\"):"),
+    ("a request that the log does not have", JUDGE, "    if came and len(asked) != len(came):", "    if came and len(asked) > len(came):"),
+    ("a line without its request", JUDGE, "    if came and len(asked) != len(came):", "    if came and len(asked) < len(came):"),
+    ("nobody was kept away", JUDGE, "    if came and len(refused) != exact.refused:", "    if False:"),
+    ("the log's word about cookies", JUDGE, "    if any((line[\"cookie\"] == \"yes\") != bool(exact.cookies) for line in asked):", "    if False:"),
+    ("an address that no page offered", JUDGE, "own if piece.exact and seen.listener == \"sites\" else None", "None"),
+    ("a page of another origin", FRONT, "at.path if at.netloc == self.headers.get(\"Host\") else", "at.path if True else"),
+    ("a caller without a play", SESSION, "\"webContent\": {\"WebDownloads\"}}", "\"webContent\": set()}"),
+    ("both pages give one cookie", FRONT, "\"/private\": (\"private\", LED)", "\"/private\": (\"regular\", LED)"),
+    ("a private tab without the cut", FRONT, "\"/private\": (\"private\", LED)", "\"/private\": (\"private\", LED[:3])"),
+    ("the engine's request is Plain's", JUDGE, "\"engine\" if seen.engine else ", ""),
+    ("a cut file comes whole", FRONT, "            whole = path != \"/cut.bin\" or self.is_engine()", "            whole = True"),
+    ("nobody is sent away", FRONT, "\"/away.bin\": self.server.trap", "\"/elsewhere\": self.server.trap"),
+    ("a path belongs to the part that is played", JUDGE, "offered.get((seen.listener, seen.path), ", "(own if (seen.listener, seen.path) in offered else "),
     ("connections are not counted", FRONT, "        self.counts.connected(self.name)\n", ""),
     ("the query is kept", FRONT, "self.command, self.path.split(\"?\")[0], has(\"Cookie\")", "self.command, self.path, has(\"Cookie\")"),
     ("a store without a signature", FRONT, "if not own and \"X-Amz-Signature\" not in query:", "if False:"),
@@ -127,7 +149,7 @@ def session(wanted):
     breaks, bad = mutants.pick(SESSION_BREAKS, wanted), []
     with tempfile.TemporaryDirectory() as folder:
         copy = pathlib.Path(folder)
-        for part in ("scripts", "tools/tests", "gradle"):
+        for part in ("scripts", "tools/tests", "gradle", "docs/data-safety"):
             shutil.copytree(mutants.ROOT / part, copy / part, ignore=shutil.ignore_patterns("__pycache__", "*.jar"))
         # The copy has no git to find them by.
         papers = papers_of(mutants.ROOT)

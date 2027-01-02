@@ -15,6 +15,9 @@ internal val acceptedArguments: Map<String, Int>? = trafficArguments
 
 /** The shell sends this when a part of the session is over. */
 private const val END = "com.plainbrowser.app.NET_LOG_END"
+
+/** And this with an address opens a tab there, a private one if it says so, in the only window. The browser has no control of its own for the first private one yet. */
+private const val TAB = "com.plainbrowser.app.NET_LOG_TAB"
 private var hasBegun = false
 
 /**
@@ -28,9 +31,13 @@ internal fun startBuildLogs(context: Context, given: LaunchOptions) {
     hasBegun = true
     val about = JSONObject(context.assets.open("composition.json").use { it.readBytes().decodeToString() }).put("type", BuildConfig.BUILD_TYPE)
     NetworkLog.open(part, "$about") { Log.i("PlainNet", it) }
-    val ends = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = NetworkLog.end()
+    val asked = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == END) return NetworkLog.end()
+            val store = (context.applicationContext as PlainApplication).services.windows.store
+            val _ = store.open(url = intent.getStringExtra("address"), window = store.windows.single().id, isPrivate = intent.getBooleanExtra("private", false))
+        }
     }
     // The shell holds DUMP, no ordinary app can.
-    context.applicationContext.registerReceiver(ends, IntentFilter(END), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
+    context.applicationContext.registerReceiver(asked, IntentFilter(END).apply { addAction(TAB) }, "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
 }

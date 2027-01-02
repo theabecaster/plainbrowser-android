@@ -4,12 +4,14 @@
   sites   the pages, icons and files of the open web
   trap    where nobody may connect: a private address that a link leads to
 
-What is kept of a request: its method, its path without the query, and whether it carried a cookie, an account or Plain's name. Never a value or a body.
+What is kept of a request: its method, its path without the query, its user agent, the names of its cookies, the page it names without the query, whether it carried an
+account or Plain's name, and whether a page's engine sent it. Never a value or a body.
 """
 import base64
 import hashlib
 import http.client
 import http.server
+import json
 import threading
 import time
 import urllib.parse
@@ -24,10 +26,17 @@ SITE = {
     "/icon.png": ("image/png", ICON), "/favicon.ico": ("image/png", ICON),
     "/file.bin": ("application/octet-stream", FILE),
 }
+# Pages of files. The link covers the page, so a touch anywhere follows it, and it leads to the next file after each.
+LED = ("/saved.bin", "/moved.bin", "/again.bin", "/cut.bin", "/away.bin")
+DOWNLOADS = {"/downloads": ("regular", LED), "/private": ("private", LED)}
+LINKS = """<!doctype html><title>Files</title><a style="position:fixed;inset:0">A file</a><script>
+const files = %s, link = document.links[0] || document.querySelector("a"); link.href = files.shift(); link.onclick = () => setTimeout(() => { if (files.length) link.href = files.shift() })</script>"""
+FILES = {"/saved.bin", "/moved-to.bin", "/again.bin", "/again-to.bin", "/cut.bin", "/away.bin"}
 COMMENT_READS = {"/v1/comments/" + word for word in ("read", "hidden", "replies", "get", "one")}
 HOP = {"connection", "keep-alive", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade", "host", "content-length"}
 
-Seen = namedtuple("Seen", "listener method path cookie authorization plain_client agent")
+# engine: a page's engine sent it. It says so in every request to a secure address or to this computer, and no client of Plain's has those words.
+Seen = namedtuple("Seen", "listener method path cookie authorization plain_client agent engine cookies referrer", defaults=(False, (), None))
 
 
 class Counts:
@@ -105,7 +114,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.server.counts.saw(Seen(
             self.server.name, self.command, self.path.split("?")[0], has("Cookie") is not None,
             has("Authorization") is not None if authorization is None else authorization, has("Plain-Client") is not None, has("User-Agent") or "",
+            self.is_engine(), tuple(sorted(pair.split("=")[0].strip() for pair in (has("Cookie") or "").split(";") if pair.strip())), self.referrer(),
         ))
+
+    def referrer(self):
+        """Of this origin the path alone, of any other the origin too. None: no page was named."""
+        said = self.headers.get("Referer")
+        at = urllib.parse.urlsplit(said or "")
+        return None if said is None else at.path if at.netloc == self.headers.get("Host") else f"{at.scheme}://{at.netloc}{at.path}"
+
+    def is_engine(self):
+        return self.headers.get("Sec-Fetch-Mode") is not None
 
     def body(self):
         return self.rfile.read(int(self.headers.get("Content-Length") or 0))
@@ -126,7 +145,19 @@ class Sites(Handler):
     def do_GET(self):
         self.note()
         self.body()
-        kind, body = SITE.get(self.path.split("?")[0], (None, b""))
+        path = self.path.split("?")[0]
+        if path in DOWNLOADS:
+            cookie, files = DOWNLOADS[path]
+            return self.say(200, (LINKS % json.dumps(files)).encode(), "text/html; charset=utf-8", [("Set-Cookie", f"{cookie}=1; Path=/")])
+        # The engine is given each file. Plain, which asks once more, is led on, cut off, or sent where nobody may go.
+        onward = {"/moved.bin": "/moved-to.bin"}.get(path) or not self.is_engine() and {"/again.bin": "/again-to.bin", "/away.bin": self.server.trap}.get(path)
+        if onward:
+            return self.say(302, more=[("Location", onward)])
+        if path in FILES:
+            whole = path != "/cut.bin" or self.is_engine()
+            self.close_connection = not whole
+            return self.say(200, FILE if whole else FILE[:len(FILE) // 2], "application/octet-stream", [("Content-Disposition", "attachment"), ("Content-Length", str(len(FILE)))])
+        kind, body = SITE.get(path, (None, b""))
         self.say(200 if kind else 404, body, kind or "text/plain")
 
     do_HEAD = do_POST = do_PUT = do_GET
@@ -251,6 +282,8 @@ class Servers:
         self.counts = Counts()
         self.all = {"server": Listener("server", self.counts, Front), "sites": Listener("sites", self.counts, Sites), "trap": Listener("trap", self.counts, Trap)}
         self.store = self.all["server"].store = Store()
+        # Another name for this computer, as a site that leads into somebody's network would give it.
+        self.all["sites"].trap = f"http://localhost:{self.port('trap')}/"
         self.pass_on_to(None)
 
     def pass_on_to(self, port):

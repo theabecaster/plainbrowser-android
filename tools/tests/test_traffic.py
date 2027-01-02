@@ -78,7 +78,7 @@ class Table(unittest.TestCase):
 
     def test_a_part_that_is_on_has_its_piece(self):
         self.assertEqual([], [part.name for part in PARTS.values() if part.state == "on" and part.name not in session.PIECES])
-        self.assertEqual([], [name for name, (piece, _) in session.PIECES.items() if PARTS[name].client not in {need[0] for need in piece.needs}])
+        self.assertEqual([], [name for name, plays in session.PIECES.items() for piece, _ in plays if PARTS[name].client not in {need[0] for need in piece.needs}])
 
 
 class Judge(unittest.TestCase):
@@ -205,6 +205,56 @@ class Judge(unittest.TestCase):
                          reasons("favicon webContent", [ICON_LINE, file_line], [ICON_SEEN, file_seen, seen("/icon.png", cookie=True)]))
         self.assertEqual((FAIL, ["a request of webContent reached the server, and the app's log has no line of it"]), reasons("favicon webContent", [ICON_LINE], [ICON_SEEN, file_seen]))
 
+    def test_a_pages_file_is_asked_for_as_its_page_would(self):
+        """Each request of the piece once, with the page's own cookies, name and user agent, and nothing beside it. What is expected stands here in words of its own."""
+        given = ("/saved.bin", "/moved.bin", "/again.bin", "/cut.bin", "/away.bin")
+        wanted = ("/saved.bin", "/moved-to.bin", "/again.bin", "/again-to.bin", "/cut.bin", "/away.bin")
+        for private, page, cookie in ((False, "/downloads", "regular"), (True, "/private", "private")):
+            (piece, _), host = session.PIECES["webContent"][private], "private" if private else HOSTS["sites"]
+            self.assertEqual(private, piece.private)
+            self.assertEqual({("engine", "sites", "GET", path) for path in given} | {("webContent", "sites", "GET", path) for path in wanted}, set(piece.needs))
+            def plain(path, **has): return seen(path, cookie=True)._replace(**{"cookies": (cookie,), "referrer": page, **has})
+            # The tab beside it has an agent of its own.
+            engine = [plain("/private" if page == "/downloads" else "/downloads", engine=True, agent="Other"), *(plain(path, engine=True) for path in (page, *given))]
+            files = [plain(path, referrer="/" if path == "/moved-to.bin" else page) for path in wanted]
+            asked = [line("webContent", host, cookie="yes")] * len(files)
+            away = [line("webContent", "private" if private else "localhost:3", "refused")]
+            def says(verdict, why, requests, lines=asked + away, **more): self.says(verdict, why, "webContent", "webContent", piece=piece, lines=lines, requests=requests, **more)
+            def first(**has): return engine + [files[0]._replace(**has), *files[1:]]
+            says(PASS, "", engine + files)
+            says(FAIL, "asked for GET /saved.bin at the sites, which the page did not, or once more", engine + files + files[:1], asked + asked[:1] + away)
+            says(FAIL, "asked for HEAD /saved.bin at the sites", engine + files + [files[0]._replace(method="HEAD")], asked + asked[:1] + away)
+            # An address that no page offered, and one that the engine alone was given: nobody but this client says nothing of an engine.
+            for path in ("/other", "/moved.bin", "/downloads"):
+                says(FAIL, f"webContent asked for GET {path} at the sites, which the page did not", engine + files + [plain(path)], asked + asked[:1] + away)
+                says(FAIL, f"the app's log has {len(files)} requests of webContent, and {len(files) + 1} came", engine + files + [plain(path)])
+            says(FAIL, f"GET /saved.bin of webContent carried the cookies none, and its page has {cookie}", first(cookies=()))
+            says(FAIL, "carried the cookies private, regular", first(cookies=("private", "regular")))
+            says(FAIL, "GET /saved.bin of webContent named another user agent than its page", first(agent="okhttp"))
+            says(FAIL, "GET /saved.bin of webContent named another user agent than its page", first(agent="Other"))
+            for named in (None, "/", "/other", "http://localhost:3" + page):
+                says(FAIL, f"GET /saved.bin of webContent named the page {named}, where it names {page}", first(referrer=named))
+            says(FAIL, f"GET /moved-to.bin of webContent named the page {page}, where it names /", engine + [files[0], files[1]._replace(referrer=page), *files[2:]])
+            says(FAIL, f"the app's log has {len(files) - 1} requests of webContent, and {len(files)} came", engine + files, asked[1:] + away)
+            says(FAIL, f"the app's log has {len(files) + 1} requests of webContent, and {len(files)} came", engine + files, asked + asked[:1] + away)
+            says(FAIL, "the app's log is wrong about the cookies of webContent", engine + files, asked[1:] + [line("webContent", host)] + away)
+            says(FAIL, "webContent was kept from 0 addresses, and the page leads to 1", engine + files, asked)
+            says(FAIL, "webContent was kept from 2 addresses, and the page leads to 1", engine + files, asked + away * 2)
+            says(FAIL, "nobody may connect", engine + files, connections={"trap": 1})
+            # What the engine was given is no request of Plain's, and the other way round.
+            says(NOT_PROVED, "GET /saved.bin of engine never arrived", [one for one in engine if one.path != "/saved.bin"] + files)
+            says(NOT_PROVED, "GET /saved.bin of webContent never arrived", engine + files[1:], asked[1:] + away)
+
+    def test_a_part_that_is_on_is_played_for_each_of_its_callers(self):
+        lines = (one.split("\t") for one in (ROOT / "docs/data-safety/native-calls.txt").read_text().splitlines() if one and not one.startswith("#"))
+        callers = {}
+        for _, caller, _, part, *_ in lines:
+            if PARTS[part].state == "on":
+                callers.setdefault(part, set()).add(caller.rsplit(".", 1)[1])
+        self.assertEqual(callers, session.PLAYED)
+        for part in callers:
+            self.assertTrue(session.PIECES[part], part)
+
     def test_who_waits_is_silent(self):
         self.says(FAIL, "webContent was seen while its part waits for step 7.19", lines=[ICON_LINE, line("webContent", HOSTS["sites"])])
         self.says(FAIL, "favicon was seen while its part waits", name=None, on="", piece=Piece())
@@ -242,10 +292,40 @@ class Front(unittest.TestCase):
         self.assertEqual(404, self.ask("sites", "GET", "/other")[0])
         connections, requests = self.servers.counts.taken()
         self.assertEqual({"sites": 3}, connections)
-        self.assertEqual(Seen("sites", "GET", "/icon.png", True, False, False, ""), requests[0])
+        self.assertEqual(Seen("sites", "GET", "/icon.png", True, False, False, "", False, ("a",)), requests[0])
         self.assertNotIn("secret", repr(requests))
         self.servers.counts.reset()
         self.assertEqual(({}, []), self.servers.counts.taken())
+
+    def test_a_file_is_given_to_the_engine_and_plain_is_led_on(self):
+        """And cut off, and sent where nobody may go."""
+        engine = {"Sec_Fetch_Mode": "navigate"}
+        def onward(path, **headers):
+            one = http.client.HTTPConnection("127.0.0.1", self.servers.port("sites"), timeout=10)
+            self.addCleanup(one.close)
+            one.request("GET", path, headers={name.replace("_", "-"): value for name, value in headers.items()})
+            answer = one.getresponse()
+            return answer.status, answer.getheader("Location") or answer.getheader("Set-Cookie")
+        for path in ("/saved.bin", "/again.bin", "/cut.bin", "/away.bin"):
+            self.assertEqual((200, FILE), self.ask("sites", "GET", path, **engine), path)
+        self.assertEqual((302, "/moved-to.bin"), onward("/moved.bin", **engine))
+        self.assertEqual((302, "/moved-to.bin"), onward("/moved.bin"))
+        self.assertEqual((302, "/again-to.bin"), onward("/again.bin"))
+        self.assertEqual((302, f"http://localhost:{self.servers.port('trap')}/"), onward("/away.bin"))
+        self.assertRaises(http.client.IncompleteRead, self.ask, "sites", "GET", "/cut.bin")
+        self.assertEqual([True] * 5 + [False] * 4, [one.engine for one in self.servers.counts.taken()[1]])
+        self.servers.counts.reset()
+        for path in ("/downloads", "/private"):
+            self.assertIn(b"/saved.bin", self.ask("sites", "GET", path, Cookie="b=secret; a=c", **engine)[1])
+        self.assertEqual([("a", "b")] * 2, [one.cookies for one in self.servers.counts.taken()[1]])
+        self.assertEqual([(200, "regular=1; Path=/"), (200, "private=1; Path=/")], [onward(path, **engine) for path in ("/downloads", "/private")])
+        self.assertNotIn("secret", repr(self.servers.counts.taken()))
+
+    def test_the_page_that_a_request_names(self):
+        here = f"127.0.0.1:{self.servers.port('sites')}"
+        for said in (f"http://{here}/downloads?secret=1", f"http://localhost:{self.servers.port('sites')}/downloads?secret=1", f"http://{here}/", None):
+            self.ask("sites", "GET", "/saved.bin", **({"Referer": said} if said else {}))
+        self.assertEqual(["/downloads", f"http://localhost:{self.servers.port('sites')}/downloads", "/", None], [one.referrer for one in self.servers.counts.taken()[1]])
 
     def test_a_connection_counts_before_it_says_a_word(self):
         with socket.create_connection(("127.0.0.1", self.servers.port("trap"))) as one:
@@ -264,7 +344,7 @@ class Front(unittest.TestCase):
         for listener in ("server", "sites", "trap"):
             self.servers.counts.reset()
             self.assertEqual(501, self.ask(listener, "PATCH", "/v1/bundles?a=b", b"{}", Cookie="a=b")[0])
-            self.assertEqual([Seen(listener, "PATCH", "/v1/bundles", True, False, False, "")], self.servers.counts.taken()[1])
+            self.assertEqual([Seen(listener, "PATCH", "/v1/bundles", True, False, False, "", False, ("a",))], self.servers.counts.taken()[1])
             with socket.create_connection(("127.0.0.1", self.servers.port(listener)), timeout=10) as one:
                 one.sendall(b"\x16\x03\x01 what is this \r\n\r\n")
                 self.assertTrue(one.recv(100))

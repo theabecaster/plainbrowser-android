@@ -32,14 +32,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 from phone_windows import input_line  # noqa: E402
-from traffic_front import BUCKET, FILE, Servers  # noqa: E402
+from traffic_front import BUCKET, DOWNLOADS, FILE, Servers  # noqa: E402
 import web_floor  # noqa: E402
-from traffic_judge import FAIL, NOT_PROVED, OWN_SERVER, PASS, TABLE, Piece, judge, read_table, told, words  # noqa: E402
+from traffic_judge import FAIL, NOT_PROVED, OWN_SERVER, PASS, TABLE, Exact, Piece, judge, read_table, told, words  # noqa: E402
 
 ENTRY, EXTRA = "com.plainbrowser.app.TestEntry", "plain.args"
 APP, FIXTURE_APP = "com.plainbrowser.app.dev", "com.plainbrowser.app.dev.traffic"
-END = "com.plainbrowser.app.NET_LOG_END"
-WAIT_S, END_S = 30, 5
+END, TAB = "com.plainbrowser.app.NET_LOG_END", "com.plainbrowser.app.NET_LOG_TAB"
+WAIT_S, END_S, AGAIN_S = 30, 5, 15
 
 
 class Stopped(Exception):
@@ -79,7 +79,50 @@ def mistype(phone, servers):
 
 
 LOOKUP = Piece(hosts=(MEANT,), needs=(("lookup", "dns", "ASK", MEANT),))
-PIECES = {"page": (PAGE, open_page), "lookup": (LOOKUP, mistype)}
+
+
+# What a page calls a file, the engine is given first and hands back; then Plain asks for it. Nothing brings the rest of a file that was cut: a person who wants it
+# asks again. The last one leads Plain to another name inside this computer, where nobody may connect.
+WANTS = {"/moved.bin": ("/moved-to.bin",), "/again.bin": ("/again.bin", "/again-to.bin")}
+
+
+def files(page):
+    cookie, paths = DOWNLOADS[page]
+    wants = [want for path in paths for want in WANTS.get(path, (path,))]
+    return Piece(asks=tuple(("webContent", "sites", path) for path in wants), private=cookie == "private", exact=Exact(page, (cookie,), paths.count("/away.bin"), ("/moved-to.bin",)),
+                 needs=tuple(("engine", "sites", "GET", path) for path in paths) + tuple(("webContent", "sites", "GET", path) for path in wants))
+
+
+def follow(page):
+    """Opens a regular and a private tab, so that each could have the other's cookies, [page] as the last, and touches it once for each of its files."""
+    def act(phone, servers):
+        def came(path, engine, times=1):
+            end = time.monotonic() + WAIT_S
+            while time.monotonic() < end and sum((seen.path, seen.engine) == (path, engine) for seen in servers.counts.taken()[1]) < times:
+                time.sleep(0.2)
+            time.sleep(2)    # what Plain may do with what came
+        site = servers.address("sites")
+        phone.tap_field()
+        phone.input("text", site + "/downloads")
+        phone.input("keyevent", "KEYCODE_ENTER")
+        came("/downloads", True)
+        phone.open_tab(site + "/private", private=True)
+        came("/private", True)
+        if page == "/downloads":
+            phone.open_tab(site + page, private=False)
+            came(page, True, times=2)
+        for path in DOWNLOADS[page][1]:
+            phone.tap_page()
+            came(WANTS.get(path, (path,))[-1], False)
+        time.sleep(AGAIN_S)  # a file that was cut: nobody asks for it again
+    return act
+
+
+# The plays of each part, each in a start of its own.
+PIECES = {"page": [(PAGE, open_page)], "lookup": [(LOOKUP, mistype)],
+          "webContent": [(files(page), follow(page)) for page in DOWNLOADS]}
+# Whose calls those plays are (docs/data-safety/native-calls.txt). Another caller of a part that is on needs a play of its own, and then stands here.
+PLAYED = {"page": {"WebViewPage", "WebViewAuxiliary"}, "lookup": {"AppServicesKt"}, "webContent": {"WebDownloads"}}
 
 
 class Phone:
@@ -171,6 +214,15 @@ class Phone:
             time.sleep(0.5)
         raise Stopped(f"no field for an address on the screen in {WAIT_S} s")
 
+    def open_tab(self, address, private):
+        """By the traffic build's own word for it: the browser has no control for the first private tab yet."""
+        self.shell("am", "broadcast", "-a", TAB, "-p", self.app, "--es", "address", address, "--ez", "private", "true" if private else "false")
+
+    def tap_page(self):
+        """The middle of the window, which is the page's."""
+        width, height = map(int, re.findall(r"(\d+)x(\d+)", self.shell("wm", "size"))[-1])
+        self.input("tap", str(width // 2), str(height // 2))
+
     def log(self, tag):
         return [line for line in self.run("logcat", "-d", "-v", "raw", "-T", self.since, "-s", f"{tag}:I").replace("\r", "").splitlines() if line and not line.startswith("--------- ")]
 
@@ -227,12 +279,13 @@ def play(phone, servers, name, parts, build, piece, act, run, app=None, broken="
     servers.counts.reset()
     phone.start(*([] if broken == "deaf" else ["-PlainNetLog", run]), "-PlainTestServer", servers.address("server"))
     act(phone, servers)
-    connections, requests = servers.counts.taken()
     if broken == "gone":
         phone.shell("am", "force-stop", phone.app)
     lines = phone.ended()
+    connections, requests = servers.counts.taken()
     verdict, why = judge(name, parts, build, piece, run, lines, connections, requests, {"server": servers.host("server"), "sites": servers.host("sites")}, app)
-    return {"part": name or "start", "verdict": verdict, "why": why, "lines": len(lines), "requests": len(requests), "app": (told(lines) or (run, None))[1]}
+    return {"part": run, "verdict": verdict, "why": why, "lines": len(lines), "requests": len(requests),
+            "came": [f"{'engine' if seen.engine else 'other'} {seen.method} {seen.listener} {seen.path} [{' '.join(seen.cookies)}] from {seen.referrer} by {seen.agent[:160]}" for seen in requests], "app": (told(lines) or (run, None))[1]}
 
 
 def session(phone, servers, parts, build):
@@ -240,8 +293,8 @@ def session(phone, servers, parts, build):
     results = [play(phone, servers, None, parts, build, Piece(), lambda *_: time.sleep(5), "start")]
     for part in parts.values():
         if part.builds & build and part.state == "on":
-            piece, act = PIECES[part.name]
-            results.append(play(phone, servers, part.name, parts, build, piece, act, part.name))
+            for number, (piece, act) in enumerate(PIECES[part.name], 1):
+                results.append(play(phone, servers, part.name, parts, build, piece, act, part.name + (f".{number}" if number > 1 else "")))
     return results
 
 
