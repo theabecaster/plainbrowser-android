@@ -7,7 +7,10 @@ package com.plainbrowser.engine.web
  * @property entry the entry itself, made by one [PageHistory] and no other: so that a pick never opens another entry that came to sit in the same place, even one with
  * the same address, and none of another view of the same tab
  */
-class HistoryStep internal constructor(val title: String, val address: String, val offset: Int, internal val entry: Any)
+class HistoryStep internal constructor(val title: String, val address: String, val offset: Int, internal val entry: Any) {
+    /** The same entry in the tab's own list, which outlives the view. Null where that list does not have it. */
+    internal var mark: TabHistory.Mark? = null
+}
 
 /**
  * The entries of one page view's list, told apart. WebKit keeps one object for each entry; Android gives a copy of titles and addresses and nothing that stays the

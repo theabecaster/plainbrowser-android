@@ -14,6 +14,8 @@ import com.plainbrowser.core.browsercore.RateLimiter
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabRestorationState
+import com.plainbrowser.core.browsercore.crashReloadLimit
+import com.plainbrowser.core.browsercore.crashWindow
 import com.plainbrowser.core.browsercore.dialogLimit
 import com.plainbrowser.core.browsercore.dialogWindow
 import com.plainbrowser.core.browsercore.externalAppLimit
@@ -251,6 +253,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     internal val ownPopups = TabPopups(isByItself)
     internal val popups = RateLimiter(FixedChoices.popupLimit, FixedChoices.popupWindow, pool.clock)
     internal val outsideQuestions = RateLimiter(FixedChoices.externalAppLimit, FixedChoices.externalAppWindow, pool.clock)
+    internal val crashes = RateLimiter(FixedChoices.crashReloadLimit, FixedChoices.crashWindow, pool.clock)
 
     private val level = MutableStateFlow(Tier.Discarded)
     val tier: StateFlow<Tier> = level.asStateFlow()
@@ -276,7 +279,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     internal fun stopped(trackers: StoppedTrackers) { if (isListed) visits?.stopped(trackers) }
 
-    /** Its page's process ended while it was on screen. Until it is loaded again nothing shows but the ground. */
+    /** The process of its page ended on screen once more than Plain loads it again by itself. Until somebody does, it has no page. */
     private val dead = MutableStateFlow(false)
     val hasDied: StateFlow<Boolean> = dead.asStateFlow()
 
@@ -454,15 +457,18 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** The pages Back (or Forward) can reach, nearest first: what a long press on the button lists. */
     fun historySteps(forward: Boolean, limit: Int = FixedChoices.historyMenuLimit): List<HistoryStep> {
         val own = pool.viewOf(this)?.historySteps(forward, limit).orEmpty().take(history.engines(forward))
+        for (step in own) step.mark = history.mark(step.offset)?.takeIf { it.address == step.address }
         return own + history.beyond(forward, limit - own.size)
     }
 
     /** Goes to a pick from that list. Nothing when the list has changed since it was read: the row named one page, and a different one must never open. */
     fun go(step: HistoryStep) {
-        if (step.entry !is PageEntry && !history.isUnanswered(step.offset)) command {
+        // A view that ended since has taken its list along: the row is then one of ours.
+        val isOurs = step.entry !is PageEntry && !history.isInEngine(step.offset) && step.mark?.let(history::stepsTo) == step.offset
+        if (step.entry !is PageEntry && !isOurs && !history.isUnanswered(step.offset)) command {
             file.moves(history.mark(step.offset))
             it.go(step)
-        } else if (history.has(step)) {
+        } else if (isOurs || history.has(step)) {
             // The list may get an error page by that, and the row's page is one step further.
             val entry = history.mark(step.offset)
             pool.settles(this)
@@ -551,6 +557,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     }
 
     internal fun died(isDead: Boolean) { dead.value = isDead }
+
+    /** The process of its page ended on screen. It loads again by itself, after the frame or as soon as somebody sees it ([EnginePool.comeAgain]). */
+    internal var comesAgain = false
 
     private companion object {
         /** An empty `sessionStorage`. */

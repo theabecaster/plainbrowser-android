@@ -518,6 +518,7 @@ class EnginePool(
 
     private fun bring(tab: EngineTab, address: String, isFromOrigin: Boolean, isReturn: Boolean, step: PageStep) {
         tab.file.asks(step)
+        tab.comesAgain = false
         tab.died(false)
         tab.goingTo(address)
         if (!isReturn) tab.isKnown = false
@@ -561,7 +562,7 @@ class EnginePool(
         when {
             next != null -> repeat(tab, next, isFromOrigin)
             (page == null || (isAgain || state.failure?.isOverPage != true) && tab.history.isUnanswered(0)) && tab.history.here != null -> goTo(tab, tab.history.step(0), isFromOrigin, isPersons = false)
-            page == null -> tab.file.standing?.let { repeat(tab, it, isFromOrigin) }
+            page == null -> tab.file.standing?.let { repeat(tab, it, isFromOrigin) } ?: startsEmpty(tab)
             !isPersons && tab.isAtForm -> Unit
             else -> {
                 tab.file.moves(tab.history.mark(0), isReload = true)
@@ -574,9 +575,16 @@ class EnginePool(
         }
     }
 
+    /** It had no page and no address that can be loaded: what stopped gives way to an empty window. */
+    private fun startsEmpty(tab: EngineTab) {
+        tab.comesAgain = false
+        tab.died(false)
+        settle()
+    }
+
     /** What did not come is asked for once more, as what it was. */
     private fun repeat(tab: EngineTab, step: PageStep, isFromOrigin: Boolean) {
-        val address = step.address ?: tab.state.value.address ?: return
+        val address = (step.address ?: tab.state.value.address)?.takeUnless(LocalAddress::isNoPage) ?: return startsEmpty(tab)
         val entry = step.entry
         val to = if (entry != null) tab.history.stepTo(entry) else if (step.way == PageStep.Way.Move) tab.history.stepTo(address) else null
         if (to != null) goTo(tab, to, isFromOrigin, step.isPersons) else load(tab, address, isFromOrigin, isReturn = tab.isKnown && !step.isPersons, step.isPersons, step.entry)
@@ -626,6 +634,7 @@ class EnginePool(
 
     /** The tab has come to a page that nothing brings back. It has no view: what the last one showed or played is another page. */
     private fun expires(tab: EngineTab) {
+        tab.comesAgain = false
         tab.died(false)
         waiting -= tab.id
         asked -= tab
@@ -648,6 +657,8 @@ class EnginePool(
 
     /** The tab's file has been read, or is waited for no longer. */
     internal fun isBack(tab: EngineTab) {
+        // It stopped before its file said that nothing brings it back.
+        if (isLost(tab)) tab.died(false)
         settle()
         // A load of before came to nothing, and the page that the tab is on now may be one that nothing brings back.
         slotOf(tab)?.takeIf { !it.isOnPage && !it.awaitsPage && tab.id !in waiting }?.let(::isBackWithoutPage)
@@ -681,10 +692,9 @@ class EnginePool(
         new.forEach { tab ->
             // Not in a window that is made anew: there it stood before.
             if (!isFirst) wanted(tab)
-            tab.died(false)
             windows.forEach { if (it !== window) it.take(tab) }
         }
-        settle()
+        comeAgain()
     }
 
     internal fun releaseKeys(window: WindowEngines) {
@@ -710,15 +720,50 @@ class EnginePool(
 
     // --- From the page ---
 
-    /** What is on the screen of a dead page is gone: its tab waits, without a view, until somebody loads it. Its neighbours in that process tell for themselves. */
+    /**
+     * Whoever ended the process, a hidden tab loads when it is shown, and one on screen by itself. After the frame: the other pages of that process are told one after the other, and none may begin
+     * anew among them.
+     */
     internal fun died(slot: PageSlot) {
         Signposter.event(Signposts.tabCrash)
         if (warm.isOf(slot)) return warm.drop()
         val tab = slot.tab ?: return
-        if (isShown(slot)) tab.died(true)
+        if (isShown(slot)) {
+            // Before its tab says anything: who hears that may look for its page at once.
+            tab.comesAgain = true
+            dying++
+            afterFrame {
+                dying--
+                comeAgain()
+            }
+        }
         remove(slot)
+        // A pull may have asked it, or wait for its load. The next view says its own.
+        tab.scrolls?.run {
+            pageLeaves()
+            loads(false)
+        }
+        if (isLost(tab)) tab.comesAgain = false
         settle()
     }
+
+    /** Ends of pages on screen whose frame is not over. The engine may still tell others, in any window. */
+    private var dying = 0
+
+    /** So often in a while. One more, and the tab says that its page stopped, until somebody loads it. */
+    internal fun comeAgain() {
+        // Whoever hears that one stopped may end, load, show or hide another: each is looked for anew.
+        while (dying == 0) {
+            val tab = windows.filter { it.isSeen }.flatMap { it.panes }.firstOrNull { it?.comesAgain == true } ?: break
+            tab.comesAgain = false
+            // Its file may have come meanwhile, and says that it expired.
+            if (!isLost(tab) && !tab.crashes.allows()) tab.died(true)
+        }
+        settle()
+    }
+
+    /** Nothing brings back the page that the tab is on, and nothing else is on its way. */
+    private fun isLost(tab: EngineTab) = tab.file.coming == null && tab.history.here.let { it != null && it.kind != PageEntry.Kind.Page }
 
     // --- Everything into its place ---
 
@@ -749,7 +794,7 @@ class EnginePool(
     private fun arrange() {
         val places = windows.flatMap { window -> window.panes.mapIndexedNotNull { pane, tab -> tab?.let { Place(it, window, pane) } } }
         for (place in places) {
-            val slot = slots[place.tab.id] ?: (if (place.tab.hasDied.value || place.tab.state.value.isExpired) null else open(place.tab)) ?: continue
+            val slot = slots[place.tab.id] ?: (if (place.tab.comesAgain || place.tab.hasDied.value || place.tab.state.value.isExpired) null else open(place.tab)) ?: continue
             if (slot.stand != Stand.Shown || slot.window !== place.window) slot.lastUse = ++uses
             slot.lastShown = ++uses
         }
@@ -818,7 +863,7 @@ class EnginePool(
         if (!tab.file.mayLoad) return null
         val coming = tab.file.coming
         val entry = tab.history.here
-        if (coming == null && entry != null && entry.kind != PageEntry.Kind.Page) return null.also { tab.expired() }
+        if (isLost(tab)) return null.also { tab.expired() }
         val slot = slotFor(tab) ?: return null
         slot.tab = tab
         slot.lastUse = ++uses

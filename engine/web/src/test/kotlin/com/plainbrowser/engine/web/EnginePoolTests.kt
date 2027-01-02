@@ -4156,44 +4156,6 @@ class EnginePoolTests {
         assertEquals(7.0, tab.freshRestoration(20.milliseconds)!!.scroll!!.y, "a busy page is not waited for")
     }
 
-    // --- A process that ends ---
-
-    @Test fun aDeadPageOnScreenLeavesItsTabWithoutAView() {
-        start()
-        val a = tab("a")
-        show(a)
-        page(0).events.died()
-        assertTrue(page(0).isClosed)
-        assertEquals(emptyList<EngineView>(), parent.pages)
-        assertEquals(Tier.Discarded, a.tier.value)
-        assertTrue(a.hasDied.value)
-        // Nothing starts it again by itself.
-        window.neighbours = setOf(UUID.randomUUID())
-        assertEquals(1, engine.pages.size)
-        a.reload()
-        assertFalse(a.hasDied.value)
-        assertEquals("https://a.example/", page(1).address)
-        assertSame(page(1), parent.pages.single())
-    }
-
-    @Test fun oneProcessTakesManyPagesAndTheWarmOne() {
-        start()
-        val (a, b) = tabs("a", "b")
-        show(a)
-        show(b)
-        pool.warmUp()
-        engine.pages.toList().forEach { it.events.died() }
-        assertTrue(engine.pages.all { it.isClosed })
-        assertEquals(0, pool.pageCount)
-        assertFalse(a.hasDied.value)
-        assertTrue(b.hasDied.value)
-        show(a)
-        assertEquals("https://a.example/", engine.pages.last().address)
-        show(b)
-        assertFalse(b.hasDied.value)
-        assertEquals("https://b.example/", engine.pages.last().address)
-    }
-
     // --- Clear History and Data ---
 
     private val me = setOf(Profile.defaultID)

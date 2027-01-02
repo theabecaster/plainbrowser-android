@@ -212,6 +212,8 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
 
     /** The engine has a page there, and it is not the answer of the form that the entry stands for. */
     fun isUnanswered(by: Int) = isEngines && lacksAnswer(place + by)
+    /** The engine's own list reaches so far. */
+    internal fun isInEngine(by: Int) = window?.let { place + by in it until it + size } == true
     private fun lacksAnswer(place: Int) = items.getOrNull(place)?.lacksAnswer != null
 
     /** Back, Forward and picks. 0 is the page itself, for a view that is new. Null: there is no such entry. */

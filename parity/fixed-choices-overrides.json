@@ -102,6 +102,8 @@
   "maxPages": "The same 8 as on iOS, where the number is in EngineChoices, which is not in the table of choices.",
   "maxKeptPages": "WebKit shows a page at once when it comes back to its window. WebView shows nothing for a moment unless it stayed there.",
   "pageDrawnWait": "WebKit's page is there with the view. Here a cover waits for the engine's word.",
+  "crashReloadLimit": "As on iOS, in EngineChoices there.",
+  "crashWindow": "As on iOS, in EngineChoices there.",
   "rewarmDelay": "The same second as on iOS, where the number is in EngineChoices, which is not in the table of choices.",
   "rewarmRetry": "As on iOS, in EngineChoices there.",
   "rewarmRetries": "As on iOS, in EngineChoices there.",

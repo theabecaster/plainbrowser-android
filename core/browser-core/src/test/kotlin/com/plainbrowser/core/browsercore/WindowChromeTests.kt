@@ -58,6 +58,14 @@ class WindowChromeTests : TabStoreTesting() {
         expect(store.state(page = PageFacts(url("a"), isLoading = true, isFailed = true)).condition == PageCondition.Loading)
     }
 
+    /** iOS asks for it before all others. */
+    @Test fun aPageThatStoppedIsCrashedUntilItLoadsAgain() {
+        val store = makeStore()
+        store.open(url("a"))
+        expect(store.state(page = PageFacts(url("a"), isFailed = true, hasStopped = true)).condition == PageCondition.Crashed)
+        expect(store.state(page = PageFacts(url("a"), isLoading = true, hasStopped = true)).condition == PageCondition.Loading)
+    }
+
     /** Site Settings is for a site, also when its page failed: what was chosen there may be why. */
     @Test fun aPageOfASiteIsAWebPageAlsoWhenItFailed() {
         val store = makeStore()

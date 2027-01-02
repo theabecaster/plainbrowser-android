@@ -28,7 +28,7 @@ class WindowEngines internal constructor(private val pool: EnginePool, internal 
             if (!value) hasFinger = false
             // A page that is drawn at once takes its cover out.
             covers.values.toList().forEach { it.cover.isSeen = value }
-            pool.settle()
+            pool.comeAgain()
         }
 
     /** The tabs beside the ones on screen, which a swipe reaches. */

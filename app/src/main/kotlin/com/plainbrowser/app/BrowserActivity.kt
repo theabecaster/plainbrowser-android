@@ -689,7 +689,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             return tryAgain(tab, failure)
         }
         if (retry.update(tab?.id, page?.isLoading == true, hasFailed, failures, failure?.address) && !screen.isSheetOpen) Haptics.play(HapticKind.Failed)
-        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else corrected(tab, it) ?: Failed(it, closedNetwork(it)) }
+        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Crashed.takeIf { tab?.hasDied?.value == true }?.let { tab?.id to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else corrected(tab, it) ?: Failed(it, closedNetwork(it)) }
         if (now == said) return
         said = now
         (now?.second as? AddressCorrections.Shown.Offer)?.let { return screen.pages.offer(offer(it)) }
@@ -704,6 +704,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             is Stopped -> stoppedState(tab!!, why)
             // The engine's own error page is still there until the next one comes, and its words are not Plain's.
             Retried -> PageStateView.State("", null)
+            Crashed -> PageStateView.State(getString(Words.string.s_this_page_stopped_working_2ffc768d), PageStateView.State.Button(getString(Words.string.s_reload_bdc090ec)) {
+                Signposter.event(Signposts.pageStateAction, StateAction.ReloadAfterCrash)
+                tab?.reload()
+            })
             Expired -> PageStateView.State(
                 getString(Words.string.s_page_expired_0fe8e96d), PageStateView.State.Button(getString(Words.string.s_back_76900f1b), ::goBack).takeIf { page?.canGoBack == true },
             )
@@ -779,6 +783,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private object Retried
     private object NoPrivate
+    /** Its process ended again and again. */
+    private object Crashed
     /** Nothing brings its page back. */
     private object Expired
 
@@ -819,7 +825,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // It may have waited under a sheet, and the tab changed meanwhile.
         screen.say(toast) { watched?.id == tab }
     }
-    private enum class StateAction { GoBack, OpenAnyway }
+    private enum class StateAction { GoBack, OpenAnyway, ReloadAfterCrash }
 
     /** Plain's own rules keep the page out. */
     private data class Stopped(val failure: PageFailure, val canGoBack: Boolean)
@@ -962,7 +968,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             unwatch()
             screen.follow(tab)
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
-            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.trackers.map { it?.all?.count }.distinctUntilChanged()) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
+            if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.hasDied) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.trackers.map { it?.all?.count }.distinctUntilChanged()) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
         showBars()
     }
@@ -1123,7 +1129,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun showBars() {
         val shown = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] }?.takeIf { it.isPrivate == isPrivate }
         val page = watched?.takeIf { it.id == shown?.id }?.state?.value
-        state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired) })
+        state = windows.store.chromeState(id, isPrivate, page?.let { PageFacts(it.address, it.isLoading, it.canGoBack, it.canGoForward, isFailed = it.failure != null || it.isExpired, hasStopped = watched?.hasDied?.value == true) })
         val stored = stored.takeIf { shown == null && !isPrivate }
         stored?.let { state = it.chromeState }
         state = state.copy(hasDownloads = hasDownloads)

@@ -172,6 +172,10 @@ val FixedChoices.historyRemovalsKept get() = 100
 /** Tabs that keep their page, the ones on screen among them. Busy ones are kept beyond this. iOS's number (`EngineChoices.maxWebViews`); step 7.10 sets it for each phone. */
 val FixedChoices.maxPages get() = 8
 
+/** So often in [crashWindow] a tab on screen loads again by itself after its page's process ended. Once more, and it says that the page stopped. iOS's two numbers (`EngineChoices`). */
+val FixedChoices.crashReloadLimit get() = 2
+val FixedChoices.crashWindow get() = 30.seconds
+
 /**
  * Of those, the tabs that also stay in their window, drawn, so that they are back without an empty picture: the tab shown last and the neighbours in the strip. Each
  * costs some 11 MB with a light page. Step 7.10 measures it again with real pages.

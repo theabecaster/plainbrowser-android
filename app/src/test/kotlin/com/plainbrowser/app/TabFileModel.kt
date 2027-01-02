@@ -203,6 +203,9 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
         /** Nothing loads before somebody asks. */
         var isDead = false
 
+        /** So often it has loaded by itself after its page's process ended. */
+        var comebacks = 0
+
         /** A finger touched the page a moment ago, and nothing has come of it. */
         var hasTap = false
 
@@ -380,8 +383,9 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
             }
             TabEvent.PageDies -> {
                 tab.again = tab.next().takeIf { tab.list.isEmpty() && it.isPersons }
+                val next = tab.next()
                 hasNoView()
-                tab.isDead = true
+                if (!isExpired) { if (tab.comebacks++ < 2) setsOut(next) else tab.isDead = true }
             }
             TabEvent.TapInside -> {
                 // No other page has come of it so far.

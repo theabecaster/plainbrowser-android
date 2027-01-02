@@ -1,7 +1,7 @@
 package com.plainbrowser.core.browsercore
 
 /** What the engine says of the page in the tab on screen, as far as the bars ask. */
-data class PageFacts(val address: String? = null, val isLoading: Boolean = false, val canGoBack: Boolean = false, val canGoForward: Boolean = false, val isFailed: Boolean = false) {
+data class PageFacts(val address: String? = null, val isLoading: Boolean = false, val canGoBack: Boolean = false, val canGoForward: Boolean = false, val isFailed: Boolean = false, val hasStopped: Boolean = false) {
     override fun toString() = "PageFacts"
 }
 
@@ -30,7 +30,7 @@ fun TabStore.chromeState(window: WindowID, isPrivate: Boolean, page: PageFacts?)
         isRecordable = isWeb,
         // Also of one that failed: what the person chose for its site may be why.
         isWebPage = isWeb,
-        condition = if (page?.isLoading == true) PageCondition.Loading else if (page?.isFailed == true) PageCondition.Failed else PageCondition.Loaded,
+        condition = if (page?.isLoading == true) PageCondition.Loading else if (page?.hasStopped == true) PageCondition.Crashed else if (page?.isFailed == true) PageCondition.Failed else PageCondition.Loaded,
         canGoBack = page?.canGoBack == true || openerOf(selected) != null,
         canGoForward = page?.canGoForward == true,
         listCount = list.size,
