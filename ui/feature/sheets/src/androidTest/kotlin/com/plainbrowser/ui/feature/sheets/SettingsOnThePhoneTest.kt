@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Rect
 import android.os.Bundle
+import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -79,6 +80,8 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
     private fun isGone(id: String) = until("$id gone") { byId(id).isEmpty() }
     private fun chosen() = stored().searchEngine
     private fun stored() = source.current.value!!.settings
+    /** On a low screen the first and the last rows stand past its edges. */
+    private fun rolls(action: Int) { val _ = nodes().firstOrNull { it.isScrollable }?.performAction(action); frames() }
     private fun type(text: String) = check(waitFor("the field") { byId("settings.customEngine").firstOrNull() }.performAction(
         AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) },
     ))
@@ -100,6 +103,8 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
 
     @Test fun anAddressIsTakenOrSaysWhatItLacks() = inSheet { activity ->
         pressId("settings.searchEngine")
+        isThere("settings.engine.google")
+        rolls(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
         until("the button waits for an address") { byId("settings.useCustomEngine").firstOrNull()?.isEnabled == false }
         type("wiki.example/find?q=")
         pressId("settings.useCustomEngine")
@@ -118,7 +123,38 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
         type("heron.example/")
         pressId("BackButton")
         pressId("settings.searchEngine")
+        isThere("settings.engine.google")
+        rolls(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
         until("the words") { "${byId("settings.customEngine").firstOrNull()?.text}" == "heron.example/" }
+    }
+
+    /** The sentence that says it stands where the keyboard was. */
+    @Test fun doneTakesTheKeyboardAwayFromWhatAnAddressLacks() {
+        for (scale in listOf(1f, 2f)) {
+            memory = aWindow()
+            saysWhatItLacks(scale)
+        }
+    }
+
+    private fun saysWhatItLacks(scale: Float) = inSheet(fontScale = scale) { activity ->
+        fun hasKeyboard() = onMain { activity.window.decorView.rootWindowInsets.isVisible(WindowInsets.Type.ime()) }
+        pressId("settings.searchEngine")
+        isThere("settings.engine.google")
+        until("the field") { byId("settings.customEngine").isNotEmpty().also { if (!it) rolls(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) } }
+        type("wiki.example/find?q=")
+        fun field() = byId("settings.customEngine").single()
+        Rect().also(field()::getBoundsInScreen).run { tapOn(centerX(), centerY()) }
+        until("the keyboard") { hasKeyboard() }
+        frames()
+        assertTrue(field().performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id))
+        until("the keyboard goes") { !hasKeyboard() }
+        frames()
+        picture(activity, "problem-done-$scale")
+        has("Add %s where the search words go.")
+        // What the edge cuts ends at the edge.
+        val end = onMain { activity.window.decorView.height }
+        val said = Rect().also(words("Add %s where the search words go.").single()::getBoundsInScreen)
+        assertTrue("text $scale: $said is whole over $end", said.bottom < end)
     }
 
     /** There is one engine of one's own. It may have a built-in one's name and address, and stays another row. */
@@ -130,9 +166,11 @@ class SettingsOnThePhoneTest : ScreenOnThePhone("settings", rows = "settings.sea
             pressId("settings.searchEngine")
             until("only one's own is marked") { marked() == listOf("custom") }
             isThere("settings.engine.google")
+            rolls(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
             type("wiki.example/find?q=%s")
             pressId("settings.useCustomEngine")
             until("the second in place of the first") { byId("settings.engine.custom").singleOrNull()?.all()?.any { "${it.text}" == "wiki.example" } == true }
+            rolls(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
             pressId("settings.engine.google")
             until("only Google is marked") { marked() == listOf("google") }
             isThere("settings.engine.custom")

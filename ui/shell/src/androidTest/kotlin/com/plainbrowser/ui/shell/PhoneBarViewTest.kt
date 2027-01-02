@@ -25,8 +25,10 @@ import com.plainbrowser.core.browsercore.HistoryMenus
 import com.plainbrowser.core.browsercore.PillFit
 import com.plainbrowser.core.browsercore.PillGlyphs
 import com.plainbrowser.core.browsercore.PageAppearanceIndicator
+import com.plainbrowser.core.browsercore.PillInk
 import com.plainbrowser.core.browsercore.PillPage
 import com.plainbrowser.core.browsercore.PillReloadFace
+import com.plainbrowser.core.browsercore.PillText
 import com.plainbrowser.core.browsercore.PillWords
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.SteadyFrames
@@ -98,8 +100,8 @@ class PhoneBarViewTest {
         }
     }
 
-    private fun inRow(model: PhoneBarModel, isMirrored: Boolean = false, width: Int? = null, fontScale: Float = 1f, test: Row.() -> Unit) = inWindow { activity ->
-        val row = onMain { Row(activity, activity.looking(fontScale = fontScale), isMirrored, width).also { it.bar.show(model) } }
+    private fun inRow(model: PhoneBarModel, isMirrored: Boolean = false, width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, test: Row.() -> Unit) = inWindow { activity ->
+        val row = onMain { Row(activity, activity.looking(isPrivate = isPrivate, fontScale = fontScale), isMirrored, width).also { it.bar.show(model) } }
         eventually("the row stands", true) { row.bar.width > 0 && activity.hasWindowFocus() }
         row.test()
     }
@@ -245,8 +247,9 @@ class PhoneBarViewTest {
 
     private fun Row.read() = onMain { ArrayList<View>().also(bar::addChildrenForAccessibility).map { it.id } }
 
+    // A short name: before a longer one Reload gives way in a narrow row.
     @Test
-    fun talkBackAndTheTabKeyReadFromBackToMore() = inRow(onPage(canGoForward = true, hasMessages = true)) {
+    fun talkBackAndTheTabKeyReadFromBackToMore() = inRow(onPage("a.io", canGoForward = true, hasMessages = true)) {
         val all = listOf(R.id.browserBack, R.id.browserForward, R.id.browserAddress, R.id.browserMessages, R.id.browserMore)
         assertEquals(all, read())
         val keys = onMain { ArrayList<View>().also { bar.addFocusables(it, View.FOCUS_FORWARD, View.FOCUSABLES_ALL) }.map { it.id } }
@@ -256,7 +259,7 @@ class PhoneBarViewTest {
     }
 
     @Test
-    fun mirroredTheRowBeginsAtTheRight() = inRow(onPage(canGoForward = true, hasMessages = true), isMirrored = true) {
+    fun mirroredTheRowBeginsAtTheRight() = inRow(onPage("a.io", canGoForward = true, hasMessages = true), isMirrored = true) {
         onMain {
             val middles = listOf(More, Messages).map { view(it)!!.run { (left + right) / 2 } } + bar.pill.run { (left + right) / 2 } +
                 listOf(Forward, Back).map { view(it)!!.run { (left + right) / 2 } }
@@ -267,7 +270,6 @@ class PhoneBarViewTest {
 
     @Test
     fun aFingerFindsEveryButton() {
-        // A short name: before a longer one Reload gives way in a narrow row.
         for (width in listOf(320, 360, 411, 700)) inRow(onPage("a.io", canGoForward = true, hasMessages = true), width = width) {
             onMain {
                 for (kind in BarButtonKind.entries) view(kind)!!.run {
@@ -504,6 +506,31 @@ class PhoneBarViewTest {
         val said = "from ${columns.first() / density} to ${(columns.last() + 1) / density} of 44"
         assertEquals("$said: its middle", 22f, (columns.first() + columns.last() + 1) / 2f / density, 0.6f)
         assertEquals("$said: its width", 30.6f, columns.size / density, 1f)
+    }
+
+    /** Words that are cut stand in the pill's middle like whole ones, whichever way the row runs. */
+    @Test fun aCutPlaceholderStandsInTheMiddle() = cutPlaceholder(isPrivate = false)
+    /** The private mark before them leaves them less room. Past the pill's end their "…" would not be seen. */
+    @Test fun aCutPrivatePlaceholderStandsInTheMiddle() = cutPlaceholder(isPrivate = true)
+
+    private fun cutPlaceholder(isPrivate: Boolean) {
+        val model = if (isPrivate) start.copy(pill = start.pill.copy(page = start.pill.page.copy(isPrivate = true))) else start
+        for (isMirrored in listOf(false, true)) inRow(model, isMirrored, width = 320, fontScale = 2f, isPrivate = isPrivate) {
+            onMain {
+                val pill = bar.pill
+                val drawn = Bitmap.createBitmap(pill.width, pill.height, Bitmap.Config.ARGB_8888)
+                for (at in 0 until pill.childCount) pill.getChildAt(at).alpha = 0f
+                pill.draw(Canvas(drawn))
+                val inked = (0 until drawn.width).filter { x -> (drawn.height / 4 until drawn.height * 3 / 4).any { y -> Color.alpha(drawn.getPixel(x, y)) > 128 } }
+                val (before, after) = inked.first() / density to (drawn.width - 1 - inked.last()) / density
+                val said = "mirrored $isMirrored: $before dp before the words, $after after, in ${pill.width / density}"
+                // Whole, the words are wider than the pill.
+                val words = PillText(pill.context.getString(Words.string.s_search_or_enter_address_2384f43d), PillInk.Placeholder)
+                val whole = PillLettering(pill.context).width(words)
+                assertTrue("the control: they are cut, $whole dp, $said", whole > pill.width / density - 2 * PillFit.END)
+                assertEquals(said, before, after, 3f)
+            }
+        }
     }
 
     /** The small pill says the whole host in its middle, whichever way the row runs, and the line of a load is as long as the pill is wide. */

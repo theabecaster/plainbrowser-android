@@ -459,7 +459,8 @@ internal class PillView(context: Context) : ViewGroup(context) {
         val face = face ?: return
         val letters = letters ?: return
         val isRtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        val offMiddle = (face.textStart + face.textWidth / 2 - restWidth / 2).toFloat() * density * (if (isRtl) -1 else 1)
+        // Words that are cut are as wide as their room.
+        val offMiddle = (face.textStart + minOf(face.textWidth, face.room) / 2 - restWidth / 2).toFloat() * density * (if (isRtl) -1 else 1)
         val scale = face.scale.toFloat()
         val wide = letters.width * scale
         val top = (height - letters.height * scale) / 2

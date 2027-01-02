@@ -126,13 +126,15 @@ class SearchRowsTest {
             val row = row(place)
             val picture = row.drawn()
             fun fullest(across: IntRange, down: IntRange) = across.flatMap { x -> down.map { y -> picture.getPixel(x, y) } }.maxBy(Color::alpha)
-            fun dp(from: Float, to: Float) = row.dp(from).toInt()..row.dp(to).toInt()
+            fun across(from: Float, to: Float) = row.dp(from).toInt()..row.dp(to).toInt()
+            // Of a row 52 dp high: a larger text makes the row higher, and its lines move with it.
+            fun down(from: Float, to: Float) = (row.height * from / 52f).toInt()..(row.height * to / 52f).toInt()
             val text = row.dp(46f).toInt() until picture.width
-            same("the sign of row $place", quiet, fullest(dp(4f, 42f), dp(6f, 46f)))
-            if (place == 1) same("what is searched for", words, fullest(text, dp(6f, 46f)))
+            same("the sign of row $place", quiet, fullest(across(4f, 42f), down(6f, 46f)))
+            if (place == 1) same("what is searched for", words, fullest(text, down(6f, 46f)))
             else {
-                same("the title of row $place", words, fullest(text, dp(6f, 26f)))
-                same("under the title of row $place", quiet, fullest(text, dp(32f, 46f)))
+                same("the title of row $place", words, fullest(text, down(6f, 26f)))
+                same("under the title of row $place", quiet, fullest(text, down(32f, 46f)))
             }
         }
         assertEquals(emptyList<String>(), wrong)

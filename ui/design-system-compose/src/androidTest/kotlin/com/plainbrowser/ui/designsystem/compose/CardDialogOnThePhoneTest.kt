@@ -75,7 +75,8 @@ class CardDialogOnThePhoneTest {
         val stage = onMain {
             activity.window.setDecorFitsSystemWindows(false)
             val large = activity.createConfigurationContext(Configuration(activity.resources.configuration).also { it.fontScale = fontScale })
-            val context = (if (fontScale == 1f) activity else object : ContextThemeWrapper(activity, 0) { override fun getResources() = large.resources }).withPrivateLook(isPrivate)
+            // The phone may have another text size of its own.
+            val context = (if (fontScale == activity.resources.configuration.fontScale) activity else object : ContextThemeWrapper(activity, 0) { override fun getResources() = large.resources }).withPrivateLook(isPrivate)
             val page = FrameLayout(context).apply { setBackgroundColor(ground) }
             activity.setContentView(page)
             page
@@ -96,9 +97,10 @@ class CardDialogOnThePhoneTest {
         onMain {
             val dp = stage.density
             val (title, message, no, yes) = listOf(stage.title, stage.message, stage.no, stage.yes).map { it.place() }
-            assertEquals("as wide as the iPhone's", 320f, (yes.right - no.left) / dp + 32, 1f)
+            val wide = minOf(320f, stage.activity.window.decorView.width / dp - 32)
+            assertEquals("as wide as the iPhone's, or as the window lets it", wide, (yes.right - no.left) / dp + 32, 1f)
             assertEquals("beside the words", 30f, (title.left - no.left) / dp + 16, 0.5f)
-            assertEquals("capsules", listOf(140f, 48f, 140f, 48f), listOf(no.width(), no.height(), yes.width(), yes.height()).map { Math.round(it / dp).toFloat() })
+            assertEquals("capsules", Math.round((wide - 40) / 2).toFloat().let { listOf(it, 48f, it, 48f) }, listOf(no.width(), no.height(), yes.width(), yes.height()).map { Math.round(it / dp).toFloat() })
             assertEquals("the main answer is the stronger one", listOf(500, 600), listOf(stage.no, stage.yes).map { it.typeface.weight })
             assertEquals("between them", 8f, (yes.left - no.right) / dp, 0.5f)
             assertEquals("the answers' row", no.top, yes.top, 0f)
@@ -622,7 +624,7 @@ class CardDialogOnThePhoneTest {
             val before = stage.title.place()
             val roll = stage.message.parent as ScrollView
             assertTrue(roll.canScrollVertically(1))
-            roll.scrollTo(0, 10_000)
+            roll.scrollTo(0, 100_000)
             assertEquals(before, stage.title.place())
             assertEquals("down to the last line", stage.message.height - roll.height, roll.scrollY)
             assertEquals("its lines are as far apart as the iPhone's", 20f, stage.message.layout.run { getLineBaseline(3) - getLineBaseline(2) } / stage.density, 0.5f)

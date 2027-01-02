@@ -60,6 +60,8 @@ internal class PillLettering(private val context: Context) {
         }
         val width = if (cut == null) whole else minOf(whole, (face.room * metrics.density).toInt())
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, maxOf(width, 0))
+            // What a cut leaves is less than the room.
+            .setAlignment(if (width < whole) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
             // What fades is drawn in two parts, the mark or sign at the left and the rest: letters that run from the right must not take the mark to the other end.
             .setMaxLines(1).setEllipsize(cut).setIncludePad(false).setTextDirection(if (face.fades) TextDirectionHeuristics.LTR else TextDirectionHeuristics.FIRSTSTRONG_LTR).build()
     }

@@ -261,7 +261,11 @@ private val PAGE_LOOKS = listOf(PageAppearance.Off, PageAppearance.Dark, PageApp
                     PlainTextField(
                         typed, composeStyle(TextStyle.Body, Palette.ink), Modifier.fillMaxWidth().testTag("settings.customEngine"),
                         keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, KeyboardType.Uri, ImeAction.Done),
-                        onKeyboardAction = { use() },
+                        // Done ends the typing whatever the address is: what it lacks is said below, where the keyboard was.
+                        onKeyboardAction = {
+                            use()
+                            focus.clearFocus()
+                        },
                         decorator = { field ->
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (typed.text.isEmpty()) Text(EXAMPLE, style = composeStyle(TextStyle.Body, Palette.textTertiary), maxLines = 1, overflow = TextOverflow.Ellipsis)

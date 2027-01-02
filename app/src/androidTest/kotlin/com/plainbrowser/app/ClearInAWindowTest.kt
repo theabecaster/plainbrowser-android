@@ -1,5 +1,6 @@
 package com.plainbrowser.app
 
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.VisitKind
@@ -55,11 +56,23 @@ class ClearInAWindowTest : PagesTest(hasFieldSheet = false) {
         first.clearForPage()
         first.openSheet()
         pressInSheet("menu.settings")
+        rollsToClear()
         pressInSheet("settings.clear")
         val before = services.clearing.state.value.count
         pressInSheet("settings.clearNow")
         eventually("it is done", { "${services.clearing.state.value}" }) { true.takeIf { services.clearing.state.value.run { count == before + 1 && !isClearing } } }
         assertFalse("it failed", services.clearing.state.value.hasFailed)
+    }
+
+    /** The row is the last one: on a low screen it lies below the edge. */
+    private fun rollsToClear() = eventually("the row") {
+        automation.clearCache()
+        val seen = automation.rootInActiveWindow?.all()?.toList().orEmpty()
+        fun AccessibilityNodeInfo.isOfSettings() = viewIdResourceName?.startsWith("settings.") == true
+        if (seen.any { it.viewIdResourceName == "settings.clear" }) return@eventually true
+        // The page behind the sheet scrolls too.
+        val _ = seen.firstOrNull { node -> node.isScrollable && node.all().any { it.isOfSettings() } }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+        null
     }
 
     private fun history() = runBlocking { services.core().main.recentVisits(10).map { it.url } }

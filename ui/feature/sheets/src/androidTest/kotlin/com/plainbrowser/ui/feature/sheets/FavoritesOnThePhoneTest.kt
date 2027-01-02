@@ -193,14 +193,14 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
         }
     }
 
-    /** Held over the list's end it goes on, further than the screen. */
+    /** Held over the list's end it goes on, further than the screen, to the last page, which every screen shows at the end. */
     @Test fun aLongListScrollsUnderAHeldRow() {
         val store = Store(count = 40)
         inSheet(store) { _ ->
             press("Edit")
             frames()
             val place = byId("favorites.list").first().place()
-            dragsHandle("Birds", place.bottom - row("Birds").place().exactCenterY() - 4) { val _ = row("Page 30") }
+            dragsHandle("Birds", place.bottom - row("Birds").place().exactCenterY() - 4) { val _ = row("Page 40") }
             until("a place far below") { store.names().indexOf("Birds") > 20 }
         }
     }
@@ -261,12 +261,15 @@ class FavoritesOnThePhoneTest : ScreenOnThePhone("favorites", rows = "favoriteRo
 
     /** Against the same word in the same face: 29 dp, its size without an end, is too near for a ratio of two sizes, each with its own rounding. */
     @Test fun theTitleEndsAtItsSize() {
+        // On a narrow screen the buttons make a large title smaller (`WholeOrLess`).
+        windowWidth = 420
         val isRead = CountDownLatch(1)
         onMain { Serif.load(instrumentation.targetContext) { isRead.countDown() } }
         assertTrue("the font", isRead.await(10, TimeUnit.SECONDS))
         for ((scale, size) in listOf(1f to 17f, 2f to 28f)) inSheet(fontScale = scale) { activity ->
             val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = onMain { Serif.face(size) }; textSize = size * activity.resources.displayMetrics.density }.measureText("Favorites")
-            assertEquals("text $scale", word, waitFor("Favorites") { words("Favorites").firstOrNull() }.place().width().toFloat(), 3f)
+            // Android's scales go in hundredths, so the size ends up to 0.2 dp under 28; one dp of it is 4 dp of this word.
+            assertEquals("text $scale", word, waitFor("Favorites") { words("Favorites").firstOrNull() }.place().width().toFloat(), 1.25f * activity.resources.displayMetrics.density)
         }
     }
 

@@ -1,6 +1,7 @@
 package com.plainbrowser.ui.designsystem.compose
 
 import android.app.UiAutomation
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -76,12 +77,15 @@ class QuestionCardOnThePhoneTest {
     private val title = "Delete “Birds of the coast and of the open sea.pdf”?"
     private val message = "The file is removed from Files."
 
+    /** The phone may have another text size of its own. */
+    private fun Context.atText(scale: Float) = if (resources.configuration.fontScale == scale) this
+        else ContextThemeWrapper(createConfigurationContext(Configuration(resources.configuration).also { it.fontScale = scale }), android.R.style.Theme_DeviceDefault_NoActionBar)
+
     /** What asks is 320 by 40 dp, [y] under the window's top, or a button of 48 at [x]. */
     private fun asking(y: Int, x: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, isRightToLeft: Boolean = false, changesForm: Boolean = false, title: String = this.title, message: String? = this.message, answer: String = "Delete File", test: (Stage) -> Unit) = inWindow { activity ->
         val stage = onMain {
             activity.window.setDecorFitsSystemWindows(false)
-            val large = activity.createConfigurationContext(Configuration(activity.resources.configuration).also { it.fontScale = fontScale })
-            val stage = Stage(activity, PlainMenu((if (fontScale == 1f) activity else ContextThemeWrapper(large, android.R.style.Theme_DeviceDefault_NoActionBar)).withPrivateLook(isPrivate)))
+            val stage = Stage(activity, PlainMenu(activity.atText(fontScale).withPrivateLook(isPrivate)))
             val question = Question(title, message, listOf(Question.Answer(answer, isDestructive = true, id = "delete") { stage.done += answer }), "Cancel") { stage.done += "Cancel" }
             val screen = ComposeView(activity).apply {
                 setContent {
@@ -121,7 +125,7 @@ class QuestionCardOnThePhoneTest {
                 val card = stage.card()
                 val dp = stage.density
                 assertEquals("as wide as the iPhone's", 240 * dp, card.width(), 2f)
-                assertEquals("its middle is the row's", (30 + 160) * dp, card.centerX(), 2f)
+                assertEquals("its middle is that of what is seen of the row", (30 * dp + minOf(350 * dp, stage.activity.window.decorView.width * 1f)) / 2, card.centerX(), 2f)
                 if (y == 500) assertEquals("the pointer touches the row's top", (y - 12.7f) * dp, card.bottom, 3f)
                 else assertEquals("the pointer touches the row's foot", (y + 40 + 12.7f) * dp, card.top, 3f)
                 val answer = stage.words("Delete File").place()
@@ -250,7 +254,7 @@ class QuestionCardOnThePhoneTest {
 
     /** A sheet that keeps its question: it is there in the next Activity of its window, before the sheet has come and its row has been laid out. */
     private inner class Keeping(window: HostWindow, private val rowAt: Float = 400f) {
-        val stage = Stage(window, PlainMenu(window)).apply { asks = false }
+        val stage = Stage(window, PlainMenu(window.atText(1f))).apply { asks = false }
         /** Asked from now on. */
         var ask = { }
         /** What asked is gone from its list, and the sheet goes on. */
