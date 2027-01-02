@@ -76,7 +76,8 @@ class DownloadsOnThePhoneTest : PagesTest() {
     }
 
     private companion object {
-        const val PAGE = "<!doctype html><title>two</title><body style='background:#355'><a href=/file>Go</a>"
+        /** Two colours: the word that the file is there lies over the page as it leaves, so the page draws itself, and of nearly one colour that is no picture. */
+        const val PAGE = "<!doctype html><title>two</title><body style='background:linear-gradient(#355 50%,#a63 50%) fixed'><a href=/file>Go</a>"
         const val BYTES = "the bytes of the file"
     }
 }
