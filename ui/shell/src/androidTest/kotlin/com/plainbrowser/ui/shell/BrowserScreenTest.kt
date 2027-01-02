@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -60,6 +61,9 @@ import com.plainbrowser.core.browsercore.WindowMemory
 import com.plainbrowser.core.browsercore.WindowValues
 import com.plainbrowser.core.signposts.Signposts
 import com.plainbrowser.engine.web.EngineView
+import com.plainbrowser.engine.web.Found
+import com.plainbrowser.engine.web.PageFinds
+import com.plainbrowser.engine.web.PageSearch
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.GlassView
@@ -103,6 +107,12 @@ class BrowserScreenTest {
     /** The storage: it answers at once, unless a test holds the answer. */
     private var answersMarks: ((PageMarks?) -> Unit) -> Unit = { it(PageMarks(isFavorite = false, isSaved = false)) }
     private var profile: ProfileID? = null
+    /** The engine's search in the page: a test answers for it. */
+    private val searched = PageFinds(object : PageSearch {
+        override fun seek(words: String) { asked += "seek $words" }
+        override fun step(isForward: Boolean) { asked += if (isForward) "onwards" else "backwards" }
+        override fun clear() { asked += "clear" }
+    })
     private val actions = object : BrowserActions {
         override val profile get() = this@BrowserScreenTest.profile
         override fun goTo(text: String): Boolean { asked += "go $text"; return true }
@@ -131,11 +141,12 @@ class BrowserScreenTest {
         override fun closes() = TabCloses(2, 3, { asked += "close" }, { asked += "close others" }, { asked += "close all" })
         override fun site(choice: SiteChoice, of: com.plainbrowser.core.browsercore.PageOrigin): () -> Unit { asked += if (choice is SiteChoice.PrivacyReport) "PrivacyReport" else "$choice"; chosen = choice; keptFor += of.address; return { asked += "seen" } }
         override fun reloadFromOrigin() { asked += "fresh" }
+        override fun find(found: (Found?) -> Unit, ended: () -> Unit) = searched.open(found, ended)
         override fun history(forward: Boolean) = if (forward) ahead else behind
     }
 
     /** What a phone tells its window, in dp. */
-    private class Edge(val mandatory: Int, val tappable: Int, val drawn: Int, val sides: Int, var keyboard: Int = 0)
+    private class Edge(val mandatory: Int, val tappable: Int, val drawn: Int, val sides: Int, var keyboard: Int = 0, var hasFloatingKeyboard: Boolean = false)
 
     /** Gives the screen the insets that the test wants, and never the phone's own. */
     private class Told(context: Context, private val insets: () -> WindowInsets) : FrameLayout(context) {
@@ -158,6 +169,7 @@ class BrowserScreenTest {
                     .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, px(40), 0, 0))
                     .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, px(edge.drawn)))
                     .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, px(edge.keyboard)))
+                    .setVisible(WindowInsets.Type.ime(), edge.keyboard > 0 || edge.hasFloatingKeyboard)
                     .setInsets(WindowInsets.Type.mandatorySystemGestures(), Insets.of(0, px(40), 0, px(edge.mandatory)))
                     .setInsets(WindowInsets.Type.tappableElement(), Insets.of(0, px(40), 0, px(edge.tappable)))
                     .setInsets(WindowInsets.Type.systemGestures(), Insets.of(px(edge.sides), px(40), px(edge.sides), px(edge.mandatory)))
@@ -3325,4 +3337,255 @@ class BrowserScreenTest {
         eventually("Stop", "Stop") { "${reload.contentDescription}" }
         onMain { assertFalse(reload.isLongClickable) }
     }
+
+    // --- Find on Page ---
+
+    private fun BrowserScreen.opensFind(more: FakeMore) {
+        press(R.id.browserMore)
+        eventually("the sheet", true) { isSheetOpen }
+        onMain { more.actions.chosen(PageSheetItem.Find) }
+        eventually("Find has the keys, and the page's bar is away", listOf<Any?>(true, true, false)) { listOf(isFindOpen, findViewById<View>(R.id.findField)?.isFocused, find(R.id.browserAddress).isShown) }
+    }
+
+    private fun onFind(edge: Edge = Edge(32, 0, 24, 30), width: Int? = null, fontScale: Float = 1f, isPrivate: Boolean = false, test: (BrowserScreen, FakeMore) -> Unit) {
+        val more = FakeMore()
+        inScreen(edge, width = width, fontScale = fontScale, isPrivate = isPrivate, more = more) { screen, _ ->
+            onMain { screen.show(onPage, page) }
+            screen.opensFind(more)
+            test(screen, more)
+        }
+    }
+
+    private val BrowserScreen.words get() = find(R.id.findField) as EditText
+    private val BrowserScreen.matches get() = "${(find(R.id.findCount) as TextView).text}"
+    private fun answers(at: Int, of: Int, isFinished: Boolean = true) = onMain { searched.answered(at, of, isFinished) }
+
+    /** All of the page's bar: shown, whole, and a tap opens the search. */
+    private fun BrowserScreen.hasItsBar(after: String) {
+        eventually("$after: Find is gone, and the page's bar is back", listOf(false, View.GONE, true, 1f)) {
+            listOf(isFindOpen, find(R.id.findBar).visibility, find(R.id.browserAddress).isShown, glassIn(find(R.id.browserAddress)).first().ink)
+        }
+        press(R.id.browserAddress)
+        eventually("$after: it takes a tap", true) { isFieldShown }
+        onMain { assertTrue(back()) }
+        eventually("$after: and closes", true) { find(R.id.browserAddress).isShown && !isFieldShown }
+    }
+
+    @Test fun findSeeksAsOneTypesAndGoesOn() = onFind { screen, more ->
+        onMain { assertFalse("nothing to go to", screen.find(R.id.findNext).isEnabled || screen.find(R.id.findPrevious).isEnabled) }
+        onMain { screen.words.setText("pap") }
+        answers(0, 12, isFinished = false)
+        assertEquals("a count that is not over", "", onMain { screen.matches })
+        answers(0, 12)
+        assertEquals("1 of 12", onMain { screen.matches })
+        onMain { screen.words.append("er") }
+        assertEquals("the count of before stays until the next", "1 of 12", onMain { screen.matches })
+        answers(1, 3)
+        assertEquals("2 of 3", onMain { screen.matches })
+        screen.press(R.id.findNext)
+        screen.press(R.id.findPrevious)
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+        assertEquals(listOf("seek pap", "seek paper", "onwards", "backwards", "onwards"), onMain { asked.toList() })
+        onMain { assertTrue("the field keeps the keys", screen.words.isFocused); screen.words.setText("papyrus") }
+        answers(0, 0)
+        assertEquals("a first nothing is asked for again, and not said", "2 of 3", onMain { screen.matches })
+        answers(0, 0)
+        assertEquals("No matches", onMain { screen.matches })
+        onMain { assertFalse(screen.find(R.id.findNext).isEnabled) }
+        onMain { screen.words.setText("pulp") }
+        assertEquals("that these are not there is not known yet", "", onMain { screen.matches })
+        answers(0, 1)
+        onMain { screen.words.setText("") }
+        answers(0, 3)
+        assertEquals("an answer that comes late", "", onMain { screen.matches })
+        onMain { screen.words.setText("paper") }
+        screen.press(R.id.findClose)
+        assertEquals("the marks go at once", "clear", onMain { asked.last() })
+        screen.hasItsBar("Close")
+        onMain { asked.clear() }
+        screen.opensFind(more)
+        onMain {
+            assertTrue("the cross too", screen.find(R.id.findClear).isShown)
+            assertEquals("the words of before, and one goes on at their end", "paper" to (5 to 5), "${screen.words.text}" to (screen.words.selectionStart to screen.words.selectionEnd))
+            assertEquals("", screen.matches)
+        }
+        eventually("they are sought without a keyboard too", listOf("seek paper")) { asked.toList() }
+        answers(0, 80)
+        assertEquals("1 of 80", onMain { screen.matches })
+    }
+
+    @Test fun anotherPageHasNoWordsOfBefore() = onFind { screen, more ->
+        onMain { screen.words.setText("paper"); searched.pageHasGone(); screen.show(onPage, PillPage("https://example.org/next")) }
+        screen.hasItsBar("another document")
+        screen.opensFind(more)
+        assertEquals("", onMain { "${screen.words.text}" })
+    }
+
+    @Test fun privateForgetsWhatWasSought() = onFind(isPrivate = true) { screen, more ->
+        onMain {
+            assertTrue("the keyboard learns nothing", screen.words.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0)
+            screen.words.setText("secret")
+        }
+        screen.press(R.id.findClose)
+        screen.hasItsBar("Close")
+        assertEquals("nor does the view hold it", "", onMain { "${screen.words.text}" })
+        screen.opensFind(more)
+        assertEquals("", onMain { "${screen.words.text}" })
+    }
+
+    @Test fun everyWayOutBringsThePagesBarBack() = onFind { screen, more ->
+        val ways = listOf<Pair<String, (BrowserScreen) -> Unit>>(
+            "Back" to { assertTrue(it.back()) }, "another tab" to { it.endFind() }, "another document" to { searched.pageHasGone() },
+            "the gallery" to { it.isUnderGallery = true; it.isUnderGallery = false }, "a command from outside" to { it.clear {} },
+            "the search" to { assertTrue(it.focusField()); assertTrue(it.back()) },
+        )
+        for ((name, way) in ways) {
+            onMain { way(screen) }
+            screen.hasItsBar(name)
+            // And before the bar has come.
+            screen.press(R.id.browserMore)
+            eventually("the sheet", true) { screen.isSheetOpen }
+            onMain { more.actions.chosen(PageSheetItem.Find) }
+            eventually("it begins to come", true) { screen.isFindOpen }
+            onMain { way(screen) }
+            screen.hasItsBar("$name in the middle")
+            screen.opensFind(more)
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        screen.hasItsBar("Escape")
+    }
+
+    @Test fun theSameWordsPastedOverThemselvesAreNoOtherSearch() = onFind { screen, _ ->
+        onMain { screen.words.setText("papyrus") }
+        answers(0, 0)
+        answers(0, 0)
+        onMain { asked.clear(); screen.words.setText("papyrus") }
+        assertEquals("No matches" to emptyList<String>(), onMain { screen.matches to asked.toList() })
+    }
+
+    /** The cross is there with the words. It takes them, their count and their marks, and the field keeps the keys. */
+    @Test fun theCrossEmptiesTheField() = onFind { screen, _ ->
+        fun isThere() = onMain { screen.find(R.id.findClear).isShown }
+        assertFalse(isThere())
+        onMain { screen.words.setText("paper") }
+        answers(0, 12)
+        assertTrue(isThere())
+        screen.press(R.id.findClear)
+        onMain {
+            assertEquals("" to "", "${screen.words.text}" to screen.matches)
+            assertEquals("the marks go too", "clear", asked.last())
+            assertTrue(screen.isFindOpen && screen.words.isFocused)
+        }
+        assertFalse(isThere())
+    }
+
+    @Test fun theCountAndTheCrossGoWithTheKeyboard() {
+        val edge = Edge(32, 0, 24, 30)
+        onFind(edge) { screen, _ ->
+            fun shown() = listOf(R.id.findCount, R.id.findClear).map { screen.find(it).visibility == View.VISIBLE }
+            onMain { screen.words.setText("paper") }
+            answers(0, 80)
+            eventually("with keys of its own a phone has no keyboard", listOf(true, true)) { shown() }
+            val narrow = onMain { screen.words.width }
+            for ((high, floats) in listOf(300 to false, 0 to true, 0 to false, 300 to false)) {
+                edge.keyboard = high
+                edge.hasFloatingKeyboard = floats
+                onMain { screen.requestApplyInsets() }
+                val isThere = high > 0 || floats
+                eventually("$high, floating $floats", listOf(isThere, isThere, !isThere)) { shown() + (screen.words.width > narrow) }
+            }
+            assertEquals("the words stay", "paper", onMain { "${screen.words.text}" })
+        }
+    }
+
+    /** The system's own bar on the iPhone, measured there: three pieces of glass, in dp from the window's sides. */
+    @Test fun findHasTheIPhonesPlaces() = onFind { screen, _ ->
+        onMain { screen.words.setText("paper") }
+        answers(0, 80)
+        frames(3)
+        onMain {
+            val density = screen.resources.displayMetrics.density
+            val bar = screen.find(R.id.findBar)
+            val wide = bar.width / density
+            val pieces = glassIn(bar).single().shapes.map { listOf(it.left, it.right, it.height()).map { side -> (side / density).roundToInt() } }
+            assertEquals(listOf(listOf(16, 64, 48), listOf(72, (wide - 104).roundToInt(), 48), listOf((wide - 96).roundToInt(), (wide - 16).roundToInt(), 48)), pieces)
+            assertEquals("the count ends before the cross", wide - 104 - 37, screen.find(R.id.findCount).right / density, 1f)
+        }
+    }
+
+    @Test fun backKnowsFindAndEachOpeningIsAnother() = onFind { screen, more ->
+        val first = onMain { screen.backState(BackState()).find }
+        assertNotNull(first)
+        onMain { assertTrue(screen.back()); assertNull(screen.backState(BackState()).find) }
+        screen.hasItsBar("Back")
+        screen.opensFind(more)
+        onMain { assertFalse(first == screen.backState(BackState()).find) }
+    }
+
+    @Test fun findGoesTheOtherWayRound() = onFind { screen, _ ->
+        onMain { screen.layoutDirection = View.LAYOUT_DIRECTION_RTL; screen.words.setText("paper") }
+        answers(0, 3)
+        frames(3)
+        onMain {
+            val order = listOf(R.id.findNext, R.id.findPrevious, R.id.findClear, R.id.findField, R.id.findClose).map { screen.find(it).left }
+            assertEquals(order.sorted(), order)
+            assertTrue("the count ends the field", screen.find(R.id.findCount).run { left > screen.find(R.id.findClear).left && right <= screen.words.left })
+        }
+    }
+
+    @Test fun findStandsOnTheKeyboardAndThePageEndsOverIt() {
+        val edge = Edge(32, 0, 24, 30)
+        onFind(edge) { screen, _ ->
+            val density = screen.resources.displayMetrics.density
+            fun under(view: View) = ((screen.height - view.bottom) / density).roundToInt()
+            val rest = onMain { under(screen.find(R.id.findBar)) }
+            assertEquals("where the page's bar was", onMain { under(screen.find(R.id.browserAddress).parent as View) }, rest)
+            val page = onMain { screen.pages.height }
+            edge.keyboard = 300
+            onMain { screen.requestApplyInsets() }
+            eventually("twelve over the keyboard", 312) { under(screen.find(R.id.findBar)) }
+            // The phone's own keyboard may still rise, and the page waits for its end.
+            eventually("the page ends over the bar", 8) { ((screen.find(R.id.findBar).top - screen.pages.bottom) / density).roundToInt() }
+            assertTrue(onMain { screen.pages.height < page })
+            edge.keyboard = 0
+            onMain { screen.requestApplyInsets() }
+            eventually("down again", rest to page) { under(screen.find(R.id.findBar)) to screen.pages.height }
+            edge.keyboard = 300
+            onMain { screen.requestApplyInsets() }
+            eventually("up", true) { screen.pages.height < page }
+            screen.press(R.id.findClose)
+            eventually("the page has its room back, whatever the keyboard does", page) { screen.pages.height }
+        }
+    }
+
+    /** The count gives way before the words do, and every button keeps a finger's room. */
+    @Test fun findFitsANarrowWindowWithLargeText() = onFind(width = 320, fontScale = 2f) { screen, _ ->
+        onMain { screen.words.setText("paper") }
+        answers(1233, 5678)
+        frames(3)
+        onMain {
+            val density = screen.resources.displayMetrics.density
+            val bar = screen.find(R.id.findBar)
+            val buttons = listOf(R.id.findClose, R.id.findClear, R.id.findPrevious, R.id.findNext).map { screen.find(it) }
+            for (button in buttons) assertTrue("$button", button.width >= 48 * density - 1 && button.height >= 48 * density - 1)
+            for ((one, other) in buttons.zipWithNext()) assertTrue("no finger takes two", one.right <= other.left)
+            assertTrue("$bar", buttons.last().right <= bar.width)
+            assertEquals(View.INVISIBLE, screen.find(R.id.findCount).visibility)
+            assertEquals("the words end where Clear begins", buttons[1].left, screen.words.right)
+            assertTrue("${screen.words.width / density}", screen.words.width >= 72 * density - 1)
+        }
+    }
+
+    @Test fun theFindBarByDayAndNight() {
+        for ((name, isPrivate, scale) in listOf(Triple("day", false, 1f), Triple("private", true, 1f), Triple("large", false, 1.5f))) {
+            onFind(isPrivate = isPrivate, fontScale = scale) { screen, _ ->
+                onMain { screen.words.setText("paper") }
+                answers(2, 12)
+                frames(30)
+                (screen.context.activity()).picture().keep("find-$name")
+            }
+        }
+    }
+
+    private tailrec fun Context.activity(): ComponentActivity = this as? ComponentActivity ?: (this as ContextWrapper).baseContext.activity()
 }

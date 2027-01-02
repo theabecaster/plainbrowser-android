@@ -96,6 +96,9 @@ interface EngineView {
 
     /** Ends the page and lets go of everything of ours. Nothing is asked of this view afterwards. It has no parent by now. */
     fun close()
+
+    /** Find on Page. Null: this view cannot. */
+    fun find(found: (Found?) -> Unit, ended: () -> Unit): PageFind? = null
 }
 
 enum class PageLook {

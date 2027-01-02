@@ -242,6 +242,9 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     About("info.circle", R.drawable.glyph_about),
     /** At a row's end: it leaves the sheet for a page. */
     Leaves("arrow.up.right", R.drawable.glyph_leaves),
+
+    /** In Find on Page's bar, beside [Expand] for the next one. */
+    FindPrevious("chevron.up", R.drawable.glyph_find_previous),
     ;
 
     /** The drawing for [size]. Glyphs with no heavier drawing are not used where one is asked for. The page sheet's are larger, and have finer lines for their size. */
@@ -347,6 +350,10 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val FieldMark = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false)
         /** The cross that empties such a field: a filled disc looks larger in our drawing. */
         val FieldCross = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false)
+        /** Find on Page's Close, its two steps and its cross, as large as in the system's bar on the iPhone. The cross would grow into the count. */
+        val FindCross = GlyphSize(TextStyle.Subheadline.sp, GlyphScale.Medium, isSemibold = false, growsWithText = false)
+        val FindClose = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = false, growsWithText = false)
+        val FindStep = GlyphSize(15f, GlyphScale.Large, isSemibold = false, growsWithText = false)
         /** Over the words of a search that found nothing. */
         val NothingFound = GlyphSize(40f, GlyphScale.Medium, isSemibold = false)
         /** An empty screen's symbol over its sentence. */

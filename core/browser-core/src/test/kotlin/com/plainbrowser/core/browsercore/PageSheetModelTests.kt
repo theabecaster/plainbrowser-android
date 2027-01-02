@@ -146,7 +146,7 @@ class PageSheetModelTests {
     @Test fun todayAPageHasItsAddressShareAndTheTabs() {
         val sheet = today(article.copy(isForeignLanguage = true, hasDownloads = true, canGoForward = true))
         assertEquals(listOf("Back", "Forward", "CopyLink", "Reload"), sheet.head())
-        assertEquals("Share", sheet.tiles())
+        assertEquals("Find Share", sheet.tiles())
         assertEquals(listOf("Favorite ReadLater", "SiteSettings", "NewTab AllTabs", "History ReadingList Favorites Settings"), sheet.said())
         assertEquals(false, sheet.isEmpty)
     }

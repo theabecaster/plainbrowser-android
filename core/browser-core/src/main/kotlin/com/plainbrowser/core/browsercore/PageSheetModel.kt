@@ -15,7 +15,7 @@ enum class PageSheetItem(val id: String, val waitsFor: String? = null) {
     Reload("menu.reload"),
     Stop("menu.stop"),
 
-    Find("menu.find", "02 7.14"),
+    Find("menu.find"),
     Reader("menu.reader", "02 7.11"),
     Summarize("menu.summarize", "02 7.23"),
     Translate("menu.translate", "02 7.22"),

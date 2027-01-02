@@ -159,6 +159,12 @@ class CaptureTests {
             device.setCompressedLayoutHierarchy(true)
             check(device.wait(Until.gone(By.res(ID, "browserMore")), IsolatedApp.waitMs)) { "the sheet did not open" }
             picture("more")
+            checkNotNull(device.findObject(By.res(PageSheetItem.Find.id))) { "no Find on Page in the sheet" }.click()
+            val field = checkNotNull(device.wait(Until.findObject(By.res(ID, "findField")), IsolatedApp.waitMs)) { "Find on Page did not open" }
+            checkNotNull(IsolatedApp.waitFor { true.takeIf { isKeyboardUp() } }) { "the keyboard did not come with Find on Page" }
+            field.text = "paragraph"
+            check(device.wait(Until.hasObject(By.res(ID, "findNext").enabled(true)), IsolatedApp.waitMs)) { "nothing was found" }
+            picture("find")
         }
     }
 

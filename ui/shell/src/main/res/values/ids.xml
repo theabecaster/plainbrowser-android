@@ -18,6 +18,13 @@
     <item name="didYouMeanSearch" type="id" />
     <item name="didYouMeanReload" type="id" />
     <item name="fieldClear" type="id" />
+    <item name="findBar" type="id" />
+    <item name="findClear" type="id" />
+    <item name="findClose" type="id" />
+    <item name="findCount" type="id" />
+    <item name="findField" type="id" />
+    <item name="findNext" type="id" />
+    <item name="findPrevious" type="id" />
     <item name="fieldCopy" type="id" />
     <item name="pageAppearanceSuggestion" type="id" />
     <item name="pageAppearanceNoThanks" type="id" />

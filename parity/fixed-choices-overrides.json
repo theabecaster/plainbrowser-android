@@ -9,6 +9,8 @@
   "trackerRuleRegexCacheLimit": "No expression is kept: AddressExpression is built again for each load, 0.02 ms for the 55 rules of the host with the most."
  },
  "Android only": {
+  "findSaidAfter": "Find on Page's bar is the system's own on iOS.",
+  "findWaitsForKeyboard": "Find on Page's bar is the system's own on iOS.",
   "paperHapticSoft": "Of the paper fold into private, which the ink replaces. It goes with the last of the fold.",
   "paperHapticCrisp": "Of the paper fold into private, which the ink replaces. It goes with the last of the fold.",
   "introCornerFade": "Of the opening of the first run that the circle out of the logo replaces. It goes with that change.",

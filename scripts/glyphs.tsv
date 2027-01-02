@@ -137,3 +137,5 @@ website	globe	language	-	-	678	44	-
 appearance	paintpalette	own(palette)	-	-	800	56	-
 about	info.circle	own(letter_i)	-	-	678	56	-
 leaves	arrow.up.right	arrow_outward	-	-	491	58	-
+# Find on Page's bar, which is the system's own on the iPhone. Next is expand's.
+findPrevious	chevron.up	own(up)	-	-	576	60	-

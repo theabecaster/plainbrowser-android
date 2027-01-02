@@ -1,12 +1,12 @@
 package com.plainbrowser.ui.designsystem
 
 /**
- * The sheet's way with one move of the keyboard, in pixels. The bars' own moves run beside it and say the same things of themselves, so only what the
+ * The way of a sheet or a bar with one move of the keyboard, in pixels. The bars' own moves run beside it and say the same things of themselves, so only what the
  * keyboard's says counts. A second move of the keyboard takes the place of the first, whose end may come later.
  *
  * @param Move what the system calls a move
  */
-internal class KeyboardMove<Move : Any> {
+class KeyboardMove<Move : Any> {
     private var move: Move? = null
     private var from = 0f
     private var to = 0f

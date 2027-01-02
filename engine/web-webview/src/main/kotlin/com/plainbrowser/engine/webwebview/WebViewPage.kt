@@ -63,6 +63,7 @@ import com.plainbrowser.engine.web.EngineViewEvents
 import com.plainbrowser.engine.web.FileAddresses
 import com.plainbrowser.engine.web.FormAnswers
 import com.plainbrowser.engine.web.FormRecord
+import com.plainbrowser.engine.web.Found
 import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.HttpsTry
 import com.plainbrowser.engine.web.LeadingLoad
@@ -186,6 +187,7 @@ class WebViewPage internal constructor(
             return super.dispatchKeyEvent(event)
         }
     }.also(give)
+    private val search = WebViewSearch(web)
     private val presses = PagePresses(web) { if (!isOver) events.pressed(it) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val loads = PageLoads<Navigation, Page>()
@@ -870,9 +872,12 @@ class WebViewPage internal constructor(
 
     private fun entriesOf(list: WebBackForwardList) = List(list.size) { n -> list.getItemAtIndex(n).run { PageHistory.Entry(title.orEmpty(), url.orEmpty()) } }
 
+    override fun find(found: (Found?) -> Unit, ended: () -> Unit) = search.finds.open(found, ended)
+
     override fun close() {
         if (isOver) return
         isOver = true
+        search.finds.pageHasGone()
         wishes.over()
         decisions.close()
         trackers.close()
@@ -990,6 +995,7 @@ class WebViewPage internal constructor(
                     isKeptsPageIn = true
                     keptHasRun()
                 }
+                search.finds.pageHasGone()
                 events.pageHasGone(isErrorPage = navigation.didCommitErrorPage())
             }
             val isNews = loads.isNews(navigation)

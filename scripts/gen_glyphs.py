@@ -470,6 +470,10 @@ def down(line):
     return [("M195,345L480,625L765,345", line, None)]
 
 
+def up(line):
+    return [("M195,615L480,335L765,615", line, None)]
+
+
 def up_down():
     """An angle that points up over one that points down: the row opens a menu."""
     return [("M321,383L480,232L639,383M321,577L480,728L639,577", LINE, None)]
@@ -614,7 +618,7 @@ SIGNS = {
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "fieldglass": lambda _: fieldglass(), "gear": lambda _: gear(),
     "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
-    "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down,
+    "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down, "up": up,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(), "letter_i": lambda _: letter_i(),
     "pin": lambda _: needle(False), "pin_full": lambda _: needle(True), "pin_off": lambda _: slashed(needle(False)), "banner": lambda _: banner(),

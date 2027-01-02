@@ -324,6 +324,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         pool.load(this, address, isPersons = true)
     }
     internal fun source() = pool.viewOf(this)?.source()?.run { PageSource(address, userAgent, pool.cookiesOf(this@EngineTab, cookies)) }
+
+    /** Null: it has no page to search. */
+    fun find(found: (Found?) -> Unit, ended: () -> Unit): PageFind? = pool.viewOf(this)?.find(found, ended)
     fun stop() {
         goesOn()
         pool.stop(this)

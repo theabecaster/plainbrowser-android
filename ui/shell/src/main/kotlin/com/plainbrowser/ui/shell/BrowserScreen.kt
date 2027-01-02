@@ -62,6 +62,8 @@ import com.plainbrowser.core.signposts.Interval
 import com.plainbrowser.core.signposts.OpenIntervals
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.engine.web.Found
+import com.plainbrowser.engine.web.PageFind
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.ui.designsystem.BarButton
 import com.plainbrowser.ui.designsystem.Cover
@@ -145,6 +147,9 @@ interface BrowserActions {
 
     /** The pages that the one on screen can go back or forward to, nearest first. It may be fewer than there are, or none. */
     fun history(forward: Boolean): List<PageStep>
+
+    /** Begins Find on Page in the page on screen, as [com.plainbrowser.engine.web.EngineTab.find]. Null: nothing there can be searched. */
+    fun find(found: (Found?) -> Unit, ended: () -> Unit): PageFind? = null
 }
 
 /**
@@ -187,6 +192,8 @@ class BrowserScreen(
     private var insets = Edges()
     /** What the keyboard takes of the window's end, in pixels. */
     private var keyboard = 0
+    /** Also where it floats, and takes no room. */
+    private var hasKeyboard = false
     /** What the search's rows end over. */
     private var underRows = 0
 
@@ -398,15 +405,17 @@ class BrowserScreen(
             isPrivate = context.isPrivateLook,
             // Under a finger the bar comes back below the search, in the shape that it has by now.
             isEditing = isFieldOpen && !isHeld,
+            isFindOpen = find.isOpen,
             isNarrowWindow = width > 0 && (room.clear?.width() ?: width) / density < FixedChoices.phoneBarForwardMinWidth,
             usesAssistiveTech = assistive.isTouchExplorationEnabled,
         )
         val rules = ControlRules(now)
         this.rules = rules
+        find.bar?.isOverDark = isPageDark
         val tabs = now.others + (if (rules.standsForNoTab) 0 else 1)
         if (!rules.barShown) {
-            // It rides up with the pill first, as it was.
-            if (way.value == 1.0) bar.visibility = INVISIBLE
+            // It rides up with the pill first, as it was, or fades for Find.
+            if (way.value == 1.0 || find.isAlone) bar.visibility = INVISIBLE
             dropLabel()
             return
         }
@@ -549,8 +558,10 @@ class BrowserScreen(
             bars.top, bars.left, bars.right,
             insets.atTheBottom(density),
         )
-        // The keyboard tells of itself here too, and nothing may be laid out while the search moves.
-        if (this.insets != was) requestLayout()
+        hasKeyboard = insets.isVisible(WindowInsets.Type.ime())
+        find.told(keyboard, hasKeyboard)
+        // The keyboard tells of itself here too, and nothing may be laid out while the search moves. Find's bar stands on the keyboard.
+        if (this.insets != was || find.bar?.visibility == VISIBLE) requestLayout()
         // The sheet asks for itself.
         return super.onApplyWindowInsets(insets)
     }
@@ -575,6 +586,12 @@ class BrowserScreen(
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM
             bottomMargin = height - barBottom(height)
+        }
+        (find.bar?.layoutParams as LayoutParams?)?.run {
+            gravity = Gravity.BOTTOM or Gravity.LEFT
+            this.width = room.width - room.left - room.right
+            leftMargin = room.left
+            bottomMargin = height - overKeyboard(height, keyboard)
         }
         (field?.layoutParams as LayoutParams?)?.run {
             val side = (Spacing.m * density).roundToInt()
@@ -635,7 +652,10 @@ class BrowserScreen(
     /** The window's folds as the system tells them. What stands beside one goes to its place at once, and nothing glides. */
     fun folds(folds: List<LayoutFold>) = reader.folds(folds)
 
-    private fun pagesHeight(height: Int) = maxOf(0, barBottom(height) - barHeight - (Spacing.s * density).roundToInt() - insets.top)
+    /** Where the bar of the page or Find's ends. */
+    private fun overKeyboard(height: Int, keyboard: Int) = if (keyboard == 0) barBottom(height) else minOf(barBottom(height), height - keyboard - (Spacing.m * density).roundToInt())
+
+    private fun pagesHeight(height: Int) = maxOf(0, overKeyboard(height, find.keyboard) - barHeight - (Spacing.s * density).roundToInt() - insets.top)
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -652,6 +672,7 @@ class BrowserScreen(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         leftAlone(animates = false)
+        find.finish()
         // Another screen of the window took its place, and asks anew.
         if (isFieldOpen) source?.closed()
         // The window knows its open covers, and would hold this screen with them.
@@ -713,10 +734,17 @@ class BrowserScreen(
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean = pull.isOn.also { if (it) pull.handles(event) } || isLabelHeld.also { if (it && !isFingerSpent) labels(event) } || super.onTouchEvent(event)
 
-    private fun labels(event: MotionEvent) = (isSheetOpen || isBarFree) && largeLabel.touch(event, ::nameAt)
+    private fun labels(event: MotionEvent) = (isSheetOpen || isBarFree || isFindFree) && largeLabel.touch(event, ::nameAt)
 
     private val isBarFree get() = bar.visibility == VISIBLE && !hasCover
-    private fun nameAt(x: Float, y: Float) = if (isMenuOpen) null else if (isSheetOpen) sheetNow?.labelled(x, y) else if (isBarFree) bar.labelled(x - bar.left, y - bar.top) else null
+    private val isFindFree get() = find.isOpen && !hasCover
+    private fun nameAt(x: Float, y: Float) = when {
+        isMenuOpen -> null
+        isSheetOpen -> sheetNow?.labelled(x, y)
+        isFindFree -> find.bar?.let { it.labelledAt(x - it.x, y - it.y) }
+        isBarFree -> bar.labelled(x - bar.left, y - bar.top)
+        else -> null
+    }
 
     /** What shows goes, and the rest of the finger's way is nobody's. What waits for the end of a hold never comes. */
     private fun dropLabel() {
@@ -996,6 +1024,7 @@ class BrowserScreen(
 
     /** Under an open sheet too: it lies over the field, and has the keys until it goes. */
     private fun openField(with: FieldText, isHandedOver: Boolean = false, comesBack: Boolean = false, isFresh: Boolean = false) {
+        find.finish()
         // What still leaves would lie over the field, and Android gives the keys to no view under it.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         if (!isSheetOpen && !isHandedOver) sheetNow?.end()
@@ -1103,6 +1132,7 @@ class BrowserScreen(
             field = value
             lookAtReminder()
             if (!value) return nextToast()
+            find.finish()
             if (lazyToast.isInitialized()) toast.hide(animated = false)
             hideSuggestion()
         }
@@ -1129,8 +1159,32 @@ class BrowserScreen(
         if (!lazyToast.isInitialized() || height == 0) return
         val side = (Spacing.m * density).roundToInt()
         val pill = bar.top + bar.pill.top
-        toast.setRoom(room.left + side, width - room.right - side, if (field?.visibility == VISIBLE) minOf(pill, height - keyboard) else pill)
+        toast.setRoom(room.left + side, width - room.right - side, if (find.isOpen) find.bar!!.top else if (field?.visibility == VISIBLE) minOf(pill, height - keyboard) else pill)
     }
+
+    // --- Find on Page ---
+
+    private val find: FindOnPage = FindOnPage(this, object : FindHost {
+        override fun begin(found: (Found?) -> Unit, ended: () -> Unit): PageFind? = actions.find(found, ended)
+        override val address get() = page.address
+        // Under what may lie over the pages: a toast, a sheet.
+        override fun add(bar: FindBar) = addView(bar, indexOfChild(field ?: this@BrowserScreen.bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        override fun changed() {
+            bar.takesTouches = !isFindOpen
+            apply()
+            coversChanged()
+            requestLayout()
+        }
+        override fun fadeBars(share: Float) = bar.ride(0f, share.toDouble(), share.toDouble(), comesBack = false)
+        override fun arrived() = apply()
+        override fun layOut() = requestLayout()
+        override fun passKeysOn() = keys.passOn(::takeKeys)
+    })
+
+    val isFindOpen get() = find.isOpen
+
+    /** Another tab is there, or something else took the page's place. */
+    fun endFind() = find.close()
 
     // --- The suggestion of a page appearance ---
 
@@ -1318,6 +1372,7 @@ class BrowserScreen(
         // Else it would lie over the sheet.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         dropLabel()
+        find.close()
         if (!sheet.isOpen) sheetOpening = nextOpening()
         sheet.open()
         // Made before the sheet, it would lie under it.
@@ -1417,6 +1472,7 @@ class BrowserScreen(
                 PageSheetItem.Forward -> close(actions::forward)
                 PageSheetItem.Reload -> close(actions::reload)
                 PageSheetItem.Stop -> close(actions::stop)
+                PageSheetItem.Find -> close { find.open(nextOpening(), keyboard, hasKeyboard) }
                 PageSheetItem.Share -> shown?.page.let { held -> close { held?.let(actions::share) } }
                 PageSheetItem.NewTab -> close(actions::newTab)
                 PageSheetItem.AllTabs -> close(actions::showAllTabs)
@@ -1517,6 +1573,7 @@ class BrowserScreen(
         feature?.then = null
         dropLabel()
         leaveField()
+        find.finish()
         if (!isSheetShown && !isMenuShown) return then()
         whenClear.add(then)
         if (isMenuShown) lazyMenu.value.close()
@@ -1537,6 +1594,7 @@ class BrowserScreen(
         menu = if (isLabelShown) labelOpening else menuOpening.takeIf { isMenuShown },
         sheet = sheetOpening?.takeIf { isSheetShown }?.let { BackPages(it, feature?.deeper?.depth ?: 0, feature?.moves ?: 0) },
         search = fieldOpening.takeIf { isFieldOpen },
+        find = find.opening,
     )
 
     /** The finger holds Back, [progress] of the way. */
@@ -1569,6 +1627,7 @@ class BrowserScreen(
         // One is on its way out, and was meant.
         isMenuShown || isSheetShown -> true
         isFieldOpen -> true.also { dismiss(SearchSheet.Dismissal.Back) }
+        find.isOpen -> true.also { find.close() }
         else -> false
     }
 
@@ -1581,6 +1640,7 @@ class BrowserScreen(
             val _ = field?.text?.requestFocus()
             return
         }
+        if (find.isOpen) return find.takeKeys()
         val holder = findFocus()
         if (holder == null || !holder.isShown || sheetNow?.let { isIn(holder, it) } == true) requestFocus()
     }
@@ -1603,9 +1663,9 @@ class BrowserScreen(
             return true
         }
         if (super.dispatchKeyEvent(event)) return true
-        // The field answers for itself; the search's handle has nobody else.
-        if (!isFieldOpen || isSheetOpen) return false
-        if (isUp) dismiss(SearchSheet.Dismissal.Escape)
+        // The fields answer for themselves; the search's handle, and the page under Find, have nobody else.
+        if (isSheetOpen || !isFieldOpen && !find.isOpen) return false
+        if (isUp) if (isFieldOpen) dismiss(SearchSheet.Dismissal.Escape) else find.close()
         return true
     }
 

@@ -516,3 +516,9 @@ val FixedChoices.downloadProgressPause get() = 500.milliseconds
 
 /** Plain is AGPL-3.0, so its source is always one tap away: this app's own. */
 val FixedChoices.sourceURL get() = "https://github.com/theabecaster/plainbrowser-android"
+
+/** TalkBack says how many matches there are once the count has rested this long, and not at each letter. */
+val FixedChoices.findSaidAfter get() = 1.seconds
+
+/** The words of before are sought once the keyboard stands, for the match has to be over it. Where none comes, a keyboard on the desk for one, after this. */
+val FixedChoices.findWaitsForKeyboard get() = 500.milliseconds

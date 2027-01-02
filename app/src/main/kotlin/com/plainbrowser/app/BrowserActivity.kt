@@ -83,6 +83,7 @@ import com.plainbrowser.core.storage.addressBarCandidates
 import com.plainbrowser.core.storage.readAddressSearchAhead
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineTrouble
+import com.plainbrowser.engine.web.Found
 import com.plainbrowser.engine.web.PageFailure
 import com.plainbrowser.engine.web.PageSecurity
 import com.plainbrowser.engine.web.PopupNotice
@@ -817,6 +818,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val isAnother = tab !== watched
         // A choice that the window before this one had no time for.
         if (isAnother) tab?.reloadOwed()
+        if (isAnother) screen.endFind()
         // First: what waited for this window goes on at once, and may have something to say in it.
         watched = tab
         engines?.show(shown)
@@ -1084,6 +1086,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             val tab = watched ?: return emptyList()
             return tab.historySteps(forward).map { step -> PageStep(step.title, step.address, step.offset) { if (tab === watched) tab.go(step) } }
         }
+        override fun find(found: (Found?) -> Unit, ended: () -> Unit) = watched?.find(found, ended)
         override fun stop() { watched?.stop() }
         override fun previousTab() = step(-1)
         override fun nextTab() = step(1)
