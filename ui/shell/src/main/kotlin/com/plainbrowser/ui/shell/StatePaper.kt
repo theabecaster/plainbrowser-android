@@ -30,6 +30,9 @@ abstract class StatePaper(context: Context) : ScrollView(context) {
 
     protected open fun leftBelowChanged() = Unit
 
+    /** False: it stays as it is under the keyboard. */
+    protected open val givesWayToKeyboard get() = true
+
     /** Where the words stand, in this view: the side of a fold that the bar is on. The paper fills all of it. Null: everywhere. */
     var clearPart: Rect? = null
         set(value) {
@@ -58,6 +61,7 @@ abstract class StatePaper(context: Context) : ScrollView(context) {
     }
 
     private fun makeRoom() {
+        if (!givesWayToKeyboard) return
         val place = IntArray(2).also(::getLocationInWindow)
         val outside = rootView.height - place[1] - height
         val left = if (keyboard == 0) Int.MAX_VALUE else maxOf(0, outside - keyboard)

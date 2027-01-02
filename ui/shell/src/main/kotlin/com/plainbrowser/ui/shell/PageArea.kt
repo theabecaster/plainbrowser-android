@@ -16,6 +16,7 @@ import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.widget.Space
+import com.plainbrowser.core.browsercore.StartShortcut
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
 import com.plainbrowser.engine.web.PageFrames
@@ -93,7 +94,18 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         set(value) {
             field = value
             (state as? PageStateView)?.below = value
+            start?.below = value
         }
+
+    /** Where the window begins and ends, seen from this view, in pixels. */
+    var window: IntRange? = null
+        set(value) {
+            field = value
+            start?.window = value
+        }
+
+    /** Something else stands over all panes, or nothing any more. */
+    var stateChanged: (() -> Unit)? = null
 
     /** So much of the pages' lower edge lies under the phone's line and the strip that brings the bar back, in pixels. A page that asks for the safe area leaves it free. */
     var covered = 0
@@ -139,6 +151,17 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** Over all panes: why no page can be shown. Null: one can. */
     fun say(state: PageStateView.State?) = if (state == null) putState(null) else ((this.state as? PageStateView) ?: PageStateView(context).also { it.below = belowPages; putState(it) }).show(state)
 
+    /** The start page, while the tab has no page. */
+    val start get() = state as? StartPage
+
+    fun start(content: StartPage.Content, search: () -> Unit, pressed: (StartShortcut) -> Unit) {
+        val page = start ?: StartPage(context).also { it.below = belowPages }
+        page.search = search
+        page.pressed = pressed
+        page.show(content)
+        if (page !== state) putState(page)
+    }
+
     /** In its place: the sites that a typed address may have meant. They fade in over the paper of before, with less movement too: nothing moves. */
     fun offer(content: DidYouMeanView.Content) {
         (state as? DidYouMeanView)?.let { return it.show(content) }
@@ -166,6 +189,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         stateCover = null
         state?.let(::removeView)
         state = view
+        stateChanged?.invoke()
         if (view == null) return
         view.clearPart = clearPart
         addView(view, InPane(ALL))

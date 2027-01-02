@@ -20,6 +20,7 @@ REGIONS, PLAN, RULES, SCAN = "Regions.kt", "AutoFillPlan.kt", "AutoFillRules.kt"
 TITLE, GUARD, TITLES = "TitleShortener.kt", "ShortTitleGuard.kt", "ShortTitles.kt"
 ICONS, IP, COUNTDOWN, ASKS = "FaviconRules.kt", "IpAddress.kt", "CountdownWording.kt", "DefaultBrowserAsks.kt"
 TEXT, NUMBERS = "SwiftText.kt", "WholeNumbers.kt"
+MAKING, HELD = "StartMaking.kt", "HeldSearch.kt"
 
 # Name, file, the line as it is, the line broken.
 BREAKS = [
@@ -262,6 +263,21 @@ BREAKS = [
     ("reminder: a clock set back makes the day of meeting later", ASKS, "minOf(metAt, now)", "metAt"),
     ("reminder: hours, not days of the calendar", ASKS, ".toLocalDate().plusDays(days.toLong()).atStartOfDay(zone)", ".plusDays(days.toLong())"),
     ("reminder: lost dates ask after the shorter wait", ASKS, "DefaultBrowserAsks(metAt = now, ended = 1)", "DefaultBrowserAsks(metAt = now)"),
+    # A new tab's start screen
+    ("start: made where nothing may move", MAKING, "!canPlay || pours", "pours"),
+    ("start: made under the other mode's ink", MAKING, "!canPlay || pours", "!canPlay"),
+    ("start: made for each tab in a row", MAKING, "sinceLast != null && sinceLast < FixedChoices.startMakingRest", "false"),
+    ("start: the rest lasts a moment longer", MAKING, "sinceLast < FixedChoices", "sinceLast <= FixedChoices"),
+    ("start: made under a card that covers it", MAKING, "if (searchCoversIt) Plain else MadeThenSearch", "MadeThenSearch"),
+    ("start: plain after the last tab", MAKING, "door == Door.LastTabClosed -> Made\n", ""),
+    ("start: made for a launch", MAKING, "else -> Plain\n", "else -> Made\n"),
+    ("start: the search does not wait for the first frame", HELD, "= waitsForFrame || ", "= "),
+    ("start: the search waits a moment longer", HELD, "now < it", "now <= it"),
+    ("start: the search comes with the frame", HELD, "now + FixedChoices.newTabSheetDelay", "now"),
+    ("start: every frame begins the wait again", HELD, "        waitsForFrame = false\n        return", "        return"),
+    ("start: a frame holds back what was asked for", HELD, "if (!waitsForFrame) return null", ""),
+    ("start: a tap brings it twice", HELD, "isWaiting(now).also {\n        waitsForFrame = false\n        notBefore = null", "isWaiting(now).also {\n        waitsForFrame = false"),
+    ("start: a key before the first frame is lost", HELD, "isWaiting(now).also {\n        waitsForFrame = false\n", "isWaiting(now).also {\n"),
 ]
 
 TRACE = "SmallRulesTraceTests"
@@ -274,6 +290,7 @@ TESTS = {
     FIELD: AUTOFILL, CLASSIFIER: AUTOFILL, CARD: AUTOFILL, ADDRESS: AUTOFILL, REGIONS: AUTOFILL, PLAN: AUTOFILL, RULES: AUTOFILL, SCAN: AUTOFILL,
     TITLE: SHORT, GUARD: SHORT, TITLES: SHORT, ICONS: ["FaviconRulesTests", TRACE], IP: ["FaviconRulesTests", TRACE],
     TEXT: AUTOFILL + LISTENING, NUMBERS: AUTOFILL, COUNTDOWN: ["CountdownWordingTests"], ASKS: ["DefaultBrowserAsksTests"],
+    MAKING: ["StartMakingTests"], HELD: ["HeldSearchTests"],
 }
 
 if __name__ == "__main__":

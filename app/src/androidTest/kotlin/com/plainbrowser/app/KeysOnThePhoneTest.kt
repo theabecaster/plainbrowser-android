@@ -8,12 +8,16 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Who gets the keys of a keyboard (docs/plan/02, WE-001). They are sent as a keyboard sends them, to the window in front. The frame in which a page leaves is in [PagesOnThePhoneTest]. */
 @RunWith(AndroidJUnit4::class)
 class KeysOnThePhoneTest : PagesTest() {
+    /** The first window of a process opens to the search, which has the keys. */
+    @Before fun atThePages() = first.clearForPage()
+
     private fun press(waits: Boolean = true) {
         checkOursInFront()
         // A key without a time is an old one to Android, which drops it.

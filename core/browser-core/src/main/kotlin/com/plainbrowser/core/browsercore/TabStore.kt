@@ -1684,7 +1684,8 @@ class TabStore(
      * A tab with nothing in it and nothing on its way: no address, no load waiting, and nothing in its engine tab the store has not heard of yet
      * ([holdsContent]).
      */
-    private fun isUntouchedEmpty(id: TabID): Boolean {
+    fun isUntouchedEmpty(id: TabID): Boolean {
+        checkOwner()
         val entry = entriesByID[id] ?: return false
         return entry.url == null && !isLoadWaiting(id) && !holdsContent(id)
     }

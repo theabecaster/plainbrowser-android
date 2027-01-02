@@ -38,6 +38,7 @@ import com.plainbrowser.core.browsercore.FirstFrame
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
+import com.plainbrowser.core.browsercore.HeldSearch
 import com.plainbrowser.core.browsercore.HistoryMenus
 import com.plainbrowser.core.browsercore.HistoryReach
 import com.plainbrowser.core.browsercore.HistoryRow
@@ -62,6 +63,7 @@ import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SearchSheetGeometry
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
+import com.plainbrowser.core.browsercore.StartMaking
 import com.plainbrowser.core.browsercore.StatusSigns
 import com.plainbrowser.core.browsercore.WindowFacts
 import com.plainbrowser.core.browsercore.WindowValues
@@ -84,6 +86,7 @@ import com.plainbrowser.ui.designsystem.Menu
 import com.plainbrowser.ui.designsystem.MenuItem
 import com.plainbrowser.ui.designsystem.MenuSection
 import com.plainbrowser.ui.designsystem.Motion
+import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.Palette
 import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.PaperToastView
@@ -110,6 +113,8 @@ import java.util.UUID
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** What the person asks for in the bar. The window does it. */
@@ -305,10 +310,15 @@ class BrowserScreen(
         pages.covered = covered
         pages.measure(MeasureSpec.makeMeasureSpec(pages.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(high, MeasureSpec.EXACTLY))
         pages.layout(pages.left, pages.top, pages.right, pages.top + high)
+        redrawLight()
     }
+
+    /** It ends where the pages begin, and they have a new place. */
+    private fun redrawLight() { if (startLight.visibility == VISIBLE) startLight.invalidate() }
 
     /** What the signs of the status bar stand on: it belongs to the page, which begins under it. */
     private val strip = View(context).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private val startLight = StartLightAround(context, pages)
     private var look = Look.of(context)
     private var phonesLook = Look.ofPhone(context)
 
@@ -478,6 +488,8 @@ class BrowserScreen(
         Paper.applyTo(this)
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, 0))
         addView(foot, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
+        addView(startLight, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        pages.stateChanged = { startLight.visibility = if (pages.start == null) GONE else VISIBLE }
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         pages.finger = ::fingerOnPage
         addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
@@ -532,6 +544,9 @@ class BrowserScreen(
         )
         val rules = ControlRules(now)
         this.rules = rules
+        // Its start page has gone: nothing is left to be seen before the search.
+        if (!rules.isStart) bringSearch()
+        tellStart()
         travel.rules(rules.chromeMayHide, assists = now.usesAssistiveTech, mayMove = !now.isFindOpen)
         find.bar?.isOverDark = isPageDark
         val tabs = now.others + (if (rules.standsForNoTab) 0 else 1)
@@ -732,6 +747,7 @@ class BrowserScreen(
         (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight)
         pages.belowPages = belowPages(height)
         pages.covered = covered
+        pages.window = -insets.top..height - insets.top
         pages.clearPart = room.clear?.let { Rect(it).apply { offset(-insets.left, -insets.top) } }
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM
@@ -752,6 +768,7 @@ class BrowserScreen(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        redrawLight()
         field?.let { search?.place(searchTop(height), it.bottom, searchLeft, searchRight) }
         show(way.value)
         placeToast()
@@ -910,8 +927,13 @@ class BrowserScreen(
     // --- The field ---
 
     private inner class FieldActions : AddressFieldActions {
-        override fun typed(text: String) = find(text)
+        override fun typed(text: String) {
+            bringSearch()
+            find(text)
+        }
+
         override fun entered(text: String) {
+            bringSearch()
             dictation?.stop()
             if (actions.goTo(text)) closeField()
         }
@@ -1034,7 +1056,45 @@ class BrowserScreen(
         if (isSearchWhole || search?.rows?.isEmpty != true) showUntyped()
     }
 
-    private fun showUntyped() { search?.rows?.show(source?.untyped.orEmpty(), source?.favorites.orEmpty()) }
+    private fun showUntyped() {
+        search?.rows?.show(source?.untyped.orEmpty(), source?.favorites.orEmpty())
+    }
+
+    // --- The start page under it ---
+
+    /** A new tab's start page is seen first, then the search comes over it. The field has the keys from the beginning. */
+    private val heldSearch = HeldSearch()
+    private var lastMade: Duration? = null
+    private fun now() = System.nanoTime().nanoseconds
+    /** The finger that asked for the search does nothing else. */
+    private var isFingerForSearch = false
+
+    /** The pages have another start page, or none. */
+    fun startChanged() = tellStart(animated = false)
+
+    private fun tellStart(animated: Boolean = true) {
+        val start = pages.start ?: return
+        val isSearched = isFieldOpen && !heldSearch.isWaiting(now())
+        start.isFieldOpen = isSearched
+        // Before typing the search has rows too, or the line that says where they will be.
+        start.setReceded(isSearched && ControlRules(state.copy(isEditing = true, showsFocusRows = true)).startScreenRecedes, animated)
+    }
+
+    private fun makesStart(door: StartMaking.Door, pours: Boolean): Boolean {
+        // One that still leaves comes back at once.
+        val canPlay = firstFrame.isDrawn && pages.start != null && !isFieldOpen && field?.visibility != VISIBLE && !isSheetShown && !isUnderGallery && !assistive.isTouchExplorationEnabled && MotionPolicy.playsPaper(context)
+        val making = StartMaking.decide(door, canPlay, searchCoversIt = state.usesTopBar, pours, lastMade?.let { now() - it })
+        if (making != StartMaking.Plain) lastMade = now()
+        return making == StartMaking.MadeThenSearch
+    }
+
+    /** @return whether it still waited */
+    private fun bringSearch(): Boolean {
+        if (!heldSearch.bring(now())) return false
+        way.release()
+        tellStart()
+        return true
+    }
 
     /** Edit Favorites, for the strip that was held. */
     private fun openFavoritesMenu(strip: View) {
@@ -1113,7 +1173,7 @@ class BrowserScreen(
     }
 
     /** @param speed of the finger that let go, in ways a second, and [since] when it last moved ([SpringDriver.animate]) */
-    private fun go(to: Morph, animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE) {
+    private fun go(to: Morph, animates: Boolean = true, speed: Double = Double.NaN, since: Long = Long.MIN_VALUE, waits: Boolean = false) {
         endMorph(Morph.Turned)
         val field = field ?: return
         if (to == Morph.Open) field.rim.comes() else field.rim.leaves(way.value)
@@ -1125,12 +1185,21 @@ class BrowserScreen(
             return arrived(to)
         }
         morph = Signposter.begin(Signposts.searchSheetMorph)
-        moveOrCrossfade { way.animate(end, stage, velocity = speed, since = since, fromFirstFrame = !way.isRunning && speed.isNaN(), completion = { arrived(to) }) { show(it) } }
+        moveOrCrossfade {
+            way.animate(end, stage, velocity = speed, since = since, fromFirstFrame = !waits && !way.isRunning && speed.isNaN(), held = waits, completion = { arrived(to) }) {
+                show(it)
+                // The first frame that shows the start page.
+                if (heldSearch.made(now()) != null) way.release(FixedChoices.newTabSheetDelay.inWholeNanoseconds)
+                if (waits && it > 0 && pages.start?.isFieldOpen == false) tellStart()
+            }
+        }
     }
 
     private fun arrived(at: Morph) {
         endMorph(at)
         if (at == Morph.Open) {
+            // One that could not move never waited.
+            if (heldSearch.bring(now())) tellStart()
             isSearchWhole = true
             followDictation()
             untypedChanged()
@@ -1164,6 +1233,7 @@ class BrowserScreen(
 
     private fun take() {
         if (isHeld) return
+        val _ = heldSearch.bring(now())
         endMorph(Morph.Grabbed)
         heldFrom = way.stop()
         field?.rim?.leaves(heldFrom, isHeld = true)
@@ -1240,7 +1310,7 @@ class BrowserScreen(
     }
 
     /** Asked for by the person or a launch: a menu gives way to it, a sheet does not. */
-    private fun openField(isHandedOver: Boolean = false) {
+    private fun openField(isHandedOver: Boolean = false, waits: Boolean = false) {
         if (isSheetOpen) return
         // What waits to come back is what they had typed: it would come over what they type now.
         val before = values.address
@@ -1248,11 +1318,11 @@ class BrowserScreen(
         // A launch's search whose view went and never came back is over.
         if (!isFieldOpen && before == null) values.isFreshSearch = false
         val own = page.query ?: page.address.orEmpty()
-        openField(before ?: FieldText(own, 0, own.length), isHandedOver, comesBack = before != null)
+        openField(before ?: FieldText(own, 0, own.length), isHandedOver, comesBack = before != null, waits = waits && before == null)
     }
 
     /** Under an open sheet too: it lies over the field, and has the keys until it goes. */
-    private fun openField(with: FieldText, isHandedOver: Boolean = false, comesBack: Boolean = false, isFresh: Boolean = false) {
+    private fun openField(with: FieldText, isHandedOver: Boolean = false, comesBack: Boolean = false, isFresh: Boolean = false, waits: Boolean = false) {
         find.finish()
         // What still leaves would lie over the field, and Android gives the keys to no view under it.
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
@@ -1272,6 +1342,8 @@ class BrowserScreen(
             addView(it, indexOfChild(bar) + 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         val opens = !isFieldOpen
+        // First: the start page asks about it as soon as the field is open.
+        if (opens && waits) heldSearch.hold()
         isFieldOpen = true
         if (opens && keyboard == 0) rising = intervals.begin(Signposts.urlBarKeyboardStart)
         field.isLeaving = false
@@ -1301,7 +1373,7 @@ class BrowserScreen(
         // It would lie over the rows. One that stays comes back at the close.
         if (opens && lazyToast.isInitialized()) toast.hide(animated = true)
         // Under a sheet nobody sees the way, and a launch shows no page on it.
-        if (opens) go(Morph.Open, animates = !isSheetOpen && !isFresh)
+        if (opens) go(Morph.Open, animates = !isSheetOpen && !isFresh, waits = waits)
         if (isSheetOpen) return
         field.text.requestFocus()
         owed.ask()
@@ -1341,6 +1413,7 @@ class BrowserScreen(
         if (field.hasFocus()) requestFocus()
         isFieldOpen = false
         isSearchWhole = false
+        val _ = heldSearch.bring(now())
         field.isLeaving = true
         isChildrenDrawingOrderEnabled = true
         search?.takesTouches = false
@@ -1359,6 +1432,8 @@ class BrowserScreen(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) isFingerForSearch = bringSearch()
+        if (isFingerForSearch) return true
         val isTaken = super.dispatchTouchEvent(event)
         // After the label has pressed what the finger lifted from.
         if (isBarHeld && (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)) {
@@ -1388,6 +1463,7 @@ class BrowserScreen(
             if (field == value) return
             field = value
             lookAtReminder()
+            if (value) bringSearch()
             dictation?.lookAtStop()
             if (!value) return nextToast()
             find.finish()
@@ -1506,10 +1582,14 @@ class BrowserScreen(
     /**
      * Opens the field as a tap on the pill does. Not over a sheet of theirs that waits to come back: the field would stand under it, asked for by nobody.
      *
+     * @param door how the start page came that is now under it. A new tab's is seen first
+     * @param pours the window changes its mode meanwhile
      * @return whether the field is open
      */
-    fun focusField(): Boolean {
-        if (!isFieldOpen && waiting == null) openField()
+    fun focusField(door: StartMaking.Door = StartMaking.Door.Other, pours: Boolean = false): Boolean {
+        // Tabs opened in a row do not wait for each other's search.
+        bringSearch()
+        if (!isFieldOpen && waiting == null) openField(waits = makesStart(door, pours))
         return isFieldOpen
     }
 

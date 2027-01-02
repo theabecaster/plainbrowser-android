@@ -36,5 +36,15 @@
     <item name="searchClose" type="id" />
     <item name="searchFavorites" type="id" />
     <item name="searchRows" type="id" />
+    <item name="startImport" type="id" />
+    <item name="startMark" type="id" />
+    <item name="startPage" type="id" />
+    <item name="startPrivateTab" type="id" />
+    <item name="startPrivateTitle" type="id" />
+    <item name="startRegularTab" type="id" />
+    <item name="startReopenTab" type="id" />
+    <item name="startSearch" type="id" />
+    <item name="startSentence" type="id" />
+    <item name="startShortcuts" type="id" />
     <item name="windowShowedPrivate" type="id" />
 </resources>

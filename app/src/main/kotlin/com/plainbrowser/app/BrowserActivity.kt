@@ -68,6 +68,8 @@ import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.SplashKey
+import com.plainbrowser.core.browsercore.StartMaking
+import com.plainbrowser.core.browsercore.StartShortcut
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.VisitKind
@@ -144,6 +146,7 @@ import com.plainbrowser.ui.shell.PageStep
 import com.plainbrowser.ui.shell.SETTINGS_SHEET
 import com.plainbrowser.ui.shell.SearchDrawings
 import com.plainbrowser.ui.shell.SheetPlace
+import com.plainbrowser.ui.shell.StartPage
 import com.plainbrowser.ui.shell.TabCloses
 import com.plainbrowser.ui.shell.WindowReader
 import java.util.Locale
@@ -151,6 +154,7 @@ import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -331,6 +335,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun isInFront(hasFocus: Boolean) {
         reminder.sightChanged()
         if (!hasFocus || !isUp) return
+        tellReturn()
         askOwnerOnce()
         services.phoneQuestions.back(id)
         services.pickedFiles.back(id)
@@ -649,6 +654,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private fun leftForLock() {
         hasAskedOwner = false
+        departures++
+        tellReturn()
         services.privateLock.window(id, showsPrivate = false)
         if (windows.allLive.none { it.isSeen }) services.privateLock.appLeft()
         privateCover.look(moves = false)
@@ -689,6 +696,41 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             privateCover.isAsking(services.privateLock.isUnlocking)
             if (outcome == PrivateLock.Outcome.Failed) Haptics.play(HapticKind.Failed)
         }
+    }
+
+    /**
+     * The first line of every way from regular into private: true where private is locked. [act] runs once, after a yes and with the window in front again, if it
+     * still shows the same tab and the same gallery. After anything else it is forgotten, and so is a second wish meanwhile.
+     */
+    private fun unlocksFirst(act: () -> Unit): Boolean {
+        val lock = services.privateLock
+        if (showsPrivateTabs || !lock.isLockedOnEntering()) return false
+        if (lock.isUnlocking) return true
+        val since = departures
+        val tab = windows.store.selectedTabID(id)
+        val opening = gallery.opening
+        lifecycleScope.launch {
+            services.unlocksIn = id
+            val outcome = lock.unlock { isBack(since) && windows.store.selectedTabID(id) == tab && gallery.opening == opening }
+            if (outcome == PrivateLock.Outcome.Unlocked) act()
+        }
+        return true
+    }
+
+    /** How often this window has left the screen. */
+    private var departures = 0
+    private var returning: CancellableContinuation<Unit>? = null
+
+    /** Waits until the system's question has left the window. False: the window left instead. */
+    private suspend fun isBack(since: Int): Boolean {
+        while (!canAskOwner && departures == since) suspendCancellableCoroutine { returning = it }
+        return departures == since
+    }
+
+    private fun tellReturn() {
+        val waits = returning ?: return
+        returning = null
+        if (waits.isActive) waits.resume(Unit)
     }
 
     internal val privateTabs get() = windows.store.tabs(id, isPrivate = true).size
@@ -793,10 +835,14 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             return tryAgain(tab, failure)
         }
         if (retry.update(tab?.id, page?.isLoading == true, hasFailed, failures, failure?.address) && !screen.isSheetOpen) Haptics.play(HapticKind.Failed)
-        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Crashed.takeIf { tab?.hasDied?.value == true }?.let { tab?.id to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else corrected(tab, it) ?: Failed(it, closedNetwork(it)) }
+        val now = trouble?.let { null to it } ?: NoPrivate.takeIf { hasNoPrivate && tab?.isPrivate == true }?.let { null to it } ?: Crashed.takeIf { tab?.hasDied?.value == true }?.let { tab?.id to it } ?: Expired.takeIf { page?.isExpired == true }?.let { tab?.id to it } ?: failure?.let { tab.id to if (!hasFailed) Retried else if (isStopped(tab, it)) Stopped(it, state.canGoBack) else corrected(tab, it) ?: Failed(it, closedNetwork(it)) } ?: startContent()?.let { null to it }
         if (now == said) return
         said = now
         (now?.second as? AddressCorrections.Shown.Offer)?.let { return screen.pages.offer(offer(it)) }
+        (now?.second as? StartPage.Content)?.let {
+            screen.pages.start(it, { val _ = screen.focusField() }, ::pressed)
+            return screen.startChanged()
+        }
         screen.pages.say(when (val why = now?.second) {
             is EngineTrouble -> troubleState(why)
             is Failed if why.failure.reason == LoadFailure.LocalNetwork -> localNetworkState(why.failure)
@@ -818,6 +864,36 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             NoPrivate -> PageStateView.State(getString(Words.string.s_engine_noprivatetabs_7442d63e), null)
             else -> null
         })
+    }
+
+    /** Null: the tab has a page, or one is on its way. */
+    private fun startContent(): StartPage.Content? {
+        val rules = ControlRules(state)
+        if (!rules.isStart) return null
+        val store = windows.store
+        return StartPage.Content(store.profile(store.profileID(id))?.name?.takeIf { !isPrivate && store.profiles.size > 1 }, rules.startShortcuts)
+    }
+
+    private fun pressed(shortcut: StartShortcut) = when (shortcut) {
+        StartShortcut.PrivateTab -> newTab(isPrivate = true)
+        StartShortcut.RegularTab -> newTab(isPrivate = false)
+        StartShortcut.ReopenClosedTab -> asked.reopenClosedTab()
+        StartShortcut.ArchivedTabs, StartShortcut.ImportData, StartShortcut.Messages -> Unit
+    }
+
+    private enum class ModeChange { Leave }
+
+    /** In the other mode the empty tab that is left goes: it was only the way there. */
+    private fun newTab(isPrivate: Boolean) {
+        if (isPrivate && unlocksFirst { newTab(true) }) return
+        val left = windows.store.selectedTabID(id)?.let { windows.store.tabs[it] }?.takeIf { it.isPrivate != isPrivate && windows.store.isUntouchedEmpty(it.id) && (it.isPrivate || windows.store.isFallback(it.id)) }
+        val takesFallback = windows.store.loneFallback(id, isPrivate) == windows.store.selectedTabID(id) && windows.store.selectedTabID(id) != null
+        val pours = this.isPrivate != isPrivate
+        if (pours && !isPrivate) Signposter.event(Signposts.privateMode, ModeChange.Leave)
+        GalleryTabs(id, isPrivate, closing) { windows.store }.run { if (pours && !isPrivate) emptyOrNew() else new() }
+        left?.let { val _ = closing.close(it.id) }
+        follow(windows.store.window(id))
+        val _ = screen.focusField(if (takesFallback) StartMaking.Door.TakesFallback else StartMaking.Door.NewTab, pours)
     }
 
     /** Once the site is opened anyway, here or in another tab, trying again helps. */
@@ -1359,9 +1435,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         override fun previousTab() = step(-1)
         override fun nextTab() = step(1)
         override fun newTab() {
-            GalleryTabs(id, isPrivate, closing) { windows.store }.new()
-            follow(windows.store.window(id))
-            val _ = screen.focusField()
+            this@BrowserActivity.newTab(isPrivate)
         }
         override fun showAllTabs() = gallery.open()
         override fun reopenClosedTab() { reopened { windows.store.reopenLastClosed(windows.store.profileID(this@BrowserActivity.id), this@BrowserActivity.id) } }

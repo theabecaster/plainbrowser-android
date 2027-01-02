@@ -441,6 +441,64 @@ class PrivateLockOnThePhoneTest {
         assertEquals(before, onMain { windows.store.selectedTabID(window.id) })
     }
 
+    /** An ordinary start page, and a private tab behind the lock. */
+    private fun startPageWhileLocked() {
+        browsePrivately()
+        locked()
+        tap(Design.id.privateLockLeave)
+        eventually("an ordinary window") { true.takeIf { !window.showsPrivate && isOpen } }
+        window.leaveField()
+        onMain { assertTrue(services.privateLock.isLocked) }
+    }
+
+    private fun privateTabs() = onMain { windows.store.tabs(window.id, isPrivate = true).map { it.id } }
+
+    /** The regular screen stands while somebody is asked. A no changes nothing, and a yes opens the new tab. */
+    @Test fun aNewPrivateTabAsksFirst() {
+        startPageWhileLocked()
+        val (before, asked) = privateTabs() to asked()
+        val chosen = onMain { windows.store.selectedTabID(window.id) }
+        tap(Shell.id.startPrivateTab)
+        eventually("it asks") { true.takeIf { TestOwner.asked == asked + 1 && !services.privateLock.isUnlocking } }
+        instrumentation.waitForIdleSync()
+        assertEquals("no private tab", before, privateTabs())
+        onMain {
+            assertEquals(chosen, windows.store.selectedTabID(window.id))
+            assertFalse("the regular screen", window.showsPrivate || isLocked || window.isInField)
+            TestOwner.answer = { Answer.Confirmed }
+        }
+        tap(Shell.id.startPrivateTab)
+        eventually("the new private tab's search") { true.takeIf { window.showsPrivate && window.isInField && isOpen } }
+        assertEquals("asked once more", asked + 2, asked())
+        assertEquals(before.size + 1, privateTabs().size)
+        onMain { assertFalse(services.privateLock.isLocked) }
+    }
+
+    /** Whoever chose another tab meanwhile, or left Plain, does not find a private one in its place, and nothing is unlocked. */
+    @Test fun aWishForPrivateIsForgottenElsewhere() {
+        startPageWhileLocked()
+        val before = privateTabs()
+        val home = onMain { windows.store.selectedTabID(window.id)!! }
+        val other = tab("plover", isPrivate = false)
+        for ((name, leaves) in listOf<Pair<String, () -> Unit>>("another tab" to { onMain { windows.store.select(other) } }, "another app" to { leaveAndReturn() })) {
+            onMain { windows.store.select(home) }
+            window.leaveField()
+            val answer = CompletableDeferred<Answer>()
+            onMain { TestOwner.answer = { answer.await() } }
+            val asked = asked()
+            tap(Shell.id.startPrivateTab)
+            // A second wish while the first is asked.
+            tap(Shell.id.startPrivateTab)
+            assertEquals("$name: asked once", asked + 1, asked())
+            leaves()
+            onMain { answer.complete(Answer.Confirmed) }
+            eventually("$name: answered") { true.takeIf { !services.privateLock.isUnlocking } }
+            instrumentation.waitForIdleSync()
+            assertEquals(name, before, privateTabs())
+            onMain { assertTrue("$name: still locked, and ordinary", services.privateLock.isLocked && !window.showsPrivate) }
+        }
+    }
+
     @Test fun theCardsAreLockedToo() {
         val _ = tab("plover", isPrivate = false)
         browsePrivately()

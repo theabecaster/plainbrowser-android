@@ -352,6 +352,8 @@ class GlyphSize internal constructor(internal val textSize: Float, internal val 
         val Row = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false)
         /** Before a suggestion: it stops growing where its column still holds it, and the words go on. */
         val Suggestion = GlyphSize(TextStyle.Body.sp, GlyphScale.Medium, isSemibold = false, most = PILL_MOST)
+        /** Over the word of a start page's shortcut: a button's own scale is the large one. It ends with that word, at the iPhone's largest usual size. */
+        val StartShortcut = GlyphSize(TextStyle.Body.sp, GlyphScale.Large, isSemibold = false, most = PILL_MOST)
         /** A row's own Close, at every size of text. */
         val RowClose = GlyphSize(13f, GlyphScale.Medium, isSemibold = true, growsWithText = false)
         /** In the page sheet's address row, and in its chips and rows. */

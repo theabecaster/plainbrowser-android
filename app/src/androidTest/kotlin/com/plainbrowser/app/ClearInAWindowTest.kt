@@ -1,10 +1,13 @@
 package com.plainbrowser.app
 
+import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.VisitKind
 import com.plainbrowser.core.storage.recentVisits
+import com.plainbrowser.ui.shell.R as Shell
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +43,29 @@ class ClearInAWindowTest : PagesTest(hasFieldSheet = false) {
         assertEquals("it was not loaded again", asked, site.asked.get())
         onMain { tab(tab).reload() }
         says(tab, "heron 2 2")
+    }
+
+    /** The search over a new tab's start page lists what was visited. After a clear it has none of it. */
+    @Test fun theNextStartPagesSearchHasNothingOfBefore() {
+        val tab = first.open("ibis")
+        first.clearForPage()
+        onMain { services.visits.visited(windows.store.tabs[tab]!!, "https://heron.invalid/", "Heron", VisitKind.Typed) }
+        runBlocking { assertTrue(services.visits.writeAll()) }
+        searchOfANewTab("with the visit") { rows -> rows.any { "Heron" in it } }
+        clears()
+        first.clearForPage()
+        searchOfANewTab("without it") { rows -> rows.isNotEmpty() && rows.none { "Heron" in it } }
+    }
+
+    private fun searchOfANewTab(what: String, isRight: (List<String>) -> Boolean) {
+        onMain { assertTrue(first.findViewById<View>(Shell.id.browserAddress).performAccessibilityAction(Shell.id.pillNewTab, null)) }
+        eventually("the search over its start page") { true.takeIf { first.screen.pages.start?.isFieldOpen == true && first.isInField } }
+        eventually(what, { "${rows()}" }) { true.takeIf { isRight(rows()) } }
+    }
+
+    private fun rows(): List<String> {
+        val list = first.findViewById<ViewGroup>(Shell.id.searchRows)?.getChildAt(0) as ViewGroup? ?: return emptyList()
+        return List(list.childCount, list::getChildAt).filter { it.isShown }.map { row -> row.createAccessibilityNodeInfo().run { "$text $contentDescription" } }
     }
 
     private fun opened(site: HapticsOnThePhoneTest.Site, isPrivate: Boolean): TabID {

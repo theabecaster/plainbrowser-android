@@ -57,6 +57,8 @@ import com.plainbrowser.core.browsercore.SiteAppearance
 import com.plainbrowser.core.browsercore.SiteChoice
 import com.plainbrowser.core.browsercore.SiteFacts
 import com.plainbrowser.core.browsercore.SiteSettingsItem
+import com.plainbrowser.core.browsercore.StartMaking
+import com.plainbrowser.core.browsercore.StartShortcut
 import com.plainbrowser.core.browsercore.WindowMemory
 import com.plainbrowser.core.browsercore.WindowValues
 import com.plainbrowser.core.signposts.Signposts
@@ -116,7 +118,7 @@ class BrowserScreenTest {
     })
     private val actions = object : BrowserActions {
         override val profile get() = this@BrowserScreenTest.profile
-        override fun goTo(text: String): Boolean { asked += "go $text"; return true }
+        override fun goTo(text: String): Boolean { asked += "go $text"; return text.isNotEmpty() }
         override fun copy(address: String) { asked += "copy $address" }
         override fun share(page: HeldPage) { asked += "share ${page.address}, ${page.title}" }
         override fun held(address: String) = HeldPage(address, "Title of $address", null)
@@ -2171,6 +2173,210 @@ class BrowserScreenTest {
         onMain {
             assertTrue(screen.openFreshSearch(keepsWords = true))
             assertEquals(Triple("heron", 1, 3), screen.field.run { Triple("$text", selectionStart, selectionEnd) })
+        }
+    }
+
+    // --- A new tab's start page ---
+
+    private fun onStart(edge: Edge = Edge(32, 0, 24, 30), test: (BrowserScreen) -> Unit) = inScreen(edge) { screen, _ ->
+        onMain {
+            screen.show(ChromeState(hasTab = true), PillPage())
+            screen.pages.start(StartPage.Content(null, listOf(StartShortcut.PrivateTab)), {}, { asked += "$it" })
+            screen.startChanged()
+        }
+        eventually("the start page", true) { screen.pages.start?.isLaidOut == true }
+        test(screen)
+    }
+
+    /** The field has the keys at once; only the search is late. */
+    @Test
+    fun aNewTabsStartPageIsSeenBeforeTheSearch() = onStart { screen ->
+        val from = System.nanoTime()
+        onMain { assertTrue(screen.focusField(StartMaking.Door.NewTab)) }
+        assertTrue("the keys", onMain { screen.field.isFocused })
+        assertFalse("not yet", onMain { screen.pages.start!!.isFieldOpen })
+        eventually("the search", true) { screen.pages.start!!.isFieldOpen }
+        assertTrue("it waited", System.nanoTime() - from >= FixedChoices.newTabSheetDelay.inWholeNanoseconds)
+        screen.awaitSearch()
+        onMain { assertTrue(screen.back()) }
+        eventually("whole again", false to false) { screen.pages.start!!.run { isFieldOpen to isReceded } }
+    }
+
+    @Test
+    fun everyLetterOfTheWaitIsThereInItsOrder() = onStart { screen ->
+        onMain { screen.focusField(StartMaking.Door.NewTab) }
+        eventually("the window has the keys", true) { screen.hasWindowFocus() }
+        for (key in listOf(KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_R, KeyEvent.KEYCODE_O, KeyEvent.KEYCODE_N)) instrumentation.sendKeyDownUpSync(key)
+        eventually("the word", "heron") { "${screen.field.text}".lowercase() }
+        screen.awaitSearch()
+        assertEquals("heron", onMain { "${screen.field.text}" }.lowercase())
+    }
+
+    /** A keyboard on the screen hands over the whole word again and again, and its connection is from before the search came. */
+    @Test
+    fun aWordComposedInTheWaitStaysComposed() = onStart { screen ->
+        onMain {
+            screen.focusField(StartMaking.Door.NewTab)
+            val keys = screen.field.onCreateInputConnection(EditorInfo())!!
+            for (end in 1.."heron".length) keys.setComposingText("heron".take(end), 1)
+            assertTrue(screen.pages.start!!.isFieldOpen)
+            assertEquals("heron", "${screen.field.text}")
+            assertEquals("still composed", 0 to 5, BaseInputConnection.getComposingSpanStart(screen.field.text) to BaseInputConnection.getComposingSpanEnd(screen.field.text))
+            keys.commitText("heron ", 1)
+        }
+        screen.awaitSearch()
+        assertEquals("heron ", onMain { "${screen.field.text}" })
+    }
+
+    @Test
+    fun aLetterBringsTheSearchAtOnce() = onStart { screen ->
+        onMain {
+            screen.focusField(StartMaking.Door.NewTab)
+            screen.field.append("h")
+            assertTrue(screen.pages.start!!.isFieldOpen)
+        }
+        screen.awaitSearch()
+        assertEquals("h", onMain { "${screen.field.text}" })
+    }
+
+    /** With nothing typed it leads nowhere, but it asks for the search. */
+    @Test
+    fun returnInTheWaitBringsTheSearch() = onStart { screen ->
+        onMain {
+            screen.focusField(StartMaking.Door.NewTab)
+            assertFalse(screen.pages.start!!.isFieldOpen)
+            screen.field.onEditorAction(EditorInfo.IME_ACTION_GO)
+            assertTrue(screen.pages.start!!.isFieldOpen)
+        }
+        screen.awaitSearch()
+    }
+
+    /** A finger on the place of the start page's shortcut, in one turn. */
+    private fun BrowserScreen.tapShortcut() {
+        val shortcut = find(R.id.startPrivateTab)
+        val place = Rect(0, 0, shortcut.width, shortcut.height).also { offsetDescendantRectToMyCoords(shortcut, it) }
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(0, 20L * action, action, place.exactCenterX(), place.exactCenterY(), 0)
+            dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    /** On the place of a shortcut: that is not pressed, and the search does not close, as it does for a tap beside it. */
+    @Test
+    fun aTapInTheWaitOnlyBringsTheSearch() = onStart { screen ->
+        onMain { screen.focusField(StartMaking.Door.NewTab) }
+        // Laid out it takes fingers, though nobody sees it yet.
+        frames(2)
+        onMain {
+            assertFalse("it still waits", screen.pages.start!!.isFieldOpen)
+            screen.tapShortcut()
+            assertTrue(screen.pages.start!!.isFieldOpen)
+        }
+        screen.awaitSearch()
+        assertEquals(emptyList<String>(), asked)
+    }
+
+    /** Back, and a page that comes into the tab, in the middle of the wait. */
+    @Test
+    fun whatEndsTheWaitLeavesNothingBehind() {
+        onStart { screen ->
+            onMain {
+                screen.focusField(StartMaking.Door.NewTab)
+                assertTrue(screen.back())
+            }
+            val end = System.nanoTime() + 2 * FixedChoices.newTabSheetDelay.inWholeNanoseconds
+            while (System.nanoTime() < end) frames(1)
+            onMain {
+                assertFalse(screen.isFieldFocused)
+                assertFalse(screen.pages.start!!.isFieldOpen)
+            }
+        }
+        onStart { screen ->
+            onMain {
+                screen.focusField(StartMaking.Door.NewTab)
+                assertTrue(screen.back())
+                screen.tapShortcut()
+            }
+            eventually("the next finger does what it touches", 1) { asked.size }
+        }
+        onStart { screen ->
+            onMain {
+                screen.focusField(StartMaking.Door.NewTab)
+                screen.pages.say(null)
+                screen.show(onPage, page)
+            }
+            screen.awaitSearch()
+        }
+    }
+
+    /** The keyboard covers the page's lower half: its words stay where they were. */
+    @Test
+    fun theStartPageRestsWhileTheKeyboardComes() {
+        val edge = Edge(32, 0, 24, 30)
+        onStart(edge) { screen ->
+            // Its place in the layout: what steps back under the search is drawn elsewhere.
+            fun high() = screen.find(R.id.startSentence).let { words -> Rect(0, 0, words.width, words.height).also { screen.offsetDescendantRectToMyCoords(words, it) }.top }
+            val before = onMain(::high)
+            assertFalse(onMain { screen.pages.start!!.isReceded })
+            onMain {
+                screen.focusField(StartMaking.Door.NewTab)
+                edge.keyboard = 300
+                screen.requestApplyInsets()
+            }
+            screen.awaitSearch()
+            frames(3)
+            assertEquals(before, onMain(::high))
+            assertTrue("it stepped back, with nothing typed and no rows", onMain { screen.pages.start!!.isReceded })
+        }
+    }
+
+    /** One light for the window: no edge where the pages end, and the iPhone's colour at the window's foot. */
+    @Test
+    fun theStartPagesLightGoesOnUnderTheBar() = onStart { screen ->
+        frames(3)
+        val picture = screen.context.activity().picture()
+        fun under(line: Int) = (0 until 3).map { part -> (2..20).flatMap { x -> (line until line + 6).map { y -> picture.getPixel(x, y) ushr 16 - 8 * part and 0xFF } }.average() }
+        val end = onMain { IntArray(2).also(screen.pages::getLocationInWindow)[1] + screen.pages.height }
+        under(end - 8).zip(under(end + 2)).forEach { (over, below) -> assertEquals("over the edge and under it", over, below, 2.0) }
+        under(picture.height - 8).zip(listOf(222.0, 242.0, 225.0)).forEach { (ours, iPhones) -> assertEquals("at the foot", iPhones, ours, 3.0) }
+        onMain { screen.pages.say(null) }
+        frames(3)
+        assertEquals("gone with the page", 255.0, screen.context.activity().picture().let { (it.getPixel(10, it.height - 8) ushr 16 and 0xFF).toDouble() }, 3.0)
+    }
+
+    @Test
+    fun aSecondTabInARowWaitsForNothing() = onStart { screen ->
+        onMain {
+            screen.focusField(StartMaking.Door.NewTab)
+            assertFalse(screen.pages.start!!.isFieldOpen)
+            screen.focusField(StartMaking.Door.NewTab)
+            assertTrue("inside the first one's wait", screen.pages.start!!.isFieldOpen)
+        }
+        screen.awaitSearch()
+        onMain { assertTrue(screen.back()) }
+        eventually("closed", false) { screen.find(R.id.browserFieldRow).isShown }
+        onMain {
+            screen.focusField(StartMaking.Door.NewTab)
+            assertTrue(screen.pages.start!!.isFieldOpen)
+        }
+    }
+
+    /** Its card hangs from the top bar and covers the start page from the first frame. */
+    @Test
+    fun underATopBarTheSearchWaitsForNothing() = onStart { screen ->
+        onMain {
+            screen.show(ChromeState(hasTab = true, usesTopBar = true), PillPage())
+            screen.focusField(StartMaking.Door.NewTab)
+            assertTrue(screen.pages.start!!.isFieldOpen)
+        }
+    }
+
+    @Test
+    fun aTapOnThePillWaitsForNothing() = onStart { screen ->
+        onMain {
+            screen.focusField()
+            assertTrue(screen.pages.start!!.isFieldOpen)
         }
     }
 
