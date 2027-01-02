@@ -20,6 +20,9 @@ object GalleryInk {
     val shade = Palette.floatingShadow.thinned(0.45)
     val shadeBegins = Palette.floatingShadow.thinned(0.0)
 
+    /** Done while a question of the gallery is open: its blue without the colour. */
+    val doneAside = PlainColor.of(0x9E9E9E)
+
     /** The page dots: this page, and the others. */
     val dot = PlainColor.of(0xFFFFFF, 0.9)
     val dotAside = PlainColor.of(0xFFFFFF, 0.3)

@@ -32,6 +32,8 @@ import kotlinx.coroutines.withContext
 
 /** What the gallery asks of its window. */
 internal interface GalleryHost {
+    /** As [TabGalleryView.isOnFold]. */
+    val isOnFold: Boolean
     val store: TabStore
     val closing: TabClosing
     /** The mode of the screen under the gallery. */
@@ -112,6 +114,7 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         root.addView(gallery, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         gallery.prepareToShow(middle, read)
         gallery.mark = mark
+        gallery.isOnFold = host::isOnFold
         if (mark == null) readMark()
         cover = Cover(gallery).also { it.lay { gallery.requestFocus() } }
         follow()
@@ -126,6 +129,8 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
     }
 
     private var mark: Drawable? = null
+
+    fun foldsChanged() { view?.foldsChanged() }
 
     /** The window's store is another one now, or the gallery begins to watch it. */
     fun follow() {

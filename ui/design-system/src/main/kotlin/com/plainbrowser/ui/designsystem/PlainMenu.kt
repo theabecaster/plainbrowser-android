@@ -49,6 +49,8 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     private var opening: Opening? = null
     private val buttonPlace = RectF()
     private var thing: HeldThing? = null
+    private var inside: ((RectF) -> Unit)? = null
+    private val insidePlace = RectF()
     private val thingShows = RectF()
     private val standsAt = RectF()
     private var isBeside = false
@@ -138,22 +140,24 @@ class PlainMenu(context: Context) : ViewGroup(context) {
      * The same at something that is no view.
      *
      * @param rowCorner in dp, of a held row while the rest is dimmed
+     * @param inside sets the part of it that is seen, in the window. Without room beside it a question points into the middle of that
      * @param button sets its place in the window; false: it is gone, and so the menu goes
      * @return this opening, for whoever goes away before it
      */
-    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, isBeside: Boolean = false, isOverPage: Boolean = false, rowCorner: Float = HeldRow.CORNER, button: (RectF) -> Boolean): Opening =
-        open(menu, name, closed, isBeside, isOverPage, rowCorner, null, button)
+    fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)? = null, isBeside: Boolean = false, isOverPage: Boolean = false, rowCorner: Float = HeldRow.CORNER, inside: ((RectF) -> Unit)? = null, button: (RectF) -> Boolean): Opening =
+        open(menu, name, closed, isBeside, isOverPage, rowCorner, null, inside, button)
 
     /** The same beside something that was held and makes room for it. */
     fun open(menu: Menu, name: CharSequence?, held: HeldThing, closed: (() -> Unit)? = null): Opening =
-        open(menu, name, closed, isBeside = true, isOverPage = false, held.corner, held, held::rests)
+        open(menu, name, closed, isBeside = true, isOverPage = false, held.corner, held, null, held::rests)
 
-    private fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)?, isBeside: Boolean, isOverPage: Boolean, rowCorner: Float, thing: HeldThing?, button: (RectF) -> Boolean): Opening {
+    private fun open(menu: Menu, name: CharSequence?, closed: (() -> Unit)?, isBeside: Boolean, isOverPage: Boolean, rowCorner: Float, thing: HeldThing?, inside: ((RectF) -> Unit)?, button: (RectF) -> Boolean): Opening {
         val opening = Opening()
         turns.open(menu) {
             this.opening = opening
             this.button = button
             this.thing = thing
+            this.inside = inside
             this.isBeside = isBeside
             this.isOverPage = isOverPage
             heldRow.corner = rowCorner
@@ -237,8 +241,9 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         card.clear()
         button = null
         opening = null
-        thing?.moves(0f, 1f)
+        thing?.moves(0f, 0f, 1f)
         thing = null
+        inside = null
         val ended = whenClosed
         whenClosed = null
         cover.end({ opening != null }, closed = ended, changed = changed)
@@ -277,7 +282,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
 
         override fun leave(gone: () -> Unit) {
             letGo { held.closes() }
-            thing?.moves(0f, 1f)
+            thing?.moves(0f, 0f, 1f)
             card.isDone = true
             val from = card.alpha
             dim.stop()
@@ -342,20 +347,40 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         val to = minOf(width - (system?.right ?: 0), clearPart?.right ?: width)
         val isLargest = isLargestText(resources)
         val most = (to - from - 2 * (if (isLargest) Spacing.l else Spacing.s) * density).coerceAtLeast(0f)
-        val wide = minOf((if (card.asks) (if (isLargest && !card.isShortAt((WIDE_QUESTION * density).toInt())) WIDE_QUESTION_LARGEST else WIDE_QUESTION) else if (isLargest) WIDE_LARGEST else WIDE) * density, most).toInt().toFloat()
+        val wide = minOf((if (card.asks) (if (isLargest && !card.isShortAt((WIDE_QUESTION * density).toInt())) WIDE_QUESTION_LARGEST else WIDE_QUESTION) else if (isLargest) WIDE_LARGEST else if (thing?.hasNarrowMenu == true) WIDE_TABLET else WIDE) * density, most).toInt().toFloat()
         val high = card.heightFor(wide.toInt()).toFloat()
         val areaTop = maxOf(system?.top ?: 0, clearPart?.top ?: 0).toFloat()
         val areaBottom = minOf(height - (system?.bottom ?: 0), clearPart?.bottom ?: height).toFloat()
         standsAt.set(buttonPlace)
-        thing?.let {
-            heldPlace.place(buttonPlace.top, buttonPlace.bottom, high, areaTop, areaBottom, density, BESIDE)
-            standsAt.inset(buttonPlace.width() * (1 - heldPlace.scale) / 2, buttonPlace.height() * (1 - heldPlace.scale) / 2)
-            standsAt.offset(0f, heldPlace.down)
-            if (turns.isOpen) it.moves(heldPlace.down, heldPlace.scale)
-        }
+        thing?.let { return standBeside(it, wide, high, from.toFloat(), areaTop, to.toFloat(), areaBottom) }
+        insidePlace.setEmpty()
+        inside?.invoke(insidePlace)
+        getLocationInWindow(here)
+        val points = !insidePlace.isEmpty
         placement.place(
             standsAt.left, standsAt.top, standsAt.right, standsAt.bottom, wide, high, from.toFloat(), areaTop, to.toFloat(), areaBottom, density, apart = BESIDE, covers = !isBeside && !card.asks, asks = card.asks, sideways = !isLargest,
+            insideX = if (points) insidePlace.centerX() - here[0] else Float.NaN, insideY = if (points) insidePlace.centerY() - here[1] else Float.NaN,
         )
+        card.stand(placement, stage)
+        invalidate()
+    }
+
+    private fun standBeside(thing: HeldThing, wide: Float, high: Float, from: Float, areaTop: Float, to: Float, areaBottom: Float) {
+        val isSpacious = thing.isSpacious
+        val edge = HeldPlace.edge(isSpacious)
+        heldPlace.place(
+            buttonPlace.left, buttonPlace.top, buttonPlace.right, buttonPlace.bottom, wide, high, maxOf(from, edge * density), areaTop, minOf(to, width - edge * density), areaBottom, density, isSpacious,
+        )
+        standsAt.inset(buttonPlace.width() * (1 - heldPlace.scale) / 2, buttonPlace.height() * (1 - heldPlace.scale) / 2)
+        standsAt.offset(heldPlace.across, heldPlace.down)
+        if (turns.isOpen) thing.moves(heldPlace.across, heldPlace.down, heldPlace.scale)
+        if (heldPlace.isAside) {
+            placement.placeAside(standsAt.right + heldPlace.apart, standsAt.top, wide, high, areaTop + edge * density, areaBottom - edge * density, density)
+        } else {
+            val middle = (from + to) / 2
+            val outer = if (buttonPlace.right <= middle) CardSide.Left else if (buttonPlace.left >= middle) CardSide.Right else null
+            placement.place(standsAt.left, standsAt.top, standsAt.right, standsAt.bottom, wide, high, from, areaTop, to, areaBottom, density, apart = heldPlace.apart / density, edge = edge, flush = outer)
+        }
         card.stand(placement, stage)
         invalidate()
     }
@@ -368,6 +393,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
     private fun shownNow(thing: HeldThing): RectF {
         // One that is nowhere any more leaves no hole.
         if (!thing.shows(thingShows)) thingShows.setEmpty()
+        heldRow.corner = thing.corner
         getLocationInWindow(here)
         thingShows.offset(-here[0].toFloat(), -here[1].toFloat())
         return thingShows
@@ -445,6 +471,7 @@ class PlainMenu(context: Context) : ViewGroup(context) {
         /** In dp, as the iPhone's menus. At the largest text they go to 16 from the sides of a phone. */
         const val WIDE = 250f
         const val WIDE_LARGEST = 370f
+        const val WIDE_TABLET = 224f
         const val WIDE_QUESTION = 240f
         const val WIDE_QUESTION_LARGEST = 366f
         const val LEAST_SCALE = 0.0005

@@ -21,6 +21,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.lifecycle.lifecycleScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.PageSheetItem
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
@@ -82,6 +83,8 @@ class GalleryOnThePhoneTest {
     /** From left to right. */
     private fun cards() = gallery?.all().orEmpty().filter { it.id == Gallery.id.tabCard && it.visibility == View.VISIBLE }.sortedBy { it.translationZ }.toList()
     private fun names() = onMain { cards().map { "${it.contentDescription}".substringBefore(",") } }
+    /** The highest thing in it that has no parts: its shadow, and over that its face. */
+    private fun View.page() = all().filter { it !is ViewGroup }.toList().asReversed().maxBy { it.height }
     private fun View.close() = all().first { it.id == Gallery.id.closeTab }
 
     private fun openGallery() {
@@ -182,7 +185,7 @@ class GalleryOnThePhoneTest {
         var last = emptyList<Float>()
         var same = 0
         eventually("the cards rest") {
-            val now = cards().flatMap { listOf(it.translationX, it.translationY, it.scaleX) }
+            val now = cards().flatMap { card -> listOf(card, card.page()).flatMap { listOf(it.translationX, it.translationY, it.scaleX) } }
             same = if (now == last) same + 1 else 0
             last = now
             true.takeIf { same >= 10 }
@@ -482,14 +485,16 @@ class GalleryOnThePhoneTest {
         rest()
         fun place() = onMain { card("Two").run { listOf(translationY, translationZ) to scaleX } }
         val before = place().first
+        val wide = onMain { card("Two").page().width }
         onMain { hold("Two") }
         val rows = listOf("Copy Link", "Share", CLOSE, "Close 2 Other Tabs").map { offers(it) }
         picture("card-menu")
         val page = Rect()
         onMain {
-            // The highest thing in it that has no parts.
-            check(card("Two").all().filter { it !is ViewGroup }.maxBy { it.height }.getGlobalVisibleRect(page))
+            check(card("Two").page().getGlobalVisibleRect(page))
             assertEquals("its middle", root.width / 2f, page.exactCenterX(), 2f)
+            assertTrue("it grows: $page from $wide", page.width() > wide * 1.02f)
+            assertEquals("the row over it stays", before[0], card("Two").translationY, 0.5f)
         }
         val at = Rect()
         for (row in rows) {
@@ -504,6 +509,76 @@ class GalleryOnThePhoneTest {
         assertNotNull("the gallery stays", onMain { gallery })
         assertEquals("three cards, in their order", listOf("One", "Two", "Three"), names())
         assertEquals("its own height, and whole in the middle", before to 1f, place())
+        assertEquals("the page is back in its card", listOf(0f, 0f, 1f), onMain { card("Two").page().run { listOf(translationX, translationY, scaleX) } })
+    }
+
+    /** For `scripts/folds-emulator.sh`: a tablet's grid, where the menu ends with its card, and a phone's menu. */
+    @Test fun onAnOpenFoldAHeldCardsMenuIsAPhones() {
+        assumeTrue("no hinge", InstrumentationRegistry.getArguments().getString("hinge") == "script")
+        eventually("the window knows its fold") { true.takeIf { window.isOnFold } }
+        for (name in listOf("One", "Two", "Three")) { val _ = tab(name) }
+        openGallery()
+        rest()
+        onMain { hold("Two") }
+        val rows = listOf("Copy Link", "Share", CLOSE, "Close 2 Other Tabs").map { offers(it) }
+        picture("card-menu")
+        val dp = onMain { root.resources.displayMetrics.density }
+        val (page, at) = Rect() to Rect()
+        onMain { check(card("Two").page().getGlobalVisibleRect(page)) }
+        for (row in rows) {
+            row.refresh()
+            row.getBoundsInScreen(at)
+            assertEquals("${row.text}: $at, $page", 250 * dp, at.width().toFloat(), 2f)
+            assertEquals("${row.text} ends with its card: $at, $page", page.right.toFloat(), at.right.toFloat(), 2f)
+            assertTrue("${row.text} lies on the page: $at, $page", at.top >= page.bottom || at.bottom <= page.top)
+        }
+    }
+
+    /** A low window: the page makes room at the left, its menu begins at its top, and the question after it is whole. */
+    @Test fun onItsSideAHeldCardsMenuStandsAtItsRight() {
+        if (!PhoneSettings.isEmulator) return
+        for (name in listOf("One", "Two", "Three")) { val _ = tab(name) }
+        try {
+            PhoneSettings.setRotation(isTurned = true, automation = automation)
+            eventually("the window is turned") { true.takeIf { root.width > root.height } }
+            openGallery()
+            rest()
+            onMain { hold("Two") }
+            val rows = listOf("Copy Link", "Share", CLOSE, "Close 2 Other Tabs").map { offers(it) }
+            picture("card-menu")
+            val dp = onMain { root.resources.displayMetrics.density }
+            val (page, at) = Rect() to Rect()
+            onMain { check(card("Two").page().getGlobalVisibleRect(page)) }
+            for (row in rows) {
+                row.refresh()
+                row.getBoundsInScreen(at)
+                assertEquals("${row.text} from the page: $at, $page", page.right + 20 * dp, at.left.toFloat(), 2f)
+                assertTrue("${row.text} is cut", at.height() >= 42 * dp - 1 && at.bottom <= onMain { root.height })
+            }
+            choose("Close 2 Other Tabs")
+            val _ = gone("Copy Link")
+            val question = offers("Close 2 Other Tabs")
+            picture("card-question")
+            question.refresh()
+            question.getBoundsInScreen(at)
+            assertTrue("the question is whole: $at", at.height() >= 48 * dp - 1 && at.top >= 0 && at.bottom <= onMain { root.height })
+            onMain { window.onBackPressedDispatcher.onBackPressed() }
+            val _ = gone("Close 2 Other Tabs")
+            rest()
+            // Turned with its menu open, both stand where the other window has room.
+            onMain { hold("Two") }
+            val _ = offers("Copy Link")
+            PhoneSettings.setRotation(isTurned = false, automation = automation)
+            eventually("the window is back") { true.takeIf { root.width < root.height } }
+            rest()
+            val row = offers("Copy Link")
+            picture("card-menu-turned")
+            row.refresh()
+            row.getBoundsInScreen(at)
+            onMain { check(card("Two").page().getGlobalVisibleRect(page)) }
+            assertEquals("the page is in the middle: $page", onMain { root.width } / 2f, page.exactCenterX(), 2f)
+            assertTrue("its menu under it: $at, $page", at.top >= page.bottom)
+        } finally { PhoneSettings.putBack { setRotation(isTurned = false, automation = automation) } }
     }
 
     /** The finger that held it opens, scrolls and lifts nothing, wherever it goes. */

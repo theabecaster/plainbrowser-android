@@ -114,14 +114,16 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
     private fun counted(metrics: TabGalleryMetrics) = metrics.copy(centeredRow = if (count == 1) 1 else 0, tabCount = count)
 
     /** The window, the bar or the text has another size. The card in the middle stays there. */
-    fun stand(next: TabGalleryMetrics, title: TextPaint) {
+    /** @return whether the cards have other places now */
+    fun stand(next: TabGalleryMetrics, title: TextPaint): Boolean {
         val counted = counted(next)
-        if (counted == metrics && this::title.isInitialized) return
+        if (counted == metrics && this::title.isInitialized) return false
         this.title = title
         val focused = if (hasSize) focusedSlot() else slots[opensAt] ?: 0
         apply(counted, focused)
         place()
         readOn()
+        return true
     }
 
     private fun apply(next: TabGalleryMetrics, focused: Int) {
@@ -277,7 +279,7 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         val at = metrics.placement(slot, offset)
         val appearance = motion.appearance(tab.id)
         val raised = raised?.takeIf { it.id == tab.id }
-        val scale = at.scale * (GROWS_FROM + (1 - GROWS_FROM) * appearance) * (raised?.scale ?: 1f)
+        val scale = at.scale * (GROWS_FROM + (1 - GROWS_FROM) * appearance)
         val half = metrics.cardWidth * scale / 2
         if (at.center.x + half <= -1 || at.center.x - half >= metrics.width + 1) return
         if (metrics.isCascade && (at.r < CascadeCurve.farthestLeft || at.r > CascadeCurve.farthestRight)) return
@@ -285,9 +287,10 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         val card = cards[tab.id] ?: take(tab)
         card.translationX = ((at.center.x * density) - card.pivotX).roundToInt().toFloat()
         val lift = lifts[tab.id]?.offset ?: 0.0
-        card.translationY = ((at.center.y + lift * scale) * density).toFloat() - card.pivotY + (raised?.down ?: 0f)
+        card.translationY = ((at.center.y + lift * scale) * density).toFloat() - card.pivotY
         card.scaleX = scale.toFloat()
         card.scaleY = scale.toFloat()
+        card.raise(raised?.across ?: 0f, raised?.down ?: 0f, raised?.scale ?: 1f)
         card.alpha = appearance.toFloat().coerceIn(0f, 1f)
         // Later cards lie on top.
         card.translationZ = if (raised != null) count + 1f else slot.toFloat()
@@ -420,6 +423,9 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
 
     // --- A card whose menu is open ---
 
+    /** As [TabGalleryView.isOnFold]. */
+    var isOnFold: () -> Boolean = { false }
+
     private var raised: RaisedCard? = null
 
     private fun hold(id: TabID): Boolean {
@@ -429,7 +435,7 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         reveal(id)
         val before = raised
         before?.end()
-        val card = (if (before?.id == id) RaisedCard(id, before.down, before.scale) else RaisedCard(id)).also { raised = it }
+        val card = (if (before?.id == id) RaisedCard(id, before.across, before.down, before.scale) else RaisedCard(id)).also { raised = it }
         place()
         held(id, card)
         return true
@@ -448,12 +454,17 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
     }
 
     /** Lies over the other cards, and goes out of the menu's way. */
-    private inner class RaisedCard(val id: TabID, down: Float = 0f, scale: Float = 1f) : HeldThing {
-        override val corner get() = Radius.large
+    private inner class RaisedCard(val id: TabID, across: Float = 0f, down: Float = 0f, scale: Float = 1f) : HeldThing {
+        override val corner get() = Radius.large * scale * (cards[id]?.scaleX ?: 1f)
+        override val isSpacious get() = !metrics.isCascade
+        override val hasNarrowMenu get() = isSpacious && !isOnFold()
+        var across = across
+            private set
         var down = down
             private set
         var scale = scale
             private set
+        private var goesAcross = across
         private var goesDown = down
         private var goesTo = scale
         private val way = SpringDriver(Motion.cardReturn, restDistance = 0.002)
@@ -464,17 +475,19 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         override fun shows(at: RectF): Boolean {
             val card = cards[id] ?: return false
             card.face.getLocationInWindow(here)
-            at.set(here[0].toFloat(), here[1].toFloat(), here[0] + card.face.width * card.scaleX, here[1] + card.face.height * card.scaleY)
+            at.set(here[0].toFloat(), here[1].toFloat(), here[0] + card.face.width * card.scaleX * scale, here[1] + card.face.height * card.scaleY * scale)
             return true
         }
 
-        override fun moves(down: Float, scale: Float) {
-            if (down == goesDown && scale == goesTo) return
+        override fun moves(across: Float, down: Float, scale: Float) {
+            if (across == goesAcross && down == goesDown && scale == goesTo) return
+            goesAcross = across
             goesDown = down
             goesTo = scale
-            val (fromDown, from) = this.down to this.scale
+            val (fromAcross, fromDown, from) = Triple(this.across, this.down, this.scale)
             way.jump(0.0)
             way.animate(1.0, stage, completion = ::rested) {
+                this.across = fromAcross + (across - fromAcross) * it.toFloat()
                 this.down = fromDown + (down - fromDown) * it.toFloat()
                 this.scale = from + (scale - from) * it.toFloat()
                 place()
@@ -494,9 +507,21 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         }
 
         fun end() { val _ = way.stop() }
+
+        fun arrives() {
+            end()
+            across = goesAcross
+            down = goesDown
+            scale = goesTo
+            place()
+            rested()
+        }
     }
 
     private val here = IntArray(2)
+
+    /** The window has another size: a way in the old one's pixels leads nowhere. */
+    fun arrive() { raised?.arrives() }
 
     /** Its menu is gone. */
     fun lower(card: HeldThing) { raised?.takeIf { it === card }?.lowers() }
@@ -512,6 +537,20 @@ internal class CardsView(context: Context, private val pictures: GalleryPictures
         fun px(dp: Double) = (dp * density).toFloat()
         at.set(here[0] + px(place.center.x - wide), here[1] + px(place.center.y - high - title), here[0] + px(place.center.x + wide), here[1] + px(place.center.y + high))
         return true
+    }
+
+    /** What the next card and the window's sides leave of its page there. */
+    fun visibleAtRest(id: TabID, at: RectF) {
+        if (!placeAtRest(id, hasTitle = false, at)) return
+        fun x(dp: Double) = here[0] + (dp * density).toFloat()
+        fun y(dp: Double) = here[1] + (dp * density).toFloat()
+        var right = metrics.width - metrics.safeRight
+        val slot = slots.getValue(id)
+        if (metrics.isCascade && slot + 1 < count) metrics.placement(slot + 1.0, scroll.offset).let { right = min(right, it.center.x - metrics.cardWidth * it.scale / 2) }
+        at.left = max(at.left, x(metrics.safeLeft))
+        at.right = min(at.right, x(right))
+        at.top = max(at.top, y(metrics.safeTop))
+        at.bottom = min(at.bottom, y(metrics.height - metrics.safeBottom))
     }
 
     // --- Scrolling ---

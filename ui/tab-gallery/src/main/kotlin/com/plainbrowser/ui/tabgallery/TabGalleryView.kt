@@ -64,7 +64,8 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     private val empty = EmptyGallery(inside, isPrivate)
     private val toast = PaperToastView(inside)
     private val largeLabel = LargeLabelPopup(inside)
-    private val menu = PlainMenu(inside)
+    /** In the window's own look and at its text size: only what lies on the gallery's ground is always dark. */
+    private val menu = PlainMenu(context.withPrivateLook(isPrivate))
     private var isLeavingEmpty = false
 
     /** On its way out the finger and TalkBack are the page's again: it is no more than a picture, and nothing in it acts. */
@@ -83,6 +84,11 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
             cards.mark = value
             empty.mark = value
         }
+
+    /** The window lies on a screen that folds: open it has a tablet's grid, and a phone's menus. */
+    var isOnFold by cards::isOnFold
+    /** [isOnFold] may say something else now. */
+    fun foldsChanged() = menu.requestLayout()
 
     init {
         clipChildren = false
@@ -220,7 +226,10 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         if (!rules.more) return chrome()
         val asked = source.closable
         val question = closeQuestion(CloseAllWording.title(asked.size, isPrivate).read(context::localizedString), "confirm.closeAllTabs") { closeAll(asked) }
-        menu.open(galleryMenu(rules, inside::getString, { reopen(source::reopenLast) }) { menu.open(question, bar.menu) }, bar.menu)
+        menu.open(galleryMenu(rules, inside::getString, { reopen(source::reopenLast) }) {
+            bar.isAside = true
+            menu.open(question, bar.menu) { bar.isAside = false }
+        }, bar.menu)
     }
 
     /** At a card: it goes along with it. */
@@ -250,7 +259,8 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     }
 
     private fun askToCloseOthers(name: String, keeping: TabID, others: List<TabID>) {
-        cardsMenu = menu.open(closeQuestion(name, "confirm.closeOtherTabs") { closeOthers(keeping, others) }, name) { cards.placeAtRest(keeping, hasTitle = true, it) }
+        bar.isAside = true
+        cardsMenu = menu.open(closeQuestion(name, "confirm.closeOtherTabs") { closeOthers(keeping, others) }, name, closed = { bar.isAside = false }, inside = { cards.visibleAtRest(keeping, it) }) { cards.placeAtRest(keeping, hasTitle = true, it) }
     }
 
     private fun closeOthers(keeping: TabID, confirmed: List<TabID>) {
@@ -336,7 +346,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val (wide, high) = r - l to b - t
         if (wide == 0 || high == 0) return
-        for (view in listOf(ground, cards, toast, largeLabel, menu)) place(view, 0, 0, wide, high)
+        for (view in listOf(ground, cards, toast, largeLabel)) place(view, 0, 0, wide, high)
         ground.stand(left, top, right)
         val middle = (left + wide - right) / 2
         bar.measure(MeasureSpec.makeMeasureSpec(wide - left - right - px(Spacing.m) * 2, MeasureSpec.AT_MOST), 0)
@@ -352,7 +362,7 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         toast.setRoom(left + px(Spacing.l), wide - right - px(Spacing.l), bar.top)
         val isCompact = TabGalleryMetrics.isCompact(dp(wide), dp(high))
         val title = titles.getValue(isCompact)
-        cards.stand(
+        val isNew = cards.stand(
             TabGalleryMetrics(
                 width = dp(wide), height = dp(high), safeTop = dp(top), safeLeft = dp(left), safeBottom = dp(bottom), safeRight = dp(right),
                 isCompactWidth = isCompact, titleLineHeight = dp(title.lineHeight.roundToInt()), bottomChrome = max(0.0, dp(high - bottom - bar.top)),
@@ -361,6 +371,9 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
             ),
             title,
         )
+        // After the cards, whose places it asks for.
+        place(menu, 0, 0, wide, high)
+        if (isNew) cards.arrive()
     }
 
     private fun place(view: View, l: Int, t: Int, r: Int, b: Int) {

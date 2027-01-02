@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Proves when a window learns of its fold, and that folding throws away neither a page's place nor typed text (docs/decisions.md, "The window's input").
-# And that a popover, which only an open fold's window has, turns no sign of the status bar.
+# And that a popover, which only an open fold's window has, turns no sign of the status bar, and that a held card's menu there is a phone's.
 #
 #   scripts/folds-emulator.sh <folder>     ANDROID_SERIAL names the emulator
 #
@@ -20,6 +20,7 @@ hinge=$(on pm has-feature android.hardware.sensor.hinge_angle)
 said=$(mktemp)
 finish() {
   [[ $hinge == true ]] && bend 180
+  adb pull /sdcard/Android/data/$app/files/gallery $folder/pictures >/dev/null 2>&1
   for id in $app $app.test; do adb uninstall $id >/dev/null; done
   rm -f $said
 }
@@ -51,13 +52,16 @@ run() {  # <whether it needs a hinge> <tests> <class or class#test>
 stands() {  # <angle> <Android's name of the state>
   [[ $hinge == true ]] || return
   bend $1
-  for i in {1..20}; do on cmd device_state state | grep -q "Committed.*'$2'" && break; sleep 0.5; done
+  for i in {1..20}; do on cmd device_state state | grep -q "Committed.*'$2'" && return; sleep 0.5; done
+  (( failures++ ))
+  print "FAILED the hinge does not stand at $2"
 }
 stands 90 HALF_OPENED
 run true 1 FirstWindowFoldsTest#itStandsBesideTheFoldFromItsFirstFrame
 run true 3 FoldOnAnEmulatorTest
 stands 180 OPENED
 run true 1 SignsOverAPopoverTest
+run true 1 GalleryOnThePhoneTest#onAnOpenFoldAHeldCardsMenuIsAPhones
 run false 1 FirstWindowFoldsTest#aPhoneWithoutAHingeAsksAfterItsFirstFrame
 (( failures )) && exit 1
 print "passed"

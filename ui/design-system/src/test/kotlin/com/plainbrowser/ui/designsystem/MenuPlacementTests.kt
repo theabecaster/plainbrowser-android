@@ -164,4 +164,61 @@ class MenuPlacementTests {
     }
 
     @Test fun aMenuPointsAtNothing() = assertNull(over(180f, 500f, 220f, 540f).pointsFrom)
+
+    /** At the side of a card in a grid that is turned to the window's own. */
+    @Test fun itEndsWhereItsCardDoes() {
+        fun left(flush: CardSide?) = MenuPlacement().apply { place(20f, 149f, 398f, 564f, 224f, 239f, 0f, 32f, 756f, 1138f, 1f, apart = 20f, edge = 20f, flush = flush) }.left
+        assertEquals(20f, left(CardSide.Left), 0f)
+        assertEquals(398f - 224, left(CardSide.Right), 0f)
+        assertEquals((20f + 398 - 224) / 2, left(null), 0f)
+    }
+
+    /** One with more rows than there is room for under its card. */
+    @Test fun itEndsAsFarFromTheWindowsEndAsItIsTold() {
+        fun bottom(edge: Float) = MenuPlacement().apply { place(68f, 78f, 334f, 400f, 250f, 500f, 0f, 62f, 402f, 840f, 1f, apart = 0f, edge = edge) }.run { top + height }
+        assertEquals(824f, bottom(16f), 0f)
+        assertEquals(820f, bottom(20f), 0f)
+    }
+
+    /** At the right of a held card: their tops are one line, as long as the window holds all of it. */
+    @Test fun besideAHeldCardItBeginsAtItsTop() {
+        fun aside(top: Float, high: Float) = MenuPlacement().apply { placeAside(562f, top, 250f, high, 16f, 365f, 1f) }
+        aside(51f, 227f).run { assertEquals(listOf(562f, 51f, 250f, 227f), listOf(left, this.top, width, height)) }
+        assertEquals("it goes up", 365f - 340, aside(51f, 340f).top, 0f)
+        aside(51f, 600f).run { assertEquals("it scrolls", 16f to 349f, this.top to height) }
+    }
+
+    /** A card that leaves no room over or under it: the question is whole, and points into what is seen of the card. */
+    @Test fun aQuestionWithoutRoomBesideItsCardPointsIntoIt() {
+        fun asks(bottom: Float, x: Float = 382f) = MenuPlacement().apply {
+            place(189.5f, 19f, 684.5f, bottom, 240f, 80f, 62f, 0f, 812f, 381f, 1f, asks = true, sideways = true, insideX = x, insideY = 179.5f)
+        }
+        asks(312f).run {
+            assertEquals(80f, height, 0f)
+            assertEquals(CardSide.Bottom, pointsFrom)
+            assertEquals("its tip", 382f to 179.5f, left + pivotX to top + pivotY)
+            assertTrue("it lies over the card", top + height < 179.5f)
+        }
+        asks(250f).run {
+            assertEquals("with room it stands under it", CardSide.Top, pointsFrom)
+            assertEquals(250f, top + pivotY, 0.01f)
+        }
+        asks(312f, x = Float.NaN).run { assertTrue("nothing to point into", height < 80 || pointsFrom == null) }
+    }
+
+    /** Without room on either side of that point all of it still shows, and then it points at nothing. */
+    @Test fun aQuestionIsNeverCutWhereTheWindowHoldsIt() = MenuPlacement().run {
+        place(100f, 10f, 500f, 250f, 240f, 140f, 0f, 0f, 600f, 260f, 1f, asks = true, sideways = true, insideX = 300f, insideY = 130f)
+        assertEquals(140f, height, 0f)
+        assertNull(pointsFrom)
+        assertEquals("in the middle", 130f, top + height / 2, 0.01f)
+    }
+
+    /** A window that leaves nothing between its edges. */
+    @Test fun aWindowWithoutRoomLeavesNoMenu() {
+        for (side in listOf(0f, 1f, 15f, 31f)) MenuPlacement().run {
+            place(0f, 0f, side, side, 250f, 200f, 0f, 0f, side, side, 1f, apart = 16f, edge = 16f)
+            assertEquals("$side", 0f to 0f, width to height)
+        }
+    }
 }

@@ -1406,6 +1406,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     internal val gallery: WindowGallery by lazy(LazyThreadSafetyMode.NONE) {
         WindowGallery(this, id, object : GalleryHost {
             override val store get() = windows.store
+            override val isOnFold get() = this@BrowserActivity.isOnFold
             override val showsPrivate get() = isPrivate
             override fun followStore() = follow(windows.store.window(id))
             override fun reopened(ids: List<TabID>) = cameBack(ids)
@@ -1540,6 +1541,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         decor.invalidate()
     }
 
+    /** Also where it lies flat. */
+    internal val isOnFold get() = windows.memory.folds(id).isNotEmpty()
+
     /** Who listens for the folds; null before anybody has asked. */
     internal var folding: Job? = null
         private set
@@ -1552,6 +1556,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             windows.memory.keep(id, folds)
             turns()
             screen.folds(folds)
+            gallery.foldsChanged()
         }
     }
 

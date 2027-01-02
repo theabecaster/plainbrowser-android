@@ -49,6 +49,13 @@ internal class GalleryBar(context: Context) : ViewGroup(context) {
     val newTab = BarButton(context, Glyph.NewTab, GlyphSize.GalleryBar, context.getString(Words.string.s_new_tab_b2f8fd63)).also { it.id = R.id.galleryNewTab }
     val done = BarButton(context, Glyph.Copied, GlyphSize.GalleryBar, context.getString(Words.string.s_done_11a6767d), Palette.accentOnGlass).also { it.id = R.id.galleryDone }
 
+    /** A question of the gallery is open: Done is grey, as the iPhone greys a tint beside one. */
+    var isAside = false
+        set(value) {
+            field = value
+            done.ink = if (value) GalleryInk.doneAside else Palette.accentOnGlass
+        }
+
     /** One piece of glass with the glow under it. */
     private inner class Piece {
         val scrim = ChromeScrim(context, FixedChoices.chromeGlowFeather, FixedChoices.chromeGlowInset, FixedChoices.chromeGlowOpacity)

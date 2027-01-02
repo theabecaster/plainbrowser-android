@@ -9,10 +9,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
+import android.text.style.LineHeightSpan
 import android.view.View
 import android.view.ViewOutlineProvider
 import com.plainbrowser.ui.designsystem.GalleryInk
@@ -195,7 +198,7 @@ internal class CardFace(context: Context) : View(context) {
         wordsWidth = (max(0.0, min(wide - inset * 2, wide * column - inset - Spacing.s)) * density).toInt()
         val name = tab.title.trim()
         val site = tab.host ?: tab.url.orEmpty()
-        title = lines(name.ifEmpty { site }, titlePaint, TabGalleryMetrics.siteTitleLines)
+        title = lines(name.ifEmpty { site }.inLines(size * density), titlePaint, TabGalleryMetrics.siteTitleLines)
         // A host says where the page is at both of its ends.
         host = if (name.isEmpty()) null else lines(TextUtils.ellipsize(site, hostPaint, wordsWidth.toFloat(), TextUtils.TruncateAt.MIDDLE), hostPaint, 1)
     }
@@ -213,6 +216,19 @@ internal class CardFace(context: Context) : View(context) {
         /** The mark's side as a share of the card's width, and its middle as a share of the height: as on the start screen. */
         const val MARK_SHARE = 0.42f
         const val MARK_MIDDLE = 0.4f
+
+        /** The title's lines as the iPhone's serif sets them, over its size: closer than our serif's own. */
+        const val TITLE_ASCENT = 0.92
+        const val TITLE_DESCENT = 0.27
+        fun String.inLines(size: Double): CharSequence = SpannableString(this).also {
+            val lines = LineHeightSpan { _, _, _, _, _, metrics ->
+                metrics.ascent = -(size * TITLE_ASCENT).roundToInt()
+                metrics.descent = (size * TITLE_DESCENT).roundToInt()
+                metrics.top = metrics.ascent
+                metrics.bottom = metrics.descent
+            }
+            it.setSpan(lines, 0, length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        }
     }
 }
 

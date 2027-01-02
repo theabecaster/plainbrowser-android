@@ -125,6 +125,21 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
         face.mark = mark
     }
 
+    /** Its page alone rises for its menu, over its own row, which stays. @param across and [down] in pixels of the window */
+    fun raise(across: Float, down: Float, scale: Float) {
+        for (part in listOf(shadow, face)) {
+            part.translationX = across / scaleX
+            part.translationY = down / scaleY
+            part.scaleX = scale
+            part.scaleY = scale
+        }
+        val isRaised = across != 0f || down != 0f || scale != 1f
+        if (isChildrenDrawingOrderEnabled != isRaised) isChildrenDrawingOrderEnabled = isRaised
+    }
+
+    /** The row first. */
+    override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int) = (drawingPosition + 2) % childCount
+
     fun showPicture(picture: Bitmap?) { face.picture = picture }
 
     // --- Its parts ---
@@ -195,6 +210,7 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
         alpha = 1f
         scaleX = 1f
         scaleY = 1f
+        raise(0f, 0f, 1f)
         takesTouches = true
         isPressed = false
     }
