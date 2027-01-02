@@ -144,6 +144,9 @@ object Palette {
     /** The private start screen's glow, low at the bottom. */
     val privateGlow = coalInk.thinned(0.05)
 
+    /** The start screen's light in the mode of [look]. */
+    fun startLight(look: Look): PlainColor = if (look.isPrivate) privateGlow else startGlow
+
     // --- Tabs, cards and site icons ---
 
     /** The tab switcher's selected Tabs side, on the always dark gallery, and the text on it. */

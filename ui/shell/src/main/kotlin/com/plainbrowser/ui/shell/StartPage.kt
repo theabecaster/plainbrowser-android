@@ -331,7 +331,7 @@ class StartPage(context: Context) : StatePaper(context) {
         id = R.id.startPage
         setWillNotDraw(false)
         addView(column)
-        followLook { glow = (if (it.isPrivate) Palette.privateGlow else Palette.startGlow)[it]; placeGlow() }
+        followLook { glow = Palette.startLight(it)[it]; placeGlow() }
     }
 
     private companion object {

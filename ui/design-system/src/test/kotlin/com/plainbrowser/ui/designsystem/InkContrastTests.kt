@@ -58,7 +58,7 @@ class InkContrastTests {
     /** With the start screen's glow at full strength on top, and at 2.5 times the texture, so a stronger paper cannot quietly break it. */
     @Test fun `supporting ink on the textured paper`() {
         for ((sheet, look) in listOf(Sheet.Day to Look.Day, Sheet.Night to Look.Night, Sheet.Coal to Look.Coal)) for (strength in listOf(1.0, 2.5)) {
-            val glow = if (look.isPrivate) Palette.privateGlow else Palette.startGlow
+            val glow = Palette.startLight(look)
             val worst = boxMeans(sheet, strength).minOf { Palette.inkSecondary.on(glow.over(it, look), look) }
             atLeast(4.5, worst, "$sheet x$strength")
         }

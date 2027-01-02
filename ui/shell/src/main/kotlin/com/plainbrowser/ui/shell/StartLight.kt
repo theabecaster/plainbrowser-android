@@ -49,7 +49,7 @@ internal class StartLightAround(context: Context, private val pages: View) : Vie
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         visibility = GONE
-        followLook { color = (if (it.isPrivate) Palette.privateGlow else Palette.startGlow)[it]; place() }
+        followLook { color = Palette.startLight(it)[it]; place() }
     }
 
     private fun place() {
