@@ -15,6 +15,7 @@
 # emulator was made from and the size and time of its files, so a half-made, outdated or changed one is known and made again.
 # On the Linux test box two emulators run side by side (each takes ten cores), of one job or of two: sets 1 and 2, on ports 5600 and 5602, where no
 # other adb server looks. Each `avd-set.sh --run` takes the first sets that are free. What differs there stands under "The machine".
+# A third job there has set 3 alone: scripts/linux/box.py names it in PLAIN_AVD_SET.
 # Ours: the file plain-owner in the emulator's folder says so. Without it nothing is stopped, made again or deleted, whatever its name.
 zmodload zsh/system zsh/datetime zsh/net/tcp
 setopt nobgnice
@@ -77,8 +78,8 @@ avd_tools() {
 
 avd_name() { print -r -- "plain-$1-$2${${3:#1}:+-$3}" }        # <profile> <api> <set>
 avd_port() { print -r -- $(( AVD_FIRST_PORT - 2 + 2 * $1 )) }                    # <set>
-avd_is_ours() { [[ $1 =~ '^plain-[a-z]+(-[a-z]+)*-[0-9]+(\.[0-9]+)?(-2)?$' ]] }
-avd_set_of() { [[ $1 == *-2 ]] && print 2 || print 1 }  # <name>; an API level is never 2
+avd_is_ours() { [[ $1 =~ '^plain-[a-z]+(-[a-z]+)*-[0-9]+(\.[0-9]+)?(-[23])?$' ]] }
+avd_set_of() { [[ $1 == *-[23] ]] && print ${1##*-} || print 1 }  # <name>; an API level is never 2 or 3
 
 # <profile>: sets reply to its row (profile device cores ram nav apis stands).
 avd_profile() {
@@ -138,7 +139,9 @@ avd_slots() {
     # Each emulator job runs there in a unit of its own (scripts/linux/box.py); the sets' locks are in a folder that all units share.
     [[ ${PLAIN_LINUX_KIND:-} != build ]] || { avd_say "this is a build job; an emulator needs scripts/linux/job.py --emulator"; return 1 }
     [[ ${PLAIN_LINUX_KIND:-} == emulator && $(</proc/self/cgroup) == */plain-android-*.service* ]] || { avd_say "emulators run only in a job of the shared queue (docs/testing.md)"; return 1 }
-    AVD_HOLDERS=() reply=({1..$AVD_SETS}); return 0
+    AVD_HOLDERS=() reply=({1..$AVD_SETS})
+    [[ -z ${PLAIN_AVD_SET:-} ]] || reply=($PLAIN_AVD_SET)
+    return 0
   fi
   local at=$$ parent line lock said chain=() locks=(); typeset -aU found=(); AVD_HOLDERS=()
   while (( at > 1 )); do

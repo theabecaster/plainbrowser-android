@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]      # <root>/lanes/<lane>/tools/box.py
 SILENT_S = 60                                    # the client says something every 2 s
 LOW_GB = 10                                      # less than that free beside running jobs is said aloud
+FULL_GB, FULL_LOAD, FULL_S = 12, 40, 60          # three emulator jobs are too many under this memory, or above this load for so many seconds
 OLD_S = 1800                                     # no job is as old as this
 # What a job may take: the box has other users, and a job ends before they do. The builds stay under 24 of its 32 cores.
 SHARES = {
@@ -37,6 +38,18 @@ def quiet(*words):
 def free_gb():
     lines = dict(line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())
     return int(lines["MemAvailable"].split()[0]) / 1048576
+
+
+class Full:
+    """Looks whether three emulator jobs are too many."""
+    since = None
+
+    def says(self, free, load, now):
+        """Why no third one is to begin any more, or None."""
+        self.since = (now if self.since is None else self.since) if load > FULL_LOAD else None
+        if free < FULL_GB:
+            return f"{free:.0f} GB free on the box"
+        return f"the load has been above {FULL_LOAD} for {FULL_S} s" if self.since is not None and now - self.since >= FULL_S else None
 
 
 def say(text):
@@ -60,13 +73,13 @@ def add_checksum(source):
         say("this branch does not know aapt2 for Linux yet: its checksum was added to gradle/verification-metadata.xml, nothing else")
 
 
-def add_emulator_scripts(source, tools):
-    """A branch from before the scripts knew this machine gets those that came along; the profiles stay its own."""
-    if "linux*" in (source / "scripts/lib/avd.zsh").read_text(encoding="utf-8"):
+def add_emulator_scripts(source, tools, place):
+    """A branch from before the scripts knew this machine, or its third set, gets those that came along; the profiles stay its own."""
+    if ("PLAIN_AVD_SET:" if place == 3 else "linux*") in (source / "scripts/lib/avd.zsh").read_text(encoding="utf-8"):
         return
     for name in ("avd-set.sh", "lib/avd.zsh", "lib/avd-guard.pl", "lib/avd-limit.pl"):
         shutil.copy(tools / name, source / "scripts" / name)
-    say("this branch's emulator scripts do not know this machine: scripts/avd-set.sh and scripts/lib/avd* were replaced by ours, nothing else")
+    say(f"this branch's emulator scripts do not know {'the third set' if place == 3 else 'this machine'}: scripts/avd-set.sh and scripts/lib/avd* were replaced by ours, nothing else")
 
 
 def foreign_apps(source, paths):
@@ -145,7 +158,7 @@ def main():
     add_checksum(source)
     only_mac = []
     if kind == "emulator":
-        add_emulator_scripts(source, here / "tools")
+        add_emulator_scripts(source, here / "tools", place)
         foreign = list(foreign_apps(source, job["with"]))
         for path in foreign:
             (source / path).unlink()
@@ -170,8 +183,10 @@ def main():
         "PYTHONDONTWRITEBYTECODE": "1", "PLAIN_LINUX_KIND": kind, "PLAIN_LANE": lane, "PLAIN_TOOLS": here / "tools",
         # The caches are shared, a running Gradle is not.
         "GRADLE_OPTS": f"-Dorg.gradle.workers.max={workers} -Dorg.gradle.daemon.registry.base=/tmp/gradle-daemon",
-        # An adb server for each of the two emulator jobs, which looks for no emulator of anybody else; ours have ports that no other server looks at.
+        # An adb server for each of the emulator jobs, which looks for no emulator of anybody else; ours have ports that no other server looks at.
         "ANDROID_ADB_SERVER_PORT": str(5136 + place), "ADB_LOCAL_TRANSPORT_MAX_PORT": "5553", "ADB_MDNS_AUTO_CONNECT": "0",
+        # The third takes that set alone, and the two others never do: a branch of theirs may not know it.
+        **({"PLAIN_AVD_SET": "3"} if place == 3 else {}),
     }
     properties = {
         **share,
@@ -188,6 +203,7 @@ def main():
     began = time.monotonic()
     job = subprocess.Popen([*words, "/usr/bin/env", "-i", *(f"{name}={value}" for name, value in environment.items()), "/usr/bin/zsh", "-f", here / "command.zsh"], stdin=subprocess.DEVNULL)
     heard, gone, low = time.monotonic(), "", False
+    full = Full() if place == 3 else None
     look = selectors.DefaultSelector()
     look.register(sys.stdin.buffer.raw, selectors.EVENT_READ)
     while job.poll() is None:
@@ -200,6 +216,10 @@ def main():
         if not low and free_gb() < LOW_GB:
             low = True
             say(f"LOW MEMORY: {free_gb():.0f} GB free on the box")
+        why = full and full.says(free_gb(), os.getloadavg()[0], time.monotonic())
+        if why:
+            full = None
+            say(f"TOO FULL FOR THREE: {why}")
         if gone:
             quiet("stop", unit)
             job.wait()

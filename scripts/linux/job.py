@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Jobs on the Linux test box: four at once, one or two of them on emulators, never two of one lane, in the order of arrival, through the shared
+"""Jobs on the Linux test box: four at once, one to three of them on emulators, never two of one lane, in the order of arrival, through the shared
 queue's host `linux`. build/lead/linux-emulators holds how many emulator jobs: 2, else one (and three builds).
+With 2, build/lead/linux-third, a time as "2026-12-31 08:45", lets a third one run beside them until then, on a set of its own that has phone:37.2
+alone. One build runs beside the three. All work of the iPhone project there goes before it, and the file goes by itself when the box gets too full.
 
     scripts/linux/job.py [--first] [--emulator] [--both] [--limit <s>] [--with <path>]... [--carry] [--back <path>]... [--tree <tree>] [--to <folder>] <lane> '<command>'
 
@@ -37,6 +39,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.realpath(__file__))
 QUEUE = os.path.expanduser("~/.claude/scripts/plain-remote.zsh")
 JOBS, NEEDS_GB = 4, 14
+THIRD = "phone:37.2"                    # the one emulator of the third set
 BESIDE_GB, BESIDE_LOAD = 20, 32         # what must be free, and the load that must not be reached, before an emulator job starts beside another
 TWO = re.compile(r"side-by-side\.sh|PLAIN_EMULATORS=[2-9]|avd-set\.sh +--run +[^\s,]+,")
 SSH = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=4"]
@@ -182,6 +185,9 @@ def drive(job):
             if line.startswith(b"linux-box: LOW MEMORY"):
                 with open(os.path.join(folder, "linux-memory.log"), "a") as file:
                     file.write(f"{time.strftime('%F %T')} {lane}: {one_again(line.decode().strip())}\n")
+            if line.startswith(b"linux-box: TOO FULL FOR THREE"):
+                with open(os.path.join(folder, "linux-memory.log"), "a") as file:
+                    file.write(f"{time.strftime('%F %T')} {lane}: {two_again(line.decode().strip())}\n")
         code = client.wait()
         end = re.match(rb"linux-box: END \S+ exit=(\d+) ", last)
         if sent_away and (not end or b": its client is gone" in last):
@@ -237,6 +243,60 @@ def one_again(why):
             file.write("1\n")
         return f"{why}; BACK TO ONE emulator place (build/lead/linux-emulators)"
     return why
+
+
+def third_is_open(limit):
+    """linux-third: until when a third emulator job may run. One that could still run then does not begin."""
+    try:
+        with open(os.path.join(folder, "linux-third")) as file:
+            until = time.mktime(time.strptime(file.read().strip(), "%Y-%m-%d %H:%M"))
+    except (FileNotFoundError, ValueError):
+        return False
+    return emulators() == 2 and time.time() + limit + 60 <= until
+
+
+def two_again(why):
+    """The box is too full for three: no third one begins from now on, until somebody writes the file again."""
+    try:
+        os.unlink(os.path.join(folder, "linux-third"))
+    except FileNotFoundError:
+        return why
+    return f"{why}; BACK TO TWO emulator places (build/lead/linux-third is gone)"
+
+
+THIRDS = []                             # the lock of the third place, held while this process lives
+
+
+def take_third():
+    file = open(os.path.join(folder, "linux-locks-third"), "a")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        file.close()
+        return False
+    THIRDS.append(file)
+    return True
+
+
+def let_go():
+    while THIRDS:
+        THIRDS.pop().close()
+
+
+def running(line, mine, all):
+    """How many builds run, and whether an emulator job has the third place: its ticket counts for none of the two."""
+    found = [read(line, name, all)[1:] for name in os.listdir(line) if name != mine and alive(int(name.split(".")[2]))]
+    return sum(kind == "build" and bool(slot) for kind, _, slot in found), any(kind == "emulator" and not count and slot for kind, count, slot in found)
+
+
+def may_be_third(line, mine, ahead, limit, all):
+    """Whether this job, for which the two places are taken, begins as the third."""
+    if mine.split(".", 3)[3].rsplit(":", 1)[0] in ahead or not third_is_open(limit) or not all:
+        return False
+    builds, is_taken = running(line, mine, all)
+    if is_taken or builds > JOBS - 3 or any(not lane.startswith("android-") for lane in map(asked_of, (command for _, command in all.values())) if lane):
+        return False
+    return not held_back(asked_box(), True, all) and take_third()
 
 
 def processes():
@@ -340,16 +400,21 @@ def held_back(box, beside, all):
     return None
 
 
-def wait(line, mine, kind, need):
-    """Until it is this ticket's turn. The queue's slot for it: an emulator job beside another takes one of the builds' slots (job.py alone may ask for that)."""
+def wait(line, mine, kind, need, limit=None):
+    """Until it is this ticket's turn. The queue's slot for it: an emulator job beside another takes one of the builds' slots (job.py alone may ask for that).
+    [limit] is there when it may also be the third: so many seconds it takes at most."""
     said = None
     while True:
         all = processes()
         places = emulators()
-        ahead, slots = ahead_of(line, mine, kind, need, places if kind == "emulator" else JOBS - places, all)
+        ahead, slots = ahead_of(line, mine, kind, need, places if kind == "emulator" else JOBS - places - running(line, mine, all)[1], all)
         held = shut(CLOSED)
         if held:
             ahead = []
+        elif ahead and limit and need == 1 and may_be_third(line, mine, ahead, limit, all):
+            with open(os.path.join(line, mine), "w") as file:
+                file.write("0 build\n")
+            return "third"
         elif not ahead:
             held = held_back(asked_box(), bool(slots), all)
             if not held:
@@ -368,6 +433,13 @@ def wants_two(command, kit):
     """Whether the command starts two emulators at once, by its own words or those of a script from the kit that it names."""
     named = [os.path.join(kit, path) for path in re.findall(r"[\w./@+-]+", command) if not path.startswith("/") and ".." not in path] if kit else []
     return any(TWO.search(text) for text in [command, *(Path(path).read_text(errors="replace") for path in named if os.path.isfile(path))])
+
+
+def fits_third(command, kit):
+    """Whether all emulators that the command names, by its own words or those of a script from the kit, are the third set's. One that names none waits for the other two."""
+    named = [os.path.join(kit, path) for path in re.findall(r"[\w./@+-]+", command) if not path.startswith("/") and ".." not in path] if kit else []
+    wanted = [spec for text in [command, *(Path(path).read_text(errors="replace") for path in named if os.path.isfile(path))] for spec in re.findall(r"avd-set\.sh +--run +(\S+)", text)]
+    return bool(wanted) and set(wanted) == {THIRD}
 
 
 def main():
@@ -442,17 +514,19 @@ def main():
     with open(os.path.join(line, mine), "x") as file:
         file.write(f"{need}\n")
     atexit.register(lambda: os.path.exists(os.path.join(line, mine)) and os.unlink(os.path.join(line, mine)))
+    limit = args.limit if args.emulator and fits_third(args.command, kit) else None
     while True:
-        slot = wait(line, mine, kind, need)
+        let_go()
+        slot = wait(line, mine, kind, need, limit)
         said = ends_soon(args.limit)
         if said:
             fail(said)
-        beside = kind == "emulator" and slot == "build"
-        job = {"lane": lane, "commit": commit, "command": args.command, "limit": args.limit, "with": args.extra, "kit": kit, "back": args.back, "to": args.to, "kind": kind, "place": 2 if beside else 1, "closed": CLOSED, "ticket": os.path.join(line, mine), "need": need, "pid": os.getpid()}
+        beside = kind == "emulator" and slot != "sim"
+        job = {"lane": lane, "commit": commit, "command": args.command, "limit": args.limit, "with": args.extra, "kit": kit, "back": args.back, "to": args.to, "kind": kind, "place": 3 if slot == "third" else 2 if beside else 1, "closed": CLOSED, "ticket": os.path.join(line, mine), "need": need, "pid": os.getpid()}
         # On a Mac, where the queue sends the job when the box is away, this says so and ends.
         words = ('[ "${PLAIN_ON_LINUX:-}" = 1 ] || { echo "linux-job: NOT RUN: the Linux box is away; nothing was tested" >&2; exit 3; }; '
                  f"exec /usr/bin/python3 -B {shlex.quote(os.path.join(HERE, 'job.py'))} --drive {shlex.quote(json.dumps(job))}")
-        os.environ["PLAIN_REMOTE_KIND"] = slot
+        os.environ["PLAIN_REMOTE_KIND"] = "build" if beside else slot
         # The queue has one slot for emulators there. The second job has the builds' kind, and a name that says what it is; on a Mac avd.zsh refuses that.
         client = subprocess.Popen([QUEUE, "linux", lane + "-emulator" if beside else lane, words])
         for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):       # until here a signal ends the wait, below it ends the job

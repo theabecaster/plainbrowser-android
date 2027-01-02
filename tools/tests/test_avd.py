@@ -243,11 +243,11 @@ class Avd(unittest.TestCase):
 
     def test_names_and_ports(self):
         self.assertEqual(self.lib("avd_name phone 37.2 1; avd_name phone 35 2; avd_port 1; avd_port 2; avd_set_of plain-phone-35-2; "
-                                  "avd_set_of plain-phone-37.2"), [PHONE, PHONE35 + "-2", "5554", "5556", "2", "1"])
+                                  "avd_set_of plain-phone-37.2; avd_set_of plain-phone-37.2-3"), [PHONE, PHONE35 + "-2", "5554", "5556", "2", "1", "3"])
 
     def test_only_our_names_are_ours(self):
-        ours = [PHONE, PHONE35, "plain-tablet-small-37.2-2"]
-        others = ["Pixel_9", "plain-", "plain-phone", "plain-phone-37.2-3", "xplain-phone-35", "plain-phone-35/../x", "plain-* 35"]
+        ours = [PHONE, PHONE35, "plain-tablet-small-37.2-2", "plain-phone-37.2-3"]
+        others = ["Pixel_9", "plain-", "plain-phone", "plain-phone-37.2-4", "xplain-phone-35", "plain-phone-35/../x", "plain-* 35"]
         code = "; ".join(f"avd_is_ours '{name}' && print -r -- '{name}'" for name in ours + others)
         self.assertEqual(self.lib(code), ours)
 

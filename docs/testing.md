@@ -94,6 +94,10 @@ A PC with x86_64 processors beside the test Macs, for JVM tests, mutants and tic
 - **The second emulator job** starts only with 20 GB free and a load under 32 (one for each core), and not while a simulator job runs or a measuring one (`server-load`) runs or waits. It has an
   emulator set, ports and an adb server of its own. In the queue it has the kind `build` and `-emulator` behind its lane's name: for the box alone; on a Mac an emulator in a build job is refused.
   When a job finds under 10 GB free, the number goes back to `1` by itself, and `build/lead/linux-memory.log` says so.
+- **A third one, for a while:** beside the number `2`, `build/lead/linux-third` holds a time (`2026-12-31 08:45`). Until then a third emulator job runs when the two places are taken and no more than one build runs;
+  then no second build starts. One that could still run at that time does not begin. It needs the same memory and load, and waits while any job of the iPhone project runs or waits there. Its set, number 3, has
+  `phone:37.2` alone, so only a job that names that emulator and no other (in its words or in a script of its kit that they name) takes it; the first such job makes the emulator. Under 12 GB free, or after a minute
+  above a load of 40, the file goes by itself, with a line in `linux-memory.log`. Afterwards `--remove plain-phone-37.2-3` takes the emulator away.
 - **`check.sh --host linux`** is for a change of few modules. All 22 modules' JVM tests take 8 minutes there, `:ui:shell` and `:engine:web-webview` 9 to 11 on an emulator each: tier 1 of a change that touches every module goes over the limit and ends red. The UI test suites have not run to their end there yet.
 - **What is tested:** the last commit, and what `--with` or `--carry` names, frozen when it is handed in. Open changes are not, and the job says so.
 - **No pass** are the ends 3 (the box is away, or was closed while the job ran), 124 (over the limit) and 125 (the last line did not come back).

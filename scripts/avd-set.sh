@@ -30,7 +30,7 @@ list() {
   local -aU names=($(ours) $(avd_standing | while read -r profile api; do avd_name $profile $api 1; done))
   printf '%-24s %-6s %-10s %-6s %s\n' NAME PORT STATE DISK "WEB VIEW"
   for name in ${(o)names}; do
-    set=$(avd_set_of $name); profile=${${name#plain-}%-2}; api=${profile##*-} profile=${profile%-*} web=- size=-
+    set=$(avd_set_of $name); profile=${${name#plain-}%-[23]}; api=${profile##*-} profile=${profile%-*} web=- size=-
     key=$(avd_key $profile $api 2>/dev/null) || key="?"
     state=$(avd_state $name $key)
     if [[ $state != missing ]]; then

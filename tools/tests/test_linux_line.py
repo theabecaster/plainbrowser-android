@@ -1,4 +1,4 @@
-"""scripts/linux/job.py: whose turn it is on the Linux test box, with one and with two emulator places. Nothing here asks the box or the queue."""
+"""scripts/linux/job.py: whose turn it is on the Linux test box, with one, two and for a while three emulator places. Nothing here asks the box or the queue."""
 import contextlib
 import importlib.util
 import io
@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -54,12 +55,12 @@ class Line(unittest.TestCase):
     def waits(self, mine, need=1):
         return bool(self.ahead(mine, need)[0])
 
-    def start(self, mine, need=1):
+    def start(self, mine, need=1, limit=None):
         """Its slot, or the sentence with which it waits."""
         said = io.StringIO()
         with mock.patch.object(job.time, "sleep", side_effect=InterruptedError), contextlib.redirect_stderr(said):
             try:
-                return job.wait(self.line, mine, mine.rsplit(":", 1)[1], need)
+                return job.wait(self.line, mine, mine.rsplit(":", 1)[1], need, limit)
             except InterruptedError:
                 return said.getvalue()
 
@@ -197,6 +198,97 @@ class Line(unittest.TestCase):
         self.assertEqual(job.emulators(), 1)
         self.assertEqual(job.one_again("LOW MEMORY: 9 GB"), "LOW MEMORY: 9 GB")
 
+    def third(self, until=4 * 3600, number=2):
+        """Two run, and the file that lets a third one begin names a time in so many seconds."""
+        self.addCleanup(job.let_go)
+        self.places(number)
+        self.until(until)
+        for lane, slot in (("a", "sim"), ("b", "build")):
+            self.ticket(lane, said="1 " + slot)
+
+    def until(self, seconds):
+        Path(job.folder, "linux-third").write_text(time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() + seconds)) + "\n")
+
+    def test_a_third_runs_until_its_time_and_one_build_beside_three(self):
+        self.third()
+        third = self.ticket("c")
+        self.assertEqual(self.start(third, limit=600), "third")
+        self.assertEqual(Path(self.line, third).read_text(), "0 build\n", "older clients count it for none of the two places, and as one that runs")
+        self.assertTrue(self.waits(self.ticket("d")))
+        self.assertIn("behind", self.start(self.ticket("e"), limit=600), "no fourth")
+        self.assertEqual(self.start(self.ticket("f", "build")), "build")
+        self.assertIn("behind", self.start(self.ticket("g", "build")))
+
+    def test_a_third_leaves_the_two_places_as_they_are(self):
+        self.third()
+        self.assertEqual(self.start(self.ticket("c"), limit=600), "third")
+        os.unlink(os.path.join(self.line, next(name for name in os.listdir(self.line) if "android-a:" in name)))
+        self.assertEqual(self.start(self.ticket("d"), limit=600), "sim")
+        self.assertIn("behind", self.start(self.ticket("e"), limit=600))
+
+    def test_only_one_takes_the_third_place(self):
+        self.third()
+        with open(os.path.join(job.folder, "linux-locks-third"), "a") as held:
+            job.fcntl.flock(held, job.fcntl.LOCK_EX)
+            self.assertIn("behind", self.start(self.ticket("c"), limit=600))
+        self.assertEqual(self.start(self.ticket("d"), limit=600), "third")
+
+    def test_no_third_without_its_file_after_its_time_or_when_there_is_one_place(self):
+        self.third()
+        name = self.ticket("c")
+        for until, limit in ((-60, 600), (600, 600), (4 * 3600, None)):
+            self.until(until)
+            self.assertIn("behind", self.start(name, limit=limit), f"{until} {limit}")
+        Path(job.folder, "linux-third").write_text("soon\n")
+        self.assertIn("behind", self.start(name, limit=600))
+        self.until(4 * 3600)
+        self.places(1)
+        self.assertIn("behind", self.start(name, limit=600))
+        self.places(2)
+        os.unlink(os.path.join(job.folder, "linux-third"))
+        self.assertIn("behind", self.start(name, limit=600))
+
+    def test_no_third_for_two_emulators_for_a_lane_that_runs_or_beside_two_builds(self):
+        self.third()
+        self.assertIn("behind", self.start(self.ticket("c", said="2"), 2, limit=600))
+        self.assertIn("behind", self.start(self.ticket("a"), limit=600))
+        self.ticket("e", "build", said="1 build")
+        self.ticket("f", "build", said="1 build")
+        self.assertIn("behind", self.start(self.ticket("d"), limit=600))
+
+    def test_the_third_needs_memory_a_low_load_and_an_answer(self):
+        self.third()
+        for box in ((19.4, 10.0), (40.0, 32.0), None):
+            with mock.patch.object(job, "asked_box", lambda: box):
+                self.assertIn("behind", self.start(self.ticket("c"), limit=600), box)
+        with mock.patch.object(job, "asked_box", lambda: (20.0, 31.9)):
+            self.assertEqual(self.start(self.ticket("d"), limit=600), "third")
+
+    def test_work_of_the_iphone_goes_before_the_third_also_in_line(self):
+        self.third()
+        name = self.ticket("c")
+        for lane in ("matrix", "server-load", "release-units"):
+            self.all[7] = (1, QUEUE + lane + " cmd")
+            self.assertIn("behind", self.start(name, limit=600), lane)
+        self.all[7] = (1, QUEUE + "android-a cmd")
+        self.all[8] = (1, QUEUE + "android-b-emulator cmd")
+        self.assertEqual(self.start(name, limit=600), "third")
+
+    def test_too_full_for_three_is_two_from_then_on(self):
+        self.third()
+        self.assertIn("TWO emulator places", job.two_again("TOO FULL FOR THREE: 11 GB"))
+        self.assertEqual(job.emulators(), 2)
+        self.assertIn("behind", self.start(self.ticket("c"), limit=600))
+        self.assertEqual(job.two_again("TOO FULL FOR THREE: 11 GB"), "TOO FULL FOR THREE: 11 GB")
+
+    def test_only_what_names_the_third_sets_emulator_and_no_other_takes_it(self):
+        Path(self.line, "carry").mkdir()
+        Path(self.line, "carry/one.sh").write_text("exec scripts/avd-set.sh --run phone:37.2 zsh carry/one.sh on\n")
+        Path(self.line, "carry/other.sh").write_text("scripts/avd-set.sh --run phone:37.2 cmd; scripts/avd-set.sh --run phone:35 cmd\n")
+        for command, fits in (("zsh carry/one.sh", True), ("scripts/avd-set.sh --run phone:37.2 x", True), ("zsh carry/other.sh", False), ("scripts/avd-set.sh --run fold:37.2 x", False),
+                              ("scripts/avd-set.sh --run $what x", False), ("PLAIN_EMULATORS=1 python3 x", False), ("scripts/check.sh", False)):
+            self.assertEqual(job.fits_third(command, self.line), fits, command)
+
     def test_two_emulators_are_known_from_the_words_and_from_a_script_of_the_kit(self):
         Path(self.line, "carry").mkdir()
         Path(self.line, "carry/two.sh").write_text("$PLAIN_TOOLS/side-by-side.sh 'a' 'b'\n")
@@ -237,6 +329,23 @@ class Reds(unittest.TestCase):
         self.assertEqual(lines[6][:18], "    expected: <a>x")
         self.assertEqual(len("\n".join(line[4:] for line in lines[5:7])), 4000)
         self.assertEqual(lines[7:], [f"    at app//com.plainbrowser.app.Pages.step{n}(Pages.kt:{n})" for n in range(12)])
+
+
+class Full(unittest.TestCase):
+    def test_three_are_too_many_under_12_gb_at_once_and_above_a_load_of_40_when_it_stays(self):
+        spec = importlib.util.spec_from_file_location("linux_box", ROOT / "scripts/linux/box.py")
+        box = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(box)
+        full = box.Full()
+        self.assertIsNone(full.says(12.0, 40.0, 0))
+        self.assertIn("11 GB", full.says(11.4, 1.0, 1))
+        full = box.Full()
+        self.assertIsNone(full.says(30.0, 41.0, 0))
+        self.assertIsNone(full.says(30.0, 41.0, 59))
+        self.assertIn("load", full.says(30.0, 41.0, 60))
+        full = box.Full()
+        for load, at in ((41.0, 0), (39.0, 30), (41.0, 40), (41.0, 80)):
+            self.assertIsNone(full.says(30.0, load, at), at)
 
 
 class Closing(unittest.TestCase):
