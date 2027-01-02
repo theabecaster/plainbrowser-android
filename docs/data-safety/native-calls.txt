@@ -7,3 +7,4 @@
 :engine:messages	com.plainbrowser.engine.messages.LiveMessages	PlainHttp.api	api	5	full
 :engine:messages	com.plainbrowser.engine.messages.RestoreKeyClientKt	PlainHttp.api	api	5	full
 :app	com.plainbrowser.app.AppServicesKt	java.net.InetAddress.getAllByName	lookup	4	all
+:engine:web	com.plainbrowser.engine.web.WebDownloads	PlainHttp.webContent	webContent	3	all

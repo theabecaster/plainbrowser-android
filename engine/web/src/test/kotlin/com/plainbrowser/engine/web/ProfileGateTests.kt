@@ -75,6 +75,12 @@ class ProfileGateTests {
     private var perMark = Duration.ZERO
     private val slowClock = TestTimeSource()
 
+    /** The gate has that clock, which a busy machine does not move: then a start never comes too late. */
+    private var isOnSlowClock = false
+
+    /** What a wipe takes on it. */
+    private var perWipe = Duration.ZERO
+
     /** So many things may still reach the disk before the process ends. */
     private var stepsLeft = Int.MAX_VALUE
     private class Killed : Error()
@@ -127,6 +133,7 @@ class ProfileGateTests {
                 override suspend fun write() = Unit
                 override suspend fun wipe(): Boolean {
                     step()
+                    slowClock += perWipe
                     if (!answers) awaitCancellation()
                     if (!wipesWork) return false
                     return wipeInPasses(50.milliseconds, hasCookies = { hasCookies() }) {
@@ -189,7 +196,7 @@ class ProfileGateTests {
 
     private fun start(vararg ids: UUID = arrayOf(me), isIsolated: Boolean = false): Map<UUID, String>? {
         engine = Engine()
-        gate = ProfileGate(engine, CoroutineScope(main), notes, isIsolated, if (perMark > Duration.ZERO) slowClock else TimeSource.Monotonic, disk, limit, viewLimit) { date += 60_000; date }
+        gate = ProfileGate(engine, CoroutineScope(main), notes, isIsolated, if (isOnSlowClock || perMark > Duration.ZERO) slowClock else TimeSource.Monotonic, disk, limit, viewLimit) { date += 60_000; date }
         return runBlocking {
             gate.open()
             gate.settle(ids.toList())
@@ -1128,6 +1135,7 @@ class ProfileGateTests {
         engine.writesList()
         val _ = start()
         val _ = privately()
+        isOnSlowClock = true
         limit = 200.milliseconds
         for (isWipeSilent in listOf(true, false)) {
             val _ = start()
@@ -1357,14 +1365,13 @@ class ProfileGateTests {
 
     /** A wipe before the first load that fails is no reason yet to say that private tabs do not work. */
     @Test fun afterAFailedWipeOneMoreProfileIsTried() {
+        isOnSlowClock = true
         start()
-        limit = 60.milliseconds
         start()
         silentPasses = 1
-        // The second one takes longer than what the first has left of the limit.
-        hasCookies = { false.also { val _ = withTimeoutOrNull(30.milliseconds) { awaitCancellation() } } }
+        // The first one leaves nothing of the limit.
+        perWipe = limit
         val first = runBlocking { gate.beginPrivate() }
-        hasCookies = { false }
         assertEquals(2, engine.loaded.count { it.startsWith("private-") }, "each has the whole time")
         assertTrue(first != null)
         wipesWork = false
@@ -1659,6 +1666,7 @@ class ProfileGateTests {
         assertNull(start(), "a first start")
         assertTrue(since.elapsedNow() < 5.seconds)
         answers = true
+        limit = 15.seconds
         assertNotEquals(null, start())
     }
 

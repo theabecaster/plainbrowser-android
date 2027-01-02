@@ -66,6 +66,14 @@ class LayerRulesTest {
         refused(":engine:reader", ":testing:web-contract", "used by", "androidTest")
     }
 
+    /** A test on a phone brings a page's file with Plain's own client, to see what its server gets. The engine itself asks the network through WebView alone. */
+    @Test fun theEngineHasPlainsClientInItsInstrumentedTestsAlone() {
+        allowed(":engine:web-webview", ":core:http", "androidTest")
+        refused(":engine:web-webview", ":core:http", "used by")
+        refused(":engine:web-webview", ":core:http", "used by", "test")
+        refused(":platform:android", ":core:http", "used by", "androidTest")
+    }
+
     @Test fun theContractSuiteDoesNotNameTheEngine() = refused(":testing:web-contract", ":engine:web-webview", "uses, used by")
 
     @Test fun messagesStaysOutOfTheShell() {

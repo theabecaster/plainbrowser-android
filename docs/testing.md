@@ -136,7 +136,7 @@ A PC with x86_64 processors beside the test Macs, for JVM tests, mutants and tic
 - **What a run may not touch is a table,** `gradle/isolation.tsv`: settings, files, cookies, clipboard, shortcuts, notifications and more. Code
   that ships and reaches one of them must ask `TestIsolation`, and its file is named there. The lint fails otherwise.
 - **A command goes through `PhoneShell`** (`:testing:phone`): one that Android refuses fails the test. `executeShellCommand` drops the refusal, and the lint fails for it.
-- **Only `PhoneSettings` changes the phone** (`:testing:phone`): a setting, night mode, battery saver, the rotation, the screen lock. Tests run on a person's phone too, and one
+- **Only `PhoneSettings` changes the phone** (`:testing:phone`): a setting, night mode, battery saver, the rotation, the screen lock, the language of an app. Tests run on a person's phone too, and one
   that ends in the middle puts nothing back. So on anything but an emulator such a change skips the test and says why. What comes after a test stands in
   `PhoneSettings.putBack { }`. The lint fails for such a command anywhere else in the tests.
   It stands in the case that needs it, never in a set-up: what every case of a suite needs, `PhoneByDay` and `PhoneInMotion` give without a setting. Emulator only,

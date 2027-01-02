@@ -5,6 +5,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.uitests.IsolatedApp.Companion.ID
 import com.plainbrowser.uitests.IsolatedApp.Companion.device
 import com.plainbrowser.uitests.IsolatedApp.Companion.shell
@@ -28,10 +29,7 @@ import org.junit.runner.RunWith
 @OpensPages
 @RunWith(AndroidJUnit4::class)
 class TabsAfterAnEndTests {
-    @After fun end() {
-        speak("")
-        shell("am force-stop $ID")
-    }
+    @After fun end() { val _ = shell("am force-stop $ID") }
 
     /**
      * A page says where it stands and whether its `sessionStorage` was there. One that finds none fills it and goes to 900. `/never` gets no answer, and the
@@ -98,9 +96,6 @@ class TabsAfterAnEndTests {
     private fun Site.isAsked(what: String) = assertTrue("$what: $asked", IsolatedApp.waitFor { true.takeIf { what in asked } } != null)
     private fun pid() = shell("pidof $ID").trim()
 
-    /** The language of Plain alone. None: the phone's. */
-    private fun speak(language: String) { val _ = shell("cmd locale set-app-locales $ID --user current" + if (language.isEmpty()) "" else " --locales $language") }
-
     /** With a store on the disk, and nothing in it. */
     private fun launched(): IsolatedApp {
         fun start(vararg arguments: String) = IsolatedApp(*arguments, store = TestIsolation.TEST_STORE).apply {
@@ -155,21 +150,35 @@ class TabsAfterAnEndTests {
         says("Page a, known, at 0", "Back goes by the list of before")
     }
 
-    /** Its address alone would be another request. So nothing is sent, and Plain says why, in the person's language. */
-    @Test fun aPageOfAFormHasExpired() = Site().use { site ->
+    /** A page that answered a form, after the app's end. */
+    private fun expired(site: Site) {
         val app = launched()
         openAsALink("${site.address}/form")
         tap("Send")
         says("Answered", "the form was sent")
         app.endsAndComesBack()
-        fun saysExpired(words: String, back: String) {
-            val isThere = device.wait(Until.hasObject(By.res(ID, "pageStateMessage").text(words)), IsolatedApp.LAUNCH_MS)
-            assertTrue("not \"$words\" but ${seen()}, asked ${site.asked}", isThere)
-            assertTrue(back, device.hasObject(By.res(ID, "pageStateButton").text(back)))
+        saysExpired(site, "This page has expired.", "Back")
+    }
+
+    private fun saysExpired(site: Site, words: String, back: String) {
+        val isThere = device.wait(Until.hasObject(By.res(ID, "pageStateMessage").text(words)), IsolatedApp.LAUNCH_MS)
+        assertTrue("not \"$words\" but ${seen()}, asked ${site.asked}", isThere)
+        assertTrue(back, device.hasObject(By.res(ID, "pageStateButton").text(back)))
+    }
+
+    @Test fun whatHasExpiredIsSaidInThePersonsLanguage() = Site().use { site ->
+        expired(site)
+        try {
+            PhoneSettings.setLanguage(ID, "es")
+            saysExpired(site, "Esta página ha caducado.", "Atrás")
+        } finally {
+            PhoneSettings.putBack { setLanguage(ID, null) }
         }
-        saysExpired("This page has expired.", "Back")
-        speak("es")
-        saysExpired("Esta página ha caducado.", "Atrás")
+    }
+
+    /** Its address alone would be another request. So nothing is sent, and Plain says why. */
+    @Test fun aPageOfAFormHasExpired() = Site().use { site ->
+        expired(site)
         device.findObject(By.res(ID, "pageStateButton")).click()
         // Nothing of a page that answered a form is written down, so its site's `sessionStorage` is not there either.
         says("Page form, new, at 9", "the page before")

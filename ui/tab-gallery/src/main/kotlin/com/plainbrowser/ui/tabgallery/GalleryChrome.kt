@@ -274,7 +274,7 @@ internal class EmptyGallery(context: Context, private val isPrivate: Boolean) : 
         val side = px(MARK)
         // The launcher's art has air around the mark, which takes no room here.
         val art = if (isPrivate) side else (side / MARK_IN_ART).roundToInt()
-        if (isPrivate) sign.background = Glyph.PrivateBrowsing.load(context, GlyphSize.Empty).apply { setTint(Palette.privateAccent[look]) }
+        if (isPrivate) sign.background = Glyph.PrivateBrowsing.load(context, GlyphSize.Empty).apply { setTint(GalleryInk.privateMark[look]) }
         addView(sign, LayoutParams(art, art).apply { setMargins((side - art) / 2, (side - art) / 2, (side - art) / 2, (side - art) / 2 + px(Spacing.xl)) })
         addView(TextView(context).apply {
             setTextStyle(TextStyle.Body)

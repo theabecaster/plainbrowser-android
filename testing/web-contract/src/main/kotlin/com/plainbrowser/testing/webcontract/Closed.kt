@@ -5,6 +5,7 @@ import java.io.File
 import java.lang.ref.WeakReference
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 
@@ -32,6 +33,15 @@ class Closed(val name: String, parts: Map<String, Any>) {
             // The interval of a bounded wait: a collection tells nobody that it is over.
             delay(100.milliseconds)
         }
+    }
+
+    /** Null when nothing is left after [limit]. Else who is, with the memory of that moment in [folder], and whether it only came late: held for good is a leak. */
+    suspend fun fault(limit: Duration, folder: File, longer: Duration = 60.seconds): String? {
+        val late = waitFor(limit).ifEmpty { return null }
+        val at = age
+        val memory = dump(folder)
+        val left = waitFor(longer)
+        return "$name, $at after the close, still held: $late. $memory. " + if (left.isEmpty()) "All was free after $age" else "After $age still held: $left"
     }
 
     /** Since right before the close. */

@@ -15,6 +15,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
 import android.view.ViewOutlineProvider
+import com.plainbrowser.ui.designsystem.GalleryInk
 import com.plainbrowser.ui.designsystem.Glyph
 import com.plainbrowser.ui.designsystem.GlyphSize
 import com.plainbrowser.ui.designsystem.Look
@@ -152,7 +153,7 @@ internal class CardFace(context: Context) : View(context) {
         val half = (if (isPrivate) side else side / MARK_IN_ART) / 2
         val (x, y) = width / 2f to height * MARK_MIDDLE
         drawing.setBounds((x - half).roundToInt(), (y - half).roundToInt(), (x + half).roundToInt(), (y + half).roundToInt())
-        if (isPrivate) drawing.setTint(Palette.privateAccent[Look.Coal])
+        if (isPrivate) drawing.setTint(GalleryInk.privateMark[Look.Coal])
         drawing.draw(canvas)
     }
     private val privateMark by lazy(LazyThreadSafetyMode.NONE) { Glyph.PrivateBrowsing.load(context, GlyphSize.Empty) }

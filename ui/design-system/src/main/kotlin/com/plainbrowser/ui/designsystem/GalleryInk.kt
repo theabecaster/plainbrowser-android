@@ -6,6 +6,13 @@ object GalleryInk {
     val closePlate = PlainColor.outside(PlainColor.of(light = PlainColor.of(0x000000, 0.07), dark = PlainColor.of(0xFFFFFF, 0.16)), Palette.privateGlassTint)
     val closeGlyph = Palette.textPrimary.thinned(0.7)
 
+    /** The edge of the card whose page is on the screen, by its tab and not by what lies around it. */
+    val selectedEdge = Palette.lagoon
+    val selectedPrivateEdge = Palette.privateAccent
+
+    /** The private mark: in a card's title, on a private tab without a page, and where there are no private tabs. */
+    val privateMark = Palette.privateAccent
+
     /** Under a card. By night it is deeper, so that dark pages in a stack stay apart. */
     val cardShadow = PlainColor.of(light = Palette.floatingShadow.thinned(0.16), dark = Palette.floatingShadow.thinned(0.5))
 

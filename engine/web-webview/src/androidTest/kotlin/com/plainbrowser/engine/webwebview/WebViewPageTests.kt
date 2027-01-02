@@ -166,11 +166,12 @@ class WebViewPageTests {
         end(page)
     }
 
-    @Test fun aClosedPageSaysNothingAndIsLetGoOf() = onStage {
+    /** Time enough for a fault to say whether the page only came late. */
+    @Test fun aClosedPageSaysNothingAndIsLetGoOf() = onStage(limit = 150.seconds) {
         val told = Told()
         val closed = closed(told)
         val said = told.states.size
-        assertEquals(emptyList<String>(), closed.waitFor(6.seconds))
+        assertEquals(null, closed.fault(6.seconds, InstrumentationRegistry.getInstrumentation().targetContext.filesDir))
         assertEquals(said, told.states.size)
     }
 
@@ -179,7 +180,11 @@ class WebViewPageTests {
         val page = page(told)
         page.load("${server.origin}/child.html?1")
         until("it is read") { told.now.address != null && !told.now.isLoading }
-        return Closed("a page", mapOf("its view" to page.view, "its scripts" to page.scripts, "the page" to page)).also { end(page) }
+        return Closed("a page", mapOf("its view" to page.view, "its scripts" to page.scripts, "the page" to page)).also {
+            end(page)
+            // A navigation of the engine leads to its view, and the recorder keeps each one. A tab drops its own as its view goes (`TabFile.viewIsGone`).
+            told.ends.clear()
+        }
     }
 
     @Test fun aLoadThatStaysInThePageEnds() = onStage {

@@ -26,7 +26,7 @@
  ":engine:reader": {"dir": "engine/reader", "kind": "android", "uses": [":core:browser-core", ":core:signposts", ":core:storage"]},
  ":engine:system-sync": {"dir": "engine/system-sync", "kind": "android", "uses": [":core:browser-core", ":core:shared", ":core:signposts", ":core:sqlite", ":core:storage"]},
  ":engine:web": {"dir": "engine/web", "kind": "android", "uses": [":core:browser-core", ":core:http", ":core:signposts", ":core:storage", ":platform:android"]},
- ":engine:web-webview": {"dir": "engine/web-webview", "kind": "android", "uses": [":core:browser-core", ":engine:content-blocking", ":engine:web", ":platform:android", ":testing:phone", ":testing:web-contract"]},
+ ":engine:web-webview": {"dir": "engine/web-webview", "kind": "android", "uses": [":core:browser-core", ":core:http", ":engine:content-blocking", ":engine:web", ":platform:android", ":testing:phone", ":testing:web-contract"]},
  ":google:cast": {"dir": "google/cast", "kind": "android", "uses": [":engine:web"]},
  ":google:credentials": {"dir": "google/credentials", "kind": "android", "uses": [":core:browser-core", ":engine:messages"]},
  ":google:mlkit": {"dir": "google/mlkit", "kind": "android", "uses": [":engine:intelligence", ":platform:android"]},

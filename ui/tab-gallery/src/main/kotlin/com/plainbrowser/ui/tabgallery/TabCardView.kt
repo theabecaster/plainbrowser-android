@@ -109,7 +109,7 @@ internal class TabCardView(context: Context) : ViewGroup(context) {
             pictureAsked = null
         }
         this.isSelected = isSelected
-        if (isSelected && edge) face.setEdge(SELECTED_EDGE, (if (next.isPrivate) Palette.privateAccent else Palette.lagoon)[look]) else face.setEdge(1f, Palette.cardEdge[look])
+        if (isSelected && edge) face.setEdge(SELECTED_EDGE, (if (next.isPrivate) GalleryInk.selectedPrivateEdge else GalleryInk.selectedEdge)[look]) else face.setEdge(1f, Palette.cardEdge[look])
         if (was == next) return
         tab = next
         val name = next.name ?: context.getString(Words.string.s_new_tab_b2f8fd63)
@@ -248,7 +248,7 @@ private class CardHeader(context: Context) : ViewGroup(context) {
     private var name = ""
     private var isPrivate = false
     private var line: Layout? = null
-    private val privateMark by lazy(LazyThreadSafetyMode.NONE) { Glyph.PrivateMark.load(context, markSize).apply { setTint(Palette.privateAccent[look]) } }
+    private val privateMark by lazy(LazyThreadSafetyMode.NONE) { Glyph.PrivateMark.load(context, markSize).apply { setTint(GalleryInk.privateMark[look]) } }
     private val markSize = GlyphSize.Status
 
     private val sign = object : View(context) {

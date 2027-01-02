@@ -11,7 +11,7 @@
 :core:sqlite	jvm	:core:sqlite-native,:core:browser-core,:core:signposts	:core:storage,:engine:messages,:engine:import,:platform:android,:engine:system-sync,:app	every
 :core:storage	jvm	:core:sqlite,:core:browser-core,:core:signposts	*	every
 :core:shared	jvm	:core:browser-core,:core:signposts	*	every
-:core:http	jvm	:core:browser-core,:core:signposts	:engine:messages,:engine:messages-android,:engine:nearby,:engine:handoff,:engine:cloud-sync,:engine:web,:engine:intelligence-report,:app	every
+:core:http	jvm	:core:browser-core,:core:signposts	:engine:messages,:engine:messages-android,:engine:nearby,:engine:handoff,:engine:cloud-sync,:engine:web,:engine:intelligence-report,:app,androidTest::engine:web-webview	every
 :core:messages-core	jvm	:core:browser-core,:core:signposts	:engine:*,:ui:feature:*,:app	listed
 :platform:strings	android	-	*	every
 :platform:android	android	:core:*,:platform:strings	*	every

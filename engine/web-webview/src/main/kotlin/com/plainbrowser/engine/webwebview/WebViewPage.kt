@@ -17,7 +17,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
-import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions.Callback as LocationAnswer
 import android.webkit.HttpAuthHandler
 import android.webkit.JsPromptResult
@@ -38,6 +37,7 @@ import androidx.webkit.CookieManagerCompat
 import androidx.webkit.Navigation
 import androidx.webkit.NavigationListener
 import androidx.webkit.Page
+import androidx.webkit.Profile
 import androidx.webkit.ScriptHandler
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
@@ -110,6 +110,7 @@ import com.plainbrowser.engine.web.scripts.ScriptView
 import com.plainbrowser.engine.web.scripts.ScriptWorld
 import com.plainbrowser.engine.webwebview.scripts.BridgeTexts
 import com.plainbrowser.engine.webwebview.scripts.WebViewScriptHost
+import com.plainbrowser.engine.webwebview.scripts.askEmptyDocument
 import com.plainbrowser.engine.webwebview.scripts.replaceEmptyPage
 import com.plainbrowser.engine.webwebview.scripts.stepFromErrorPage
 import java.util.Base64
@@ -427,7 +428,7 @@ class WebViewPage internal constructor(
                 child.isEmptyWindow = true
                 child.sent = sent.copy()
                 child.openedBy = loads.addressOfPage ?: openedBy
-                child.emptyDocument = EmptyDocument({ child.web.url != null }, { script, answer -> child.web.evaluateJavascript(script, answer) }) { child.tell() }
+                child.emptyDocument = EmptyDocument({ child.web.url != null }, { script, answer -> askEmptyDocument(child.web, script, answer) }) { child.tell() }
                 (resultMsg.obj as WebView.WebViewTransport).webView = child.web
                 // The engine puts the window into the view with that message, and lets it load.
                 val handler = resultMsg.target
@@ -800,7 +801,7 @@ class WebViewPage internal constructor(
 
     override fun source(): PageSource? = loads.addressOfPage?.let { PageSource(it, web.settings.userAgentString, cookies()) }
 
-    private fun cookies() = WebViewCompat.getProfile(web).cookieManager.let { ProfileCookies(it, tellsOfCookies, framesHaveTheirs = it.acceptThirdPartyCookies(web)) }
+    private fun cookies() = WebViewCompat.getProfile(web).let { ProfileCookies(it, tellsOfCookies, framesHaveTheirs = it.cookieManager.acceptThirdPartyCookies(web)) }
 
     override fun goForward() {
         isNewestMove()
@@ -1297,7 +1298,10 @@ private val OPENING = setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTE
  *
  * @param framesHaveTheirs the engine gives another site's frame cookies at all
  */
-private class ProfileCookies(private val cookies: CookieManager, private val tellsOfCookies: Boolean, private val framesHaveTheirs: Boolean) : PageCookies {
+private class ProfileCookies(profile: Profile, private val tellsOfCookies: Boolean, private val framesHaveTheirs: Boolean) : PageCookies {
+    @SuppressLint("RequiresFeature") // the page has its profile already
+    private val cookies = profile.cookieManager
+
     override fun of(address: String, asker: Asker): String? {
         if (asker == Asker.ItsSite) return cookies.getCookie(address)
         if (!tellsOfCookies || asker == Asker.AnotherSitesFrame && !framesHaveTheirs) return null

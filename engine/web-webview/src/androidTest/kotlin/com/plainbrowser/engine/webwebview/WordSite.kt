@@ -36,10 +36,13 @@ internal class WordSite(private val site: () -> TestSite) {
     fun disk(app: Context, name: String): Disk {
         val list = app.dataDir.resolve("app_webview/pref_store")
         val folder = Regex("""\{[^{}]*"${Regex.escape(name)}"[^{}]*\}""").find(if (list.isFile) list.readText() else "")?.value?.let { Regex("Profile \\d+").find(it)?.value }
-        val roots = app.dataDir.walkTopDown().filter { it.isDirectory && if (folder != null) it.name == folder else it.name.startsWith("Profile ") }.toList()
-        val files = roots.flatMap { root -> root.walkTopDown().filter { it.isFile && it.length() > 0 } }.associateBy { it.relativeTo(app.dataDir).path }
+        val roots = app.dataDir.within().filter { it.isDirectory && if (folder != null) it.name == folder else it.name.startsWith("Profile ") }
+        val files = roots.flatMap { root -> root.within().filter { it.isFile && it.length() > 0 } }.associateBy { it.relativeTo(app.dataDir).path }
         return Disk(folder, among(files), files.map { (path, file) -> "$path ${file.length()}" })
     }
+
+    /** All that lies there. The engine deletes folders meanwhile, and Kotlin's own walk ends with a fault at one that has just gone. */
+    private fun File.within(): List<File> = listFiles().orEmpty().flatMap { listOf(it) + if (it.isDirectory) it.within() else emptyList() }
 
     /** In which of the files each word stands, in the letters of a page, of the engine and of a file's name. */
     private fun among(files: Map<String, File>): Map<String, List<String>> {
@@ -55,7 +58,7 @@ internal class WordSite(private val site: () -> TestSite) {
     }
 
     /** As [disk], in all that the app has, wherever it lies. */
-    fun everywhere(app: Context) = among(app.dataDir.walkTopDown().filter { it.isFile && it.length() > 0 }.associateBy { it.relativeTo(app.dataDir).path })
+    fun everywhere(app: Context) = among(app.dataDir.within().filter { it.isFile && it.length() > 0 }.associateBy { it.relativeTo(app.dataDir).path })
 
     companion object {
         const val PORT = 18_473

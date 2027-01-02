@@ -27,6 +27,21 @@ class IsolationRulesTest {
         assertEquals(1, real.faults(app, "import android.webkit.GeolocationPermissions").size)
     }
 
+    /** To ask for Android's picker or camera reaches no picture; what lies in the store is caught however it is named. */
+    @Test fun thePickerMayBeAskedForAndTheStoreNotRead() {
+        val import = "import android.provider.MediaStore"
+        for (code in listOf(
+            "$import\nval a = Intent(MediaStore.ACTION_PICK_IMAGES).putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit())",
+            "$import // for the picker\nval a = MediaStore\n    .ACTION_IMAGE_CAPTURE", "$import.ACTION_PICK_IMAGES",
+        )) assertEquals(emptyList<String>(), real.faults(app, code), code)
+        for (code in listOf(
+            "$import\nval a = MediaStore.ACTION_PICK_IMAGES\nval b = MediaStore.Images.Media.EXTERNAL_CONTENT_URI", "$import\n\nval a = MediaStore.getVersion(context)",
+            "$import\n\nval a = MediaStore.createWriteRequest(b, c)", "$import\n\nval a = MediaStore::class", "$import\n\nval a = MediaStore.ACTION",
+            "$import as Store\nval a = Store.Images.Media.EXTERNAL_CONTENT_URI", "$import.Images", "$import.*", "$import.Downloads as D",
+            "val a = android.provider.MediaStore.Files.getContentUri(b)", "$import\n\nval a = MediaStore.getPickImagesMaxLimitless()",
+        )) assertEquals(1, real.faults(app, code).size, code)
+    }
+
     @Test fun aListedFileAsksTestIsolation() {
         val rules = IsolationRules("app\tClipboardManager\ta/A.kt,a/B.kt\tthe clipboard")
         assertEquals(emptyList<String>(), rules.faults("a/A.kt", "if (TestIsolation.isActive) return\nClipboardManager()"))

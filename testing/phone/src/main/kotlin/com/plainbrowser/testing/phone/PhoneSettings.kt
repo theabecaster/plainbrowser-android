@@ -31,6 +31,9 @@ object PhoneSettings {
 
     fun setNight(mode: String) = run("cmd uimode night $mode")
 
+    /** The language of one app alone, which the phone keeps. None: the phone's own. */
+    fun setLanguage(app: String, language: String?) = run("cmd locale set-app-locales $app --user current" + if (language == null) "" else " --locales $language")
+
     fun setBatterySaver(on: Boolean) {
         // It cannot be on while the phone charges.
         if (on) run("cmd battery unplug")
