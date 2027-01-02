@@ -222,6 +222,8 @@ class SplashCover internal constructor(
 
     /** It lies over the app and has not been ended. */
     val isOn get() = run.isOn
-    /** Nothing has ended it before the first frame, and nobody has the app read out. */
-    val mayShow get() = run.isUndecided && !assistive.isTouchExplorationEnabled
+    /** Nothing has ended it before the first frame. */
+    val isUndecided get() = run.isUndecided
+    /** Somebody has the app read out, and would hear what lies under its picture. */
+    val isReadOut get() = assistive.isTouchExplorationEnabled
 }

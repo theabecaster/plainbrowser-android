@@ -29,6 +29,23 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+/** Why the first window of a process has no splash on its first frame. */
+internal enum class NoSplash {
+    /** It came with a command, or not from the launcher. */
+    NotForIt,
+    /** A link, a key or its end came before the first frame. */
+    Ended,
+    /** Somebody has the screen read out. */
+    ReadOut,
+    NoSize,
+    /** Still being read from the disk. */
+    PicturesLate,
+    /** Not on the disk, or not to be read there. */
+    PicturesMissing,
+    /** They are of another size than the window. */
+    OtherSize,
+}
+
 /** The splash's pictures, and that only the first window of a process has a splash. */
 internal class Splashes(context: Context) {
     // A test's are its own, which its next launch finds.
@@ -36,6 +53,11 @@ internal class Splashes(context: Context) {
     private var hasDecided = false
     /** What the next start finds on the disk. */
     private var kept: Measure? = null
+    /** Null while nobody has decided, and when there is one. */
+    var none: NoSplash? = null
+        private set
+    /** Every picture of this launch has come from the disk, in time or not. */
+    internal val hasAllPictures get() = pictures.state == LaunchDecision.Pictures.Ready
 
     /**
      * Null: this window has no splash. Only the first one of the process can, and only one that the launcher started: who comes with a link wants the page.
@@ -49,9 +71,9 @@ internal class Splashes(context: Context) {
         val mayShow = launch != null && (TestIsolation.isActive || window.intent.isLaunchers)
         // There is no intro yet, so nothing waits for the pictures of a first run.
         if (mayShow) {
-            val request = request(window) ?: return null
+            val request = request(window) ?: return null.also { none = NoSplash.NoSize }
             pictures.begin(request, isFirstRun = false)
-            return LaunchSplash(window, request, pictures, launch.opensToSearch, launch.hint != null) {
+            return LaunchSplash(window, request, pictures, launch.opensToSearch, launch.hint != null, { none = it }) {
                 whenIdle {
                     pictures.atIdle()
                     // What this launch did not find is there for the next.
@@ -59,6 +81,7 @@ internal class Splashes(context: Context) {
                 }
             }
         }
+        none = NoSplash.NotForIt
         // Who wants the page does not wait for the sums of the next start's picture either.
         window.firstFrame.after { whenIdle { request(window)?.let(pictures::prepare) } }
         return null
@@ -102,7 +125,7 @@ internal class Splashes(context: Context) {
  */
 internal class LaunchSplash(
     private val activity: BrowserActivity, private val request: SplashPictures.Request, private val pictures: SplashPictures, private val opensToSearch: Boolean,
-    private val hasLastTab: Boolean, freed: () -> Unit,
+    private val hasLastTab: Boolean, private val decided: (NoSplash?) -> Unit, freed: () -> Unit,
 ) {
     val id: UUID = UUID.randomUUID()
     /** Null until the first frame is drawn. */
@@ -131,17 +154,29 @@ internal class LaunchSplash(
     fun decide(): LaunchDecision {
         decision?.let { return it }
         val build = Signposter.begin(Signposts.launchSplashBuild)
-        val set = if (cover.mayShow && cover.width > 0) pictures.take() else null
-        val fits = set != null && cover.width == (request.layout.size.width * request.layout.scale + 0.5).toInt() && cover.height == (request.layout.size.height * request.layout.scale + 0.5).toInt()
+        // Before they are taken: they may come in this moment.
+        val isLate = pictures.state == LaunchDecision.Pictures.Missing
+        val set = if (cover.isUndecided && !cover.isReadOut && cover.width > 0) pictures.take() else null
+        val none = when {
+            !cover.isUndecided -> NoSplash.Ended
+            cover.isReadOut -> NoSplash.ReadOut
+            cover.width == 0 -> NoSplash.NoSize
+            set == null -> if (isLate) NoSplash.PicturesLate else NoSplash.PicturesMissing
+            !fits() -> NoSplash.OtherSize
+            else -> null
+        }
         val now = LaunchDecision.of(LaunchDecision.Launch(
-            isFromLauncher = true, splashPictures = if (fits) LaunchDecision.Pictures.Ready else LaunchDecision.Pictures.TooLate, opensToSearch = opensToSearch,
+            isFromLauncher = true, splashPictures = if (none == null) LaunchDecision.Pictures.Ready else LaunchDecision.Pictures.TooLate, opensToSearch = opensToSearch,
             hasLastTabPicture = hasLastTab, removesAnimations = request.isStill, age = age(), frame = 8.milliseconds,
         ))
         decision = now
         if (cover.decide(set.takeIf { now.splash != LaunchDecision.Splash.None })) activity.splashTurns()
-        Signposter.end(Signposts.launchSplashBuild, build)
+        Signposter.end(Signposts.launchSplashBuild, build, none)
+        decided(none)
         return now
     }
+
+    private fun fits() = request.layout.run { cover.width == (size.width * scale + 0.5).toInt() && cover.height == (size.height * scale + 0.5).toInt() }
 
     /** The first frame has gone to the screen. */
     fun play(time: Long) = cover.play(time, age(), request.isStill)

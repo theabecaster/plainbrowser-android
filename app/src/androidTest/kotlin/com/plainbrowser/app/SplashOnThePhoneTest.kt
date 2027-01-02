@@ -123,8 +123,15 @@ class SplashOnThePhoneTest {
         return dispatchTouchEvent(event).also { event.recycle() }
     }
 
-    private fun wasShown() {
-        assertTrue("it is on the first frame", wasThere)
+    /** A busy Mac's emulator may read the pictures later than the first frame, which waits for nobody. Then it says nothing, and the script tries again. On a phone it is a fault, and so is every other reason. */
+    private fun wasShown(window: BrowserActivity) {
+        val none = onMain { services.splashes.none }
+        if (!wasThere && none == NoSplash.PicturesLate && PhoneSettings.isEmulator && waitFor { true.takeIf { services.splashes.hasAllPictures } } != null) {
+            onMain { window.moveTaskToBack(true) }
+            assumeTrue("read too late for the first frame", false)
+        }
+        assertTrue("it is on the first frame: $none", wasThere)
+        assertEquals("a reason for none", null, none)
         assertEquals("the status bar is its picture's", false, signs!!.second?.let { it == signs!!.first })
     }
 
@@ -135,6 +142,9 @@ class SplashOnThePhoneTest {
         val window = begin()
         assertEquals("missed None", ended(window))
         assertFalse("nothing of it is seen", wasThere)
+        // A slow disk has not yet said that they are not there.
+        val none = onMain { services.splashes.none }
+        assertTrue("$none", none == NoSplash.PicturesMissing || none == NoSplash.PicturesLate)
         eventually("the keyboard") { keyboard }
         val folder = instrumentation.targetContext.cacheDir.resolve("splash-of-a-test")
         // Not on the main thread: it may not read the disk.
@@ -144,7 +154,7 @@ class SplashOnThePhoneTest {
 
     @Test fun thenItPlaysAndTheKeyboardComesAsItOpens() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         onMain { assertTrue("the field has the focus under it", window.isInField) }
         val how = ended(window)
         assertEquals("it was given its layer", 1, layers)
@@ -158,7 +168,7 @@ class SplashOnThePhoneTest {
 
     @Test fun thenATouchEndsItAndDoesNothingElse() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         var touches = 0
         onMain {
             val under = View(window).apply { setOnTouchListener { _, event -> true.also { if (event.actionMasked == MotionEvent.ACTION_DOWN) touches++ } } }
@@ -180,7 +190,7 @@ class SplashOnThePhoneTest {
 
     @Test fun thenALetterEndsItAndIsTyped() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         val _ = key(window, KeyEvent.KEYCODE_P)
         assertTrue(ended(window).startsWith("skipped "))
         assertEquals("p", onMain { window.typed })
@@ -190,7 +200,7 @@ class SplashOnThePhoneTest {
     /** Escape would close the search. */
     @Test fun thenAnotherKeyEndsItAndDoesNothingElse() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         assertEquals(listOf(true, true), key(window, KeyEvent.KEYCODE_ESCAPE))
         assertTrue(ended(window).startsWith("skipped "))
         onMain { assertTrue("the search stays open", window.isInField) }
@@ -199,7 +209,7 @@ class SplashOnThePhoneTest {
 
     @Test fun thenBackEndsItAndNothingElse() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         onMain { window.onBackPressedDispatcher.onBackPressed() }
         assertTrue(ended(window).startsWith("skipped "))
         onMain { assertTrue("the search stays open", window.isInField) }
@@ -208,7 +218,7 @@ class SplashOnThePhoneTest {
 
     @Test fun thenASecondWindowHasNone() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         val second = start("TestEntry", Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf("-PlainSplash", TestIsolation.IN_MEMORY))
         assertNull(onMain { second.splash })
         val how = eventually("the first one's end, out of sight") { ends.firstOrNull() }
@@ -229,6 +239,7 @@ class SplashOnThePhoneTest {
         val window = begin()
         assertEquals("skipped None", ended(window))
         assertFalse(wasThere)
+        assertEquals(NoSplash.Ended, onMain { services.splashes.none })
         eventually("its page") { true.takeIf { !window.isInField && windows.store.selectedTabID(window.id)?.let { windows.store.tabs[it]?.url } == HERON } }
         assertNull("the keyboard", keyboard)
         window.end()
@@ -237,7 +248,7 @@ class SplashOnThePhoneTest {
     /** One that waited in the queue, so the window gets no intent. */
     @Test fun thenACommandEndsItAndBringsNoKeyboard() {
         val window = begin()
-        wasShown()
+        wasShown(window)
         onMain { windows.arrived(window, window.id, open(HERON)) }
         assertTrue(ended(window).startsWith("skipped "))
         eventually("its page") { true.takeIf { !window.isInField && windows.store.selectedTabID(window.id)?.let { windows.store.tabs[it]?.url } == HERON } }
@@ -257,6 +268,7 @@ class SplashOnThePhoneTest {
         val window = begin()
         assertEquals("left None", ended(window))
         assertFalse(wasThere)
+        assertEquals(NoSplash.Ended, onMain { services.splashes.none })
         window.end()
     }
 
@@ -272,6 +284,7 @@ class SplashOnThePhoneTest {
             val window = begin()
             assertEquals("missed None", ended(window))
             assertFalse(wasThere)
+            assertEquals(NoSplash.ReadOut, onMain { services.splashes.none })
             window.end()
         } finally { automation.serviceInfo = info.apply { this.flags = flags } }
     }
@@ -287,6 +300,7 @@ class SplashOnThePhoneTest {
         made = { window -> window.window.decorView.viewTreeObserver.addOnDrawListener { if (measured == null) measured = services.splashes.hasMeasured } }
         val window = begin()
         assertNull(onMain { window.splash })
+        assertEquals(NoSplash.NotForIt, onMain { services.splashes.none })
         assertEquals("measured before its first frame", false, measured)
         eventually("the sums for the next start") { true.takeIf { services.splashes.hasMeasured } }
         window.end()
@@ -297,7 +311,7 @@ class SplashOnThePhoneTest {
         PhoneSettings.set("global", "animator_duration_scale", "0")
         try {
             val window = begin()
-            wasShown()
+            wasShown(window)
             assertEquals("crossfade None", ended(window))
             assertEquals("no layer", 0, layers)
             assertTrue("after $gone ms", gone!! in FixedChoices.splashHandoff.inWholeMilliseconds..1_500)
@@ -323,14 +337,10 @@ class SplashOnThePhoneTest {
 
     /** Over a page Back would leave Plain. */
     @Test fun thenOverThePageBackEndsItAndPlainStays() {
-        var hadSplash = false
-        drawn = { window ->
-            hadSplash = window.splash?.isOn == true
-            window.onBackPressedDispatcher.onBackPressed()
-        }
+        drawn = { window -> if (wasThere) window.onBackPressedDispatcher.onBackPressed() }
         val window = begin(TestIsolation.TEST_STORE)
+        wasShown(window)
         assertTrue(ended(window).startsWith("skipped "))
-        assertTrue(hadSplash)
         onMain {
             assertFalse("the page is there, not the search", window.isInField)
             assertTrue("Plain stays", window.hasWindowFocus() && !window.isFinishing)
