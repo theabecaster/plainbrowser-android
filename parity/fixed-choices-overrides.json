@@ -34,6 +34,7 @@
   "messagesDeletionsNotHere": "Android's own: the newest are kept.",
   "profileMarkRenewal": "On iOS a store has an id of its own and needs no mark.",
   "privateTidyLimit": "On iOS a private store is in memory and ends with the app; Android's engine writes it to the disk.",
+  "privateTidyTurn": "Belongs to privateTidyLimit.",
   "privateProfilesPerProcess": "iOS frees a private store with its last tab; Android's engine keeps each profile loaded until the process ends.",
   "profileTidyRest": "iOS removes a store beside the app; Android's engine holds the main thread for it.",
   "engineStartLimit": "iOS's engine is a part of the system and is there; Android's is an app of its own that has to start.",

@@ -12,6 +12,7 @@ import com.plainbrowser.core.browsercore.engineStartLimit
 import com.plainbrowser.core.browsercore.maxKeptPages
 import com.plainbrowser.core.browsercore.maxPages
 import com.plainbrowser.core.browsercore.privateTidyLimit
+import com.plainbrowser.core.browsercore.privateTidyTurn
 import com.plainbrowser.core.browsercore.profileTidyDelay
 import com.plainbrowser.core.browsercore.profileTidyRest
 import com.plainbrowser.core.browsercore.rewarmRetry
@@ -172,6 +173,13 @@ class EnginePool(
     /** Not later than the moment from which on it is [isPressing]. */
     private fun soonEnough(wait: Duration) = if (profiles.hasOldPrivate) minOf(wait, (FixedChoices.privateTidyLimit - began.elapsedNow()).coerceAtLeast(Duration.ZERO)) else wait
 
+    /** In an idle turn. What a private session of before left waits for one until it is [isPressing], and then only for a moment. */
+    private fun whenIdle(act: () -> Unit) {
+        var late: Later.Cancel? = null
+        val idle = later.whenIdle { late?.cancel(); act() }
+        if (profiles.hasOldPrivate) late = later.after((FixedChoices.privateTidyLimit - began.elapsedNow()).coerceAtLeast(Duration.ZERO) + FixedChoices.privateTidyTurn) { idle.cancel(); act() }
+    }
+
     /** It was not quiet. Past the limit only somebody who is at work with the profiles is in the way. */
     private fun tidyAgain(isFirst: Boolean) {
         val wait = soonEnough(FixedChoices.profileTidyDelay)
@@ -182,7 +190,7 @@ class EnginePool(
     private fun tidyLater(wait: Duration = FixedChoices.profileTidyDelay, isFirst: Boolean = true) {
         val _ = later.after(wait) {
             if (!isQuiet && !isPressing) return@after tidyAgain(isFirst)
-            val _ = later.whenIdle {
+            whenIdle {
                 if (!isQuiet) return@whenIdle if (isPressing) deletePrivate(isFirst) else tidyAgain(isFirst)
                 if (!isFirst && profiles.hasOldPrivate) return@whenIdle deletePrivate(isFirst)
                 if (isFirst) { val _ = profiles.renewMarks() }

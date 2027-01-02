@@ -296,6 +296,62 @@ class PagesOnThePhoneTest : PagesTest() {
         eventually("it plays again") { true.takeIf { said(a)!!.played / 100 > after + 10 } }
     }
 
+    // --- After the last private tab ---
+
+    private fun site() = HapticsOnThePhoneTest.Site("<!doctype html><title>heron</title><p>heron</p>")
+    private fun BrowserActivity.opens(address: String, isPrivate: Boolean): TabID {
+        val id = onMain { windows.store.open(url = address, window = this.id, isPrivate = isPrivate) }
+        loads(id, address)
+        eventually("its page is on the screen, private: $isPrivate") { true.takeIf { web != null && showsPrivate == isPrivate } }
+        return id
+    }
+
+    /** The session has ended with its last tab: an ordinary page loads in the same window, and the next private one too. */
+    private fun goesOn(address: String) {
+        val _ = first.opens("$address#ordinary", isPrivate = false)
+        val _ = first.opens("$address#private", isPrivate = true)
+    }
+
+    @Test fun anOrdinaryPageLoadsAfterTheLastPrivateTab() = site().use { site ->
+        val address = "http://127.0.0.1:${site.port}/"
+        val private = first.opens(address, isPrivate = true)
+        onMain { windows.store.close(private) }
+        goesOn(address)
+    }
+
+    @Test fun theOrdinaryTabOfBeforeIsThereAfterTheLastPrivateOne() = site().use { site ->
+        val address = "http://127.0.0.1:${site.port}/"
+        val ordinary = first.open("ibis")
+        val (view, born) = onMain { first.web to said(ordinary)!!.born }
+        val private = first.opens(address, isPrivate = true)
+        onMain { windows.store.close(private); windows.store.select(ordinary) }
+        assertSame(view, eventually("its page is back") { first.web })
+        ticks("it goes on", ordinary)
+        assertEquals("the same document", born, onMain { said(ordinary)!!.born })
+        goesOn(address)
+    }
+
+    @Test fun aTabWithoutItsViewLoadsAfterTheLastPrivateOne() = site().use { site ->
+        val address = "http://127.0.0.1:${site.port}/"
+        val ordinary = first.opens(address, isPrivate = false)
+        val private = first.opens("$address#private", isPrivate = true)
+        onMain { services.browser().pool.giveBackMemory() }
+        eventually("the ordinary tab has no view") { true.takeIf { tab(ordinary).tier.value == Tier.Discarded } }
+        val before = site.asked.get()
+        onMain { windows.store.close(private); windows.store.select(ordinary) }
+        eventually("its page is on the screen") { true.takeIf { first.web != null && !first.showsPrivate } }
+        loads(ordinary, address)
+        eventually("it was asked for again") { true.takeIf { site.asked.get() == before + 1 } }
+        goesOn(address)
+    }
+
+    @Test fun anOrdinaryPageLoadsAfterCloseAll() = site().use { site ->
+        val address = "http://127.0.0.1:${site.port}/"
+        repeat(2) { val _ = first.opens("$address#$it", isPrivate = true) }
+        onMain { windows.store.closeAllTabs(first.id, isPrivate = true) }
+        goesOn(address)
+    }
+
     /** Behind another tab, and then behind another app. There half a second of sound has to come within ten seconds; a maker's battery rules may hold it back. */
     @Test fun whatIsHeardGoesOn() {
         val a = first.open("heron")

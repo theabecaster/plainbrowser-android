@@ -377,6 +377,9 @@ val FixedChoices.profileTidyRest get() = 3.seconds
 /** So long after the engine's start an old private profile waits for a moment in which nobody sees its deletion. Then it goes also while a page moves. */
 val FixedChoices.privateTidyLimit get() = 10.seconds
 
+/** So long it then waits for an idle turn of the main thread, which a page that draws without a pause may never leave. Each deletion held it for 1 to 5 ms. */
+val FixedChoices.privateTidyTurn get() = 200.milliseconds
+
 /**
  * Private sessions in one run of Plain. The engine keeps every profile that it has loaded until the process ends. Each took 1.03 MB with a small page (60 of them, WebView 149, emulator), so this is about
  * 52 MB; 60 MB are the most that they may take, and the rest is for larger pages. It also keeps 27 open files

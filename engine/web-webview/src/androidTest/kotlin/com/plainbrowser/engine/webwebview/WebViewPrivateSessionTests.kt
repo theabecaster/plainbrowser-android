@@ -3,6 +3,8 @@ package com.plainbrowser.engine.webwebview
 import android.annotation.SuppressLint
 import android.os.Process
 import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.privateTidyLimit
 import com.plainbrowser.engine.web.EngineProfile
 import com.plainbrowser.engine.web.EngineProfiles
 import com.plainbrowser.engine.web.EnginePool
@@ -94,7 +96,22 @@ class WebViewPrivateSessionTests {
             @Suppress("UNCHECKED_CAST")
             override fun <A> ask(tab: EngineTab, question: PageQuestion<A>, answer: (A) -> Unit): () -> Unit = {}.also { answer(if (question is PageQuestion.SignIn) signIn() as A else question.unasked) }
         }, gate)
-        val window = pool.window(Ground(activity)).also { it.isSeen = true }
+        /** The one that is there now. [shows] takes another for a tab of the other mode. */
+        var window = window()
+            private set
+        private var showsPrivate: Boolean? = null
+        private fun window() = pool.window(Ground(activity)).also { it.isSeen = true }
+
+        /** A window has pages of one mode alone, so Plain takes another for the other mode, as its screen does (`BrowserActivity.joinEngine`). */
+        fun shows(tab: EngineTab) {
+            if (showsPrivate == !tab.isPrivate) {
+                window.leave()
+                window = window()
+            }
+            showsPrivate = tab.isPrivate
+            window.show(listOf(tab))
+        }
+
         private val began = System.nanoTime()
         val ms get() = (System.nanoTime() - began) / 1_000_000
 
@@ -110,7 +127,7 @@ class WebViewPrivateSessionTests {
         suspend fun opens(path: String, isPrivate: Boolean = true): EngineTab {
             // An ordinary tab has another site: its name stays in the person's own profile.
             val tab = pool.makeTab(address = (if (isPrivate) words.origin else "http://ordinary.localhost:${WordSite.PORT}") + path, isPrivate = isPrivate)
-            window.show(listOf(tab))
+            shows(tab)
             until("$path has ended, ${tab.state.value.title}", 40.seconds) { tab.state.value.title.let { it.startsWith("done") || it.startsWith("failed") } }
             assertEquals("done", tab.state.value.title.take(4))
             return tab
@@ -148,6 +165,9 @@ class WebViewPrivateSessionTests {
             instrumentation.tell("GONE after ${ms - since} ms, deletions held the main thread $deletes ms, engine lists ${engine.names()}")
         }
     }
+
+    /** An old session is gone at the latest this long after a start: when the app stops waiting for a still moment, and then what a busy machine takes for the deletion and for a look at every file. */
+    private val tidied = (FixedChoices.privateTidyLimit + 10.seconds).inWholeSeconds.toInt()
 
     private fun isListOfAskers(found: Map<String, List<String>>) = found.all { (word, files) -> word == "host" && files.all { it.endsWith("/Preferences") } }
 
@@ -212,30 +232,6 @@ class WebViewPrivateSessionTests {
         assertEquals(owners(), emptyMap<String, List<String>>(), found())
     }
 
-    /** The engine keeps the answer to a server's question in memory. The next session of the same run is asked again, and so is an ordinary tab: at the same site, whose name is then rightly in the person's own profile, so no case that searches the disk may come after this one. */
-    @Test fun h1TheNextSessionIsAskedAgain() = case {
-        prepares()
-        var isAsked = 0
-        signIn = { PageQuestion.Credentials("ann", words.word("password")).also { isAsked++ } }
-        suspend fun visits(isPrivate: Boolean): EngineTab {
-            val tab = pool.makeTab(address = "${words.origin}/secret?$ms", isPrivate = isPrivate)
-            window.show(listOf(tab))
-            until("the server has answered", 20.seconds) { tab.state.value.run { title.isNotEmpty() && !isLoading } }
-            assertEquals("let in", tab.state.value.title)
-            return tab
-        }
-        val first = visits(isPrivate = true)
-        val _ = visits(isPrivate = true)
-        assertEquals("once for the session", 1, isAsked)
-        pool.close(first)
-        window.show(listOf(null))
-        pool.endPrivateSession()
-        val _ = visits(isPrivate = true)
-        assertEquals("the next session", 2, isAsked)
-        val _ = visits(isPrivate = false)
-        assertEquals("an ordinary tab", 3, isAsked)
-    }
-
     /** The engine puts on the disk what it has no memory for. The page has let go of all of them, so what is found there is what the app's script holds. */
     @Test fun i1WhatAPageMadeGoesWithIt() = case {
         prepares()
@@ -266,7 +262,7 @@ class WebViewPrivateSessionTests {
         prepares()
         val _ = opens("/moves", isPrivate = false)
         val before = frames
-        isGone(within = 12)
+        isGone(within = tidied)
         assertTrue("the page moved meanwhile, ${frames - before} frames", frames - before > 60)
     }
 
@@ -274,14 +270,14 @@ class WebViewPrivateSessionTests {
     @Test fun c2ThenTheStartPage() = case {
         prepares()
         window.show(listOf(pool.makeTab()))
-        isGone(within = 12)
+        isGone(within = tidied)
     }
 
     @Test fun d1Killed() = filledAndKilled()
     @Test fun d2ThenNobodyLooks() = case {
         window.isSeen = false
         prepares()
-        isGone(within = 12)
+        isGone(within = tidied)
     }
 
     // --- Killed on the way ---
@@ -301,7 +297,7 @@ class WebViewPrivateSessionTests {
     @Test fun e2TheStartAfterIt() = case {
         found().keys.let { instrumentation.tell("LEFT $it"); assertTrue("the wipe was cut off", (it - "host").isNotEmpty()) }
         prepares()
-        isGone(within = 12)
+        isGone(within = tidied)
         until("its folder is gone", 5.seconds) { names().isEmpty() }
     }
 
@@ -333,7 +329,7 @@ class WebViewPrivateSessionTests {
             assertEquals("it is there until then", stored, found().keys)
             prepares()
             // The names of sites too, whether the profiles are listed by then or not.
-            isGone(within = 12)
+            isGone(within = tidied)
             instrumentation.tell("LISTED ${areListed(engine.names().toList())}")
         }
     }
@@ -342,6 +338,32 @@ class WebViewPrivateSessionTests {
         prepares()
         until("the names of before are gone", 20.seconds) { names().isEmpty() }
         assertEquals(owners(), emptyMap<String, List<String>>(), found())
+    }
+
+    // --- The last that looks at pages ---
+
+    /** The engine keeps the answer to a server's question in memory. The next session of the same run is asked again, and so is an ordinary tab: at the same site, whose name is then rightly in the person's own profile, so no case that searches the disk may come after this one. */
+    @Test fun j1TheNextSessionIsAskedAgain() = case {
+        prepares()
+        var isAsked = 0
+        signIn = { PageQuestion.Credentials("ann", words.word("password")).also { isAsked++ } }
+        suspend fun visits(isPrivate: Boolean): EngineTab {
+            val tab = pool.makeTab(address = "${words.origin}/secret?$ms", isPrivate = isPrivate)
+            shows(tab)
+            until("the server has answered, private: $isPrivate, asked before: $isAsked", 20.seconds) { tab.state.value.run { title.isNotEmpty() && !isLoading } }
+            assertEquals("let in", tab.state.value.title)
+            return tab
+        }
+        val first = visits(isPrivate = true)
+        val _ = visits(isPrivate = true)
+        assertEquals("once for the session", 1, isAsked)
+        pool.close(first)
+        window.show(listOf(null))
+        pool.endPrivateSession()
+        val _ = visits(isPrivate = true)
+        assertEquals("the next session", 2, isAsked)
+        val _ = visits(isPrivate = false)
+        assertEquals("an ordinary tab", 3, isAsked)
     }
 
     // --- Costs ---

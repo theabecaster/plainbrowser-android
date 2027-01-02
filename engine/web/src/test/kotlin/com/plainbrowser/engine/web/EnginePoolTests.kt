@@ -12,6 +12,7 @@ import com.plainbrowser.core.browsercore.ScrollPlace
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.engineStartLimit
 import com.plainbrowser.core.browsercore.privateTidyLimit
+import com.plainbrowser.core.browsercore.privateTidyTurn
 import com.plainbrowser.core.browsercore.profileTidyDelay
 import com.plainbrowser.core.browsercore.profileTidyRest
 import com.plainbrowser.core.browsercore.rewarmRetry
@@ -21,6 +22,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -329,6 +331,42 @@ class EnginePoolTests {
         before.wiping.complete(Unit)
         time.pass(200.milliseconds)
         assertTrue("private-0123456789abcdef-8" in before.wiped, "${before.wiped}")
+    }
+
+    /** A page that draws without a pause may leave the main thread no idle turn at all. When each old private profile goes, from the engine's start on. */
+    private fun timesOfOldPrivateOnes(idleAfter: Duration, movesFrom: Duration): List<Duration> {
+        pool.end()
+        val clock = TestTimeSource()
+        val time = FakeTime()
+        val engine = FakeEngine()
+        val before = FakeProfiles(List(3) { "private-0123456789abcdef-$it" } + "regular-search.4.1")
+        pool = EnginePool(engine, time, FakeShell(), before.gate, clock = clock)
+        val window = pool.window(FakeWindow("A", engine.said)).also { it.isSeen = true }
+        val since = clock.markNow()
+        val times = mutableListOf<Duration>()
+        before.whenDeleted = { times += since.elapsedNow() }
+        pool.prepare()
+        engine.isThere()
+        time.busyFor = idleAfter
+        while (since.elapsedNow() < 30.seconds) {
+            clock += 10.milliseconds
+            if (since.elapsedNow() > movesFrom) window.draws()
+            time.pass(10.milliseconds)
+        }
+        assertTrue("regular-search.4.1" in before.names(), "what is not private waits for a still moment and an idle turn")
+        assertEquals(1, time.waits, "each wait takes the other one with it")
+        return times
+    }
+
+    @Test fun oldPrivateProfilesDoNotWaitForAnIdleTurn() {
+        val limit = FixedChoices.privateTidyLimit
+        val turn = FixedChoices.privateTidyTurn
+        val late = List(3) { limit + turn * (it + 1) }
+        assertEquals(late, timesOfOldPrivateOnes(idleAfter = 1.days, movesFrom = Duration.ZERO), "it always moves")
+        assertEquals(late, timesOfOldPrivateOnes(idleAfter = 1.days, movesFrom = 6.seconds), "it was still when the wait began")
+        assertEquals(late.map { it + turn }, timesOfOldPrivateOnes(idleAfter = 1.days, movesFrom = 1.days), "nothing moves, and the marks have the first turn")
+        assertEquals(List(3) { limit + 50.milliseconds * (it + 1) }, timesOfOldPrivateOnes(idleAfter = 50.milliseconds, movesFrom = Duration.ZERO), "an idle turn comes first")
+        assertEquals(late, timesOfOldPrivateOnes(idleAfter = turn, movesFrom = Duration.ZERO), "both come together")
     }
 
     /** In a page that moves without end nothing is quiet, and what is private goes all the same. */
