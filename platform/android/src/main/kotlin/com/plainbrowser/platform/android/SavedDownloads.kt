@@ -1,9 +1,11 @@
 package com.plainbrowser.platform.android
 
+import android.app.DownloadManager
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
@@ -33,6 +35,9 @@ class SavedDownloads(private val context: Context, private val isolated: () -> F
 
     /** The folder itself, for the phone's file manager. */
     val folder: Uri get() = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:$PLACE")
+
+    /** For a file manager that takes no folder: the phone's own view of all downloads. */
+    val viewOfAll get() = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
 
     override fun keep(staged: File, name: String, type: String?, isWanted: () -> Boolean): SystemFile {
         MainThreadGuard.check()

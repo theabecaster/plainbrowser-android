@@ -1,6 +1,5 @@
 package com.plainbrowser.app
 
-import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
@@ -143,7 +142,7 @@ internal class FilesOfDownloads(private val window: ComponentActivity, private v
     override fun showInFiles() {
         val folder = Intent(Intent.ACTION_VIEW).setDataAndType(place.folder, DocumentsContract.Document.MIME_TYPE_DIR).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // Not every phone's file manager takes a folder.
-        val _ = starts(folder) || starts(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val _ = starts(folder) || starts(place.viewOfAll.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     override fun done() = closes()

@@ -9,12 +9,12 @@ import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.downloadNoticeDelay
+import com.plainbrowser.testing.phone.PhoneShell
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -117,7 +117,7 @@ class DownloadJobsOnThePhoneTests {
     @Test fun whoEndsItThereEndsTheFiles() {
         show(notice("1 MB"))
         val _ = waitFor("notification") { shown() }
-        instrumentation.uiAutomation.executeShellCommand("cmd jobscheduler stop -s ${JobParameters.STOP_REASON_USER} ${context.packageName} ${DownloadJobs.JOB}").use { val _ = ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+        val _ = PhoneShell.ask(instrumentation.uiAutomation, "cmd jobscheduler stop -s ${JobParameters.STOP_REASON_USER} ${context.packageName} ${DownloadJobs.JOB}")
         val _ = waitFor("end") { ends.get().takeIf { it == 1 } }
         instrumentation.runOnMainSync { jobs.windowCame() }
         assertNull("it comes again", scheduler.getPendingJob(DownloadJobs.JOB))
