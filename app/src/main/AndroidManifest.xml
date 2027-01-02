@@ -10,8 +10,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Pages of a router or a printer (docs/plan/02, 2.11). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
-    <!-- Files that a person waits for come also when Plain is left, and the phone says how far they are. Asked at the first file. -->
-    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <!-- The phone says how far files are that a person waits for. Asked at the first file. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A phone or a tablet without one is welcome. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

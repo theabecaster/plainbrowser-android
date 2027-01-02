@@ -48,7 +48,7 @@ if (( lint )); then
   python3 tools/strings/compiled.py || failed+=(compiled.py)
   # The app is compiled with one engine: without one, code that names the engine's module could not compile (until gate G1).
   # What each release build holds is checked here too: a build for tests asks no such question.
-  ./gradlew --console=plain plainLint :app:verifyComposition :build-logic:test :build-logic:appTest || failed+=(gradle)
+  ./gradlew --console=plain --continue plainLint :app:verifyComposition :build-logic:test :build-logic:appTest || failed+=(gradle)
   (( ! $#failed )) || { print -u2 "check: the lint failed in: $failed"; exit 1 }
   print "check: the lint is green, all three parts"
   exit 0
