@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.DefaultBrowserAsks
 import com.plainbrowser.core.browsercore.FixedChoices
@@ -21,6 +23,7 @@ import com.plainbrowser.core.browsercore.openerOf
 import com.plainbrowser.core.storage.LaunchMemory
 import com.plainbrowser.core.storage.LaunchRecord
 import com.plainbrowser.core.storage.StoredBrowserAsks
+import com.plainbrowser.core.storage.addFavorite
 import com.plainbrowser.platform.android.launchFolder
 import com.plainbrowser.platform.android.reminderFile
 import com.plainbrowser.testing.phone.PhoneSettings
@@ -50,10 +53,10 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LaunchOnThePhoneTest {
     /** What the window was as its first frame was drawn, and which threads were there that were not before. */
-    private class Seen(val hasPicture: Boolean, val isPrivate: Boolean, val isInField: Boolean, val isLoaded: Boolean, val site: String, val threads: Set<String>, val reminder: Reminder?)
+    private class Seen(val hasPicture: Boolean, val isPrivate: Boolean, val isInField: Boolean, val isLoaded: Boolean, val site: String, val threads: Set<String>)
 
-    /** The reminder's row: where it stands and how high it is. */
-    private data class Reminder(val top: Int, val height: Int, val name: String)
+    /** One thing in the list under the field: the strip of favorites or a row. */
+    private data class Listed(val name: String, val top: Int, val height: Int)
 
     private var seen: Seen? = null
 
@@ -62,6 +65,9 @@ class LaunchOnThePhoneTest {
 
     /** Every frame with a picture in the place of a page. */
     private var framesWithAPicture = 0
+
+    /** What was listed under the field, from the first frame on: one entry for each time a frame showed it otherwise. */
+    private val listed = ArrayList<List<Listed>>()
 
     private fun begin(vararg arguments: String): BrowserActivity {
         val app = instrumentation.targetContext.applicationContext as Application
@@ -74,8 +80,9 @@ class LaunchOnThePhoneTest {
                     if (window.area.foreground != null) framesWithAPicture += 1
                     if (seen == null) seen = Seen(
                         window.area.foreground != null, window.area.context.isPrivateLook, window.isInField, windows.isLoaded, "${window.findViewById<View>(Shell.id.browserAddress)?.stateDescription}",
-                        (Thread.getAllStackTraces().keys - before).map { it.name }.toSet(), window.reminder(),
+                        (Thread.getAllStackTraces().keys - before).map { it.name }.toSet(),
                     )
+                    window.listed().let { if (it != listed.lastOrNull()) listed += it }
                 })
             }
 
@@ -90,10 +97,9 @@ class LaunchOnThePhoneTest {
         return start("TestEntry", flags = 0, listOf(TestIsolation.TEST_STORE, *arguments))
     }
 
-    private fun BrowserActivity.reminder(): Reminder? {
-        val list = (findViewById<ViewGroup>(com.plainbrowser.ui.shell.R.id.searchRows) ?: return null).getChildAt(0) as ViewGroup
-        val row = list.getChildAt(0) ?: return null
-        return Reminder(row.top, row.height, "${row.createAccessibilityNodeInfo().viewIdResourceName}")
+    private fun BrowserActivity.listed(): List<Listed> {
+        val list = (findViewById<ViewGroup>(com.plainbrowser.ui.shell.R.id.searchRows) ?: return emptyList()).getChildAt(0) as ViewGroup
+        return list.children.filter { it.isVisible }.map { Listed(it.createAccessibilityNodeInfo().viewIdResourceName ?: it.javaClass.simpleName, it.top, it.height) }.toList()
     }
 
     /** A busy Mac's emulator may read later than Plain waits. Then the frame says nothing, and the script tries again. On a phone it is a fault, and so is a frame that went without though nothing was late. */
@@ -106,6 +112,8 @@ class LaunchOnThePhoneTest {
     private fun folder() = launchFolder(instrumentation.targetContext)
 
     private val memory by lazy { LaunchMemory(folder()) }
+
+    private val services get() = (instrumentation.targetContext.applicationContext as PlainApplication).services
 
     /** Home, and what the window left by itself is on the disk. */
     private fun leave(window: BrowserActivity, isPrivate: Boolean = false): LaunchRecord {
@@ -299,24 +307,40 @@ class LaunchOnThePhoneTest {
         onMain { window.finishAndRemoveTask() }
     }
 
-    /** What stands in the field is there as it is first seen, and nothing in it moves afterwards. */
-    @Test fun thenTheReminderIsInTheFieldOnTheFirstFrame() {
-        val reminder = (instrumentation.targetContext.applicationContext as PlainApplication).services.browserReminder
+    /** The pages of the field are read after the first frame, and the reminder waits for them: favorites stand over it, and would push it away from under a finger. */
+    private fun theReminderComesWithThePages(): List<Listed> {
+        val reminder = services.browserReminder
         val window = begin()
         val seen = seen!!
         assertTrue("the field has the keys", seen.isInField)
-        if (seen.reminder == null && PhoneSettings.isEmulator && waitFor { true.takeIf { onMain { reminder.isLate } } } != null) {
-            onMain { window.finishAndRemoveTask() }
-            assumeTrue("read too late for the first frame", false)
-        }
-        val row = checkNotNull(seen.reminder) { "no row on the first frame" }
-        assertEquals("focus.defaultBrowser", row.name)
-        assertTrue("it is laid out: $row", row.height > 0)
         assertFalse("read stored tabs", seen.isLoaded)
-        eventually("the tabs are read") { true.takeIf { windows.isLoaded } }
-        eventually("it counts as seen") { true.takeIf { reminder.asks?.daysSeen == 1 } }
-        assertEquals(row, onMain { window.reminder() })
+        if (waitFor { true.takeIf { onMain { REMINDER in listed.last().map { it.name } } } } == null && PhoneSettings.isEmulator && onMain { reminder.isLate }) {
+            onMain { window.finishAndRemoveTask() }
+            assumeTrue("its dates were read too late for this opening", false)
+        }
+        eventually("it counts as seen") { true.takeIf { reminder.asks?.daysSeen == 1 && reminder.isWritten } }
+        instrumentation.waitForIdleSync()
+        val turns = onMain { listed.toList() }
+        assertEquals("nothing, then all at once, and nothing moves afterwards: $turns", 2, turns.size)
+        assertEquals("the first frame", emptyList<Listed>(), turns.first())
+        assertTrue("all is laid out: $turns", turns.last().all { it.height > 0 })
         onMain { window.finishAndRemoveTask() }
+        return turns.last()
+    }
+
+    @Test fun thenTheReminderComesWithThePagesInOneStep() {
+        val rows = theReminderComesWithThePages()
+        assertEquals("the reminder is the first: $rows", REMINDER to 0, rows.first().run { name to top })
+        assertTrue("the closed tabs came with it: $rows", rows.size > 1)
+        val _ = runBlocking { services.core().main.addFavorite(HERON, "Heron") }
+        StoredBrowserAsks(reminderFile(instrumentation.targetContext)).save(DefaultBrowserAsks(metAt = Clock.System.now() - 3.days))
+        memory.clear()
+    }
+
+    @Test fun thenItStandsUnderTheFavoritesFromTheStart() {
+        val rows = theReminderComesWithThePages()
+        assertEquals("the strip is the first: $rows", 0, rows.first().top)
+        assertEquals("the reminder is right under it: $rows", REMINDER to rows.first().height, rows[1].run { name to top })
     }
 
     /** Plain may end now, before the window is left: the next start would name the closed page again. */
@@ -374,5 +398,6 @@ class LaunchOnThePhoneTest {
 
     private companion object {
         const val HERON = "https://heron.example/"
+        const val REMINDER = "focus.defaultBrowser"
     }
 }
