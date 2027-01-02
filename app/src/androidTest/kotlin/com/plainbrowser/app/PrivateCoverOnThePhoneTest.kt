@@ -9,6 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.OwnerCheck
+import com.plainbrowser.ui.designsystem.PrivateCoverView
 import com.plainbrowser.ui.designsystem.R as Design
 import kotlin.math.abs
 import org.junit.After
@@ -40,7 +42,7 @@ class PrivateCoverOnThePhoneTest {
     }
 
     private fun showPage(isPrivate: Boolean) {
-        if (isPrivate) window.goPrivate()
+        if (isPrivate && !onMain { window.showsPrivate }) window.goPrivate()
         assertEquals(isPrivate, onMain { window.showsPrivate })
         window.clearForPage()
         onMain { window.findViewById<ViewGroup>(android.R.id.content).addView(View(window).apply { setBackgroundColor(PAGE) }) }
@@ -99,6 +101,27 @@ class PrivateCoverOnThePhoneTest {
         isHidden(::byButton)
         // The second time nothing of the first is left.
         isHidden(::byButton)
+    }
+
+    /** Left and locked: no card and no first frame has the page. */
+    @Test fun aLockedWindow() {
+        onMain {
+            TestOwner.answer = { OwnerCheck.Answer.Cancelled }
+            TestOwner.hasLock = true
+        }
+        try {
+            onMain { windows.store.open(window = window.id, url = "https://bittern.example/", isPrivate = true) }
+            eventually("the private screen") { true.takeIf { window.showsPrivate } }
+            showPage(isPrivate = true)
+            shell("input keyevent KEYCODE_HOME")
+            eventually("it is left") { true.takeIf { !window.isSeen } }
+            shell("input keyevent KEYCODE_APP_SWITCH")
+            // The launcher's cards come with a motion: none of its pictures has the page.
+            repeat(10) { assertEquals("of the page", 0.0, share(PAGE), 0.0005) }
+            comeToFront(window)
+            eventually("the locked screen") { true.takeIf { cover!!.isShown && (cover as PrivateCoverView).isLocked } }
+            repeat(5) { assertEquals("of the page", 0.0, share(PAGE), 0.0005) }
+        } finally { onMain { TestOwner.hasLock = false } }
     }
 
     /** The control: without the cover the card is the page. */

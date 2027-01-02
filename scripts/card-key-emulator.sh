@@ -1,9 +1,9 @@
 #!/bin/zsh
 # The cards' key with a real screen lock and Android's own prompt (docs/plan/04, SP-49). It sets a PIN on the emulator that scripts/avd-set.sh --run has started,
 # takes it away again, and fails when a lock is left.
-#   <kit>/card-key-emulator.sh [rules | many | <one test>]
+#   <kit>/card-key-emulator.sh [rules | many | owner | <one test>]
 # <kit> is the folder that scripts/card-key-kit.sh made: it says which commit is tested, and nothing else is run.
-# rules: the key and the prompt. many: 40 questions that are cancelled, then a yes, which takes a minute or two. Without a part it runs both.
+# owner: the same question for the private tabs, alone. rules: the key and the prompt. many: 40 questions that are cancelled, then a yes, which takes a minute or two. Without a part it runs both.
 set -uo pipefail
 : ${ANDROID_SERIAL:?run it through scripts/avd-set.sh --run} ${ANDROID_HOME:?}
 [[ $ANDROID_SERIAL == emulator-* ]] || { print -u2 "refused: this is no emulator"; exit 2 }
@@ -44,6 +44,10 @@ run() {
 code=0
 [[ $part != (rules|both) ]] || run 11 -e class $cards,com.plainbrowser.platform.android.SystemCardPromptTests -e notClass $many || code=1
 [[ $part != (many|both) ]] || run 1 -e class $many || code=1
-[[ $part == (rules|many|both) ]] || run 1 -e class $cards#$part || code=1
-adb logcat -d | grep -o 'SP-49 .*'
+owner=com.plainbrowser.platform.android.OwnerCheckOnTheEmulatorTests
+# The wrong PINs last and alone: Android takes no PIN for a while after them.
+[[ $part != owner ]] || run 5 -e class $owner -e notClass $owner#wrongPinsNeverOpen || code=1
+[[ $part != owner ]] || run 1 -e class $owner#wrongPinsNeverOpen || code=1
+[[ $part == (rules|many|owner|both) ]] || run 1 -e class $cards#$part || code=1
+adb logcat -d | grep -oE '(SP-49|OWNER) .*'
 exit $code

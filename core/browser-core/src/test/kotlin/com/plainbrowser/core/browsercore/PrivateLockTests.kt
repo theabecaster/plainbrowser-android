@@ -127,6 +127,52 @@ class PrivateLockTests {
         assertFalse(lock.isLocked)
     }
 
+    /** The screen lock was taken off in Settings meanwhile. */
+    @Test fun aPhoneWithoutAScreenLockLocksNobodyOut() = test {
+        lock.appLeft()
+        canAsk = false
+        // Asked all the same, it ends here and does not wait for ever.
+        answer.complete(OwnerCheck.Answer.Failed)
+        assertEquals(Outcome.Unlocked, lock.unlock())
+        assertEquals(0, asked, "there is nobody to ask")
+        assertFalse(lock.isLocked)
+    }
+
+    /** The window went on to something else while the owner was asked. */
+    @Test fun aYesThatNobodyWantsAnyMoreOpensNothing() = test {
+        lock.appLeft()
+        answer.complete(OwnerCheck.Answer.Confirmed)
+        assertEquals(Outcome.Cancelled, lock.unlock { assertTrue(lock.isLocked, "closed until it is wanted"); false })
+        assertTrue(lock.isLocked)
+        assertEquals(Outcome.Cancelled, lock.unlock { lock.appLeft(); true }, "left once more meanwhile")
+        assertTrue(lock.isLocked)
+        assertEquals(Outcome.Unlocked, lock.unlock())
+    }
+
+    /** Another window's button waits for the question. */
+    @Test fun aQuestionThatEndsWithoutAYesIsTold() = test {
+        lock.appLeft()
+        answer.complete(OwnerCheck.Answer.Cancelled)
+        lock.onChange = { changes += 1; assertFalse(lock.isUnlocking) }
+        val _ = lock.unlock()
+        assertEquals(2, changes)
+    }
+
+    /** The sound ended while nothing private was on the screen. */
+    @Test fun enteringClosesALockThatSoundHeldOff() = test {
+        plays = true
+        lock.appLeft()
+        plays = false
+        assertTrue(lock.isLockedOnEntering())
+    }
+
+    @Test fun aWindowAboutToLeaveKnowsWhetherItLocks() = test {
+        lock.window(a, true)
+        assertTrue(lock.closes(leaving = a))
+        lock.window(b, true)
+        assertFalse(lock.closes(leaving = a), "another window shows them")
+    }
+
     @Test fun aReturnWithoutAnOwedLockLocksNothing() = test {
         lock.appReturns()
         lock.window(a, true)
@@ -188,14 +234,16 @@ class PrivateLockTests {
         }
     }
 
-    /** Plain left while the sheet was up: the yes belongs to a lock from before. */
+    /** Plain left while the sheet was up: the yes belongs to a lock from before, and no window is asked about it. */
     @Test fun aYesFromBeforeAnotherLockOpensNothing() = test { scope ->
         lock.appLeft()
-        val first = scope.async { lock.unlock() }
+        var windowsAsked = 0
+        val first = scope.async { lock.unlock { windowsAsked += 1; true } }
         yield()
         lock.appLeft()
         answer.complete(OwnerCheck.Answer.Confirmed)
         assertEquals(Outcome.Cancelled, first.await())
+        assertEquals(0, windowsAsked)
         assertTrue(lock.isLocked)
     }
 

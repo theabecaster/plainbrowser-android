@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.engine.web.Tier
 import com.plainbrowser.ui.shell.R as Shell
@@ -281,6 +282,29 @@ class PagesOnThePhoneTest : PagesTest() {
         plays("it plays behind another tab", a)
         first.leave()
         plays("it plays behind another app", a)
+    }
+
+    /** What is heard goes on unlocked, and the lock closes the next time that Plain is left without it. */
+    @Test fun aPrivatePageThatIsHeardIsLockedLater() {
+        onMain {
+            TestOwner.answer = { OwnerCheck.Answer.Cancelled }
+            TestOwner.hasLock = true
+        }
+        try {
+            val a = first.open("heron", isPrivate = true)
+            first.tapPage()
+            eventually("it plays") { true.takeIf { said(a)!!.played > 0 && tab(a).state.value.use.isAudible } }
+            first.leave()
+            plays("it plays behind another app", a)
+            assertFalse("not while it is heard", onMain { services.privateLock.isLocked })
+            comeToFront(first)
+            assertFalse("nor on the way back", onMain { services.privateLock.isLocked })
+            // The same page without a sound.
+            onMain { tab(a).reload() }
+            eventually("it is quiet") { true.takeIf { said(a)?.played == 0 && !tab(a).state.value.use.isAudible } }
+            first.leave()
+            assertTrue("locked", onMain { services.privateLock.isLocked })
+        } finally { onMain { TestOwner.hasLock = false } }
     }
 
     /** In the ten seconds that it is away it would show 250 pictures. */

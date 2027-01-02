@@ -434,7 +434,10 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         isEmpty = state.isEmpty
         if (showsPage && !state.isCovered && state.failure == null) tab.hasShown = true
         tab.follow(state, wasAsked)
-        if (hasTurned) shown()?.scrolls?.loads(isLoading)
+        if (hasTurned) {
+            if (isLoading) tab.loadsBegun++
+            shown()?.scrolls?.loads(isLoading)
+        }
         if (if (hasDrawn) isEmpty || state.failure?.isOverPage == false else hadSight && !hasSight) loses(tab)
         if (hasSight || hasDrawn) window?.came(tab, isLoading) else if (!isLoading && (wasAsked || hasPage)) window?.cameToNothing(tab, page)
         // However it began: asked for by Plain, again, a step in the list, or by the page itself.

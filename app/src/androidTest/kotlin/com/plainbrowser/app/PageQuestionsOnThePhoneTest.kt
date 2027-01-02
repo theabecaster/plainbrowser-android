@@ -26,9 +26,9 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowInsets
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import android.webkit.WebView
@@ -37,18 +37,24 @@ import android.widget.TextView
 import androidx.activity.result.ActivityResult as AndroidXResult
 import androidx.core.view.descendants
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FileChooser
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
+import com.plainbrowser.platform.android.AccessState
 import com.plainbrowser.platform.android.CameraFiles
+import com.plainbrowser.platform.android.SystemFeature
 import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
+import com.plainbrowser.ui.designsystem.PrivateCoverView
+import com.plainbrowser.ui.designsystem.R as Design
 import java.io.FileNotFoundException
 import java.net.BindException
 import java.net.InetAddress
@@ -842,7 +848,7 @@ class PageQuestionsOnThePhoneTest {
     }
 
     /** Of an app that Plain cannot start, or that is not there. */
-    private fun picker(opens: suspend (Intent) -> Awaited.Answer<AndroidXResult>) = PagePicker(CoroutineScope(Dispatchers.Main), CameraFiles(app), { _, intent -> opens(intent) }, { true }, { null })
+    private fun picker(opens: suspend (Intent) -> Awaited.Answer<AndroidXResult>) = PagePicker(CoroutineScope(Dispatchers.Main), CameraFiles(app), { _, intent, over -> opens(intent).also { over() } }, { true }, { null })
     private val aPicture = FileAsk(FileAsk.Wants.One, listOf("image/*"), isCapture = true)
 
     @Test fun withoutACameraThePersonPicksAPicture() {
@@ -984,6 +990,135 @@ class PageQuestionsOnThePhoneTest {
         tapPage()
         picks("a picture", done = "Done") { it.contentDescription?.contains("taken on", ignoreCase = true) == true }
         says(photos, "the page got the picture") { it.startsWith("1 image/png:") }
+        assertFalse(onMain { services.browser().pool.hasPicker })
+    }
+
+    // --- Files behind the lock of the private tabs ---
+
+    private fun locking(work: () -> Unit) {
+        onMain {
+            TestOwner.answer = { OwnerCheck.Answer.Cancelled }
+            TestOwner.hasLock = true
+        }
+        try { work() } finally { onMain { TestOwner.hasLock = false } }
+    }
+
+    private val isLocked get() = window.findViewById<PrivateCoverView>(Design.id.privateCover)?.run { isShown && isLocked } == true
+
+    private fun unlock() {
+        onMain { TestOwner.answer = { OwnerCheck.Answer.Confirmed } }
+        // The locked screen's own question may be open still.
+        eventually("the button is awake") { true.takeIf { window.findViewById<View>(Design.id.privateLockUnlock).isEnabled } }
+        onMain { check(window.findViewById<View>(Design.id.privateLockUnlock).performClick()) }
+        eventually("open") { true.takeIf { !isLocked } }
+    }
+
+    /** The whole way with Android's own picker, which covers Plain and so closes the lock. A page that came anew would have lost its word. */
+    @Test fun aChosenFileReachesThePageBehindTheLock() = locking {
+        val name = "heron-${UUID.randomUUID()}.pdf"
+        val _ = file(name, "application/pdf", 7)
+        val tab = open(
+            """<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><style>#f{position:fixed;inset:0;width:100vw;height:100vh}</style><input id=w><input type=file id=f accept=.pdf>
+            <script>f.onclick = () => w.value = 'bittern'; f.onchange = () => document.title = f.files.length + ' ' + f.files[0].size + ' ' + w.value;</script>""", isPrivate = true,
+        )
+        tapPage()
+        eventually("the picker lies over Plain") { true.takeIf { !window.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
+        picks(name) { it.text?.toString() == name }
+        eventually("the locked screen") { true.takeIf { isLocked } }
+        assertTrue("its page is held", onMain { services.browser().pool.hasPicker })
+        unlock()
+        says(tab, "the page as it was, with the file") { it == "1 7 bittern" }
+    }
+
+    /** The person tapped, and left before the picker or the camera came: neither opens over the locked screen. */
+    @Test fun whatWaitsForTheWindowDoesNotOpenOverTheLock() = locking {
+        shell("pm grant ${app.packageName} android.permission.CAMERA")
+        for (attributes in listOf("accept=.pdf", "accept=image/* capture")) {
+            // The locked screen asks by itself, and a yes would open it before the window is back.
+            onMain { TestOwner.answer = { OwnerCheck.Answer.Cancelled } }
+            val tab = open(input(attributes), isPrivate = true)
+            val started = mutableListOf<Intent>()
+            answering({ intent -> null.also { started += intent } }) {
+                onMain { services.windowsUp.left(window.id) }
+                tapPage()
+                eventually("the page has asked") { true.takeIf { services.browser().pool.hasPicker } }
+                onMain { services.privateLock.appLeft() }
+                eventually("the locked screen") { true.takeIf { isLocked } }
+                onMain { services.windowsUp.came(window.id) }
+                soon("the page's wish is over") { true.takeIf { onMain { !services.browser().pool.hasPicker } } }
+            }
+            assertEquals(attributes, emptyList<String?>(), started.map { it.action })
+            unlock()
+            says(tab, "the page got none") { it == "1 none" }
+        }
+    }
+
+    /** A file that takes its time asks for it. Nothing is written down behind the lock, so the next file asks. */
+    @Test fun noQuestionForNoticesOverTheLock() = locking {
+        val _ = open("<!doctype html><title>ready</title>", isPrivate = true)
+        fun state() = runBlocking { services.access.state(SystemFeature.NOTIFICATIONS, mayExplain = false) }
+        assertEquals("nobody has been asked", AccessState.NEVER_ASKED, state())
+        onMain { services.privateLock.appLeft() }
+        eventually("the locked screen") { true.takeIf { isLocked } }
+        val asks = onMain { window.lifecycleScope.launch { window.askForNotices(services.access) } }
+        eventually("it is over at once") { true.takeIf { asks.isCompleted } }
+        assertTrue("nothing stands over it", onMain { window.hasWindowFocus() })
+        assertEquals("and the next file asks", AccessState.NEVER_ASKED, state())
+        unlock()
+    }
+
+    /** Nobody answers it through the lock, and the page's script must not stand still meanwhile. */
+    @Test fun aQuestionEndsWithANoAsItLocks() = locking {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>
+            onclick = () => { const said = confirm('two'); document.title = 'said ' + said; };</script>""", isPrivate = true)
+        tapPage()
+        assertEquals("two", asked())
+        shell("input keyevent KEYCODE_HOME")
+        soon("Plain is behind") { true.takeIf { !window.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
+        comeToFront(window)
+        eventually("the locked screen") { true.takeIf { isLocked } }
+        assertEquals("nothing stands over it", null, onMain { question() })
+        unlock()
+        says(tab, "a no") { it == "said false" }
+    }
+
+    /** The picture has come, and nobody has unlocked: who leaves takes it back. */
+    @Test fun leavingPrivateTakesAChosenFileBack() = takesItsFileBack { check(window.findViewById<View>(Design.id.privateLockLeave).performClick()) }
+
+    /** A link from another app, say: the window shows an ordinary tab without the locked screen's button. */
+    @Test fun aWindowThatTurnsOrdinaryTakesAChosenFileBack() = takesItsFileBack { val _ = windows.store.open(url = "https://plover.example/", window = window.id) }
+
+    private fun takesItsFileBack(leaves: () -> Unit) = locking {
+        shell("pm grant ${app.packageName} android.permission.CAMERA")
+        val tab = open(input("accept=image/* capture"), isPrivate = true)
+        var at: Uri? = null
+        fun isThere() = try { app.contentResolver.openInputStream(at!!)!!.close().let { true } } catch (_: FileNotFoundException) { false }
+        val right = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        fun may() = app.checkUriPermission(at!!, -1, Process.SHELL_UID, right) == PackageManager.PERMISSION_GRANTED
+        var couldIt = false
+        answering({ intent ->
+            at = intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java)
+            app.grantUriPermission("com.android.shell", at!!, right)
+            couldIt = may()
+            thread { app.contentResolver.openOutputStream(at!!)!!.use { it.write(ByteArray(9)) } }.join()
+            // As when the camera had covered Plain.
+            services.privateLock.appLeft()
+            ActivityResult(Activity.RESULT_OK, null)
+        }) {
+            tapPage()
+            eventually("the locked screen") { true.takeIf { isLocked && at != null } }
+        }
+        assertTrue("the picture waits", isThere())
+        assertTrue("the camera had its right", couldIt)
+        soon("and has it no more, though nobody has unlocked") { true.takeIf { !may() } }
+        assertEquals("the page has heard nothing", "ready", title(tab))
+        onMain(leaves)
+        soon("no copy is left") { true.takeIf { !isThere() } }
+        eventually("an ordinary window") { true.takeIf { !window.showsPrivate } }
+        onMain { windows.store.select(tab) }
+        eventually("locked") { true.takeIf { isLocked } }
+        unlock()
+        says(tab, "the page got none") { it == "1 none" }
         assertFalse(onMain { services.browser().pool.hasPicker })
     }
 

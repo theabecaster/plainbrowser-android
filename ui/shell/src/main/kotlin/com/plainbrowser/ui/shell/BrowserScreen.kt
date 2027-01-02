@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewStructure
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -263,14 +264,25 @@ class BrowserScreen(
         }
     }
 
-    /** The tab whose page is on the screen. Another one comes with the whole bar. */
-    fun follow(tab: EngineTab?) {
+    /**
+     * The tab whose page is on the screen. Another one comes with the whole bar.
+     *
+     * @param isLocked the page is gone for the locked screen only: the bar stays as it is, and the same page finds it so unless a load began meanwhile
+     */
+    fun follow(tab: EngineTab?, isLocked: Boolean = false) {
         leavesPage()
+        val before = lockedOver
+        lockedOver = if (isLocked) before ?: followed?.let { it to it.loadsBegun } else null
         followed = tab
         tab?.scrolls = travel
-        travel.follows()
+        when {
+            isLocked -> travel.left(isSeen = false)
+            tab != null && before == tab to tab.loadsBegun -> travel.returns()
+            else -> travel.follows()
+        }
     }
     private var followed: EngineTab? = null
+    private var lockedOver: Pair<EngineTab, Int>? = null
 
     /** Another window may have the tab by now, and hears its page itself. */
     private fun leavesPage() { followed?.run { if (scrolls === travel) scrolls = null } }
@@ -692,6 +704,9 @@ class BrowserScreen(
 
     private val barHeight get() = (ChromeGeometry.barHeight * density).roundToInt()
     private fun barBottom(height: Int) = (ChromeGeometry(height / density.toDouble(), insets.bottom.safeBottom, hasButtonBar = false).restBottom * density).roundToInt()
+
+    /** An assistant may read a window's words on its own way, also those under the locked screen: it gets none of a private window. */
+    override fun dispatchProvideStructure(structure: ViewStructure) = if (context.isPrivateLook) onProvideStructure(structure) else super.dispatchProvideStructure(structure)
 
     /**
      * The pages and the bar have their places before any child is laid out: a menu looks for its button in the same layout, and while the bar stood at the top for a
@@ -1821,6 +1836,14 @@ class BrowserScreen(
         closeField(animates = false)
         // One that was on its way out already.
         if (field?.visibility == VISIBLE) go(Morph.Close, animates = false)
+    }
+
+    /** The private tabs are locked: nothing is typed under that, and what waits for a sheet to go, to share the page for one, does not open over it. */
+    fun endTyping() {
+        afterSheet = null
+        feature?.then = null
+        leaveField()
+        find.finish()
     }
 
     override fun clear(then: () -> Unit) {

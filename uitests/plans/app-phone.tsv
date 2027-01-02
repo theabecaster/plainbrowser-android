@@ -11,6 +11,8 @@ scripts/pages-phone.sh	beside	37.2	130	phone:35 has WebView 124, and no page ope
 scripts/pages-phone.sh	sheets	37.2	120	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	looks	37.2	75	phone:35 has WebView 124, and no page opens below 147
 scripts/gallery-phone.sh	-	37.2,35	70	-
+scripts/gallery-phone.sh	lock	37.2,35	75	-
+scripts/private-lock-emulator.sh	-	37.2,35	75	it sets a PIN: on an emulator alone
 scripts/pages-phone.sh	bar	37.2	150	phone:35 has WebView 124, and no page opens below 147
 scripts/pages-phone.sh	ground	37.2	145	phone:35 has WebView 124, and no page opens below 147
 scripts/haptics-phone.sh	-	37.2,35	35	on 35 noPageMovesThePhone is skipped and says so: WebView 124 opens no page

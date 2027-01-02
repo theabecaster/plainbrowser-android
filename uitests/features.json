@@ -124,6 +124,13 @@
    "classes": ["LifecycleTests/recreateKeepsAWindow"],
    "inside": ["scripts/gallery-phone.sh"]
   },
+  "the private lock": {
+   "about": "When the private tabs lock, what is seen of them, and every way out with Android's own question.",
+   "paths": ["core/browser-core/src/main/**/PrivateLock*.kt", "core/browser-core/src/main/**/RecentsCover.kt", "platform/android/src/main/**/SystemOwnerCheck.kt", "ui/design-system/src/main/**/PrivateCoverView.kt",
+    "app/src/main/**/PrivateCover.kt", "app/src/main/**/BehindLock.kt"],
+   "classes": [],
+   "inside": ["scripts/gallery-phone.sh", "scripts/private-lock-emulator.sh", "scripts/questions-phone.sh"]
+  },
   "the default browser": {
    "about": "Android's own question, its list of apps, and what is seen of a page beside them.",
    "paths": ["platform/android/src/main/**/DefaultBrowser.kt", "app/src/main/**/BrowserQuestion.kt", "app/src/main/**/QuestionWatch.kt", "app/src/main/**/BrowserActivity.kt"],

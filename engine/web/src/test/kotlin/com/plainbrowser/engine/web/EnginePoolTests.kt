@@ -1829,6 +1829,21 @@ class EnginePoolTests {
         assertEquals(listOf(true, false), told)
     }
 
+    /** The locked screen takes the page away for a while, and the bar asks afterwards. */
+    @Test fun aLoadIsCountedThoughNobodySeesIt() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        show(null)
+        val before = a.loadsBegun
+        page(0).events.changed(PageState(address("a") + "#next"))
+        assertEquals(before, a.loadsBegun, "a move inside the document")
+        page(0).events.changed(PageState(address("a"), isLoading = true))
+        page(0).events.changed(PageState(address("b")))
+        assertEquals(before + 1, a.loadsBegun)
+    }
+
     /** What a choice for the site still owes its page: one load, unless another has begun or the page is of another site. */
     @Test fun anOwedReloadComesOnce() {
         start()
@@ -1863,6 +1878,36 @@ class EnginePoolTests {
         page(0).goesTo("https://a.example/before")
         a.reloadOwed()
         assertEquals(1, reloads(), "a page that was on its way before the choice came without it")
+    }
+
+    /** Nothing is asked of a private page's site behind the lock. The window that shows the page after that asks again. */
+    @Test fun anOwedReloadWaitsForTheLock() {
+        privately()
+        var isLocked = true
+        pool.privateTabsAreLocked = { isLocked }
+        val (a, b) = listOf(privateTab("a"), tab("b"))
+        fun reloads(page: Int) = engine.heard().count { it == "page $page reloads" }
+        show(a)
+        page(0).comes()
+        a.owesReload(PageOrigin.of("https://a.example/"))
+        a.reloadOwed()
+        assertEquals(0, reloads(0), "locked")
+        page(0).comes(isLoading = true)
+        isLocked = false
+        a.reloadOwed()
+        isLocked = true
+        page(0).comesToNothing()
+        time.frameEnds()
+        assertEquals(0, reloads(0), "the load that was on its way ends behind the lock without a page")
+        isLocked = false
+        a.reloadOwed()
+        assertEquals(1, reloads(0), "open")
+        isLocked = true
+        show(b)
+        page(1).comes()
+        b.owesReload(PageOrigin.of("https://b.example/"))
+        b.reloadOwed()
+        assertEquals(1, reloads(1), "an ordinary one has no lock")
     }
 
     /** A switch in Site Settings is not the person's Reload. */

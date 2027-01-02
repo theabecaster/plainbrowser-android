@@ -9,6 +9,7 @@ import android.os.StrictMode
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.http.ClientGroup
 import com.plainbrowser.core.http.WebSource
 import com.plainbrowser.core.storage.DownloadEntry
@@ -21,6 +22,8 @@ import com.plainbrowser.engine.web.DownloadWish
 import com.plainbrowser.engine.web.Downloads
 import com.plainbrowser.engine.web.UnseenWork
 import com.plainbrowser.platform.android.SavedDownloads
+import com.plainbrowser.ui.designsystem.PrivateCoverView
+import com.plainbrowser.ui.designsystem.R as Design
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
@@ -73,7 +76,7 @@ class FilesForOtherAppsTest : PagesTest(hasFieldSheet = false) {
         }
         Downloads(scope, store, place, source, { context.cacheDir.resolve("files-for-others") }, work, events, { true })
     }
-    private val ways by lazy { FilesOfDownloads(first, downloads, {}, {}) }
+    private val ways by lazy { first.filesOf(downloads) {} }
 
     @Before fun listens() { val _ = context.registerReceiver(listener, IntentFilter("com.plainbrowser.TAKEN"), Context.RECEIVER_EXPORTED) }
     @After fun clears() {
@@ -124,6 +127,33 @@ class FilesForOtherAppsTest : PagesTest(hasFieldSheet = false) {
         leads { assertTrue("that is no fault of the apps", open(row.id)) }
         eventually("the row has gone") { true.takeIf { downloads.list.value.isEmpty() } }
         assertEquals(null, taken.poll(1, TimeUnit.SECONDS))
+    }
+
+    /** An ordinary file of a private window, tapped as the window leaves: the phone is asked for it first, and the answer comes behind the locked screen. */
+    @Test fun whatWasChosenBeforeTheLockOpensNothingOverIt() {
+        val row = file("heron.epub")
+        val tab = first.open("plover", isPrivate = true)
+        try {
+            eventually("the window is in front") { true.takeIf { first.hasWindowFocus() } }
+            val ends = onMain {
+                TestOwner.hasLock = true
+                TestOwner.answer = { OwnerCheck.Answer.Cancelled }
+                val chosen = listOf<suspend FilesOfDownloads.() -> Unit>({ assertTrue("that is no fault of the apps", open(row.id)) }, { share(row.id) })
+                chosen.map { way -> scope.launch { ways.way() } }.also { all ->
+                    assertTrue("the phone is still being asked", all.all(Job::isActive))
+                    services.privateLock.appLeft()
+                }
+            }
+            eventually("both have ended") { true.takeIf { ends.all(Job::isCompleted) } }
+            eventually("the locked screen") { first.findViewById<PrivateCoverView>(Design.id.privateCover)?.takeIf { it.isShown && it.isLocked } }
+            assertEquals("no app got it", null, taken.poll(2, TimeUnit.SECONDS))
+            assertTrue("nothing stands over it: ${fronts()}", onMain { first.hasWindowFocus() })
+        } finally {
+            onMain {
+                TestOwner.hasLock = false
+                windows.store.close(tab)
+            }
+        }
     }
 
     /** Recents may show the window again when the list has gone, and not with the row: that is still drawn for a moment. */

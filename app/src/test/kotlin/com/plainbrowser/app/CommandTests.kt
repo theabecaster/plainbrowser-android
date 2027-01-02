@@ -872,6 +872,19 @@ class CommandTests {
         }
     }
 
+    /** Nobody would see it there. */
+    @Test fun aLinkBehindTheLockIsAnOrdinaryTab() = test {
+        process {
+            val window = comes(Screen(1))
+            registry.store.open("https://egret.example/", window = window, isPrivate = true)
+            registry.isPrivateLocked = { true }
+            registry.commands.add(Delivery(link("heron")))
+            assertEquals(listOf("https://heron.example/"), addresses(window))
+            assertEquals(1, addresses(window, isPrivate = true).size)
+            assertEquals("and it is in front", false, registry.store.window(window)!!.showsPrivate)
+        }
+    }
+
     /** The store knows the mode before the screen follows. */
     @Test fun theTabInFrontDecides() = test {
         process {

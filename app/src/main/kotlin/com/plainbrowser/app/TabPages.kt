@@ -105,6 +105,12 @@ class TabPages(private val pool: EnginePool, private val scope: CoroutineScope, 
         before?.let(store::select)
     }
 
+    private val privatePages get() = open.values.filter { it.tab.isPrivate }.map { it.tab.state.value }
+    /** One shows an address, also of a page that is on its way or never came. */
+    val showsPrivateAddress get() = privatePages.any { it.address != null }
+    /** One can be heard, or plays in a small window. */
+    val playsPrivateMedia get() = privatePages.any { it.use.isAudible || it.use.isInPictureInPicture }
+
     /** Its page has one of its own to go back to. */
     fun wentOn(id: TabID) = open[id]?.tab?.state?.value?.canGoBack == true
 

@@ -1,6 +1,7 @@
 package com.plainbrowser.engine.web
 
 import com.plainbrowser.core.browsercore.LoadFailure
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermission.*
 import com.plainbrowser.core.browsercore.SitePermissionValue
@@ -855,6 +856,24 @@ class SitePermissionsTests {
         shell.permissions.choose(false, Camera, "https://b.com", tab)
         assertTrue(engine.heard().none { "reloads" in it }, "neither for a yes nor for a site that has gone")
         assertEquals(3, changes.size)
+    }
+
+    /** To take something away counts more than one request. What Plain owes a page waits. */
+    @Test fun whatIsTakenBackEndsBehindTheLockToo() {
+        val private = pool.makeTab(address = SITE, isPrivate = true)
+        pool.window(FakeWindow("P", engine.said)).also { it.isSeen = true }.show(listOf(private))
+        engine.pages.last().comes()
+        pool.privateTabsAreLocked = { true }
+        fun reloads() = engine.heard().count { "reloads" in it }
+        val _ = reloads()
+        private.owesReload(PageOrigin.of(SITE))
+        private.reloadOwed()
+        assertEquals(0, reloads(), "owed")
+        shell.permissions.choose(false, Camera, SITE, private)
+        assertEquals(1, reloads(), "taken back")
+        tab.owesReload(PageOrigin.of(SITE))
+        tab.reloadOwed()
+        assertEquals(1, reloads(), "an ordinary page has no lock")
     }
 
     /** The engine takes nothing back from a page, and another load would send its form again. */

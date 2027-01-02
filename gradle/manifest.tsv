@@ -70,5 +70,5 @@ service	com.plainbrowser.platform.android.DownloadJob	every	android.permission.B
 query	android.intent.action.VIEW	every	-	7.3	market: is there a store with an update of WebView, asked only when it is too old
 query	android.intent.action.TTS_SERVICE	every	-	7.17	Listen
 permission	android.permission.DETECT_SCREEN_RECORDING	every	-	P3-42	
-permission	android.permission.USE_BIOMETRIC	every	-	P3-56	the prompt of a saved card
+permission	android.permission.USE_BIOMETRIC	every	-	P3-56	the prompt of a saved card, and the unlock of the private tabs
 permission	android.permission.SCHEDULE_EXACT_ALARM	full	-	M19.4	never USE_EXACT_ALARM

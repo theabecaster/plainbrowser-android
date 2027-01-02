@@ -423,9 +423,10 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** The person chose something for [site] that the page on screen does not have yet. Any page that begins to load now has it. */
     fun owesReload(site: PageOrigin) { owed = Owed(site) }
 
-    /** Once, by whichever window comes first. A stopped page loads anew, as by Open Anyway: a form is not sent again, and a reload of its entry would do nothing. */
+    /** Once, by whichever window comes first; behind the lock of the private tabs not at all, and the window that shows the page after that asks again. A stopped page loads anew, as by Open Anyway: a form is not sent again, and a reload of its entry would do nothing. */
     fun reloadOwed() {
         val owed = owed ?: return
+        if (pool.isLocked(this)) return
         owed.isDue = owed.isOnItsWay
         if (owed.isDue) return
         val now = state.value
@@ -542,6 +543,10 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
 
     /** Hears how its page is scrolled, while it is on the screen. */
     var scrolls: PageScrolls? = null
+
+    /** Goes up with every load that begins, whoever sees the page. A move inside a document is none. */
+    var loadsBegun = 0
+        internal set
 
     internal fun put(tier: Tier) {
         level.value = tier

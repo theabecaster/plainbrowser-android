@@ -57,8 +57,8 @@ abstract class PagesTest(private val hasFieldSheet: Boolean = true) {
     /** The page "heron" of [address] is there whole. By its title: a new tab has its address, and says that nothing loads, before its load begins. */
     protected fun loads(tab: TabID, address: String) { val _ = eventually("the page has loaded", { "${tab(tab).state.value}" }) { true.takeIf { tab(tab).state.value.run { this.address == address && title == "heron" && !isLoading && failure == null } } } }
 
-    protected fun BrowserActivity.open(name: String, sound: String = FILE): TabID {
-        val id = onMain { windows.store.open(url = page(name, sound), window = this.id) }
+    protected fun BrowserActivity.open(name: String, sound: String = FILE, isPrivate: Boolean = false): TabID {
+        val id = onMain { windows.store.open(url = page(name, sound), window = this.id, isPrivate = isPrivate) }
         eventually("$name speaks") { said(id)?.takeIf { it.name == name } }
         return id
     }

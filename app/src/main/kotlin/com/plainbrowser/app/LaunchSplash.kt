@@ -61,6 +61,7 @@ internal class Splashes(context: Context) {
 
     /**
      * Null: this window has no splash. Only the first one of the process can, and only one that the launcher started: who comes with a link wants the page.
+     * It never meets the locked screen: no start brings private tabs back. Whoever lets one do that ends the splash as the lock closes.
      *
      * @param launch null: the window comes with a command, or is not its process's first
      */

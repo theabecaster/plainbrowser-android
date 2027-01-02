@@ -1,6 +1,7 @@
 package com.plainbrowser.app
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,7 +19,10 @@ import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HapticKind
 import com.plainbrowser.core.browsercore.HeldPage
 import com.plainbrowser.core.browsercore.Idna
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.browsercore.PageMarks
+import com.plainbrowser.core.browsercore.PrivateLock
+import com.plainbrowser.core.browsercore.PrivateLockRules
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.SharedPage
 import com.plainbrowser.core.browsercore.SiteOverlay
@@ -51,6 +55,7 @@ import com.plainbrowser.core.storage.SiteChoiceStore
 import com.plainbrowser.core.storage.SiteChoices
 import com.plainbrowser.core.storage.StoredBrowserAsks
 import com.plainbrowser.core.storage.addFavorite
+import com.plainbrowser.core.storage.hasPrivatePages
 import com.plainbrowser.core.storage.knownHosts
 import com.plainbrowser.core.storage.marks
 import com.plainbrowser.core.storage.removeFavorite
@@ -85,6 +90,7 @@ import com.plainbrowser.platform.android.PhoneStart
 import com.plainbrowser.platform.android.Pictures
 import com.plainbrowser.platform.android.DownloadJobs
 import com.plainbrowser.platform.android.SavedDownloads
+import com.plainbrowser.platform.android.SystemOwnerCheck
 import com.plainbrowser.platform.android.engineNoteFolder
 import com.plainbrowser.platform.android.importFolder
 import com.plainbrowser.platform.android.keyNames
@@ -102,6 +108,7 @@ import com.plainbrowser.platform.android.tabPictureFolder
 import com.plainbrowser.platform.android.tabStateFolder
 import com.plainbrowser.platform.android.widgetFavorites
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.platform.strings.localizedString
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.feature.sheets.ClearModel
 import com.plainbrowser.ui.feature.sheets.FavoritesModel
@@ -261,7 +268,10 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             TabStore(session, writer, background = Worker, personalName = context.getString(Words.string.s_personal_845f9286))
         }
         // Nobody can sign in yet: what an account asked for opens the Messages list (05 brings the account).
-        WindowRegistry(main, sinceStart, tabs, TaskOpener(context) { doorKeeper.front as? Door }, CommandAccount { null }, appLinks).also { it.follow(launchRecords::follow) }
+        WindowRegistry(main, sinceStart, tabs, TaskOpener(context) { doorKeeper.front as? Door }, CommandAccount { null }, appLinks).also {
+            it.follow(launchRecords::follow)
+            it.isPrivateLocked = { privateLock.isLocked }
+        }
     }
 
     /** Every window and its tabs, in memory from the first moment. On the main thread, before the first frame too: making it opens nothing. */
@@ -370,6 +380,34 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
     internal val permissions get() = shell.permissions
     internal val popupSites get() = shell.popupSites
 
+    /** The window where somebody asks for the unlock: the question stands over it, whichever Android calls the one in use by then. */
+    internal var unlocksIn: WindowID? = null
+
+    /** Of the private tabs in all windows. */
+    internal val privateLock: PrivateLock by lazy(LazyThreadSafetyMode.NONE) {
+        fun pages() = if (lazyBrowser.isInitialized()) browserServices.pages else null
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        val owner = ownerOfBuild(object : OwnerCheck {
+            override val canAsk get() = SystemOwnerCheck.canAsk(keyguard)
+            override suspend fun ask(): OwnerCheck.Answer {
+                val window = unlocksIn?.let(windows::live) as? Activity ?: return OwnerCheck.Answer.Cancelled
+                return SystemOwnerCheck(window, PrivateLockRules.unlockReason.read(window::localizedString)).ask()
+            }
+        })
+        val turn = Handler(Looper.getMainLooper())
+        // What plays is told as it changes, so there is nothing to ask the engine again.
+        PrivateLock(main, owner, { val _ = turn.post(it) }, { windows.store.hasPrivatePages || pages()?.showsPrivateAddress == true }, { pages()?.playsPrivateMedia == true }, {}).apply {
+            onChange = {
+                // First: no window draws a private row once it is locked.
+                areDownloadsLocked = isLocked
+                downloadsIfAny?.privateTabsAreLocked = areDownloadsLocked
+                windows.allLive.forEach(OpenWindow::lockChanged)
+                if (!isLocked) behindLock.opened()
+            }
+        }
+    }
+    internal val behindLock: BehindLock by lazy(LazyThreadSafetyMode.NONE) { BehindLock { privateLock.isLocked } }
+
     internal val windowsUp = WindowsUp()
 
     /** Those on the screen that know their tab, a phone's other app in front of them or not. */
@@ -377,7 +415,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** What a window waits for from Android's questions, and from other apps. */
     internal val phoneQuestions = Awaited<Boolean>()
-    internal val pickedFiles = Awaited<ActivityResult> { late -> main.launch(Dispatchers.IO) { PagePicker.letGo(context, late.data) } }
+    internal val pickedFiles = Awaited<ActivityResult>(::letGo)
+    private fun letGo(late: ActivityResult) { main.launch(Dispatchers.IO) { PagePicker.letGo(context, late.data) } }
 
     /** Made for the first page that asks: it listens to the network from then on. */
     internal val access by lazy(LazyThreadSafetyMode.NONE) { systemAccess(context, accessOfBuild(main)) }
@@ -418,12 +457,22 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val permissions = SitePermissions(main, StoredAnswers { core().main }, WindowAccess(window, windowID, windowsUp) { access }) { tab, notice -> (window(tab.id) as? BrowserActivity)?.tell(tab, notice) == true }
         permissions.changed = { site, isPrivate -> windows.allLive.forEach { (it as? BrowserActivity)?.siteChanged(site, isPrivate) } }
         val isInFront = { tab: TabID -> windows.store.run { windowID(tab)?.let(::window) }?.panes?.contains(tab) == true }
+        // What a page asked for just before its lock closed may still wait for the window to come back: it does not open over the locked screen.
+        val mayOpen = { tab: TabID -> isInFront(tab) && !(windows.store.tabs[tab]?.isPrivate == true && privateLock.isLocked) }
         // Only in a window that shows the tab: nothing opens over another page.
-        suspend fun opens(tab: TabID, intent: Intent): Awaited.Answer<ActivityResult>? {
+        suspend fun opens(tab: TabID, intent: Intent, over: suspend () -> Unit): Awaited.Answer<ActivityResult>? {
             windowsUp.until(windowID(tab) ?: return null)
-            return (window(tab) as? BrowserActivity)?.takeIf { isInFront(tab) && !it.isFinishing }?.answerOf(intent)
+            val asking = (window(tab) as? BrowserActivity)?.takeIf { mayOpen(tab) && !it.isFinishing } ?: return null
+            val answer = asking.answerOf(intent)
+            // Who chose nothing has nothing that waits.
+            if (answer !is Awaited.Answer.Came || answer.it.resultCode != Activity.RESULT_OK || windows.store.tabs[tab]?.isPrivate != true) return answer.also { if (it != Awaited.Answer.NoApp) over() }
+            var hasPassed = false
+            return try {
+                hasPassed = behindLock.mayPass(asking.id, over)
+                if (hasPassed) answer else Awaited.Answer.Nobody
+            } finally { if (!hasPassed) letGo(answer.it) }
         }
-        val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { isInFront(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
+        val picker = PagePicker(main, CameraFiles(context), ::opens, { permissions.mayTakePictures(it) { mayOpen(it.id) } }, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
         PagesOfTheShell(window, isInFront, { browserServices.pages }, links::command, { windows.commands.add(Delivery(it)) }, permissions, SiteLists(siteChoices.popups.asList()), appLinks, main, picker, ::forgetPrivateChoices, ::searchEngine) { downloadsIfAny }
     }
 
@@ -590,6 +639,8 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
 
     /** The pool asks for it, and is made before it. */
     private var downloadsIfAny: Downloads? = null
+    /** The lock's last word, for a list that is made after it. To ask the lock there may end it, and that asks for the browser while it is made. */
+    private var areDownloadsLocked = false
     internal var downloadJobsIfAny: DownloadJobs? = null
         private set
 
@@ -616,12 +667,18 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
         val pool = EnginePool(engineOfBuild(engine), later, shell, engine.gate(privateSessionsOfBuild()) { engineNoteFolder(context) }, camera = camera) {
             web.close(it)
             downloadsIfAny?.endPrivateSession()
+            // Nothing is hidden any more: asked now, the lock ends, and the next private tab begins open.
+            val _ = privateLock.isLocked
         }
+        pool.privateTabsAreLocked = { privateLock.isLocked }
         looks.follow(pool::appearancesChanged)
         val downloads = downloads(
             SavedDownloads(context), main, { core().main }, web, workUnseen, isOpen = { it in windows.store.tabs },
             DownloadNews(pool, main, { windows.store.windowID(it) }, windowsUp, { access }) { windows.live(it) as? BrowserActivity },
-        ).also { downloadsIfAny = it }
+        ).also {
+            it.privateTabsAreLocked = areDownloadsLocked
+            downloadsIfAny = it
+        }
         pages = TabPages(pool, main, lazyVisits.value, appLinks, lazyStates.value)
         val began = Clock.System.now()
         scope.launchBeside { removeLeftPictures(pictures, began) }
@@ -654,6 +711,7 @@ class AppServices(private val context: Context, private val launch: LaunchInterv
             },
             seen = { tab -> windows.store.windowID(tab)?.let { windowsSeen.until(it) } },
             again = { window(it.tab)?.loadAgain(it) == true },
+            mayAsk = { load -> !load.isPrivate || windows.store.windowID(load.tab)?.let { behindLock.mayPass(it) } == true },
             changed = { window(it)?.showBarsOf(it) },
         )
         pages.closed = corrections::forget

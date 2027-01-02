@@ -1184,6 +1184,19 @@ third party's script, the last words of a page that goes away, and private tabs 
 - **The trust rule has both.** `TrustRuleVectorTests` plays the iPhone's walks through `TrustRule.decide` and compares the whole pin after each step.
 - **The quick row is recorded as the iPhone shows it.** That Android leaves out an emoji the phone cannot send, and counts by the lenient rule (above), is not in the file.
 
+## 2027-01-01: The lock of the private tabs (P3-17, second part)
+
+- **One lock for the app.** It closes when no window of Plain is on the screen any more and when the last window leaves private, and only while a private tab has an address and the phone has a screen lock. A turn, a fold and a window made anew are no leaving. Sound that can be heard, or a small window, holds it off until the next time that Plain is left or comes back.
+- **The cover that Recents gets is the locked screen.** It is up before the window leaves the screen, so the first frame back is locked already. The page is taken off the screen under it: what it asks then ends as for a tab that nobody sees. Dialogs of Plain's own are made clear and take neither fingers nor keys.
+- **Nobody is locked out.** Only Android's plain word that no secure lock is set (`isDeviceSecure` false) opens it without a question; taking the screen lock off needs the PIN itself. Every error, too many tries among them, leaves it closed.
+- **Android's question is no leaving.** With a yes, the window is neither paused nor stopped (real PIN, Android 15 and 17). Home and a phone that is locked meanwhile end the question as a no. After five wrong PINs Android ends it by itself.
+- **The locked screen asks by itself once each time it comes.** After a no, only the button asks. Leaving the private tabs needs nobody, and shows the ordinary tab seen last if that is empty, else a new one.
+- **A link from outside never opens behind the lock.** It gets an ordinary tab, and the window goes over to it.
+- **An assistant is given no words of a private window,** for Android hands it those under the locked screen as well (`dispatchProvideStructure`).
+- **In a low window the disc goes first, then the number of tabs, then the title.** Both buttons stay.
+- **A picker and the camera are other apps, so they lock too.** Nothing tells them from Home. What was chosen waits behind the lock (`BehindLock`): the page gets it with the unlock, and leaving the private tabs takes it back and deletes the camera's picture.
+- **Plain asks a locked page's site for nothing by itself.** A reload that a choice for the site owes, a page whose process has ended, and a typed address that waits for the internet or was corrected all wait for the unlock. Only a permission that is taken back reloads the page at once, for until then the page keeps it. A load that was under way, with its try without https, goes on, as does what the page itself does.
+
 ## 2026-12-30: The cover of a private window (P3-17, first part)
 
 - **Recents draws its card from the living window.** With the gesture, the button and the key, Android 17 pauses nothing and tells the window nothing but the loss of the focus, for as long as Recents is open. `setRecentsScreenshotEnabled(false)` is about the picture that Android keeps after Plain was left. So a private window covers itself.

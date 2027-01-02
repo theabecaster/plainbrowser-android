@@ -20,9 +20,9 @@ abstract class BarAndPageTest : PagesTest(hasFieldSheet = false) {
     protected fun text(rows: Int) = """<!doctype html><meta name=viewport content="width=device-width"><title>heron</title><style>body{margin:0;font:17px/1.5 serif;background:#f6f1e4;color:#222}p{margin:0;padding:12px 16px}</style>
         <body>${(1..rows).joinToString("") { "<p>$it. The heron stands in the shallow water and waits for a fish to come near, and the page goes on." }}<script>let n = 0; onclick = () => document.title = 'taps ' + ++n</script>"""
 
-    internal fun onPage(rows: Int = 120, html: String = text(rows), act: (id: TabID, site: HapticsOnThePhoneTest.Site) -> Unit) = HapticsOnThePhoneTest.Site(html).use { site ->
+    internal fun onPage(rows: Int = 120, html: String = text(rows), isPrivate: Boolean = false, act: (id: TabID, site: HapticsOnThePhoneTest.Site) -> Unit) = HapticsOnThePhoneTest.Site(html).use { site ->
         val address = "http://127.0.0.1:${site.port}/"
-        val id = onMain { windows.store.open(url = address, window = first.id) }
+        val id = onMain { windows.store.open(url = address, window = first.id, isPrivate = isPrivate) }
         loads(id, address)
         first.clearForPage()
         eventually("the page is drawn") { true.takeIf { covers(first) == 0 } }

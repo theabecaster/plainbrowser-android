@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import mutants  # noqa: E402
 
 SOURCES, MEMORY, FRAME, KEYS, TABLE, PICTURE = "SourceRules.kt", "WindowMemory.kt", "FirstFrame.kt", "KeyHandOff.kt", "WindowTable.kt", "RecentsPicture.kt"
-REGISTRY, FLOWS, START, TASKS, STATE, COVER = "WindowRegistry.kt", "TabFlows.kt", "PhoneStart.kt", "OpenTasks.kt", "HostState.kt", "RecentsCover.kt"
+REGISTRY, FLOWS, START, TASKS, STATE, COVER, OWNER = "WindowRegistry.kt", "TabFlows.kt", "PhoneStart.kt", "OpenTasks.kt", "HostState.kt", "RecentsCover.kt", "SystemOwnerCheck.kt"
 
 LINT = [
     ("lint: any class saves state", SOURCES, "if (path in savesByWindowState) emptyList()", "if (true) emptyList()"),
@@ -72,6 +72,8 @@ CORE = [
     ("core: each asks for a turn", KEYS, "if (!isAsked) nextTurn", "nextTurn"),
 ]
 PHONE = [
+    ("owner: an error is a yes", OWNER, "            else -> Answer.Failed", "            else -> Answer.Confirmed"),
+    ("owner: who gives up is a yes", OWNER, "BiometricPrompt.BIOMETRIC_ERROR_TIMEOUT -> Answer.Cancelled", "BiometricPrompt.BIOMETRIC_ERROR_TIMEOUT -> Answer.Confirmed"),
     ("phone: any address names a window", TASKS, "address?.takeIf { it.startsWith(SCHEME) }", "address"),
     ("phone: a damaged address throws", TASKS, "runCatching { UUID.fromString(it.removePrefix(SCHEME)) }.getOrNull()", "UUID.fromString(it.removePrefix(SCHEME))"),
     ("phone: a text that is no line of the kernel counts", START, "UUID.fromString(source.readText().trim())", "source.readText().trim().also { check(it.isNotEmpty()) }"),
@@ -118,7 +120,7 @@ SETS = [
     (COMPOSE, {STATE: ["HostStateTests"]}, "ui/design-system-compose", "testDebugUnitTest", "ui/design-system-compose/src/main/kotlin/com/plainbrowser/ui/designsystem/compose/"),
     (LINT, {SOURCES: ["DependencyRulesTest"]}, "build-logic", "test", "build-logic/src/main/kotlin/"),
     (CORE, {TABLE: ["WindowTableTests", "WindowTableWalkTests", "StoredWindowRulesTests"], PICTURE: ["RecentsPictureTests"], COVER: ["RecentsCoverTests"],MEMORY: ["WindowMemoryTests"], FRAME: ["FirstFrameTests"], KEYS: ["KeyHandOffTests"]}, "core/browser-core", "test", None),
-    (PHONE, {START: ["PhoneStartTests"], TASKS: ["OpenTasksTests"]}, "platform/android", "testDebugUnitTest", None),
+    (PHONE, {START: ["PhoneStartTests"], TASKS: ["OpenTasksTests"], OWNER: ["SystemOwnerCheckTests"]}, "platform/android", "testDebugUnitTest", None),
     (APP, {REGISTRY: ["WindowRegistryTests", "StoredWindowsTests"], FLOWS: ["TabFlowsTests"]}, "app", "testDevFullDebugUnitTest", None),
 ]
 if __name__ == "__main__":

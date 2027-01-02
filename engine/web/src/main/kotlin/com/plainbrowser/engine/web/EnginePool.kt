@@ -56,6 +56,10 @@ class EnginePool(
     private val warm = WarmPage(later, isFront = { windows.any { it.isSeen } }, isMoving = { moves(FixedChoices.rewarmRetry) }) { PageSlot(factory, names.getValue(Profile.defaultID), isPrivate = false, later, this) }
     private var isReady = false
 
+    /** What Plain itself would ask a private page's site for waits until they are open. */
+    var privateTabsAreLocked: () -> Boolean = { false }
+    internal fun isLocked(tab: EngineTab) = tab.isPrivate && privateTabsAreLocked()
+
     /** The engine's name for each regular profile. */
     private var names = emptyMap<ProfileID, String>()
     private val privates = PrivateSession(profiles, over = { privateSessionEnded(ClientGroup.Private(it)) }, ::settle)

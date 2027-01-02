@@ -105,8 +105,8 @@ internal class ListOfDownloads(private val downloads: Downloads, private val sho
     override fun deleteFile(id: UUID) = downloads.deleteFile(id)
 }
 
-/** What a file of the list leads to: another app, by an address that only that app may read, and only for this. @param closes takes the list away @param ourSheetOpens Android's own sheet comes over the window */
-internal class FilesOfDownloads(private val window: ComponentActivity, private val downloads: Downloads, private val closes: () -> Unit, private val ourSheetOpens: () -> Unit) : DownloadActions {
+/** What a file of the list leads to: another app, by an address that only that app may read, and only for this. @param closes takes the list away @param ourSheetOpens Android's own sheet comes over the window @param isLocked the locked screen stands: nothing chosen before it opens over it */
+internal class FilesOfDownloads(private val window: ComponentActivity, private val downloads: Downloads, private val closes: () -> Unit, private val ourSheetOpens: () -> Unit, private val isLocked: () -> Boolean) : DownloadActions {
     private val place = SavedDownloads(window)
 
     /** As the phone has it now: a file that somebody replaced is not handed on. Null: there is nothing to hand on, or nobody is here any more. */
@@ -118,7 +118,7 @@ internal class FilesOfDownloads(private val window: ComponentActivity, private v
         return row?.file?.takeIf { isHere }?.let { it to (row.type ?: "application/octet-stream") }
     }
 
-    private val isHere get() = window.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    private val isHere get() = window.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !isLocked()
 
     /** A row that has gone meanwhile opens nothing, and that is no fault of the phone's apps. */
     override suspend fun open(id: UUID): Boolean {

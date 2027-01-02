@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewStructure
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -337,6 +338,9 @@ class TabGalleryView(context: Context, private val source: TabGallerySource, sco
         requestLayout()
         return insets
     }
+
+    /** An assistant may read a window's words on its own way, also those under the locked screen: it gets none of a private window. */
+    override fun dispatchProvideStructure(structure: ViewStructure) = if (isPrivate) onProvideStructure(structure) else super.dispatchProvideStructure(structure)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))

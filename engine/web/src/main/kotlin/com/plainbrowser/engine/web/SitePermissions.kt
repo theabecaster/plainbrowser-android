@@ -201,7 +201,7 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
         scope.launch {
             try { kept(tab.isPrivate).answers.run { remember(isAllowed, setOf(permission), site, clears()) } } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch done(false) }
             done(true)
-            // What a page has, it has until its next load.
+            // What a page has, it has until its next load. To end it counts more than the lock of the private tabs.
             if (isAllowed) tab.given.mayKeep(site to permission) else if (tab.tier.value != Tier.Discarded) tab.losesPermission(permission, site)
             changed(site, tab.isPrivate)
         }

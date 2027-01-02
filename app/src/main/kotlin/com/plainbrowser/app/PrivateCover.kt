@@ -11,8 +11,10 @@ import android.view.WindowInsets
 import android.view.WindowManager.LayoutParams
 import android.view.inspector.WindowInspector
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PrivateLockRules
 import com.plainbrowser.core.browsercore.RecentsCover
 import com.plainbrowser.platform.strings.R as Words
+import com.plainbrowser.platform.strings.localizedString
 import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.MotionPolicy
 import com.plainbrowser.ui.designsystem.PrivateCoverView
@@ -20,17 +22,23 @@ import com.plainbrowser.ui.designsystem.plainWindow
 import com.plainbrowser.ui.designsystem.withPrivateLook
 
 /**
- * The cover over a private window while Recents shows it. [rule] says when; here it is put over the whole window, and the keyboard and the window's own
- * dialogs go with it, for each of them is a window of its own that Recents shows too.
+ * What lies over a private window while Recents shows it, and while the private tabs are locked. [rule] says when Recents does; here it is put over the whole
+ * window, and the keyboard and the window's own dialogs go with it, for each of them is a window of its own that is seen too.
+ *
+ * @param locks the window shows private tabs, and they are locked
  */
-internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] has turned. */ private val turned: () -> Unit) {
+internal class PrivateCover(private val activity: BrowserActivity, private val locks: () -> Boolean, private val unlock: () -> Unit, private val leave: () -> Unit, private val changed: () -> Unit) {
+    private enum class Face { None, Covered, Locked }
+
     private val decor get() = activity.window.decorView as ViewGroup
-    val rule = RecentsCover({ time, act -> decor.postDelayed(act, time.inWholeMilliseconds) }) { turn() }
+    val rule = RecentsCover({ time, act -> decor.postDelayed(act, time.inWholeMilliseconds) }) { look(moves = false) }
 
     private var isPrivate = false
     private var view: PrivateCoverView? = null
-    var isUp = false
-        private set
+    private var face = Face.None
+    val isUp get() = face != Face.None
+
+    val isLocked get() = isPrivate && locks()
 
     private val word = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -43,10 +51,11 @@ internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] ha
 
     /** The window shows its other mode. */
     fun follow(isPrivate: Boolean) {
-        if (this.isPrivate == isPrivate) return
-        this.isPrivate = isPrivate
-        if (isPrivate) activity.firstFrame.after(::prepare) else end()
-        turn()
+        if (this.isPrivate != isPrivate) {
+            this.isPrivate = isPrivate
+            if (isPrivate) activity.firstFrame.after(::prepare) else end()
+        }
+        look(moves = false)
     }
 
     private fun prepare() {
@@ -66,30 +75,104 @@ internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] ha
         forget()
     }
 
-    private fun cover() = view ?: PrivateCoverView(activity.withPrivateLook(true)).also {
-        it.contentDescription = activity.getString(Words.string.s_private_tabs_hidden_a8ee1c12)
+    /** Its words or sizes of text are others. */
+    fun remake() {
+        val old = view ?: return
+        decor.removeView(old)
+        view = null
+        face.let { if (it != Face.None) show(it, moves = false) else if (isPrivate) cover() }
+    }
+
+    private fun cover() = view ?: PrivateCoverView(
+        activity.withPrivateLook(true),
+        PrivateCoverView.Words(
+            activity.getString(Words.string.s_private_tabs_hidden_a8ee1c12), activity.getString(Words.string.s_private_browsing_is_locked_b9c89fe9),
+            activity.getString(Words.string.s_unlock_4ac709aa), activity.getString(Words.string.s_leave_private_c4c0f447),
+        ),
+    ).also {
+        it.onUnlock = unlock
+        it.onLeave = leave
+        it.isAsking(isAsking)
         decor.addView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view = it
     }
 
-    private fun turn() {
-        val now = rule.isUp && isPrivate
-        if (now == isUp) return
-        isUp = now
-        turned()
+    /** @param moves somebody looks at the window: the locked screen comes with a fade of its words */
+    fun look(moves: Boolean) {
+        // Asked first: it may tell of a lock that has just ended, and that comes back here.
+        val isLocked = isLocked
+        val now = if (isLocked) Face.Locked else if (rule.isUp && isPrivate) Face.Covered else Face.None
+        if (now == face) {
+            hideOthers()
+            return if (isLocked) show(now, moves = false) else Unit
+        }
+        val before = face
+        face = now
         // The picture of a crossfade may be a private page's, and lies over everything.
         MotionPolicy.holdCrossfades(Motion.privateShieldLeaving)
-        if (now) {
-            isTyping = decor.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
-            if (isTyping) decor.windowInsetsController?.hide(WindowInsets.Type.ime())
-            hidden = ownWindows().filter { it !== decor }.associateWith(View::getAlpha)
-            for (other in hidden.keys) other.alpha = 0f
-            cover().cover()
-        } else {
+        if (now == Face.None) {
             view?.uncover()
-            for ((other, alpha) in hidden) other.alpha = alpha
-            hidden = emptyMap()
-            giveKeyboard()
+            // What was open over a private page is not given back over an ordinary one, nor as the last private tab goes: the window turns ordinary next.
+            if (isPrivate && (before == Face.Covered || activity.privateTabs > 0)) for ((other, was) in hidden) was.giveTo(other)
+            hidden.clear()
+            changed()
+            return giveKeyboard()
+        }
+        if (before == Face.None) isTyping = decor.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+        // Also one that is still on its way up when it locks.
+        if (isTyping || isLocked) decor.windowInsetsController?.hide(WindowInsets.Type.ime())
+        // Nothing is typed under the locked screen, nor after it.
+        if (isLocked) isTyping = false
+        hideOthers()
+        show(now, moves)
+        changed()
+    }
+
+    /** Also one that opens while this stands. It is heard of when it takes the keys: Plain has no window that takes none. */
+    private fun hideOthers() {
+        if (isUp) for (other in ownWindows()) if (other !== decor) hidden.getOrPut(other) { Shown(other) }.hide(other, isDeaf = face == Face.Locked)
+    }
+
+    private fun show(face: Face, moves: Boolean) {
+        if (face == Face.Covered) return cover().cover()
+        val count = activity.privateTabs
+        cover().lock(if (count == 0) null else PrivateLockRules.hiddenTabs(count).read(activity::localizedString), moves)
+    }
+
+    /** The owner is being asked: a second tap has nothing to do. */
+    fun isAsking(isOn: Boolean) {
+        isAsking = isOn
+        view?.isAsking(isOn)
+        // One that opened under the system's question took no keys from this window.
+        hideOthers()
+    }
+
+    private var isAsking = false
+
+    /** A window of ours over this one, as it was before it was hidden. */
+    private inner class Shown(other: View) {
+        private val alpha = other.alpha
+        private val importance = other.importantForAccessibility
+        private val flags = (other.layoutParams as LayoutParams).flags and DEAF
+
+        /** @param isDeaf it lies over the locked screen's buttons: touches and keys go past it */
+        fun hide(other: View, isDeaf: Boolean) {
+            other.alpha = 0f
+            other.importantForAccessibility = if (isDeaf) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else importance
+            set(other, if (isDeaf) DEAF else flags)
+        }
+
+        fun giveTo(other: View) {
+            other.alpha = alpha
+            other.importantForAccessibility = importance
+            set(other, flags)
+        }
+
+        private fun set(other: View, flags: Int) {
+            val now = other.layoutParams as LayoutParams
+            if (!other.isAttachedToWindow || now.flags and DEAF == flags) return
+            now.flags = now.flags and DEAF.inv() or flags
+            activity.windowManager.updateViewLayout(other, now)
         }
     }
 
@@ -107,7 +190,7 @@ internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] ha
 
     // --- The keys, and the window's own dialogs ---
 
-    private var hidden = emptyMap<View, Float>()
+    private val hidden = HashMap<View, Shown>()
     private var heard = emptyList<View>()
     private val focus = OnWindowFocusChangeListener { hasFocus -> rule.focus(hasFocus) }
 
@@ -118,6 +201,7 @@ internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] ha
     fun windowFocus(hasFocus: Boolean) {
         if (!isPrivate) return rule.focus(hasFocus)
         rule.focus(hasFocus || ownWindows().any { it !== decor && it.takesKeys })
+        hideOthers()
         giveKeyboard()
     }
 
@@ -132,4 +216,6 @@ internal class PrivateCover(private val activity: BrowserActivity, /** [isUp] ha
         for (other in heard) if (other.viewTreeObserver.isAlive) other.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
         heard = emptyList()
     }
+
+    private companion object { const val DEAF = LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_NOT_FOCUSABLE }
 }

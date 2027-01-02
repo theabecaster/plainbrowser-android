@@ -58,7 +58,7 @@ stands() {  # <angle> <Android's name of the state>
 }
 stands 90 HALF_OPENED
 run true 1 FirstWindowFoldsTest#itStandsBesideTheFoldFromItsFirstFrame
-run true 3 FoldOnAnEmulatorTest
+run true 4 FoldOnAnEmulatorTest
 stands 180 OPENED
 run true 1 SignsOverAPopoverTest
 run true 1 GalleryOnThePhoneTest#onAnOpenFoldAHeldCardsMenuIsAPhones

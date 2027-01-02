@@ -41,6 +41,8 @@ interface OpenWindow {
     suspend fun drawn() = Unit
     /** The mode of its screen. */
     val showsPrivate: Boolean get() = false
+    /** The lock of the private tabs closed or opened, or a question for the phone's owner ended. */
+    fun lockChanged() = Unit
     /** Returns once nothing lies over the window: a sheet closes for what comes from outside. */
     suspend fun clearScreen() = Unit
     /** Shows what a command from outside asks for. A link has its tab by then. */
@@ -264,7 +266,13 @@ class WindowRegistry(
     /** The person closed the link's tab in this window before its turn came. A tab that went with another window was not seen, and does not count. */
     private fun wasClosed(link: Delivery, window: WindowID) = kept[link.id] == window && link.id !in store.tabs
 
-    /** A link gets a tab in the mode of its window, as on the iPhone (`arrivalTabContent`): in a private one a private tab, of which nothing stays. One that is Coal from the process before is no private one. */
+    /** The private tabs are locked. */
+    internal var isPrivateLocked: () -> Boolean = { false }
+
+    /**
+     * A link gets a tab in the mode of its window, as on the iPhone (`arrivalTabContent`): in a private one a private tab, of which nothing stays. One that is Coal from the process before is no private one,
+     * and behind the lock nobody would see it: there it gets an ordinary tab.
+     */
     private fun openTab(link: Delivery, window: WindowID, activity: OpenWindow?, inBackground: Boolean) {
         store.open(
             LinkTracking.cleaned((link.command as PlainCommand.Open).url, LinkTracking.Use.Navigation), window = window,
@@ -274,7 +282,7 @@ class WindowRegistry(
         )
     }
 
-    private fun opensPrivate(window: WindowID, activity: OpenWindow?) = store.window(window)?.showsPrivate ?: (activity?.showsPrivate == true && window !in cameBack)
+    private fun opensPrivate(window: WindowID, activity: OpenWindow?) = (store.window(window)?.showsPrivate ?: (activity?.showsPrivate == true && window !in cameBack)) && !isPrivateLocked()
 
     private fun perform(delivery: Delivery, command: PlainCommand, window: WindowID, activity: OpenWindow, isCovered: Boolean) {
         Signposter.event(Signposts.systemCommand)

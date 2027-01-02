@@ -86,6 +86,12 @@ internal class GalleryTabs(private val window: WindowID, val isPrivate: Boolean,
         store().select(lone)
     }
 
+    /** The way back from private: the tab seen last if that is empty, whoever opened it, so that going back and forth leaves one. Else as [new]. */
+    fun emptyOrNew() {
+        val last = store().tabs(window, isPrivate).maxByOrNull { it.lastActiveAt }
+        if (last != null && last.url == null) store().select(last.id) else new()
+    }
+
     /** @param showsPrivate the mode of the screen under the gallery */
     fun afterLastCard(showsPrivate: Boolean): GalleryAfterLastCard {
         // The window's own list ended: its screen without a tab is at rest, and no search opens by itself.

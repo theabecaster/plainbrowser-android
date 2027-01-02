@@ -8,10 +8,13 @@ import android.content.res.Configuration
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.plainbrowser.core.browsercore.OwnerCheck.Answer
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.platform.android.AccessState
 import com.plainbrowser.platform.android.SystemFeature
+import com.plainbrowser.ui.designsystem.PrivateCoverView
+import com.plainbrowser.ui.designsystem.R as Design
 import com.plainbrowser.ui.shell.R as Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -123,6 +126,45 @@ class AndroidsQuestionOnThePhoneTest {
                 assertEquals("Dictate 1.0", window.findViewById<View>(Shell.id.fieldMic)?.let { "${it.contentDescription} ${it.alpha}" })
             }
         } finally { window.end() }
+    }
+
+    /** The locked screen lies over the stop button. The microphone was allowed by the case before. */
+    @Test fun theLockEndsTheListening() {
+        val window = start("TestEntry", Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK, listOf(TestIsolation.IN_MEMORY, "-PlainFieldSheet", "-PlainTestDictation"))
+        val services = (app.applicationContext as PlainApplication).services
+        try {
+            onMain {
+                TestOwner.hasLock = true
+                TestOwner.answer = { Answer.Cancelled }
+                val _ = windows.store.open(window = window.id, url = "https://bittern.example/", isPrivate = true)
+            }
+            eventually("the private screen") { true.takeIf { window.showsPrivate } }
+            // An empty one beside it, whose field has a microphone.
+            onMain { val _ = windows.store.open(window = window.id, isPrivate = true) }
+            onMain { val _ = window.field }
+            val mic = eventually("the microphone") { window.findViewById<View>(Shell.id.fieldMic)?.takeIf { it.alpha == 1f && it.contentDescription == "Dictate" } }
+            onMain { mic.performClick() }
+            eventually("it is heard") { true.takeIf { window.typed == "plain browser" && window.screen.dictation!!.isListening } }
+            onMain {
+                services.privateLock.appLeft()
+                assertTrue("locked", window.findViewById<PrivateCoverView>(Design.id.privateCover).isLocked)
+                assertFalse("it still listens", window.screen.dictation!!.isListening)
+            }
+            eventually("the field has gone") { true.takeIf { !window.isInField && !window.hasKeyboard } }
+            eventually("it has asked by itself") { true.takeIf { TestOwner.asked > 0 && !services.privateLock.isUnlocking } }
+            onMain {
+                TestOwner.answer = { Answer.Confirmed }
+                window.findViewById<View>(Design.id.privateLockUnlock).performClick()
+            }
+            eventually("open") { true.takeIf { !services.privateLock.isLocked } }
+            assertFalse("it listens again by itself", onMain { window.screen.dictation!!.isListening })
+        } finally {
+            onMain {
+                windows.store.closeAllTabs(window.id, isPrivate = true)
+                TestOwner.hasLock = false
+            }
+            window.end()
+        }
     }
 
     /** `androids-question-phone.sh` has taken the camera away, as Android's settings do. */

@@ -53,7 +53,11 @@ if (( passed == 0 )); then
   tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#aWindowMadeAnewKnowsItsMicrophone
   run; passed=$?
 fi
-if (( passed == 0 )); then print "passed: 5"; exit 0; fi
+if (( passed == 0 )); then
+  tests=com.plainbrowser.app.AndroidsQuestionOnThePhoneTest#theLockEndsTheListening
+  run; passed=$?
+fi
+if (( passed == 0 )); then print "passed: 6"; exit 0; fi
 print "FAILED"
 print -r -- $output | grep -E '^INSTRUMENTATION_STATUS: (stack|test)=|^Caused by|^\s+at com\.plainbrowser|crashed|^INSTRUMENTATION_FAILED|^Tests run' | cut -c1-600 | uniq
 exit 1

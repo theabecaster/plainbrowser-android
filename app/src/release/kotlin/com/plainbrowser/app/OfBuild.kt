@@ -1,6 +1,7 @@
 package com.plainbrowser.app
 
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.browsercore.privateProfilesPerProcess
 import com.plainbrowser.engine.web.EngineFactory
 import com.plainbrowser.platform.android.AccessState
@@ -28,6 +29,9 @@ internal fun lookupOfBuild(real: (String) -> Boolean): (String) -> Boolean = rea
 /** And what the phone allows. */
 @Suppress("UNUSED_PARAMETER")
 internal fun accessOfBuild(scope: CoroutineScope): Map<SystemFeature, AccessState> = emptyMap()
+
+/** And who owns the phone. */
+internal fun ownerOfBuild(real: OwnerCheck): OwnerCheck = real
 
 internal fun speechOfBuild(real: () -> OnPhoneSpeech): OnPhoneSpeech = real()
 

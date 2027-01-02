@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
 
 /** What a page's file input opens: the photo picker, the camera or the document picker, all of them Android's. Main thread. */
 internal class PagePicker(
-    private val scope: CoroutineScope, private val camera: CameraFiles, /** In the window of the tab, once that is resumed. Null: another tab is in front there by then. */ private val open: suspend (TabID, Intent) -> Answer<ActivityResult>?, private val mayTakePictures: suspend (EngineTab) -> Boolean, private val typeOf: (String) -> String?,
+    private val scope: CoroutineScope, private val camera: CameraFiles, /** In the window of the tab, once that is resumed. Null: another tab is in front there by then. */ private val open: suspend (TabID, Intent, over: suspend () -> Unit) -> Answer<ActivityResult>?, private val mayTakePictures: suspend (EngineTab) -> Boolean, private val typeOf: (String) -> String?,
 ) {
     /** Null: the person picked nothing, or nothing could be opened. */
     suspend fun pick(tab: EngineTab, ask: FileAsk): PickedFiles? {
@@ -37,7 +37,7 @@ internal class PagePicker(
         return if (mayTakePictures(tab)) taken(tab, chooser) else picked(tab, chooser.otherwise)
     }
 
-    private suspend fun picked(tab: EngineTab, chooser: FileChooser): PickedFiles? = (open(tab.id, intent(chooser)) as? Answer.Came)?.it?.takeIf { it.resultCode == Activity.RESULT_OK }?.let { PickedFiles(granted(it.data)) }
+    private suspend fun picked(tab: EngineTab, chooser: FileChooser): PickedFiles? = (open(tab.id, intent(chooser)) {} as? Answer.Came)?.it?.takeIf { it.resultCode == Activity.RESULT_OK }?.let { PickedFiles(granted(it.data)) }
 
     private suspend fun taken(tab: EngineTab, chooser: FileChooser.Camera): PickedFiles? {
         // Known before it is there: the page may go while it is made.
@@ -45,12 +45,10 @@ internal class PagePicker(
         try {
             val file = try { withContext(Dispatchers.IO) { camera.make(chooser.isVideo) { made = it } } } catch (_: IOException) { return null }
             val address = camera.address(file)
-            val answer = open(tab.id, taking(chooser.isVideo, address)) ?: return null
+            // The camera's right ends with its answer, also while that waits behind the lock.
+            val answer = open(tab.id, taking(chooser.isVideo, address)) { withContext(Dispatchers.IO) { camera.close(address) } } ?: return null
             if (answer == Answer.NoApp) return picked(tab, chooser.otherwise)
-            val hasPicture = withContext(Dispatchers.IO) {
-                camera.close(address)
-                file.length() > 0
-            }
+            val hasPicture = withContext(Dispatchers.IO) { file.length() > 0 }
             if ((answer as? Answer.Came)?.it?.resultCode != Activity.RESULT_OK || !hasPicture) return null
             made = null
             return PickedFiles(listOf(address.toString()), address.toString()) { delete(file) }

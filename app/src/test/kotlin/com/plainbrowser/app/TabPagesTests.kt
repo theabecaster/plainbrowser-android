@@ -87,7 +87,7 @@ class TabPagesTests : TabPagesCase() {
     @Test fun aClosedTabTakesWhatWasTypedInItAlong() {
         val waiting = Job()
         val corrections = AddressCorrections(
-            CoroutineScope(Dispatchers.Unconfined + waiting), Dispatchers.Unconfined, HostLookup { false }, { true }, { flowOf(true) }, { emptySet() }, { null }, { _, _, _ -> }, { }, { false }, { },
+            CoroutineScope(Dispatchers.Unconfined + waiting), Dispatchers.Unconfined, HostLookup { false }, { true }, { flowOf(true) }, { emptySet() }, { null }, { _, _, _ -> }, { }, { false }, { true }, { },
         )
         pages.closed = corrections::forget
         val failure = PageFailure("https://heron.clm/", LoadFailure.NotFound, false, 1)

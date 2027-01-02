@@ -577,6 +577,11 @@ def phones():
             ("M255,620L295,765", ("pad", 145), None), ("M705,620L665,765", ("pad", 145), None)]
 
 
+def lock():
+    """A full box with round corners under a half circle on two legs."""
+    return [(box(190, 415, 770, 890, 85), None, None), ("M295,440V280A185,185 0 0 1 665,280V440", LINE, None)]
+
+
 def open_box(arrow):
     """A box with round corners, and an arrow through a clean gap in its upper edge."""
     return [(box(195, 335, 765, 870, 150), LINE, outside(box(385, 250, 575, 420, 1, turn=0))), (arrow, LINE, None)]
@@ -672,7 +677,7 @@ SIGNS = {
     "known": lambda _: known("check"), "stranger": lambda _: known("asks"), "newcomer": newcomer, "bubble": lambda _: [bubble()], "unread": lambda _: unread(),
     "waves": lambda _: waves(), "pile": lambda _: pile(), "short": lambda _: short(), "halves": lambda _: halves(), "side": lambda _: side(),
     "windows": lambda _: windows(), "quote": lambda _: quote(), "swap": lambda _: swap(), "glasses": lambda _: glasses(), "fieldglass": lambda _: fieldglass(), "gear": lambda _: gear(),
-    "photo": lambda _: photo(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
+    "photo": lambda _: photo(), "lock": lambda _: lock(), "clock": lambda _: clock(), "text_page": lambda _: text_page(), "find_page": lambda _: find_page(), "folder": lambda _: folder(), "shut": lambda _: shut(), "shut_wide": lambda _: shut_wide(), "shut_square": lambda _: shut_square(), "remark": lambda _: remark(),
     "sliders": lambda _: sliders(), "desktop": lambda _: desktop(), "languages": lambda _: languages(), "play": lambda line: play(line + 25), "down": down, "up": up,
     "tick": lambda line: [("M225,505L414,727L731,234", line, None)], "tick_ring": lambda _: [(DISC, LINE, None), (ticked(480, 480, 370), LINE, None)],
     "tick_disc": lambda _: [(DISC + check(*tick(480, 480, 370), LINE), "evenOdd", None)], "shield": lambda _: shield(), "letter_i": lambda _: letter_i(),

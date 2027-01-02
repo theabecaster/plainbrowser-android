@@ -78,6 +78,7 @@ import com.plainbrowser.core.browsercore.appLanguage
 import com.plainbrowser.core.browsercore.canReopen
 import com.plainbrowser.core.browsercore.chromeState
 import com.plainbrowser.core.browsercore.openerOf
+import com.plainbrowser.core.browsercore.PrivateLock
 import com.plainbrowser.core.browsercore.showsPrivate
 import com.plainbrowser.core.shared.PlainCommand
 import com.plainbrowser.core.signposts.Interval
@@ -88,6 +89,7 @@ import com.plainbrowser.core.storage.AddressBarCandidates
 import com.plainbrowser.core.storage.addressBarCandidates
 import com.plainbrowser.core.storage.readAddressSearchAhead
 import com.plainbrowser.engine.web.Download
+import com.plainbrowser.engine.web.Downloads
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineTrouble
 import com.plainbrowser.engine.web.Found
@@ -179,7 +181,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         val decor = window.decorView
         decor.viewTreeObserver.registerFrameCommitCallback { decor.post(act) }
     }
-    private val privateCover = PrivateCover(this) { tellCover() }
+    private val privateCover = PrivateCover(this, { showsPrivateTabs && services.privateLock.isLocked }, ::askOwner, ::leavePrivate, ::coverChanged)
     private var kept: PersistableBundle? = null
     private var isEndedByApp = false
     private var isPrivate = false
@@ -284,6 +286,10 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     override fun onStart() {
         super.onStart()
+        // Before the first frame.
+        services.privateLock.appReturns()
+        isOnScreen = true
+        hideFromOthers()
         services.windowStarted()
         services.freshStartIfAny?.cameBack()
         firstFrame.after(windows::cameToFront)
@@ -307,6 +313,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         privateCover.rule.resumed()
     }
 
+    /** From its start to its stop. */
+    private var isOnScreen = false
+
     override fun onPostResume() {
         super.onPostResume()
         isUp = true
@@ -322,6 +331,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun isInFront(hasFocus: Boolean) {
         reminder.sightChanged()
         if (!hasFocus || !isUp) return
+        askOwnerOnce()
         services.phoneQuestions.back(id)
         services.pickedFiles.back(id)
     }
@@ -366,6 +376,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         services.windowStopped(isReplaced = isChangingConfigurations)
         splash?.leave()
         services.splashes.left(this)
+        isOnScreen = false
+        // A window that is only made anew is not left.
+        if (!isChangingConfigurations) leftForLock()
         windows.left()
         windows.store.launchRecord(id, windows.isLoaded, isPrivate, state, watched?.state?.value?.security == PageSecurity.NotSecure, Clock.System.now())?.let { services.launchRecords.left(id, it) }
         services.writeOwed()
@@ -598,8 +611,9 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private var isStatusDark = false
     private fun showSystemBars() {
         val splash = splash?.signsAreLight
-        val status = if (splash ?: (isStatusDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_STATUS_BARS
-        val navigation = if (splash ?: (isFootDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
+        val isCovered = privateCover.isUp
+        val status = if (isCovered || splash ?: (isStatusDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_STATUS_BARS
+        val navigation = if (isCovered || splash ?: (isFootDark || gallery.isOpen)) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
         window.insetsController?.setSystemBarsAppearance(status or navigation, APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS)
     }
 
@@ -611,11 +625,99 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             if (!isDestroyed) hideFromOthers()
         }
 
+    /** As a page or as cards: what the lock is for. */
+    private val showsPrivateTabs get() = isPrivate || gallery.showsPrivateTabs
+
     /** Neither Recents nor another window sees a private tab, be it the page or a card. */
     private fun hideFromOthers() {
-        val hides = isPrivate || gallery.showsPrivateTabs || showsPrivateFile
+        val showsTabs = showsPrivateTabs
+        // A list with a private file is hidden from Recents too, but it is no private tab: the lock takes that row away and leaves the window usable.
+        val hides = showsTabs || showsPrivateFile
         picture.shows(hides)
+        if (isOnScreen) services.privateLock.window(id, showsTabs)
         privateCover.follow(hides)
+        if (privateCover.isLocked) askOwnerOnce() else hasAskedOwner = false
+        // What was chosen for a private page goes with it.
+        if (!showsTabs) services.behindLock.left(id)
+        backTurns()
+    }
+
+    // --- The lock of the private tabs ---
+
+    /** The locked screen asks by itself once for each time that it comes. */
+    private var hasAskedOwner = false
+
+    private fun leftForLock() {
+        hasAskedOwner = false
+        services.privateLock.window(id, showsPrivate = false)
+        if (windows.allLive.none { it.isSeen }) services.privateLock.appLeft()
+        privateCover.look(moves = false)
+    }
+
+    override fun lockChanged() {
+        if (privateCover.isLocked) {
+            // First the cover: nothing of the page is seen as it goes.
+            privateCover.look(moves = true)
+            if (isPrivate) screen.endTyping()
+            showPages()
+            askOwnerOnce()
+        } else {
+            hasAskedOwner = false
+            showPages()
+            privateCover.look(moves = true)
+        }
+        privateCover.isAsking(services.privateLock.isUnlocking)
+        backTurns()
+    }
+
+    /** After this turn, so that the locked screen is drawn before the system's question comes. */
+    private fun askOwnerOnce() {
+        if (!FixedChoices.privateUnlockAsksByItself || hasAskedOwner || !privateCover.isLocked || !canAskOwner) return
+        hasAskedOwner = true
+        window.decorView.post { if (privateCover.isLocked && canAskOwner) askOwner() else hasAskedOwner = false }
+    }
+
+    private val canAskOwner get() = isUp && hasWindowFocus()
+
+    private fun askOwner() {
+        if (services.privateLock.isUnlocking) return
+        Signposter.event(Signposts.privateLock)
+        lifecycleScope.launch {
+            privateCover.isAsking(true)
+            services.unlocksIn = id
+            val outcome = services.privateLock.unlock()
+            privateCover.isAsking(services.privateLock.isUnlocking)
+            if (outcome == PrivateLock.Outcome.Failed) Haptics.play(HapticKind.Failed)
+        }
+    }
+
+    internal val privateTabs get() = windows.store.tabs(id, isPrivate = true).size
+
+    private var leaving: Job? = null
+
+    /** From the locked screen, with no unlock. */
+    private fun leavePrivate() {
+        // Keys and TalkBack reach the button while it fades.
+        if (!privateCover.isLocked) return
+        Signposter.event(Signposts.privateLock)
+        services.behindLock.left(id)
+        if (!isPrivate) return gallery.showRegular()
+        // A second tap while a sheet still goes.
+        if (leaving?.isActive == true) return
+        leaving = lifecycleScope.launch {
+            clearOf { screen }
+            // A link from outside came meanwhile.
+            if (!isPrivate) return@launch
+            val store = windows.store
+            val left = store.selectedTabID(id)?.takeIf { store.tabs[it]?.run { isPrivate && url == null } == true }
+            GalleryTabs(id, isPrivate = false, closing) { store }.emptyOrNew()
+            left?.let(store::close)
+            // At once: its private cards would keep the locked screen up, with the keyboard over it.
+            gallery.end()
+            gallery.changed()
+            follow(store.window(id))
+            val _ = screen.focusField()
+        }
     }
 
     private fun follow(now: TabWindow?) {
@@ -623,6 +725,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // In the same turn: no frame shows the page under a search that is still to open.
         if (windows.isLoaded) settleLaunch()
         showPages()
+        // It says how many tabs it hides.
+        if (privateCover.isLocked) privateCover.look(moves = false)
     }
 
     private fun change(isPrivate: Boolean) {
@@ -748,6 +852,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     /** Files come without it too, so whatever is answered is only written down. */
     internal suspend fun askForNotices(access: SystemAccess) {
+        // Not over the locked screen. Nothing is written down, so the next file asks.
+        if (privateCover.isLocked) return
         val how = askAndroid(SystemFeature.NOTIFICATIONS.permissions)
         if (how != Asked.Nobody) { val _ = access.answered(SystemFeature.NOTIFICATIONS, mayExplainNotices, wasShown = how == Asked.Shown) }
     }
@@ -953,9 +1059,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             whileStarted(services.siteChanges) { if (siteFacts(factsOf) != facts) showBars() }
         }
         // Before the first frame there is no engine, and nobody may ask for one: the bar shows what the store knows. Nor does a page of the other mode come into this screen.
-        val shown = if (engines == null || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
+        // A page that is locked is not on the screen: what it asks meanwhile is asked of nobody.
+        val isLocked = isPrivate && services.privateLock.isLocked
+        val shown = if (engines == null || isLocked || windows.store.window(id)?.showsPrivate != isPrivate) emptyList() else services.browser().pages.shownIn(windows.store.window(id))
         val tab = shown.firstOrNull()
-        val isAnother = tab !== watched
+        // A lock that opens with no page left tells the bar too, which waited for one.
+        val isAnother = tab !== watched || isLocked != wasLocked
+        wasLocked = isLocked
         // A choice that the window before this one had no time for.
         if (isAnother) tab?.reloadOwed()
         if (isAnother) screen.endFind()
@@ -966,7 +1076,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         tellSeen()
         if (isAnother) {
             unwatch()
-            screen.follow(tab)
+            screen.follow(tab, isLocked)
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
             if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.hasDied) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.trackers.map { it?.all?.count }.distinctUntilChanged()) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
@@ -1109,6 +1219,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     // --- Its bars ---
 
     private var watched: EngineTab? = null
+    private var wasLocked = false
     private var watch = emptyList<Job>()
     private fun unwatch() {
         watch.forEach(Job::cancel)
@@ -1171,7 +1282,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun backTurns() {
         backState = screen.backState(page).copy(gallery = gallery.opening, splash = splash?.takeIf { it.isOn }?.id)
         if (hold.ends(backState)) screen.backCancelled()
-        back.isEnabled = BackRules.next(backState) != null
+        // Under the locked screen nothing goes back: Back leaves Plain.
+        back.isEnabled = BackRules.next(backState) != null && !privateCover.isLocked
     }
 
     private fun goBack() {
@@ -1379,6 +1491,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
 
     private var isTopmost = false
 
+    private fun coverChanged() {
+        showSystemBars()
+        tellCover()
+    }
+
     private fun tellCover() { if (::screen.isInitialized) screen.veil(BrowserScreen.Veil.PrivateCover, privateCover.isUp) }
 
     private fun dictation(of: BrowserScreen) = FieldDictation(
@@ -1493,11 +1610,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             }
             DOWNLOADS_SHEET -> FeatureSheet(Words.string.s_downloads_d5fdc1af, Signposts.downloadsShow) { context, place ->
                 val downloads = services.browser().downloads
-                downloadsSheet(context, place.name, place.menu, ListOfDownloads(downloads) { showsPrivateFile = it }, FilesOfDownloads(this, downloads, { place.close() }, privateCover.rule::ourSheetOpens))
+                downloadsSheet(context, place.name, place.menu, ListOfDownloads(downloads) { showsPrivateFile = it }, filesOf(downloads) { place.close() })
             }
             else -> null
         }
     }
+
+    internal fun filesOf(downloads: Downloads, closes: () -> Unit) = FilesOfDownloads(this, downloads, closes, privateCover.rule::ourSheetOpens) { privateCover.isLocked }
 
     /** Whose toast goes with its row. */
     private val saidOf = HashSet<UUID>()
@@ -1547,6 +1666,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         if (what and MADE_WITH != 0) {
             change(isPrivate)
             gallery.remake()
+            privateCover.remake()
         }
         // The folds come in dp. The library tells them again to whoever asks anew.
         if (what and ActivityInfo.CONFIG_DENSITY != 0 && folding != null) followFolds()
@@ -1733,6 +1853,8 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         engines?.leave(isForGood = isFinishing)
         window.decorView.viewTreeObserver.removeOnDrawListener(frames)
         windows.destroyed(this, id, isFinishing, isEndedByApp, isChangingConfigurations)
+        // One that was made anew and never came to the screen has not said so.
+        if (!isChangingConfigurations && windows.live(id) == null) services.privateLock.window(id, showsPrivate = false)
         screen.dictation?.close()
         // Who still waits for a sheet to go would hold this window.
         screen.replaced()

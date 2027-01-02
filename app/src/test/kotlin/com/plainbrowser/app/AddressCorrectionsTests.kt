@@ -32,6 +32,8 @@ class AddressCorrectionsTests {
     private var isOnline by online::value
     private val onScreen = MutableStateFlow(true)
     private var isInFront = true
+    private var whenChosen: () -> Unit = {}
+    private val isLockOpen = MutableStateFlow(true)
     private var engine = SearchEngine.typed("https://search.example/?q=%s")
     private var settings = CompletableDeferred(Unit)
     private val asked = mutableListOf<String>()
@@ -43,7 +45,7 @@ class AddressCorrectionsTests {
         var changes = 0
         private val over = CompletableDeferred<Unit>()
         val corrections = AddressCorrections(
-            scope, EmptyCoroutineContext, HostLookup { looked += it; it in there }, { isOnline }, { online }, { asksHistory++; before(); visited }, { settings.await(); engine.resultsURL(it) },
+            scope, EmptyCoroutineContext, HostLookup { looked += it; it in there }, { isOnline }, { online }, { asksHistory++; before(); visited }, { settings.await(); engine.resultsURL(it).also { whenChosen() } },
             { _, to, note ->
                 said += "$to " + when (note) {
                     is AddressCorrections.Note.WentTo -> "went to ${note.host}"
@@ -52,6 +54,7 @@ class AddressCorrectionsTests {
             },
             { onScreen.first { it } },
             { if (isInFront) asked += it.text; isInFront },
+            { load -> if (load.isPrivate) { val _ = isLockOpen.first { it } }; true },
         ) {
             changes++
             over.complete(Unit)
@@ -152,6 +155,33 @@ class AddressCorrectionsTests {
         case.fails()
         case.settles()
         assertEquals(listOf("https://herons.com/ went to herons.com"), said)
+    }
+
+    @Test fun behindTheLockNobodyIsAsked() = run {
+        isLockOpen.value = false
+        val case = Case(this, "https://developer.apple.clm/", isPrivate = true)
+        case.fails()
+        isHeard()
+        assertEquals("no name is looked up", emptyList<String>(), looked)
+        isLockOpen.value = true
+        case.settles()
+        assertEquals(listOf("https://developer.apple.com/ went to developer.apple.com"), said)
+    }
+
+    @Test fun aLockThatClosesDuringTheLookHoldsWhatWasFound() = run {
+        val chosen = CompletableDeferred<Unit>()
+        whenChosen = {
+            isLockOpen.value = false
+            chosen.complete(Unit)
+        }
+        val case = Case(this, "https://xqzvw.com/", text = "xqzvw.com", isPrivate = true)
+        case.fails()
+        withTimeout(5_000) { chosen.await() }
+        isHeard()
+        assertEquals(emptyList<String>(), said)
+        isLockOpen.value = true
+        case.settles()
+        assertEquals(listOf("https://search.example/?q=xqzvw.com searched for xqzvw.com"), said)
     }
 
     @Test fun whatIsNoTypedNameThatCannotBeFoundKeepsItsError() = run {

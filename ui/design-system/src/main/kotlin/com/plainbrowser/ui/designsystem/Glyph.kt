@@ -166,6 +166,11 @@ enum class Glyph(val symbol: String, private val regular: Int, private val semib
     /** A decision reversed: the comment or the account is back. */
     Reversed("checkmark.circle", R.drawable.glyph_reversed),
 
+    // --- The locked private tabs ---
+
+    /** On the button that asks for the phone's owner. */
+    Unlock("lock.fill", R.drawable.glyph_unlock),
+
     // --- The page sheet (the iPhone names these where it shows them) ---
 
     /** The page sheet's Stop, beside Copy Link. The pill's is [Close]. */

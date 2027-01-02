@@ -4,14 +4,19 @@ import android.app.Activity
 import android.app.Application
 import android.graphics.Rect
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.EditText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.plainbrowser.core.browsercore.OwnerCheck
 import com.plainbrowser.core.signposts.SignpostSink
 import com.plainbrowser.core.signposts.Signposter
+import com.plainbrowser.ui.designsystem.PrivateCoverView
+import com.plainbrowser.ui.designsystem.R as Design
 import com.plainbrowser.ui.shell.R as Shell
 import java.util.Collections
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -82,6 +87,29 @@ class FoldOnAnEmulatorTest : PagesTest() {
                 assertTrue("the keys and the keyboard stay", first.isInField && first.hasKeyboard)
             }
         }
+    }
+
+    @Test fun aFoldShowsNothingOfALockedWindow() {
+        onMain {
+            TestOwner.answer = { OwnerCheck.Answer.Cancelled }
+            TestOwner.hasLock = true
+        }
+        try {
+            first.open("heron", isPrivate = true)
+            first.leave()
+            comeToFront(first)
+            val cover = first.findViewById<PrivateCoverView>(Design.id.privateCover)
+            val decor = first.window.decorView
+            fun isWhole() = cover.isShown && cover.isLocked && cover.alpha == 1f && cover.width == decor.width && cover.height == decor.height
+            eventually("locked") { true.takeIf { isWhole() } }
+            val frames = mutableListOf<Boolean>()
+            val watch = ViewTreeObserver.OnPreDrawListener { true.also { frames += isWhole() } }
+            onMain { decor.viewTreeObserver.addOnPreDrawListener(watch) }
+            for (angle in listOf(90, 180)) first.bend(angle)
+            onMain { decor.viewTreeObserver.removeOnPreDrawListener(watch) }
+            assertFalse("$frames", onMain { false in frames })
+            assertTrue("still locked", onMain { isWhole() })
+        } finally { onMain { TestOwner.hasLock = false } }
     }
 
     /** The library tells of folds only after the first frame. */

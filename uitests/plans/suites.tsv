@@ -34,6 +34,7 @@ API 35	AndroidsQuestionOnThePhoneTest/whatTheSettingsTookAwayNeedsTheSettings	P3
 API 35	AndroidsQuestionOnThePhoneTest/theFieldsMicrophoneAsksAndListensAtOnce	P3-08	on
 API 35	AndroidsQuestionOnThePhoneTest/aLanguageThatIsMissingComesFirst	P3-08	on
 API 35	AndroidsQuestionOnThePhoneTest/aWindowMadeAnewKnowsItsMicrophone	P3-08	on
+API 35	AndroidsQuestionOnThePhoneTest/theLockEndsTheListening	P3-08	on
 API 35	Api35Tests/predictiveBack	A1.3	on
 API 35	Api35Tests/haptics	P3-07	on
 API 35	Api35Tests/passkeys	O1.1	waits

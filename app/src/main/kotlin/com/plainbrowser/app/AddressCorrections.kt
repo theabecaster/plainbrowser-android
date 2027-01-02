@@ -34,11 +34,13 @@ internal class TypedLoad(val tab: TabID, val text: String, val address: String, 
  * @param goes loads an address in place of the one that failed. `note` is what the person is told
  * @param seen returns when the tab's window is on the screen
  * @param again asks for the typed address once more. False: the person does not see its tab
+ * @param mayAsk returns when a site may be asked for that tab: not while the private tabs are locked. False: the person left them
  * @param changed what [of] says of a tab is another now
  */
 internal class AddressCorrections(
     private val scope: CoroutineScope, private val work: CoroutineContext, private val lookup: HostLookup, private val isOnline: () -> Boolean, private val online: () -> Flow<Boolean>,
     private val known: suspend () -> Set<String>, private val resultsOf: suspend (String) -> String?, private val goes: (TypedLoad, address: String, note: Note) -> Unit, private val seen: suspend (TabID) -> Unit, private val again: (TypedLoad) -> Boolean,
+    private val mayAsk: suspend (TypedLoad) -> Boolean,
     private val changed: (TabID) -> Unit,
 ) {
     sealed interface Note {
@@ -64,7 +66,7 @@ internal class AddressCorrections(
         suspend fun run() {
             val failure = load.state.first { !it.isLoading && (it.failure?.number != before.failure?.number || it.arrival != before.arrival) }.failure?.takeIf { HostCorrection.isSame(it.address, load.address) } ?: return
             val tried = if (isMeant(failure) && isOnline()) HostCorrection.normalizedHost(load.address) else null
-            val outcome = tried?.let { whileFailed(failure) { look(it) } ?: return }
+            val outcome = tried?.let { whileFailed(failure) { if (mayAsk(load)) look(it) else null } ?: return }
             // Also when the internet went meanwhile: nothing was found for that reason.
             if (failure.reason == LoadFailure.Offline || failure.reason == LoadFailure.NotFound && !isOnline()) return waits(failure)
             if (tried != null && outcome != null) act(outcome, tried, failure)
@@ -72,8 +74,8 @@ internal class AddressCorrections(
 
         private suspend fun act(outcome: HostCorrection.Outcome, tried: String, failure: PageFailure) {
             when (outcome) {
-                is HostCorrection.Outcome.Go -> HostCorrection.withHost(load.address, outcome.host)?.let { goes(load, it, Note.WentTo(outcome.host)) }
-                HostCorrection.Outcome.Search -> whileFailed(failure) { resultsOf(load.text) }?.let { goes(load, it, Note.Searched(tried)) }
+                is HostCorrection.Outcome.Go -> HostCorrection.withHost(load.address, outcome.host)?.let { go(it, Note.WentTo(outcome.host), failure) }
+                HostCorrection.Outcome.Search -> whileFailed(failure) { resultsOf(load.text) }?.let { go(it, Note.Searched(tried), failure) }
                 is HostCorrection.Outcome.Suggest -> {
                     shown = Shown.Offer(load, tried, outcome.hosts)
                     changed(load.tab)
@@ -82,6 +84,9 @@ internal class AddressCorrections(
                 HostCorrection.Outcome.ShowError -> Unit
             }
         }
+
+        /** The lock may have closed during the look. */
+        private suspend fun go(address: String, note: Note, failure: PageFailure) { if (whileFailed(failure) { mayAsk(load) } == true) goes(load, address, note) }
 
         /**
          * The address stays typed, and is asked for once more each time the internet comes back, as long as its error is there. Out of sight that waits until the window is on the

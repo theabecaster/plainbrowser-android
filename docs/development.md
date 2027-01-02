@@ -845,7 +845,8 @@ mkdir -p carry; cp platform/android/build/outputs/apk/androidTest/debug/android-
 ```
 
 - `scripts/locked-secrets-emulator.sh <the test APK of :platform:android>` sets a PIN, restarts the emulator, looks at the secrets of Messages before the first unlock and after it, and takes the PIN away. 35 s.
-- `scripts/card-key-kit.sh <new folder>` builds the tests of the cards' key from the last commit, and `<folder>/card-key-emulator.sh [rules | many | <one test>]` sets a PIN, runs the tests of the cards' key with Android's own prompt, takes the PIN away and fails when a lock is left. One part for each ticket.
+- `scripts/card-key-kit.sh <new folder>` builds the tests of the cards' key from the last commit, and `<folder>/card-key-emulator.sh [rules | many | owner | <one test>]` sets a PIN, runs the tests of the cards' key with Android's own prompt (`owner`: what a window goes through while Android asks for the private tabs), takes the PIN away and fails when a lock is left. One part for each ticket.
+- `scripts/private-lock-emulator.sh <folder with Plain Dev's two APKs>` sets a PIN, opens the locked private tabs of a real window with it, takes it away and fails when a lock is left.
 - `scripts/apk-tests.sh` installs a test app, runs it, prints the failures and the count, and takes it off again. It works for any module's test app.
 - They are JUnit 6 tests. `JupiterRunner` gives them to Android's own test runner, class by class from the list `device-tests.txt` that Gradle writes.
 - A test with `@Tag("host")` stays on the Mac: it needs the library with faults, a class file or `contract/`.

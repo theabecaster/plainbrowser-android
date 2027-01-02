@@ -39,7 +39,7 @@ class PrivateLock(
 ) {
     enum class Outcome { Unlocked, Cancelled, Failed }
 
-    /** [isLocked] is another now. */
+    /** [isLocked] is another now, or a question ended and it is still closed. */
     var onChange: () -> Unit = {}
 
     /** The owner is being asked. A second tap waits for that. */
@@ -61,10 +61,13 @@ class PrivateLock(
     /** Raised by everything that locks. An answer to a question from before that is worth nothing. */
     private var number = 0
 
-    /** Locked, and still with something to hide: when the last private page closes, the lock ends. */
+    /**
+     * Locked, and still with something to hide: when the last private page closes, the lock ends. It ends too when the phone has no screen lock any more: nobody
+     * could open it, and whoever took that off has proved who they are.
+     */
     val isLocked: Boolean
         get() {
-            if (locked && !hasPages()) set(false)
+            if (locked && (!hasPages() || !owner.canAsk)) set(false)
             return locked
         }
 
@@ -86,9 +89,17 @@ class PrivateLock(
         }
     }
 
+    /** Asked before anything private shows: a lock that sound held off closes now, if nothing plays any more. */
+    fun isLockedOnEntering(): Boolean {
+        if (showing.isEmpty()) retry()
+        return isLocked
+    }
+
     /** Whether the lock is on for this person, now that the last window left private. Also when no private page is left. */
-    val closesOnLeaving: Boolean
-        get() = showing.isEmpty() && !(FixedChoices.privateLockWaitsForMedia && mediaPlays()) && owner.canAsk
+    val closesOnLeaving: Boolean get() = closes(leaving = null)
+
+    /** The same while [leaving] still shows private tabs and is about to go. */
+    fun closes(leaving: WindowID?): Boolean = (showing - setOfNotNull(leaving)).isEmpty() && !(FixedChoices.privateLockWaitsForMedia && mediaPlays()) && owner.canAsk
 
     /** No window of Plain is on the screen any more. */
     fun appLeft() = lock("left app")
@@ -110,13 +121,25 @@ class PrivateLock(
     /** Whether tabs that come late may join now: not in front of somebody who has private tabs open and in use. */
     val mayRestoreLate: Boolean get() = isLocked || !hasPages() || !owner.canAsk
 
-    /** Asks the owner. The lock opens for all windows. */
-    suspend fun unlock(): Outcome {
-        if (!locked) return Outcome.Unlocked
+    /**
+     * Asks the owner. The lock opens for all windows.
+     *
+     * @param isWanted asked after a yes, and may wait. Until it says so the lock stays closed, and on a no it is as if nobody had answered
+     */
+    suspend fun unlock(isWanted: suspend () -> Boolean = { true }): Outcome {
+        if (!isLocked) return Outcome.Unlocked
         if (isUnlocking) return Outcome.Cancelled
         isUnlocking = true
+        try { return ask(isWanted) } finally {
+            isUnlocking = false
+            // The locked screen of another window may have put its button to sleep for this question.
+            if (locked) onChange()
+        }
+    }
+
+    private suspend fun ask(isWanted: suspend () -> Boolean): Outcome {
         val asked = number
-        val answer = try { owner.ask() } finally { isUnlocking = false }
+        val answer = owner.ask()
         val outcome = when (answer) {
             OwnerCheck.Answer.Confirmed -> Outcome.Unlocked
             OwnerCheck.Answer.Cancelled -> Outcome.Cancelled
@@ -125,7 +148,9 @@ class PrivateLock(
         note(outcome.name.lowercase())
         // Plain left, or the last window left private, while the sheet was up: that lock stands.
         if (asked != number) return Outcome.Cancelled
-        if (outcome == Outcome.Unlocked) set(false)
+        if (outcome != Outcome.Unlocked) return outcome
+        if (!isWanted() || asked != number || !locked) return Outcome.Cancelled
+        set(false)
         return outcome
     }
 

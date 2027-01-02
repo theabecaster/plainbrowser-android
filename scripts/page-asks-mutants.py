@@ -180,6 +180,8 @@ ENGINE = [
     ("ask: who waits for a window holds Android", PERMISSIONS, "if (!request.isShown() || !phone.mayAsk(request.tab)) return@withLock null\n                try { phone.ask(request.tab, missing) } finally { changed(request.site, request.isPrivate) }\n", "if (!request.isShown() || !phone.mayAsk(request.tab)) return@withLock null\n                try { phone.ask(request.tab, missing) } finally { changed(request.site, request.isPrivate) }\n                request.isSeen()\n"),
     ("camera: Android is not asked", PERMISSIONS, "                phone.ask(tab, listOf(feature))\n", ""),
     ("camera: Android asks over another tab", PERMISSIONS, "|| now == AccessState.BLOCKED_BY_POLICY || !isInFront()", "|| now == AccessState.BLOCKED_BY_POLICY"),
+    ("behind: an owed reload passes the lock", TAB, "        if (pool.isLocked(this)) return\n", ""),
+    ("behind: ordinary pages wait for the lock", POOL, "tab.isPrivate && privateTabsAreLocked()", "privateTabsAreLocked()"),
     ("row: what is taken back goes on", PERMISSIONS, "!= Tier.Discarded) tab.losesPermission(permission, site)", "!= Tier.Discarded) Unit"),
     ("row: a form's page that loses the camera stays", TAB, "!file.isLeaving && (isAtForm || !isHere ||", "!file.isLeaving && (!isHere ||"),
     ("row: a form's page that was given nothing ends", TAB, "            one in given && (file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true)) -> goes(given.here)\n", "            isAtForm && one !in given -> pool.ends(this)\n            one in given && (file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true)) -> goes(given.here)\n"),
@@ -225,7 +227,7 @@ ENGINE = [
     ("ask: a page that has gone still asks", ASKS, "        wishes.toList().forEach { it() }\n", ""),
 ]
 
-APPS, WINDOWS, AWAITED, UP, WATCH = "AppLinks.kt", "WindowRegistry.kt", "Awaited.kt", "WindowsUp.kt", "QuestionWatch.kt"
+APPS, WINDOWS, AWAITED, UP, WATCH, BEHIND = "AppLinks.kt", "WindowRegistry.kt", "Awaited.kt", "WindowsUp.kt", "QuestionWatch.kt", "BehindLock.kt"
 APP = [
     ("place: the next request gets the answer of the last", AWAITED, "wait.invokeOnCancellation { place.wait = null }", "wait.invokeOnCancellation { places -= window }"),
     ("place: the second request ends the first", AWAITED, "if (window in places) Answer.Nobody else suspend", "suspend"),
@@ -238,6 +240,13 @@ APP = [
     ("place: a window that has gone still waits", AWAITED, "        open -= window\n", ""),
     ("place: nobody is no app", AWAITED, "if (error is ActivityNotFoundException || error is SecurityException) Answer.NoApp else Answer.Nobody", "Answer.NoApp"),
     ("place: no app is nobody", AWAITED, "if (error is ActivityNotFoundException || error is SecurityException) Answer.NoApp else Answer.Nobody", "Answer.Nobody"),
+    ("window: a link opens behind the lock", WINDOWS, " && !isPrivateLocked()", ""),
+    ("behind: a file passes the lock", BEHIND, "!isLocked() || suspend", "true || suspend"),
+    ("behind: a file waits for no lock", BEHIND, "!isLocked() || suspend", "suspend"),
+    ("behind: a file waits only once the camera's right has ended", BEHIND, "        val _ = launch { meanwhile() }\n", "        meanwhile()\n"),
+    ("behind: an open lock lets nothing pass", BEHIND, "go(it, true)", "Unit"),
+    ("behind: who leaves the private tabs gives the file", BEHIND, "go(window, false)", "go(window, true)"),
+    ("behind: who leaves takes back what other windows wait for", BEHIND, "fun left(window: WindowID) = go(window, false)", "fun left(window: WindowID) = waiting.keys.toList().forEach { go(it, false) }"),
     ("app: a link that came back leaves again", APPS, "        source == LinkSource.OtherApp && link in returns -> Arrival.Page\n", ""),
     ("app: what an app took is not known", APPS, ".also { if (it) returns.took(link) }", ""),
     ("app: a tab beside the app", WINDOWS, "AppLinks.Arrival.App -> return\n", "AppLinks.Arrival.App -> Unit\n"),
@@ -281,7 +290,7 @@ SETS = [
     (PHONE, {NOTICE: ["SystemAccessRulesTests"], ACCESS: ["SystemAccessTests"]}, "platform/android", "testDebugUnitTest", ["SystemAccessRulesTests", "SystemAccessTests"]),
     (ENGINE, ENGINE_TESTS, "engine/web", "testDebugUnitTest", ["SitePermissionsTests", "PageAsksTests", "PageWindowsTests", "PageExitsTests", "LeadingLoadTests", "LinkMenuTests", "HttpsTryTests", "LoadAddressesTests"]),
     (WEBVIEW, {FAILURES: ["WebViewFailuresTests"]}, "engine/web-webview", "testDebugUnitTest", ["WebViewFailuresTests"]),
-    (APP, {APPS: ["CommandTests"], WINDOWS: ["CommandTests"], AWAITED: ["AwaitedTests"], UP: ["WindowsUpTests"], WATCH: ["QuestionWatchTests"]}, "app", "testDevBrowserDebugUnitTest", ["CommandTests", "AwaitedTests", "WindowsUpTests", "QuestionWatchTests"]),
+    (APP, {APPS: ["CommandTests"], WINDOWS: ["CommandTests"], AWAITED: ["AwaitedTests"], UP: ["WindowsUpTests"], WATCH: ["QuestionWatchTests"], BEHIND: ["BehindLockTests"]}, "app", "testDevBrowserDebugUnitTest", ["CommandTests", "AwaitedTests", "WindowsUpTests", "QuestionWatchTests", "BehindLockTests"]),
     (CARDS, {LINE: ["PromptLineTests"], PROMPTS: ["PermissionQuestionTests"]}, "ui/shell", "testDebugUnitTest", ["PromptLineTests", "PermissionQuestionTests"]),
 ]
 

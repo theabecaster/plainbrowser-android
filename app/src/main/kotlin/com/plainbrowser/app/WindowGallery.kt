@@ -152,6 +152,13 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         ends?.let { gallery.offerReopen(Toast.Stay.Until(it), old.offered) }
     }
 
+    /** From the private cards to the others, where it stands. */
+    fun showRegular() {
+        if (!isOpen) return
+        val _ = put(isPrivate = false)
+        host.galleryChanged()
+    }
+
     /** Its menu goes first. */
     fun back() = view?.back()
 
@@ -195,6 +202,9 @@ internal class WindowGallery(private val activity: ComponentActivity, private va
         opening = null
         remove()
     }
+
+    /** Who ends it while the window stays says so. */
+    fun changed() = host.galleryChanged()
 
     private fun <T> change(act: () -> T): T {
         acts = true

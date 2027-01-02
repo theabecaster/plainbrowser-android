@@ -103,6 +103,8 @@ LISTS = [
     ("list: a card does not hear of its picture", LIST, "entry.thumbnail?.revision", "null"),
     ("list: a tab that is gone takes the offer along", LIST, "if (id in store().tabs) closed = ", "closed = "),
     ("list: New Tab beside an empty one", LIST, "val lone = store().loneFallback(window, isPrivate)", "val lone: TabID? = null"),
+    ("list: each way back from private opens one more", LIST, "if (last != null && last.url == null) store().select(last.id) else new()", "new()"),
+    ("list: the way back from private shows a page", LIST, "last != null && last.url == null", "last != null"),
     ("list: a search opens after the last card", LIST, "shown != null || showsPrivate == isPrivate", "shown != null"),
     ("list: Plain's own empty tab counts as closing", LIST, "if (store().userTabCount(window, isPrivate) == 0) emptyList() else store().tabsToClose", "store().tabsToClose"),
     ("list: private has a last close", LIST, "!isPrivate && store()", "store()"),

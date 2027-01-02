@@ -9,6 +9,7 @@
 2 app/src/androidTest/kotlin/com/plainbrowser/app/PageQuestionsOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateCoverOnThePhoneTest.kt
+3 app/src/androidTest/kotlin/com/plainbrowser/app/PrivateLockWithPinTest.kt
 2 app/src/androidTest/kotlin/com/plainbrowser/app/SettingsInAWindowTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/StoppedPagesOnThePhoneTest.kt
 1 app/src/androidTest/kotlin/com/plainbrowser/app/TabPicturesOnThePhoneTest.kt
@@ -43,6 +44,7 @@
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/CardKeyOnTheEmulatorTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/DownloadJobsOnThePhoneTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/KeystoreOnALockedPhoneTests.kt
+7 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/OwnerCheckOnTheEmulatorTests.kt
 2 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/SecretsAcrossARestartTests.kt
 1 platform/android/src/androidTest/kotlin/com/plainbrowser/platform/android/SystemAccessOnThePhoneTests.kt
 2 testing/phone/src/main/kotlin/com/plainbrowser/testing/phone/Hands.kt

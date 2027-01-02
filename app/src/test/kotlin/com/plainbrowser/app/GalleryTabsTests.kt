@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.GalleryAfterLastCard
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabStore
 import com.plainbrowser.core.browsercore.TabThumbnail
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -14,7 +15,9 @@ import org.junit.Test
 
 /** What the gallery's cards do to the tabs, and where its last card leads (`GalleryRules`). */
 class GalleryTabsTests {
-    private val store = TabStore()
+    private var time = 0L
+    /** No two moments are the same: the order in which tabs were seen counts. */
+    private val store = TabStore(now = { Instant.fromEpochSeconds(++time) })
     private val here = store.windows[0].id
     private val closing = TabClosing(here, { store }) { false }
     private val regular = GalleryTabs(here, isPrivate = false, closing) { store }
@@ -49,6 +52,25 @@ class GalleryTabsTests {
         assertNull(regular.tabs.single().picture)
         store.setThumbnail(TabThumbnail("one.jpg", 3), one)
         assertEquals(3, regular.tabs.single().picture)
+    }
+
+    @Test fun threeWaysBackFromPrivateLeaveOneEmptyTab() {
+        val page = tab("one")
+        val hidden = tab("hidden", isPrivate = true)
+        regular.emptyOrNew()
+        val empty = regular.selected
+        assertEquals("beside the page", listOf(page, empty), regular.tabs.map { it.id })
+        repeat(2) {
+            store.select(hidden)
+            regular.emptyOrNew()
+            assertEquals(empty, regular.selected)
+        }
+        assertEquals(listOf(page, empty), regular.tabs.map { it.id })
+        store.select(page)
+        store.select(hidden)
+        regular.emptyOrNew()
+        assertEquals("the page was seen last, so a new one comes", 3, regular.tabs.size)
+        assertFalse(regular.selected in listOf(page, empty))
     }
 
     @Test fun reopenBringsBackWhatThisCloseTookAndOnlyOnce() {

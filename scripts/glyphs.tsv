@@ -86,6 +86,8 @@ card	creditcard	credit_card	-	-	782	54	-
 scanCard	creditcard.viewfinder	frame(credit_card)	-	-	651	55	-
 notices	envelope.open	drafts	-	-	801	50	-
 reversed	checkmark.circle	own(tick_ring)	-	-	678	56	-
+# The locked private tabs (PrivateShield.swift).
+unlock	lock.fill	own(lock)	-	-	834	58	-
 # The page sheet's, which the iPhone names where it shows them (BrowserViewController+PageMenu.swift).
 stopLoading	stop.circle	stop_circle	-	-	678	57	50
 findOnPage	doc.text.magnifyingglass	own(find_page)	-	-	767	54	46

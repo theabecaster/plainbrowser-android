@@ -7,6 +7,10 @@
     <item name="plain_covers" type="id" />
     <!-- For a test. -->
     <item name="privateCover" type="id" />
+    <item name="privateLockTitle" type="id" />
+    <item name="privateLockCount" type="id" />
+    <item name="privateLockUnlock" type="id" />
+    <item name="privateLockLeave" type="id" />
     <!-- The choices of a toast's menu, as TalkBack's actions on its button. -->
     <item name="plain_toast_choice_1" type="id" />
     <item name="plain_toast_choice_2" type="id" />
