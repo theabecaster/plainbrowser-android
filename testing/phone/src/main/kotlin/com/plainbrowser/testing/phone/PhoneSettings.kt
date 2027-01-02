@@ -41,10 +41,14 @@ object PhoneSettings {
         if (!on) run("cmd battery reset")
     }
 
-    /** Upright or on its side, whatever the phone's own switch says. Android writes both down as the phone's settings. */
-    fun setRotation(isTurned: Boolean) {
+    /**
+     * Upright or on its side, whatever the phone's own switch says. Android writes both down as the phone's settings.
+     *
+     * @param automation the one that the test goes on with: another kind ends it, and the phone turns back with it
+     */
+    fun setRotation(isTurned: Boolean, automation: UiAutomation = testsOwnAutomation()) {
         onlyOnAnEmulator("a rotation that stays")
-        check(testsOwnAutomation().setRotation(if (isTurned) UiAutomation.ROTATION_FREEZE_90 else UiAutomation.ROTATION_FREEZE_0)) { "the screen does not turn" }
+        check(automation.setRotation(if (isTurned) UiAutomation.ROTATION_FREEZE_90 else UiAutomation.ROTATION_FREEZE_0)) { "the screen does not turn" }
     }
 
     /** The automation that a test has already: another kind would end that one. */

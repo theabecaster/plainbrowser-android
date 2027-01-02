@@ -132,6 +132,8 @@
   "drawnPictureShare": "WebKit's snapshot has every part of a page. Here a page that draws itself lacks what the graphics chip draws.",
   "tabPictureMemoryBytes": "As on iOS, in EngineChoices there.",
   "tabPictureReaders": "iOS leaves the number to its threads. Here a decoded picture is 5 MB of the app's memory, so few are made at once.",
+  "barGlassKeeps": "On iOS the system draws the glass and keeps it while the signs fade. Here it is measured from that.",
+  "pullAnswerLongest": "The page is asked whether it takes a pull itself. On iOS the scroll view knows that.",
   "tabPictureFrames": "The copy is of the window, and iOS asks the web view itself.",
   "tabPictureWait": "As on iOS, in EngineChoices there (webKitReplyTimeout).",
   "pagePictureWait": "As on iOS, where the number stands at the request (LinkMenu.fetchImage).",

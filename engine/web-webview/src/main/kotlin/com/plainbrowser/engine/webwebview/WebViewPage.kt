@@ -46,6 +46,7 @@ import com.plainbrowser.core.browsercore.Asker
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.OutsideLinks
 import com.plainbrowser.core.browsercore.PageCookies
+import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.bridgeReplyTimeout
 import com.plainbrowser.core.browsercore.downloadIdle
@@ -156,7 +157,7 @@ class WebViewPage internal constructor(
     private val taps = PageTaps(ViewConfiguration.get(context).scaledTouchSlop)
     /** The finger went down on the page's own cover, or was down as that came: the page gets nothing of it, to its end. */
     private var isOnCover = false
-    private val web: WebView = object : WebView(context) {
+    private val web: WebView = object : ScrollingWebView(context, events, { edge.pulled() }) {
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             emptyDocument?.look()
@@ -367,6 +368,8 @@ class WebViewPage internal constructor(
 
     // What the page's own world says comes by another way: a held pop-up, and nothing else (`heldBack`).
     internal val scripts = WebViewScriptHost(web, ScriptView.TAB, texts, own, Messages((texts.handlers - ScriptWorld.PAGE).values.flatMapTo(HashSet()) { it.keys }, isDebug), scope)
+    private val edge = PageEdge(scripts, scope, events)
+    override fun askFoot(covered: Int, then: (PageFoot) -> Unit) = edge.askFoot(covered.toDouble() / web.width.coerceAtLeast(1), then)
     /** Tests say a word of it themselves: in which order the engine does is not theirs to choose. */
     internal val navigations: NavigationListener = Navigations()
     internal val wishes = PageWishes(events, ::pageOfTheEngine, ::arriving)
@@ -602,6 +605,8 @@ class WebViewPage internal constructor(
 
     /** Each command comes here first: what an older one still had to do is not done any more. */
     private fun isNewest() {
+        isAwaitedAtTop = false
+        edge.pageLeaves()
         errorStays()
         pick.drop()
         keptIsOver()
@@ -739,6 +744,24 @@ class WebViewPage internal constructor(
      * next load that begins, ends it.
      */
     private var maySendAgain = false
+
+    /** The same address keeps its one entry, and the engine would take it from what it has kept: the server is asked whether it has changed. Only an anchor or a file would go elsewhere, or stay. */
+    override fun reloadAtTop() {
+        val address = web.url
+        if (address == null || address != loads.addressOfPage || hasNoPage || failures.shown != null || '#' in address || !address.startsWith("http")) return reload()
+        isNewestMove()
+        leads()
+        way.asked(address, isApps = true)
+        isAwaitedAtTop = true
+        web.loadUrl(address, mapOf("Cache-Control" to "max-age=0"))
+    }
+
+    /** [reloadAtTop] is asked, and its load has not begun. */
+    private var isAwaitedAtTop = false
+    private var atTop: Navigation? = null
+
+    /** That one too, which is a load of an address for the engine. */
+    private val Navigation.isAnyReload get() = isReload || this === atTop
 
     /** The form goes out again, by the next load that begins. */
     private var sendsAgain = false
@@ -963,7 +986,11 @@ class WebViewPage internal constructor(
             // The end of a try goes on by itself in the page of the engine, and is what the app asked for all the same.
             val isAgain = !navigation.isSameDocument && tries.isOn(navigation.url)
             val isByApp = if (navigation.isSameDocument) isCommand else tries.started(navigation, navigation.url, isCommand) || isCommand || leadsTo != null
-            events.begins(isByPage = navigation.wasInitiatedByPage() && !isByApp && !isPick, isInside = navigation.isSameDocument, navigation.isReload, isStep = navigation.isHistory, isAgain, navigation)
+            if (isAwaitedAtTop && isCommand && !navigation.isSameDocument) {
+                isAwaitedAtTop = false
+                atTop = navigation
+            }
+            events.begins(isByPage = navigation.wasInitiatedByPage() && !isByApp && !isPick, isInside = navigation.isSameDocument, navigation.isAnyReload, isStep = navigation.isHistory, isAgain, navigation)
             if (isAgain) isSentOver = false
             if (isErrorUntold && loads.isAwaited && isByApp) replacing = navigation
             // While what is said of a stop stands for an entry, only what Plain or a link has led to loads for the person.
@@ -974,6 +1001,7 @@ class WebViewPage internal constructor(
                 if (isCommand) way.over()
                 return
             }
+            edge.pageLeaves()
             maySendAgain = false
             if (sendsAgain) sentAgain = navigation
             sendsAgain = false
@@ -1012,6 +1040,7 @@ class WebViewPage internal constructor(
                 if (navigation.didCommit()) requests.pageCame(navigation.url) else requests.endedWithoutPage()
             }
             if (navigation.didCommit() && !navigation.isSameDocument) {
+                edge.pageLeaves()
                 isEmptyWindow = false
                 // The engine may bring the empty document once more, as a page of that name.
                 if (navigation.url != "about:blank") emptyDocument = null else emptyDocument?.isAnother()
@@ -1043,9 +1072,9 @@ class WebViewPage internal constructor(
                 if (isAnother || !navigation.isSameDocument) arrival++
                 events.listed(
                     history.listed, list.currentIndex, isAnother = !navigation.isSameDocument, isAsked = loads.isAsked(navigation),
-                    isForm = if (navigation.isSameDocument || navigation.isHistory) null else if (navigation.isReload) true.takeIf { isForm } else isForm, hasFailed = navigation.didCommitErrorPage(), if (isNews) navigation else EngineViewEvents.LATE, document = navigation.page,
+                    isForm = if (navigation.isSameDocument || navigation.isHistory) null else if (navigation.isAnyReload) true.takeIf { isForm } else isForm, hasFailed = navigation.didCommitErrorPage(), if (isNews) navigation else EngineViewEvents.LATE, document = navigation.page,
                 )
-                visits.came(history.here, navigation.url, isAnother && !navigation.isReload, isInside = navigation.isSameDocument, loads.isLoading, hasFailed = navigation.didCommitErrorPage())
+                visits.came(history.here, navigation.url, isAnother && !navigation.isAnyReload, isInside = navigation.isSameDocument, loads.isLoading, hasFailed = navigation.didCommitErrorPage())
             }
             // The page stays, so nothing of it was sent: after a load that came to nothing, or a jump of the app's within the page. Of a jump that the page makes itself
             // nobody was asked. Another load may be on its way still, and the form went with that.
@@ -1215,6 +1244,7 @@ class WebViewPage internal constructor(
             refresh.over()
             way.over()
             dontResend.sendToTarget()
+            events.reloadsNothing()
             // No answer to it is there where the rules refused the page: what is asked for again is the address of that one.
             if (decisions.isRefused) failures.shown?.let { load(it.address) }
         }

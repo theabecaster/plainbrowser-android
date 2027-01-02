@@ -38,12 +38,13 @@ class PageFramesTests {
     /** Until the next frame is drawn the window still shows what stood there: a page may leave in that turn. */
     @Test fun aChangeBeginsAnewWithItsFrame() {
         settles()
+        assertTrue(frames.hasAll)
         frames.changes()
-        assertTrue(frames.isSettled)
+        assertEquals(true to false, frames.isSettled to frames.hasAll, "of what stood there before alone")
         val first = draws()!!
         assertFalse(frames.isSettled)
         first(); draws()!!()
-        assertTrue(frames.isSettled)
+        assertEquals(true to true, frames.isSettled to frames.hasAll)
         assertEquals(2, notes)
     }
 

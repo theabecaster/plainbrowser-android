@@ -34,6 +34,7 @@
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewFormsTests.kt
 2 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewHidingTests.kt
 1 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewPressesTests.kt
+5 engine/web-webview/src/androidTest/kotlin/com/plainbrowser/engine/webwebview/WebViewScrollsTests.kt
 2 engine/web/src/test/kotlin/com/plainbrowser/engine/web/DownloadsTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageCoverTests.kt
 1 engine/web/src/test/kotlin/com/plainbrowser/engine/web/PageTrackerCountTests.kt

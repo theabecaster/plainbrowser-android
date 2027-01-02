@@ -55,6 +55,9 @@ class GlassView(context: Context, private val shape: GlassShape = GlassShape.Cap
     private val leavingInk = Paint()
     private val comingInk = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
     private var blur: BackdropBlur? = null
+
+    /** With the scroll its size is another one in each frame. */
+    private val end = CapsuleEnd()
     private var ownLook = Look.Day
 
     var tier = GlassTier.Opaque
@@ -107,6 +110,18 @@ class GlassView(context: Context, private val shape: GlassShape = GlassShape.Cap
             if (field == value) return
             field = value
             shapeUp()
+        }
+
+    /** How far glass without [shapes] reaches past the view at its left and right, in pixels. It may change in each frame of a scroll: nothing is laid out, and Frost draws nothing anew. */
+    var outset = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            extent()
+            if (skins.isEmpty()) return shapeUp()
+            for (at in skins.indices) light(whole, skins[at].first)
+            for (at in otherSkins.indices) light(whole, otherSkins[at].first)
+            invalidate()
         }
 
     init {
@@ -182,10 +197,14 @@ class GlassView(context: Context, private val shape: GlassShape = GlassShape.Cap
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        whole.set(0f, 0f, w.toFloat(), h.toFloat())
+        extent()
+        color()
+    }
+
+    private fun extent() {
+        whole.set(-outset, 0f, width + outset, height.toFloat())
         room.set(whole)
         (ceil(GlassSkin.MARGIN * density) + ceil(GlassLight.BEYOND * density)).let { room.inset(-it, -it) }
-        color()
     }
 
     /** The outline of all shapes, and the middle of the line along its inside. */
@@ -231,14 +250,18 @@ class GlassView(context: Context, private val shape: GlassShape = GlassShape.Cap
     }
 
     /** A piece with the light that falls beyond it. */
-    private fun lit(piece: RectF) = RectF(piece).apply { (GlassLight.BEYOND * density).roundToInt().toFloat().let { inset(-it, -it) } }
+    private fun lit(piece: RectF) = RectF().also { light(piece, it) }
+    private fun light(piece: RectF, into: RectF) {
+        val beyond = (GlassLight.BEYOND * density).roundToInt().toFloat()
+        into.set(piece.left - beyond, piece.top - beyond, piece.right + beyond, piece.bottom + beyond)
+    }
 
     /** What this glass will need once it is as big as [piece], for another thread to make while the window is made. */
     fun ahead(piece: RectF): Runnable? = if (GlassEdge.hasLight(tier, look)) GlassSkin.ahead(shape, fill.color, look, isOverDark, lit(piece), density) else null
 
     private fun outline(path: Path, inset: Float) {
         path.rewind()
-        if (shapes.isEmpty()) return path.add(shape, whole, inset, density)
+        if (shapes.isEmpty()) return path.add(shape, whole, inset, density, end)
         val piece = Path()
         for (area in shapes) {
             piece.rewind()

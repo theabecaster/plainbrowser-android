@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.widget.Button
 import com.plainbrowser.core.browsercore.ChromeGeometry
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.PageAppearanceIndicator
+import com.plainbrowser.core.browsercore.PillCut
 import com.plainbrowser.core.browsercore.PillFace
 import com.plainbrowser.core.browsercore.PillFit
 import com.plainbrowser.core.browsercore.PillGlyphs
@@ -103,6 +105,79 @@ internal class PillView(context: Context) : ViewGroup(context) {
     var onReload: (() -> Unit)? = null
     var onStop: (() -> Unit)? = null
 
+    // --- The small pill ---
+
+    /** In pixels past the pill's own sides, before its scale. */
+    private var outset = 0f
+    /** How far it has widened to the row: 0 as it rests between the capsules, 1 the small pill. */
+    private var widening = 0.0
+    private var rowWidth = 0.0
+    /** What the small pill says, fitted once, and drawn in each frame. */
+    private var wide: PillFace? = null
+    private var wideLetters: Layout? = null
+    /** How much of the pill is seen on its way off the screen. */
+    private var sunk = 1f
+
+    /** The bar is small, or on its way there: a tap brings it back, and nothing in the pill is a button. */
+    var isSmall = false
+        private set(value) {
+            if (field == value) return
+            field = value
+            speakButtons(appearance)
+            speakButtons(reload)
+        }
+
+    private fun speakButtons(button: BarButton?) {
+        button?.importantForAccessibility = if (isSmall) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        button?.isFocusable = !isSmall
+    }
+
+    /** Made before the first frame that needs it, as the finger comes: letters are laid out once, and not in a frame of the scroll. */
+    fun fitSmall(rowWidth: Double) {
+        if (wide != null && rowWidth == this.rowWidth || rowWidth <= 0) return
+        this.rowWidth = rowWidth
+        val made = fit.face(model.page, rowWidth, PillGlyphs(), PillReloadFace.Hidden)
+        wide = made
+        wideLetters = lettering.line(made, look)
+    }
+
+    /**
+     * With the bar's way ([ChromeGeometry]): opacities, and the glass drawn wider than the view. Its place and its scale are the bar's to set.
+     *
+     * @param outset in dp, before the scale
+     * @param glyphs how much of Page Appearance and Reload shows
+     * @param seen how much of all of it does
+     */
+    fun collapse(isSmall: Boolean, outset: Double, widening: Double, rowWidth: Double, glyphs: Float, seen: Float) {
+        this.isSmall = isSmall
+        reload?.alpha = glyphs
+        appearance?.alpha = glyphs
+        if (widening > 0) fitSmall(rowWidth)
+        // Whole pixels, for the glass and the glow under it stand on them.
+        val past = (outset * density).roundToInt()
+        if (past.toFloat() == this.outset && widening == this.widening && seen == sunk) return
+        this.outset = past.toFloat()
+        this.widening = widening
+        sunk = seen
+        glass.outset = past.toFloat()
+        scrim.outset = past
+        putLine(width, height)
+        inks()
+        invalidate()
+    }
+
+    /** Where it is drawn, in its own pixels: a finger meets that, and not the view. */
+    fun isDrawnAt(x: Float, y: Float) = y >= 0 && y < height && x >= -outset && x < width + outset
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (outset == 0f) return
+        info.getBoundsInScreen(spoken)
+        spoken.inset((-outset * scaleX).roundToInt(), 0)
+        info.setBoundsInScreen(spoken)
+    }
+    private val spoken = Rect()
+
     /** A long press on Reload, or TalkBack's action: Reload Without Cache. Stop has none. */
     var onReloadMenu: ((BarButton) -> Unit)? = null
     var onReloadFromOrigin: (() -> Unit)? = null
@@ -156,6 +231,8 @@ internal class PillView(context: Context) : ViewGroup(context) {
 
     private fun letter() {
         letters = face?.let { lettering.line(it, look) }
+        wide = null
+        if (widening > 0) fitSmall(rowWidth)
         invalidate()
     }
 
@@ -260,9 +337,19 @@ internal class PillView(context: Context) : ViewGroup(context) {
      * @param comesBack the search closes: its words stand on the field from the first frame, and only its glass waits for [share]
      */
     fun giveWay(share: Double, comesBack: Boolean) {
-        scrim.alpha = share.toFloat()
-        glass.ink = if (comesBack) share.toFloat() else 1f
+        glow = share.toFloat()
+        ink = if (comesBack) share.toFloat() else 1f
         alpha = if (share > 0 || comesBack) 1f else 0f
+        inks()
+    }
+
+    // What the search leaves of the glow and the glass.
+    private var glow = 1f
+    private var ink = 1f
+
+    private fun inks() {
+        scrim.alpha = glow * sunk
+        glass.ink = ink * sunk
     }
 
     /** What its glass will draw at this size, for another thread to make. */
@@ -298,12 +385,15 @@ internal class PillView(context: Context) : ViewGroup(context) {
             val fromStart = (PillFit.GLYPH_INSET + PillFit.GLYPH / 2).toFloat() * density
             it.glyphX = if (isRtl) room - fromStart else fromStart
         }
-        line?.let {
-            // Inside the capsule's straight part, and a little into its curves.
-            val side = ((ChromeGeometry.barHeight / 2 - LINE_INTO_CURVE) * density).roundToInt()
-            val bottom = height - (LINE_ABOVE_EDGE * density).roundToInt()
-            it.layout(side, bottom - (LINE_HEIGHT * density).roundToInt(), maxOf(side, width - side), bottom)
-        }
+        putLine(width, height)
+    }
+
+    private fun putLine(width: Int, height: Int) {
+        val line = line ?: return
+        // Inside the capsule's straight part, and a little into its curves.
+        val side = ((ChromeGeometry.barHeight / 2 - LINE_INTO_CURVE) * density).roundToInt() - outset.roundToInt()
+        val bottom = height - (LINE_ABOVE_EDGE * density).roundToInt()
+        line.layout(side, bottom - (LINE_HEIGHT * density).roundToInt(), maxOf(side, width - side), bottom)
     }
 
     override fun onViewAdded(child: View) {
@@ -329,10 +419,11 @@ internal class PillView(context: Context) : ViewGroup(context) {
         super.dispatchDraw(canvas)
         drawState(canvas)
         // On its way to more room the pill is narrower than what it was fitted to.
-        canvas.save()
-        canvas.clipRect(0, 0, width, height)
-        drawText(canvas)
-        canvas.restore()
+        val saved = canvas.save()
+        canvas.clipRect(-outset, 0f, width + outset, height.toFloat())
+        if (sunk < 1f) canvas.saveLayerAlpha(-outset, 0f, width + outset, height.toFloat(), (sunk * 255).roundToInt())
+        if (widening > 0) drawWidening(canvas) else drawText(canvas)
+        canvas.restoreToCount(saved)
         drawGrabber(canvas)
     }
 
@@ -357,7 +448,7 @@ internal class PillView(context: Context) : ViewGroup(context) {
     private val area = RectF()
     private fun outline(inset: Float) = capsule.apply {
         rewind()
-        area.set(0f, 0f, this@PillView.width.toFloat(), this@PillView.height.toFloat())
+        area.set(-outset, 0f, this@PillView.width + outset, this@PillView.height.toFloat())
         addCapsule(area, inset)
     }
 
@@ -413,6 +504,81 @@ internal class PillView(context: Context) : ViewGroup(context) {
         canvas.restoreToCount(layer)
     }
 
+    /**
+     * The host between the two rests. The ends of both lines stand together and their letters have one size, so what they share lies on itself and the site's name never
+     * jumps. Where the small pill says more, one line goes and the other comes, and one of the two is always whole.
+     */
+    private fun drawWidening(canvas: Canvas) {
+        val from = face ?: return
+        val to = wide ?: return
+        val first = letters ?: return
+        val second = wideLetters ?: return
+        val share = widening
+        val size = from.scale + (to.scale - from.scale) * share
+        // From the pill's middle, in dp, as read.
+        val half = width / 2.0 / density + outset / density
+        val fromEnd = from.textStart + minOf(from.textWidth, if (from.fades) Double.MAX_VALUE else from.room) - restWidth / 2
+        val toEnd = to.textStart + minOf(to.textWidth, if (to.fades) Double.MAX_VALUE else to.room) - rowWidth / 2
+        val end = minOf(fromEnd + (toEnd - fromEnd) * share, half - PillFit.END)
+        val edge = -half + from.roomStart + (to.roomStart - from.roomStart) * share
+        if (from.text == to.text && from.cut == PillCut.HostFades) return drawLine(canvas, second, maxOf(from.lead, to.lead), size, edge, end, 1.0)
+        drawLine(canvas, first, from.lead, size, edge, end, minOf(1.0, 2 * (1 - share)))
+        drawLine(canvas, second, to.lead, size, edge, end, minOf(1.0, 2 * share))
+    }
+
+    /** What stands before the host, at full size. */
+    private val PillFace.lead get() = leadWidth / scale
+
+    /** One line that ends at [end], with its head cut at [edge], both from the pill's middle in dp as read. */
+    private fun drawLine(canvas: Canvas, line: Layout, lead: Double, size: Double, edge: Double, end: Double, ink: Double) {
+        if (ink <= 0) return
+        val isRtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val scale = size.toFloat()
+        val wide = line.width * scale
+        // A host is read from the left in every language, so where the row runs the other way its room is the mirrored one.
+        val near = (width / 2f + (if (isRtl) -end else edge) * density).toFloat()
+        val far = (width / 2f + (if (isRtl) -edge else end) * density).toFloat()
+        // One that has room ends where its end is, and that is its left side there.
+        val left = if (isRtl && wide <= far - near) near else far - wide
+        val top = (height - line.height * scale) / 2
+        val hidden = near - left
+        val all = canvas.save()
+        if (ink < 1) canvas.saveLayerAlpha(minOf(near, left), 0f, far, height.toFloat(), (ink * 255).roundToInt())
+        if (hidden <= HAIR) {
+            canvas.translate(left, top)
+            canvas.scale(scale, scale)
+            line.draw(canvas)
+            return canvas.restoreToCount(all)
+        }
+        val from = floor(near + minOf((lead * size * density).toFloat(), far - near))
+        if (from > near) {
+            canvas.save()
+            canvas.clipRect(near, 0f, from, height.toFloat())
+            canvas.translate(near, top)
+            canvas.scale(scale, scale)
+            line.draw(canvas)
+            canvas.restore()
+        }
+        canvas.saveLayer(from, 0f, far, height.toFloat(), null)
+        canvas.save()
+        canvas.translate(left, top)
+        canvas.scale(scale, scale)
+        line.draw(canvas)
+        canvas.restore()
+        // Narrower as the last of the head comes in, so that the line turns from cut to whole without a step.
+        val soft = minOf(FixedChoices.pillHostFadeWidth.toFloat() * density, hidden)
+        canvas.translate(from, 0f)
+        canvas.scale(soft / (FixedChoices.pillHostFadeWidth.toFloat() * density), 1f)
+        canvas.drawRect(0f, 0f, (far - from) * (FixedChoices.pillHostFadeWidth.toFloat() * density) / soft, height.toFloat(), head)
+        canvas.restoreToCount(all)
+    }
+
+    /** As [fade], from 0. */
+    private val head = Paint().apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+        shader = LinearGradient(0f, 0f, FixedChoices.pillHostFadeWidth.toFloat() * density, 0f, 0, 0xFF shl 24, Shader.TileMode.CLAMP)
+    }
+
     private fun drawGrabber(canvas: Canvas) {
         if (!model.hasGrabber) return
         val wide = FixedChoices.pillGrabberWidth.toFloat() * density
@@ -432,6 +598,8 @@ internal class PillView(context: Context) : ViewGroup(context) {
         const val LINE_ABOVE_EDGE = 2.0
         const val LINE_INTO_CURVE = 4.0
         const val RING = 2f
+        /** Less of a line than this, in pixels, is not cut off. */
+        const val HAIR = 0.5f
         /** A load that was asked for shows at once. */
         const val LOAD_BEGINS = 0.1
     }

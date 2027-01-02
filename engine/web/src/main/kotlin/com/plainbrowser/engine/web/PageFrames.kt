@@ -10,8 +10,8 @@ data class PageRect(val left: Int, val top: Int, val right: Int, val bottom: Int
 
 /** What the pixels of a window say of one of its pages. */
 sealed interface PageShown {
-    /** At [place] they are the page's. */
-    data class At(val place: PageRect) : PageShown
+    /** At [place] they are the page's, but for the lowest [softRows]: the soft edge of something of ours lies on those. */
+    data class At(val place: PageRect, val softRows: Int = 0) : PageShown
 
     /** They are not to be used: something of ours lies over the page, or a part of it is not in the window. It can draw itself. */
     data object Apart : PageShown
@@ -31,6 +31,9 @@ class PageFrames {
 
     /** For what stood there before the last change, until the next frame is drawn. */
     val isSettled get() = shown >= FixedChoices.tabPictureFrames
+
+    /** The window has all that was told here, the last change too. */
+    val hasAll get() = isSettled && !hasChanged
 
     /** From the next frame on the pages or their places are others. */
     fun changes() { hasChanged = true }

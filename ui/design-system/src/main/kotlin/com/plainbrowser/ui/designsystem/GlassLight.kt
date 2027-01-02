@@ -151,7 +151,7 @@ class CapsuleLine {
 }
 
 /** Adds a capsule, or a rectangle with this shape's corners. */
-internal fun Path.add(shape: GlassShape, area: RectF, inset: Float, density: Float) {
+internal fun Path.add(shape: GlassShape, area: RectF, inset: Float, density: Float, end: CapsuleEnd = CapsuleEnd()) {
     val left = area.left + inset
     val top = area.top + inset
     val right = area.right - inset
@@ -161,7 +161,7 @@ internal fun Path.add(shape: GlassShape, area: RectF, inset: Float, density: Flo
         val corner = maxOf(0f, shape.corner(area.width(), area.height(), density) - inset)
         return addRoundRect(left, top, right, bottom, corner, corner, Path.Direction.CW)
     }
-    addCapsule(left, top, right, bottom, CapsuleEnd.of(right - left, bottom - top))
+    addCapsule(left, top, right, bottom, end.fit(right - left, bottom - top))
 }
 
 private fun Path.addCapsule(left: Float, top: Float, right: Float, bottom: Float, end: CapsuleEnd) {

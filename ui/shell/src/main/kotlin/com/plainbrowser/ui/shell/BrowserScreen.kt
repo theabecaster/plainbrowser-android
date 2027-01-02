@@ -3,6 +3,7 @@ package com.plainbrowser.ui.shell
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
@@ -25,6 +26,8 @@ import com.plainbrowser.core.browsercore.BackState
 import com.plainbrowser.core.browsercore.BarButtonKind
 import com.plainbrowser.core.browsercore.BottomInset
 import com.plainbrowser.core.browsercore.ChromeGeometry
+import com.plainbrowser.core.browsercore.ChromeRest
+import com.plainbrowser.core.browsercore.ChromeRevealReason
 import com.plainbrowser.core.browsercore.ChromeState
 import com.plainbrowser.core.browsercore.ControlRules
 import com.plainbrowser.core.browsercore.ControlVisibility
@@ -43,6 +46,7 @@ import com.plainbrowser.core.browsercore.KeyHandOff
 import com.plainbrowser.core.browsercore.LayoutFold
 import com.plainbrowser.core.browsercore.OpenSheet
 import com.plainbrowser.core.browsercore.PageCondition
+import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PageGround
 import com.plainbrowser.core.browsercore.PageMarks
 import com.plainbrowser.core.browsercore.PageOrigin
@@ -63,6 +67,7 @@ import com.plainbrowser.core.signposts.Interval
 import com.plainbrowser.core.signposts.OpenIntervals
 import com.plainbrowser.core.signposts.Signposter
 import com.plainbrowser.core.signposts.Signposts
+import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.Found
 import com.plainbrowser.engine.web.PageFind
 import com.plainbrowser.platform.strings.R as Words
@@ -172,8 +177,7 @@ class PageStep(val title: String, val address: String, val offset: Int, val open
  * What a browser window shows (docs/plan/03, 2.1): the page, over it the phone's bar, and what opens from that. It is made anew when the window changes its mode.
  * [keep] writes what it shows into [values], and a new one begins with that.
  *
- * Until their steps: the page ends above the bar, which stays (P3-12); a wide window has the same bar (P3-25), and its search is
- * the phone's.
+ * Until its step a wide window has the same bar (P3-25), and its search is the phone's.
  *
  * Android saves nothing of it: a view with an id would hand its text over without asking Plain (docs/plan/01, 2.3).
  *
@@ -202,6 +206,93 @@ class BrowserScreen(
     /** Where the engine puts the page. */
     val pages = PageArea(context)
 
+    /** The page's ground beside and under the bar: a page knows nothing of a bar, so it ends above it (docs/plan/02, 2.6). */
+    private val foot = View(context).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    private val arrow = PullArrow(context)
+    private val puller: PagePuller = PagePuller(pages, arrow, object : PagePuller.Room {
+        override val mayReload get() = rules.pullToRefresh
+        override val ground get() = stripColor ?: Paper.flat(look)
+        override fun reload() { followed?.reloadAtTop() }
+    })
+
+    private val travel: BarTravel = BarTravel(bar, pages, object : BarTravel.Room {
+        override fun size(rest: ChromeRest) {
+            // The window's own pass gives the page its place right after.
+            if (isMeasuring) return
+            if (!isDrawing) return sizePages()
+            val _ = post {
+                sizePages()
+                // A bar that still moves says it at its rest.
+                if (travel.isAtRest) pages.standsAnew()
+            }
+        }
+        override fun moved() {
+            pages.barMoves()
+            if (!travel.isWhole) hideSuggestion()
+        }
+        override fun stands() = pages.standsAnew()
+        override fun askFoot(covered: Int, then: (PageFoot) -> Unit) { followed?.askFoot(covered) { if (!hasCover) then(it) } }
+    }, puller)
+
+    /** For tests. */
+    internal val barTravel get() = travel
+
+    private val edge: BarEdge = BarEdge(context, object : BarEdge.Target {
+        override fun at(x: Float, y: Float): (() -> Unit)? = when {
+            travel.progress <= 0 || hasCover -> null
+            // On its way off the screen too, as long as it is seen there.
+            bar.isPillAt(x - bar.left, y - bar.top) -> ::tapPill
+            travel.rest == ChromeRest.Hidden && y >= travel.geometry.hiddenTop * density -> ({ travel.reveal(ChromeRevealReason.EdgeTap) })
+            else -> null
+        }
+    })
+
+    /** A question comes up over the page: the bar says whose it is. */
+    internal fun isAsked() = travel.reveal(ChromeRevealReason.Alert)
+
+    /** A bar that is small comes back first, and the next tap edits. One that is on its way back takes the tap for that one. */
+    private fun tapPill() {
+        if (!travel.isWhole) return travel.reveal(ChromeRevealReason.EdgeTap)
+        firstFrame.after {
+            // A sheet that comes back late would lie over what they type now.
+            waiting = null
+            openField()
+        }
+    }
+
+    /** The tab whose page is on the screen. Another one comes with the whole bar. */
+    fun follow(tab: EngineTab?) {
+        leavesPage()
+        followed = tab
+        tab?.scrolls = travel
+        travel.follows()
+    }
+    private var followed: EngineTab? = null
+
+    /** Another window may have the tab by now, and hears its page itself. */
+    private fun leavesPage() { followed?.run { if (scrolls === travel) scrolls = null } }
+
+    private var isMeasuring = false
+    private var isDrawing = false
+    override fun dispatchDraw(canvas: Canvas) {
+        isDrawing = true
+        super.dispatchDraw(canvas)
+        isDrawing = false
+    }
+
+    /** In this frame, and of the page alone: a layout of the window would measure all of it in the middle of a scroll. */
+    private fun sizePages() {
+        val whole = height
+        if (whole == 0) return
+        val high = pagesHeight
+        (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, whole - insets.top - high)
+        pages.belowPages = belowPages(whole)
+        pages.covered = covered
+        pages.measure(MeasureSpec.makeMeasureSpec(pages.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(high, MeasureSpec.EXACTLY))
+        pages.layout(pages.left, pages.top, pages.right, pages.top + high)
+    }
+
     /** What the signs of the status bar stand on: it belongs to the page, which begins under it. */
     private val strip = View(context).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     private var look = Look.of(context)
@@ -222,16 +313,29 @@ class BrowserScreen(
         get() = signs.changed
         set(value) { signs.changed = value }
 
+    private val footSigns = StatusSigns()
+    /** The same for the phone's buttons, or its line, at the lower edge. */
+    var footSignsChanged
+        get() = footSigns.changed
+        set(value) { footSigns.changed = value }
+
     /** The strip's colour. Null: the window's own ground is seen. */
     private var stripColor: Int? = null
 
     private fun showSigns() {
         signs.over(stripColor ?: Paper.flat(look), Palette.sheetDim[phonesLook], Palette.sheetScrim[look])
+        // A sheet and the search have their own paper down there.
+        Paper.flat(look).let { footSigns.over(stripColor ?: it, sheetVeil = it, fieldVeil = it) }
         signsVeiled()
     }
 
     /** In each frame that a sheet, the field or a held row's menu moves. */
-    private fun signsVeiled() = signs.veiled(sheet = sheetNow?.dimming ?: 0f, field = search?.dimming ?: 0f, menu = if (lazyMenu.isInitialized()) lazyMenu.value.dimming else 0f)
+    private fun signsVeiled() {
+        val sheet = sheetNow?.dimming ?: 0f
+        val field = search?.dimming ?: 0f
+        signs.veiled(sheet, field, menu = if (lazyMenu.isInitialized()) lazyMenu.value.dimming else 0f)
+        footSigns.veiled(sheet, field)
+    }
 
     /**
      * The page's own ground, from which the bar's glass takes its light (docs/plan/03, SH-163), and the strip under the status bar its colour.
@@ -243,6 +347,7 @@ class BrowserScreen(
         if (color != null || !isOfPageBefore) {
             stripColor = color
             strip.background = color?.let(::ColorDrawable)
+            foot.background = color?.let(::ColorDrawable)
             showSigns()
         }
         val isDark = PageGround.isDark(color ?: return)
@@ -358,19 +463,17 @@ class BrowserScreen(
         defaultFocusHighlightEnabled = false
         Paper.applyTo(this)
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, 0))
+        addView(foot, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        pages.finger = ::fingerOnPage
+        addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(edge, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
         followLook { look = it; showSigns() }
         followPhonesLook { phonesLook = it; showSigns() }
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.pressed = ::pressed
         bar.placed = ::placeSuggestion
-        bar.pill.setOnClickListener {
-            firstFrame.after {
-                // A sheet that comes back late would lie over what they type now.
-                waiting = null
-                openField()
-            }
-        }
+        bar.pill.setOnClickListener { tapPill() }
         bar.pill.onReload = { firstFrame.after(actions::reload) }
         bar.pill.onStop = { firstFrame.after(actions::stop) }
         bar.pill.onReloadFromOrigin = { firstFrame.after(actions::reloadFromOrigin) }
@@ -390,11 +493,13 @@ class BrowserScreen(
      * @param site what its site has in Site Settings
      */
     fun show(state: ChromeState, page: PillPage, reach: HistoryReach = HistoryReach(), site: SiteFacts = SiteFacts()) {
+        val loads = state.condition == PageCondition.Loading && this.state.condition != PageCondition.Loading
         this.state = state
         this.reach = reach
         this.site = site
         this.page = page.copy(isPrivate = context.isPrivateLook)
         apply()
+        if (loads) travel.pageArrives()
         if (!isSameSite()) return
         // Another page of the site has trackers of its own, and the row goes on saying what it opens.
         siteShown = site.copy(report = siteShown.report)
@@ -413,6 +518,7 @@ class BrowserScreen(
         )
         val rules = ControlRules(now)
         this.rules = rules
+        travel.rules(rules.chromeMayHide, assists = now.usesAssistiveTech, mayMove = !now.isFindOpen)
         find.bar?.isOverDark = isPageDark
         val tabs = now.others + (if (rules.standsForNoTab) 0 else 1)
         if (!rules.barShown) {
@@ -546,6 +652,7 @@ class BrowserScreen(
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         reader.insets(insets)
         val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val hadKeyboard = keyboard > 0
         keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
         // On its way out it keeps its room, or the rows would move under the eye.
         underRows = maxOf(keyboard, insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
@@ -553,6 +660,8 @@ class BrowserScreen(
         if (keyboard > 0) {
             intervals.arrived(Signposts.urlBarKeyboardStart, rising)
             hideSuggestion()
+            // Find's own is not the page's.
+            if (!isFieldOpen && !find.isOpen && !hadKeyboard) travel.reveal(ChromeRevealReason.Keyboard)
         }
         placeToast()
         val was = this.insets
@@ -568,6 +677,17 @@ class BrowserScreen(
         return super.onApplyWindowInsets(insets)
     }
 
+    /** A finger on the page. The small pill's letters are made ready under it, before the page scrolls. */
+    private fun fingerOnPage(event: MotionEvent): MotionEvent {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) bar.fitSmall()
+        travel.finger(event)
+        return puller.told(event)
+    }
+
+    private val pagesHeight get() = maxOf(0, minOf((travel.height(travel.size) * density).roundToInt(), overFind((travel.geometry.viewHeight * density).roundToInt())))
+    private val covered get() = maxOf(0, insets.top + pagesHeight - (travel.geometry.hiddenTop * density).roundToInt())
+    private fun belowPages(height: Int) = maxOf(0, height - insets.top - pagesHeight - (insets.bottom.safeBottom * density).roundToInt())
+
     private val barHeight get() = (ChromeGeometry.barHeight * density).roundToInt()
     private fun barBottom(height: Int) = (ChromeGeometry(height / density.toDouble(), insets.bottom.safeBottom, hasButtonBar = false).restBottom * density).roundToInt()
 
@@ -578,12 +698,23 @@ class BrowserScreen(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val height = MeasureSpec.getSize(heightMeasureSpec)
         stand(reader.facts(MeasureSpec.getSize(widthMeasureSpec), height))
+        isMeasuring = true
+        travel.stand(ChromeGeometry(height / density.toDouble(), insets.bottom.safeBottom, hasButtonBar = false, systemButtons = insets.bottom.tappable), insets.top / density.toDouble(), room.width, room.clear)
+        isMeasuring = false
+        // From where a page of the least height ends.
+        (foot.layoutParams as LayoutParams).run {
+            this.height = maxOf(0, height - insets.top - minOf((travel.height(ChromeRest.Expanded) * density).toInt(), overFind(height)))
+            setMargins(insets.left, 0, insets.right, 0)
+        }
+        (arrow.layoutParams as LayoutParams).topMargin = insets.top + (Spacing.s * density).roundToInt()
+        (edge.layoutParams as LayoutParams).height = maxOf(0, height - (travel.geometry.expandedTop * density).toInt())
         (strip.layoutParams as LayoutParams).run {
             this.height = insets.top
             setMargins(insets.left, 0, insets.right, 0)
         }
-        (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight(height))
-        pages.belowPages = maxOf(0, height - insets.top - pagesHeight(height) - (insets.bottom.safeBottom * density).roundToInt())
+        (pages.layoutParams as LayoutParams).setMargins(insets.left, insets.top, insets.right, height - insets.top - pagesHeight)
+        pages.belowPages = belowPages(height)
+        pages.covered = covered
         pages.clearPart = room.clear?.let { Rect(it).apply { offset(-insets.left, -insets.top) } }
         (bar.layoutParams as LayoutParams).run {
             gravity = Gravity.BOTTOM
@@ -657,7 +788,8 @@ class BrowserScreen(
     /** Where the bar of the page or Find's ends. */
     private fun overKeyboard(height: Int, keyboard: Int) = if (keyboard == 0) barBottom(height) else minOf(barBottom(height), height - keyboard - (Spacing.m * density).roundToInt())
 
-    private fun pagesHeight(height: Int) = maxOf(0, overKeyboard(height, find.keyboard) - barHeight - (Spacing.s * density).roundToInt() - insets.top)
+    /** What Find leaves of the pages over the keyboard. */
+    private fun overFind(height: Int) = if (find.keyboard == 0) Int.MAX_VALUE else overKeyboard(height, find.keyboard) - barHeight - (Spacing.s * density).roundToInt() - insets.top
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -673,6 +805,8 @@ class BrowserScreen(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        leavesPage()
+        puller.ends()
         leftAlone(animates = false)
         find.finish()
         // Another screen of the window took its place, and asks anew.
@@ -696,7 +830,7 @@ class BrowserScreen(
     /** A window beside another one may go without ever having had the focus. */
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) leftAlone(animates = false)
+        if (visibility == VISIBLE) travel.returns() else leftAlone(animates = false)
     }
 
     // --- The large label over a button that a finger rests on ---
@@ -1044,6 +1178,7 @@ class BrowserScreen(
     /** The end of the finger's way, or of the held Back, may never be told from here on. */
     private fun leftAlone(animates: Boolean = true) {
         pull.drop()
+        travel.left(isSeen = animates)
         if (isHeld) stay(animates = animates)
     }
 
@@ -1106,6 +1241,8 @@ class BrowserScreen(
         if (lazyMenu.isInitialized()) lazyMenu.value.end()
         if (!isSheetOpen && !isHandedOver) sheetNow?.end()
         if (!isFieldOpen) fieldOpening = nextOpening()
+        // It rides up from the whole bar.
+        travel.stand()
         dropLabel()
         val field = field ?: AddressField(context, barHeight, FieldActions()).also {
             field = it
@@ -1366,7 +1503,7 @@ class BrowserScreen(
     private val isMenuOpen get() = lazyMenu.isInitialized() && lazyMenu.value.isOpen
     private val isLabelShown get() = lazyLabel.isInitialized() && largeLabel.isShowing
     /** What lies over the bar. */
-    private val hasCover get() = isSheetOpen || isFieldOpen || isMenuOpen
+    private val hasCover: Boolean get() = isSheetOpen || isFieldOpen || isMenuOpen
     private val isCovered get() = hasCover || isLabelShown
     private fun coversChanged() {
         dictation?.lookAtStop()
@@ -1738,6 +1875,18 @@ class BrowserScreen(
     }
 
     private fun isIn(view: View, group: View) = generateSequence(view) { it.parent as? View }.any { it === group }
+
+    /** The first key after a finger only chooses a place for the keys, and that may be in a bar that is away. */
+    override fun requestChildFocus(child: View?, focused: View?) {
+        super.requestChildFocus(child, focused)
+        if (child === bar) travel.reveal(ChromeRevealReason.State)
+    }
+
+    /** The Tab key leaves the page for a bar that is not there: it comes back first, and can take the keys at once. */
+    override fun focusSearch(focused: View?, direction: Int): View? {
+        travel.reveal(ChromeRevealReason.State)
+        return super.focusSearch(focused, direction)
+    }
 
     /** What lies over the screen has the keys to itself. This view would take them from it, and nobody sees that. */
     override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {

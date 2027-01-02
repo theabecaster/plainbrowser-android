@@ -227,6 +227,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         // Not [kept]: from Android 17 on a new start of the launcher's window gets it too, and then a test would not have its store emptied.
         TestLaunch.begin(this, restored = savedInstanceState != null)
         super.onCreate(savedInstanceState)
+        bars.fit()
         fadeStartPicture()
         noteLook()
         val claimed = windows.created(this, saved)
@@ -497,11 +498,13 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
             isStatusDark = it
             showSystemBars()
         }
+        screen.footSignsChanged = {
+            isFootDark = it
+            showSystemBars()
+        }
         screen.followLook { look ->
             ground = Paper.flat(look)
             window.setBackgroundDrawable(ColorDrawable(ground))
-            isDark = look.isDark
-            showSystemBars()
         }
     }
 
@@ -513,12 +516,12 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         root.addView(screen, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    /** The window's ground lies under the navigation bar, and the page's under the status bar. The gallery is dark under both. */
-    private var isDark = false
+    /** The page's ground lies under both bars. The gallery is dark under both. */
+    private var isFootDark = false
     private var isStatusDark = false
     private fun showSystemBars() {
         val status = if (isStatusDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_STATUS_BARS
-        val navigation = if (isDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
+        val navigation = if (isFootDark || gallery.isOpen) 0 else APPEARANCE_LIGHT_NAVIGATION_BARS
         window.insetsController?.setSystemBarsAppearance(status or navigation, APPEARANCE_LIGHT_STATUS_BARS or APPEARANCE_LIGHT_NAVIGATION_BARS)
     }
 
@@ -871,6 +874,7 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
         tellSeen()
         if (isAnother) {
             unwatch()
+            screen.follow(tab)
             // Nobody sees a window that is stopped, and its screen may be of another mode than what the store shows by then.
             if (tab != null) watch = listOf(whileStarted(tab.state) { showBars() }, whileStarted(tab.heldPopups) { showBars() }, whileStarted(tab.trackers.map { it?.all?.count }.distinctUntilChanged()) { showBars() }, whileStarted(tab.progress) { screen.progress(it) })
         }
@@ -1425,9 +1429,11 @@ class BrowserActivity : ComponentActivity(), OpenWindow, PlainWindow {
     private fun noteLook() = TestIsolation.note(if (resources.configuration.isNightModeActive) "lookNight" else "lookDay")
 
     private val shape = Configuration()
+    private val bars = WindowBars(this)
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        bars.fit()
         val what = shape.updateFrom(newConfig)
         if (what and ActivityInfo.CONFIG_UI_MODE != 0) noteLook()
         if (what and ActivityInfo.CONFIG_SCREEN_SIZE != 0) turns() else newLayout()

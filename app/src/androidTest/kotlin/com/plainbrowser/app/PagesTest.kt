@@ -1,12 +1,15 @@
 package com.plainbrowser.app
 
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.Lifecycle
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.engine.web.EngineTab
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Before
 
@@ -73,6 +76,28 @@ abstract class PagesTest(private val hasFieldSheet: Boolean = true) {
     protected fun plays(what: String, id: TabID) {
         val now = onMain { said(id)!!.played }
         eventually(what) { true.takeIf { said(id)!!.played > now + 500 } }
+    }
+
+    /** The next frame of the window is over. */
+    protected fun frame() {
+        val isOver = CountDownLatch(1)
+        onMain { Choreographer.getInstance().postFrameCallback { first.window.decorView.post(isOver::countDown) } }
+        check(isOver.await(5, TimeUnit.SECONDS)) { "no frame" }
+    }
+
+    /** What [now] gives once it was the same for [frames] frames. */
+    protected fun <T> rests(now: () -> T, frames: Int = 12): T {
+        var last = now()
+        var same = 0
+        val end = SystemClock.uptimeMillis() + 10_000
+        while (same < frames) {
+            check(SystemClock.uptimeMillis() < end) { "it does not come to rest: $last" }
+            frame()
+            val next = now()
+            same = if (next == last) same + 1 else 0
+            last = next
+        }
+        return last
     }
 
     protected fun BrowserActivity.leave() {

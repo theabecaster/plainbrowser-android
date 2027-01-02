@@ -12,6 +12,7 @@ import com.plainbrowser.core.browsercore.BarChange
 import com.plainbrowser.core.browsercore.BarGate
 import com.plainbrowser.core.browsercore.BarSpan
 import com.plainbrowser.core.browsercore.ChromeGeometry
+import com.plainbrowser.core.browsercore.ChromeRest
 import com.plainbrowser.core.browsercore.ControlVisibility
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HistoryMenus
@@ -67,7 +68,7 @@ internal data class PhoneBarModel(
  * on it or a menu of it is open (`BarGate`).
  */
 @SuppressLint("ViewConstructor")
-internal class PhoneBarView(context: Context) : ViewGroup(context) {
+internal class PhoneBarView(context: Context) : ViewGroup(context), OverPages {
     private val density = resources.displayMetrics.density
     val pill = PillView(context)
     private val scrim = ChromeScrim(context, FixedChoices.chromeGlowFeather, FixedChoices.chromeGlowInset, FixedChoices.chromeGlowOpacity)
@@ -260,7 +261,7 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
         if (!isIn) (view as? BarButton)?.opensMenu = null
         view.isFocusable = isIn
         view.importantForAccessibility = if (isIn) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO
-        fun ink(share: Double) { view.alpha = share.toFloat().coerceIn(0f, 1f) * shareOfButtons }
+        fun ink(share: Double) { view.alpha = share.toFloat().coerceIn(0f, 1f) * shareOfButtons * shareOfScroll }
         val to = if (isIn) 1.0 else 0.0
         if (!moves) {
             slot.ink.jump(to)
@@ -289,13 +290,74 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
         val share = buttons.toFloat()
         if (share == shareOfButtons) return
         shareOfButtons = share
+        inks()
+    }
+
+    // --- With the page's scroll ---
+
+    private var progress = 0.0
+    private var geometry: ChromeGeometry? = null
+    /** How much of the capsules the scroll leaves. */
+    private var shareOfScroll = 1f
+
+    /** Where the bar rests or goes. Nobody reads or reaches a button that has left, and off the screen nothing at all. */
+    private var heading = ChromeRest.Expanded
+
+    fun headsFor(rest: ChromeRest) { heading = rest }
+
+    /** The letters of the small pill, before the first frame that needs them. */
+    fun fitSmall() { if (::slots.isInitialized) pill.fitSmall(slots.row.width) }
+
+    /** The bar at [progress] of its way ([ChromeGeometry]): places, scales and opacities. Every frame of a scroll comes through here. */
+    fun collapse(progress: Double, geometry: ChromeGeometry) {
+        this.progress = progress
+        this.geometry = geometry
+        if (!::slots.isInitialized) return
+        val scale = geometry.pillScale(progress)
+        val widening = ChromeGeometry.phoneBarWidening(progress)
+        val row = slots.row
+        val own = slots.pill
+        val centring = ChromeGeometry.phoneBarCentring(widening, scale, own.width, row.width, own.start + own.width / 2, row.start + row.width / 2)
+        pill.translationX = (centring * density).toFloat() * (if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1)
+        pill.translationY = (geometry.pillTranslation(progress) * density).toFloat()
+        pill.scaleX = scale.toFloat()
+        pill.scaleY = scale.toFloat()
+        val capsules = ChromeGeometry.phoneBarCapsulesAlpha(progress).toFloat()
+        pill.collapse(progress > 0, ChromeGeometry.phoneBarOutset(widening, scale, own.width, row.width), widening, row.width, capsules, ChromeGeometry.pillAlpha(progress).toFloat())
+        val down = (geometry.barTranslation(progress) * density).toFloat()
+        scrim.translationY = down
+        leading.translationY = down
+        trailing.translationY = down
+        for (at in made.indices) made[at].view.translationY = down
+        if (capsules == shareOfScroll) return
+        shareOfScroll = capsules
+        inks()
+    }
+
+    /** The row at its own place while anything of it is left there. After that the pill alone, from its upper edge down. */
+    override val drawnFrom: Int get() {
+        val (_, y) = IntArray(2).also(::getLocationInWindow)
+        if (progress == 0.0 || shareOfScroll > 0f) return y
+        return (y + pill.top + pill.translationY + pill.height * (1 - pill.scaleY) / 2).roundToInt()
+    }
+
+    override val softRows get() = scrim.reach
+
+    /** Whether the pill is drawn at a place of this view. */
+    fun isPillAt(x: Float, y: Float): Boolean {
+        // About its middle, as its scale is.
+        val fromMiddleX = (x - pill.translationX - pill.left - pill.width / 2f) / pill.scaleX
+        val fromMiddleY = (y - pill.translationY - pill.top - pill.height / 2f) / pill.scaleY
+        return pill.isDrawnAt(fromMiddleX + pill.width / 2f, fromMiddleY + pill.height / 2f)
+    }
+
+    private fun inks() {
+        val share = shareOfButtons * shareOfScroll
         scrim.alpha = share
-        leading.ink = share
-        trailing.ink = share
-        for (at in made.indices) {
-            val slot = made[at]
-            slot.view.alpha = slot.ink.value.toFloat().coerceIn(0f, 1f) * share
-        }
+        val glass = shareOfButtons * ChromeGeometry.phoneBarGlassAlpha(shareOfScroll.toDouble()).toFloat()
+        leading.ink = glass
+        trailing.ink = glass
+        for (at in made.indices) made[at].run { view.alpha = ink.value.toFloat().coerceIn(0f, 1f) * share }
     }
 
     // --- Its place ---
@@ -350,6 +412,7 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
             }
         }
         glowUnder()
+        if (progress > 0) geometry?.let { collapse(progress, it) }
         placed?.invoke()
     }
 
@@ -388,7 +451,8 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
 
     /** It sees every touch before its children and takes none itself. */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (!takesTouches && event.actionMasked == MotionEvent.ACTION_DOWN) return false
+        // On its way the bar stands elsewhere than its views: [BarEdge] has the finger then.
+        if ((!takesTouches || progress > 0) && event.actionMasked == MotionEvent.ACTION_DOWN) return false
         val isTaken = super.dispatchTouchEvent(event)
         when (event.actionMasked) {
             // One that falls between the capsules is the page's, and its end is never told here.
@@ -410,6 +474,8 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
 
     /** What a long press at a place of this view shows large; null where nothing does. */
     fun labelled(x: Float, y: Float): LargeLabelled? {
+        // On its way the buttons are not where they stand, or are gone.
+        if (progress > 0) return null
         for (slot in buttons.values) {
             val view = slot.view
             if (slot.isIn && x >= view.left && x < view.right && y >= 0 && y < height) return (view as? BarButton)?.large ?: (view as? ToggleCircleButton)?.large
@@ -425,15 +491,18 @@ internal class PhoneBarView(context: Context) : ViewGroup(context) {
     }
 
     override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
-        if (!takesTouches) return
-        if (direction != FOCUS_FORWARD && direction != FOCUS_BACKWARD || descendantFocusability == FOCUS_BLOCK_DESCENDANTS) return super.addFocusables(views, direction, focusableMode)
+        if (!takesTouches || heading == ChromeRest.Hidden) return
+        val isInOrder = direction == FOCUS_FORWARD || direction == FOCUS_BACKWARD
+        // The arrow keys go by places, and those of a small bar's buttons are empty.
+        if (!isInOrder && heading == ChromeRest.Expanded || descendantFocusability == FOCUS_BLOCK_DESCENDANTS) return super.addFocusables(views, direction, focusableMode)
         inOrder { it.addFocusables(views, direction, focusableMode) }
     }
 
     private inline fun inOrder(each: (View) -> Unit) {
+        if (heading == ChromeRest.Hidden) return
         for (kind in BarButtonKind.entries) {
             if (kind == BarButtonKind.Messages) each(pill)
-            buttons[kind]?.takeIf { it.isIn }?.let { each(it.view) }
+            buttons[kind]?.takeIf { it.isIn && heading == ChromeRest.Expanded }?.let { each(it.view) }
         }
     }
 

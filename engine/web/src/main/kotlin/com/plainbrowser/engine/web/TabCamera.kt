@@ -22,6 +22,7 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import kotlin.coroutines.resume
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -113,7 +114,8 @@ class WindowCamera(private val pictures: TabPictures<Bitmap>, private val later:
     /** The window's pixels are copied beside the main thread, before the next frame is drawn, so the page may leave at once. A page that is [PageShown.Apart] draws itself once more, on the main thread. */
     private fun shoot(view: View, shown: PageShown, most: Double, mayDraw: Boolean, done: (Bitmap?, isCopy: Boolean) -> Unit) {
         if (shown == PageShown.NotYet) return done(null, false)
-        val place = (shown as? PageShown.At)?.place?.run { Rect(left, top, right, bottom) }
+        val at = shown as? PageShown.At
+        val place = at?.place?.run { Rect(left, top, right, bottom - at.softRows) }
         val scale = minOf(1.0, most / view.width)
         val picture = Bitmap.createBitmap(maxOf(1, (view.width * scale).roundToInt()), maxOf(1, (view.height * scale).roundToInt()), Bitmap.Config.ARGB_8888).apply { setHasAlpha(false) }
         val window = view.context.activity()?.window
@@ -130,19 +132,42 @@ class WindowCamera(private val pictures: TabPictures<Bitmap>, private val later:
             return ends(Way.drawn)
         }
         val wait = later.after(FixedChoices.tabPictureWait) { ends(Way.none) }
+        val high = picture.height
+        val clear = (high - ceil(at.softRows * scale).toInt()).coerceAtLeast(1)
         try {
+            // Its upper rows alone are written: the memory stays the same.
+            picture.isHigh(clear)
             PixelCopy.request(window, place, picture, { result ->
                 wait.cancel()
-                if (result == PixelCopy.SUCCESS) copied++
+                if (!isOver && result == PixelCopy.SUCCESS) {
+                    picture.goesOn(clear, high)
+                    copied++
+                }
                 ends(if (result == PixelCopy.SUCCESS) Way.copied else Way.none)
             }, main)
         } catch (_: IllegalArgumentException) {
             // The window has lost its surface, as it does when it is left. The page is still there and draws itself.
             wait.cancel()
             if (!mayDraw) return ends(Way.none)
+            picture.isHigh(high)
             draw(view, picture, scale.toFloat())
             ends(Way.drawn)
         }
+    }
+
+    private fun Bitmap.isHigh(rows: Int) {
+        if (rows == height) return
+        reconfigure(width, rows, Bitmap.Config.ARGB_8888)
+        // It forgets that.
+        setHasAlpha(false)
+    }
+
+    /** From row [clear] on, a few rows up to [high]: each is as the last one above them. */
+    private fun Bitmap.goesOn(clear: Int, high: Int) {
+        if (clear == high) return
+        isHigh(high)
+        val row = IntArray(width).also { getPixels(it, 0, width, 0, clear - 1, width, 1) }
+        for (y in clear until high) setPixels(row, 0, width, 0, y, width, 1)
     }
 
     private fun draw(view: View, into: Bitmap, scale: Float) {

@@ -135,9 +135,15 @@ class SignsOnThePhoneTest : SignsTest() {
             val phase = if (isNight) "night" else "day"
             val light = opens("#fafafa")
             isReadable("$phase-light", 0xFFFAFAFA.toInt(), isDark = false)
-            assertEquals("the other bar stands on the window's ground", !isNight, onMain { lightBars(APPEARANCE_LIGHT_NAVIGATION_BARS) })
+            fun foot(what: String, isDark: Boolean) { val _ = eventually("$phase, $what: the lower edge") { true.takeIf { lightBars(APPEARANCE_LIGHT_NAVIGATION_BARS) == !isDark } } }
+            foot("a light page", isDark = false)
             opens("#101418")
             isReadable("$phase-dark", 0xFF101418.toInt(), isDark = true)
+            foot("a dark page", isDark = true)
+            first.openSheet()
+            foot("a sheet over a dark page", isDark = isNight)
+            onMain { first.onBackPressedDispatcher.onBackPressed() }
+            eventually("the sheet has gone") { true.takeIf { first.sheet()?.isOpen != true && lightBars(APPEARANCE_LIGHT_NAVIGATION_BARS) == false } }
             onMain { windows.store.select(light) }
             isReadable("$phase-light-again", 0xFFFAFAFA.toInt(), isDark = false)
         }

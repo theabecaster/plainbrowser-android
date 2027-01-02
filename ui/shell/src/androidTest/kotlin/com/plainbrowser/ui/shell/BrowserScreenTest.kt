@@ -1245,6 +1245,63 @@ class BrowserScreenTest {
         }
     }
 
+    /** The search takes the bar as it finds it, and what the page still scrolls under it reaches neither the field nor its stop button. */
+    @Test
+    fun aBarThatIsSmallOrHalfWayLeavesTheStopButtonInSight() {
+        for (isSmall in listOf(false, true)) for (isAllowed in listOf(false, true)) inScreen { screen, _ ->
+            val name = "small $isSmall, by an answer $isAllowed"
+            val ear = Ear()
+            val density = onMain { screen.resources.displayMetrics.density }
+            val down = SystemClock.uptimeMillis()
+            fun tell(action: Int, y: Float) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 200f, y * density, 0).let { screen.barTravel.finger(it); it.recycle() }
+            fun scrolls(from: Int, to: Int) = screen.barTravel.scrolled((from * density).toInt(), (to * density).toInt(), (8000 * density).toInt(), screen.width)
+            var allow: (() -> Unit)? = null
+            onMain {
+                screen.source = Source(screen)
+                screen.show(ChromeState(hasTab = true), PillPage())
+                screen.hears(ear, { question, answer ->
+                    if (isAllowed) {
+                        check(question.mayCome())
+                        allow = { question.isOver(); answer(DictationDoor.Verdict.Allowed) }
+                    } else answer(DictationDoor.Verdict.Allowed)
+                }) { asked += "told $it" }
+                screen.dictation?.look()
+            }
+            if (isAllowed) {
+                onMain { val _ = screen.focusField() }
+                eventually("the microphone", "Dictate") { screen.mic }
+                screen.press(R.id.fieldMic)
+                onMain { val _ = screen.back() }
+                eventually("closed", false) { screen.isFieldShown }
+            }
+            onMain {
+                tell(MotionEvent.ACTION_DOWN, 400f)
+                tell(MotionEvent.ACTION_MOVE, 360f)
+                scrolls(0, 28)
+                if (isSmall) scrolls(28, 200)
+                assertEquals(name, if (isSmall) 1.0 else 0.5, screen.barTravel.progress, 0.05)
+                if (isAllowed) checkNotNull(allow)() else { val _ = screen.focusField() }
+                assertEquals("$name: the whole bar", 0.0, screen.barTravel.progress, 0.0)
+            }
+            if (!isAllowed) {
+                eventually("the microphone", "Dictate") { screen.mic }
+                screen.press(R.id.fieldMic)
+            }
+            eventually("$name: it listens", true to "Stop Dictation") { (ear.to != null) to screen.mic }
+            onMain {
+                scrolls(200, 320)
+                tell(MotionEvent.ACTION_UP, 100f)
+                ear.to?.heard("heron", endsUtterance = false)
+            }
+            frames(40)
+            onMain {
+                assertEquals(name, Triple(true, "Stop Dictation", "heron"), Triple(ear.to != null, screen.mic, "${screen.field.text}"))
+                val mic = screen.find(R.id.fieldMic)
+                assertTrue("$name: all of it is seen", mic.isShown && Rect().let { mic.getGlobalVisibleRect(it) && it.height() == mic.height && it.width() == mic.width })
+            }
+        }
+    }
+
     /** Nobody could end it there. */
     @Test
     fun whatLiesOverTheStopButtonEndsIt() {

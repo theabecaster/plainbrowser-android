@@ -21,6 +21,16 @@ import kotlin.time.Duration
 fun View.moveOrCrossfade(changes: () -> Unit) = if (MotionPolicy.reduces) crossfade(changes = changes) else changes()
 
 /**
+ * The same for a view that draws as far as [past] pixels below its own edge: the old look and the new one dissolve there too.
+ *
+ * @param gone after a crossfade: its old look is not seen any more
+ */
+fun View.moveOrCrossfade(past: Int, gone: () -> Unit, changes: () -> Unit) = if (MotionPolicy.reduces) crossfade(past = past, completion = gone, changes = changes) else changes()
+
+/** Whether the old look of a crossfade is still seen over [area] of this view's window. It lies in an overlay, which no walk through the views finds. */
+fun View.isUnderOldLook(area: Rect): Boolean = OldView.isOver(this, area)
+
+/**
  * Makes [changes] at once and dissolves how this view looked into how it looks now: half way through, half of each is seen. Nothing in it moves.
  * The new contents take touches from the first frame. One that starts during another goes on from what is on the screen.
  *
@@ -28,8 +38,9 @@ fun View.moveOrCrossfade(changes: () -> Unit) = if (MotionPolicy.reduces) crossf
  *
  * What is drawn on a surface of its own, a video or the page of an engine that has one, is not in the picture: such a page brings its own.
  */
-fun View.crossfade(duration: Duration = Motion.crossfadeDuration, clock: FrameClock = DisplayClock, completion: (() -> Unit)? = null, changes: () -> Unit) =
-    crossfades.run(this, duration, clock, { OldView.of(this) }, completion, changes)
+fun View.crossfade(
+    duration: Duration = Motion.crossfadeDuration, clock: FrameClock = DisplayClock, completion: (() -> Unit)? = null, past: Int = 0, changes: () -> Unit,
+) = crossfades.run(this, duration, clock, { OldView.of(this, past) }, completion, changes)
 
 internal val crossfades by lazy(LazyThreadSafetyMode.NONE) {
     val main = Handler(Looper.getMainLooper())
@@ -110,6 +121,9 @@ internal fun <T : Any> nearestGround(from: T, around: (T) -> T?, covers: (T) -> 
 private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Boolean) : OldLook {
     private val picture = Picture()
     val view: Drawn = if (isOverGround) Covering(group, picture) else Blending(group, picture)
+    /** In the group, as it is seen. */
+    private val place = Rect(area)
+
     /** Of the host, while both looks are weighed: what lies behind it must stay out of that. */
     private val makesLayer = !isOverGround && group.layerType == View.LAYER_TYPE_NONE
 
@@ -129,11 +143,13 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
         area.offset(group.scrollX, group.scrollY)
         view.layout(area.left, area.top, area.right, area.bottom)
         group.overlay.add(view)
+        shown += this
     }
 
     override fun show(share: Double) = view.show(share.toFloat())
 
     override fun remove() {
+        shown -= this
         group.overlay.remove(view)
         covering -= view
         if (makesLayer) group.setLayerType(View.LAYER_TYPE_NONE, null)
@@ -178,14 +194,19 @@ private class OldView(private val group: ViewGroup, area: Rect, isOverGround: Bo
     companion object {
         /** The old looks of the fades under way. */
         private val covering = mutableSetOf<View>()
+        private val shown = mutableSetOf<OldView>()
 
-        fun of(host: View): OldView? {
+        fun isOver(view: View, area: Rect) = shown.any { old ->
+            old.group.rootView === view.rootView && IntArray(2).also(old.group::getLocationInWindow).let { (x, y) -> Rect.intersects(area, Rect(old.place).apply { offset(x, y) }) }
+        }
+
+        fun of(host: View, past: Int): OldView? {
             if (!ViewStage(host).isShown || host.width == 0 || host.height == 0) return null
             // Only a group can hold a view over itself.
             val own = host as? ViewGroup ?: host.parent as? ViewGroup ?: return null
             val ground = nearestGround(own, { it.parent as? ViewGroup }, { it.isOpaque && it.alpha == 1f })
             val group = ground ?: own
-            val place = RectF(0f, 0f, host.width.toFloat(), host.height.toFloat())
+            val place = RectF(0f, 0f, host.width.toFloat(), host.height.toFloat() + past)
             val matrix = Matrix()
             host.transformMatrixToGlobal(matrix)
             group.transformMatrixToLocal(matrix)

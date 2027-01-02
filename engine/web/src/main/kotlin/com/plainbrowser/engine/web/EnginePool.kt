@@ -522,9 +522,9 @@ class EnginePool(
     }
 
     /** @param isPersons the Reload itself, which sends a form again. What else wants the page anew leaves that of a form as it is */
-    internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false, isPersons: Boolean = true) {
+    internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false, isPersons: Boolean = true, isAtTop: Boolean = false) {
         // One that is awaited loads its page anyway.
-        if (tab.isClosed || !tab.file.mayLoad) return
+        if (tab.isClosed || !tab.file.mayLoad) return tab.scrolls?.loads(false) ?: Unit
         val slot = slotOf(tab)
         slot?.commanded()
         // Only a failure may be all that the view has.
@@ -547,7 +547,11 @@ class EnginePool(
             !isPersons && tab.isAtForm -> Unit
             else -> {
                 tab.file.moves(tab.history.mark(0), isReload = true)
-                if (isFromOrigin) page.reloadFromOrigin() else page.reload(maySendForm = isPersons)
+                when {
+                    isFromOrigin -> page.reloadFromOrigin()
+                    isAtTop && !tab.isAtForm -> page.reloadAtTop()
+                    else -> page.reload(maySendForm = isPersons)
+                }
             }
         }
     }
@@ -609,6 +613,8 @@ class EnginePool(
         asked -= tab
         tab.expired()
         tab.file.stopped()
+        // A pull may have asked for it.
+        tab.scrolls?.loads(false)
         slotOf(tab)?.let(::remove)
         settle()
     }

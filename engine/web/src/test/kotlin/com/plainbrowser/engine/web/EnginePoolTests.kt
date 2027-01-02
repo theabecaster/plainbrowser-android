@@ -1798,6 +1798,37 @@ class EnginePoolTests {
         assertEquals("https://a.example/", a.state.value.address)
     }
 
+    /** A form's page sends its form again only the way that [EngineTab.reload] does, and a tab without its page gets that first. */
+    @Test fun aPullLoadsAPageAtItsTopButNoForm() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        engine.heard()
+        a.reloadAtTop()
+        assertEquals(listOf("page 0 reloads at its top"), engine.heard().filter { "reloads" in it })
+        page(0).goesTo(address("b"), isForm = true)
+        page(0).comes()
+        engine.heard()
+        a.reloadAtTop()
+        assertEquals(listOf("page 0 reloads") to true, engine.heard().filter { "reloads" in it } to page(0).maySendForm)
+        // No load comes of it: whoever waits for the end of one hears that.
+        val told = mutableListOf<Boolean>()
+        a.scrolls = object : PageScrolls {
+            override fun scrolled(from: Int, offset: Int, height: Int, width: Int) {}
+            override fun pulled(mayReload: Boolean?) {}
+            override fun pullAnswered(mayReload: Boolean) {}
+            override fun pageLeaves() {}
+            override fun loads(isOn: Boolean) { told += isOn }
+        }
+        page(0).events.reloadsNothing()
+        assertEquals(listOf(false), told)
+        told.clear()
+        page(0).events.changed(PageState(address("b"), isLoading = true))
+        page(0).events.changed(PageState(address("b")))
+        assertEquals(listOf(true, false), told)
+    }
+
     /** What a choice for the site still owes its page: one load, unless another has begun or the page is of another site. */
     @Test fun anOwedReloadComesOnce() {
         start()
@@ -2106,6 +2137,39 @@ class EnginePoolTests {
         pool.giveBackMemory()
         assertNull(a.state.value.ground)
         assertEquals(PageSecurity.None to 0.0, a.state.value.security to a.progress.value)
+    }
+
+    @Test fun aPageTellsItsScrollWhileItIsOnTheScreen() {
+        start()
+        val a = tab("a")
+        show(a)
+        val told = mutableListOf<String>()
+        a.scrolls = object : PageScrolls {
+            override fun scrolled(from: Int, offset: Int, height: Int, width: Int) { told += "$from to $offset of $height by $width" }
+            override fun pulled(mayReload: Boolean?) { told += "pulled $mayReload" }
+            override fun pullAnswered(mayReload: Boolean) { told += "answered $mayReload" }
+            override fun pageLeaves() { told += "leaves" }
+            override fun loads(isOn: Boolean) { if (isOn) told += "loads" }
+        }
+        val events = page(0).events
+        events.scrolled(5, 20, 900, 400)
+        events.pulled(null)
+        events.pullAnswered(false)
+        events.pageLeaves()
+        assertEquals(listOf("5 to 20 of 900 by 400", "pulled null", "answered false", "leaves"), told)
+        // Each command of the person, before any view has heard of it.
+        for (way in listOf<EngineTab.() -> Unit>({ load("https://c.example/") }, { reload() }, { stop() }, { goBack() })) {
+            told.clear()
+            way(a)
+            assertEquals("leaves", told.firstOrNull())
+        }
+        told.clear()
+        show(tab("b"))
+        events.scrolled(20, 30, 900, 400)
+        events.pulled(true)
+        events.pullAnswered(true)
+        events.pageLeaves()
+        assertEquals(emptyList<String>(), told, "another tab is on the screen")
     }
 
     /** The tab puts the address there itself, before the view has said a word. */
@@ -2646,6 +2710,17 @@ class EnginePoolTests {
         a.goBack()
         assertEquals("b back=true forward=true expired", a.reach)
         assertTrue(page(1).isClosed, "nothing of c goes on behind it")
+        val told = mutableListOf<Boolean>()
+        a.scrolls = object : PageScrolls {
+            override fun scrolled(from: Int, offset: Int, height: Int, width: Int) {}
+            override fun pulled(mayReload: Boolean?) {}
+            override fun pullAnswered(mayReload: Boolean) {}
+            override fun pageLeaves() {}
+            override fun loads(isOn: Boolean) { told += isOn }
+        }
+        a.reloadAtTop()
+        assertEquals(listOf(false), told, "the arrow of a pull has nothing to wait for")
+        a.scrolls = null
         a.reload()
         a.reloadFromOrigin()
         assertEquals("b back=true forward=true expired", a.reach)

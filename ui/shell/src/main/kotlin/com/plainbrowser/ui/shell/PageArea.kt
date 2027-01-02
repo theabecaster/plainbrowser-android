@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Insets
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -13,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
+import android.view.WindowInsets
 import android.widget.Space
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
@@ -25,6 +27,16 @@ import com.plainbrowser.ui.designsystem.CurveDriver
 import com.plainbrowser.ui.designsystem.Motion
 import com.plainbrowser.ui.designsystem.Paper
 import com.plainbrowser.ui.designsystem.ViewStage
+import com.plainbrowser.ui.designsystem.isUnderOldLook
+
+/** A view beside the pages that is drawn elsewhere than it stands. */
+internal interface OverPages {
+    /** The window's row from which on it is drawn. Null: it draws nothing. */
+    val drawnFrom: Int?
+
+    /** So many rows above that its soft edge reaches, which a person hardly sees. */
+    val softRows: Int
+}
 
 /**
  * Where a window's pages stand, all panes in one view: a page that went from one parent to another would show nothing for a moment. `EnginePool` puts them in and takes
@@ -35,8 +47,11 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     /** Which pane a child fills. The view's own tag and id belong to others. */
     private open class InPane(var pane: Int, var holdsKeys: Boolean = false) : LayoutParams(MATCH_PARENT, MATCH_PARENT)
 
-    /** @property isAlone nothing lies over the page, it is whole and lets nothing through */
-    private data class Seen(val place: PageRect, val isAlone: Boolean)
+    /**
+     * @property isAlone nothing lies over the page, it is whole and lets nothing through
+     * @property softRows its lowest rows, on which the bar's soft edge lies
+     */
+    private data class Seen(val place: PageRect, val isAlone: Boolean, val softRows: Int)
 
     /** @property seen as the frame after the last change has it. Null: nobody sees the page there, or it is new */
     private class OfPage(pane: Int) : InPane(pane) { var seen: Seen? = null }
@@ -80,8 +95,37 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             (state as? PageStateView)?.below = value
         }
 
+    /** So much of the pages' lower edge lies under the phone's line and the strip that brings the bar back, in pixels. A page that asks for the safe area leaves it free. */
+    var covered = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            told?.let { super.dispatchApplyWindowInsets(ofPages(it)) }
+        }
+
+    private var told: WindowInsets? = null
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        told = insets
+        return super.dispatchApplyWindowInsets(ofPages(insets))
+    }
+
+    /** WebView hands the window's insets to its page wherever it stands (measured on 149), and the page stands beside all of them but [covered]: it would leave the same room twice. */
+    private fun ofPages(insets: WindowInsets) = WindowInsets.Builder(insets)
+        .setInsets(WindowInsets.Type.statusBars(), Insets.NONE)
+        .setInsets(WindowInsets.Type.captionBar(), Insets.NONE)
+        .setInsets(WindowInsets.Type.displayCutout(), Insets.NONE)
+        .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, covered))
+        .build()
+
     /** A finger or a key reached a pane, also through its cover. */
     var touched: ((pane: Int) -> Unit)? = null
+
+    /** Every event of a finger, before a page has it. What comes back goes to the page, in its place. */
+    var finger: ((MotionEvent) -> MotionEvent)? = null
+
+    /** The page on top in the first pane. */
+    internal val shownPage: View? get() = (childCount - 1 downTo 0).map(::getChildAt).firstOrNull { it !in covers.values && (it.layoutParams as InPane).pane == 0 }
 
     /** A page has been drawn, or none comes: its cover is gone. */
     var uncovered: (() -> Unit)? = null
@@ -186,6 +230,28 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         if (isOn) viewTreeObserver.addOnPreDrawListener(beforeDrawing) else viewTreeObserver.removeOnPreDrawListener(beforeDrawing)
     }
 
+    private var hasBarMoved = false
+
+    /** It stands, and the window may still show a frame in which it moved. */
+    private var hasBarStood = false
+
+    /** Also if it comes back to where it was: the window still shows the frame before. Whoever leaves meanwhile is no page without a picture: it draws itself. */
+    fun barMoves() { hasBarMoved = true }
+
+    /** The bar has come to rest. That brings no layout of the window, and after a finger that stood still no frame either. */
+    fun standsAnew() {
+        if (!hasBarMoved && !hasChanged) return
+        if (hasBarMoved) hasBarStood = true
+        hasBarMoved = false
+        changes()
+        invalidate()
+    }
+
+    private val hasChanged: Boolean get() {
+        eachPage { view, page -> if (seen(view) != page.seen) return true }
+        return false
+    }
+
     private fun changes() {
         frames.changes()
         if (isAttachedToWindow) listen(true)
@@ -199,8 +265,6 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
 
     /** What comes over the pages or leaves them brings a layout of the window, so nothing has to say that it does. What only fades or slides brings none: [showing] finds that. */
     private val afterLayout = ViewTreeObserver.OnGlobalLayoutListener {
-        var hasChanged = false
-        eachPage { view, page -> if (seen(view) != page.seen) hasChanged = true }
         if (hasChanged) changes()
     }
 
@@ -219,6 +283,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
 
     override fun drawsAnew(page: EngineView) {
         (page.view.layoutParams as? OfPage)?.seen = null
+        hasBarStood = false
         changes()
         // There may be no other reason for a frame.
         page.view.invalidate()
@@ -230,10 +295,16 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
         val now = seen(page.view) ?: return PageShown.NotYet
         val before = (page.view.layoutParams as OfPage).seen
         // It has changed since the last frame, or without a layout, as what fades or slides does.
-        if (before != now) drawsAnew(page)
+        if (frames.hasAll) hasBarStood = false
+        val isBehindBar = hasBarMoved || hasBarStood
+        if (before == null) drawsAnew(page) else if (before != now) {
+            // It stays a page that was drawn: whoever asks again before the next frame hears the same.
+            changes()
+            page.view.invalidate()
+        }
         return when {
-            !now.isAlone || before != null && before != now -> PageShown.Apart
-            before == now && frames.isSettled -> PageShown.At(now.place)
+            !now.isAlone || before != null && (before != now || isBehindBar) -> PageShown.Apart
+            before == now && frames.isSettled -> PageShown.At(now.place, now.softRows)
             else -> PageShown.NotYet
         }
     }
@@ -242,7 +313,7 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
     private fun seen(view: View): Seen? {
         if (!view.isVisible || view.alpha == 0f || view.width == 0 || view.height == 0) return null
         val place = IntArray(2).also(view::getLocationInWindow).let { (x, y) -> PageRect(x, y, x + view.width, y + view.height) }
-        return Seen(place, isAlone = view.foreground == null && view.isWhole && !isUnder(view, place))
+        return Seen(place, isAlone = view.foreground == null && view.isWhole && !isUnder(view, place) && !view.isUnderOldLook(Rect(place.left, place.top, place.right, place.bottom)), softRows(view, place))
     }
 
     /** [View.getLocalVisibleRect] counts from the beginning of what the view scrolls. */
@@ -256,7 +327,24 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             val around = one.parent as? ViewGroup ?: return false
             for (at in around.indexOfChild(one) + 1 until around.childCount) {
                 val other = around.getChildAt(at)
-                if (!drawsNothing(other.javaClass) && other.isVisible && other.alpha > 0f && IntArray(2).also(other::getLocationInWindow).let { (x, y) -> place.meets(PageRect(x, y, x + other.width, y + other.height)) }) return true
+                if (!drawsNothing(other.javaClass) && other.isVisible && other.alpha > 0f && other.liesOver(place)) return true
+            }
+            one = around
+        }
+    }
+
+    private fun View.liesOver(place: PageRect) =
+        if (this is OverPages) drawnFrom.let { it != null && it < place.bottom } else IntArray(2).also(::getLocationInWindow).let { (x, y) -> place.meets(PageRect(x, y, x + width, y + height)) }
+
+    private fun softRows(view: View, place: PageRect): Int {
+        var most = 0
+        var one = view
+        while (true) {
+            val around = one.parent as? ViewGroup ?: return most
+            for (at in around.indexOfChild(one) + 1 until around.childCount) {
+                val other = around.getChildAt(at)
+                if (other !is OverPages || !other.isVisible || other.alpha == 0f) continue
+                other.drawnFrom?.let { most = maxOf(most, place.bottom - it + other.softRows) }
             }
             one = around
         }
@@ -313,7 +401,8 @@ class PageArea(context: Context) : ViewGroup(context), PageParent {
             val pane = if (panes.isEmpty()) 0 else panes.indexOfFirst { it.contains(event.x.toInt(), event.y.toInt()) }
             if (pane >= 0) touched?.invoke(pane)
         }
-        return super.dispatchTouchEvent(event)
+        val told = finger?.invoke(event) ?: event
+        return super.dispatchTouchEvent(told).also { if (told !== event) told.recycle() }
     }
 
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {

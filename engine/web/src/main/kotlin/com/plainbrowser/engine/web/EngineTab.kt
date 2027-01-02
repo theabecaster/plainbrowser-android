@@ -4,6 +4,7 @@ import com.plainbrowser.core.browsercore.AppLinkRedirects
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
+import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
 import com.plainbrowser.core.browsercore.PermissionSite
@@ -333,8 +334,11 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     /** The page that this tab was made for came from another app, and none has taken it: where its servers send it on to is offered too. Before its load. */
     fun offersRedirects() { redirects = state.value.address?.let { AppLinkRedirects(it, closesTab = true) } }
 
-    /** The person wants something else. */
-    private fun goesOn() { redirects = null }
+    /** The person wants something else. Its view may hear of it later, or another one. */
+    private fun goesOn() {
+        redirects = null
+        scrolls?.pageLeaves()
+    }
 
     fun load(address: String) {
         goesOn()
@@ -342,6 +346,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         pool.load(this, address, isPersons = true)
     }
     internal fun source() = pool.viewOf(this)?.source()?.run { PageSource(address, userAgent, pool.cookiesOf(this@EngineTab, cookies)) }
+
+    /** [EngineView.askFoot] of the page that is there. */
+    fun askFoot(covered: Int, then: (PageFoot) -> Unit) { pool.viewOf(this)?.askFoot(covered, then) }
 
     /** Null: it has no page to search. */
     fun find(found: (Found?) -> Unit, ended: () -> Unit): PageFind? = pool.viewOf(this)?.find(found, ended)
@@ -353,6 +360,12 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     private fun reload(isPersons: Boolean) {
         goesOn()
         pool.reload(this, isPersons = isPersons)
+    }
+
+    /** For a pull: what stands at its top stays there. All that is no page of its own address goes the way of [reload]. */
+    fun reloadAtTop() {
+        goesOn()
+        pool.reload(this, isAtTop = true)
     }
 
     internal val given = PageGrants()
@@ -520,6 +533,9 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
     }
 
     internal fun progressed(value: Double) { part.value = value }
+
+    /** Hears how its page is scrolled, while it is on the screen. */
+    var scrolls: PageScrolls? = null
 
     internal fun put(tier: Tier) {
         level.value = tier

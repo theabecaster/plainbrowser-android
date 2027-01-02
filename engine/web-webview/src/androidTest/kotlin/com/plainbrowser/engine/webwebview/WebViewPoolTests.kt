@@ -262,6 +262,20 @@ class WebViewPoolTests {
         assertEquals(listOf("1 x"), list(forward = true))
     }
 
+    /** It is the person's own Reload. Its site counts every request for that address, whatever its method. */
+    @Test fun aPullSendsTheFormOfItsPageOnceMore() = listed { site ->
+        load("a")
+        does("document.forms[0].submit()")
+        isAt("sent")
+        assertEquals("the person sent it", 1, site.count("/sent"))
+        tab.reloadAtTop()
+        until("it is sent again") { site.count("/sent") == 2 }
+        isAt("sent")
+        still()
+        assertEquals("once, and as a form", 2 to "POST", site.count("/sent") to site.last("/sent").substringBefore(' '))
+        assertEquals(listOf("-1 a"), list(forward = false))
+    }
+
     /** The answer may be there before the main thread has a turn. */
     @Test fun aFormIsKnownAsOneHoweverQuickItsAnswer() = listed {
         for (round in 1..12) {

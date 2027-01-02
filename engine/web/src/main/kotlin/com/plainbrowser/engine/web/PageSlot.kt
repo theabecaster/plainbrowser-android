@@ -422,6 +422,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             }
         }
         use = state.use
+        val hasTurned = isLoading != state.isLoading
         isLoading = state.isLoading
         // Also while the next one is on its way already.
         if (state.failure != null) hasFailed = true
@@ -433,6 +434,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         isEmpty = state.isEmpty
         if (showsPage && !state.isCovered && state.failure == null) tab.hasShown = true
         tab.follow(state, wasAsked)
+        if (hasTurned) shown()?.scrolls?.loads(isLoading)
         if (if (hasDrawn) isEmpty || state.failure?.isOverPage == false else hadSight && !hasSight) loses(tab)
         if (hasSight || hasDrawn) window?.came(tab, isLoading) else if (!isLoading && (wasAsked || hasPage)) window?.cameToNothing(tab, page)
         // However it began: asked for by Plain, again, a step in the list, or by the page itself.
@@ -451,6 +453,12 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun progressed(value: Double) {
         if (!isOver) tab?.progressed(value)
     }
+
+    override fun scrolled(from: Int, offset: Int, height: Int, width: Int) { shown()?.scrolls?.scrolled(from, offset, height, width) }
+    override fun pulled(mayReload: Boolean?) { shown()?.scrolls?.pulled(mayReload) }
+    override fun pullAnswered(mayReload: Boolean) { shown()?.scrolls?.pullAnswered(mayReload) }
+    override fun pageLeaves() { shown()?.scrolls?.pageLeaves() }
+    override fun reloadsNothing() { shown()?.scrolls?.loads(false) }
 
     override fun died() {
         if (!isOver) pool.died(this)

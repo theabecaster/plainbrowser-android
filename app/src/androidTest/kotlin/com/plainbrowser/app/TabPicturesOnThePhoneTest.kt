@@ -22,12 +22,16 @@ import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TestIsolation
 import com.plainbrowser.core.browsercore.iosText
 import com.plainbrowser.core.browsercore.tabPicturePixelsPerDp
+import com.plainbrowser.engine.web.EngineView
+import com.plainbrowser.engine.web.Later
+import com.plainbrowser.engine.web.WindowCamera
 import com.plainbrowser.ui.designsystem.R as Design
 import com.plainbrowser.ui.shell.PageArea
 import com.plainbrowser.ui.shell.R as Shell
 import com.plainbrowser.ui.tabgallery.R as Gallery
 import com.plainbrowser.ui.tabgallery.TabGalleryView
 import java.io.File
+import java.lang.reflect.Proxy
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.Base64
@@ -35,6 +39,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.math.abs
+import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -118,6 +124,33 @@ class TabPicturesOnThePhoneTest : PagesTest() {
         // As after a start of the process: from the file.
         onMain { pictures.giveBackMemory(); assertNull(pictures.cached(id)) }
         check(loaded(id)!!, web)
+    }
+
+    /** The window may answer after everybody has stopped waiting, and the picture is somebody else's memory by then. */
+    @Test fun aCopyThatComesTooLateIsNone() {
+        val _ = opens()
+        val isThere = object : Later {
+            override fun after(wait: Duration, act: () -> Unit) = Later.Cancel {}
+            override fun afterFrame(act: () -> Unit) = Later.Cancel {}
+            override fun whenIdle(act: () -> Unit) = Later.Cancel {}
+        }
+        val isOver = object : Later by isThere {
+            override fun after(wait: Duration, act: () -> Unit): Later.Cancel {
+                act()
+                return Later.Cancel {}
+            }
+        }
+        val (late, good) = onMain { WindowCamera(pictures, isOver) to WindowCamera(pictures, isThere) }
+        val (page, area) = onMain {
+            val web = first.web!!
+            (Proxy.newProxyInstance(EngineView::class.java.classLoader, arrayOf(EngineView::class.java)) { _, called, _ -> web.takeIf { called.name == "getView" } } as EngineView) to web.parent as PageArea
+        }
+        runBlocking(Dispatchers.Main) {
+            assertNull(late.capture(page, area, 200))
+            // Asked for later, so the one before has had its answer too.
+            assertNotNull(good.capture(page, area, 200))
+            assertEquals("copies: too late, in time", 0 to 1, late.copied to good.copied)
+        }
     }
 
     private val drawn get() = services.browser().camera.drawn

@@ -220,6 +220,7 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         this.maySendForm = maySendForm
         say("reloads")
     }
+    override fun reloadAtTop() = say("reloads at its top")
     /** What the list gets as it is told to settle. */
     var whenItSettles = {}
     override fun settles() {

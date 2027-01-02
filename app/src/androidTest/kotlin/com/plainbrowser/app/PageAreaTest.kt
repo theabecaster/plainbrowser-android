@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.engine.web.EngineTab
 import com.plainbrowser.engine.web.EngineView
@@ -16,6 +17,7 @@ import com.plainbrowser.engine.web.HistoryStep
 import com.plainbrowser.engine.web.PageLook
 import com.plainbrowser.engine.web.PageKept
 import com.plainbrowser.engine.web.PageParent
+import com.plainbrowser.engine.web.PageShown
 import com.plainbrowser.ui.shell.DidYouMeanView
 import com.plainbrowser.ui.shell.PageArea
 import com.plainbrowser.ui.shell.PageStateView
@@ -135,6 +137,37 @@ class PageAreaTest {
         area.panes = listOf(left, right)
         area.add(b, 1, below = false)
         assertEquals(right, b.view.place)
+    }
+
+    /** A bar that went over the page and is back where it was: the window still has the frame before, and the page is no less a page for that. */
+    @Test fun aPageThatTheBarHasLeftIsDrawnAndThenCopied() {
+        val a = onMain {
+            window.addContentView(area, ViewGroup.LayoutParams(-1, -1))
+            page().also { area.add(it, 0, below = false) }
+        }
+        fun isCopied() = eventually("the window has it") { true.takeIf { area.showing(a) is PageShown.At } }
+        isCopied()
+        onMain {
+            area.barMoves()
+            assertEquals("on its way", PageShown.Apart, area.showing(a))
+            area.standsAnew()
+            assertEquals("just back", PageShown.Apart, area.showing(a))
+        }
+        isCopied()
+        // A window that is left asks twice, with no frame between.
+        onMain {
+            a.view.run { layout(left, top, right, bottom - 40) }
+            assertEquals("another size", List(2) { PageShown.Apart }, List(2) { area.showing(a) })
+        }
+        isCopied()
+        // One that is new has nothing to show yet, whatever the bar did.
+        onMain {
+            area.barMoves()
+            area.standsAnew()
+            area.drawsAnew(a)
+            assertEquals("new", PageShown.NotYet, area.showing(a))
+        }
+        isCopied()
     }
 
     @Test fun aCoverLiesAboveEveryPage() = onMain {

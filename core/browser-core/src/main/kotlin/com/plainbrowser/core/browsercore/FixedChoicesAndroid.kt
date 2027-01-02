@@ -532,6 +532,12 @@ val FixedChoices.downloadQuestionDelay get() = hapticDownloadStartDelay
 /** Plain is AGPL-3.0, so its source is always one tap away: this app's own. */
 val FixedChoices.sourceURL get() = "https://github.com/theabecaster/plainbrowser-android"
 
+/** The arrow waits so long for the page to say whether it takes a pull, which WebView does not hand over. Then it does: a page that hangs costs a tenth of a second. */
+val FixedChoices.pullAnswerLongest get() = 100.milliseconds
+
+/** As the phone bar's side buttons fade with the page's scroll, their signs go evenly and their glass and the glow under it together keep this much until the last moment. With it they cover as much of a page as the iPhone's, measured at six places. */
+val FixedChoices.barGlassKeeps get() = 0.68
+
 /** TalkBack says how many matches there are once the count has rested this long, and not at each letter. */
 val FixedChoices.findSaidAfter get() = 1.seconds
 

@@ -46,6 +46,19 @@ class ChromeScrim(context: Context, feather: Double, inset: Double, private val 
             shapeUp()
         }
 
+    /** How much wider each glow is at its left and right than its shape, in pixels. As `GlassView.outset`, for each frame. */
+    var outset = 0
+        set(value) {
+            val by = value - field
+            if (by == 0) return
+            field = value
+            for (at in glows.indices) glows[at].first.run {
+                left -= by
+                right += by
+            }
+            invalidate()
+        }
+
     /** Private's ground in place of paper. */
     var isPrivate = context.isPrivateLook
         set(value) {
@@ -73,7 +86,10 @@ class ChromeScrim(context: Context, feather: Double, inset: Double, private val 
         glows = shapes.mapNotNull { area ->
             if (area.width() <= inset * 2 || area.height() <= inset * 2) return@mapNotNull null
             val place = Rect(area.left.roundToInt() - reach, area.top.roundToInt() - reach, area.right.roundToInt() + reach, area.bottom.roundToInt() + reach)
-            place to Glow.of(place.width() - reach * 2, place.height() - reach * 2, feather, inset, reach, color)
+            val glow = Glow.of(place.width() - reach * 2, place.height() - reach * 2, feather, inset, reach, color)
+            place.left -= outset
+            place.right += outset
+            place to glow
         }
         invalidate()
     }

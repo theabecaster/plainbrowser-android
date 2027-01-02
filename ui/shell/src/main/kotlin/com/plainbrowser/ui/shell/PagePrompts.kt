@@ -122,6 +122,7 @@ class PagePrompts(private val screen: () -> BrowserScreen, /** The window is not
         if (context.isPrivateLook) dialog.window?.decorView?.importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
         typed?.texts?.takeIf { it.size == fields.size }?.forEachIndexed { at, text -> fields[at].run { setText(text); setSelection(length()) } }
         fields.forEachIndexed { at, field -> field.imeOptions = field.imeOptions or if (at == fields.lastIndex) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT }
+        screen.isAsked()
         if (!dialog.comes()) {
             letsGo()
             typed?.texts = null

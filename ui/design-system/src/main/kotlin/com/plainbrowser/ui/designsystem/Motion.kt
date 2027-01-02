@@ -92,6 +92,9 @@ object Motion {
     /** The status bar's marks go before the top band's edge rises past them. */
     val statusItemsFade = 0.2.seconds
 
+    /** One round of the arrow over a pulled page while it loads again, at one speed. */
+    val pullTurn = 0.8.seconds
+
     // --- Tabs and pages ---
 
     /** From tab to tab by a swipe on the bar, at the finger's speed. Its overshoot stays under half a dp. */

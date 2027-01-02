@@ -15,13 +15,16 @@ class MotionTests {
     /** iOS moves these itself, so the iPhone app has no name for them. */
     private val ofTheSystem get() = setOf("sheetSwell", "sheetSwellReturn")
 
+    /** The iPhone app writes these where it uses them. */
+    private val withoutAName get() = setOf("pullTurn")
+
     /** What [Motion] holds, by name. The compiler hangs a hash on the name of a getter that gives a `Duration`. */
     private val ours: Map<String, Any> = Motion::class.java.declaredFields
         .filter { it.name != "INSTANCE" }.associate { field ->
             field.isAccessible = true
             val value = field.get(null)
             field.name to if (value is Long) (value.durationOf()) else value
-        } - ofTheSystem - setOf("sidebarStill", "sidebarFlicked", "sidePaneStill", "sidePaneFlicked") + mapOf(
+        } - ofTheSystem - withoutAName - setOf("sidebarStill", "sidebarFlicked", "sidePaneStill", "sidePaneFlicked") + mapOf(
         "sidebarSettle" to Motion.sidebarSettle(flicked = false), "sidebarSettleFlicked" to Motion.sidebarSettle(flicked = true),
         "sidePaneSettle" to Motion.sidePaneSettle(flicked = false), "sidePaneSettleFlicked" to Motion.sidePaneSettle(flicked = true),
     )

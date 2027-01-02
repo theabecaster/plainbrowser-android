@@ -33,6 +33,9 @@ class PageSizeMoment {
     /** The rest that the page is made for. */
     val rest: ChromeRest get() = inset.rest
 
+    /** A change waits for the page to be back within its range: [pageMoved] has to be told. */
+    val waits: Boolean get() = inset.pending != null
+
     /** A snap starts toward [to], or a running one turns round. */
     fun barHeading(to: ChromeRest) {
         inset.barMoved()

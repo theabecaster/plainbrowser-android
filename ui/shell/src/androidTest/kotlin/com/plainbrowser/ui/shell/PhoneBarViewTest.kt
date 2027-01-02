@@ -18,6 +18,7 @@ import com.plainbrowser.core.browsercore.BarButtonKind.Back
 import com.plainbrowser.core.browsercore.BarButtonKind.Forward
 import com.plainbrowser.core.browsercore.BarButtonKind.Messages
 import com.plainbrowser.core.browsercore.BarButtonKind.More
+import com.plainbrowser.core.browsercore.ChromeGeometry
 import com.plainbrowser.core.browsercore.ControlVisibility.Shown
 import com.plainbrowser.core.browsercore.FixedChoices
 import com.plainbrowser.core.browsercore.HistoryMenus
@@ -32,6 +33,7 @@ import com.plainbrowser.testing.phone.SteadyFrames
 import com.plainbrowser.testing.phone.StepsInTime
 import com.plainbrowser.ui.designsystem.GlassForTests
 import com.plainbrowser.ui.designsystem.Motion
+import com.plainbrowser.ui.designsystem.ProgressBarView
 import java.util.Collections
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -502,5 +504,31 @@ class PhoneBarViewTest {
         val said = "from ${columns.first() / density} to ${(columns.last() + 1) / density} of 44"
         assertEquals("$said: its middle", 22f, (columns.first() + columns.last() + 1) / 2f / density, 0.6f)
         assertEquals("$said: its width", 30.6f, columns.size / density, 1f)
+    }
+
+    /** The small pill says the whole host in its middle, whichever way the row runs, and the line of a load is as long as the pill is wide. */
+    @Test fun theSmallPillSaysItInItsMiddle() {
+        val middles = listOf(false, true).map { isMirrored ->
+            var middle = 0f
+            inRow(onPage(host = "example.com", isLoading = true), isMirrored) {
+                onMain {
+                    bar.fitSmall()
+                    bar.collapse(1.0, ChromeGeometry(700.0, 32.0, hasButtonBar = false))
+                    val pill = bar.pill
+                    val beside = 120
+                    val drawn = Bitmap.createBitmap(pill.width + 2 * beside, pill.height, Bitmap.Config.ARGB_8888)
+                    // The letters alone: every child is glass, its glow, a button or the line.
+                    for (at in 0 until pill.childCount) pill.getChildAt(at).alpha = 0f
+                    Canvas(drawn).run { translate(beside.toFloat(), 0f); pill.draw(this) }
+                    // Without the grabber at the lower edge.
+                    val inked = (0 until drawn.width).filter { x -> (drawn.height / 4 until drawn.height * 3 / 4).any { y -> Color.alpha(drawn.getPixel(x, y)) > 128 } }
+                    middle = ((inked.first() + inked.last()) / 2f - drawn.width / 2f) / density
+                    val line = (0 until pill.childCount).map(pill::getChildAt).single { it is ProgressBarView }
+                    assertTrue("it is longer than the pill between the buttons: ${line.left} to ${line.right} of ${pill.width}", line.left < 0 && line.right > pill.width)
+                }
+            }
+            middle
+        }
+        assertTrue("$middles", middles.all { abs(it) < 3 })
     }
 }

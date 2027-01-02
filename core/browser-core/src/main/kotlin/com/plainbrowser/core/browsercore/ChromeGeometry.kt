@@ -31,8 +31,12 @@ enum class ChromeRest(val progress: Double) {
  * @property safeBottom the root view's bottom inset (the navigation bar or the gesture handle), without the keyboard
  * @property hasButtonBar the bottom button bar shows under the pill
  * @property framelessEdge the bottom strip that brings the bars back while frameless; 0 otherwise
+ * @property systemButtons the height of the system's buttons at the bottom, which take every touch there ([BottomInset.tappable]): the small pill and the
+ *   strip stand above them. 0 with gestures
  */
-data class ChromeGeometry(val viewHeight: Double, val safeBottom: Double, val hasButtonBar: Boolean, val framelessEdge: Double = 0.0) {
+data class ChromeGeometry(
+    val viewHeight: Double, val safeBottom: Double, val hasButtonBar: Boolean, val framelessEdge: Double = 0.0, val systemButtons: Double = 0.0,
+) {
     /** The bottom of the resting bar: the button bar's bottom, or the pill's. */
     val restBottom: Double get() = viewHeight - swiftMax(safeBottom, edgeMargin)
 
@@ -43,7 +47,11 @@ data class ChromeGeometry(val viewHeight: Double, val safeBottom: Double, val ha
     val expandedTop: Double get() = pillRestBottom - pillHeight
 
     /** The bottom of the collapsed pill: low over the gesture handle. */
-    val collapsedBottom: Double get() = if (safeBottom > 0) viewHeight - collapsedLiftOverIndicator else restBottom
+    val collapsedBottom: Double get() = when {
+        systemButtons > 0 -> viewHeight - systemButtons - edgeMargin
+        safeBottom > 0 -> viewHeight - collapsedLiftOverIndicator
+        else -> restBottom
+    }
 
     val collapsedTop: Double get() = collapsedBottom - pillHeight * compactScale
 
@@ -51,7 +59,7 @@ data class ChromeGeometry(val viewHeight: Double, val safeBottom: Double, val ha
      * The top of the strip a hidden bar leaves along the bottom edge, where a tap brings the bar back. The page scrolls under it, and the page's
      * inset covers only it.
      */
-    val hiddenTop: Double get() = viewHeight - swiftMax(safeBottom, swiftMax(revealEdgeMinimum, framelessEdge))
+    val hiddenTop: Double get() = viewHeight - swiftMax(safeBottom, systemButtons + swiftMax(revealEdgeMinimum, framelessEdge))
 
     /** How far the small pill sinks to be off the screen. */
     val pillSink: Double get() = viewHeight - collapsedTop + hiddenClearance
@@ -129,6 +137,13 @@ data class ChromeGeometry(val viewHeight: Double, val safeBottom: Double, val ha
 
         /** The phone bar's capsules' opacity. */
         fun phoneBarCapsulesAlpha(progress: Double): Double = swiftMax(0.0, 1 - progress / phoneBarCapsulesGone)
+
+        /** How much of their glass is there while they have that opacity. The glow under it fades with them and covers its part of the page: the glass has the rest. */
+        fun phoneBarGlassAlpha(alpha: Double): Double {
+            if (alpha <= 0) return 0.0
+            val open = (1 - FixedChoices.barGlassKeeps) * (1 - alpha)
+            return 1 - open / (1 - FixedChoices.chromeGlowOpacity.dark * alpha)
+        }
 
         /**
          * How far the phone bar's small pill has widened at collapse [progress], with the finger: 0 while the capsules show, then to 1 (the whole

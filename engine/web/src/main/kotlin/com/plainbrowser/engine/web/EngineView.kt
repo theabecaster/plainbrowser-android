@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 import android.content.Context
 import android.view.View
 import com.plainbrowser.core.browsercore.PageCookies
+import com.plainbrowser.core.browsercore.PageFoot
 import com.plainbrowser.core.browsercore.PressedElement
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.http.ClientGroup
@@ -56,6 +57,9 @@ interface EngineView {
     fun stop()
     /** @param maySendForm the person's own Reload: the form of the page goes out once more. Without it such a page stays as it is */
     fun reload(maySendForm: Boolean = true)
+
+    /** The page that is there, asked for anew and seen from its top: [reload] goes to the place that the engine has kept. */
+    fun reloadAtTop() = reload()
     fun goBack()
     fun goForward()
 
@@ -79,6 +83,9 @@ interface EngineView {
 
     /** Says [EngineViewEvents.placed] once the page has answered, and [then]. Neither may ever come. */
     fun askPlace(then: () -> Unit)
+
+    /** What the page has fixed in the lowest [covered] pixels of the view. [then] may never come. */
+    fun askFoot(covered: Int, then: (PageFoot) -> Unit) {}
 
     /** What a request of its page has with it. Null without a page. */
     fun source(): PageSource? = null
@@ -136,6 +143,25 @@ interface EngineViewEvents {
 
     /** From 0 to 1, and never back within one load. */
     fun progressed(value: Double)
+
+    /** The page itself went [from] there to [offset] of its [height] and is [width] wide, in pixels as it is drawn. Once in a frame at most, and never for a box inside it. */
+    fun scrolled(from: Int, offset: Int, height: Int, width: Int) {}
+
+    /**
+     * The page is at its top, and something would take it further up: a finger that nobody in the page has used, or the end of a flick. Once for each step.
+     *
+     * @param mayReload false: the page says that nothing happens beyond its edge (`overscroll-behavior: none`). Null: it is asked now.
+     */
+    fun pulled(mayReload: Boolean?) {}
+
+    /** What the page that was asked says. It may never come. */
+    fun pullAnswered(mayReload: Boolean) {}
+
+    /** A command for another page, or for this one anew, or a navigation to another document begins or ends. Nothing that was asked before is answered after it. */
+    fun pageLeaves() {}
+
+    /** A reload that would send a form again was asked for, and nothing loads. */
+    fun reloadsNothing() {}
 
     /**
      * The [PageRules] stopped the page at [address], and the state says so next.
