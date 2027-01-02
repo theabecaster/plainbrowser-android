@@ -253,7 +253,7 @@ class WebViewPage internal constructor(
         rules, MainLater(), beside = { scope.launch(ASKING) { it() } }, main = { scope.launch(Dispatchers.Main) { it() } },
         object : PageDecisions.Page {
             override fun cover(isOn: Boolean) = this@WebViewPage.cover(isOn)
-            override fun stopLoading() = web.stopLoading()
+            override fun stopLoading() = engineStops()
             override fun sendsNothing() = forms.drop()
             override fun allowed() = tell()
             override fun judged(stays: Boolean?) = trackers.judged(stays)
@@ -282,7 +282,7 @@ class WebViewPage internal constructor(
     )
 
     private val tries: HttpsTry<Navigation> = HttpsTry<Navigation>(secure, MainLater(), object : HttpsTry.Page {
-        override fun stopLoading() = web.stopLoading()
+        override fun stopLoading() = engineStops()
 
         /** Until the page is there it counts as one load, the try too: nothing is told of the engine's error page, and a cover lies over it. */
         override fun fallBack(address: String, way: HttpsTry.Way, isByApp: Boolean) {
@@ -614,6 +614,8 @@ class WebViewPage internal constructor(
         way.over()
         failures.command()
         refresh.over()
+        maySendAgain = false
+        sendsAgain = false
     }
 
     /** Every command but a load of an address and a stop. A load that still waits, for its rule or for the engine, is off, and nothing would end it. */
@@ -716,7 +718,7 @@ class WebViewPage internal constructor(
         isNewest()
         isAhead = false
         decisions.stop()
-        web.stopLoading()
+        engineStops()
         loads.stopped()
         val _ = showsErrorPage()
         tell()
@@ -724,19 +726,37 @@ class WebViewPage internal constructor(
 
     override fun settles() { if (isErrorUntold) stop() }
 
+    private fun engineStops() {
+        web.stopLoading()
+        loads.engineStops()
+    }
+
     /** It failed without an entry, and the engine's reload would ask for the one that is there. Only the engine's list knows that one: nothing is told of the error page of a try over https. */
     private fun isOfAnother(failure: PageFailure) = failure.isOverPage || hasNoPage && failure.address != web.copyBackForwardList().currentItem?.url
 
-    override fun reload() {
-        failures.shown?.let { if (isOfAnother(it)) return load(it.address) }
-        isNewestMove()
-        loadsAnew()
-    }
+    /**
+     * The person has asked for a Reload, which sends the form of the page once more (docs/plan/02, 2.18). The engine asks later, and before it begins: the next command, or the
+     * next load that begins, ends it.
+     */
+    private var maySendAgain = false
 
-    private fun loadsAnew() {
+    /** The form goes out again, by the next load that begins. */
+    private var sendsAgain = false
+    private var sentAgain: Navigation? = null
+
+    /** Where the page failed there is no answer to a form that could come again. */
+    private fun reloads(mayBeForm: Boolean) {
         leads()
+        maySendAgain = mayBeForm
         loads.addressOfPage?.let { way.asked(it, isApps = true) }
         web.reload()
+    }
+
+    override fun reload(maySendForm: Boolean) {
+        val failure = failures.shown
+        if (failure != null && isOfAnother(failure)) return load(failure.address)
+        isNewestMove()
+        reloads(mayBeForm = maySendForm && failure == null)
     }
 
     override fun goBack() {
@@ -814,10 +834,11 @@ class WebViewPage internal constructor(
 
     /** WebView has no reload from the origin. What comes is kept again, and the files of other sites stay. */
     override fun reloadFromOrigin() {
-        failures.shown?.let { if (isOfAnother(it)) return loadFromOrigin(it.address) }
+        val failure = failures.shown
+        if (failure != null && isOfAnother(failure)) return loadFromOrigin(failure.address)
         isNewestMove()
         wantNothingFromTheCache()
-        loadsAnew()
+        reloads(mayBeForm = failure == null)
     }
 
     /** Pictures and scripts that the page before still had in memory would be taken from there, past the mode. This empties memory alone, for the whole app. */
@@ -953,11 +974,14 @@ class WebViewPage internal constructor(
                 if (isCommand) way.over()
                 return
             }
+            maySendAgain = false
+            if (sendsAgain) sentAgain = navigation
+            sendsAgain = false
             // It was for that load alone, also if none of Plain's scripts ran there. A try over https and what comes in its place are one.
             if (isKeptsPageIn || !isByApp) keptIsOver()
             leading.started(navigation, navigation.url, isByApp)
             way.started(navigation, navigation.url, isPages = navigation.wasInitiatedByPage() || navigation.isHistory)
-            sent.started(navigation, navigation.url, isExplained = isByApp || navigation.isHistory || navigation.isReload || leading.isOwn(navigation))
+            sent.started(navigation, navigation.url, isExplained = sentAgain !== navigation && (isByApp || navigation.isHistory || navigation.isReload || leading.isOwn(navigation)))
             underWay += navigation
             answers.started(navigation, navigation.url, isReturn = navigation.isHistory)
             failures.started(navigation)
@@ -978,6 +1002,7 @@ class WebViewPage internal constructor(
         override fun onNavigationCompleted(navigation: Navigation) {
             underWay -= navigation
             val isForm = answers.ended(navigation)
+            if (sentAgain === navigation) sentAgain = null
             // Before a try goes on, which begins the next one.
             leading.ended(navigation)
             if (!navigation.isSameDocument) {
@@ -1018,7 +1043,7 @@ class WebViewPage internal constructor(
                 if (isAnother || !navigation.isSameDocument) arrival++
                 events.listed(
                     history.listed, list.currentIndex, isAnother = !navigation.isSameDocument, isAsked = loads.isAsked(navigation),
-                    isForm = if (navigation.isSameDocument || navigation.isHistory || navigation.isReload) null else isForm, hasFailed = navigation.didCommitErrorPage(), if (isNews) navigation else EngineViewEvents.LATE,
+                    isForm = if (navigation.isSameDocument || navigation.isHistory) null else if (navigation.isReload) true.takeIf { isForm } else isForm, hasFailed = navigation.didCommitErrorPage(), if (isNews) navigation else EngineViewEvents.LATE, document = navigation.page,
                 )
                 visits.came(history.here, navigation.url, isAnother && !navigation.isReload, isInside = navigation.isSameDocument, loads.isLoading, hasFailed = navigation.didCommitErrorPage())
             }
@@ -1063,6 +1088,7 @@ class WebViewPage internal constructor(
         override fun onPageDeleted(page: Page) {
             loads.gone(page)
             trackers.gone(page)
+            events.documentHasGone(page)
         }
     }
 
@@ -1176,8 +1202,16 @@ class WebViewPage internal constructor(
             return if (stops) refused(asked) else null
         }
 
-        /** WebView's own answer, given here to hear of it: a form is not sent again unasked (docs/plan/02, 2.18). */
+        /** A form is not sent again unasked (docs/plan/02, 2.18). */
         override fun onFormResubmission(view: WebView, dontResend: Message, resend: Message) {
+            if (maySendAgain) {
+                maySendAgain = false
+                sendsAgain = true
+                // A file that answers it was not asked for by its address.
+                way.over()
+                // Here and now: a Stop that comes before a message that waits would be passed by.
+                return resend.target.dispatchMessage(resend)
+            }
             refresh.over()
             way.over()
             dontResend.sendToTarget()

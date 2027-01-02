@@ -14,6 +14,12 @@ class PageLoads<N : Any, P : Any> {
     /** It is tried in another way, and the engine has not begun with that. */
     private var handedOn: N? = null
     private val settled = HashSet<N>()
+
+    /** Those that a Stop ended and the engine has not. It may have the page of one in hand already: that one comes, and nobody says that it is whole. */
+    private val stopped = HashSet<N>()
+
+    /** Those that nothing waits for any more, and nobody has told the engine to end them. */
+    private val passed = HashSet<N>()
     private var isRead = true
 
     /** Those that live, on the screen or asleep in the engine's cache for Back, and have everything on them. The engine says it once, not again when such a page comes back. */
@@ -92,6 +98,7 @@ class PageLoads<N : Any, P : Any> {
     fun committed(navigation: N, address: String, page: P?) {
         committed = address
         this.page = page
+        if (page != null && navigation in stopped) read += page
         isRead = page == null || page in read
         ended(navigation)
     }
@@ -99,6 +106,8 @@ class PageLoads<N : Any, P : Any> {
     /** It came to a page, or to nothing: a download, an answer without a page, another load in its place. What was asked for since stays. */
     fun ended(navigation: N) {
         going -= navigation
+        stopped -= navigation
+        passed -= navigation
         if (navigation === own) {
             own = null
             wanted = null
@@ -128,12 +137,19 @@ class PageLoads<N : Any, P : Any> {
     /** It will not come back. */
     fun gone(page: P) { read -= page }
 
+    /** The engine was told to end what it has begun. */
+    fun engineStops() {
+        stopped += going + passed
+        passed.clear()
+    }
+
     fun stopped() {
         isOpening = false
         wanted = null
         isAwaited = false
         own = null
         handedOn = null
+        passed += going - stopped
         going.clear()
         page?.let(::read)
         isRead = true

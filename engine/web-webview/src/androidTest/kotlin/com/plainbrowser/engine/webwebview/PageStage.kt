@@ -148,7 +148,13 @@ internal class Told : EngineViewEvents {
     /** What was told of the end of each navigation that begins another page or has ended: one word, or it is counted twice. */
     val ends = LinkedHashMap<Any, List<String>>()
     private fun ends(navigation: Any?, how: String) { if (navigation != null && navigation !== EngineViewEvents.LATE) ends[navigation] = ends[navigation].orEmpty() + how }
-    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?) = ends(navigation, "a page")
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?, document: Any?) {
+        if (isAnother) answersForm = isForm
+        ends(navigation, "a page")
+    }
+
+    /** What was said last of a page that came: whether it answers a form. */
+    var answersForm: Boolean? = null
     override fun cameToNothing(navigation: Any?) = ends(navigation, "nothing")
 
     /** Whether an address may be asked for in the clear once https has failed. */

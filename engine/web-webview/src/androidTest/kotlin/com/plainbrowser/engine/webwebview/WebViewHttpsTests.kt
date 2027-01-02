@@ -202,7 +202,7 @@ class WebViewHttpsTests {
         until("the page before is a stopped one: ${told.now}") { told.now.run { !isLoading && address == servers.address("listed") && failure?.isOverPage == false } }
         page.load(servers.address("blocked"))
         until("what comes instead is stopped there too: ${told.now}") { servers.plain.count("/blocked") == 1 && told.now.run { !isLoading && address == servers.address("listed") && failure != null } }
-        for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+        for (way in listOf<() -> Unit>({ page.reload() }, page::reloadFromOrigin)) {
             val before = told.now.failure?.number
             way()
             until("it is asked for again: ${told.now}") { told.now.run { !isLoading && failure != null && failure?.number != before } }
@@ -213,8 +213,8 @@ class WebViewHttpsTests {
         end(page)
     }
 
-    /** A page that answered a form, or failed to, is not asked for again. Of one that the rules refused the address is, and nobody who led there hears of it. */
-    @Test fun aReloadAfterAFormAsksOnlyForWhatTheRulesRefused() {
+    /** A page that answered a form sends it again, and one that failed to is not asked for. Of one that the rules refused the address is, and nobody who led there hears of it. */
+    @Test fun aReloadAfterAFormAsksForTheAnswerOrForWhatTheRulesRefused() {
         val isListed = AtomicBoolean(true)
         val rules = object : PageRules {
             override val hasAny = true
@@ -233,10 +233,10 @@ class WebViewHttpsTests {
                     val page = sends(path, told)
                     until("$path: it has ended: ${told.now}") { told.now.run { !isLoading && address == at(path) && (failure != null) == (path == "broken") } }
                     val asked = site.count("/$path")
-                    for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+                    for ((round, way) in listOf<() -> Unit>({ page.reload() }, page::reloadFromOrigin).withIndex()) {
                         way()
                         still()
-                        assertEquals("$path: nothing more is asked for", "POST" to asked, site.last("/$path").substringBefore(' ') to site.count("/$path"))
+                        assertEquals("$path: how often it is asked for", "POST" to asked + if (path == "answered") round + 1 else 0, site.last("/$path").substringBefore(' ') to site.count("/$path"))
                     }
                     end(page)
                 }
@@ -244,7 +244,7 @@ class WebViewHttpsTests {
                 val page = sends("on", told)
                 until("it is refused where it was sent on to") { told.now.run { !isLoading && failure?.address == at("listed") && failure?.reason == LoadFailure.BlockedByPlain } }
                 val asked = site.count("/listed")
-                for (way in listOf<() -> Unit>(page::reload, page::reloadFromOrigin)) {
+                for (way in listOf<() -> Unit>({ page.reload() }, page::reloadFromOrigin)) {
                     val before = told.now.failure?.number
                     way()
                     until("it is refused again") { told.now.run { !isLoading && failure?.address == at("listed") && failure?.number != before } }

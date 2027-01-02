@@ -757,6 +757,34 @@
     "es": "Visitar de todos modos"
    },
    "reason": "A bad certificate shows the error page alone: WebView cannot prove that the page itself failed, and there is no way past it (plan 02, WE-021)"
+  },
+  "Send the form again?": {
+   "ios": {
+    "en": "Send the form again?",
+    "es": "¿Enviar el formulario de nuevo?"
+   },
+   "reason": "Plain keeps nothing of a form to send once its page has gone: such a page has expired, and Reload of one that is there sends its form without a question (plan 02, 2.18)"
+  },
+  "This page came from a form, and loading it sends what you entered again.": {
+   "ios": {
+    "en": "This page came from a form, and loading it sends what you entered again.",
+    "es": "Esta página viene de un formulario y, si la cargas, se volverá a enviar lo que escribiste."
+   },
+   "reason": "Plain keeps nothing of a form to send once its page has gone: such a page has expired, and Reload of one that is there sends its form without a question (plan 02, 2.18)"
+  },
+  "Don't Send": {
+   "ios": {
+    "en": "Don't Send",
+    "es": "No enviar"
+   },
+   "reason": "Plain keeps nothing of a form to send once its page has gone: such a page has expired, and Reload of one that is there sends its form without a question (plan 02, 2.18)"
+  },
+  "Reload to send the form again.": {
+   "ios": {
+    "en": "Reload to send the form again.",
+    "es": "Vuelve a cargar para enviar el formulario de nuevo."
+   },
+   "reason": "Plain keeps nothing of a form to send once its page has gone: such a page has expired, and Reload of one that is there sends its form without a question (plan 02, 2.18)"
   }
  },
  "Apple's own": {

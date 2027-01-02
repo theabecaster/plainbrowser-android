@@ -119,6 +119,7 @@
   "tabStateFileLimit": "iOS has the file's memory from the system, page by page. Here the whole file is one array in the app's own memory.",
   "tabStateReadLimit": "The Keystore, another process, opens the file, and may not answer.",
   "freshFormTime": "WebKit knows which page answered a form. Here the request says it, and the engine does not say of which load that was.",
+  "lostPermissionWait": "WebKit takes the camera back from a page that stays. WebView takes nothing back, so the page has to go.",
   "pagePlaceWait": "WebKit gives the state of a tab at once. Here its page is asked, and may be busy.",
   "freshStartWait": "iOS brings its engine. Here it is another app, and one that did not start gets a second try only in a new process.",
   "tapWindow": "The same second as on iOS, where the number is in EngineChoices, which is not in the table of choices.",

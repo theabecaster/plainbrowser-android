@@ -24,11 +24,14 @@ import com.plainbrowser.platform.strings.R as Words
 import com.plainbrowser.testing.phone.PhoneSettings
 import com.plainbrowser.ui.designsystem.Haptics
 import com.plainbrowser.ui.shell.R as Shell
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.Socket
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.util.Base64
+import java.util.Collections
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import kotlin.concurrent.thread
@@ -83,6 +86,54 @@ class FailedLoadsOnThePhoneTest : PagesTest() {
         } finally {
             onMain(stop)
         }
+    }
+
+    /** Takes each request down, and ends the connection without a word until [answers]. */
+    private inner class SilentSite : AutoCloseable {
+        private val socket = ServerSocket(port, 50, InetAddress.getByName("127.0.0.1"))
+        val asked: MutableList<String> = Collections.synchronizedList(ArrayList<String>())
+        @Volatile var answers = false
+
+        init {
+            thread(isDaemon = true) {
+                while (!socket.isClosed) {
+                    val connection = try { socket.accept() } catch (_: IOException) { break }
+                    // The engine may open one that it says nothing on.
+                    thread(isDaemon = true) { try { connection.use(::hears) } catch (_: IOException) { /* it went away */ } }
+                }
+            }
+        }
+
+        private fun hears(connection: Socket) {
+            val lines = connection.getInputStream().bufferedReader()
+            val line = lines.readLine() ?: return
+            while (!lines.readLine().isNullOrEmpty()) Unit
+            if (line.split(' ')[1] == "/") asked += line.substringBefore(' ')
+            if (!answers) return
+            val body = Base64.getDecoder().decode(page("ibis").substringAfter("base64,"))
+            connection.getOutputStream().run {
+                write("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                write(body)
+                flush()
+            }
+        }
+
+        override fun close() = socket.close()
+    }
+
+    /** There is no answer to it that could come again: its address is asked for, without the form. */
+    @Test fun aFormThatGotNoAnswerIsNotSentAgain() = SilentSite().use { site ->
+        val sends = "const played = () => 0; onclick = () => { const f = document.createElement('form'); f.method = 'post'; f.action = '$address'; document.body.append(f); f.submit(); };"
+        val id = first.open("heron", sends)
+        first.tapPage()
+        eventually("it has failed", { "$sentence ${site.asked}" }) { true.takeIf { sentence != null && !tab(id).state.value.isLoading } }
+        assertEquals("the person sent it", listOf("POST"), site.asked.toList())
+        site.answers = true
+        tryAgain()
+        eventually("ibis speaks", { "$sentence ${site.asked}" }) { said(id)?.takeIf { it.name == "ibis" } }
+        says("nothing stands over it", null)
+        ticks("it goes on", id)
+        assertEquals("once more, without the form", listOf("POST", "GET"), site.asked.toList())
     }
 
     // --- A page that did not come from the field, in a window that may have it open ---

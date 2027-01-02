@@ -9,6 +9,7 @@ import com.plainbrowser.platform.android.AccessState.*
 import com.plainbrowser.platform.android.SystemFeature
 import com.plainbrowser.platform.android.SystemFeature.*
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,8 @@ import org.junit.jupiter.api.Test
 class SitePermissionsTests {
     private val engine = FakeEngine()
     private val shell = FakeShell()
-    private val pool = EnginePool(engine, FakeTime(), shell, FakeProfiles().gate)
+    private val time = FakeTime()
+    private val pool = EnginePool(engine, time, shell, FakeProfiles().gate)
     private val window = pool.window(FakeWindow("A", engine.said))
     private val tab = pool.makeTab(address = SITE)
 
@@ -840,6 +842,346 @@ class SitePermissionsTests {
         shell.permissions.choose(false, Camera, "https://b.com", tab)
         assertTrue(engine.heard().none { "reloads" in it }, "neither for a yes nor for a site that has gone")
         assertEquals(3, changes.size)
+    }
+
+    /** The engine takes nothing back from a page, and another load would send its form again. */
+    @Test fun aFormsPageThatLosesWhatItWasGivenHasExpired() {
+        val form = "$SITE/form"
+        wants(Camera)
+        says(true)
+        page.goesTo(form, isForm = true)
+        engine.heard()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        assertEquals(emptyList<String>(), engine.heard(), "only the page before had it")
+        shell.permissions.choose(true, Camera, SITE, tab)
+        wants(Camera)
+        assertEquals(listOf(true, true), got())
+        engine.heard()
+        shell.permissions.choose(false, Microphone, SITE, tab)
+        assertEquals(emptyList<String>(), engine.heard(), "it never had that")
+        assertFalse(tab.state.value.isExpired)
+        shell.permissions.choose(false, Camera, SITE, tab)
+        assertTrue(tab.state.value.run { isExpired && canGoBack && address == form }, "${tab.state.value}")
+        assertTrue(page.isClosed)
+        assertTrue(engine.heard().none { "loads" in it }, "nothing is asked for")
+    }
+
+    private fun withCamera(isForm: Boolean): Pair<EngineTab, FakePage> {
+        val tab = pool.makeTab(address = SITE).also { window.show(listOf(it)) }
+        val page = engine.pages.last()
+        page.comes()
+        if (isForm) page.goesTo("$SITE/form", isForm = true)
+        shell.permissions.choose(true, Camera, SITE, tab)
+        wants(Camera, of = page)
+        assertEquals(listOf(true), got())
+        return tab to page
+    }
+
+    /** What Plain asked for by its address loses nothing by being asked for once more. */
+    @Test fun whatIsTakenBackUnderALoadOfPlainsEndsAtOnce() {
+        for (to in listOf("https://b.com/", "$SITE/next")) for (isForm in listOf(false, true)) for (hasFailed in listOf(false, true)) {
+            val (tab, page) = withCamera(isForm)
+            tab.load(to)
+            if (hasFailed) page.fails(PageFailure(to, LoadFailure.NotFound, isOverPage = true, number = 1))
+            engine.heard()
+            shell.permissions.choose(false, Camera, SITE, tab)
+            val what = "$to, a form $isForm, failed $hasFailed"
+            assertTrue(page.isClosed, what)
+            val next = engine.pages.last()
+            assertEquals(listOf("${next.name} loads $to"), engine.heard().filter { "loads" in it }, what)
+            assertEquals(to to true, tab.state.value.run { address to isLoading }, what)
+            next.comes()
+            time.pass(10.seconds)
+            time.frameEnds()
+            assertEquals(Triple(to, false, true), tab.state.value.run { Triple(address, isExpired, canGoBack) }, what)
+            pool.close(tab)
+        }
+    }
+
+    /** It may be a form that is being sent, and ends with its page. So that page gets a moment. */
+    @Test fun whatIsTakenBackUnderALoadOfThePageWaitsForIt() {
+        for (end in listOf("the next page", "nothing", "a failure", "a stop", "no end")) for (isForm in listOf(false, true)) {
+            val (tab, page) = withCamera(isForm)
+            page.begins()
+            engine.heard()
+            val what = "$end, a form $isForm"
+            shell.permissions.choose(false, Camera, SITE, tab)
+            time.frameEnds()
+            time.pass(4.seconds)
+            assertEquals(emptyList<String>(), engine.heard(), "$what: the load goes on")
+            when (end) {
+                "the next page" -> page.goesTo("https://b.com/")
+                "nothing" -> page.comesToNothing()
+                "a failure" -> page.fails(PageFailure("https://b.com/", LoadFailure.NotFound, isOverPage = true, number = 1))
+                "a stop" -> tab.stop()
+                else -> time.pass(1.seconds)
+            }
+            time.frameEnds()
+            val loads = engine.heard().filter { "loads" in it }
+            when {
+                end == "the next page" -> assertEquals(emptyList<String>() to "https://b.com/", loads to tab.state.value.address, what)
+                isForm -> assertEquals(Triple(true, "$SITE/form", 0), tab.state.value.run { Triple(isExpired, address, loads.size) }, what)
+                else -> {
+                    assertTrue(page.isClosed, "$what: nothing may keep the camera, however slow the next one is")
+                    assertEquals(listOf("${engine.pages.last().name} loads $SITE"), loads, what)
+                }
+            }
+            time.pass(10.seconds)
+            time.frameEnds()
+            assertEquals(emptyList<String>(), engine.heard().filter { "loads" in it }, "$what: and once")
+            pool.close(tab)
+        }
+    }
+
+    /** It loads anew in its view. A server that is slow, or has no page, does not leave it the camera. */
+    @Test fun anOrdinaryPageKeepsNothingUntilItsServerAnswers() {
+        for (end in listOf("the page", "nothing", "no end")) {
+            val (tab, page) = withCamera(isForm = false)
+            engine.heard()
+            shell.permissions.choose(false, Camera, SITE, tab)
+            time.frameEnds()
+            page.begins(isReload = true, isByPage = false)
+            time.frameEnds()
+            assertEquals(listOf("${page.name} reloads"), engine.heard().filter { "loads" in it }, end)
+            when (end) {
+                "the page" -> page.isAt(0)
+                "nothing" -> page.comesToNothing()
+                else -> Unit
+            }
+            time.frameEnds()
+            time.pass(5.seconds)
+            time.frameEnds()
+            assertEquals(end != "the page", page.isClosed, end)
+            // The warm page took the load, and the next one is made since.
+            assertEquals(if (end == "the page") emptyList() else listOf("loads $SITE"), engine.heard().filter { "loads" in it }.map { it.substringAfter("${it.split(' ')[1]} ") }, end)
+            pool.close(tab)
+        }
+    }
+
+    /** What was taken back belongs to the document that had it, and to no later one. */
+    @Test fun theNextPageOwesNothingForTheOneBefore() {
+        for (isAllowedAgain in listOf(true, false)) {
+            val (tab, page) = withCamera(isForm = true)
+            page.begins()
+            shell.permissions.choose(false, Camera, SITE, tab)
+            time.pass(1.seconds)
+            page.goesTo("$SITE/next", isForm = true)
+            if (isAllowedAgain) {
+                shell.permissions.choose(true, Camera, SITE, tab)
+                wants(Camera, of = page)
+                assertEquals(listOf(true), got())
+            }
+            time.pass(10.seconds)
+            time.frameEnds()
+            assertEquals(false to "$SITE/next", tab.state.value.run { isExpired to address }, "allowed again $isAllowedAgain")
+            tab.goBack()
+            page.isAt(1)
+            time.frameEnds()
+            assertEquals(!isAllowedAgain to "$SITE/form", tab.state.value.run { isExpired to address }, "the one before, allowed again $isAllowedAgain")
+            pool.close(tab)
+        }
+    }
+
+    /** The person has gone on meanwhile, to a server that is slow. */
+    @Test fun whatIsAskedForSinceIsStillWanted() {
+        val (tab, page) = withCamera(isForm = true)
+        page.begins()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        tab.load("https://b.com/")
+        engine.heard()
+        time.pass(5.seconds)
+        time.frameEnds()
+        assertTrue(page.isClosed)
+        assertEquals(listOf("${engine.pages.last().name} loads https://b.com/"), engine.heard().filter { "loads" in it })
+        assertEquals("https://b.com/", tab.state.value.address)
+    }
+
+    @Test fun aPageThatComesRightAfterOneThatHasToGoStays() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Location)
+        says(true)
+        page.goesTo("$SITE/next")
+        shell.permissions.choose(false, Location, SITE, tab)
+        tab.goBack()
+        page.isAt(1)
+        page.goesTo("https://b.com/")
+        time.frameEnds()
+        assertEquals(false to "https://b.com/", tab.state.value.run { isExpired to address })
+        assertFalse(page.isClosed)
+    }
+
+    /** Taken back while another page of the site is there, and the engine brings it back as it was. */
+    @Test fun aPageThatComesBackWithWhatItLostGoes() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Location)
+        says(true)
+        page.goesTo("$SITE/next")
+        shell.permissions.choose(false, Location, SITE, tab)
+        tab.goBack()
+        page.isAt(1)
+        time.frameEnds()
+        assertTrue(tab.state.value.run { isExpired && address == "$SITE/form" }, "${tab.state.value}")
+    }
+
+    /** The engine made it anew out of what it had stored: no document of before is there. */
+    @Test fun aPageThatIsMadeAnewForBackHasNothing() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Location)
+        says(true)
+        page.goesTo("$SITE/next")
+        shell.permissions.choose(false, Location, SITE, tab)
+        page.keepsPages = false
+        tab.goBack()
+        page.isAt(1)
+        time.frameEnds()
+        assertFalse(tab.state.value.isExpired)
+    }
+
+    /** `history.pushState`: two places of the list, one document. */
+    @Test fun aPageThatComesBackAtAnotherOfItsPlacesGoesToo() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Location)
+        says(true)
+        page.pushes("$SITE/form#more")
+        page.goesTo("$SITE/next")
+        shell.permissions.choose(false, Location, SITE, tab)
+        page.sharesPlace(1, 2)
+        page.isAt(1)
+        time.frameEnds()
+        assertTrue(tab.state.value.isExpired, "${tab.state.value}")
+    }
+
+    @Test fun whatIsAllowedAgainInTimeStays() {
+        for (isBack in listOf(false, true)) {
+            val (tab, page) = withCamera(isForm = true)
+            if (isBack) page.goesTo("$SITE/next") else page.begins()
+            shell.permissions.choose(false, Camera, SITE, tab)
+            shell.permissions.choose(true, Camera, SITE, tab)
+            if (isBack) page.isAt(1) else page.comesToNothing()
+            time.pass(10.seconds)
+            time.frameEnds()
+            assertEquals(false to "$SITE/form", tab.state.value.run { isExpired to address }, "back $isBack")
+            pool.close(tab)
+        }
+    }
+
+    /** Allowed again over another tab, and given to the page anew. */
+    @Test fun whatIsGivenAgainInTimeStays() {
+        for (isGiven in listOf(true, false)) {
+            val (tab, page) = withCamera(isForm = true)
+            page.begins()
+            shell.permissions.choose(false, Camera, SITE, tab)
+            shell.permissions.choose(true, Camera, SITE, this.tab)
+            got()
+            if (isGiven) {
+                wants(Camera, of = page)
+                assertEquals(listOf(true), got())
+            }
+            time.pass(5.seconds)
+            assertEquals(!isGiven, page.isClosed, "given $isGiven")
+            pool.close(tab)
+        }
+    }
+
+    /** The person's own Reload is its way out, also before the engine has begun with it. */
+    @Test fun aFormThatIsToBeSentAgainIsWaitedFor() {
+        val (tab, page) = withCamera(isForm = true)
+        tab.reload()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        time.frameEnds()
+        assertFalse(page.isClosed)
+        page.isAt(1)
+        time.pass(5.seconds)
+        time.frameEnds()
+        assertEquals(false to false, page.isClosed to tab.state.value.isExpired)
+    }
+
+    @Test fun aPageOfAnotherSiteIsNotLoadedAnew() {
+        val (tab, page) = withCamera(isForm = false)
+        page.goesTo("https://b.com/")
+        engine.heard()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        time.pass(5.seconds)
+        time.frameEnds()
+        assertEquals(emptyList<String>(), engine.heard().filter { "loads" in it || "closes" in it })
+    }
+
+    /** The wait of the first no ends with the yes. */
+    @Test fun aSecondNoHasAWaitOfItsOwn() {
+        val (tab, page) = withCamera(isForm = true)
+        page.begins()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        time.pass(2.seconds)
+        shell.permissions.choose(true, Camera, SITE, tab)
+        time.pass(2.seconds)
+        shell.permissions.choose(false, Camera, SITE, tab)
+        time.pass(4.seconds)
+        assertFalse(page.isClosed, "the form may be answered yet")
+        time.pass(1.seconds)
+        assertTrue(page.isClosed)
+    }
+
+    /** It leads on at once, to a server that says nothing. */
+    @Test fun aPageThatComesBackAndLeadsOnGetsNoMoreThanItsWait() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Location)
+        says(true)
+        page.goesTo("$SITE/next")
+        shell.permissions.choose(false, Location, SITE, tab)
+        tab.goBack()
+        page.isAt(1)
+        page.begins()
+        time.frameEnds()
+        assertFalse(page.isClosed)
+        time.pass(5.seconds)
+        assertTrue(page.isClosed)
+    }
+
+    @Test fun whatTheEngineHasLetGoOfIsForgotten() {
+        val grants = PageGrants()
+        grants.comes("one")
+        grants.add(Camera, SITE)
+        grants.leaves()
+        grants.gone("one")
+        grants.comes("one")
+        assertFalse(SITE to Camera in grants)
+    }
+
+    /** What failed over it is not asked for again: it may have been a form. */
+    @Test fun aPageUnderAFailureOfItsSiteGoes() {
+        val (tab, page) = withCamera(isForm = false)
+        page.begins()
+        page.fails(PageFailure("$SITE/next", LoadFailure.NotPrivate, isOverPage = true, number = 1))
+        engine.heard()
+        shell.permissions.choose(false, Camera, SITE, tab)
+        time.frameEnds()
+        assertTrue(page.isClosed)
+        assertEquals(listOf("${engine.pages.last().name} loads $SITE"), engine.heard().filter { "loads" in it })
+    }
+
+    /** The engine keeps a page for Back, with what it was given. */
+    @Test fun aPageThatComesBackHasWhatItWasGiven() {
+        val form = "$SITE/form"
+        page.goesTo(form, isForm = true)
+        wants(Location)
+        says(true)
+        page.goesTo("$SITE/next")
+        tab.goBack()
+        page.isAt(1)
+        assertFalse(tab.state.value.isExpired)
+        shell.permissions.choose(false, Location, SITE, tab)
+        assertTrue(tab.state.value.run { isExpired && address == form }, "${tab.state.value}")
+    }
+
+    /** Loaded again it is a new document. */
+    @Test fun aPageThatIsLoadedAgainWasGivenNothing() {
+        page.goesTo("$SITE/form", isForm = true)
+        wants(Camera)
+        says(true)
+        tab.reload()
+        page.isAt(1)
+        shell.permissions.choose(false, Camera, SITE, tab)
+        assertFalse(tab.state.value.isExpired)
     }
 
     // --- A question that nobody answered ---

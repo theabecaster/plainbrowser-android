@@ -93,7 +93,6 @@ class TabHistory(stored: List<PageEntry> = emptyList(), current: Int = 0) {
 
     /** That of the page that the tab shows. */
     internal val markOfShown get() = markAt(place)
-
     /** That of the nearest entry with this [address]. */
     internal fun markOf(address: String) = entries.nearest(address, place)?.let(::markAt)
 

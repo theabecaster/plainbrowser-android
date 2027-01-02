@@ -2,6 +2,7 @@ package com.plainbrowser.engine.web
 
 import android.graphics.Bitmap
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageCookies
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.Profile
@@ -393,6 +394,7 @@ class EnginePool(
     fun downloadsChanged() = settle()
 
     internal fun afterFrame(act: () -> Unit) { val _ = later.afterFrame(act) }
+    internal fun after(wait: Duration, act: () -> Unit) { val _ = later.after(wait, act) }
 
     /** That of another tab with the same id is not this one's. */
     private fun slotOf(tab: EngineTab) = slots[tab.id]?.takeIf { it.tab === tab }
@@ -427,7 +429,8 @@ class EnginePool(
         if (wasLoading) tab.progressed(1.0)
     }
 
-    internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false) {
+    /** @param isPersons the Reload itself, which sends a form again. What else wants the page anew leaves that of a form as it is */
+    internal fun reload(tab: EngineTab, isFromOrigin: Boolean = false, isPersons: Boolean = true) {
         // One that is awaited loads its page anyway.
         if (tab.isClosed || !tab.file.mayLoad) return
         val slot = slotOf(tab)
@@ -437,9 +440,11 @@ class EnginePool(
         page?.settles()
         val state = tab.state.value
         val failed = tab.file.failed
+        // One that the rules refused is asked for by its address, whoever wants it.
+        if (!isPersons && tab.isAtForm && state.failure?.run { !isOverPage && reason != LoadFailure.BlockedByPlain } == true) return
         // The page before is there still, and it is the one that was loaded again. What is to be done with it is asked anew.
         val isAgain = failed?.way == PageStep.Way.Reload
-        if (isAgain) { val _ = page?.leaveFailure() }
+        if (isAgain && (isPersons || !tab.isAtForm)) { val _ = page?.leaveFailure() }
         // It is the page that is there, and not the one that a step was to bring.
         if (page != null && failed == null) { val _ = tab.history.cameToNothing() }
         val next = failed.takeUnless { isAgain } ?: tab.file.coming.takeIf { page == null }
@@ -447,9 +452,10 @@ class EnginePool(
             next != null -> repeat(tab, next, isFromOrigin)
             (page == null || (isAgain || state.failure?.isOverPage != true) && tab.history.isUnanswered(0)) && tab.history.here != null -> goTo(tab, tab.history.step(0), isFromOrigin, isPersons = false)
             page == null -> tab.file.standing?.let { repeat(tab, it, isFromOrigin) }
+            !isPersons && tab.isAtForm -> Unit
             else -> {
                 tab.file.moves(tab.history.mark(0), isReload = true)
-                if (isFromOrigin) page.reloadFromOrigin() else page.reload()
+                if (isFromOrigin) page.reloadFromOrigin() else page.reload(maySendForm = isPersons)
             }
         }
     }
@@ -488,6 +494,20 @@ class EnginePool(
             TabHistory.Step.Form, TabHistory.Step.Gone -> expires(tab)
             is TabHistory.Step.Engine, null -> Unit
         }
+    }
+
+    /** The page that is there has to go, now and with its view: what is loaded in its place may be slow, or nothing. That of a form has expired. */
+    internal fun ends(tab: EngineTab) {
+        if (tab.isClosed) return
+        slotOf(tab)?.let(::remove)
+        goTo(tab, tab.history.step(0), isPersons = false)
+    }
+
+    /** As [ends], under a load that Plain has asked for: that one is asked for once more, in another view. */
+    internal fun endsUnder(tab: EngineTab) {
+        val step = tab.file.wanted ?: return
+        slotOf(tab)?.let(::remove)
+        repeat(tab, step, isFromOrigin = false)
     }
 
     /** The tab has come to a page that nothing brings back. It has no view: what the last one showed or played is another page. */

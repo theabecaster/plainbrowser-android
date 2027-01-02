@@ -82,7 +82,7 @@ abstract class TabPagesCase {
         }
         override fun stop() = Engine.toldToStop(this)
         override fun loadFromNobody(address: String) = Unit
-        override fun reload() = Engine.toldToReload(this)
+        override fun reload(maySendForm: Boolean) = Engine.toldToReload(this)
         override fun goBack() = Engine.toldToGoBack(this)
         override fun goForward() = Engine.toldToGoForward(this)
         override fun canGo(forward: Boolean) = if (forward) at < list.lastIndex else at > 0

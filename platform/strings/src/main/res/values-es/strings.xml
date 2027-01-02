@@ -399,7 +399,6 @@
     <string name="s_done_11a6767d">Listo</string>
     <string name="s_dont_allow_a033f9a3">No permitir</string>
     <string name="s_dont_end_with_a_period_2a413a55">No termines con un punto.</string>
-    <string name="s_dont_send_a191834c">No enviar</string>
     <string name="s_dont_use_two_periods_in_a_row_19c2d602">No pongas un punto tras otro.</string>
     <string name="s_double_tap_to_open_35b6d42c">Toca dos veces para abrir.</string>
     <string name="s_double_tap_to_show_c1173d24">Toca dos veces para mostrar.</string>
@@ -1173,7 +1172,6 @@
     <string name="s_reel_97482e0a">Reel de %1$s</string>
     <string name="s_reload_bdc090ec">Volver a cargar</string>
     <string name="s_reload_page_46c8780b">Volver a cargar página</string>
-    <string name="s_reload_to_send_the_form_again_0a294560">Vuelve a cargar para enviar el formulario de nuevo.</string>
     <string name="s_reload_without_cache_82a443c1">Volver a cargar sin caché</string>
     <string name="s_remove_c3812fc4">Quitar</string>
     <string name="s_remove_countdown_a7af2bc1">Quitar cuenta atrás</string>
@@ -1317,7 +1315,6 @@
     <string name="s_send_in_plain_81f02018">Enviar por Plain</string>
     <string name="s_send_later_from_plain_44496f26">Enviar más tarde desde Plain</string>
     <string name="s_send_separately_to_3e00e148">Enviar por separado a %1$s</string>
-    <string name="s_send_the_form_again_512bca65">¿Enviar el formulario de nuevo?</string>
     <string name="s_send_to_3aab317d">Enviar a %1$,d</string>
     <string name="s_send_to_778c7fe2">Enviar a %1$s</string>
     <string name="s_send_to_7e725138">Enviar a</string>
@@ -1578,7 +1575,6 @@
     <string name="s_this_item_cant_be_hidden_a4962858">Este elemento no se puede ocultar</string>
     <string name="s_this_link_cant_be_posted_remove_it_to_po_89447daf">Este enlace no se puede publicar. Quítalo para publicar.</string>
     <string name="s_this_message_is_still_on_its_way_fee875c0">Este mensaje aún está en camino.</string>
-    <string name="s_this_page_came_from_a_form_and_loading_i_ae441550">Esta página viene de un formulario y, si la cargas, se volverá a enviar lo que escribiste.</string>
     <string name="s_this_page_cant_be_summarized_bb0cdb3a">Esta página no se puede resumir.</string>
     <string name="s_this_page_has_no_article_to_read_949105ac">Esta página no tiene un artículo para leer.</string>
     <string name="s_this_page_has_no_text_to_summarize_787dd0e9">Esta página no tiene texto para resumir.</string>

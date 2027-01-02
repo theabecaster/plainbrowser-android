@@ -67,7 +67,7 @@ PHONE = [
     ("row: a site that never asked", NOTICE, "remembered == null && !(askedWhileOff && state.isBlocked) -> null", "remembered == null && !askedWhileOff -> null"),
 ]
 
-PERMISSIONS, ASKS, SHELL, LEADING, PICTURES, SLOT, TRY, WAYS, POOL, QUESTION, ENGINES, TAB = "SitePermissions.kt", "PageAsks.kt", "TabShell.kt", "LeadingLoad.kt", "PagePictures.kt", "PageSlot.kt", "HttpsTry.kt", "LoadAddresses.kt", "EnginePool.kt", "PageQuestion.kt", "WindowEngines.kt", "EngineTab.kt"
+TAB_FILE, GRANTS, PERMISSIONS, ASKS, SHELL, LEADING, PICTURES, SLOT, TRY, WAYS, POOL, QUESTION, ENGINES, TAB = "TabFile.kt", "PageGrants.kt", "SitePermissions.kt", "PageAsks.kt", "TabShell.kt", "LeadingLoad.kt", "PagePictures.kt", "PageSlot.kt", "HttpsTry.kt", "LoadAddresses.kt", "EnginePool.kt", "PageQuestion.kt", "WindowEngines.kt", "EngineTab.kt"
 ENGINE = [
     ("ask: no answer is kept as a no", PERMISSIONS, "if (said != null) try {\n                    answers.remember(said,", "if (true) try {\n                    answers.remember(said == true,"),
     ("ask: a stored no is asked again", PERMISSIONS, "if (request.permissions.any { known[it] == false }) return false", ""),
@@ -180,8 +180,28 @@ ENGINE = [
     ("ask: who waits for a window holds Android", PERMISSIONS, "if (!request.isShown() || !phone.mayAsk(request.tab)) return@withLock null\n                try { phone.ask(request.tab, missing) } finally { changed(request.site, request.isPrivate) }\n", "if (!request.isShown() || !phone.mayAsk(request.tab)) return@withLock null\n                try { phone.ask(request.tab, missing) } finally { changed(request.site, request.isPrivate) }\n                request.isSeen()\n"),
     ("camera: Android is not asked", PERMISSIONS, "                phone.ask(tab, listOf(feature))\n", ""),
     ("camera: Android asks over another tab", PERMISSIONS, "|| now == AccessState.BLOCKED_BY_POLICY || !isInFront()", "|| now == AccessState.BLOCKED_BY_POLICY"),
-    ("row: what is taken back goes on", PERMISSIONS, "== site) tab.reload()", "== site) Unit"),
-    ("row: another site loads anew", PERMISSIONS, "tab.state.value.address?.let { PermissionSite.of(it, it) } == site", "true"),
+    ("row: what is taken back goes on", PERMISSIONS, "!= Tier.Discarded) tab.losesPermission(permission, site)", "!= Tier.Discarded) Unit"),
+    ("row: a form's page that loses the camera stays", TAB, "!file.isLeaving && (isAtForm || !isHere ||", "!file.isLeaving && (!isHere ||"),
+    ("row: a form's page that was given nothing ends", TAB, "            one in given && (file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true)) -> goes(given.here)\n", "            isAtForm && one !in given -> pool.ends(this)\n            one in given && (file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true)) -> goes(given.here)\n"),
+    ("row: what is taken back during a load goes on", GRANTS, "for (document in left.values + here) if", "for (document in left.values) if"),
+    ("row: a load that never ends keeps the camera", TAB, "                if (one in given) waits(given.here)\n", ""),
+    ("row: a load of Plain's is waited for", TAB, "(file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true))", "(!file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true))"),
+    ("row: a form on its way is not waited for", TAB, "|| !file.isLeaving && (isAtForm || !isHere ||", "|| (isAtForm || !isHere ||"),
+    ("row: what was left with it comes back with it", GRANTS, "for (document in left.values + here) if", "for (document in listOf(here)) if"),
+    ("row: the next page pays for what the last one lost", TAB, "if (given.here !== document || !document.hasToGo) return", "if (!document.hasToGo) return"),
+    ("row: a page that comes back has nothing", GRANTS, "        left.remove(page)?.let { here = it }\n", ""),
+    ("row: what is asked for since is forgotten", TAB, "if (file.wanted != null) pool.endsUnder(this) else pool.ends(this)", "pool.ends(this)"),
+    ("row: what is allowed again is still taken back", GRANTS, "        here.keeps(site to permission)\n", ""),
+    ("row: the page keeps the camera until the next one answers", POOL, "        slotOf(tab)?.let(::remove)\n        goTo(tab, tab.history.step(0), isPersons = false)", "        tab.history.engineHasGone()\n        goTo(tab, tab.history.step(0), isPersons = false)"),
+    ("row: a reload that has not begun is none", TAB_FILE, "get() = isReloaded || asked", "get() = asked"),
+    ("row: a page that stays under a failure keeps the camera", TAB, " || state.value.failure?.isOverPage == true", ""),
+    ("row: what is allowed again goes all the same", GRANTS, "for (document in left.values + here) document.keeps(one)", "Unit"),
+    ("row: a second no has the wait of the first", GRANTS, "            if (!hasToGo) wait = null\n", ""),
+    ("row: a page that came back and leads on keeps the camera", TAB, " else if (given.here === document && document.hasToGo) waits(document)", ""),
+    ("row: what the engine has let go of is kept", GRANTS, "fun gone(page: Any) { left -= page }", "fun gone(page: Any) = Unit"),
+    ("row: what the page before was given counts", SLOT, "        tab.given.leaves()\n", ""),
+    ("row: nobody notes what a page is given", ASKS, "            if (it) permissions.forEach { one -> tab.given.add(one, site) }\n", ""),
+    ("row: another site loads anew", TAB, "state.value.address?.let { PermissionSite.of(it, it) } == site", "true"),
     ("window: the next one does not show what was open", POOL, "if (isForGood) it.asksNoMore() else it.holdsQuestions()", "if (isForGood) it.asksNoMore()"),
     ("window: the last one leaves a question open", POOL, "if (isForGood) it.asksNoMore() else it.holdsQuestions()", "it.holdsQuestions()"),
     ("window: another tab, and the message still waits", POOL, "                slots.values.filter { it.isHeld && !shell.isInFront(it.tab!!) }.forEach { it.letsGo() }\n", ""),
@@ -255,7 +275,7 @@ CARDS = [
 ]
 
 RULE_TESTS = {LINKS: ["AppLinkRulesTests"], FILES: ["FileInputRulesTests"], MENU: ["LinkMenuRulesTests"], SITE: ["PermissionSiteTests"]}
-ENGINE_TESTS = {TAB: ["PageWindowsTests"], POOL: ["PageAsksTests", "SitePermissionsTests"], QUESTION: ["PageAsksTests", "PageWindowsTests"], PERMISSIONS: ["SitePermissionsTests", "PageAsksTests"], ASKS: ["PageAsksTests", "SitePermissionsTests"], SLOT: ["PageAsksTests", "PageWindowsTests", "SitePermissionsTests"], ENGINES: ["PageAsksTests"], TRY: ["HttpsTryTests"], WAYS: ["LoadAddressesTests"], SHELL: ["PageExitsTests"], LEADING: ["LeadingLoadTests"], PICTURES: ["LinkMenuTests"]}
+ENGINE_TESTS = {GRANTS: ["SitePermissionsTests"], TAB_FILE: ["SitePermissionsTests"], TAB: ["PageWindowsTests", "SitePermissionsTests"], POOL: ["PageAsksTests", "SitePermissionsTests"], QUESTION: ["PageAsksTests", "PageWindowsTests"], PERMISSIONS: ["SitePermissionsTests", "PageAsksTests"], ASKS: ["PageAsksTests", "SitePermissionsTests"], SLOT: ["PageAsksTests", "PageWindowsTests", "SitePermissionsTests"], ENGINES: ["PageAsksTests"], TRY: ["HttpsTryTests"], WAYS: ["LoadAddressesTests"], SHELL: ["PageExitsTests"], LEADING: ["LeadingLoadTests"], PICTURES: ["LinkMenuTests"]}
 SETS = [
     (RULES, RULE_TESTS, "core/browser-core", "test", ["AppLinkRulesTests", "FileInputRulesTests", "LinkMenuRulesTests", "PermissionSiteTests"]),
     (PHONE, {NOTICE: ["SystemAccessRulesTests"], ACCESS: ["SystemAccessTests"]}, "platform/android", "testDebugUnitTest", ["SystemAccessRulesTests", "SystemAccessTests"]),

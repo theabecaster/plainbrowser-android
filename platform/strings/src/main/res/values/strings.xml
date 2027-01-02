@@ -399,7 +399,6 @@
     <string name="s_done_11a6767d">Done</string>
     <string name="s_dont_allow_a033f9a3">Don\'t Allow</string>
     <string name="s_dont_end_with_a_period_2a413a55">Don\'t end with a period.</string>
-    <string name="s_dont_send_a191834c">Don\'t Send</string>
     <string name="s_dont_use_two_periods_in_a_row_19c2d602">Don\'t use two periods in a row.</string>
     <string name="s_double_tap_to_open_35b6d42c">Double-tap to open.</string>
     <string name="s_double_tap_to_show_c1173d24">Double-tap to show.</string>
@@ -1148,7 +1147,6 @@
     <string name="s_reel_97482e0a">%1$s reel</string>
     <string name="s_reload_bdc090ec">Reload</string>
     <string name="s_reload_page_46c8780b">Reload Page</string>
-    <string name="s_reload_to_send_the_form_again_0a294560">Reload to send the form again.</string>
     <string name="s_reload_without_cache_82a443c1">Reload Without Cache</string>
     <string name="s_remove_c3812fc4">Remove</string>
     <string name="s_remove_countdown_a7af2bc1">Remove Countdown</string>
@@ -1288,7 +1286,6 @@
     <string name="s_send_in_plain_81f02018">Send in Plain</string>
     <string name="s_send_later_from_plain_44496f26">Send Later from Plain</string>
     <string name="s_send_separately_to_3e00e148">Send separately to %1$s</string>
-    <string name="s_send_the_form_again_512bca65">Send the form again?</string>
     <string name="s_send_to_3aab317d">Send to %1$,d</string>
     <string name="s_send_to_778c7fe2">Send to %1$s</string>
     <string name="s_send_to_7e725138">Send To</string>
@@ -1545,7 +1542,6 @@
     <string name="s_this_item_cant_be_hidden_a4962858">This item can’t be hidden</string>
     <string name="s_this_link_cant_be_posted_remove_it_to_po_89447daf">This link can\'t be posted. Remove it to post.</string>
     <string name="s_this_message_is_still_on_its_way_fee875c0">This message is still on its way.</string>
-    <string name="s_this_page_came_from_a_form_and_loading_i_ae441550">This page came from a form, and loading it sends what you entered again.</string>
     <string name="s_this_page_cant_be_summarized_bb0cdb3a">This page can\'t be summarized.</string>
     <string name="s_this_page_has_no_article_to_read_949105ac">This page has no article to read.</string>
     <string name="s_this_page_has_no_text_to_summarize_787dd0e9">This page has no text to summarize.</string>

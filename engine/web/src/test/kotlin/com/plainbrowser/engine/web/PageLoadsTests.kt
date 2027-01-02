@@ -232,6 +232,58 @@ class PageLoadsTests {
         assertEquals("https://c/" to false, loads.address to loads.isLoading)
     }
 
+    /** The engine may have its page in hand by then: it comes, and nobody ever says that it is whole. */
+    @Test fun aPageThatComesAfterItsStopLoadsNoMore() {
+        first()
+        loads.asked("https://b/")
+        loads.started("two")
+        loads.engineStops()
+        loads.stopped()
+        loads.committed("two", "https://b/", "page b")
+        assertEquals("https://b/" to false, loads.address to loads.isLoading)
+        loads.started("three", isByApp = false)
+        loads.committed("three", "https://c/", "page c")
+        assertTrue(loads.isLoading, "the next one is not stopped")
+        loads.started("back", isByApp = false)
+        loads.committed("back", "https://b/", "page b")
+        assertFalse(loads.isLoading, "nor does it when the engine brings it back")
+    }
+
+    /** A link of the page was refused before, and nothing counted as loading since. */
+    @Test fun aStopEndsWhatARefusalLeftUnderWay() {
+        first()
+        loads.asked("https://b/")
+        loads.started("two")
+        loads.stopped()
+        loads.engineStops()
+        loads.stopped()
+        loads.committed("two", "https://b/", "page b")
+        assertFalse(loads.isLoading, "the engine says no more of it")
+    }
+
+    /** The rules have refused a link of the page while another one is on its way. */
+    @Test fun aPageThatNobodyStoppedLoadsToItsEnd() {
+        first()
+        loads.asked("https://b/")
+        loads.started("two")
+        loads.stopped()
+        loads.committed("two", "https://b/", "page b")
+        assertTrue(loads.isLoading)
+        loads.read("page b")
+        assertFalse(loads.isLoading)
+    }
+
+    /** What is asked for after the Stop goes on, whatever comes of the load before. */
+    @Test fun aStopEndsNoLaterLoad() {
+        first()
+        loads.asked("https://b/")
+        loads.started("two")
+        loads.stopped()
+        loads.asked("https://c/")
+        loads.committed("two", "https://b/", "page b")
+        assertEquals("https://c/" to true, loads.address to loads.isLoading)
+    }
+
     @Test fun aWindowLoadsBeforeAnybodyKnowsWhereTo() {
         loads.opens()
         assertEquals(null to true, loads.address to loads.isLoading)

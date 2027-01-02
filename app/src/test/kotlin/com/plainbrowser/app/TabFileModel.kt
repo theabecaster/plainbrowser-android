@@ -111,6 +111,9 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
      */
     private class Page(var name: String, var isForm: Boolean, var isAnswer: Boolean = isForm, var isError: Boolean = false, var isAnew: Boolean = false, var document: Any = Any()) {
         val lacksAnswer get() = isForm && (isError || !isAnswer)
+
+        /** The form that was sent for it and got no answer, as long as the tab shows that failure: Reload asks for its address. */
+        var unanswered: Load? = null
     }
 
     /**
@@ -499,6 +502,7 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
         if (load.isInPage) return run { tab.at = tab.list.indexOf(load.to) }
         // A finger on the page of before says nothing about this one.
         tab.hasTap = false
+        tab.list.forEach { it.unanswered = null }
         val isSentOn = name != load.name && clearOf(name) != load.name
         val isForm = load.isForm && !isSentOn
         // That page may have gone from the list since.
@@ -543,6 +547,7 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
             }
         }
         if (load.isPersons && isMoved) tab.hasGoneOn = true
+        if (hasFailed && isForm) tab.here.unanswered = load
     }
 
     /** Plain's own list stays whole, and the engine has no other page of it then. */
@@ -598,11 +603,13 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
         tab.hasChanged = true
         tab.failed = load
         tab.failedAt = at
+        tab.list.forEach { it.unanswered = null }
         // Without a page under it the tab is where that one was to be.
         if (tab.engines.isEmpty() && load.to in tab.list) tab.at = tab.list.indexOf(load.to)
     }
 
     private fun hasNoView() {
+        tab.list.forEach { it.unanswered = null }
         tab.engines.clear()
         tab.loads.clear()
         tab.hasTap = false
@@ -644,7 +651,8 @@ internal class TabFileModel(disk0: Pages, openAt: String = disk0.list[disk0.at].
         if (!tab.mayLoad || isExpired) return
         settles()
         // A page that did not come as it was loaded again is there still.
-        val failed = tab.failed?.takeUnless { it.isReload }
+        // What was asked for since is what the bar says by then.
+        val failed = tab.failed?.takeUnless { it.isReload } ?: tab.list.getOrNull(tab.at)?.unanswered?.let { form -> tab.ofPlain?.takeIf { it.isAddress } ?: form }
         // While there is no page, the one that was to come.
         val next = if (failed == null && tab.engines.isEmpty()) tab.loads.lastOrNull { it.isAddress } else null
         val isForm = when {

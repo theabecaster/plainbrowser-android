@@ -252,6 +252,9 @@ val FixedChoices.freshFormTime get() = 30.seconds
 /** So long a page may take to tell its place before its tab is written without it. */
 val FixedChoices.pagePlaceWait get() = 500.milliseconds
 
+/** So long a page that has lost the camera, the microphone or the place may go on while it leads to another one: that may be a form on its way, which ends with its page. */
+val FixedChoices.lostPermissionWait get() = 5.seconds
+
 /**
  * How long Plain remembers what must not come back as a notification: a message that was read, swiped away or unsent. No push of a message lives longer
  * than 7 days, so a late one still finds it (docs/plan/05, 2.6).

@@ -126,6 +126,7 @@ internal class PageAsks(private val shell: TabShell, private val isWindowSeen: (
         }) {
             isOver = true
             wishes -= end
+            if (it) permissions.forEach { one -> tab.given.add(one, site) }
             answer(it)
         }
         if (!isOver) wishes += end

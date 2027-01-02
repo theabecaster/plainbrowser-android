@@ -1792,6 +1792,67 @@ class EnginePoolTests {
         assertEquals(1, reloads(), "a page that was on its way before the choice came without it")
     }
 
+    /** A switch in Site Settings is not the person's Reload. */
+    @Test fun whatIsOwedToAFormsPageWaitsForItsNextLoad() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo("https://a.example/form", isForm = true)
+        fun reloads() = engine.heard().count { it.startsWith("page 0 reloads") }
+        a.owesReload(PageOrigin.of("https://a.example/"))
+        a.reloadOwed()
+        assertEquals(0, reloads())
+        assertFalse(a.state.value.isExpired)
+        a.reload()
+        assertEquals(1 to true, reloads() to page(0).maySendForm, "the person's")
+        a.reloadFromOrigin()
+        assertEquals(1, reloads(), "the other one too")
+    }
+
+    /** What is said of the Reload that failed stays, since nothing is loaded in its place. */
+    @Test fun whatIsOwedToAFormsPageLeavesItsFailure() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        page(0).goesTo("https://a.example/form", isForm = true)
+        a.reload()
+        page(0).begins(isReload = true, isByPage = false)
+        page(0).fails(PageFailure("https://a.example/form", LoadFailure.NotPrivate, isOverPage = true, 1))
+        a.owesReload(PageOrigin.of("https://a.example/"))
+        a.reloadOwed()
+        assertEquals(LoadFailure.NotPrivate, a.state.value.failure?.reason)
+    }
+
+    /** Nobody may know that the page is a form's: then the engine asks, and has no yes. */
+    @Test fun whatIsOwedNeverSendsAForm() {
+        start()
+        val a = tab("a")
+        show(a)
+        page(0).comes()
+        a.owesReload(PageOrigin.of("https://a.example/"))
+        a.reloadOwed()
+        assertEquals(false, page(0).maySendForm)
+    }
+
+    /** With status 307 the form goes on to the next address, and its answer is what comes. */
+    @Test fun aFormThatIsSentOnAtItsReloadStaysAForm() {
+        start()
+        for (isForm in listOf(true, null)) {
+            val a = tab("a")
+            show(a)
+            val page = engine.pages.last()
+            page.comes()
+            page.goesTo("https://a.example/form", isForm = true)
+            a.reload()
+            page.begins(isReload = true, isByPage = false)
+            page.replacedBy("https://a.example/next", isForm)
+            assertEquals("https://a.example/next" to (isForm == true), a.state.value.address to a.isAtForm)
+            pool.close(a)
+        }
+    }
+
     /** An answer without a page, a file, a load that broke off: the page before it is there still, without the choice. */
     @Test fun aLoadWithoutAPagePaysNoOwedReload() {
         start()
@@ -3436,6 +3497,51 @@ class EnginePoolTests {
         engine.heard()
         tab.reload()
         assertTrue(engine.heard().any { it.endsWith(" reloads") })
+    }
+
+    /** No answer to it was ever there, so its address is asked for, without the form. */
+    @Test fun aFormWhoseFirstSendingFailedIsAskedForByItsAddress() {
+        start()
+        for (isOverPage in listOf(true, false)) {
+            val tab = tab("a").also(::show)
+            val page = engine.pages.last()
+            page.comes()
+            page.begins()
+            page.fails(address("b"), isOverPage, isForm = true)
+            engine.heard()
+            tab.reload()
+            val said = engine.heard()
+            assertTrue(said.any { it.endsWith(" loads ${address("b")}") } && said.none { it.endsWith(" reloads") }, "$isOverPage: $said")
+            assertFalse(tab.state.value.isExpired)
+        }
+    }
+
+    /** By its address another page could come than the one that the person was on. */
+    @Test fun aFormThatHadItsAnswerIsNotAskedForByItsAddress() {
+        start()
+        val tab = tab("a").also(::show)
+        page(0).comes()
+        page(0).goesTo(address("b"), isForm = true)
+        tab.reload()
+        page(0).failsAtItsReload()
+        engine.heard()
+        tab.reload()
+        assertTrue(engine.heard().none { "loads" in it })
+        assertTrue(tab.state.value.isExpired)
+    }
+
+    /** What a switch wants anew is no Reload of the person. */
+    @Test fun aSwitchLeavesAFormThatGotNoAnswer() {
+        start()
+        val tab = tab("a").also(::show)
+        page(0).comes()
+        page(0).begins()
+        page(0).fails(address("b"), isOverPage = false, isForm = true)
+        engine.heard()
+        tab.owesReload(PageOrigin.of(address("b")))
+        tab.reloadOwed()
+        assertTrue(engine.heard().none { "loads" in it })
+        assertEquals(false to true, tab.state.value.run { isExpired to (failure != null) })
     }
 
     /** Its server had a bad certificate as it was loaded again. The page before is there still, and the address alone is never asked for. */

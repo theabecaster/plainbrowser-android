@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.LocaleList
 import android.os.Process
@@ -40,6 +41,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.plainbrowser.core.browsercore.FileAsk
 import com.plainbrowser.core.browsercore.FileChooser
 import com.plainbrowser.core.browsercore.FixedChoices
+import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.browsercore.TabID
@@ -51,6 +53,7 @@ import java.io.FileNotFoundException
 import java.net.BindException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.Collections
 import java.util.UUID
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
@@ -493,6 +496,96 @@ class PageQuestionsOnThePhoneTest {
         }
     }
 
+    /** No choice sends a form again, and the engine takes nothing back from a page: one that has the camera goes as the site loses it. */
+    @Test fun aFormsPageThatLosesTheCameraHasExpired() {
+        val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><form method=post action="/"></form><script>
+            if (sessionStorage.sent) document.title = 'answer';
+            onclick = () => { if (!sessionStorage.sent) { sessionStorage.sent = 1; document.forms[0].submit(); } else { document.title = 'asks'; navigator.mediaDevices.getUserMedia({ video: true }).then(() => document.title = 'live', (e) => document.title = e.name); } };</script>""")
+        val page = tab(tab)
+        fun asked() = (server as HapticsOnThePhoneTest.Site).asked.get()
+        tapPage()
+        says(tab, "the form's answer") { it == "answer" }
+        assertEquals("the page and its form", 2, asked())
+        onMain { page.run { owesReload(PageOrigin.of("$site/")); reloadOwed() } }
+        // Nothing tells of a load that does not come.
+        SystemClock.sleep(1000)
+        assertEquals("a switch sends nothing", 2, asked())
+        onMain { page.reload() }
+        eventually("the person's Reload sends it once") { true.takeIf { asked() == 3 && !page.state.value.isLoading } }
+
+        val inUse = Collections.synchronizedSet(HashSet<String>())
+        val cameras = app.getSystemService(CameraManager::class.java)
+        val watches = object : CameraManager.AvailabilityCallback() {
+            override fun onCameraAvailable(id: String) { inUse -= id }
+            override fun onCameraUnavailable(id: String) { inUse += id }
+        }
+        cameras.registerAvailabilityCallback(app.mainExecutor, watches)
+        try {
+            tapPageThatComesAgain(tab, before = "answer")
+            val _ = this.asked()
+            answer(true)
+            soon("the page has the camera: ${title(tab)}") {
+                if (title(tab) != "live") roots().firstNotNullOfOrNull { it.findAccessibilityNodeInfosByViewId(ALLOW).orEmpty().firstOrNull() }?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                true.takeIf { title(tab) == "live" && inUse.isNotEmpty() }
+            }
+            onMain { services.permissions.choose(false, SitePermission.Camera, site, page) }
+            soon("the camera is free") { true.takeIf { inUse.isEmpty() } }
+            assertTrue(onMain { page.state.value.run { isExpired && canGoBack } })
+            soon("the page says so") { true.takeIf { texts().any { it == app.getString(Words.string.s_page_expired_0fe8e96d) } } }
+            picture("expired")
+            // Nor of a request that does not go out.
+            SystemClock.sleep(1000)
+            assertEquals("nothing is sent", 3, asked())
+        } finally { cameras.unregisterAvailabilityCallback(watches) }
+    }
+
+    /** Nobody answers there. What Plain asks for is asked for once more without the page that has the camera; a form on its way gets a moment. */
+    @Test fun theCameraEndsUnderALoadToo() {
+        val cameras = app.getSystemService(CameraManager::class.java)
+        val inUse = Collections.synchronizedSet(HashSet<String>())
+        val watches = object : CameraManager.AvailabilityCallback() {
+            override fun onCameraAvailable(id: String) { inUse -= id }
+            override fun onCameraUnavailable(id: String) { inUse += id }
+        }
+        ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { silent ->
+            val there = "http://127.0.0.1:${silent.localPort}/"
+            cameras.registerAvailabilityCallback(app.mainExecutor, watches)
+            try {
+                for (isForm in listOf(false, true)) {
+                    val tab = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><form method=post action="$there"></form><script>
+                        onclick = () => navigator.mediaDevices.getUserMedia({ video: true }).then(() => { document.title = 'live'; if ($isForm) setTimeout(() => document.forms[0].submit(), 1000); }, (e) => document.title = e.name);</script>""")
+                    val page = tab(tab)
+                    tapPage()
+                    if (!isForm) {
+                        val _ = asked()
+                        answer(true)
+                    }
+                    soon("the page has the camera: ${title(tab)}") {
+                        if (title(tab) != "live") roots().firstNotNullOfOrNull { it.findAccessibilityNodeInfosByViewId(ALLOW).orEmpty().firstOrNull() }?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        true.takeIf { title(tab) == "live" && inUse.isNotEmpty() }
+                    }
+                    if (isForm) eventually("the form is on its way") { true.takeIf { page.state.value.isLoading } } else onMain { page.load(there) }
+                    val from = SystemClock.uptimeMillis()
+                    onMain { services.permissions.choose(false, SitePermission.Camera, site, page) }
+                    eventually("the camera is free") { true.takeIf { inUse.isEmpty() } }
+                    val took = SystemClock.uptimeMillis() - from
+                    note("the camera is free $took ms after it was taken back, a form on its way: $isForm")
+                    if (isForm) {
+                        assertTrue("$took ms", took in 4000..8000)
+                        eventually("the page is there anew", { titleNow(tab) }) { true.takeIf { titleNow(tab) == "ready" && !page.state.value.isLoading } }
+                    } else {
+                        assertTrue("$took ms", took < 4000)
+                        assertEquals("it is asked for still", there to true, onMain { page.state.value.run { address to isLoading } })
+                        onMain {
+                            page.stop()
+                            services.permissions.choose(true, SitePermission.Camera, site, page)
+                        }
+                    }
+                }
+            } finally { cameras.unregisterAvailabilityCallback(watches) }
+        }
+    }
+
     /** Else its words could pass for Plain's own. */
     @Test fun aBlankWindowSpeaksInTheNameOfItsOpener() {
         val _ = open("""<!doctype html><meta name=viewport content="width=device-width"><title>ready</title><body style="background:#355;height:100vh"><script>onclick = () => { const next = window.open('about:blank'); next.setTimeout(() => next.confirm('Allow it?'), 1500); };</script>""")
@@ -782,7 +875,7 @@ class PageQuestionsOnThePhoneTest {
     }
 
     /** The engine gives a page that comes again in its own place no finger before it shows it. That is short: what takes longer lies with Plain, and the run says what was over the page. */
-    private fun tapPageThatComesAgain(tab: TabID) {
+    private fun tapPageThatComesAgain(tab: TabID, before: String = "ready") {
         val loaded = SystemClock.uptimeMillis()
         var drawn = 0L
         onMain {
@@ -793,7 +886,7 @@ class PageQuestionsOnThePhoneTest {
         soon("the page is drawn") { true.takeIf { onMain { drawn } > 0 } }
         var tapped = 0L
         var taken = 0L
-        val count = pressedUntil("the page takes the finger", { (title(tab) != "ready").also { if (it) taken = tapped } }, pause = 300) {
+        val count = pressedUntil("the page takes the finger", { (title(tab) != before).also { if (it) taken = tapped } }, pause = 300) {
             if (tapped > 0) note("a finger is lost ${tapped - drawn} ms after the first frame: ${overThePage()}")
             tapPage()
             tapped = SystemClock.uptimeMillis()

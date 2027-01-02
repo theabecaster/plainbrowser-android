@@ -210,6 +210,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
         hasTap = false
         isLinkTapped = false
     }
+    override fun documentHasGone(document: Any) { tab?.given?.gone(document) }
     override fun failed(navigation: Any?) { if (!isOver) tab?.file?.fails(navigation) }
     override fun cameToNothing(navigation: Any?) {
         val tab = tab?.takeIf { !isOver } ?: return
@@ -249,6 +250,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     override fun pageHasGone(isErrorPage: Boolean) {
         asks.pageHasGone()
         val tab = tab?.takeIf { !isOver } ?: return
+        tab.given.leaves()
         window?.another(tab)
         if (!isErrorPage) return
         hasFailed = true
@@ -331,7 +333,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
     /** The page that is on its way gets back what its tab kept of it. */
     private var givesBack = false
 
-    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?) {
+    override fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean, isAsked: Boolean, isForm: Boolean?, hasFailed: Boolean, navigation: Any?, document: Any?) {
         val tab = tab?.takeIf { !isOver } ?: return
         val history = tab.history
         val before = history.shown?.address to history.place
@@ -350,10 +352,13 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
                 // What the entry is the list knows, unless its server sent it on.
                 isLanding && step?.entry.let { it != null && TabHistory.isOf(it.address, list[current].address) } -> null
                 // Loaded again, and its server sent it on: that is another page.
-                step?.way == PageStep.Way.Reload && step.address != history.shown?.address -> false
+                step?.way == PageStep.Way.Reload && step.address != history.shown?.address -> isForm == true
                 else -> isForm
             }
             list.getOrNull(current)?.let { history.cameIn(it.address, isIt, hasFailed) }
+            tab.given.comes(document)
+            // No answer to it was ever there. So the Reload of this failure asks for the address, as after one that left the page before.
+            if (hasFailed && isForm == true && step?.way != PageStep.Way.Reload) tab.file.fails(navigation)
         }
         if (isLanding) page.letGoOfList()
         if (!isAnother) {
@@ -361,7 +366,7 @@ internal class PageSlot(factory: EngineFactory, profile: String, isPrivate: Bool
             return
         }
         val isFirst = !tab.file.hasPage
-        tab.file.came(navigation, isAnother = isForm == true || hasMoved())
+        tab.file.came(navigation, isAnother = isForm == true && step?.way != PageStep.Way.Reload || hasMoved())
         // What else is on its way for what it stands in for leads to it.
         if (isFirst && tab.file.standIn != null) {
             tab.file.knows { history.markOfShown }

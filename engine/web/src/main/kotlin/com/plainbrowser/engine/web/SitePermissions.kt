@@ -1,6 +1,5 @@
 package com.plainbrowser.engine.web
 
-import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.SitePermissionValue
 import com.plainbrowser.core.storage.AppDatabase
@@ -197,7 +196,7 @@ class SitePermissions(private val scope: CoroutineScope, stored: SiteAnswers, pr
             try { kept(tab.isPrivate).answers.run { remember(isAllowed, setOf(permission), site, clears()) } } catch (error: CancellationException) { throw error } catch (_: Exception) { return@launch done(false) }
             done(true)
             // What a page has, it has until its next load.
-            if (!isAllowed && tab.tier.value != Tier.Discarded && tab.state.value.address?.let { PermissionSite.of(it, it) } == site) tab.reload()
+            if (isAllowed) tab.given.mayKeep(site to permission) else if (tab.tier.value != Tier.Discarded) tab.losesPermission(permission, site)
             changed(site, tab.isPrivate)
         }
     }

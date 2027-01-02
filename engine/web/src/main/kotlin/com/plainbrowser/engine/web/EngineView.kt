@@ -54,7 +54,8 @@ interface EngineView {
      */
     fun loadFromNobody(address: String)
     fun stop()
-    fun reload()
+    /** @param maySendForm the person's own Reload: the form of the page goes out once more. Without it such a page stays as it is */
+    fun reload(maySendForm: Boolean = true)
     fun goBack()
     fun goForward()
 
@@ -121,8 +122,9 @@ interface EngineViewEvents {
      * @param isForm whether the page that came answered a form. Null: none came, or one of the list, or the same one loaded again
      * @param hasFailed the engine's own error page stands in its place
      * @param navigation the one of [begins] that it came with
+     * @param document the engine's name of the page that came: the same one if it is brought back as it was
      */
-    fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false, navigation: Any? = null) {}
+    fun listed(list: List<PageHistory.Entry>, current: Int, isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false, navigation: Any? = null, document: Any? = null) {}
 
     /**
      * How far the page that is there is scrolled, and what its site keeps.
@@ -181,6 +183,9 @@ interface EngineViewEvents {
      * @param navigation it ends once: with [listed], [triesLink], [goesOn] or [cameToNothing], which name it by this
      */
     fun begins(isByPage: Boolean, isInside: Boolean = false, isReload: Boolean = false, isStep: Boolean = false, isAgain: Boolean = false, navigation: Any? = null) {}
+
+    /** The engine has let go of the page that [listed] named so. */
+    fun documentHasGone(document: Any) {}
 
     /** The load of [navigation] has failed and left what was there: the state says so next. Before [cameToNothing]. */
     fun failed(navigation: Any?) {}

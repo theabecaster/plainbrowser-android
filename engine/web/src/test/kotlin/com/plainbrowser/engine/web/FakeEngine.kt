@@ -214,7 +214,12 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         tellsPage()
     }
 
-    override fun reload() = say("reloads")
+    /** What the last Reload said of a form. */
+    var maySendForm: Boolean? = null
+    override fun reload(maySendForm: Boolean) {
+        this.maySendForm = maySendForm
+        say("reloads")
+    }
     /** What the list gets as it is told to settle. */
     var whenItSettles = {}
     override fun settles() {
@@ -242,7 +247,19 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         lists()
     }
 
-    private fun lists(isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false) = events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAnother, isAsked, isForm, hasFailed, navigation = under.takeIf { isAnother })
+    /** The document of each place, as long as the engine keeps it. */
+    private val names = HashMap<Int, Any>()
+
+    /** The document of the place [from] is that of [to] too. */
+    fun sharesPlace(to: Int, from: Int) { names[to] = names[from] ?: names[to]!! }
+
+    /** The engine brings a page back as it was, and does not make it anew. */
+    var keepsPages = true
+
+    private fun lists(isAnother: Boolean = false, isAsked: Boolean = false, isForm: Boolean? = null, hasFailed: Boolean = false, isKept: Boolean = false) {
+        if (isAnother && !(isKept && at in names)) names[at] = Any()
+        events.listed(list.map { PageHistory.Entry("Title of $it", it) }, at, isAnother, isAsked, isForm, hasFailed, navigation = under.takeIf { isAnother }, document = names[at].takeIf { isAnother })
+    }
 
     /** The page went on to [address], by a link or a form in it. */
     fun goesTo(address: String, isForm: Boolean = false, hasFailed: Boolean = false, isAsked: Boolean = false, by: Any? = null) {
@@ -250,10 +267,12 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         // One that was named is the word of an older load: what was asked for since is over.
         if (isAsked || by != null) this.isAsked = false
         this.address = address
+        // The page before has gone by the time the list is told.
+        commits()
+        isAnother = false
         list = list.take(at + 1) + address
         at++
         lists(isAnother = true, isAsked, isForm, hasFailed)
-        isAnother = true
         comes()
     }
 
@@ -318,12 +337,12 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
         comes()
     }
 
-    /** `location.replace`. */
-    fun replacedBy(address: String) {
+    /** `location.replace`, or a Reload that was sent on. */
+    fun replacedBy(address: String, isForm: Boolean? = false) {
         begun()
         this.address = address
         list = list.take(at) + address + list.drop(at + 1)
-        lists(isAnother = true, isForm = false)
+        lists(isAnother = true, isForm = isForm)
         isAnother = true
         comes()
     }
@@ -348,27 +367,36 @@ internal class FakePage(val name: String, private val said: MutableList<String>,
     }
 
     /** What it asked for last did not come. @param isOverPage the page before is in the view still */
-    fun fails(address: String, isOverPage: Boolean) {
+    fun fails(address: String, isOverPage: Boolean, isForm: Boolean? = null) {
         val failure = PageFailure(address, LoadFailure.NotFound, isOverPage, number = 1)
         if (isOverPage) return fails(failure)
         isAsked = false
         hasBegun = false
         commits(isErrorPage = true)
-        events.failed(under)
         this.address = address
         list = list.take(at + 1) + address
         at++
-        lists(isAnother = true, hasFailed = true)
+        lists(isAnother = true, isForm = isForm, hasFailed = true)
         events.changed(PageState(address, failure = failure))
+    }
+
+    /** The form of the page that is there went out again, and nobody answered. */
+    fun failsAtItsReload() {
+        begun(isByPage = false, isReload = true)
+        commits(isErrorPage = true)
+        lists(isAnother = true, isForm = true, hasFailed = true)
+        events.changed(PageState(address, failure = PageFailure(address!!, LoadFailure.Other, isOverPage = false, number = 1)))
     }
 
     /** The engine has done what [goBack] and the like asked for. */
     fun isAt(place: Int, hasFailed: Boolean = false) {
-        begun(isByPage = false, isReload = place == at, isStep = place != at)
+        val isStep = place != at
+        begun(isByPage = false, isReload = !isStep, isStep = isStep)
+        commits()
+        isAnother = false
         at = place
         address = list[place]
-        lists(isAnother = true, hasFailed = hasFailed)
-        isAnother = true
+        lists(isAnother = true, hasFailed = hasFailed, isKept = isStep && keepsPages)
         comes()
     }
 

@@ -6,15 +6,18 @@ import com.plainbrowser.core.browsercore.LoadFailure
 import com.plainbrowser.core.browsercore.PageEntry
 import com.plainbrowser.core.browsercore.PageOrigin
 import com.plainbrowser.core.browsercore.PageStorage
+import com.plainbrowser.core.browsercore.PermissionSite
 import com.plainbrowser.core.browsercore.Profile
 import com.plainbrowser.core.browsercore.ProfileID
 import com.plainbrowser.core.browsercore.RateLimiter
+import com.plainbrowser.core.browsercore.SitePermission
 import com.plainbrowser.core.browsercore.TabID
 import com.plainbrowser.core.browsercore.TabRestorationState
 import com.plainbrowser.core.browsercore.dialogLimit
 import com.plainbrowser.core.browsercore.dialogWindow
 import com.plainbrowser.core.browsercore.externalAppLimit
 import com.plainbrowser.core.browsercore.externalAppWindow
+import com.plainbrowser.core.browsercore.lostPermissionWait
 import com.plainbrowser.core.browsercore.popupLimit
 import com.plainbrowser.core.browsercore.popupWindow
 import kotlin.coroutines.resume
@@ -331,10 +334,53 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         goesOn()
         pool.stop(this)
     }
-    fun reload() {
+    fun reload() = reload(isPersons = true)
+    private fun reload(isPersons: Boolean) {
         goesOn()
-        pool.reload(this)
+        pool.reload(this, isPersons = isPersons)
     }
+
+    internal val given = PageGrants()
+
+    /** [site] may not have it any more. A form is not sent again for that, and its page stays unless it was given just this. */
+    internal fun losesPermission(permission: SitePermission, site: String) {
+        val one = site to permission
+        given.loses(one)
+        val isHere = state.value.address?.let { PermissionSite.of(it, it) } == site
+        when {
+            one in given && (file.wanted != null || !file.isLeaving && (isAtForm || !isHere || state.value.failure?.isOverPage == true)) -> goes(given.here)
+            else -> {
+                if (one in given) waits(given.here)
+                if (isHere && !isAtForm && !file.isLeaving) reload(isPersons = false)
+            }
+        }
+    }
+
+    /** The next page may not come. One wait for each document, from the first thing that it lost. */
+    private fun waits(document: PageGrants.Document) {
+        if (document.wait != null) return
+        val mine = Any()
+        document.wait = mine
+        pool.after(FixedChoices.lostPermissionWait) {
+            if (document.wait !== mine) return@after
+            document.wait = null
+            goes(document)
+        }
+    }
+
+    /** What Plain has asked for since is asked for once more. */
+    private fun goes(document: PageGrants.Document) {
+        if (given.here !== document || !document.hasToGo) return
+        if (file.wanted != null) pool.endsUnder(this) else pool.ends(this)
+    }
+
+    /** Nothing takes the place of the page that is there, and it has something still that was taken from it: it goes now. */
+    internal fun endsIfLost() {
+        val document = given.here
+        // Not in the middle of the engine's word that the load has ended, or that the page came back.
+        if (document.hasToGo) pool.afterFrame { if (!file.isLeaving) goes(document) else if (given.here === document && document.hasToGo) waits(document) }
+    }
+
     private class Owed(val site: PageOrigin) {
         /** A load that began after the choice: its page has it. One that comes to nothing leaves the page without it. */
         var isOnItsWay = false
@@ -355,7 +401,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         if (PageOrigin.of(now.address.orEmpty()).address != owed.site.address) return run { this.owed = null }
         owed.isOnItsWay = true
         // One that was stopped before its page was there is repeated as what it was. Neither way the person goes on to another page.
-        now.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain && file.failed == null }?.let { pool.load(this, it.address) } ?: reload()
+        now.failure?.takeIf { it.reason == LoadFailure.BlockedByPlain && file.failed == null }?.let { pool.load(this, it.address) } ?: reload(isPersons = false)
     }
 
     fun goBack() = step(-1)
@@ -419,6 +465,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         // Under a failure without an entry lies the page before, if there was one.
         val isAlone = state.failure?.isOverPage == true && !hasShown
         tell(next.copy(canGoBack = state.canGoBack && !isAlone || history.canGoBack, canGoForward = history.canGoForward))
+        endsIfLost()
         changes?.invoke()
     }
 
@@ -454,6 +501,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         // Whoever stops a load wants no other one now.
         owed?.run { isOnItsWay = false; isDue = false }
         tell(if (hadBegun) page.value.copy(isLoading = false, isOnItsWay = false) else last)
+        endsIfLost()
     }
 
     internal fun progressed(value: Double) { part.value = value }
@@ -462,6 +510,7 @@ class EngineTab internal constructor(val id: TabID, private val pool: EnginePool
         level.value = tier
         if (tier != Tier.Discarded) return
         counted.value = null
+        given.end()
         owed = null
         // A page that was on its way ends with the view: the tab is on the one that it showed.
         val shown = history.shown?.takeIf { !history.isNext }

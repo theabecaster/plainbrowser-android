@@ -90,6 +90,9 @@ class TabFile internal constructor(isAwaited: Boolean) {
     /** The last one that Plain wants and that is not there yet. */
     internal val coming get() = asked ?: onward?.takeIf(::isWanted) ?: steps.values.lastOrNull(::isWanted)
 
+    /** What Plain has asked for by its address, and what of that the tab shows a failure of. */
+    internal val wanted get() = (coming ?: failed)?.takeIf { it.way == PageStep.Way.Load && it.address != null }
+
     /** Where it leads Back and Forward count from. A page that is loaded again since is where the tab is. */
     internal val ahead get() = when {
         asked != null -> asked
@@ -97,6 +100,9 @@ class TabFile internal constructor(isAwaited: Boolean) {
         else -> onward?.takeIf(::isWanted) ?: steps.values.lastOrNull { isWanted(it) || it.way == PageStep.Way.Reload && !it.isStopped }?.takeIf(::isWanted)
     }
     private fun isWanted(step: PageStep) = step.way == PageStep.Way.Load && !step.isStopped
+
+    /** Another page is to take the place of the one that is there. */
+    internal val isLeaving get() = isReloaded || asked != null && isTold || onward != null || steps.values.any { !it.isStopped }
 
     /** So many are in somebody's hand. */
     val underWay get() = steps.size + (if (onward != null) 1 else 0) + if (asked != null && isTold) 1 else 0
